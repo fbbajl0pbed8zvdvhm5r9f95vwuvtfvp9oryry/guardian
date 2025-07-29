@@ -183,7 +183,7 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
 
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             if (state.get(TILT) == Tilt.NONE && isEntityAbove(pos, entity) && !world.isReceivingRedstonePower(pos)) {
                 this.changeTilt(state, world, pos, Tilt.UNSTABLE, null);
             }
@@ -219,7 +219,7 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
     }
 
     private static boolean isEntityAbove(BlockPos pos, Entity entity) {
-        return entity.isOnGround() && entity.getPos().y > pos.getY() + 0.6875F;
+        return entity.isOnGround() && entity.comp_4424().y > pos.getY() + 0.6875F;
     }
 
     private void changeTilt(BlockState state, World world, BlockPos pos, Tilt tilt, @Nullable SoundEvent sound) {

@@ -4,8 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.ShulkerBulletEntityModel;
 import net.minecraft.client.render.entity.state.ShulkerBulletEntityRenderState;
@@ -32,7 +31,7 @@ public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEnt
     }
 
     public void render(
-        ShulkerBulletEntityRenderState shulkerBulletEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i
+        ShulkerBulletEntityRenderState shulkerBulletEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         matrixStack.push();
         float f = shulkerBulletEntityRenderState.age;
@@ -41,14 +40,30 @@ public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEnt
         matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.cos(f * 0.1F) * 180.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(f * 0.15F) * 360.0F));
         matrixStack.scale(-0.5F, -0.5F, 0.5F);
-        this.model.setAngles(shulkerBulletEntityRenderState);
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.model.getLayer(TEXTURE));
-        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
+        entityRenderCommandQueue.pushModel(
+            this.model,
+            shulkerBulletEntityRenderState,
+            matrixStack,
+            this.model.getLayer(TEXTURE),
+            shulkerBulletEntityRenderState.light,
+            OverlayTexture.DEFAULT_UV,
+            shulkerBulletEntityRenderState.outlineColor
+        );
         matrixStack.scale(1.5F, 1.5F, 1.5F);
-        VertexConsumer vertexConsumer2 = vertexConsumerProvider.getBuffer(LAYER);
-        this.model.render(matrixStack, vertexConsumer2, i, OverlayTexture.DEFAULT_UV, 654311423);
+        entityRenderCommandQueue.pushModel(
+            this.model,
+            shulkerBulletEntityRenderState,
+            matrixStack,
+            LAYER,
+            shulkerBulletEntityRenderState.light,
+            OverlayTexture.DEFAULT_UV,
+            654311423,
+            null,
+            shulkerBulletEntityRenderState.outlineColor,
+            1
+        );
         matrixStack.pop();
-        super.render(shulkerBulletEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(shulkerBulletEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     public ShulkerBulletEntityRenderState createRenderState() {

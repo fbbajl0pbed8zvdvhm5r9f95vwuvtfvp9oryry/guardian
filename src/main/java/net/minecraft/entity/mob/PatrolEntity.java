@@ -176,11 +176,11 @@ public abstract class PatrolEntity extends HostileEntity {
                 List<PatrolEntity> list = this.findPatrolTargets();
                 if (this.entity.isRaidCenterSet() && list.isEmpty()) {
                     this.entity.setPatrolling(false);
-                } else if (bl && this.entity.getPatrolTarget().isWithinDistance(this.entity.getPos(), 10.0)) {
+                } else if (bl && this.entity.getPatrolTarget().isWithinDistance(this.entity.comp_4424(), 10.0)) {
                     this.entity.setRandomPatrolTarget();
                 } else {
                     Vec3d vec3d = Vec3d.ofBottomCenter(this.entity.getPatrolTarget());
-                    Vec3d vec3d2 = this.entity.getPos();
+                    Vec3d vec3d2 = this.entity.comp_4424();
                     Vec3d vec3d3 = vec3d2.subtract(vec3d);
                     vec3d = vec3d3.rotateY(90.0F).multiply(0.4).add(vec3d);
                     Vec3d vec3d4 = vec3d.subtract(vec3d2).normalize().multiply(10.0).add(vec3d2);

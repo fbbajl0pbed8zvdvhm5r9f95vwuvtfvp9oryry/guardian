@@ -2,7 +2,6 @@ package net.minecraft.client.texture;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +34,7 @@ public final class MissingSprite {
 
     public static SpriteContents createSpriteContents() {
         NativeImage nativeImage = createImage(16, 16);
-        return new SpriteContents(MISSINGNO, new SpriteDimensions(16, 16), nativeImage, ResourceMetadata.NONE);
+        return new SpriteContents(MISSINGNO, new SpriteDimensions(16, 16), nativeImage);
     }
 
     public static Identifier getMissingSpriteId() {

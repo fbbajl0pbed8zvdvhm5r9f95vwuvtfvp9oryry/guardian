@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.session.telemetry.WorldSession;
+import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.server.ServerLinks;
@@ -15,6 +16,7 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public record ClientConnectionState(
+    ClientChunkLoadProgress chunkLoadProgress,
     GameProfile localGameProfile,
     WorldSession worldSession,
     DynamicRegistryManager.Immutable receivedRegistries,

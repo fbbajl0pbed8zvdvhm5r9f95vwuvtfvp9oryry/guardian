@@ -13,25 +13,19 @@ import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
-public class PlayerCapeModel<T extends PlayerEntityRenderState> extends BipedEntityModel<T> {
+public class PlayerCapeModel extends PlayerEntityModel {
     private static final String CAPE = "cape";
     private final ModelPart cape = this.body.getChild("cape");
 
     public PlayerCapeModel(ModelPart modelPart) {
-        super(modelPart);
+        super(modelPart, false);
     }
 
     public static TexturedModelData getTexturedModelData() {
-        ModelData modelData = BipedEntityModel.getModelData(Dilation.NONE, 0.0F);
-        ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.HEAD);
-        modelPartData2.addChild(EntityModelPartNames.HAT);
-        ModelPartData modelPartData3 = modelPartData.addChild(EntityModelPartNames.BODY);
-        modelPartData.addChild(EntityModelPartNames.LEFT_ARM);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_ARM);
-        modelPartData.addChild(EntityModelPartNames.LEFT_LEG);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_LEG);
-        modelPartData3.addChild(
+        ModelData modelData = PlayerEntityModel.getTexturedModelData(Dilation.NONE, false);
+        ModelPartData modelPartData = modelData.getRoot().resetChildrenParts();
+        ModelPartData modelPartData2 = modelPartData.getChild(EntityModelPartNames.BODY);
+        modelPartData2.addChild(
             "cape",
             ModelPartBuilder.create().uv(0, 0).cuboid(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F, Dilation.NONE, 1.0F, 0.5F),
             ModelTransform.of(0.0F, 0.0F, 2.0F, 0.0F, (float) Math.PI, 0.0F)
@@ -39,7 +33,8 @@ public class PlayerCapeModel<T extends PlayerEntityRenderState> extends BipedEnt
         return TexturedModelData.of(modelData, 64, 64);
     }
 
-    public void setAngles(T playerEntityRenderState) {
+    @Override
+    public void setAngles(PlayerEntityRenderState playerEntityRenderState) {
         super.setAngles(playerEntityRenderState);
         this.cape
             .rotate(

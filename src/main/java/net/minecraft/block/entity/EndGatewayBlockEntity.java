@@ -111,7 +111,7 @@ public class EndGatewayBlockEntity extends EndPortalBlockEntity {
     }
 
     public static void startTeleportCooldown(World world, BlockPos pos, BlockState state, EndGatewayBlockEntity blockEntity) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             blockEntity.teleportCooldown = 40;
             world.addSyncedBlockEvent(pos, state.getBlock(), 1, 0);
             markDirty(world, pos, state);

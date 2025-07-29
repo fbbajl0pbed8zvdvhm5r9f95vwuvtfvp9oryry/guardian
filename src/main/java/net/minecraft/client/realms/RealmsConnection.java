@@ -15,6 +15,7 @@ import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.resource.server.ServerResourcePackManager;
 import net.minecraft.client.session.report.ReporterEnvironment;
+import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.screen.ScreenTexts;
@@ -65,6 +66,7 @@ public class RealmsConnection {
                             false,
                             null,
                             status -> {},
+                            new ClientChunkLoadProgress(),
                             null
                         );
                         if (server.isMinigame()) {

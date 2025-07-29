@@ -180,15 +180,19 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
                 Items.CRIMSON_SIGN,
                 Items.WARPED_SIGN,
                 Items.WARPED_HANGING_SIGN,
-                Items.CRIMSON_HANGING_SIGN
+                Items.CRIMSON_HANGING_SIGN,
+                Items.WARPED_SHELF,
+                Items.CRIMSON_SHELF
             );
         this.builder(ItemTags.WOODEN_TOOL_MATERIALS).addTag(ItemTags.PLANKS);
         this.builder(ItemTags.STONE_TOOL_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE);
+        this.builder(ItemTags.COPPER_TOOL_MATERIALS).add(Items.COPPER_INGOT);
         this.builder(ItemTags.IRON_TOOL_MATERIALS).add(Items.IRON_INGOT);
         this.builder(ItemTags.GOLD_TOOL_MATERIALS).add(Items.GOLD_INGOT);
         this.builder(ItemTags.DIAMOND_TOOL_MATERIALS).add(Items.DIAMOND);
         this.builder(ItemTags.NETHERITE_TOOL_MATERIALS).add(Items.NETHERITE_INGOT);
         this.builder(ItemTags.REPAIRS_LEATHER_ARMOR).add(Items.LEATHER);
+        this.builder(ItemTags.REPAIRS_COPPER_ARMOR).add(Items.COPPER_INGOT);
         this.builder(ItemTags.REPAIRS_CHAIN_ARMOR).add(Items.IRON_INGOT);
         this.builder(ItemTags.REPAIRS_IRON_ARMOR).add(Items.IRON_INGOT);
         this.builder(ItemTags.REPAIRS_GOLD_ARMOR).add(Items.GOLD_INGOT);
@@ -210,35 +214,40 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
             .add(Items.GOLDEN_SWORD)
             .add(Items.NETHERITE_SWORD)
             .add(Items.WOODEN_SWORD)
-            .add(Items.IRON_SWORD);
+            .add(Items.IRON_SWORD)
+            .add(Items.COPPER_SWORD);
         this.builder(ItemTags.AXES)
             .add(Items.DIAMOND_AXE)
             .add(Items.STONE_AXE)
             .add(Items.GOLDEN_AXE)
             .add(Items.NETHERITE_AXE)
             .add(Items.WOODEN_AXE)
-            .add(Items.IRON_AXE);
+            .add(Items.IRON_AXE)
+            .add(Items.COPPER_AXE);
         this.builder(ItemTags.PICKAXES)
             .add(Items.DIAMOND_PICKAXE)
             .add(Items.STONE_PICKAXE)
             .add(Items.GOLDEN_PICKAXE)
             .add(Items.NETHERITE_PICKAXE)
             .add(Items.WOODEN_PICKAXE)
-            .add(Items.IRON_PICKAXE);
+            .add(Items.IRON_PICKAXE)
+            .add(Items.COPPER_PICKAXE);
         this.builder(ItemTags.SHOVELS)
             .add(Items.DIAMOND_SHOVEL)
             .add(Items.STONE_SHOVEL)
             .add(Items.GOLDEN_SHOVEL)
             .add(Items.NETHERITE_SHOVEL)
             .add(Items.WOODEN_SHOVEL)
-            .add(Items.IRON_SHOVEL);
+            .add(Items.IRON_SHOVEL)
+            .add(Items.COPPER_SHOVEL);
         this.builder(ItemTags.HOES)
             .add(Items.DIAMOND_HOE)
             .add(Items.STONE_HOE)
             .add(Items.GOLDEN_HOE)
             .add(Items.NETHERITE_HOE)
             .add(Items.WOODEN_HOE)
-            .add(Items.IRON_HOE);
+            .add(Items.IRON_HOE)
+            .add(Items.COPPER_HOE);
         this.builder(ItemTags.BREAKS_DECORATED_POTS)
             .addTag(ItemTags.SWORDS)
             .addTag(ItemTags.AXES)
@@ -280,12 +289,29 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
             );
         this.builder(ItemTags.DECORATED_POT_INGREDIENTS).add(Items.BRICK).addTag(ItemTags.DECORATED_POT_SHERDS);
         this.builder(ItemTags.FOOT_ARMOR)
-            .add(Items.LEATHER_BOOTS, Items.CHAINMAIL_BOOTS, Items.GOLDEN_BOOTS, Items.IRON_BOOTS, Items.DIAMOND_BOOTS, Items.NETHERITE_BOOTS);
+            .add(
+                Items.LEATHER_BOOTS,
+                Items.COPPER_BOOTS,
+                Items.CHAINMAIL_BOOTS,
+                Items.GOLDEN_BOOTS,
+                Items.IRON_BOOTS,
+                Items.DIAMOND_BOOTS,
+                Items.NETHERITE_BOOTS
+            );
         this.builder(ItemTags.LEG_ARMOR)
-            .add(Items.LEATHER_LEGGINGS, Items.CHAINMAIL_LEGGINGS, Items.GOLDEN_LEGGINGS, Items.IRON_LEGGINGS, Items.DIAMOND_LEGGINGS, Items.NETHERITE_LEGGINGS);
+            .add(
+                Items.LEATHER_LEGGINGS,
+                Items.COPPER_LEGGINGS,
+                Items.CHAINMAIL_LEGGINGS,
+                Items.GOLDEN_LEGGINGS,
+                Items.IRON_LEGGINGS,
+                Items.DIAMOND_LEGGINGS,
+                Items.NETHERITE_LEGGINGS
+            );
         this.builder(ItemTags.CHEST_ARMOR)
             .add(
                 Items.LEATHER_CHESTPLATE,
+                Items.COPPER_CHESTPLATE,
                 Items.CHAINMAIL_CHESTPLATE,
                 Items.GOLDEN_CHESTPLATE,
                 Items.IRON_CHESTPLATE,
@@ -295,6 +321,7 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
         this.builder(ItemTags.HEAD_ARMOR)
             .add(
                 Items.LEATHER_HELMET,
+                Items.COPPER_HELMET,
                 Items.CHAINMAIL_HELMET,
                 Items.GOLDEN_HELMET,
                 Items.IRON_HELMET,

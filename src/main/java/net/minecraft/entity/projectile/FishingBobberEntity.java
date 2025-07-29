@@ -156,7 +156,7 @@ public class FishingBobberEntity extends ProjectileEntity {
         PlayerEntity playerEntity = this.getPlayerOwner();
         if (playerEntity == null) {
             this.discard();
-        } else if (this.getWorld().isClient || !this.removeIfInvalid(playerEntity)) {
+        } else if (this.getWorld().isClient() || !this.removeIfInvalid(playerEntity)) {
             if (this.isOnGround()) {
                 this.removalTimer++;
                 if (this.removalTimer >= 1200) {
@@ -223,7 +223,7 @@ public class FishingBobberEntity extends ProjectileEntity {
                             this.setVelocity(this.getVelocity().add(0.0, -0.1 * this.velocityRandom.nextFloat() * this.velocityRandom.nextFloat(), 0.0));
                         }
 
-                        if (!this.getWorld().isClient) {
+                        if (!this.getWorld().isClient()) {
                             this.tickFishingLogic(blockPos);
                         }
                     } else {
@@ -275,7 +275,7 @@ public class FishingBobberEntity extends ProjectileEntity {
     @Override
     protected void onEntityHit(EntityHitResult entityHitResult) {
         super.onEntityHit(entityHitResult);
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.updateHookedEntityId(entityHitResult.getEntity());
         }
     }
@@ -435,7 +435,7 @@ public class FishingBobberEntity extends ProjectileEntity {
 
     public int use(ItemStack usedItem) {
         PlayerEntity playerEntity = this.getPlayerOwner();
-        if (!this.getWorld().isClient && playerEntity != null && !this.removeIfInvalid(playerEntity)) {
+        if (!this.getWorld().isClient() && playerEntity != null && !this.removeIfInvalid(playerEntity)) {
             int i = 0;
             if (this.hookedEntity != null) {
                 this.pullHookedEntity(this.hookedEntity);
@@ -444,7 +444,7 @@ public class FishingBobberEntity extends ProjectileEntity {
                 i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
             } else if (this.hookCountdown > 0) {
                 LootWorldContext lootWorldContext = new LootWorldContext.Builder((ServerWorld)this.getWorld())
-                    .add(LootContextParameters.ORIGIN, this.getPos())
+                    .add(LootContextParameters.ORIGIN, this.comp_4424())
                     .add(LootContextParameters.TOOL, usedItem)
                     .add(LootContextParameters.THIS_ENTITY, this)
                     .luck(this.luckBonus + playerEntity.getLuck())
@@ -489,7 +489,7 @@ public class FishingBobberEntity extends ProjectileEntity {
     @Override
     public void handleStatus(byte status) {
         if (status == EntityStatuses.PULL_HOOKED_ENTITY
-            && this.getWorld().isClient
+            && this.getWorld().isClient()
             && this.hookedEntity instanceof PlayerEntity playerEntity
             && playerEntity.isMainPlayer()) {
             this.pullHookedEntity(this.hookedEntity);

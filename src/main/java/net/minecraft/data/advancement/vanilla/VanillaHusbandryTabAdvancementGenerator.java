@@ -130,7 +130,7 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
         Items.GLOW_BERRIES
     };
     public static final Item[] AXE_ITEMS = new Item[]{
-        Items.WOODEN_AXE, Items.GOLDEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE
+        Items.WOODEN_AXE, Items.GOLDEN_AXE, Items.STONE_AXE, Items.COPPER_AXE, Items.IRON_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE
     };
     private static final Comparator<RegistryEntry.Reference<?>> REGISTRY_ENTRY_COMPARATOR = Comparator.comparing(entry -> entry.registryKey().getValue());
 

@@ -30,15 +30,15 @@ public class ProfiledResourceReload extends SimpleResourceReload<ProfiledResourc
             applyExecutor,
             manager,
             reloaders,
-            (synchronizer, managerx, reloader, prepare, apply) -> {
+            (store, reloadSynchronizer, reloader, prepare, apply) -> {
                 AtomicLong atomicLong = new AtomicLong();
                 AtomicLong atomicLong2 = new AtomicLong();
                 AtomicLong atomicLong3 = new AtomicLong();
                 AtomicLong atomicLong4 = new AtomicLong();
                 CompletableFuture<Void> completableFuture = reloader.reload(
-                    synchronizer,
-                    managerx,
+                    store,
                     getProfiledExecutor(prepare, atomicLong, atomicLong2, reloader.getName()),
+                    reloadSynchronizer,
                     getProfiledExecutor(apply, atomicLong3, atomicLong4, reloader.getName())
                 );
                 return completableFuture.thenApplyAsync(v -> {

@@ -7,6 +7,7 @@ import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.AnimationState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -210,7 +211,7 @@ public class ArmadilloEntity extends AnimalEntity {
 
     @Override
     public void handleStatus(byte status) {
-        if (status == EntityStatuses.PEEKING && this.getWorld().isClient) {
+        if (status == EntityStatuses.PEEKING && this.getWorld().isClient()) {
             this.peeking = true;
             this.getWorld()
                 .playSoundClient(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMADILLO_PEEK, this.getSoundCategory(), 1.0F, 1.0F, false);
@@ -301,7 +302,7 @@ public class ArmadilloEntity extends AnimalEntity {
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (itemStack.isOf(Items.BRUSH) && this.brushScute()) {
+        if (itemStack.isOf(Items.BRUSH) && this.brushScute(player, itemStack)) {
             itemStack.damage(16, player, getSlotForHand(hand));
             return ActionResult.SUCCESS;
         } else {
@@ -309,15 +310,15 @@ public class ArmadilloEntity extends AnimalEntity {
         }
     }
 
-    public boolean brushScute() {
+    public boolean brushScute(@Nullable Entity entity, ItemStack itemStack) {
         if (this.isBaby()) {
             return false;
         }
 
         if (this.getWorld() instanceof ServerWorld serverWorld) {
-            this.dropStack(serverWorld, new ItemStack(Items.ARMADILLO_SCUTE));
-            this.emitGameEvent(GameEvent.ENTITY_INTERACT);
+            this.method_72394(serverWorld, LootTables.ARMADILLO_BRUSH, entity, itemStack, this::dropStack);
             this.playSoundIfNotSilent(SoundEvents.ENTITY_ARMADILLO_BRUSH);
+            this.emitGameEvent(GameEvent.ENTITY_INTERACT);
         }
 
         return true;

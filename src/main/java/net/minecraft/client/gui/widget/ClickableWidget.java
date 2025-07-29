@@ -119,7 +119,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         drawScrollableText(context, textRenderer, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
     }
 
-    public void onClick(double mouseX, double mouseY) {
+    public void onClick(double mouseX, double mouseY, boolean bl) {
     }
 
     public void onRelease(double mouseX, double mouseY) {
@@ -129,21 +129,21 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.active && this.visible) {
-            if (this.isValidClickButton(button)) {
-                boolean bl = this.isMouseOver(mouseX, mouseY);
-                if (bl) {
-                    this.playDownSound(MinecraftClient.getInstance().getSoundManager());
-                    this.onClick(mouseX, mouseY);
-                    return true;
-                }
-            }
-
-            return false;
-        } else {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        if (!this.isNarratable()) {
             return false;
         }
+
+        if (this.isValidClickButton(button)) {
+            boolean bl2 = this.isMouseOver(mouseX, mouseY);
+            if (bl2) {
+                this.playDownSound(MinecraftClient.getInstance().getSoundManager());
+                this.onClick(mouseX, mouseY, bl);
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
@@ -173,7 +173,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     @Nullable
     @Override
     public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
-        if (!this.active || !this.visible) {
+        if (!this.isNarratable()) {
             return null;
         } else {
             return !this.isFocused() ? GuiNavigationPath.of(this) : null;
@@ -182,7 +182,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.active && this.visible && this.method_72102(mouseX, mouseY);
+        return this.isNarratable() && this.method_72102(mouseX, mouseY);
     }
 
     public void playDownSound(SoundManager soundManager) {

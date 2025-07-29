@@ -63,7 +63,7 @@ public class HoldingPatternPhase extends AbstractPhase {
             PlayerEntity playerEntity = world.getClosestPlayer(PLAYERS_IN_RANGE_PREDICATE, this.dragon, blockPos.getX(), blockPos.getY(), blockPos.getZ());
             double d;
             if (playerEntity != null) {
-                d = blockPos.getSquaredDistance(playerEntity.getPos()) / 512.0;
+                d = blockPos.getSquaredDistance(playerEntity.comp_4424()) / 512.0;
             } else {
                 d = 64.0;
             }

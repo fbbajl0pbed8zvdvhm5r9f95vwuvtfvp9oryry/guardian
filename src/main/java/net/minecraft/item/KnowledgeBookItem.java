@@ -33,7 +33,7 @@ public class KnowledgeBookItem extends Item {
             return ActionResult.FAIL;
         }
 
-        if (!world.isClient) {
+        if (!world.isClient()) {
             ServerRecipeManager serverRecipeManager = world.getServer().getRecipeManager();
             List<RecipeEntry<?>> list2 = new ArrayList<>(list.size());
 

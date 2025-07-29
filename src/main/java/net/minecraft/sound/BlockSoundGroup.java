@@ -577,6 +577,15 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_COPPER_GRATE_HIT,
         SoundEvents.BLOCK_COPPER_GRATE_FALL
     );
+    public static final BlockSoundGroup COPPER_GOLEM_STATUE = new BlockSoundGroup(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_COPPER_GOLEM_STATUE_BREAK,
+        SoundEvents.BLOCK_COPPER_GOLEM_STATUE_STEP,
+        SoundEvents.BLOCK_COPPER_GOLEM_STATUE_PLACE,
+        SoundEvents.BLOCK_COPPER_GOLEM_STATUE_HIT,
+        SoundEvents.BLOCK_COPPER_GOLEM_STATUE_FALL
+    );
     public static final BlockSoundGroup CAVE_VINES = new BlockSoundGroup(
         1.0F,
         1.0F,
@@ -939,6 +948,15 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_CHISELED_BOOKSHELF_PLACE,
         SoundEvents.BLOCK_CHISELED_BOOKSHELF_HIT,
         SoundEvents.BLOCK_CHISELED_BOOKSHELF_FALL
+    );
+    public static final BlockSoundGroup SHELF = new BlockSoundGroup(
+        1.0F,
+        1.0F,
+        SoundEvents.BLOCK_SHELF_BREAK,
+        SoundEvents.BLOCK_SHELF_STEP,
+        SoundEvents.BLOCK_SHELF_PLACE,
+        SoundEvents.BLOCK_SHELF_HIT,
+        SoundEvents.BLOCK_SHELF_FALL
     );
     public static final BlockSoundGroup SUSPICIOUS_SAND = new BlockSoundGroup(
         1.0F,

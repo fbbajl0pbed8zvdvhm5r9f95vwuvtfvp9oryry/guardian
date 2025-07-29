@@ -59,7 +59,7 @@ public record JukeboxPlayableComponent(LazyRegistryEntryReference<JukeboxSong> s
 
         BlockState blockState = world.getBlockState(pos);
         if (blockState.isOf(Blocks.JUKEBOX) && !blockState.get(JukeboxBlock.HAS_RECORD)) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 ItemStack itemStack = stack.splitUnlessCreative(1, player);
                 if (world.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity) {
                     jukeboxBlockEntity.setStack(itemStack);

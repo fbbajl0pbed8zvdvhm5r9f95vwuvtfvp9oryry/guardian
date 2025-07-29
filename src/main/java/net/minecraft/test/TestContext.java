@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -19,6 +20,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ButtonBlock;
+import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.LockableContainerBlockEntity;
@@ -49,6 +51,7 @@ import net.minecraft.server.command.FillBiomeCommand;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.state.property.Property;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.text.Text;
@@ -140,6 +143,20 @@ public class TestContext {
         return this.spawnEntity(type, Vec3d.ofBottomCenter(pos));
     }
 
+    public <E extends Entity> List<E> method_73070(EntityType<E> entityType, BlockPos blockPos, int i) {
+        return this.method_73069(entityType, Vec3d.ofBottomCenter(blockPos), i);
+    }
+
+    public <E extends Entity> List<E> method_73069(EntityType<E> entityType, Vec3d vec3d, int i) {
+        List<E> list = new ArrayList<>();
+
+        for (int j = 0; j < i; j++) {
+            list.add(this.spawnEntity(entityType, vec3d));
+        }
+
+        return list;
+    }
+
     public <E extends Entity> E spawnEntity(EntityType<E> type, Vec3d pos) {
         ServerWorld serverWorld = this.getWorld();
         E entity = type.create(serverWorld, SpawnReason.STRUCTURE);
@@ -152,7 +169,10 @@ public class TestContext {
         }
 
         Vec3d vec3d = this.getAbsolute(pos);
-        entity.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entity.getYaw(), entity.getPitch());
+        float f = entity.applyRotation(this.getRotation());
+        entity.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, f, entity.getPitch());
+        entity.setBodyYaw(f);
+        entity.setHeadYaw(f);
         serverWorld.spawnEntity(entity);
         return entity;
     }
@@ -181,8 +201,8 @@ public class TestContext {
 
         Vec3d vec3d = this.getAbsolute(new Vec3d(x, y, z));
         list.sort((a, b) -> {
-            double d = a.getPos().distanceTo(vec3d);
-            double e = b.getPos().distanceTo(vec3d);
+            double d = a.comp_4424().distanceTo(vec3d);
+            double e = b.comp_4424().distanceTo(vec3d);
             return Double.compare(d, e);
         });
         return list.get(0);
@@ -352,6 +372,23 @@ public class TestContext {
 
     public void setBlockState(BlockPos pos, BlockState state) {
         this.getWorld().setBlockState(this.getAbsolutePos(pos), state, Block.NOTIFY_ALL);
+    }
+
+    public void method_73072(BlockPos blockPos, Block block, Direction direction) {
+        this.method_73073(blockPos, block.getDefaultState(), direction);
+    }
+
+    public void method_73073(BlockPos blockPos, BlockState blockState, Direction direction) {
+        BlockState blockState2 = blockState;
+        if (blockState.contains(HorizontalFacingBlock.FACING)) {
+            blockState2 = blockState.with(HorizontalFacingBlock.FACING, direction);
+        }
+
+        if (blockState.contains(Properties.FACING)) {
+            blockState2 = blockState.with(Properties.FACING, direction);
+        }
+
+        this.getWorld().setBlockState(this.getAbsolutePos(blockPos), blockState2, Block.NOTIFY_ALL);
     }
 
     public void useNightTime() {
@@ -747,7 +784,7 @@ public class TestContext {
     }
 
     public void expectEntityIn(Entity entity, Box box, Text message) {
-        if (!box.contains(this.getRelative(entity.getPos()))) {
+        if (!box.contains(this.getRelative(entity.comp_4424()))) {
             throw this.createError(message);
         }
     }
@@ -871,6 +908,10 @@ public class TestContext {
         throw this.createError(message);
     }
 
+    public void method_73071(String string) {
+        throw this.createError(Text.literal(string));
+    }
+
     public void addTask(Runnable task) {
         this.test.createTimedTaskRunner().createAndAdd(task).fail(() -> this.createError("test.error.fail"));
     }
@@ -920,6 +961,10 @@ public class TestContext {
 
     public BlockRotation getRotation() {
         return this.test.getRotation();
+    }
+
+    public Direction method_73074() {
+        return this.test.getRotation().rotate(Direction.SOUTH);
     }
 
     public void assertTrue(boolean condition, Text message) {

@@ -129,11 +129,6 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected boolean isDisallowedInPeaceful() {
-        return this.getSize() > 0;
-    }
-
-    @Override
     public void tick() {
         this.lastStretch = this.stretch;
         this.stretch = this.stretch + (this.targetStretch - this.stretch) * 0.5F;
@@ -199,7 +194,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     @Override
     public void remove(Entity.RemovalReason reason) {
         int i = this.getSize();
-        if (!this.getWorld().isClient && i > 1 && this.isDead()) {
+        if (!this.getWorld().isClient() && i > 1 && this.isDead()) {
             float f = this.getDimensions(this.getPose()).width();
             float g = f / 2.0F;
             int j = i / 2;

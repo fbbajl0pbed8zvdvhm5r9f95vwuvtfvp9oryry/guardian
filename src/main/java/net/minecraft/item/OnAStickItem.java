@@ -24,7 +24,7 @@ public class OnAStickItem<T extends Entity & ItemSteerable> extends Item {
     @Override
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
-        if (world.isClient) {
+        if (world.isClient()) {
             return ActionResult.PASS;
         } else {
             Entity entity = user.getControllingVehicle();

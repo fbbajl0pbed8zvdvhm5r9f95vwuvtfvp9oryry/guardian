@@ -1,12 +1,12 @@
 package net.minecraft.server.dedicated.command;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.GameProfileArgumentType;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -27,15 +27,15 @@ public class DeOpCommand {
         );
     }
 
-    private static int deop(ServerCommandSource source, Collection<GameProfile> targets) throws CommandSyntaxException {
+    private static int deop(ServerCommandSource source, Collection<PlayerConfigEntry> targets) throws CommandSyntaxException {
         PlayerManager playerManager = source.getServer().getPlayerManager();
         int i = 0;
 
-        for (GameProfile gameProfile : targets) {
-            if (playerManager.isOperator(gameProfile)) {
-                playerManager.removeFromOperators(gameProfile);
+        for (PlayerConfigEntry playerConfigEntry : targets) {
+            if (playerManager.isOperator(playerConfigEntry)) {
+                playerManager.removeFromOperators(playerConfigEntry);
                 i++;
-                source.sendFeedback(() -> Text.translatable("commands.deop.success", targets.iterator().next().getName()), true);
+                source.sendFeedback(() -> Text.translatable("commands.deop.success", targets.iterator().next().name()), true);
             }
         }
 

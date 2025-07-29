@@ -17,10 +17,11 @@ public class MouseOptionsScreen extends GameOptionsScreen {
     private static SimpleOption<?>[] getOptions(GameOptions gameOptions) {
         return new SimpleOption[]{
             gameOptions.getMouseSensitivity(),
-            gameOptions.getInvertYMouse(),
+            gameOptions.getTouchscreen(),
             gameOptions.getMouseWheelSensitivity(),
             gameOptions.getDiscreteMouseScroll(),
-            gameOptions.getTouchscreen()
+            gameOptions.method_72706(),
+            gameOptions.getInvertYMouse()
         };
     }
 

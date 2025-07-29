@@ -59,7 +59,7 @@ public class HoeItem extends Item {
         if (predicate.test(context)) {
             PlayerEntity playerEntity = context.getPlayer();
             world.playSound(playerEntity, blockPos, SoundEvents.ITEM_HOE_TILL, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 consumer.accept(context);
                 if (playerEntity != null) {
                     context.getStack().damage(1, playerEntity, LivingEntity.getSlotForHand(context.getHand()));

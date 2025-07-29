@@ -143,7 +143,7 @@ public abstract class DisplayEntity extends Entity {
             this.stopRiding();
         }
 
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             if (this.startInterpolationSet) {
                 this.startInterpolationSet = false;
                 int i = this.getStartInterpolation();

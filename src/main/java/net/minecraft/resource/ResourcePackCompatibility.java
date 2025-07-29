@@ -7,8 +7,10 @@ import net.minecraft.util.dynamic.Range;
 public enum ResourcePackCompatibility {
     TOO_OLD("old"),
     TOO_NEW("new"),
+    UNKNOWN("unknown"),
     COMPATIBLE("compatible");
 
+    public static final int field_61160 = Integer.MAX_VALUE;
     private final Text notification;
     private final Text confirmMessage;
 
@@ -21,11 +23,13 @@ public enum ResourcePackCompatibility {
         return this == COMPATIBLE;
     }
 
-    public static ResourcePackCompatibility from(Range<Integer> range, int current) {
-        if (range.maxInclusive() < current) {
+    public static ResourcePackCompatibility from(Range<PackVersion> range, PackVersion packVersion) {
+        if (range.minInclusive().major() == Integer.MAX_VALUE) {
+            return UNKNOWN;
+        } else if (range.maxInclusive().compareTo(packVersion) < 0) {
             return TOO_OLD;
         } else {
-            return current < range.minInclusive() ? TOO_NEW : COMPATIBLE;
+            return packVersion.compareTo(range.minInclusive()) < 0 ? TOO_NEW : COMPATIBLE;
         }
     }
 

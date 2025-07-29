@@ -10,24 +10,26 @@ import net.minecraft.util.math.ChunkPos;
 
 public class SharedConstants {
     @Deprecated
-    public static final boolean IS_DEVELOPMENT_VERSION = false;
+    public static final boolean IS_DEVELOPMENT_VERSION = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4440;
+    public static final int WORLD_VERSION = 4534;
     @Deprecated
     public static final String CURRENT_SERIES = "main";
     @Deprecated
-    public static final String VERSION_NAME = "1.21.8";
+    public static final int RELEASE_TARGET_PROTOCOL_VERSION = 773;
     @Deprecated
-    public static final int RELEASE_TARGET_PROTOCOL_VERSION = 772;
-    @Deprecated
-    public static final int field_29736 = 259;
-    public static final int SNBT_TOO_OLD_THRESHOLD = 4420;
+    public static final int field_29736 = 260;
+    public static final int SNBT_TOO_OLD_THRESHOLD = 4531;
     private static final int field_29708 = 30;
-    public static final boolean CRASH_ON_UNCAUGHT_THREAD_EXCEPTION = false;
+    public static final boolean CRASH_ON_UNCAUGHT_THREAD_EXCEPTION = true;
     @Deprecated
-    public static final int RESOURCE_PACK_VERSION = 64;
+    public static final int RESOURCE_PACK_VERSION = 65;
     @Deprecated
-    public static final int DATA_PACK_VERSION = 81;
+    public static final int field_61077 = 0;
+    @Deprecated
+    public static final int DATA_PACK_VERSION = 82;
+    @Deprecated
+    public static final int field_61078 = 0;
     @Deprecated
     public static final int field_39963 = 1;
     public static final int field_39964 = 1;
@@ -168,7 +170,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 772;
+        return 1073742084;
     }
 
     public static boolean isOutsideGenerationArea(ChunkPos pos) {

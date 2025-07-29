@@ -3,6 +3,7 @@ package net.minecraft.entity.vehicle;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.PiglinBrain;
 import net.minecraft.entity.player.PlayerEntity;
@@ -55,8 +56,8 @@ public class ChestMinecartEntity extends StorageMinecartEntity {
     }
 
     @Override
-    public void onClose(PlayerEntity player) {
-        this.getWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.getPos(), GameEvent.Emitter.of(player));
+    public void onClose(ContainerUser user) {
+        this.getWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.comp_4424(), GameEvent.Emitter.of(user.asLivingEntity()));
     }
 
     @Override

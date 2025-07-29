@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
@@ -28,15 +27,13 @@ import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec2f;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
-public class ChiseledBookshelfBlock extends BlockWithEntity {
+public class ChiseledBookshelfBlock extends BlockWithEntity implements InteractibleSlotContainer {
     public static final MapCodec<ChiseledBookshelfBlock> CODEC = createCodec(ChiseledBookshelfBlock::new);
     private static final int MAX_BOOK_COUNT = 6;
-    public static final int BOOK_HEIGHT = 3;
+    private static final int BOOK_HEIGHT = 3;
     public static final List<BooleanProperty> SLOT_OCCUPIED_PROPERTIES = List.of(
         Properties.SLOT_0_OCCUPIED,
         Properties.SLOT_1_OCCUPIED,
@@ -49,6 +46,16 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
     @Override
     public MapCodec<ChiseledBookshelfBlock> getCodec() {
         return CODEC;
+    }
+
+    @Override
+    public int getRows() {
+        return 2;
+    }
+
+    @Override
+    public int getColumns() {
+        return 3;
     }
 
     public ChiseledBookshelfBlock(AbstractBlock.Settings settings) {
@@ -69,7 +76,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
                 return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
             }
 
-            OptionalInt optionalInt = this.getSlotForHitPos(hit, state);
+            OptionalInt optionalInt = this.getHitSlot(hit, state.get(HorizontalFacingBlock.FACING));
             if (optionalInt.isEmpty()) {
                 return ActionResult.PASS;
             }
@@ -88,7 +95,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.getBlockEntity(pos) instanceof ChiseledBookshelfBlockEntity chiseledBookshelfBlockEntity) {
-            OptionalInt optionalInt = this.getSlotForHitPos(hit, state);
+            OptionalInt optionalInt = this.getHitSlot(hit, state.get(HorizontalFacingBlock.FACING));
             if (optionalInt.isEmpty()) {
                 return ActionResult.PASS;
             }
@@ -104,48 +111,8 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
         }
     }
 
-    private OptionalInt getSlotForHitPos(BlockHitResult hit, BlockState state) {
-        return getHitPos(hit, state.get(HorizontalFacingBlock.FACING)).map(hitPos -> {
-            int i = hitPos.y >= 0.5F ? 0 : 1;
-            int j = getColumn(hitPos.x);
-            return OptionalInt.of(j + i * 3);
-        }).orElseGet(OptionalInt::empty);
-    }
-
-    private static Optional<Vec2f> getHitPos(BlockHitResult hit, Direction facing) {
-        Direction direction = hit.getSide();
-        if (facing != direction) {
-            return Optional.empty();
-        }
-
-        BlockPos blockPos = hit.getBlockPos().offset(direction);
-        Vec3d vec3d = hit.getPos().subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        double d = vec3d.getX();
-        double e = vec3d.getY();
-        double f = vec3d.getZ();
-
-        return switch (direction) {
-            case NORTH -> Optional.of(new Vec2f((float)(1.0 - d), (float)e));
-            case SOUTH -> Optional.of(new Vec2f((float)d, (float)e));
-            case WEST -> Optional.of(new Vec2f((float)f, (float)e));
-            case EAST -> Optional.of(new Vec2f((float)(1.0 - f), (float)e));
-            case DOWN, UP -> Optional.empty();
-        };
-    }
-
-    private static int getColumn(float x) {
-        float f = 0.0625F;
-        float g = 0.375F;
-        if (x < 0.375F) {
-            return 0;
-        }
-
-        float h = 0.6875F;
-        return x < 0.6875F ? 1 : 2;
-    }
-
     private static void tryAddBook(World world, BlockPos pos, PlayerEntity player, ChiseledBookshelfBlockEntity blockEntity, ItemStack stack, int slot) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
             SoundEvent soundEvent = stack.isOf(Items.ENCHANTED_BOOK)
                 ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_INSERT_ENCHANTED
@@ -156,7 +123,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
     }
 
     private static void tryRemoveBook(World world, BlockPos pos, PlayerEntity player, ChiseledBookshelfBlockEntity blockEntity, int slot) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             ItemStack itemStack = blockEntity.removeStack(slot, 1);
             SoundEvent soundEvent = itemStack.isOf(Items.ENCHANTED_BOOK)
                 ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_PICKUP_ENCHANTED
@@ -208,7 +175,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
     }
 
     @Override
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         if (world.isClient()) {
             return 0;
         } else {

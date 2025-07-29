@@ -49,7 +49,7 @@ public class EntityPositionSource implements PositionSource {
             this.findEntityInWorld(world);
         }
 
-        return this.source.left().map(entity -> entity.getPos().add(0.0, this.yOffset, 0.0));
+        return this.source.left().map(entity -> entity.comp_4424().add(0.0, this.yOffset, 0.0));
     }
 
     private void findEntityInWorld(World world) {

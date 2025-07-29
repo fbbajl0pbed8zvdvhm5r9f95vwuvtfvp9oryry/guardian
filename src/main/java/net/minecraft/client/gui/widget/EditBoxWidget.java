@@ -114,9 +114,13 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
-        this.editBox.setSelecting(Screen.hasShiftDown());
-        this.moveCursor(mouseX, mouseY);
+    public void onClick(double mouseX, double mouseY, boolean bl) {
+        if (bl) {
+            this.editBox.method_72748();
+        } else {
+            this.editBox.setSelecting(Screen.hasShiftDown());
+            this.moveCursor(mouseX, mouseY);
+        }
     }
 
     @Override
@@ -153,20 +157,25 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
             int j = 0;
             int k = 0;
             int l = this.getTextY();
+            boolean bl3 = false;
 
             for (EditBox.Substring substring : this.editBox.getLines()) {
-                boolean bl3 = this.isVisible(l, l + 9);
+                boolean bl4 = this.isVisible(l, l + 9);
                 int m = this.getTextX();
-                if (bl && bl2 && i >= substring.beginIndex() && i < substring.endIndex()) {
-                    if (bl3) {
+                if (bl && bl2 && i >= substring.beginIndex() && i <= substring.endIndex()) {
+                    if (bl4) {
                         String string2 = string.substring(substring.beginIndex(), i);
                         context.drawText(this.textRenderer, string2, m, l, this.textColor, this.textShadow);
                         j = m + this.textRenderer.getWidth(string2);
-                        context.fill(j, l - 1, j + 1, l + 1 + 9, this.cursorColor);
+                        if (!bl3) {
+                            context.fill(j, l - 1, j + 1, l + 1 + 9, this.cursorColor);
+                            bl3 = true;
+                        }
+
                         context.drawText(this.textRenderer, string.substring(i, substring.endIndex()), j, l, this.textColor, this.textShadow);
                     }
                 } else {
-                    if (bl3) {
+                    if (bl4) {
                         String string3 = string.substring(substring.beginIndex(), substring.endIndex());
                         context.drawText(this.textRenderer, string3, m, l, this.textColor, this.textShadow);
                         j = m + this.textRenderer.getWidth(string3) - 1;
@@ -179,7 +188,7 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
             }
 
             if (bl && !bl2 && this.isVisible(k, k + 9)) {
-                context.drawText(this.textRenderer, "_", j, k, this.cursorColor, this.textShadow);
+                context.drawText(this.textRenderer, "_", j + 1, k, this.cursorColor, this.textShadow);
             }
 
             if (this.editBox.hasSelection()) {

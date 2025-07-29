@@ -75,19 +75,19 @@ public class PlayerEntityModel extends BipedEntityModel<PlayerEntityRenderState>
     /**
      * The key of the left sleeve model part, whose value is {@value}.
      */
-    private static final String LEFT_SLEEVE = "left_sleeve";
+    protected static final String LEFT_SLEEVE = "left_sleeve";
     /**
      * The key of the right sleeve model part, whose value is {@value}.
      */
-    private static final String RIGHT_SLEEVE = "right_sleeve";
+    protected static final String RIGHT_SLEEVE = "right_sleeve";
     /**
      * The key of the left pants model part, whose value is {@value}.
      */
-    private static final String LEFT_PANTS = "left_pants";
+    protected static final String LEFT_PANTS = "left_pants";
     /**
      * The key of the right pants model part, whose value is {@value}.
      */
-    private static final String RIGHT_PANTS = "right_pants";
+    protected static final String RIGHT_PANTS = "right_pants";
     /**
      * All the parts. Used when picking a part to render stuck arrows.
      */
@@ -167,6 +167,23 @@ public class PlayerEntityModel extends BipedEntityModel<PlayerEntityRenderState>
         return modelData;
     }
 
+    public static EquipmentModelData<ModelData> createEquipmentModelData(Dilation hatDilation, Dilation armorDilation) {
+        return BipedEntityModel.createEquipmentModelData(hatDilation, armorDilation).map(modelData -> {
+            ModelPartData modelPartData = modelData.getRoot();
+            ModelPartData modelPartData2 = modelPartData.getChild(EntityModelPartNames.LEFT_ARM);
+            ModelPartData modelPartData3 = modelPartData.getChild(EntityModelPartNames.RIGHT_ARM);
+            modelPartData2.addChild("left_sleeve", ModelPartBuilder.create(), ModelTransform.NONE);
+            modelPartData3.addChild("right_sleeve", ModelPartBuilder.create(), ModelTransform.NONE);
+            ModelPartData modelPartData4 = modelPartData.getChild(EntityModelPartNames.LEFT_LEG);
+            ModelPartData modelPartData5 = modelPartData.getChild(EntityModelPartNames.RIGHT_LEG);
+            modelPartData4.addChild("left_pants", ModelPartBuilder.create(), ModelTransform.NONE);
+            modelPartData5.addChild("right_pants", ModelPartBuilder.create(), ModelTransform.NONE);
+            ModelPartData modelPartData6 = modelPartData.getChild(EntityModelPartNames.BODY);
+            modelPartData6.addChild(EntityModelPartNames.JACKET, ModelPartBuilder.create(), ModelTransform.NONE);
+            return (ModelData)modelData;
+        });
+    }
+
     public void setAngles(PlayerEntityRenderState playerEntityRenderState) {
         boolean bl = !playerEntityRenderState.spectator;
         this.body.visible = bl;
@@ -193,17 +210,16 @@ public class PlayerEntityModel extends BipedEntityModel<PlayerEntityRenderState>
         this.jacket.visible = visible;
     }
 
-    @Override
-    public void setArmAngle(Arm arm, MatrixStack matrices) {
-        this.getRootPart().applyTransform(matrices);
+    public void setArmAngle(PlayerEntityRenderState playerEntityRenderState, Arm arm, MatrixStack matrixStack) {
+        this.getRootPart().applyTransform(matrixStack);
         ModelPart modelPart = this.getArm(arm);
         if (this.thinArms) {
             float f = 0.5F * (arm == Arm.RIGHT ? 1 : -1);
             modelPart.originX += f;
-            modelPart.applyTransform(matrices);
+            modelPart.applyTransform(matrixStack);
             modelPart.originX -= f;
         } else {
-            modelPart.applyTransform(matrices);
+            modelPart.applyTransform(matrixStack);
         }
     }
 

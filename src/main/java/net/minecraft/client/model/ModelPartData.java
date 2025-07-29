@@ -14,16 +14,16 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class ModelPartData {
     private final List<ModelCuboidData> cuboidData;
-    private final ModelTransform rotationData;
+    private final ModelTransform transform;
     private final Map<String, ModelPartData> children = Maps.newHashMap();
 
-    ModelPartData(List<ModelCuboidData> cuboidData, ModelTransform rotationData) {
+    ModelPartData(List<ModelCuboidData> cuboidData, ModelTransform transform) {
         this.cuboidData = cuboidData;
-        this.rotationData = rotationData;
+        this.transform = transform;
     }
 
-    public ModelPartData addChild(String name, ModelPartBuilder builder, ModelTransform rotationData) {
-        ModelPartData modelPartData = new ModelPartData(builder.build(), rotationData);
+    public ModelPartData addChild(String name, ModelPartBuilder builder, ModelTransform transform) {
+        ModelPartData modelPartData = new ModelPartData(builder.build(), transform);
         return this.addChild(name, modelPartData);
     }
 
@@ -36,12 +36,40 @@ public class ModelPartData {
         return data;
     }
 
-    public ModelPartData addChild(String name) {
+    public ModelPartData resetChildrenParts() {
+        for (String string : this.children.keySet()) {
+            this.resetChildrenParts(string).resetChildrenParts();
+        }
+
+        return this;
+    }
+
+    public ModelPartData resetChildrenParts(String name) {
         ModelPartData modelPartData = this.children.get(name);
         if (modelPartData == null) {
             throw new IllegalArgumentException("No child with name: " + name);
         } else {
-            return this.addChild(name, ModelPartBuilder.create(), modelPartData.rotationData);
+            return this.addChild(name, ModelPartBuilder.create(), modelPartData.transform);
+        }
+    }
+
+    public void resetChildrenExcept(Set<String> names) {
+        for (Entry<String, ModelPartData> entry : this.children.entrySet()) {
+            ModelPartData modelPartData = entry.getValue();
+            if (!names.contains(entry.getKey())) {
+                this.addChild(entry.getKey(), ModelPartBuilder.create(), modelPartData.transform).resetChildrenExcept(names);
+            }
+        }
+    }
+
+    public void resetChildrenExceptExact(Set<String> names) {
+        for (Entry<String, ModelPartData> entry : this.children.entrySet()) {
+            ModelPartData modelPartData = entry.getValue();
+            if (names.contains(entry.getKey())) {
+                modelPartData.resetChildrenParts();
+            } else {
+                this.addChild(entry.getKey(), ModelPartBuilder.create(), modelPartData.transform).resetChildrenExceptExact(names);
+            }
         }
     }
 
@@ -53,14 +81,14 @@ public class ModelPartData {
                 Collectors.toMap(
                     Entry::getKey,
                     entry -> ((ModelPartData)entry.getValue()).createPart(textureWidth, textureHeight),
-                    (modelPartx, modelPart2) -> modelPartx,
+                    (name, partData) -> name,
                     Object2ObjectArrayMap::new
                 )
             );
-        List<ModelPart.Cuboid> list = this.cuboidData.stream().map(modelCuboidData -> modelCuboidData.createCuboid(textureWidth, textureHeight)).toList();
+        List<ModelPart.Cuboid> list = this.cuboidData.stream().map(data -> data.createCuboid(textureWidth, textureHeight)).toList();
         ModelPart modelPart = new ModelPart(list, object2ObjectArrayMap);
-        modelPart.setDefaultTransform(this.rotationData);
-        modelPart.setTransform(this.rotationData);
+        modelPart.setDefaultTransform(this.transform);
+        modelPart.setTransform(this.transform);
         return modelPart;
     }
 
@@ -73,7 +101,7 @@ public class ModelPartData {
     }
 
     public ModelPartData applyTransformer(UnaryOperator<ModelTransform> transformer) {
-        ModelPartData modelPartData = new ModelPartData(this.cuboidData, transformer.apply(this.rotationData));
+        ModelPartData modelPartData = new ModelPartData(this.cuboidData, transformer.apply(this.transform));
         modelPartData.children.putAll(this.children);
         return modelPartData;
     }

@@ -3,10 +3,9 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.SlimeEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.SlimeEntityModel;
@@ -23,19 +22,32 @@ public class SlimeOverlayFeatureRenderer extends FeatureRenderer<SlimeEntityRend
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, SlimeEntityRenderState slimeEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, SlimeEntityRenderState slimeEntityRenderState, float f, float g
     ) {
-        boolean bl = slimeEntityRenderState.hasOutline && slimeEntityRenderState.invisible;
+        boolean bl = slimeEntityRenderState.hasOutline() && slimeEntityRenderState.invisible;
         if (!slimeEntityRenderState.invisible || bl) {
-            VertexConsumer vertexConsumer;
+            int j = LivingEntityRenderer.getOverlay(slimeEntityRenderState, 0.0F);
             if (bl) {
-                vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getOutline(SlimeEntityRenderer.TEXTURE));
+                entityRenderCommandQueue.pushModel(
+                    this.model,
+                    slimeEntityRenderState,
+                    matrixStack,
+                    RenderLayer.getOutline(SlimeEntityRenderer.TEXTURE),
+                    i,
+                    j,
+                    slimeEntityRenderState.outlineColor
+                );
             } else {
-                vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityTranslucent(SlimeEntityRenderer.TEXTURE));
+                entityRenderCommandQueue.pushModel(
+                    this.model,
+                    slimeEntityRenderState,
+                    matrixStack,
+                    RenderLayer.getEntityTranslucent(SlimeEntityRenderer.TEXTURE),
+                    i,
+                    j,
+                    slimeEntityRenderState.outlineColor
+                );
             }
-
-            this.model.setAngles(slimeEntityRenderState);
-            this.model.render(matrixStack, vertexConsumer, i, LivingEntityRenderer.getOverlay(slimeEntityRenderState, 0.0F));
         }
     }
 }

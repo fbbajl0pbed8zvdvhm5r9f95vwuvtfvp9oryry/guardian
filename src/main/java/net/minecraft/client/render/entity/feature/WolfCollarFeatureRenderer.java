@@ -4,8 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.WolfEntityModel;
 import net.minecraft.client.render.entity.state.WolfEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -21,13 +20,23 @@ public class WolfCollarFeatureRenderer extends FeatureRenderer<WolfEntityRenderS
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, WolfEntityRenderState wolfEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, WolfEntityRenderState wolfEntityRenderState, float f, float g
     ) {
         DyeColor dyeColor = wolfEntityRenderState.collarColor;
         if (dyeColor != null && !wolfEntityRenderState.invisible) {
             int j = dyeColor.getEntityColor();
-            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN));
-            this.getContextModel().render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, j);
+            entityRenderCommandQueue.pushModel(
+                this.getContextModel(),
+                wolfEntityRenderState,
+                matrixStack,
+                RenderLayer.getEntityCutoutNoCull(SKIN),
+                i,
+                OverlayTexture.DEFAULT_UV,
+                j,
+                null,
+                wolfEntityRenderState.outlineColor,
+                1
+            );
         }
     }
 }

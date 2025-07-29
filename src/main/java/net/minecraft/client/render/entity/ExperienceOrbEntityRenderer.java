@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ExperienceOrbEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -29,34 +29,34 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
     }
 
     public void render(
-        ExperienceOrbEntityRenderState experienceOrbEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i
+        ExperienceOrbEntityRenderState experienceOrbEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         matrixStack.push();
-        int j = experienceOrbEntityRenderState.size;
-        float f = (j % 4 * 16 + 0) / 64.0F;
-        float g = (j % 4 * 16 + 16) / 64.0F;
-        float h = (j / 4 * 16 + 0) / 64.0F;
-        float k = (j / 4 * 16 + 16) / 64.0F;
-        float l = 1.0F;
-        float m = 0.5F;
-        float n = 0.25F;
-        float o = 255.0F;
-        float p = experienceOrbEntityRenderState.age / 2.0F;
-        int q = (int)((MathHelper.sin(p + 0.0F) + 1.0F) * 0.5F * 255.0F);
-        int r = 255;
-        int s = (int)((MathHelper.sin(p + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
+        int i = experienceOrbEntityRenderState.size;
+        float f = (i % 4 * 16 + 0) / 64.0F;
+        float g = (i % 4 * 16 + 16) / 64.0F;
+        float h = (i / 4 * 16 + 0) / 64.0F;
+        float j = (i / 4 * 16 + 16) / 64.0F;
+        float k = 1.0F;
+        float l = 0.5F;
+        float m = 0.25F;
+        float n = 255.0F;
+        float o = experienceOrbEntityRenderState.age / 2.0F;
+        int p = (int)((MathHelper.sin(o + 0.0F) + 1.0F) * 0.5F * 255.0F);
+        int q = 255;
+        int r = (int)((MathHelper.sin(o + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
         matrixStack.translate(0.0F, 0.1F, 0.0F);
         matrixStack.multiply(this.dispatcher.getRotation());
-        float t = 0.3F;
+        float s = 0.3F;
         matrixStack.scale(0.3F, 0.3F, 0.3F);
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(LAYER);
-        MatrixStack.Entry entry = matrixStack.peek();
-        vertex(vertexConsumer, entry, -0.5F, -0.25F, q, 255, s, f, k, i);
-        vertex(vertexConsumer, entry, 0.5F, -0.25F, q, 255, s, g, k, i);
-        vertex(vertexConsumer, entry, 0.5F, 0.75F, q, 255, s, g, h, i);
-        vertex(vertexConsumer, entry, -0.5F, 0.75F, q, 255, s, f, h, i);
+        entityRenderCommandQueue.pushCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
+            vertex(vertexConsumer, entry, -0.5F, -0.25F, p, 255, r, f, j, experienceOrbEntityRenderState.light);
+            vertex(vertexConsumer, entry, 0.5F, -0.25F, p, 255, r, g, j, experienceOrbEntityRenderState.light);
+            vertex(vertexConsumer, entry, 0.5F, 0.75F, p, 255, r, g, h, experienceOrbEntityRenderState.light);
+            vertex(vertexConsumer, entry, -0.5F, 0.75F, p, 255, r, f, h, experienceOrbEntityRenderState.light);
+        });
         matrixStack.pop();
-        super.render(experienceOrbEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(experienceOrbEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     private static void vertex(

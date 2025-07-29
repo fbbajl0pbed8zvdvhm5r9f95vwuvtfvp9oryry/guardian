@@ -1,48 +1,20 @@
 package net.minecraft.component.type;
 
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapDecoder;
-import com.mojang.serialization.MapEncoder;
-import com.mojang.serialization.MapLike;
 import io.netty.buffer.ByteBuf;
-import java.util.UUID;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.ComponentType;
-import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.storage.NbtReadView;
-import net.minecraft.storage.NbtWriteView;
-import net.minecraft.util.ErrorReporter;
-import net.minecraft.util.Identifier;
-import org.slf4j.Logger;
 
 public final class NbtComponent {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final NbtComponent DEFAULT = new NbtComponent(new NbtCompound());
-    private static final String ID_KEY = "id";
-    public static final Codec<NbtComponent> CODEC = Codec.withAlternative(NbtCompound.CODEC, StringNbtReader.STRINGIFIED_CODEC)
-        .xmap(NbtComponent::new, component -> component.nbt);
-    public static final Codec<NbtComponent> CODEC_WITH_ID = CODEC.validate(
-        component -> component.getNbt().getString("id").isPresent()
-            ? DataResult.success(component)
-            : DataResult.error(() -> "Missing id for entity in: " + component)
-    );
+    public static final Codec<NbtCompound> COMPOUND_CODEC = Codec.withAlternative(NbtCompound.CODEC, StringNbtReader.STRINGIFIED_CODEC);
+    public static final Codec<NbtComponent> CODEC = COMPOUND_CODEC.xmap(NbtComponent::new, component -> component.nbt);
     @Deprecated
     public static final PacketCodec<ByteBuf, NbtComponent> PACKET_CODEC = PacketCodecs.NBT_COMPOUND.xmap(NbtComponent::new, component -> component.nbt);
     private final NbtCompound nbt;
@@ -82,88 +54,12 @@ public final class NbtComponent {
         return new NbtComponent(nbtCompound);
     }
 
-    @Nullable
-    public Identifier getId() {
-        return this.nbt.get("id", Identifier.CODEC).orElse(null);
-    }
-
-    @Nullable
-    public <T> T getRegistryValueOfId(RegistryWrapper.WrapperLookup registries, RegistryKey<? extends Registry<T>> registryRef) {
-        Identifier identifier = this.getId();
-        return identifier == null
-            ? null
-            : registries.getOptional(registryRef)
-                .flatMap(registry -> registry.getOptional(RegistryKey.of(registryRef, identifier)))
-                .map(RegistryEntry::value)
-                .orElse(null);
-    }
-
-    public void applyToEntity(Entity entity) {
-        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), LOGGER)) {
-            NbtWriteView nbtWriteView = NbtWriteView.create(logging, entity.getRegistryManager());
-            entity.writeData(nbtWriteView);
-            NbtCompound nbtCompound = nbtWriteView.getNbt();
-            UUID uUID = entity.getUuid();
-            nbtCompound.copyFrom(this.nbt);
-            entity.readData(NbtReadView.create(logging, entity.getRegistryManager(), nbtCompound));
-            entity.setUuid(uUID);
-        }
-    }
-
-    public boolean applyToBlockEntity(BlockEntity blockEntity, RegistryWrapper.WrapperLookup registries) {
-        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(blockEntity.getReporterContext(), LOGGER)) {
-            NbtWriteView nbtWriteView = NbtWriteView.create(logging, registries);
-            blockEntity.writeComponentlessData(nbtWriteView);
-            NbtCompound nbtCompound = nbtWriteView.getNbt();
-            NbtCompound nbtCompound2 = nbtCompound.copy();
-            nbtCompound.copyFrom(this.nbt);
-            if (!nbtCompound.equals(nbtCompound2)) {
-                try {
-                    blockEntity.readComponentlessData(NbtReadView.create(logging, registries, nbtCompound));
-                    blockEntity.markDirty();
-                    return true;
-                } catch (Exception exception) {
-                    LOGGER.warn("Failed to apply custom data to block entity at {}", blockEntity.getPos(), exception);
-
-                    try {
-                        blockEntity.readComponentlessData(NbtReadView.create(logging.makeChild(() -> "(rollback)"), registries, nbtCompound2));
-                    } catch (Exception exception2) {
-                        LOGGER.warn("Failed to rollback block entity at {} after failure", blockEntity.getPos(), exception2);
-                    }
-                }
-            }
-
-            return false;
-        }
-    }
-
-    public <T> DataResult<NbtComponent> with(DynamicOps<NbtElement> ops, MapEncoder<T> encoder, T value) {
-        return encoder.encode(value, ops, ops.mapBuilder()).build(this.nbt).map(nbt -> new NbtComponent((NbtCompound)nbt));
-    }
-
-    public <T> DataResult<T> get(MapDecoder<T> decoder) {
-        return this.get(NbtOps.INSTANCE, decoder);
-    }
-
-    public <T> DataResult<T> get(DynamicOps<NbtElement> ops, MapDecoder<T> decoder) {
-        MapLike<NbtElement> mapLike = ops.getMap(this.nbt).getOrThrow();
-        return decoder.decode(ops, mapLike);
-    }
-
-    public int getSize() {
-        return this.nbt.getSize();
-    }
-
     public boolean isEmpty() {
         return this.nbt.isEmpty();
     }
 
     public NbtCompound copyNbt() {
         return this.nbt.copy();
-    }
-
-    public boolean contains(String key) {
-        return this.nbt.contains(key);
     }
 
     @Override
@@ -183,11 +79,6 @@ public final class NbtComponent {
     @Override
     public String toString() {
         return this.nbt.toString();
-    }
-
-    @Deprecated
-    public NbtCompound getNbt() {
-        return this.nbt;
     }
 }
 

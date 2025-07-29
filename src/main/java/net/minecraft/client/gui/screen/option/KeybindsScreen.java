@@ -58,14 +58,14 @@ public class KeybindsScreen extends GameOptionsScreen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
         if (this.selectedKeyBinding != null) {
             this.selectedKeyBinding.setBoundKey(InputUtil.Type.MOUSE.createFromCode(button));
             this.selectedKeyBinding = null;
             this.controlsList.update();
             return true;
         } else {
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(mouseX, mouseY, button, bl);
         }
     }
 

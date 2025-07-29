@@ -753,8 +753,7 @@ public class VegetationPlacedFeatures {
             SquarePlacementModifier.of(),
             SurfaceWaterDepthFilterPlacementModifier.of(5),
             PlacedFeatures.OCEAN_FLOOR_HEIGHTMAP,
-            BiomePlacementModifier.of(),
-            BlockFilterPlacementModifier.of(BlockPredicate.wouldSurvive(Blocks.MANGROVE_PROPAGULE.getDefaultState(), BlockPos.ORIGIN))
+            BiomePlacementModifier.of()
         );
     }
 }

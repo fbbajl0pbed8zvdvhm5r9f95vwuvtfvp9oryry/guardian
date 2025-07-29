@@ -12,7 +12,7 @@ public class WitherSkeletonEntityRenderer extends AbstractSkeletonEntityRenderer
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/skeleton/wither_skeleton.png");
 
     public WitherSkeletonEntityRenderer(EntityRendererFactory.Context context) {
-        super(context, EntityModelLayers.WITHER_SKELETON, EntityModelLayers.WITHER_SKELETON_INNER_ARMOR, EntityModelLayers.WITHER_SKELETON_OUTER_ARMOR);
+        super(context, EntityModelLayers.WITHER_SKELETON, EntityModelLayers.WITHER_SKELETON_EQUIPMENT);
     }
 
     public Identifier getTexture(SkeletonEntityRenderState skeletonEntityRenderState) {

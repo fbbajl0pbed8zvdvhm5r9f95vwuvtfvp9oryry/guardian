@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.HappyGhastEntityModel;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -28,7 +28,7 @@ public class HappyGhastRopesFeatureRenderer<M extends HappyGhastEntityModel> ext
 
     public void render(
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         HappyGhastEntityRenderState happyGhastEntityRenderState,
         float f,
@@ -36,8 +36,15 @@ public class HappyGhastRopesFeatureRenderer<M extends HappyGhastEntityModel> ext
     ) {
         if (happyGhastEntityRenderState.hasRopes && happyGhastEntityRenderState.harnessStack.isIn(ItemTags.HARNESSES)) {
             HappyGhastEntityModel happyGhastEntityModel = happyGhastEntityRenderState.baby ? this.babyModel : this.model;
-            happyGhastEntityModel.setAngles(happyGhastEntityRenderState);
-            happyGhastEntityModel.render(matrixStack, vertexConsumerProvider.getBuffer(this.renderLayer), i, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.pushModel(
+                happyGhastEntityModel,
+                happyGhastEntityRenderState,
+                matrixStack,
+                this.renderLayer,
+                i,
+                OverlayTexture.DEFAULT_UV,
+                happyGhastEntityRenderState.outlineColor
+            );
         }
     }
 }

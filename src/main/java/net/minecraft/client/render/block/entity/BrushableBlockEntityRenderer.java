@@ -20,7 +20,7 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
     private final ItemRenderer itemRenderer;
 
     public BrushableBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this.itemRenderer = context.getItemRenderer();
+        this.itemRenderer = context.itemRenderer();
     }
 
     public void render(

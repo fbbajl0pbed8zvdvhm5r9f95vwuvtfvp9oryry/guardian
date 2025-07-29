@@ -4,8 +4,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.UseRemainderComponent;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -149,7 +147,7 @@ public abstract class AnimalEntity extends PassiveEntity {
                 return ActionResult.SUCCESS;
             }
 
-            if (this.getWorld().isClient) {
+            if (this.getWorld().isClient()) {
                 return ActionResult.CONSUME;
             }
         }
@@ -158,16 +156,6 @@ public abstract class AnimalEntity extends PassiveEntity {
     }
 
     protected void playEatSound() {
-    }
-
-    protected void eat(PlayerEntity player, Hand hand, ItemStack stack) {
-        int i = stack.getCount();
-        UseRemainderComponent useRemainderComponent = stack.get(DataComponentTypes.USE_REMAINDER);
-        stack.decrementUnlessCreative(1, player);
-        if (useRemainderComponent != null) {
-            ItemStack itemStack = useRemainderComponent.convert(stack, i, player.isInCreativeMode(), player::giveOrDropStack);
-            player.setStackInHand(hand, itemStack);
-        }
     }
 
     public boolean canEat() {

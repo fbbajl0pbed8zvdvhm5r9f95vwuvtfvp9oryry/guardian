@@ -124,7 +124,7 @@ public class DefaultResourcePack implements ResourcePack {
         InputSupplier<InputStream> inputSupplier = this.openRoot("pack.mcmeta");
         if (inputSupplier != null) {
             try (InputStream inputStream = inputSupplier.get()) {
-                T object = AbstractFileResourcePack.parseMetadata(metadataSerializer, inputStream);
+                T object = AbstractFileResourcePack.parseMetadata(metadataSerializer, inputStream, this.info);
                 if (object != null) {
                     return object;
                 }

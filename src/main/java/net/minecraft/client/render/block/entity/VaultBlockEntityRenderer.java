@@ -24,7 +24,7 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
     private final ItemStackEntityRenderState itemRenderState = new ItemStackEntityRenderState();
 
     public VaultBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this.itemModelManager = context.getItemModelManager();
+        this.itemModelManager = context.itemModelManager();
     }
 
     public void render(
@@ -45,7 +45,7 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
                         RotationAxis.POSITIVE_Y
                             .rotationDegrees(MathHelper.lerpAngleDegrees(f, vaultClientData.getLastDisplayRotation(), vaultClientData.getDisplayRotation()))
                     );
-                    ItemEntityRenderer.render(matrixStack, vertexConsumerProvider, i, this.itemRenderState, this.random);
+                    ItemEntityRenderer.renderStack(matrixStack, vertexConsumerProvider, i, this.itemRenderState, this.random);
                     matrixStack.pop();
                 }
             }

@@ -11,7 +11,6 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -144,8 +143,6 @@ public class LightmapTextureManager implements AutoCloseable {
                 float q = clientWorld.getDimension().ambientLight();
                 boolean bl = clientWorld.getDimensionEffects().shouldBrightenLighting();
                 float r = this.client.options.getGamma().getValue().floatValue();
-                RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-                GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.buffer.getBlocking(), false, true)) {
@@ -165,9 +162,7 @@ public class LightmapTextureManager implements AutoCloseable {
                     renderPass.setPipeline(RenderPipelines.BILT_SCREEN_LIGHTMAP);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("LightmapInfo", this.buffer.getBlocking());
-                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
-                    renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
-                    renderPass.drawIndexed(0, 0, 6, 1);
+                    renderPass.draw(0, 3);
                 }
 
                 this.buffer.rotate();

@@ -1,10 +1,10 @@
 package net.minecraft.server.dedicated;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import net.minecraft.registry.CombinedDynamicRegistries;
 import net.minecraft.registry.ServerDynamicRegistryType;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.world.PlayerSaveHandler;
 import org.slf4j.Logger;
@@ -37,14 +37,14 @@ public class DedicatedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public void addToOperators(GameProfile profile) {
-        super.addToOperators(profile);
+    public void addToOperators(PlayerConfigEntry playerConfigEntry) {
+        super.addToOperators(playerConfigEntry);
         this.saveOpList();
     }
 
     @Override
-    public void removeFromOperators(GameProfile profile) {
-        super.removeFromOperators(profile);
+    public void removeFromOperators(PlayerConfigEntry playerConfigEntry) {
+        super.removeFromOperators(playerConfigEntry);
         this.saveOpList();
     }
 
@@ -118,8 +118,8 @@ public class DedicatedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public boolean isWhitelisted(GameProfile profile) {
-        return !this.isWhitelistEnabled() || this.isOperator(profile) || this.getWhitelist().isAllowed(profile);
+    public boolean isWhitelisted(PlayerConfigEntry playerConfigEntry) {
+        return !this.isWhitelistEnabled() || this.isOperator(playerConfigEntry) || this.getWhitelist().isAllowed(playerConfigEntry);
     }
 
     public MinecraftDedicatedServer getServer() {
@@ -127,8 +127,8 @@ public class DedicatedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public boolean canBypassPlayerLimit(GameProfile profile) {
-        return this.getOpList().canBypassPlayerLimit(profile);
+    public boolean canBypassPlayerLimit(PlayerConfigEntry playerConfigEntry) {
+        return this.getOpList().canBypassPlayerLimit(playerConfigEntry);
     }
 }
 

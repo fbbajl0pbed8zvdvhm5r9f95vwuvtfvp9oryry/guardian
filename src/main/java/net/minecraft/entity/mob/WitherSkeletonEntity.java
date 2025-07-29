@@ -70,15 +70,6 @@ public class WitherSkeletonEntity extends AbstractSkeletonEntity {
     }
 
     @Override
-    protected void dropEquipment(ServerWorld world, DamageSource source, boolean causedByPlayer) {
-        super.dropEquipment(world, source, causedByPlayer);
-        if (source.getAttacker() instanceof CreeperEntity creeperEntity && creeperEntity.shouldDropHead()) {
-            creeperEntity.onHeadDropped();
-            this.dropItem(world, Items.WITHER_SKELETON_SKULL);
-        }
-    }
-
-    @Override
     protected void initEquipment(Random random, LocalDifficulty localDifficulty) {
         this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
     }

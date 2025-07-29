@@ -15,10 +15,27 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.util.Unit;
 
 public class NullOps implements DynamicOps<Unit> {
     public static final NullOps INSTANCE = new NullOps();
+    private static final MapLike<Unit> field_61219 = new MapLike<Unit>() {
+        @Nullable
+        public Unit get(Unit unit) {
+            return null;
+        }
+
+        @Nullable
+        public Unit get(String string) {
+            return null;
+        }
+
+        @Override
+        public Stream<Pair<Unit, Unit>> entries() {
+            return Stream.empty();
+        }
+    };
 
     private NullOps() {
     }
@@ -76,15 +93,15 @@ public class NullOps implements DynamicOps<Unit> {
     }
 
     public DataResult<Number> getNumberValue(Unit unit) {
-        return DataResult.error(() -> "Not a number");
+        return DataResult.success(0);
     }
 
     public DataResult<Boolean> getBooleanValue(Unit unit) {
-        return DataResult.error(() -> "Not a boolean");
+        return DataResult.success(false);
     }
 
     public DataResult<String> getStringValue(Unit unit) {
-        return DataResult.error(() -> "Not a string");
+        return DataResult.success("");
     }
 
     public DataResult<Unit> mergeToList(Unit unit, Unit unit2) {
@@ -108,35 +125,35 @@ public class NullOps implements DynamicOps<Unit> {
     }
 
     public DataResult<Stream<Pair<Unit, Unit>>> getMapValues(Unit unit) {
-        return DataResult.error(() -> "Not a map");
+        return DataResult.success(Stream.empty());
     }
 
     public DataResult<Consumer<BiConsumer<Unit, Unit>>> getMapEntries(Unit unit) {
-        return DataResult.error(() -> "Not a map");
+        return DataResult.success(biConsumer -> {});
     }
 
     public DataResult<MapLike<Unit>> getMap(Unit unit) {
-        return DataResult.error(() -> "Not a map");
+        return DataResult.success(field_61219);
     }
 
     public DataResult<Stream<Unit>> getStream(Unit unit) {
-        return DataResult.error(() -> "Not a list");
+        return DataResult.success(Stream.empty());
     }
 
     public DataResult<Consumer<Consumer<Unit>>> getList(Unit unit) {
-        return DataResult.error(() -> "Not a list");
+        return DataResult.success(consumer -> {});
     }
 
     public DataResult<ByteBuffer> getByteBuffer(Unit unit) {
-        return DataResult.error(() -> "Not a byte list");
+        return DataResult.success(ByteBuffer.wrap(new byte[0]));
     }
 
     public DataResult<IntStream> getIntStream(Unit unit) {
-        return DataResult.error(() -> "Not an int list");
+        return DataResult.success(IntStream.empty());
     }
 
     public DataResult<LongStream> getLongStream(Unit unit) {
-        return DataResult.error(() -> "Not a long list");
+        return DataResult.success(LongStream.empty());
     }
 
     public Unit createMap(Stream<Pair<Unit, Unit>> stream) {

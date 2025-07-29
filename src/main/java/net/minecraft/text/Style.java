@@ -20,7 +20,7 @@ import net.minecraft.util.Identifier;
  * 
  * @see Text
  */
-public class Style {
+public final class Style {
     /**
      * An empty style.
      */
@@ -255,23 +255,25 @@ public class Style {
     }
 
     public Style withShadowColor(int shadowColor) {
-        return with(
-            new Style(
-                this.color,
-                shadowColor,
-                this.bold,
-                this.italic,
-                this.underlined,
-                this.strikethrough,
-                this.obfuscated,
-                this.clickEvent,
-                this.hoverEvent,
-                this.insertion,
-                this.font
-            ),
-            this.shadowColor,
-            shadowColor
-        );
+        return Objects.equals(this.shadowColor, shadowColor)
+            ? this
+            : with(
+                new Style(
+                    this.color,
+                    shadowColor,
+                    this.bold,
+                    this.italic,
+                    this.underlined,
+                    this.strikethrough,
+                    this.obfuscated,
+                    this.clickEvent,
+                    this.hoverEvent,
+                    this.insertion,
+                    this.font
+                ),
+                this.shadowColor,
+                shadowColor
+            );
     }
 
     /**

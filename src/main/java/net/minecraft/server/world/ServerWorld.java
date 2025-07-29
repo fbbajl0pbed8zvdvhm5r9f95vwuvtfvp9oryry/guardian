@@ -80,11 +80,11 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.scoreboard.ServerScoreboard;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.WorldGenerationProgressListener;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.network.ServerWaypointHandler;
@@ -184,7 +184,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     private final ServerChunkManager chunkManager;
     private final MinecraftServer server;
     private final ServerWorldProperties worldProperties;
-    private int spawnChunkRadius;
     final EntityList entityList = new EntityList();
     private final ServerWaypointHandler waypointHandler;
     private final ServerEntityManager<Entity> entityManager;
@@ -218,36 +217,26 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         ServerWorldProperties properties,
         RegistryKey<World> worldKey,
         DimensionOptions dimensionOptions,
-        WorldGenerationProgressListener worldGenerationProgressListener,
-        boolean debugWorld,
-        long seed,
-        List<SpecialSpawner> spawners,
-        boolean shouldTickTime,
+        boolean bl,
+        long l,
+        List<SpecialSpawner> list,
+        boolean bl2,
         @Nullable RandomSequencesState randomSequencesState
     ) {
-        super(
-            properties,
-            worldKey,
-            server.getRegistryManager(),
-            dimensionOptions.dimensionTypeEntry(),
-            false,
-            debugWorld,
-            seed,
-            server.getMaxChainedNeighborUpdates()
-        );
-        this.shouldTickTime = shouldTickTime;
+        super(properties, worldKey, server.getRegistryManager(), dimensionOptions.dimensionTypeEntry(), false, bl, l, server.getMaxChainedNeighborUpdates());
+        this.shouldTickTime = bl2;
         this.server = server;
-        this.spawners = spawners;
+        this.spawners = list;
         this.worldProperties = properties;
         ChunkGenerator chunkGenerator = dimensionOptions.chunkGenerator();
-        boolean bl = server.syncChunkWrites();
+        boolean bl3 = server.syncChunkWrites();
         DataFixer dataFixer = server.getDataFixer();
         ChunkDataAccess<Entity> chunkDataAccess = new EntityChunkDataAccess(
             new ChunkPosKeyedStorage(
                 new StorageKey(session.getDirectoryName(), worldKey, "entities"),
                 session.getWorldDirectory(worldKey).resolve("entities"),
                 dataFixer,
-                bl,
+                bl3,
                 DataFixTypes.ENTITY_CHUNK
             ),
             this,
@@ -263,8 +252,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             chunkGenerator,
             server.getPlayerManager().getViewDistance(),
             server.getPlayerManager().getSimulationDistance(),
-            bl,
-            worldGenerationProgressListener,
+            bl3,
             this.entityManager::updateTrackingStatus,
             () -> server.getOverworld().getPersistentStateManager()
         );
@@ -278,7 +266,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             properties.setGameMode(server.getDefaultGameMode());
         }
 
-        long l = server.getSaveProperties().getGeneratorOptions().getSeed();
+        long m = server.getSaveProperties().getGeneratorOptions().getSeed();
         this.structureLocator = new StructureLocator(
             this.chunkManager.getChunkIoWorker(),
             this.getRegistryManager(),
@@ -288,12 +276,12 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             this.chunkManager.getNoiseConfig(),
             this,
             chunkGenerator.getBiomeSource(),
-            l,
+            m,
             dataFixer
         );
         this.structureAccessor = new StructureAccessor(this, server.getSaveProperties().getGeneratorOptions(), this.structureLocator);
         if (this.getRegistryKey() == World.END && this.getDimensionEntry().matchesKey(DimensionTypes.THE_END)) {
-            this.enderDragonFight = new EnderDragonFight(this, l, server.getSaveProperties().getDragonFight());
+            this.enderDragonFight = new EnderDragonFight(this, m, server.getSaveProperties().getDragonFight());
         } else {
             this.enderDragonFight = null;
         }
@@ -401,12 +389,16 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
         this.inBlockTick = false;
         profiler.pop();
-        boolean bl2 = !this.players.isEmpty() || !this.getForcedChunks().isEmpty();
+        boolean bl2 = this.chunkManager.shouldResetIdleTimeout();
         if (bl2) {
             this.resetIdleTimeout();
         }
 
-        if (bl2 || this.idleTimeout++ < 300) {
+        if (bl) {
+            this.idleTimeout++;
+        }
+
+        if (this.idleTimeout < 300) {
             profiler.push("entities");
             if (this.enderDragonFight != null && bl) {
                 profiler.push("dragonFight");
@@ -552,7 +544,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
                 LocalDifficulty localDifficulty = this.getLocalDifficulty(blockPos);
                 boolean bl2 = this.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)
                     && this.random.nextDouble() < localDifficulty.getLocalDifficulty() * 0.01
-                    && !this.getBlockState(blockPos.down()).isOf(Blocks.LIGHTNING_ROD);
+                    && !this.getBlockState(blockPos.down()).isIn(BlockTags.LIGHTNING_RODS);
                 if (bl2) {
                     SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this, SpawnReason.EVENT);
                     if (skeletonHorseEntity != null) {
@@ -1118,11 +1110,11 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
                     if (player.squaredDistanceTo(vec3d) < MathHelper.square(32)) {
                         vec3d2 = vec3d;
                     } else {
-                        Vec3d vec3d3 = vec3d.subtract(player.getPos()).normalize();
-                        vec3d2 = player.getPos().add(vec3d3.multiply(32.0));
+                        Vec3d vec3d3 = vec3d.subtract(player.comp_4424()).normalize();
+                        vec3d2 = player.comp_4424().add(vec3d3.multiply(32.0));
                     }
                 } else {
-                    vec3d2 = player.getPos();
+                    vec3d2 = player.comp_4424();
                 }
 
                 player.networkHandler.sendPacket(new WorldEventS2CPacket(eventId, BlockPos.ofFloored(vec3d2), data, true));
@@ -1524,17 +1516,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             this.properties.setSpawnPos(pos, angle);
             this.getServer().getPlayerManager().sendToAll(new PlayerSpawnPositionS2CPacket(pos, angle));
         }
-
-        if (this.spawnChunkRadius > 1) {
-            this.getChunkManager().removeTicket(ChunkTicketType.START, new ChunkPos(blockPos), this.spawnChunkRadius);
-        }
-
-        int i = this.getGameRules().getInt(GameRules.SPAWN_CHUNK_RADIUS) + 1;
-        if (i > 1) {
-            this.getChunkManager().addTicket(ChunkTicketType.START, new ChunkPos(pos), i);
-        }
-
-        this.spawnChunkRadius = i;
     }
 
     /**
@@ -1823,10 +1804,8 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.pathNodeTypeCache;
     }
 
-    public void method_72079(ChunkPos chunkPos, int i) {
+    public void method_72270(ChunkPos chunkPos, int i) {
         List<ChunkPos> list = ChunkPos.stream(chunkPos, i).toList();
-        this.chunkManager.addTicket(ChunkTicketType.UNKNOWN, chunkPos, i);
-        list.forEach(chunkPosx -> this.getChunk(chunkPosx.x, chunkPosx.z));
         this.server.runTasks(() -> {
             this.entityManager.loadChunks();
 

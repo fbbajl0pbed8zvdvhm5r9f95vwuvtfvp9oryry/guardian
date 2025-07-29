@@ -3,8 +3,8 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.ParrotEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.ParrotEntityModel;
@@ -17,31 +17,29 @@ import net.minecraft.entity.passive.ParrotEntity;
 @Environment(EnvType.CLIENT)
 public class ShoulderParrotFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
     private final ParrotEntityModel model;
-    private final ParrotEntityRenderState parrotState = new ParrotEntityRenderState();
 
     public ShoulderParrotFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context, LoadedEntityModels loader) {
         super(context);
         this.model = new ParrotEntityModel(loader.getModelPart(EntityModelLayers.PARROT));
-        this.parrotState.parrotPose = ParrotEntityModel.Pose.ON_SHOULDER;
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
     ) {
         ParrotEntity.Variant variant = playerEntityRenderState.leftShoulderParrotVariant;
         if (variant != null) {
-            this.render(matrixStack, vertexConsumerProvider, i, playerEntityRenderState, variant, f, g, true);
+            this.render(matrixStack, entityRenderCommandQueue, i, playerEntityRenderState, variant, f, g, true);
         }
 
         ParrotEntity.Variant variant2 = playerEntityRenderState.rightShoulderParrotVariant;
         if (variant2 != null) {
-            this.render(matrixStack, vertexConsumerProvider, i, playerEntityRenderState, variant2, f, g, false);
+            this.render(matrixStack, entityRenderCommandQueue, i, playerEntityRenderState, variant2, f, g, false);
         }
     }
 
     private void render(
         MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int light,
         PlayerEntityRenderState state,
         ParrotEntity.Variant parrotVariant,
@@ -51,14 +49,22 @@ public class ShoulderParrotFeatureRenderer extends FeatureRenderer<PlayerEntityR
     ) {
         matrices.push();
         matrices.translate(left ? 0.4F : -0.4F, state.isInSneakingPose ? -1.3F : -1.5F, 0.0F);
-        this.parrotState.age = state.age;
-        this.parrotState.limbSwingAnimationProgress = state.limbSwingAnimationProgress;
-        this.parrotState.limbSwingAmplitude = state.limbSwingAmplitude;
-        this.parrotState.relativeHeadYaw = headYaw;
-        this.parrotState.pitch = headPitch;
-        this.model.setAngles(this.parrotState);
-        this.model
-            .render(matrices, vertexConsumers.getBuffer(this.model.getLayer(ParrotEntityRenderer.getTexture(parrotVariant))), light, OverlayTexture.DEFAULT_UV);
+        ParrotEntityRenderState parrotEntityRenderState = new ParrotEntityRenderState();
+        parrotEntityRenderState.parrotPose = ParrotEntityModel.Pose.ON_SHOULDER;
+        parrotEntityRenderState.age = state.age;
+        parrotEntityRenderState.limbSwingAnimationProgress = state.limbSwingAnimationProgress;
+        parrotEntityRenderState.limbSwingAmplitude = state.limbSwingAmplitude;
+        parrotEntityRenderState.relativeHeadYaw = headYaw;
+        parrotEntityRenderState.pitch = headPitch;
+        entityRenderCommandQueue.pushModel(
+            this.model,
+            parrotEntityRenderState,
+            matrices,
+            this.model.getLayer(ParrotEntityRenderer.getTexture(parrotVariant)),
+            light,
+            OverlayTexture.DEFAULT_UV,
+            state.outlineColor
+        );
         matrices.pop();
     }
 }

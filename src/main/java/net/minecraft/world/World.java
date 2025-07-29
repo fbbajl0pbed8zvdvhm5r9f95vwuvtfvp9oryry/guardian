@@ -112,7 +112,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
     private final Random threadSafeRandom = Random.createThreadSafe();
     private final RegistryEntry<DimensionType> dimensionEntry;
     protected final MutableWorldProperties properties;
-    public final boolean isClient;
+    private final boolean isClient;
     private final WorldBorder border;
     private final BiomeAccess biomeAccess;
     private final RegistryKey<World> registryKey;
@@ -249,7 +249,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
             return false;
         }
 
-        if (!this.isClient && this.isDebugWorld()) {
+        if (!this.isClient() && this.isDebugWorld()) {
             return false;
         }
 
@@ -267,14 +267,14 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
             }
 
             if ((flags & Block.NOTIFY_LISTENERS) != 0
-                && (!this.isClient || (flags & Block.NO_REDRAW) == 0)
-                && (this.isClient || worldChunk.getLevelType() != null && worldChunk.getLevelType().isAfter(ChunkLevelType.BLOCK_TICKING))) {
+                && (!this.isClient() || (flags & Block.NO_REDRAW) == 0)
+                && (this.isClient() || worldChunk.getLevelType() != null && worldChunk.getLevelType().isAfter(ChunkLevelType.BLOCK_TICKING))) {
                 this.updateListeners(pos, blockState, state, flags);
             }
 
             if ((flags & Block.NOTIFY_NEIGHBORS) != 0) {
                 this.updateNeighbors(pos, blockState.getBlock());
-                if (!this.isClient && state.hasComparatorOutput()) {
+                if (!this.isClient() && state.hasComparatorOutput()) {
                     this.updateComparators(pos, block);
                 }
             }
@@ -740,7 +740,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
         if (this.isOutOfHeightLimit(pos)) {
             return null;
         } else {
-            return !this.isClient && Thread.currentThread() != this.thread
+            return !this.isClient() && Thread.currentThread() != this.thread
                 ? null
                 : this.getWorldChunk(pos).getBlockEntity(pos, WorldChunk.CreationType.IMMEDIATE);
         }

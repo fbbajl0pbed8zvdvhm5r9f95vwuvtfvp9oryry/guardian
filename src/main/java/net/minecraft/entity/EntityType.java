@@ -14,7 +14,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.entity.ai.pathing.PathNodeMaker;
 import net.minecraft.entity.boss.WitherEntity;
@@ -78,6 +77,7 @@ import net.minecraft.entity.passive.CamelEntity;
 import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.CodEntity;
+import net.minecraft.entity.passive.CopperGolemEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.DolphinEntity;
 import net.minecraft.entity.passive.DonkeyEntity;
@@ -147,6 +147,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -183,6 +186,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     private static final Logger LOGGER = LogUtils.getLogger();
     private final RegistryEntry.Reference<EntityType<?>> registryEntry = Registries.ENTITY_TYPE.createEntry(this);
     public static final Codec<EntityType<?>> CODEC = Registries.ENTITY_TYPE.getCodec();
+    public static final PacketCodec<RegistryByteBuf, EntityType<?>> PACKET_CODEC = PacketCodecs.registryValue(RegistryKeys.ENTITY_TYPE);
     private static final float field_30054 = 1.3964844F;
     private static final int field_42459 = 10;
     public static final EntityType<BoatEntity> ACACIA_BOAT = register(
@@ -277,7 +281,8 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .maxTrackingRange(10)
     );
     public static final EntityType<BlazeEntity> BLAZE = register(
-        "blaze", EntityType.Builder.create(BlazeEntity::new, SpawnGroup.MONSTER).makeFireImmune().dimensions(0.6F, 1.8F).maxTrackingRange(8)
+        "blaze",
+        EntityType.Builder.create(BlazeEntity::new, SpawnGroup.MONSTER).makeFireImmune().dimensions(0.6F, 1.8F).maxTrackingRange(8).notAllowedInPeaceful()
     );
     public static final EntityType<DisplayEntity.BlockDisplayEntity> BLOCK_DISPLAY = register(
         "block_display",
@@ -289,10 +294,16 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     );
     public static final EntityType<BoggedEntity> BOGGED = register(
         "bogged",
-        EntityType.Builder.create(BoggedEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.99F).eyeHeight(1.74F).vehicleAttachment(-0.7F).maxTrackingRange(8)
+        EntityType.Builder.create(BoggedEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.6F, 1.99F)
+            .eyeHeight(1.74F)
+            .vehicleAttachment(-0.7F)
+            .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<BreezeEntity> BREEZE = register(
-        "breeze", EntityType.Builder.create(BreezeEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.77F).eyeHeight(1.3452F).maxTrackingRange(10)
+        "breeze",
+        EntityType.Builder.create(BreezeEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.77F).eyeHeight(1.3452F).maxTrackingRange(10).notAllowedInPeaceful()
     );
     public static final EntityType<BreezeWindChargeEntity> BREEZE_WIND_CHARGE = register(
         "breeze_wind_charge",
@@ -315,7 +326,8 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .maxTrackingRange(8)
     );
     public static final EntityType<CaveSpiderEntity> CAVE_SPIDER = register(
-        "cave_spider", EntityType.Builder.create(CaveSpiderEntity::new, SpawnGroup.MONSTER).dimensions(0.7F, 0.5F).eyeHeight(0.45F).maxTrackingRange(8)
+        "cave_spider",
+        EntityType.Builder.create(CaveSpiderEntity::new, SpawnGroup.MONSTER).dimensions(0.7F, 0.5F).eyeHeight(0.45F).maxTrackingRange(8).notAllowedInPeaceful()
     );
     public static final EntityType<BoatEntity> CHERRY_BOAT = register(
         "cherry_boat",
@@ -352,6 +364,9 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     public static final EntityType<CodEntity> COD = register(
         "cod", EntityType.Builder.create(CodEntity::new, SpawnGroup.WATER_AMBIENT).dimensions(0.5F, 0.3F).eyeHeight(0.195F).maxTrackingRange(4)
     );
+    public static final EntityType<CopperGolemEntity> COPPER_GOLEM = register(
+        "copper_golem", EntityType.Builder.create(CopperGolemEntity::new, SpawnGroup.MISC).dimensions(0.875F, 1.0F).eyeHeight(0.8125F).maxTrackingRange(10)
+    );
     public static final EntityType<CommandBlockMinecartEntity> COMMAND_BLOCK_MINECART = register(
         "command_block_minecart",
         EntityType.Builder.create(CommandBlockMinecartEntity::new, SpawnGroup.MISC)
@@ -369,10 +384,11 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .maxTrackingRange(10)
     );
     public static final EntityType<CreakingEntity> CREAKING = register(
-        "creaking", EntityType.Builder.create(CreakingEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 2.7F).eyeHeight(2.3F).maxTrackingRange(8)
+        "creaking",
+        EntityType.Builder.create(CreakingEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 2.7F).eyeHeight(2.3F).maxTrackingRange(8).notAllowedInPeaceful()
     );
     public static final EntityType<CreeperEntity> CREEPER = register(
-        "creeper", EntityType.Builder.create(CreeperEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.7F).maxTrackingRange(8)
+        "creeper", EntityType.Builder.create(CreeperEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.7F).maxTrackingRange(8).notAllowedInPeaceful()
     );
     public static final EntityType<BoatEntity> DARK_OAK_BOAT = register(
         "dark_oak_boat",
@@ -417,6 +433,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(2.0125F)
             .vehicleAttachment(-0.7F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<EggEntity> EGG = register(
         "egg",
@@ -433,6 +450,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(0.99875F)
             .passengerAttachments(2.350625F)
             .maxTrackingRange(10)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<EndermanEntity> ENDERMAN = register(
         "enderman",
@@ -441,6 +459,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(2.55F)
             .passengerAttachments(2.80625F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<EndermiteEntity> ENDERMITE = register(
         "endermite",
@@ -449,6 +468,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(0.13F)
             .passengerAttachments(0.2375F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<EnderDragonEntity> ENDER_DRAGON = register(
         "ender_dragon",
@@ -457,6 +477,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(16.0F, 8.0F)
             .passengerAttachments(3.0F)
             .maxTrackingRange(10)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<EnderPearlEntity> ENDER_PEARL = register(
         "ender_pearl",
@@ -572,6 +593,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(4.0625F)
             .vehicleAttachment(0.5F)
             .maxTrackingRange(10)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<HappyGhastEntity> HAPPY_GHAST = register(
         "happy_ghast",
@@ -589,6 +611,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(10.44F)
             .vehicleAttachment(-3.75F)
             .maxTrackingRange(10)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<GlowItemFrameEntity> GLOW_ITEM_FRAME = register(
         "glow_item_frame",
@@ -613,6 +636,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(0.425F)
             .passengerAttachments(0.975F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<HoglinEntity> HOGLIN = register(
         "hoglin",
@@ -642,6 +666,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(2.075F)
             .vehicleAttachment(-0.7F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<IllusionerEntity> ILLUSIONER = register(
         "illusioner",
@@ -650,6 +675,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(2.0F)
             .vehicleAttachment(-0.6F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<InteractionEntity> INTERACTION = register(
         "interaction", EntityType.Builder.create(InteractionEntity::new, SpawnGroup.MISC).dropsNothing().dimensions(0.0F, 0.0F).maxTrackingRange(10)
@@ -742,6 +768,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(0.325F)
             .spawnBoxScale(4.0F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<BoatEntity> MANGROVE_BOAT = register(
         "mangrove_boat",
@@ -852,6 +879,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(0.3375F)
             .vehicleAttachment(-0.125F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<PigEntity> PIG = register(
         "pig", EntityType.Builder.create(PigEntity::new, SpawnGroup.CREATURE).dimensions(0.9F, 0.9F).passengerAttachments(0.86875F).maxTrackingRange(10)
@@ -873,6 +901,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(2.0125F)
             .vehicleAttachment(-0.7F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<PillagerEntity> PILLAGER = register(
         "pillager",
@@ -882,6 +911,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(2.0F)
             .vehicleAttachment(-0.6F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<PolarBearEntity> POLAR_BEAR = register(
         "polar_bear",
@@ -918,6 +948,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(1.95F, 2.2F)
             .passengerAttachments(new Vec3d(0.0, 2.2625, -0.0625))
             .maxTrackingRange(10)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<SalmonEntity> SALMON = register(
         "salmon", EntityType.Builder.create(SalmonEntity::new, SpawnGroup.WATER_AMBIENT).dimensions(0.7F, 0.4F).eyeHeight(0.26F).maxTrackingRange(4)
@@ -953,6 +984,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(0.13F)
             .passengerAttachments(0.2375F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<SkeletonEntity> SKELETON = register(
         "skeleton",
@@ -961,6 +993,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(1.74F)
             .vehicleAttachment(-0.7F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<SkeletonHorseEntity> SKELETON_HORSE = register(
         "skeleton_horse",
@@ -972,7 +1005,12 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     );
     public static final EntityType<SlimeEntity> SLIME = register(
         "slime",
-        EntityType.Builder.create(SlimeEntity::new, SpawnGroup.MONSTER).dimensions(0.52F, 0.52F).eyeHeight(0.325F).spawnBoxScale(4.0F).maxTrackingRange(10)
+        EntityType.Builder.create(SlimeEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.52F, 0.52F)
+            .eyeHeight(0.325F)
+            .spawnBoxScale(4.0F)
+            .maxTrackingRange(10)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<SmallFireballEntity> SMALL_FIREBALL = register(
         "small_fireball",
@@ -1031,6 +1069,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(0.65F)
             .passengerAttachments(0.765F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<BoatEntity> SPRUCE_BOAT = register(
         "spruce_boat",
@@ -1059,6 +1098,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .vehicleAttachment(-0.7F)
             .allowSpawningInside(Blocks.POWDER_SNOW)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<StriderEntity> STRIDER = register(
         "strider", EntityType.Builder.create(StriderEntity::new, SpawnGroup.CREATURE).makeFireImmune().dimensions(0.9F, 1.7F).maxTrackingRange(10)
@@ -1129,6 +1169,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(0.7375F)
             .vehicleAttachment(0.04F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<VillagerEntity> VILLAGER = register(
         "villager",
@@ -1141,6 +1182,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(2.0F)
             .vehicleAttachment(-0.6F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<WanderingTraderEntity> WANDERING_TRADER = register(
         "wandering_trader",
@@ -1154,6 +1196,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .attachment(EntityAttachmentType.WARDEN_CHEST, 0.0F, 1.6F, 0.0F)
             .maxTrackingRange(16)
             .makeFireImmune()
+            .notAllowedInPeaceful()
     );
     public static final EntityType<WindChargeEntity> WIND_CHARGE = register(
         "wind_charge",
@@ -1171,6 +1214,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(1.62F)
             .passengerAttachments(2.2625F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<WitherEntity> WITHER = register(
         "wither",
@@ -1179,6 +1223,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .allowSpawningInside(Blocks.WITHER_ROSE)
             .dimensions(0.9F, 3.5F)
             .maxTrackingRange(10)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<WitherSkeletonEntity> WITHER_SKELETON = register(
         "wither_skeleton",
@@ -1189,6 +1234,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(2.1F)
             .vehicleAttachment(-0.875F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<WitherSkullEntity> WITHER_SKULL = register(
         "wither_skull",
@@ -1213,6 +1259,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(1.3964844F, 1.4F)
             .passengerAttachments(1.49375F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<ZombieEntity> ZOMBIE = register(
         "zombie",
@@ -1222,6 +1269,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(2.0125F)
             .vehicleAttachment(-0.7F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<ZombieHorseEntity> ZOMBIE_HORSE = register(
         "zombie_horse",
@@ -1239,6 +1287,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .vehicleAttachment(-0.7F)
             .eyeHeight(1.74F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<ZombifiedPiglinEntity> ZOMBIFIED_PIGLIN = register(
         "zombified_piglin",
@@ -1249,6 +1298,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(2.0F)
             .vehicleAttachment(-0.7F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<PlayerEntity> PLAYER = register(
         "player",
@@ -1288,6 +1338,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     private final EntityDimensions dimensions;
     private final float spawnBoxScale;
     private final FeatureSet requiredFeatures;
+    private final boolean allowedInPeaceful;
 
     private static <T extends Entity> EntityType<T> register(RegistryKey<EntityType<?>> key, EntityType.Builder<T> type) {
         return Registry.register(Registries.ENTITY_TYPE, key, type.build(key));
@@ -1323,7 +1374,8 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         int trackTickInterval,
         String translationKey,
         Optional<RegistryKey<LootTable>> lootTable,
-        FeatureSet requiredFeatures
+        FeatureSet requiredFeatures,
+        boolean allowedInPeaceful
     ) {
         this.factory = factory;
         this.spawnGroup = spawnGroup;
@@ -1339,6 +1391,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         this.translationKey = translationKey;
         this.lootTableKey = lootTable;
         this.requiredFeatures = requiredFeatures;
+        this.allowedInPeaceful = allowedInPeaceful;
     }
 
     @Nullable
@@ -1374,8 +1427,8 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     }
 
     public static <T extends Entity> Consumer<T> nbtCopier(Consumer<T> chained, World world, ItemStack stack, @Nullable LivingEntity spawner) {
-        NbtComponent nbtComponent = stack.getOrDefault(DataComponentTypes.ENTITY_DATA, NbtComponent.DEFAULT);
-        return !nbtComponent.isEmpty() ? chained.andThen(entity -> loadFromEntityNbt(world, spawner, entity, nbtComponent)) : chained;
+        TypedEntityData<EntityType<?>> typedEntityData = stack.get(DataComponentTypes.ENTITY_DATA);
+        return typedEntityData != null ? chained.andThen(entity -> loadFromEntityNbt(world, spawner, entity, typedEntityData)) : chained;
     }
 
     @Nullable
@@ -1435,15 +1488,14 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return 1.0 + VoxelShapes.calculateMaxOffset(Direction.Axis.Y, boundingBox, iterable, invertY ? -2.0 : -1.0);
     }
 
-    public static void loadFromEntityNbt(World world, @Nullable LivingEntity spawner, @Nullable Entity entity, NbtComponent nbt) {
+    public static void loadFromEntityNbt(World world, @Nullable LivingEntity spawner, @Nullable Entity entity, TypedEntityData<EntityType<?>> typedEntityData) {
         MinecraftServer minecraftServer = world.getServer();
         if (minecraftServer != null && entity != null) {
-            EntityType<?> entityType = nbt.getRegistryValueOfId(minecraftServer.getRegistryManager(), RegistryKeys.ENTITY_TYPE);
-            if (entity.getType() == entityType) {
-                if (world.isClient
+            if (entity.getType() == typedEntityData.getType()) {
+                if (world.isClient()
                     || !entity.getType().canPotentiallyExecuteCommands()
-                    || spawner instanceof PlayerEntity playerEntity && minecraftServer.getPlayerManager().isOperator(playerEntity.getGameProfile())) {
-                    nbt.applyToEntity(entity);
+                    || spawner instanceof PlayerEntity playerEntity && minecraftServer.getPlayerManager().isOperator(playerEntity.getPlayerConfigEntry())) {
+                    typedEntityData.applyToEntity(entity);
                 }
             }
         }
@@ -1521,6 +1573,12 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         );
     }
 
+    public static Optional<Entity> method_72384(EntityType<?> entityType, ReadView readView, World world, SpawnReason spawnReason) {
+        Optional<Entity> optional = Optional.ofNullable(entityType.create(world, spawnReason));
+        optional.ifPresent(entity -> entity.readData(readView));
+        return optional;
+    }
+
     public Box getSpawnBox(double x, double y, double z) {
         float f = this.spawnBoxScale * this.getWidth() / 2.0F;
         float g = this.spawnBoxScale * this.getHeight();
@@ -1561,17 +1619,39 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     }
 
     @Nullable
-    public static Entity loadEntityWithPassengers(ReadView view, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
-        return loadEntityFromData(view, world, reason).map(entityProcessor).map(entity -> {
-            for (ReadView readView2 : view.getListReadView("Passengers")) {
-                Entity entity2 = loadEntityWithPassengers(readView2, world, reason, entityProcessor);
-                if (entity2 != null) {
-                    entity2.startRiding(entity, true);
-                }
-            }
+    public static Entity method_72386(
+        EntityType<?> entityType, NbtCompound nbtCompound, World world, SpawnReason spawnReason, Function<Entity, Entity> function
+    ) {
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
+            return method_72385(entityType, NbtReadView.create(logging, world.getRegistryManager(), nbtCompound), world, spawnReason, function);
+        }
+    }
 
-            return (Entity)entity;
-        }).orElse(null);
+    @Nullable
+    public static Entity loadEntityWithPassengers(ReadView view, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
+        return loadEntityFromData(view, world, reason)
+            .map(entityProcessor)
+            .map(entity -> method_72383(entity, view, world, reason, entityProcessor))
+            .orElse(null);
+    }
+
+    @Nullable
+    public static Entity method_72385(EntityType<?> entityType, ReadView readView, World world, SpawnReason spawnReason, Function<Entity, Entity> function) {
+        return method_72389(entityType, readView, world, spawnReason)
+            .map(function)
+            .map(entity -> method_72383(entity, readView, world, spawnReason, function))
+            .orElse(null);
+    }
+
+    private static Entity method_72383(Entity entity, ReadView readView, World world, SpawnReason spawnReason, Function<Entity, Entity> function) {
+        for (ReadView readView2 : readView.getListReadView("Passengers")) {
+            Entity entity2 = loadEntityWithPassengers(readView2, world, spawnReason, function);
+            if (entity2 != null) {
+                entity2.startRiding(entity, true, false);
+            }
+        }
+
+        return entity;
     }
 
     public static Stream<Entity> streamFromData(ReadView.ListReadView view, World world, SpawnReason reason) {
@@ -1584,6 +1664,15 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     private static Optional<Entity> loadEntityFromData(ReadView view, World world, SpawnReason reason) {
         try {
             return getEntityFromData(view, world, reason);
+        } catch (RuntimeException runtimeException) {
+            LOGGER.warn("Exception loading entity: ", runtimeException);
+            return Optional.empty();
+        }
+    }
+
+    private static Optional<Entity> method_72389(EntityType<?> entityType, ReadView readView, World world, SpawnReason spawnReason) {
+        try {
+            return method_72384(entityType, readView, world, spawnReason);
         } catch (RuntimeException runtimeException) {
             LOGGER.warn("Exception loading entity: ", runtimeException);
             return Optional.empty();
@@ -1639,6 +1728,10 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return this.registryEntry;
     }
 
+    public boolean isAllowedInPeaceful() {
+        return this.allowedInPeaceful;
+    }
+
     private static EntityType.EntityFactory<BoatEntity> getBoatFactory(Supplier<Item> itemSupplier) {
         return (type, world) -> new BoatEntity(type, world, itemSupplier);
     }
@@ -1677,6 +1770,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             RegistryKey.of(RegistryKeys.LOOT_TABLE, registryKey.getValue().withPrefixedPath("entities/"))
         );
         private final RegistryKeyedValue<EntityType<?>, String> translationKey = registryKey -> Util.createTranslationKey("entity", registryKey.getValue());
+        private boolean allowedInPeaceful = true;
 
         private Builder(EntityType.EntityFactory<T> factory, SpawnGroup spawnGroup) {
             this.factory = factory;
@@ -1800,6 +1894,11 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             return this;
         }
 
+        public EntityType.Builder<T> notAllowedInPeaceful() {
+            this.allowedInPeaceful = false;
+            return this;
+        }
+
         public EntityType<T> build(RegistryKey<EntityType<?>> registryKey) {
             if (this.saveable) {
                 Util.getChoiceType(TypeReferences.ENTITY_TREE, registryKey.getValue().toString());
@@ -1819,7 +1918,8 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
                 this.trackingTickInterval,
                 this.translationKey.get(registryKey),
                 this.lootTable.get(registryKey),
-                this.requiredFeatures
+                this.requiredFeatures,
+                this.allowedInPeaceful
             );
         }
     }

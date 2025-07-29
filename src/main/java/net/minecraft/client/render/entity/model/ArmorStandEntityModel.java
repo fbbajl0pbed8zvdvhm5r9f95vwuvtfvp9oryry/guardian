@@ -94,12 +94,11 @@ public class ArmorStandEntityModel extends ArmorStandArmorEntityModel {
         this.shoulderStick.roll = (float) (Math.PI / 180.0) * armorStandEntityRenderState.bodyRotation.roll();
     }
 
-    @Override
-    public void setArmAngle(Arm arm, MatrixStack matrices) {
+    public void setArmAngle(ArmorStandEntityRenderState armorStandEntityRenderState, Arm arm, MatrixStack matrixStack) {
         ModelPart modelPart = this.getArm(arm);
         boolean bl = modelPart.visible;
         modelPart.visible = true;
-        super.setArmAngle(arm, matrices);
+        super.setArmAngle(armorStandEntityRenderState, arm, matrixStack);
         modelPart.visible = bl;
     }
 }

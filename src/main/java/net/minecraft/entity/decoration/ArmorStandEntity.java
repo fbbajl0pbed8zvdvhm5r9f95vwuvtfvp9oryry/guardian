@@ -201,7 +201,7 @@ public class ArmorStandEntity extends LivingEntity {
             return ActionResult.SUCCESS;
         }
 
-        if (player.getWorld().isClient) {
+        if (player.getWorld().isClient()) {
             return ActionResult.SUCCESS_SERVER;
         }
 
@@ -352,7 +352,7 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void handleStatus(byte status) {
         if (status == EntityStatuses.HIT_ARMOR_STAND) {
-            if (this.getWorld().isClient) {
+            if (this.getWorld().isClient()) {
                 this.getWorld()
                     .playSoundClient(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMOR_STAND_HIT, this.getSoundCategory(), 0.3F, 1.0F, false);
                 this.lastHitTime = this.getWorld().getTime();
@@ -649,7 +649,7 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public Vec3d getClientCameraPosVec(float tickProgress) {
         if (this.isMarker()) {
-            Box box = this.getDimensions(false).getBoxAt(this.getPos());
+            Box box = this.getDimensions(false).getBoxAt(this.comp_4424());
             BlockPos blockPos = this.getBlockPos();
             int i = Integer.MIN_VALUE;
 

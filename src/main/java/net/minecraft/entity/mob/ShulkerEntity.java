@@ -172,7 +172,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient && !this.hasVehicle() && !this.canStay(this.getBlockPos(), this.getAttachedFace())) {
+        if (!this.getWorld().isClient() && !this.hasVehicle() && !this.canStay(this.getBlockPos(), this.getAttachedFace())) {
             this.tryAttachOrTeleport();
         }
 
@@ -180,7 +180,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             this.moveEntities();
         }
 
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             if (this.teleportLerpTimer > 0) {
                 this.teleportLerpTimer--;
             } else {
@@ -235,7 +235,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             for (Entity entity : this.getWorld()
                 .getOtherEntities(
                     this,
-                    calculateBoundingBox(this.getScale(), direction, g, f, this.getPos()),
+                    calculateBoundingBox(this.getScale(), direction, g, f, this.comp_4424()),
                     EntityPredicates.EXCEPT_SPECTATOR.and(entityx -> !entityx.isConnectedThroughVehicle(this))
                 )) {
                 if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
@@ -259,20 +259,20 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force) {
+    public boolean startRiding(Entity entity, boolean force, boolean bl) {
         if (this.getWorld().isClient()) {
             this.lastAttachedBlock = null;
             this.teleportLerpTimer = 0;
         }
 
         this.setAttachedFace(Direction.DOWN);
-        return super.startRiding(entity, force);
+        return super.startRiding(entity, force, bl);
     }
 
     @Override
     public void stopRiding() {
         super.stopRiding();
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             this.lastAttachedBlock = this.getBlockPos();
         }
 
@@ -321,7 +321,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             if (!blockPos2.equals(blockPos)) {
                 this.dataTracker.set(PEEK_AMOUNT, (byte)0);
                 this.velocityDirty = true;
-                if (this.getWorld().isClient && !this.hasVehicle() && !blockPos2.equals(this.lastAttachedBlock)) {
+                if (this.getWorld().isClient() && !this.hasVehicle() && !blockPos2.equals(this.lastAttachedBlock)) {
                     this.lastAttachedBlock = blockPos;
                     this.teleportLerpTimer = 6;
                     this.lastRenderX = this.getX();
@@ -434,7 +434,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     private void spawnNewShulker() {
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.comp_4424();
         Box box = this.getBoundingBox();
         if (!this.isClosed() && this.tryTeleport()) {
             int i = this.getWorld().getEntitiesByType(EntityType.SHULKER, box.expand(8.0), Entity::isAlive).size();
@@ -477,7 +477,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     void setPeekAmount(int peekAmount) {
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.getAttributeInstance(EntityAttributes.ARMOR).removeModifier(COVERED_ARMOR_MODIFIER_ID);
             if (peekAmount == 0) {
                 this.getAttributeInstance(EntityAttributes.ARMOR).addPersistentModifier(COVERED_ARMOR_BONUS);

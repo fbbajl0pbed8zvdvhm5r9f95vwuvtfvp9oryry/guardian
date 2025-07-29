@@ -4,46 +4,30 @@ import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.BufferAllocator;
-import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
-    private final VertexConsumerProvider.Immediate parent;
     private final VertexConsumerProvider.Immediate plainDrawer = VertexConsumerProvider.immediate(new BufferAllocator(1536));
-    private int red = 255;
-    private int green = 255;
-    private int blue = 255;
-    private int alpha = 255;
-
-    public OutlineVertexConsumerProvider(VertexConsumerProvider.Immediate parent) {
-        this.parent = parent;
-    }
+    private int field_61740 = -1;
 
     @Override
     public VertexConsumer getBuffer(RenderLayer layer) {
         if (layer.isOutline()) {
             VertexConsumer vertexConsumer = this.plainDrawer.getBuffer(layer);
-            return new OutlineVertexConsumerProvider.OutlineVertexConsumer(vertexConsumer, this.red, this.green, this.blue, this.alpha);
+            return new OutlineVertexConsumerProvider.OutlineVertexConsumer(vertexConsumer, this.field_61740);
         } else {
-            VertexConsumer vertexConsumer2 = this.parent.getBuffer(layer);
             Optional<RenderLayer> optional = layer.getAffectedOutline();
             if (optional.isPresent()) {
-                VertexConsumer vertexConsumer3 = this.plainDrawer.getBuffer(optional.get());
-                OutlineVertexConsumerProvider.OutlineVertexConsumer outlineVertexConsumer = new OutlineVertexConsumerProvider.OutlineVertexConsumer(
-                    vertexConsumer3, this.red, this.green, this.blue, this.alpha
-                );
-                return VertexConsumers.union(outlineVertexConsumer, vertexConsumer2);
+                VertexConsumer vertexConsumer2 = this.plainDrawer.getBuffer(optional.get());
+                return new OutlineVertexConsumerProvider.OutlineVertexConsumer(vertexConsumer2, this.field_61740);
             } else {
-                return vertexConsumer2;
+                throw new IllegalStateException("Can't render an outline for this rendertype!");
             }
         }
     }
 
-    public void setColor(int red, int green, int blue, int alpha) {
-        this.red = red;
-        this.green = green;
-        this.blue = blue;
-        this.alpha = alpha;
+    public void setColor(int red) {
+        this.field_61740 = red;
     }
 
     public void draw() {
@@ -52,10 +36,6 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
 
     @Environment(EnvType.CLIENT)
     record OutlineVertexConsumer(VertexConsumer delegate, int color) implements VertexConsumer {
-        public OutlineVertexConsumer(VertexConsumer delegate, int red, int green, int blue, int alpha) {
-            this(delegate, ColorHelper.getArgb(alpha, red, green, blue));
-        }
-
         @Override
         public VertexConsumer vertex(float x, float y, float z) {
             this.delegate.vertex(x, y, z).color(this.color);

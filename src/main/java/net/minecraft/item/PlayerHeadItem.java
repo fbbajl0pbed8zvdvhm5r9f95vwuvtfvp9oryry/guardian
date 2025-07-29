@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.text.Text;
@@ -24,7 +23,7 @@ public class PlayerHeadItem extends VerticallyAttachableBlockItem {
     public void postProcessComponents(ItemStack stack) {
         ProfileComponent profileComponent = stack.get(DataComponentTypes.PROFILE);
         if (profileComponent != null && !profileComponent.isCompleted()) {
-            profileComponent.getFuture().thenAcceptAsync(profile -> stack.set(DataComponentTypes.PROFILE, profile), SkullBlockEntity.EXECUTOR);
+            profileComponent.getFuture().thenAcceptAsync(profile -> stack.set(DataComponentTypes.PROFILE, profile), ProfileComponent.field_61352);
         }
     }
 }

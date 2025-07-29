@@ -27,7 +27,7 @@ public class PistonBlockEntityRenderer implements BlockEntityRenderer<PistonBloc
     private final BlockRenderManager manager;
 
     public PistonBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.manager = ctx.getRenderManager();
+        this.manager = ctx.renderManager();
     }
 
     public void render(

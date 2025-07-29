@@ -297,8 +297,8 @@ public class WorldChunk extends Chunk {
         boolean bl3 = !blockState.isOf(block);
         boolean bl4 = (flags & 64) != 0;
         boolean bl5 = (flags & 256) == 0;
-        if (bl3 && blockState.hasBlockEntity()) {
-            if (!this.world.isClient && bl5) {
+        if (bl3 && blockState.hasBlockEntity() && !state.keepBlockEntityWhenReplacedWith(blockState)) {
+            if (!this.world.isClient() && bl5) {
                 BlockEntity blockEntity = this.world.getBlockEntity(pos);
                 if (blockEntity != null) {
                     blockEntity.onBlockReplaced(pos, blockState);
@@ -316,7 +316,7 @@ public class WorldChunk extends Chunk {
             return null;
         }
 
-        if (!this.world.isClient && (flags & 512) == 0) {
+        if (!this.world.isClient() && (flags & 512) == 0) {
             state.onBlockAdded(this.world, pos, blockState, bl4);
         }
 

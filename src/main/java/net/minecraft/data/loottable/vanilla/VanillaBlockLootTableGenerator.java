@@ -349,12 +349,6 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.MANGROVE_BUTTON);
         this.addDrop(Blocks.CHERRY_BUTTON);
         this.addDrop(Blocks.BAMBOO_BUTTON);
-        this.addDrop(Blocks.SKELETON_SKULL);
-        this.addDrop(Blocks.WITHER_SKELETON_SKULL);
-        this.addDrop(Blocks.ZOMBIE_HEAD);
-        this.addDrop(Blocks.CREEPER_HEAD);
-        this.addDrop(Blocks.DRAGON_HEAD);
-        this.addDrop(Blocks.PIGLIN_HEAD);
         this.addDrop(Blocks.ANVIL);
         this.addDrop(Blocks.CHIPPED_ANVIL);
         this.addDrop(Blocks.DAMAGED_ANVIL);
@@ -623,6 +617,13 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.WEATHERED_CUT_COPPER_STAIRS);
         this.addDrop(Blocks.OXIDIZED_CUT_COPPER_STAIRS);
         this.addDrop(Blocks.LIGHTNING_ROD);
+        this.addDrop(Blocks.EXPOSED_LIGHTNING_ROD);
+        this.addDrop(Blocks.WEATHERED_LIGHTNING_ROD);
+        this.addDrop(Blocks.OXIDIZED_LIGHTNING_ROD);
+        this.addDrop(Blocks.WAXED_LIGHTNING_ROD);
+        this.addDrop(Blocks.WAXED_EXPOSED_LIGHTNING_ROD);
+        this.addDrop(Blocks.WAXED_WEATHERED_LIGHTNING_ROD);
+        this.addDrop(Blocks.WAXED_OXIDIZED_LIGHTNING_ROD);
         this.addDrop(Blocks.POINTED_DRIPSTONE);
         this.addDrop(Blocks.DRIPSTONE_BLOCK);
         this.addDrop(Blocks.SPORE_BLOSSOM);
@@ -701,6 +702,14 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.WAXED_EXPOSED_COPPER_BULB);
         this.addDrop(Blocks.WAXED_WEATHERED_COPPER_BULB);
         this.addDrop(Blocks.WAXED_OXIDIZED_COPPER_BULB);
+        this.addDrop(Blocks.COPPER_GOLEM_STATUE);
+        this.addDrop(Blocks.EXPOSED_COPPER_GOLEM_STATUE);
+        this.addDrop(Blocks.WEATHERED_COPPER_GOLEM_STATUE);
+        this.addDrop(Blocks.OXIDIZED_COPPER_GOLEM_STATUE);
+        this.addDrop(Blocks.WAXED_COPPER_GOLEM_STATUE);
+        this.addDrop(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE);
+        this.addDrop(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE);
+        this.addDrop(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE);
         this.addDrop(Blocks.HEAVY_CORE);
         this.addDrop(Blocks.FIREFLY_BUSH);
         this.addDrop(Blocks.CACTUS_FLOWER);
@@ -962,6 +971,14 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.BEACON, block -> this.nameableContainerDrops(block));
         this.addDrop(Blocks.BREWING_STAND, block -> this.nameableContainerDrops(block));
         this.addDrop(Blocks.CHEST, block -> this.nameableContainerDrops(block));
+        this.addDrop(Blocks.COPPER_CHEST, block -> this.nameableContainerDrops(block));
+        this.addDrop(Blocks.EXPOSED_COPPER_CHEST, block -> this.nameableContainerDrops(block));
+        this.addDrop(Blocks.WEATHERED_COPPER_CHEST, block -> this.nameableContainerDrops(block));
+        this.addDrop(Blocks.OXIDIZED_COPPER_CHEST, block -> this.nameableContainerDrops(block));
+        this.addDrop(Blocks.WAXED_COPPER_CHEST, block -> this.nameableContainerDrops(block));
+        this.addDrop(Blocks.WAXED_EXPOSED_COPPER_CHEST, block -> this.nameableContainerDrops(block));
+        this.addDrop(Blocks.WAXED_WEATHERED_COPPER_CHEST, block -> this.nameableContainerDrops(block));
+        this.addDrop(Blocks.WAXED_OXIDIZED_COPPER_CHEST, block -> this.nameableContainerDrops(block));
         this.addDrop(Blocks.DISPENSER, block -> this.nameableContainerDrops(block));
         this.addDrop(Blocks.DROPPER, block -> this.nameableContainerDrops(block));
         this.addDrop(Blocks.ENCHANTING_TABLE, block -> this.nameableContainerDrops(block));
@@ -977,6 +994,18 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.LECTERN);
         this.addDrop(Blocks.SMITHING_TABLE);
         this.addDrop(Blocks.STONECUTTER);
+        this.addDrop(Blocks.ACACIA_SHELF);
+        this.addDrop(Blocks.BAMBOO_SHELF);
+        this.addDrop(Blocks.BIRCH_SHELF);
+        this.addDrop(Blocks.CHERRY_SHELF);
+        this.addDrop(Blocks.CRIMSON_SHELF);
+        this.addDrop(Blocks.DARK_OAK_SHELF);
+        this.addDrop(Blocks.JUNGLE_SHELF);
+        this.addDrop(Blocks.MANGROVE_SHELF);
+        this.addDrop(Blocks.OAK_SHELF);
+        this.addDrop(Blocks.PALE_OAK_SHELF);
+        this.addDrop(Blocks.SPRUCE_SHELF);
+        this.addDrop(Blocks.WARPED_SHELF);
         this.addDrop(Blocks.BELL, this::drops);
         this.addDrop(Blocks.LANTERN, this::drops);
         this.addDrop(Blocks.SOUL_LANTERN, this::drops);
@@ -1033,6 +1062,12 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                     )
                 )
         );
+        this.addDrop(Blocks.SKELETON_SKULL, this::method_73065);
+        this.addDrop(Blocks.WITHER_SKELETON_SKULL, this::method_73065);
+        this.addDrop(Blocks.ZOMBIE_HEAD, this::method_73065);
+        this.addDrop(Blocks.CREEPER_HEAD, this::method_73065);
+        this.addDrop(Blocks.PIGLIN_HEAD, this::method_73065);
+        this.addDrop(Blocks.DRAGON_HEAD, this::method_73065);
         this.addDrop(Blocks.BEE_NEST, block -> this.beeNestDrops(block));
         this.addDrop(Blocks.BEEHIVE, block -> this.beehiveDrops(block));
         this.addDrop(Blocks.OAK_LEAVES, block -> this.oakLeavesDrops(block, Blocks.OAK_SAPLING, SAPLING_DROP_CHANCE));
@@ -1556,6 +1591,23 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                         )
                 )
         );
+    }
+
+    private LootTable.Builder method_73065(Block block) {
+        return LootTable.builder()
+            .pool(
+                this.addSurvivesExplosionCondition(
+                    block,
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            ItemEntry.builder(block)
+                                .apply(
+                                    CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME)
+                                )
+                        )
+                )
+            );
     }
 }
 

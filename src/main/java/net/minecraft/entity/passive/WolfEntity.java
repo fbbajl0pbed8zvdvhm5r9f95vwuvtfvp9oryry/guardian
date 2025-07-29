@@ -299,14 +299,14 @@ public class WolfEntity extends TameableEntity implements Angerable {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.getWorld().isClient && this.furWet && !this.canShakeWaterOff && !this.isNavigating() && this.isOnGround()) {
+        if (!this.getWorld().isClient() && this.furWet && !this.canShakeWaterOff && !this.isNavigating() && this.isOnGround()) {
             this.canShakeWaterOff = true;
             this.shakeProgress = 0.0F;
             this.lastShakeProgress = 0.0F;
             this.getWorld().sendEntityStatus(this, EntityStatuses.SHAKE_OFF_WATER);
         }
 
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.tickAngerLogic((ServerWorld)this.getWorld(), true);
         }
     }
@@ -324,7 +324,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
 
             if (this.isTouchingWaterOrRain()) {
                 this.furWet = true;
-                if (this.canShakeWaterOff && !this.getWorld().isClient) {
+                if (this.canShakeWaterOff && !this.getWorld().isClient()) {
                     this.getWorld().sendEntityStatus(this, EntityStatuses.RESET_WOLF_SHAKE);
                     this.resetShake();
                 }
@@ -511,7 +511,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
                 itemStack.decrementUnlessCreative(1, player);
                 return ActionResult.SUCCESS;
             }
-        } else if (!this.getWorld().isClient && itemStack.isOf(Items.BONE) && !this.hasAngerTime()) {
+        } else if (!this.getWorld().isClient() && itemStack.isOf(Items.BONE) && !this.hasAngerTime()) {
             itemStack.decrementUnlessCreative(1, player);
             this.tryTame(player);
             return ActionResult.SUCCESS_SERVER;

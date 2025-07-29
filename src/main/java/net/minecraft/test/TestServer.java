@@ -1,7 +1,6 @@
 package net.minecraft.test;
 
 import com.google.common.base.Stopwatch;
-import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.yggdrasil.ServicesKeySet;
 import com.mojang.brigadier.StringReader;
 import com.mojang.logging.LogUtils;
@@ -16,6 +15,7 @@ import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import java.util.stream.Stream.Builder;
 import javax.annotation.Nullable;
+import net.minecraft.class_6306$class_11706;
 import net.minecraft.command.argument.RegistrySelectorArgumentType;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.registry.CombinedDynamicRegistries;
@@ -31,10 +31,10 @@ import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.SaveLoader;
 import net.minecraft.server.SaveLoading;
-import net.minecraft.server.WorldGenerationProgressLogger;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ApiServices;
@@ -49,6 +49,7 @@ import net.minecraft.util.profiler.log.DebugSampleLog;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
+import net.minecraft.world.chunk.LoggingChunkLoadProgress;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.dimension.DimensionOptionsRegistryHolder;
 import net.minecraft.world.gen.GeneratorOptions;
@@ -62,7 +63,7 @@ public class TestServer extends MinecraftServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int RESULT_STRING_LOG_INTERVAL = 20;
     private static final int TEST_POS_XZ_RANGE = 14999992;
-    private static final ApiServices NONE_API_SERVICES = new ApiServices(null, ServicesKeySet.EMPTY, null, null);
+    private static final ApiServices NONE_API_SERVICES = new ApiServices(null, ServicesKeySet.EMPTY, null, new class_6306$class_11706());
     private static final FeatureSet ENABLED_FEATURES = FeatureFlags.FEATURE_MANAGER
         .getFeatureSet()
         .subtract(FeatureSet.of(FeatureFlags.REDSTONE_EXPERIMENTS, FeatureFlags.MINECART_IMPROVEMENTS));
@@ -125,7 +126,9 @@ public class TestServer extends MinecraftServer {
     private TestServer(
         Thread serverThread, LevelStorage.Session session, ResourcePackManager dataPackManager, SaveLoader saveLoader, Optional<String> tests, boolean verify
     ) {
-        super(serverThread, session, dataPackManager, saveLoader, Proxy.NO_PROXY, Schemas.getFixer(), NONE_API_SERVICES, WorldGenerationProgressLogger::create);
+        super(
+            serverThread, session, dataPackManager, saveLoader, Proxy.NO_PROXY, Schemas.getFixer(), NONE_API_SERVICES, LoggingChunkLoadProgress.withoutPlayer()
+        );
         this.tests = tests;
         this.verify = verify;
     }
@@ -320,7 +323,7 @@ public class TestServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isHost(GameProfile profile) {
+    public boolean isHost(PlayerConfigEntry playerConfigEntry) {
         return false;
     }
 }

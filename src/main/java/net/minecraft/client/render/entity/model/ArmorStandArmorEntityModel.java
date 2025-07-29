@@ -20,7 +20,12 @@ public class ArmorStandArmorEntityModel extends BipedEntityModel<ArmorStandEntit
         super(modelPart);
     }
 
-    public static TexturedModelData getTexturedModelData(Dilation dilation) {
+    public static EquipmentModelData<TexturedModelData> method_72830(Dilation dilation, Dilation dilation2) {
+        return createEquipmentModelData(ArmorStandArmorEntityModel::getTexturedModelData, dilation, dilation2)
+            .map(modelData -> TexturedModelData.of(modelData, 64, 32));
+    }
+
+    private static ModelData getTexturedModelData(Dilation dilation) {
         ModelData modelData = BipedEntityModel.getModelData(dilation, 0.0F);
         ModelPartData modelPartData = modelData.getRoot();
         ModelPartData modelPartData2 = modelPartData.addChild(
@@ -43,7 +48,7 @@ public class ArmorStandArmorEntityModel extends BipedEntityModel<ArmorStandEntit
             ModelPartBuilder.create().uv(0, 16).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation.add(-0.1F)),
             ModelTransform.origin(1.9F, 11.0F, 0.0F)
         );
-        return TexturedModelData.of(modelData, 64, 32);
+        return modelData;
     }
 
     public void setAngles(ArmorStandEntityRenderState armorStandEntityRenderState) {

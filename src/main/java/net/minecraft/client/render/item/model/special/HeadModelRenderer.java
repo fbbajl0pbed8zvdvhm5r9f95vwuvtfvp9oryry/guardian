@@ -8,12 +8,12 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5598$class_11652;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.Identifier;
@@ -41,7 +41,10 @@ public class HeadModelRenderer implements SimpleSpecialModelRenderer {
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.translate(0.5F, 0.0F, 0.5F);
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        this.model.setHeadRotation(this.animation, 180.0F, 0.0F);
+        class_5598$class_11652 lvt3 = new class_5598$class_11652();
+        lvt3.field_61681 = this.animation;
+        lvt3.field_61682 = 180.0F;
+        this.model.setAngles(lvt3);
         this.model.getRootPart().collectVertices(matrixStack, vertices);
     }
 
@@ -67,8 +70,8 @@ public class HeadModelRenderer implements SimpleSpecialModelRenderer {
 
         @Nullable
         @Override
-        public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
-            SkullBlockEntityModel skullBlockEntityModel = SkullBlockEntityRenderer.getModels(entityModels, this.kind);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
+            SkullBlockEntityModel skullBlockEntityModel = SkullBlockEntityRenderer.getModels(context.entityModelSet(), this.kind);
             Identifier identifier = this.textureOverride.<Identifier>map(id -> id.withPath(texture -> "textures/entity/" + texture + ".png")).orElse(null);
             if (skullBlockEntityModel == null) {
                 return null;

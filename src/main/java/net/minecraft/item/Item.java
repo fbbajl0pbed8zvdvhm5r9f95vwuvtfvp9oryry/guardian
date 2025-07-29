@@ -38,6 +38,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.TypedEntityData;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
@@ -48,6 +49,7 @@ import net.minecraft.item.equipment.trim.ArmorTrimMaterial;
 import net.minecraft.item.map.MapState;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -83,6 +85,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import org.slf4j.Logger;
@@ -431,7 +434,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
             return false;
         }
 
-        if (!world.isClient && state.getHardness(world, pos) != 0.0F && toolComponent.damagePerBlock() > 0) {
+        if (!world.isClient() && state.getHardness(world, pos) != 0.0F && toolComponent.damagePerBlock() > 0) {
             stack.damage(toolComponent.damagePerBlock(), miner, EquipmentSlot.MAINHAND);
         }
 
@@ -762,6 +765,10 @@ public class Item implements ToggleableFeature, ItemConvertible {
             return material.applySwordSettings(this, attackDamage, attackSpeed);
         }
 
+        public Item.Settings spawnEgg(EntityType<?> entityType) {
+            return this.component(DataComponentTypes.ENTITY_DATA, TypedEntityData.create(entityType, new NbtCompound()));
+        }
+
         public Item.Settings armor(ArmorMaterial material, EquipmentType type) {
             return this.maxDamage(type.getMaxDamage(material.durability()))
                 .attributeModifiers(material.createAttributeModifiers(type))
@@ -882,6 +889,11 @@ public class Item implements ToggleableFeature, ItemConvertible {
             public MapState getMapState(MapIdComponent mapIdComponent) {
                 return null;
             }
+
+            @Override
+            public boolean isDifficultyPeaceful() {
+                return false;
+            }
         };
 
         @Nullable
@@ -891,6 +903,8 @@ public class Item implements ToggleableFeature, ItemConvertible {
 
         @Nullable
         MapState getMapState(MapIdComponent mapIdComponent);
+
+        boolean isDifficultyPeaceful();
 
         static Item.TooltipContext create(@Nullable final World world) {
             return world == null ? DEFAULT : new Item.TooltipContext() {
@@ -907,6 +921,11 @@ public class Item implements ToggleableFeature, ItemConvertible {
                 @Override
                 public MapState getMapState(MapIdComponent mapIdComponent) {
                     return world.getMapState(mapIdComponent);
+                }
+
+                @Override
+                public boolean isDifficultyPeaceful() {
+                    return world.getDifficulty() == Difficulty.PEACEFUL;
                 }
             };
         }
@@ -927,6 +946,11 @@ public class Item implements ToggleableFeature, ItemConvertible {
                 @Override
                 public MapState getMapState(MapIdComponent mapIdComponent) {
                     return null;
+                }
+
+                @Override
+                public boolean isDifficultyPeaceful() {
+                    return false;
                 }
             };
         }

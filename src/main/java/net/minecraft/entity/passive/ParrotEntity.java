@@ -183,7 +183,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     @Override
     public void tickMovement() {
         if (this.songSource == null
-            || !this.songSource.isWithinDistance(this.getPos(), 3.46)
+            || !this.songSource.isWithinDistance(this.comp_4424(), 3.46)
             || !this.getWorld().getBlockState(this.songSource).isOf(Blocks.JUKEBOX)) {
             this.songPlaying = false;
             this.songSource = null;
@@ -262,7 +262,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
                     );
             }
 
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 if (this.random.nextInt(10) == 0) {
                     this.setTamedBy(player);
                     this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
@@ -274,7 +274,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
             return ActionResult.SUCCESS;
         } else if (!itemStack.isIn(ItemTags.PARROT_POISONOUS_FOOD)) {
             if (!this.isInAir() && this.isTamed() && this.isOwner(player)) {
-                if (!this.getWorld().isClient) {
+                if (!this.getWorld().isClient()) {
                     this.setSitting(!this.isSitting());
                 }
 

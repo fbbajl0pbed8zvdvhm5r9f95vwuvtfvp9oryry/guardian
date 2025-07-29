@@ -489,7 +489,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
         if (button == 0) {
             double d = mouseX - this.x;
             double e = mouseY - this.y;
@@ -506,7 +506,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button, bl);
     }
 
     @Override

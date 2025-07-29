@@ -7,7 +7,6 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.Locale;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -166,8 +165,8 @@ public class TrueTypeFont implements Font {
         }
 
         @Override
-        public BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter) {
-            return glyphRendererGetter.apply(
+        public BakedGlyph bake(GlyphBaker glyphBaker) {
+            return glyphBaker.bake(
                 new RenderableGlyph() {
                     @Override
                     public int getWidth() {

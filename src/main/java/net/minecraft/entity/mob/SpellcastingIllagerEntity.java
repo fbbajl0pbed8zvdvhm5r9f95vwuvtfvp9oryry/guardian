@@ -57,7 +57,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     }
 
     public boolean isSpellcasting() {
-        return this.getWorld().isClient ? this.dataTracker.get(SPELL) > 0 : this.spellTicks > 0;
+        return this.getWorld().isClient() ? this.dataTracker.get(SPELL) > 0 : this.spellTicks > 0;
     }
 
     public void setSpell(SpellcastingIllagerEntity.Spell spell) {
@@ -66,7 +66,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     }
 
     protected SpellcastingIllagerEntity.Spell getSpell() {
-        return !this.getWorld().isClient ? this.spell : SpellcastingIllagerEntity.Spell.byId(this.dataTracker.get(SPELL));
+        return !this.getWorld().isClient() ? this.spell : SpellcastingIllagerEntity.Spell.byId(this.dataTracker.get(SPELL));
     }
 
     @Override
@@ -80,7 +80,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient && this.isSpellcasting()) {
+        if (this.getWorld().isClient() && this.isSpellcasting()) {
             SpellcastingIllagerEntity.Spell spell = this.getSpell();
             float f = (float)spell.particleVelocity[0];
             float g = (float)spell.particleVelocity[1];

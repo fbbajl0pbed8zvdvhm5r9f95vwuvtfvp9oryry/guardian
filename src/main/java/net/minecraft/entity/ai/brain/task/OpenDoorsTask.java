@@ -122,7 +122,7 @@ public class OpenDoorsTask {
             : otherMobs.get()
                 .stream()
                 .filter(mob -> mob.getType() == entity.getType())
-                .filter(mob -> pos.isWithinDistance(mob.getPos(), 2.0))
+                .filter(mob -> pos.isWithinDistance(mob.comp_4424(), 2.0))
                 .anyMatch(mob -> hasReached(mob.getBrain(), pos));
     }
 
@@ -146,7 +146,7 @@ public class OpenDoorsTask {
     }
 
     private static boolean cannotReachDoor(ServerWorld world, LivingEntity entity, GlobalPos doorPos) {
-        return doorPos.dimension() != world.getRegistryKey() || !doorPos.pos().isWithinDistance(entity.getPos(), 3.0);
+        return doorPos.dimension() != world.getRegistryKey() || !doorPos.pos().isWithinDistance(entity.comp_4424(), 3.0);
     }
 
     private static Optional<Set<GlobalPos>> storePos(

@@ -62,9 +62,9 @@ public class DecorationItem extends Item {
 
         EntityType.<AbstractDecorationEntity>copier(world, itemStack, playerEntity).accept(abstractDecorationEntity);
         if (abstractDecorationEntity.canStayAttached()) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 abstractDecorationEntity.onPlace();
-                world.emitGameEvent(playerEntity, GameEvent.ENTITY_PLACE, abstractDecorationEntity.getPos());
+                world.emitGameEvent(playerEntity, GameEvent.ENTITY_PLACE, abstractDecorationEntity.comp_4424());
                 world.spawnEntity(abstractDecorationEntity);
             }
 

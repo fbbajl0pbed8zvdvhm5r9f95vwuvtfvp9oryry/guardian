@@ -193,7 +193,7 @@ public class LocateCommand {
                     .withHoverEvent(new HoverEvent.ShowText(Text.translatable("chat.coordinates.tooltip")))
             );
         source.sendFeedback(() -> Text.translatable(successMessage, entryString, text, i), false);
-        LOGGER.info("Locating element " + entryString + " took " + timeTaken.toMillis() + " ms");
+        LOGGER.info("Locating element {} took {} ms", entryString, timeTaken.toMillis());
         return i;
     }
 

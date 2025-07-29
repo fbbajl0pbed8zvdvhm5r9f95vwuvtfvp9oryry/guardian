@@ -63,7 +63,7 @@ public class DynamicUniformStorage<T extends DynamicUniformStorage.Uploadable> i
 
         if (this.size >= this.capacity) {
             int i = this.capacity * 2;
-            LOGGER.info("Resizing " + this.name + ", capacity limit of {} reached during a single frame. New capacity will be {}.", this.capacity, i);
+            LOGGER.info("Resizing {}, capacity limit of {} reached during a single frame. New capacity will be {}.", this.name, this.capacity, i);
             this.growBuffer(i);
         }
 
@@ -87,7 +87,7 @@ public class DynamicUniformStorage<T extends DynamicUniformStorage.Uploadable> i
 
         if (this.size + values.length > this.capacity) {
             int i = MathHelper.smallestEncompassingPowerOfTwo(Math.max(this.capacity + 1, values.length));
-            LOGGER.info("Resizing " + this.name + ", capacity limit of {} reached during a single frame. New capacity will be {}.", this.capacity, i);
+            LOGGER.info("Resizing {}, capacity limit of {} reached during a single frame. New capacity will be {}.", this.name, this.capacity, i);
             this.growBuffer(i);
         }
 

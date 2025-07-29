@@ -4,8 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.spawner.MobSpawnerLogic;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
@@ -15,10 +17,10 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpawnerBlockEntity> {
-    private final EntityRenderDispatcher entityRenderDispatcher;
+    private final EntityRenderManager entityRenderDispatcher;
 
     public MobSpawnerBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.entityRenderDispatcher = ctx.getEntityRenderDispatcher();
+        this.entityRenderDispatcher = ctx.entityRenderDispatcher();
     }
 
     public void render(
@@ -33,7 +35,6 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
                     f,
                     matrixStack,
                     vertexConsumerProvider,
-                    i,
                     entity,
                     this.entityRenderDispatcher,
                     mobSpawnerLogic.getLastRotation(),
@@ -47,11 +48,10 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
         float tickProgress,
         MatrixStack matrices,
         VertexConsumerProvider vertexConsumers,
-        int light,
         Entity entity,
-        EntityRenderDispatcher entityRenderDispatcher,
-        double lastRotation,
-        double rotation
+        EntityRenderManager entityRenderManager,
+        double d,
+        double e
     ) {
         matrices.push();
         matrices.translate(0.5F, 0.0F, 0.5F);
@@ -62,11 +62,12 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
         }
 
         matrices.translate(0.0F, 0.4F, 0.0F);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float)MathHelper.lerp(tickProgress, lastRotation, rotation) * 10.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float)MathHelper.lerp(tickProgress, d, e) * 10.0F));
         matrices.translate(0.0F, -0.2F, 0.0F);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-30.0F));
         matrices.scale(f, f, f);
-        entityRenderDispatcher.render(entity, 0.0, 0.0, 0.0, tickProgress, matrices, vertexConsumers, light);
+        EntityRenderState entityRenderState = entityRenderManager.getAndUpdateRenderState(entity, tickProgress);
+        entityRenderManager.render(entityRenderState, 0.0, 0.0, 0.0, matrices, MinecraftClient.getInstance().gameRenderer.getEntityRenderCommandQueue());
         matrices.pop();
     }
 }

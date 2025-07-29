@@ -69,7 +69,7 @@ public class LeashKnotEntity extends BlockAttachedEntity {
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             return ActionResult.SUCCESS;
         }
 

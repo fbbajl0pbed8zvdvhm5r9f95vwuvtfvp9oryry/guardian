@@ -551,11 +551,11 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     }
 
     @Override
-    protected void eat(PlayerEntity player, Hand hand, ItemStack stack) {
-        if (stack.isOf(Items.TROPICAL_FISH_BUCKET)) {
-            player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, new ItemStack(Items.WATER_BUCKET)));
+    protected void eat(PlayerEntity playerEntity, Hand hand, ItemStack itemStack) {
+        if (itemStack.isOf(Items.TROPICAL_FISH_BUCKET)) {
+            playerEntity.setStackInHand(hand, ItemUsage.exchangeStack(itemStack, playerEntity, new ItemStack(Items.WATER_BUCKET)));
         } else {
-            super.eat(player, hand, stack);
+            super.eat(playerEntity, hand, itemStack);
         }
     }
 

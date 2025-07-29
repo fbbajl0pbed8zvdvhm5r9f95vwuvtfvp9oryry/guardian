@@ -6,6 +6,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5598$class_11652;
 import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.SkullBlock;
@@ -16,6 +17,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.DragonHeadEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -61,7 +63,7 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
     }
 
     public SkullBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        LoadedEntityModels loadedEntityModels = context.getLoadedEntityModels();
+        LoadedEntityModels loadedEntityModels = context.loadedEntityModels();
         this.models = Util.memoize(type -> getModels(loadedEntityModels, type));
     }
 
@@ -100,9 +102,32 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
 
         matrices.scale(-1.0F, -1.0F, 1.0F);
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(renderLayer);
-        model.setHeadRotation(animationProgress, yaw, 0.0F);
+        class_5598$class_11652 lvt9 = new class_5598$class_11652();
+        lvt9.field_61681 = animationProgress;
+        lvt9.field_61682 = yaw;
+        model.setAngles(lvt9);
         model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
         matrices.pop();
+    }
+
+    public static void method_72958(
+        float f,
+        float g,
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
+        int i,
+        SkullBlockEntityModel skullBlockEntityModel,
+        RenderLayer renderLayer,
+        int j
+    ) {
+        matrixStack.push();
+        matrixStack.translate(0.5F, 0.0F, 0.5F);
+        matrixStack.scale(-1.0F, -1.0F, 1.0F);
+        class_5598$class_11652 lvt8 = new class_5598$class_11652();
+        lvt8.field_61681 = g;
+        lvt8.field_61682 = f;
+        entityRenderCommandQueue.pushModel(skullBlockEntityModel, lvt8, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, j);
+        matrixStack.pop();
     }
 
     public static RenderLayer getRenderLayer(SkullBlock.SkullType type, @Nullable ProfileComponent profile) {

@@ -5,7 +5,6 @@ import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,21 +44,17 @@ public class TextRenderer {
      * The font height of the text that is rendered by the text renderer.
      */
     public final int fontHeight = 9;
-    public final Random random = Random.create();
-    private final Function<Identifier, FontStorage> fontStorageAccessor;
-    final boolean validateAdvance;
+    private final Random random = Random.create();
+    final TextRenderer.GlyphsProvider fonts;
     private final TextHandler handler;
 
-    public TextRenderer(Function<Identifier, FontStorage> fontStorageAccessor, boolean validateAdvance) {
-        this.fontStorageAccessor = fontStorageAccessor;
-        this.validateAdvance = validateAdvance;
-        this.handler = new TextHandler(
-            (codePoint, style) -> this.getFontStorage(style.getFont()).getGlyph(codePoint, this.validateAdvance).getAdvance(style.isBold())
-        );
+    public TextRenderer(TextRenderer.GlyphsProvider fonts) {
+        this.fonts = fonts;
+        this.handler = new TextHandler((codePoint, style) -> this.getGlyphs(style.getFont()).get(codePoint).glyph().getAdvance(style.isBold()));
     }
 
-    FontStorage getFontStorage(Identifier id) {
-        return this.fontStorageAccessor.apply(id);
+    private GlyphProvider getGlyphs(Identifier fontId) {
+        return this.fonts.getGlyphs(fontId);
     }
 
     public String mirror(String text) {
@@ -146,12 +141,11 @@ public class TextRenderer {
                     int l = j;
                     text.accept((index, style, codePoint) -> {
                         boolean bl = style.isBold();
-                        FontStorage fontStorage = this.getFontStorage(style.getFont());
-                        Glyph glyph = fontStorage.getGlyph(codePoint, this.validateAdvance);
-                        drawer.x = fs[0] + k * glyph.getShadowOffset();
-                        drawer.y = y + l * glyph.getShadowOffset();
-                        fs[0] += glyph.getAdvance(bl);
-                        return drawer.accept(index, style.withColor(outlineColor), codePoint);
+                        OnceBakedGlyph onceBakedGlyph = this.getGlyph(codePoint, style);
+                        drawer.x = fs[0] + k * onceBakedGlyph.glyph().getShadowOffset();
+                        drawer.y = y + l * onceBakedGlyph.glyph().getShadowOffset();
+                        fs[0] += onceBakedGlyph.glyph().getAdvance(bl);
+                        return drawer.accept(index, style.withColor(outlineColor), onceBakedGlyph);
                     });
                 }
             }
@@ -166,6 +160,17 @@ public class TextRenderer {
         TextRenderer.Drawer drawer2 = new TextRenderer.Drawer(x, y, color, false);
         text.accept(drawer2);
         drawer2.draw(TextRenderer.GlyphDrawer.drawing(vertexConsumers, matrix, TextRenderer.TextLayerType.POLYGON_OFFSET, light));
+    }
+
+    OnceBakedGlyph getGlyph(int codePoint, Style style) {
+        GlyphProvider glyphProvider = this.getGlyphs(style.getFont());
+        OnceBakedGlyph onceBakedGlyph = glyphProvider.get(codePoint);
+        if (style.isObfuscated() && codePoint != 32) {
+            int i = MathHelper.ceil(onceBakedGlyph.glyph().getAdvance(false));
+            onceBakedGlyph = glyphProvider.getObfuscated(this.random, i);
+        }
+
+        return onceBakedGlyph;
     }
 
     public TextRenderer.GlyphDrawable prepare(String string, float x, float y, int color, boolean shadow, int backgroundColor) {
@@ -347,18 +352,22 @@ public class TextRenderer {
 
         @Override
         public boolean accept(int index, Style style, int codePoint) {
-            FontStorage fontStorage = TextRenderer.this.getFontStorage(style.getFont());
-            Glyph glyph = fontStorage.getGlyph(codePoint, TextRenderer.this.validateAdvance);
-            BakedGlyph bakedGlyph = style.isObfuscated() && codePoint != 32 ? fontStorage.getObfuscatedBakedGlyph(glyph) : fontStorage.getBaked(codePoint);
+            OnceBakedGlyph onceBakedGlyph = TextRenderer.this.getGlyph(codePoint, style);
+            return this.accept(index, style, onceBakedGlyph);
+        }
+
+        public boolean accept(int index, Style style, OnceBakedGlyph glyph) {
+            Glyph glyph2 = glyph.glyph();
+            BakedGlyph bakedGlyph = glyph.bakedGlyph();
             boolean bl = style.isBold();
             TextColor textColor = style.getColor();
             int i = this.getRenderColor(textColor);
             int j = this.getShadowColor(style, i);
-            float f = glyph.getAdvance(bl);
+            float f = glyph2.getAdvance(bl);
             float g = index == 0 ? this.x - 1.0F : this.x;
-            float h = glyph.getShadowOffset();
+            float h = glyph2.getShadowOffset();
             if (!(bakedGlyph instanceof EmptyBakedGlyph)) {
-                float k = bl ? glyph.getBoldOffset() : 0.0F;
+                float k = bl ? glyph2.getBoldOffset() : 0.0F;
                 this.addGlyph(new BakedGlyph.DrawnGlyph(this.x, this.y, i, j, bakedGlyph, style, k, h));
             }
 
@@ -377,12 +386,11 @@ public class TextRenderer {
 
         @Override
         public void draw(TextRenderer.GlyphDrawer glyphDrawer) {
-            BakedGlyph bakedGlyph = null;
+            BakedGlyph bakedGlyph = TextRenderer.this.fonts.defaultGlyph().bakedGlyph();
             if (ColorHelper.getAlpha(this.backgroundColor) != 0) {
                 BakedGlyph.Rectangle rectangle = new BakedGlyph.Rectangle(
                     this.minBackgroundX, this.minBackgroundY, this.maxBackgroundX, this.maxBackgroundY, -0.01F, this.backgroundColor
                 );
-                bakedGlyph = TextRenderer.this.getFontStorage(Style.DEFAULT_FONT_ID).getRectangleBakedGlyph();
                 glyphDrawer.drawRectangle(bakedGlyph, rectangle);
             }
 
@@ -391,10 +399,6 @@ public class TextRenderer {
             }
 
             if (this.rectangles != null) {
-                if (bakedGlyph == null) {
-                    bakedGlyph = TextRenderer.this.getFontStorage(Style.DEFAULT_FONT_ID).getRectangleBakedGlyph();
-                }
-
                 for (BakedGlyph.Rectangle rectangle2 : this.rectangles) {
                     glyphDrawer.drawRectangle(bakedGlyph, rectangle2);
                 }
@@ -469,6 +473,13 @@ public class TextRenderer {
         void drawGlyph(BakedGlyph.DrawnGlyph glyph);
 
         void drawRectangle(BakedGlyph bakedGlyph, BakedGlyph.Rectangle rect);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface GlyphsProvider {
+        GlyphProvider getGlyphs(Identifier fontId);
+
+        OnceBakedGlyph defaultGlyph();
     }
 
     @Environment(EnvType.CLIENT)

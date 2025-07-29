@@ -665,6 +665,10 @@ public abstract class AbstractBlock implements ToggleableFeature {
         return this.requiredFeatures;
     }
 
+    protected boolean keepBlockEntityWhenReplacedWith(BlockState state) {
+        return false;
+    }
+
     /**
      * {@return {@code state} rotated by {@code rotation}}
      * 
@@ -862,7 +866,7 @@ public abstract class AbstractBlock implements ToggleableFeature {
      * @see AbstractBlockState#getComparatorOutput
      * @see #hasComparatorOutput
      */
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         return 0;
     }
 
@@ -1354,8 +1358,8 @@ public abstract class AbstractBlock implements ToggleableFeature {
             return this.getBlock().hasComparatorOutput(this.asBlockState());
         }
 
-        public int getComparatorOutput(World world, BlockPos pos) {
-            return this.getBlock().getComparatorOutput(this.asBlockState(), world, pos);
+        public int getComparatorOutput(World world, BlockPos pos, Direction direction) {
+            return this.getBlock().getComparatorOutput(this.asBlockState(), world, pos, direction);
         }
 
         public float getHardness(BlockView world, BlockPos pos) {
@@ -1585,6 +1589,10 @@ public abstract class AbstractBlock implements ToggleableFeature {
 
         public boolean hasBlockEntity() {
             return this.getBlock() instanceof BlockEntityProvider;
+        }
+
+        public boolean keepBlockEntityWhenReplacedWith(BlockState state) {
+            return this.getBlock().keepBlockEntityWhenReplacedWith(state);
         }
 
         @Nullable

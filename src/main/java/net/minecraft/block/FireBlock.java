@@ -489,6 +489,16 @@ public class FireBlock extends AbstractFireBlock {
         fireBlock.registerFlammableBlock(Blocks.GLOW_LICHEN, 15, 100);
         fireBlock.registerFlammableBlock(Blocks.FIREFLY_BUSH, 60, 100);
         fireBlock.registerFlammableBlock(Blocks.BUSH, 60, 100);
+        fireBlock.registerFlammableBlock(Blocks.ACACIA_SHELF, 30, 20);
+        fireBlock.registerFlammableBlock(Blocks.BAMBOO_SHELF, 30, 20);
+        fireBlock.registerFlammableBlock(Blocks.BIRCH_SHELF, 30, 20);
+        fireBlock.registerFlammableBlock(Blocks.CHERRY_SHELF, 30, 20);
+        fireBlock.registerFlammableBlock(Blocks.DARK_OAK_SHELF, 30, 20);
+        fireBlock.registerFlammableBlock(Blocks.JUNGLE_SHELF, 30, 20);
+        fireBlock.registerFlammableBlock(Blocks.MANGROVE_SHELF, 30, 20);
+        fireBlock.registerFlammableBlock(Blocks.OAK_SHELF, 30, 20);
+        fireBlock.registerFlammableBlock(Blocks.PALE_OAK_SHELF, 30, 20);
+        fireBlock.registerFlammableBlock(Blocks.SPRUCE_SHELF, 30, 20);
     }
 }
 

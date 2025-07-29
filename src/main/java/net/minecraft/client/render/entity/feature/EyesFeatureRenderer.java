@@ -4,8 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -17,9 +16,10 @@ public abstract class EyesFeatureRenderer<S extends EntityRenderState, M extends
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, S state, float limbAngle, float limbDistance) {
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(this.getEyesTexture());
-        this.getContextModel().render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
+    public void render(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, S state, float limbAngle, float limbDistance) {
+        entityRenderCommandQueue.pushModel(
+            this.getContextModel(), state, matrices, this.getEyesTexture(), light, OverlayTexture.DEFAULT_UV, -1, null, state.outlineColor, 1
+        );
     }
 
     public abstract RenderLayer getEyesTexture();

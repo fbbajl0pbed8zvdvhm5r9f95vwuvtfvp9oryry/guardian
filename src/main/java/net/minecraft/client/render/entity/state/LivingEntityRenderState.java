@@ -30,7 +30,6 @@ public class LivingEntityRenderState extends EntityRenderState {
     public boolean usingRiptide;
     public boolean hurt;
     public boolean invisibleToPlayer;
-    public boolean hasOutline;
     @Nullable
     public Direction sleepingDirection;
     @Nullable

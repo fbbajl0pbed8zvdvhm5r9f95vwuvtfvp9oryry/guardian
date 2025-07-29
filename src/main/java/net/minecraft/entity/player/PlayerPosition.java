@@ -31,7 +31,7 @@ public record PlayerPosition(Vec3d position, Vec3d deltaMovement, float yaw, flo
                 entity.getInterpolator().getLerpedYaw(),
                 entity.getInterpolator().getLerpedPitch()
             )
-            : new PlayerPosition(entity.getPos(), entity.getMovement(), entity.getYaw(), entity.getPitch());
+            : new PlayerPosition(entity.comp_4424(), entity.getMovement(), entity.getYaw(), entity.getPitch());
     }
 
     public static PlayerPosition fromTeleportTarget(TeleportTarget teleportTarget) {

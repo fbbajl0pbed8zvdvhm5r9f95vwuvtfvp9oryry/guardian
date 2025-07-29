@@ -23,7 +23,7 @@ public interface ProfileKeys {
     };
 
     static ProfileKeys create(UserApiService userApiService, Session session, Path root) {
-        return session.getAccountType() == Session.AccountType.MSA ? new ProfileKeysImpl(userApiService, session.getUuidOrNull(), root) : MISSING;
+        return new ProfileKeysImpl(userApiService, session.getUuidOrNull(), root);
     }
 
     CompletableFuture<Optional<PlayerKeyPair>> fetchKeyPair();

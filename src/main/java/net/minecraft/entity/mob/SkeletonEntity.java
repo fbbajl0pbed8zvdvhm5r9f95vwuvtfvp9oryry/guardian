@@ -7,8 +7,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
@@ -52,7 +50,7 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient && this.isAlive() && !this.isAiDisabled()) {
+        if (!this.getWorld().isClient() && this.isAlive() && !this.isAiDisabled()) {
             if (this.inPowderSnow) {
                 if (this.isConverting()) {
                     this.conversionTime--;
@@ -131,15 +129,6 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
     @Override
     SoundEvent getStepSound() {
         return SoundEvents.ENTITY_SKELETON_STEP;
-    }
-
-    @Override
-    protected void dropEquipment(ServerWorld world, DamageSource source, boolean causedByPlayer) {
-        super.dropEquipment(world, source, causedByPlayer);
-        if (source.getAttacker() instanceof CreeperEntity creeperEntity && creeperEntity.shouldDropHead()) {
-            creeperEntity.onHeadDropped();
-            this.dropItem(world, Items.SKELETON_SKULL);
-        }
     }
 }
 

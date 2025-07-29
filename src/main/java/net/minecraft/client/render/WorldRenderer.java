@@ -41,14 +41,19 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GraphicsMode;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.render.block.entity.BlockEntityRenderManager;
 import net.minecraft.client.render.chunk.AbstractChunkRenderData;
 import net.minecraft.client.render.chunk.Buffers;
 import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.client.render.chunk.ChunkRenderData;
 import net.minecraft.client.render.chunk.ChunkRendererRegionBuilder;
 import net.minecraft.client.render.chunk.NormalizedRelativePos;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.entity.EntityRenderStates;
+import net.minecraft.client.render.entity.command.BatchingEntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.util.Handle;
 import net.minecraft.client.util.ObjectAllocator;
@@ -105,8 +110,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private static final int field_54163 = 15;
     private static final Comparator<Entity> ENTITY_COMPARATOR = Comparator.comparing(entity -> entity.getType().hashCode());
     private final MinecraftClient client;
-    private final EntityRenderDispatcher entityRenderDispatcher;
-    private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
+    private final EntityRenderManager entityRenderManager;
+    private final BlockEntityRenderManager blockEntityRenderManager;
     private final BufferBuilderStorage bufferBuilders;
     private final SkyRendering skyRendering = new SkyRendering();
     private final CloudRenderer cloudRenderer = new CloudRenderer();
@@ -136,8 +141,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     @Nullable
     private ChunkBuilder chunkBuilder;
     private int viewDistance = -1;
-    private final List<Entity> renderedEntities = new ArrayList<>();
-    private int renderedEntitiesCount;
     private Frustum frustum;
     private boolean shouldCaptureFrustum;
     @Nullable
@@ -145,17 +148,25 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     @Nullable
     private BlockPos lastTranslucencySortCameraPos;
     private int chunkIndex;
+    private final EntityRenderStates entityRenderStates;
+    private final BatchingEntityRenderCommandQueue entityRenderCommandQueue;
+    private final EntityRenderDispatcher entityRenderDispatcher;
 
     public WorldRenderer(
         MinecraftClient client,
-        EntityRenderDispatcher entityRenderDispatcher,
-        BlockEntityRenderDispatcher blockEntityRenderDispatcher,
-        BufferBuilderStorage bufferBuilders
+        EntityRenderManager entityRenderManager,
+        BlockEntityRenderManager blockEntityRenderManager,
+        BufferBuilderStorage bufferBuilders,
+        EntityRenderStates entityRenderStates,
+        EntityRenderDispatcher entityRenderDispatcher
     ) {
         this.client = client;
-        this.entityRenderDispatcher = entityRenderDispatcher;
-        this.blockEntityRenderDispatcher = blockEntityRenderDispatcher;
+        this.entityRenderManager = entityRenderManager;
+        this.blockEntityRenderManager = blockEntityRenderManager;
         this.bufferBuilders = bufferBuilders;
+        this.entityRenderCommandQueue = entityRenderDispatcher.getQueue();
+        this.entityRenderStates = entityRenderStates;
+        this.entityRenderDispatcher = entityRenderDispatcher;
     }
 
     public void addWeatherParticlesAndSound(Camera camera) {
@@ -216,11 +227,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.cameraChunkX = Integer.MIN_VALUE;
         this.cameraChunkY = Integer.MIN_VALUE;
         this.cameraChunkZ = Integer.MIN_VALUE;
-        this.entityRenderDispatcher.setWorld(world);
         this.world = world;
         if (world != null) {
             this.reload();
         } else {
+            this.entityRenderManager.clearCamera();
             if (this.chunks != null) {
                 this.chunks.clear();
                 this.chunks = null;
@@ -280,7 +291,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
+    @Nullable
     public String getChunksDebugString() {
+        if (this.chunks == null) {
+            return null;
+        }
+
         int i = this.chunks.chunks.length;
         int j = this.getCompletedChunkCount();
         return String.format(
@@ -294,12 +310,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         );
     }
 
+    @Nullable
     public ChunkBuilder getChunkBuilder() {
         return this.chunkBuilder;
     }
 
     public double getChunkCount() {
-        return this.chunks.chunks.length;
+        return this.chunks == null ? 0.0 : this.chunks.chunks.length;
     }
 
     public double getViewDistance() {
@@ -318,8 +335,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         return i;
     }
 
+    @Nullable
     public String getEntitiesDebugString() {
-        return "E: " + this.renderedEntitiesCount + "/" + this.world.getRegularEntityCount() + ", SD: " + this.world.getSimulationDistance();
+        return this.world == null
+            ? null
+            : "E: " + this.entityRenderStates.states.size() + "/" + this.world.getRegularEntityCount() + ", SD: " + this.world.getSimulationDistance();
     }
 
     private void setupTerrain(Camera camera, Frustum frustum, boolean hasForcedFrustum, boolean spectator) {
@@ -412,8 +432,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         boolean shouldRenderSky
     ) {
         float f = tickCounter.getTickProgress(false);
-        this.blockEntityRenderDispatcher.configure(this.world, camera, this.client.crosshairTarget);
-        this.entityRenderDispatcher.configure(this.world, camera, this.client.targetedEntity);
+        this.blockEntityRenderManager.configure(this.world, camera, this.client.crosshairTarget);
+        this.entityRenderManager.configure(camera, this.client.targetedEntity);
         final Profiler profiler = Profilers.get();
         profiler.push("light_update_queue");
         this.world.runQueuedChunkUpdates();
@@ -433,9 +453,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.shouldCaptureFrustum = false;
         }
 
-        profiler.swap("cullEntities");
-        boolean bl2 = this.getEntitiesToRender(camera, frustum, this.renderedEntities);
-        this.renderedEntitiesCount = this.renderedEntities.size();
+        profiler.swap("extractEntities");
+        this.entityRenderStates.clear();
+        this.fillEntityRenderStates(camera, frustum, tickCounter, this.entityRenderStates);
         profiler.swap("terrain_setup");
         this.setupTerrain(camera, frustum, bl, this.client.player.isSpectator());
         profiler.swap("compile_sections");
@@ -480,9 +500,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.renderSky(frameGraphBuilder, camera, f, fog);
         }
 
-        this.renderMain(frameGraphBuilder, frustum, camera, positionMatrix, fog, renderBlockOutline, bl2, tickCounter, profiler);
+        this.renderMain(frameGraphBuilder, frustum, camera, positionMatrix, fog, renderBlockOutline, this.entityRenderStates, tickCounter, profiler);
         PostEffectProcessor postEffectProcessor2 = this.client.getShaderLoader().loadPostEffect(ENTITY_OUTLINE, DefaultFramebufferSet.MAIN_AND_ENTITY_OUTLINE);
-        if (bl2 && postEffectProcessor2 != null) {
+        if (this.entityRenderStates.hasOutline && postEffectProcessor2 != null) {
             postEffectProcessor2.render(frameGraphBuilder, i, j, this.framebufferSet);
         }
 
@@ -515,7 +535,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 profiler.pop();
             }
         });
-        this.renderedEntities.clear();
+        this.entityRenderStates.clear();
         this.framebufferSet.clear();
         matrix4fStack.popMatrix();
         profiler.pop();
@@ -528,7 +548,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         Matrix4f positionMatrix,
         GpuBufferSlice fog,
         boolean renderBlockOutline,
-        boolean renderEntityOutline,
+        EntityRenderStates entityRenderStates,
         RenderTickCounter tickCounter,
         Profiler profiler
     ) {
@@ -546,7 +566,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.framebufferSet.weatherFramebuffer = framePass.transfer(this.framebufferSet.weatherFramebuffer);
         }
 
-        if (renderEntityOutline && this.framebufferSet.entityOutlineFramebuffer != null) {
+        if (entityRenderStates.hasOutline && this.framebufferSet.entityOutlineFramebuffer != null) {
             this.framebufferSet.entityOutlineFramebuffer = framePass.transfer(this.framebufferSet.entityOutlineFramebuffer);
         }
 
@@ -581,12 +601,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
                 VertexConsumerProvider.Immediate immediate2 = this.bufferBuilders.getEffectVertexConsumers();
                 profiler.swap("entities");
-                this.renderedEntities.sort(ENTITY_COMPARATOR);
-                this.renderEntities(matrixStack, immediate, camera, tickCounter, this.renderedEntities);
+                this.pushEntityRenders(matrixStack, camera, entityRenderStates, this.entityRenderCommandQueue);
+                this.entityRenderDispatcher.render();
                 immediate.drawCurrentLayer();
                 this.checkEmpty(matrixStack);
                 profiler.swap("blockentities");
                 this.renderBlockEntities(matrixStack, immediate, immediate2, camera, f);
+                this.entityRenderDispatcher.render();
                 immediate.drawCurrentLayer();
                 this.checkEmpty(matrixStack);
                 immediate.draw(RenderLayer.getSolid());
@@ -657,6 +678,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             }
 
             this.client.particleManager.renderParticles(camera, tickProgress, this.bufferBuilders.getEntityVertexConsumers());
+            this.entityRenderDispatcher.render();
         });
     }
 
@@ -702,25 +724,29 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             RenderSystem.setShaderFog(fog);
             MatrixStack matrixStack = new MatrixStack();
             VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
+            RenderSystem.outputColorTextureOverride = handle.get().getColorAttachmentView();
+            RenderSystem.outputDepthTextureOverride = handle.get().getDepthAttachmentView();
             this.client.debugRenderer.renderLate(matrixStack, immediate, pos.x, pos.y, pos.z);
             immediate.drawCurrentLayer();
+            RenderSystem.outputColorTextureOverride = null;
+            RenderSystem.outputDepthTextureOverride = null;
             this.checkEmpty(matrixStack);
         });
     }
 
-    private boolean getEntitiesToRender(Camera camera, Frustum frustum, List<Entity> output) {
+    private void fillEntityRenderStates(Camera camera, Frustum frustum, RenderTickCounter tickCounter, EntityRenderStates entityRenderStates) {
         Vec3d vec3d = camera.getPos();
         double d = vec3d.getX();
         double e = vec3d.getY();
         double f = vec3d.getZ();
-        boolean bl = false;
-        boolean bl2 = this.canDrawEntityOutlines();
+        TickManager tickManager = this.client.world.getTickManager();
+        boolean bl = this.canDrawEntityOutlines();
         Entity.setRenderDistanceMultiplier(
             MathHelper.clamp(this.client.options.getClampedViewDistance() / 8.0, 1.0, 2.5) * this.client.options.getEntityDistanceScaling().getValue()
         );
 
         for (Entity entity : this.world.getEntities()) {
-            if (this.entityRenderDispatcher.shouldRender(entity, frustum, d, e, f) || entity.hasPassengerDeep(this.client.player)) {
+            if (this.entityRenderManager.shouldRender(entity, frustum, d, e, f) || entity.hasPassengerDeep(this.client.player)) {
                 BlockPos blockPos = entity.getBlockPos();
                 if ((this.world.isOutOfHeightLimit(blockPos.getY()) || this.isRenderingReady(blockPos))
                     && (
@@ -729,46 +755,35 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                             || camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).isSleeping()
                     )
                     && (!(entity instanceof ClientPlayerEntity) || camera.getFocusedEntity() == entity)) {
-                    output.add(entity);
-                    if (bl2 && this.client.hasOutline(entity)) {
-                        bl = true;
+                    if (entity.age == 0) {
+                        entity.lastRenderX = entity.getX();
+                        entity.lastRenderY = entity.getY();
+                        entity.lastRenderZ = entity.getZ();
+                    }
+
+                    float g = tickCounter.getTickProgress(!tickManager.shouldSkipTick(entity));
+                    EntityRenderState entityRenderState = this.getAndUpdateRenderState(entity, g);
+                    entityRenderStates.states.add(entityRenderState);
+                    if (entityRenderState.hasOutline() && bl) {
+                        entityRenderStates.hasOutline = true;
                     }
                 }
             }
         }
-
-        return bl;
     }
 
-    private void renderEntities(
-        MatrixStack matrices, VertexConsumerProvider.Immediate vertexConsumers, Camera camera, RenderTickCounter tickCounter, List<Entity> entities
-    ) {
+    private void pushEntityRenders(MatrixStack matrices, Camera camera, EntityRenderStates renderStates, EntityRenderCommandQueue queue) {
         Vec3d vec3d = camera.getPos();
         double d = vec3d.getX();
         double e = vec3d.getY();
         double f = vec3d.getZ();
-        TickManager tickManager = this.client.world.getTickManager();
-        boolean bl = this.canDrawEntityOutlines();
 
-        for (Entity entity : entities) {
-            if (entity.age == 0) {
-                entity.lastRenderX = entity.getX();
-                entity.lastRenderY = entity.getY();
-                entity.lastRenderZ = entity.getZ();
+        for (EntityRenderState entityRenderState : renderStates.states) {
+            if (!renderStates.hasOutline) {
+                entityRenderState.outlineColor = 0;
             }
 
-            VertexConsumerProvider vertexConsumerProvider;
-            if (bl && this.client.hasOutline(entity)) {
-                OutlineVertexConsumerProvider outlineVertexConsumerProvider = this.bufferBuilders.getOutlineVertexConsumers();
-                vertexConsumerProvider = outlineVertexConsumerProvider;
-                int i = entity.getTeamColorValue();
-                outlineVertexConsumerProvider.setColor(ColorHelper.getRed(i), ColorHelper.getGreen(i), ColorHelper.getBlue(i), 255);
-            } else {
-                vertexConsumerProvider = vertexConsumers;
-            }
-
-            float g = tickCounter.getTickProgress(!tickManager.shouldSkipTick(entity));
-            this.renderEntity(entity, d, e, f, g, matrices, vertexConsumerProvider);
+            this.entityRenderManager.render(entityRenderState, entityRenderState.x - d, entityRenderState.y - e, entityRenderState.z - f, matrices, queue);
         }
     }
 
@@ -807,7 +822,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         }
                     }
 
-                    this.blockEntityRenderDispatcher.render(blockEntity, tickProgress, matrices, vertexConsumerProvider);
+                    this.blockEntityRenderManager.render(blockEntity, tickProgress, matrices, vertexConsumerProvider);
                     matrices.pop();
                 }
             }
@@ -823,7 +838,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 BlockPos blockPos2 = blockEntity2.getPos();
                 matrices.push();
                 matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
-                this.blockEntityRenderDispatcher.render(blockEntity2, tickProgress, matrices, entityVertexConsumers);
+                this.blockEntityRenderManager.render(blockEntity2, tickProgress, matrices, entityVertexConsumers);
                 matrices.pop();
             }
         }
@@ -887,23 +902,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private void renderEntity(
-        Entity entity, double cameraX, double cameraY, double cameraZ, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers
-    ) {
-        double d = MathHelper.lerp(tickProgress, entity.lastRenderX, entity.getX());
-        double e = MathHelper.lerp(tickProgress, entity.lastRenderY, entity.getY());
-        double f = MathHelper.lerp(tickProgress, entity.lastRenderZ, entity.getZ());
-        this.entityRenderDispatcher
-            .render(
-                entity,
-                d - cameraX,
-                e - cameraY,
-                f - cameraZ,
-                tickProgress,
-                matrices,
-                vertexConsumers,
-                this.entityRenderDispatcher.getLight(entity, tickProgress)
-            );
+    private EntityRenderState getAndUpdateRenderState(Entity entity, float tickProgress) {
+        return this.entityRenderManager.getAndUpdateRenderState(entity, tickProgress);
     }
 
     private void translucencySort(Vec3d cameraPos) {
@@ -941,7 +941,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private SectionRenderState renderBlockLayers(Matrix4fc matrix4fc, double d, double e, double f) {
+    private SectionRenderState renderBlockLayers(Matrix4fc matrix, double cameraX, double cameraY, double cameraZ) {
         ObjectListIterator<ChunkBuilder.BuiltChunk> objectListIterator = this.builtChunks.listIterator(0);
         EnumMap<BlockRenderLayer, List<RenderPass.RenderObject<GpuBufferSlice[]>>> enumMap = new EnumMap<>(BlockRenderLayer.class);
         int i = 0;
@@ -979,9 +979,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     int j = list.size();
                     list.add(
                         new DynamicUniforms.UniformValue(
-                            matrix4fc,
+                            matrix,
                             vector4f,
-                            new Vector3f((float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - f)),
+                            new Vector3f((float)(blockPos.getX() - cameraX), (float)(blockPos.getY() - cameraY), (float)(blockPos.getZ() - cameraZ)),
                             matrix4f,
                             1.0F
                         )

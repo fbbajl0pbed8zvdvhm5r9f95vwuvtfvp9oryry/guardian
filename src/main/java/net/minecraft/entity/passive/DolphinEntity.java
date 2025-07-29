@@ -249,7 +249,7 @@ public class DolphinEntity extends WaterAnimalEntity {
                 }
             }
 
-            if (this.getWorld().isClient && this.isTouchingWater() && this.getVelocity().lengthSquared() > 0.03) {
+            if (this.getWorld().isClient() && this.isTouchingWater() && this.getVelocity().lengthSquared() > 0.03) {
                 Vec3d vec3d = this.getRotationVec(0.0F);
                 float f = MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0)) * 0.3F;
                 float g = MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)) * 0.3F;
@@ -291,7 +291,7 @@ public class DolphinEntity extends WaterAnimalEntity {
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (!itemStack.isEmpty() && itemStack.isIn(ItemTags.FISHES)) {
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 this.playSound(SoundEvents.ENTITY_DOLPHIN_EAT, 1.0F, 1.0F);
             }
 
@@ -338,7 +338,7 @@ public class DolphinEntity extends WaterAnimalEntity {
 
     protected boolean isNearTarget() {
         BlockPos blockPos = this.getNavigation().getTargetPos();
-        return blockPos != null ? blockPos.isWithinDistance(this.getPos(), 12.0) : false;
+        return blockPos != null ? blockPos.isWithinDistance(this.comp_4424(), 12.0) : false;
     }
 
     @Override
@@ -384,7 +384,7 @@ public class DolphinEntity extends WaterAnimalEntity {
             BlockPos blockPos = this.dolphin.treasurePos;
             return blockPos == null
                 ? false
-                : !BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getPos(), 4.0)
+                : !BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.comp_4424(), 4.0)
                     && !this.noPathToStructure
                     && this.dolphin.getAir() >= 100;
         }
@@ -410,7 +410,7 @@ public class DolphinEntity extends WaterAnimalEntity {
         public void stop() {
             BlockPos blockPos = this.dolphin.treasurePos;
             if (blockPos == null
-                || BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getPos(), 4.0)
+                || BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.comp_4424(), 4.0)
                 || this.noPathToStructure) {
                 this.dolphin.setHasFish(false);
             }

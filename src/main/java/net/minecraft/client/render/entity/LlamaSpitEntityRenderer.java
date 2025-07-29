@@ -3,8 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LlamaSpitEntityModel;
 import net.minecraft.client.render.entity.state.LlamaSpitEntityRenderState;
@@ -23,16 +22,22 @@ public class LlamaSpitEntityRenderer extends EntityRenderer<LlamaSpitEntity, Lla
         this.model = new LlamaSpitEntityModel(context.getPart(EntityModelLayers.LLAMA_SPIT));
     }
 
-    public void render(LlamaSpitEntityRenderState llamaSpitEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(LlamaSpitEntityRenderState llamaSpitEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.translate(0.0F, 0.15F, 0.0F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(llamaSpitEntityRenderState.yaw - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(llamaSpitEntityRenderState.pitch));
-        this.model.setAngles(llamaSpitEntityRenderState);
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.model.getLayer(TEXTURE));
-        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
+        entityRenderCommandQueue.pushModel(
+            this.model,
+            llamaSpitEntityRenderState,
+            matrixStack,
+            this.model.getLayer(TEXTURE),
+            llamaSpitEntityRenderState.light,
+            OverlayTexture.DEFAULT_UV,
+            llamaSpitEntityRenderState.outlineColor
+        );
         matrixStack.pop();
-        super.render(llamaSpitEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(llamaSpitEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     public LlamaSpitEntityRenderState createRenderState() {

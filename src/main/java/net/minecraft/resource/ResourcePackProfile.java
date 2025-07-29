@@ -10,7 +10,6 @@ import net.minecraft.resource.metadata.PackFeatureSetMetadata;
 import net.minecraft.resource.metadata.PackOverlaysMetadata;
 import net.minecraft.resource.metadata.PackResourceMetadata;
 import net.minecraft.text.Text;
-import net.minecraft.util.dynamic.Range;
 import org.slf4j.Logger;
 
 /**
@@ -35,8 +34,8 @@ public class ResourcePackProfile {
     public static ResourcePackProfile create(
         ResourcePackInfo info, ResourcePackProfile.PackFactory packFactory, ResourceType type, ResourcePackPosition position
     ) {
-        int i = SharedConstants.getGameVersion().packVersion(type);
-        ResourcePackProfile.Metadata metadata = loadMetadata(info, packFactory, i);
+        PackVersion packVersion = SharedConstants.getGameVersion().packVersion(type);
+        ResourcePackProfile.Metadata metadata = loadMetadata(info, packFactory, packVersion, type);
         return metadata != null ? new ResourcePackProfile(info, packFactory, metadata, position) : null;
     }
 
@@ -50,39 +49,29 @@ public class ResourcePackProfile {
     }
 
     @Nullable
-    public static ResourcePackProfile.Metadata loadMetadata(ResourcePackInfo info, ResourcePackProfile.PackFactory packFactory, int currentPackFormat) {
+    public static ResourcePackProfile.Metadata loadMetadata(
+        ResourcePackInfo info, ResourcePackProfile.PackFactory packFactory, PackVersion version, ResourceType type
+    ) {
         try (ResourcePack resourcePack = packFactory.open(info)) {
-            PackResourceMetadata packResourceMetadata = resourcePack.parseMetadata(PackResourceMetadata.SERIALIZER);
+            PackResourceMetadata packResourceMetadata = resourcePack.parseMetadata(PackResourceMetadata.getSerializerFor(type));
+            if (packResourceMetadata == null) {
+                packResourceMetadata = resourcePack.parseMetadata(PackResourceMetadata.DESCRIPTION_SERIALIZER);
+            }
+
             if (packResourceMetadata == null) {
                 LOGGER.warn("Missing metadata in pack {}", info.id());
                 return null;
             } else {
                 PackFeatureSetMetadata packFeatureSetMetadata = resourcePack.parseMetadata(PackFeatureSetMetadata.SERIALIZER);
                 FeatureSet featureSet = packFeatureSetMetadata != null ? packFeatureSetMetadata.flags() : FeatureSet.empty();
-                Range<Integer> range = getSupportedFormats(info.id(), packResourceMetadata);
-                ResourcePackCompatibility resourcePackCompatibility = ResourcePackCompatibility.from(range, currentPackFormat);
-                PackOverlaysMetadata packOverlaysMetadata = resourcePack.parseMetadata(PackOverlaysMetadata.SERIALIZER);
-                List<String> list = packOverlaysMetadata != null ? packOverlaysMetadata.getAppliedOverlays(currentPackFormat) : List.of();
+                ResourcePackCompatibility resourcePackCompatibility = ResourcePackCompatibility.from(packResourceMetadata.supportedFormats(), version);
+                PackOverlaysMetadata packOverlaysMetadata = resourcePack.parseMetadata(PackOverlaysMetadata.getSerializerFor(type));
+                List<String> list = packOverlaysMetadata != null ? packOverlaysMetadata.getAppliedOverlays(version) : List.of();
                 return new ResourcePackProfile.Metadata(packResourceMetadata.description(), resourcePackCompatibility, featureSet, list);
             }
         } catch (Exception exception) {
             LOGGER.warn("Failed to read pack {} metadata", info.id(), exception);
             return null;
-        }
-    }
-
-    private static Range<Integer> getSupportedFormats(String packId, PackResourceMetadata metadata) {
-        int i = metadata.packFormat();
-        if (metadata.supportedFormats().isEmpty()) {
-            return new Range<>(i);
-        } else {
-            Range<Integer> range = metadata.supportedFormats().get();
-            if (!range.contains(i)) {
-                LOGGER.warn("Pack {} declared support for versions {} but declared main format is {}, defaulting to {}", packId, range, i, i);
-                return new Range<>(i);
-            } else {
-                return range;
-            }
         }
     }
 

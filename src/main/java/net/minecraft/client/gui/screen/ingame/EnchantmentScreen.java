@@ -70,7 +70,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
 
@@ -83,7 +83,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button, bl);
     }
 
     @Override

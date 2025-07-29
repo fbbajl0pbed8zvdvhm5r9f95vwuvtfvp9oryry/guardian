@@ -1,6 +1,5 @@
 package net.minecraft.resource.metadata;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.serialization.JsonOps;
@@ -10,7 +9,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import net.minecraft.resource.InputSupplier;
 import net.minecraft.util.JsonHelper;
 
@@ -43,37 +44,12 @@ public interface ResourceMetadata {
 
     <T> Optional<T> decode(ResourceMetadataSerializer<T> serializer);
 
-    default ResourceMetadata copy(Collection<ResourceMetadataSerializer<?>> serializers) {
-        ResourceMetadata.Builder builder = new ResourceMetadata.Builder();
-
-        for (ResourceMetadataSerializer<?> resourceMetadataSerializer : serializers) {
-            this.decodeAndAdd(builder, resourceMetadataSerializer);
-        }
-
-        return builder.build();
+    default <T> Optional<ResourceMetadataSerializer.Value<T>> method_72365(ResourceMetadataSerializer<T> additionalMetadata) {
+        return this.decode(additionalMetadata).map(additionalMetadata::value);
     }
 
-    private <T> void decodeAndAdd(ResourceMetadata.Builder builder, ResourceMetadataSerializer<T> serializer) {
-        this.decode(serializer).ifPresent(value -> builder.add(serializer, (T)value));
-    }
-
-    class Builder {
-        private final ImmutableMap.Builder<ResourceMetadataSerializer<?>, Object> values = ImmutableMap.builder();
-
-        public <T> ResourceMetadata.Builder add(ResourceMetadataSerializer<T> serializer, T value) {
-            this.values.put(serializer, value);
-            return this;
-        }
-
-        public ResourceMetadata build() {
-            final ImmutableMap<ResourceMetadataSerializer<?>, Object> immutableMap = this.values.build();
-            return immutableMap.isEmpty() ? ResourceMetadata.NONE : new ResourceMetadata() {
-                @Override
-                public <T> Optional<T> decode(ResourceMetadataSerializer<T> serializer) {
-                    return Optional.ofNullable((T)immutableMap.get(serializer));
-                }
-            };
-        }
+    default List<ResourceMetadataSerializer.Value<?>> method_72364(Collection<ResourceMetadataSerializer<?>> collection) {
+        return collection.stream().map(this::method_72365).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
     }
 }
 

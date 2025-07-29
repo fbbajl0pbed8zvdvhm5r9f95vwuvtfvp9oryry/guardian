@@ -7,6 +7,7 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.realms.dto.RealmsServer;
 
@@ -44,7 +45,7 @@ public record ReporterEnvironment(String clientVersion, @Nullable ReporterEnviro
 
     private static String getVersion() {
         StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append("1.21.8");
+        stringBuilder.append(SharedConstants.getGameVersion().id());
         if (MinecraftClient.getModStatus().isModded()) {
             stringBuilder.append(" (modded)");
         }

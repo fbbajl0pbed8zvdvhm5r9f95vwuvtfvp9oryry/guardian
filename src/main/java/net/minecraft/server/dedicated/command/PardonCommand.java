@@ -1,6 +1,5 @@
 package net.minecraft.server.dedicated.command;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -8,6 +7,7 @@ import java.util.Collection;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.GameProfileArgumentType;
 import net.minecraft.server.BannedPlayerList;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
@@ -31,15 +31,15 @@ public class PardonCommand {
         );
     }
 
-    private static int pardon(ServerCommandSource source, Collection<GameProfile> targets) throws CommandSyntaxException {
+    private static int pardon(ServerCommandSource source, Collection<PlayerConfigEntry> targets) throws CommandSyntaxException {
         BannedPlayerList bannedPlayerList = source.getServer().getPlayerManager().getUserBanList();
         int i = 0;
 
-        for (GameProfile gameProfile : targets) {
-            if (bannedPlayerList.contains(gameProfile)) {
-                bannedPlayerList.remove(gameProfile);
+        for (PlayerConfigEntry playerConfigEntry : targets) {
+            if (bannedPlayerList.contains(playerConfigEntry)) {
+                bannedPlayerList.remove(playerConfigEntry);
                 i++;
-                source.sendFeedback(() -> Text.translatable("commands.pardon.success", Text.literal(gameProfile.getName())), true);
+                source.sendFeedback(() -> Text.translatable("commands.pardon.success", Text.literal(playerConfigEntry.name())), true);
             }
         }
 

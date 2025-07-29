@@ -47,11 +47,10 @@ public class WindChargeEntityModel extends EntityModel<EntityRenderState> {
         return TexturedModelData.of(modelData, 64, 32);
     }
 
-    @Override
-    public void setAngles(EntityRenderState state) {
-        super.setAngles(state);
-        this.windCharge.yaw = -state.age * 16.0F * (float) (Math.PI / 180.0);
-        this.wind.yaw = state.age * 16.0F * (float) (Math.PI / 180.0);
+    public void setAngles(EntityRenderState entityRenderState) {
+        super.setAngles(entityRenderState);
+        this.windCharge.yaw = -entityRenderState.age * 16.0F * (float) (Math.PI / 180.0);
+        this.wind.yaw = entityRenderState.age * 16.0F * (float) (Math.PI / 180.0);
     }
 }
 

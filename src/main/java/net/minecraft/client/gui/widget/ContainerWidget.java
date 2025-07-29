@@ -55,9 +55,9 @@ public abstract class ContainerWidget extends ScrollableWidget implements Parent
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        boolean bl = this.checkScrollbarDragged(mouseX, mouseY, button);
-        return ParentElement.super.mouseClicked(mouseX, mouseY, button) || bl;
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        boolean bl2 = this.checkScrollbarDragged(mouseX, mouseY, button);
+        return ParentElement.super.mouseClicked(mouseX, mouseY, button, bl) || bl2;
     }
 
     @Override

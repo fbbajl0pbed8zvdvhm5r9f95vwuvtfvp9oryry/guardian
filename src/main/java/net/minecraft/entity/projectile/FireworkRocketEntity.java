@@ -170,7 +170,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
         }
 
         this.life++;
-        if (this.getWorld().isClient && this.life % 2 < 2) {
+        if (this.getWorld().isClient() && this.life % 2 < 2) {
             this.getWorld()
                 .addParticleClient(
                     ParticleTypes.FIREWORK,
@@ -231,7 +231,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
             }
 
             double d = 5.0;
-            Vec3d vec3d = this.getPos();
+            Vec3d vec3d = this.comp_4424();
 
             for (LivingEntity livingEntity : this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(5.0))) {
                 if (livingEntity != this.shooter && !(this.squaredDistanceTo(livingEntity) > 25.0)) {
@@ -266,7 +266,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
     @Override
     public void handleStatus(byte status) {
-        if (status == EntityStatuses.EXPLODE_FIREWORK_CLIENT && this.getWorld().isClient) {
+        if (status == EntityStatuses.EXPLODE_FIREWORK_CLIENT && this.getWorld().isClient()) {
             Vec3d vec3d = this.getVelocity();
             this.getWorld().addFireworkParticle(this.getX(), this.getY(), this.getZ(), vec3d.x, vec3d.y, vec3d.z, this.getExplosions());
         }
@@ -314,8 +314,8 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
     @Override
     public DoubleDoubleImmutablePair getKnockback(LivingEntity target, DamageSource source) {
-        double d = target.getPos().x - this.getPos().x;
-        double e = target.getPos().z - this.getPos().z;
+        double d = target.comp_4424().x - this.comp_4424().x;
+        double e = target.comp_4424().z - this.comp_4424().z;
         return DoubleDoubleImmutablePair.of(d, e);
     }
 }

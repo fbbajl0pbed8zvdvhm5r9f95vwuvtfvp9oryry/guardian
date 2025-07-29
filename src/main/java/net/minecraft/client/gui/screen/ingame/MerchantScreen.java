@@ -161,8 +161,8 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        super.render(context, mouseX, mouseY, deltaTicks);
+    public void renderMain(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        super.renderMain(context, mouseX, mouseY, deltaTicks);
         TradeOfferList tradeOfferList = this.handler.getRecipes();
         if (!tradeOfferList.isEmpty()) {
             int i = (this.width - this.backgroundWidth) / 2;
@@ -272,7 +272,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
         this.scrolling = false;
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
@@ -280,7 +280,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
             this.scrolling = true;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button, bl);
     }
 
     @Environment(EnvType.CLIENT)

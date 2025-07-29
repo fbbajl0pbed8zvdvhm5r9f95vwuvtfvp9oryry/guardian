@@ -6,7 +6,7 @@ import net.minecraft.block.entity.TrialSpawnerBlockEntity;
 import net.minecraft.block.spawner.TrialSpawnerData;
 import net.minecraft.block.spawner.TrialSpawnerLogic;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
@@ -14,10 +14,10 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<TrialSpawnerBlockEntity> {
-    private final EntityRenderDispatcher entityRenderDispatcher;
+    private final EntityRenderManager entityRenderDispatcher;
 
     public TrialSpawnerBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this.entityRenderDispatcher = context.getEntityRenderDispatcher();
+        this.entityRenderDispatcher = context.entityRenderDispatcher();
     }
 
     public void render(
@@ -39,7 +39,6 @@ public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<Tria
                     f,
                     matrixStack,
                     vertexConsumerProvider,
-                    i,
                     entity,
                     this.entityRenderDispatcher,
                     trialSpawnerData.getLastDisplayEntityRotation(),

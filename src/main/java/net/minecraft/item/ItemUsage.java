@@ -78,7 +78,7 @@ public class ItemUsage {
      */
     public static void spawnItemContents(ItemEntity itemEntity, Iterable<ItemStack> contents) {
         World world = itemEntity.getWorld();
-        if (!world.isClient) {
+        if (!world.isClient()) {
             contents.forEach(stack -> world.spawnEntity(new ItemEntity(world, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), stack)));
         }
     }

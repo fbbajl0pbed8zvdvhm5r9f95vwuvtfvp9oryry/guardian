@@ -1,5 +1,6 @@
 package net.minecraft.entity.decoration;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.block.AbstractRedstoneGateBlock;
 import net.minecraft.block.BlockState;
@@ -39,7 +40,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
-import org.apache.commons.lang3.Validate;
 
 public class ItemFrameEntity extends AbstractDecorationEntity {
     private static final TrackedData<ItemStack> ITEM_STACK = DataTracker.registerData(ItemFrameEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
@@ -79,7 +79,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     @Override
     protected void setFacing(Direction facing) {
-        Validate.notNull(facing);
+        Objects.requireNonNull(facing);
         super.setFacingInternal(facing);
         if (facing.getAxis().isHorizontal()) {
             this.setPitch(0.0F);
@@ -361,7 +361,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             return ActionResult.PASS;
         }
 
-        if (!player.getWorld().isClient) {
+        if (!player.getWorld().isClient()) {
             if (!bl) {
                 if (bl2 && !this.isRemoved()) {
                     MapState mapState = FilledMapItem.getMapState(itemStack, this.getWorld());
@@ -417,7 +417,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public float getBodyYaw() {
+    public float comp_4425() {
         Direction direction = this.getHorizontalFacing();
         int i = direction.getAxis().isVertical() ? 90 * direction.getDirection().offset() : 0;
         return MathHelper.wrapDegrees(180 + direction.getHorizontalQuarterTurns() * 90 + this.getRotation() * 45 + i);

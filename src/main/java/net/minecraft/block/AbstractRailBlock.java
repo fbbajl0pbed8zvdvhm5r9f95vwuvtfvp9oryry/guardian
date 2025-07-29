@@ -77,7 +77,7 @@ public abstract class AbstractRailBlock extends Block implements Waterloggable {
 
     @Override
     protected void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, @Nullable WireOrientation wireOrientation, boolean notify) {
-        if (!world.isClient && world.getBlockState(pos).isOf(this)) {
+        if (!world.isClient() && world.getBlockState(pos).isOf(this)) {
             RailShape railShape = state.get(this.getShapeProperty());
             if (shouldDropRail(pos, world, railShape)) {
                 dropStacks(state, world, pos);
@@ -118,7 +118,7 @@ public abstract class AbstractRailBlock extends Block implements Waterloggable {
     }
 
     protected BlockState updateBlockState(World world, BlockPos pos, BlockState state, boolean forceUpdate) {
-        if (world.isClient) {
+        if (world.isClient()) {
             return state;
         }
 

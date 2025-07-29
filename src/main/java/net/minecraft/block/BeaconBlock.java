@@ -44,7 +44,7 @@ public class BeaconBlock extends BlockWithEntity implements Stainable {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient && world.getBlockEntity(pos) instanceof BeaconBlockEntity beaconBlockEntity) {
+        if (!world.isClient() && world.getBlockEntity(pos) instanceof BeaconBlockEntity beaconBlockEntity) {
             player.openHandledScreen(beaconBlockEntity);
             player.incrementStat(Stats.INTERACT_WITH_BEACON);
         }

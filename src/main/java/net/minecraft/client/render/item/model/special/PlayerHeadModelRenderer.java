@@ -14,7 +14,6 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.texture.PlayerSkinProvider;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.SkinTextures;
@@ -106,8 +105,8 @@ public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerHeadM
 
         @Nullable
         @Override
-        public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
-            SkullBlockEntityModel skullBlockEntityModel = SkullBlockEntityRenderer.getModels(entityModels, SkullBlock.Type.PLAYER);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
+            SkullBlockEntityModel skullBlockEntityModel = SkullBlockEntityRenderer.getModels(context.entityModelSet(), SkullBlock.Type.PLAYER);
             return skullBlockEntityModel == null
                 ? null
                 : new PlayerHeadModelRenderer(

@@ -45,6 +45,7 @@ import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -56,7 +57,6 @@ import net.minecraft.network.packet.s2c.play.ChunkBiomeDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkRenderDistanceCenterS2CPacket;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.server.WorldGenerationProgressListener;
 import net.minecraft.server.network.ChunkFilter;
 import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.network.PlayerAssociatedNetworkHandler;
@@ -137,10 +137,8 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
     private boolean chunkHolderListDirty;
     private final ChunkTaskScheduler worldGenScheduler;
     private final ChunkTaskScheduler lightScheduler;
-    private final WorldGenerationProgressListener worldGenerationProgressListener;
     private final ChunkStatusChangeListener chunkStatusChangeListener;
     private final ServerChunkLoadingManager.LevelManager levelManager;
-    private final AtomicInteger totalChunksLoadedCount = new AtomicInteger();
     private final String saveDir;
     private final PlayerChunkWatchingManager playerChunkWatchingManager = new PlayerChunkWatchingManager();
     private final Int2ObjectMap<ServerChunkLoadingManager.EntityTracker> entityTrackers = new Int2ObjectOpenHashMap<>();
@@ -161,18 +159,17 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         ThreadExecutor<Runnable> mainThreadExecutor,
         ChunkProvider chunkProvider,
         ChunkGenerator chunkGenerator,
-        WorldGenerationProgressListener worldGenerationProgressListener,
         ChunkStatusChangeListener chunkStatusChangeListener,
-        Supplier<PersistentStateManager> persistentStateManagerFactory,
-        ChunkTicketManager ticketManager,
-        int viewDistance,
-        boolean dsync
+        Supplier<PersistentStateManager> supplier,
+        ChunkTicketManager chunkTicketManager,
+        int i,
+        boolean bl
     ) {
         super(
             new StorageKey(session.getDirectoryName(), world.getRegistryKey(), "chunk"),
             session.getWorldDirectory(world.getRegistryKey()).resolve("region"),
             dataFixer,
-            dsync
+            bl
         );
         Path path = session.getWorldDirectory(world.getRegistryKey());
         this.saveDir = path.getFileName().toString();
@@ -194,7 +191,6 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         );
         this.mainThreadExecutor = mainThreadExecutor;
         SimpleConsecutiveExecutor simpleConsecutiveExecutor = new SimpleConsecutiveExecutor(executor, "worldgen");
-        this.worldGenerationProgressListener = worldGenerationProgressListener;
         this.chunkStatusChangeListener = chunkStatusChangeListener;
         SimpleConsecutiveExecutor simpleConsecutiveExecutor2 = new SimpleConsecutiveExecutor(executor, "light");
         this.worldGenScheduler = new ChunkTaskScheduler(simpleConsecutiveExecutor, executor);
@@ -202,19 +198,19 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         this.lightingProvider = new ServerLightingProvider(
             chunkProvider, this, this.world.getDimension().hasSkyLight(), simpleConsecutiveExecutor2, this.lightScheduler
         );
-        this.levelManager = new ServerChunkLoadingManager.LevelManager(ticketManager, executor, mainThreadExecutor);
-        this.persistentStateManagerFactory = persistentStateManagerFactory;
-        this.ticketManager = ticketManager;
+        this.levelManager = new ServerChunkLoadingManager.LevelManager(chunkTicketManager, executor, mainThreadExecutor);
+        this.persistentStateManagerFactory = supplier;
+        this.ticketManager = chunkTicketManager;
         this.pointOfInterestStorage = new PointOfInterestStorage(
             new StorageKey(session.getDirectoryName(), world.getRegistryKey(), "poi"),
             path.resolve("poi"),
             dataFixer,
-            dsync,
+            bl,
             dynamicRegistryManager,
             world.getServer(),
             world
         );
-        this.setViewDistance(viewDistance);
+        this.setViewDistance(i);
         this.generationContext = new ChunkGenerationContext(
             world, chunkGenerator, structureTemplateManager, this.lightingProvider, mainThreadExecutor, this::markChunkNeedsSaving
         );
@@ -271,6 +267,12 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         return this.chunkHolders.get(pos);
     }
 
+    @Nullable
+    public ChunkStatus getStatus(long chunkPos) {
+        ChunkHolder chunkHolder = this.getChunkHolder(chunkPos);
+        return chunkHolder != null ? chunkHolder.getLatestStatus() : null;
+    }
+
     protected IntSupplier getCompletedLevelSupplier(long pos) {
         return () -> {
             ChunkHolder chunkHolder = this.getChunkHolder(pos);
@@ -302,7 +304,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         return string + "§r";
     }
 
-    private CompletableFuture<OptionalChunk<List<Chunk>>> getRegion(ChunkHolder centerChunk, int margin, IntFunction<ChunkStatus> distanceToStatus) {
+    CompletableFuture<OptionalChunk<List<Chunk>>> getRegion(ChunkHolder centerChunk, int margin, IntFunction<ChunkStatus> distanceToStatus) {
         if (margin == 0) {
             ChunkStatus chunkStatus = distanceToStatus.apply(0);
             return centerChunk.load(chunkStatus, this).thenApply(chunk -> chunk.map(List::of));
@@ -549,7 +551,6 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
 
                     this.lightingProvider.updateChunkStatus(chunkx.getPos());
                     this.lightingProvider.tick();
-                    this.worldGenerationProgressListener.setChunkStatus(chunkx.getPos(), null);
                     this.chunkToNextSaveTimeMs.remove(chunkx.getPos().toLong());
                 }
             }
@@ -601,10 +602,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         Throwable throwable3 = throwable2 instanceof CrashException crashException ? crashException.getCause() : throwable2;
         boolean bl = throwable3 instanceof Error;
         boolean bl2 = throwable3 instanceof IOException || throwable3 instanceof NbtException;
-        if (!bl) {
-            if (!bl2) {
-            }
-
+        if (!bl && bl2) {
             this.world.getServer().onChunkLoadFailure(throwable3, this.getStorageKey(), chunkPos);
             return this.getProtoChunk(chunkPos);
         } else {
@@ -653,11 +651,9 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             Chunk chunk = abstractChunkHolder.getUncheckedOrNull(step.targetStatus().getPrevious());
             if (chunk == null) {
                 throw new IllegalStateException("Parent chunk missing");
+            } else {
+                return step.run(this.generationContext, chunks, chunk);
             }
-
-            CompletableFuture<Chunk> completableFuture = step.run(this.generationContext, chunks, chunk);
-            this.worldGenerationProgressListener.setChunkStatus(chunkPos, step.targetStatus());
-            return completableFuture;
         } catch (Exception exception) {
             exception.getStackTrace();
             CrashReport crashReport = CrashReport.create(exception, "Exception generating new chunk");
@@ -698,7 +694,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
 
     public CompletableFuture<OptionalChunk<WorldChunk>> makeChunkTickable(ChunkHolder holder) {
         CompletableFuture<OptionalChunk<List<Chunk>>> completableFuture = this.getRegion(holder, 1, distance -> ChunkStatus.FULL);
-        CompletableFuture<OptionalChunk<WorldChunk>> completableFuture2 = completableFuture.thenApplyAsync(optionalChunk -> optionalChunk.map(chunks -> {
+        return completableFuture.thenApplyAsync(optionalChunk -> optionalChunk.map(chunks -> {
             WorldChunk worldChunk = (WorldChunk)chunks.get(chunks.size() / 2);
             worldChunk.runPostProcessing(this.world);
             this.world.disableTickSchedulers(worldChunk);
@@ -711,11 +707,6 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
 
             return worldChunk;
         }), this.mainThreadExecutor);
-        completableFuture2.handle((chunk, throwable) -> {
-            this.totalChunksLoadedCount.getAndIncrement();
-            return null;
-        });
-        return completableFuture2;
     }
 
     private void sendToPlayers(ChunkHolder chunkHolder, WorldChunk chunk) {
@@ -735,8 +726,12 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             .thenApply(optionalChunks -> optionalChunks.map(chunks -> (WorldChunk)chunks.get(chunks.size() / 2)));
     }
 
-    public int getTotalChunksLoadedCount() {
-        return this.totalChunksLoadedCount.get();
+    /**
+     * {@return chunk holders with a level less than or equal to {@code status}}
+     */
+    Stream<ChunkHolder> getChunkHolders(ChunkStatus status) {
+        int i = ChunkLevels.getLevelFromStatus(status);
+        return this.chunkHolders.values().stream().filter(holder -> holder.getLevel() <= i);
     }
 
     private boolean save(ChunkHolder chunkHolder, long currentTime) {
@@ -1021,7 +1016,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             return false;
         }
 
-        double d = getSquaredDistance(pos, player.getPos());
+        double d = getSquaredDistance(pos, player.comp_4424());
         return d < 16384.0;
     }
 
@@ -1379,7 +1374,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
          */
         public void updateTrackedStatus(ServerPlayerEntity player) {
             if (player != this.entity) {
-                Vec3d vec3d = player.getPos().subtract(this.entity.getPos());
+                Vec3d vec3d = player.comp_4424().subtract(this.entity.comp_4424());
                 int i = ServerChunkLoadingManager.this.getViewDistance(player);
                 double d = Math.min(this.getMaxTrackDistance(), i * 16);
                 double e = vec3d.x * vec3d.x + vec3d.z * vec3d.z;

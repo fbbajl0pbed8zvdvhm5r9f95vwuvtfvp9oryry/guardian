@@ -114,7 +114,7 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
         }
 
         if (this.fuel > 0) {
-            this.pushVec = this.getPos().subtract(player.getPos()).getHorizontal();
+            this.pushVec = this.comp_4424().subtract(player.comp_4424()).getHorizontal();
         }
 
         return ActionResult.SUCCESS;

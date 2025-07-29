@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
@@ -32,9 +33,12 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
+import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
@@ -349,6 +353,44 @@ public class Block extends AbstractBlock implements ItemConvertible {
             || state.isOf(Blocks.MELON)
             || state.isOf(Blocks.PUMPKIN)
             || state.isIn(BlockTags.SHULKER_BOXES);
+    }
+
+    protected static boolean method_72546(
+        ServerWorld serverWorld,
+        RegistryKey<LootTable> registryKey,
+        BlockState blockState,
+        @Nullable BlockEntity blockEntity,
+        @Nullable ItemStack itemStack,
+        @Nullable Entity entity,
+        BiConsumer<ServerWorld, ItemStack> biConsumer
+    ) {
+        return method_72547(
+            serverWorld,
+            registryKey,
+            builder -> builder.add(LootContextParameters.BLOCK_STATE, blockState)
+                .addOptional(LootContextParameters.BLOCK_ENTITY, blockEntity)
+                .addOptional(LootContextParameters.field_61499, entity)
+                .addOptional(LootContextParameters.TOOL, itemStack)
+                .build(LootContextTypes.BLOCK_INTERACT),
+            biConsumer
+        );
+    }
+
+    protected static boolean method_72547(
+        ServerWorld serverWorld,
+        RegistryKey<LootTable> registryKey,
+        Function<LootWorldContext.Builder, LootWorldContext> function,
+        BiConsumer<ServerWorld, ItemStack> biConsumer
+    ) {
+        LootTable lootTable = serverWorld.getServer().getReloadableRegistries().getLootTable(registryKey);
+        LootWorldContext lootWorldContext = function.apply(new LootWorldContext.Builder(serverWorld));
+        List<ItemStack> list = lootTable.generateLoot(lootWorldContext);
+        if (!list.isEmpty()) {
+            list.forEach(itemStack -> biConsumer.accept(serverWorld, itemStack));
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public static boolean shouldDrawSide(BlockState state, BlockState otherState, Direction side) {

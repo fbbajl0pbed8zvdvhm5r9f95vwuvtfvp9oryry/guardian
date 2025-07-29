@@ -144,7 +144,7 @@ public class ButtonBlock extends WallMountedBlock {
 
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
-        if (!world.isClient && this.blockSetType.canButtonBeActivatedByArrows() && !state.get(POWERED)) {
+        if (!world.isClient() && this.blockSetType.canButtonBeActivatedByArrows() && !state.get(POWERED)) {
             this.tryPowerWithProjectiles(state, world, pos);
         }
     }

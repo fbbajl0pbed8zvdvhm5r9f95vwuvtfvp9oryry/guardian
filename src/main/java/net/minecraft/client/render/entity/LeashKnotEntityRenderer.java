@@ -3,8 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LeashKnotEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -23,14 +22,14 @@ public class LeashKnotEntityRenderer extends EntityRenderer<LeashKnotEntity, Ent
     }
 
     @Override
-    public void render(EntityRenderState state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
         matrices.push();
         matrices.scale(-1.0F, -1.0F, 1.0F);
-        this.field_53192.setAngles(state);
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(this.field_53192.getLayer(TEXTURE));
-        this.field_53192.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
+        queue.pushModel(
+            this.field_53192, renderState, matrices, this.field_53192.getLayer(TEXTURE), renderState.light, OverlayTexture.DEFAULT_UV, renderState.outlineColor
+        );
         matrices.pop();
-        super.render(state, matrices, vertexConsumers, light);
+        super.render(renderState, matrices, queue);
     }
 
     @Override

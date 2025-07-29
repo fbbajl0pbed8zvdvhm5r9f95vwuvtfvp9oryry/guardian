@@ -18,6 +18,7 @@ public final class ItemTags {
     public static final TagKey<Item> WOODEN_FENCES = of("wooden_fences");
     public static final TagKey<Item> FENCE_GATES = of("fence_gates");
     public static final TagKey<Item> WOODEN_PRESSURE_PLATES = of("wooden_pressure_plates");
+    public static final TagKey<Item> WOODEN_SHELVES = of("wooden_shelves");
     public static final TagKey<Item> DOORS = of("doors");
     public static final TagKey<Item> SAPLINGS = of("saplings");
     public static final TagKey<Item> BAMBOO_BLOCKS = of("bamboo_blocks");
@@ -64,6 +65,10 @@ public final class ItemTags {
     public static final TagKey<Item> TERRACOTTA = of("terracotta");
     public static final TagKey<Item> COMPLETES_FIND_TREE_TUTORIAL = of("completes_find_tree_tutorial");
     public static final TagKey<Item> SHULKER_BOXES = of("shulker_boxes");
+    public static final TagKey<Item> COPPER_CHESTS = of("copper_chests");
+    public static final TagKey<Item> LIGHTNING_RODS = of("lightning_rods");
+    public static final TagKey<Item> COPPER_GOLEM_STATUES = of("copper_golem_statues");
+    public static final TagKey<Item> COPPER = of("copper");
     public static final TagKey<Item> SIGNS = of("signs");
     public static final TagKey<Item> HANGING_SIGNS = of("hanging_signs");
     public static final TagKey<Item> BEE_FOOD = of("bee_food");
@@ -119,11 +124,13 @@ public final class ItemTags {
     public static final TagKey<Item> BEACON_PAYMENT_ITEMS = of("beacon_payment_items");
     public static final TagKey<Item> WOODEN_TOOL_MATERIALS = of("wooden_tool_materials");
     public static final TagKey<Item> STONE_TOOL_MATERIALS = of("stone_tool_materials");
+    public static final TagKey<Item> COPPER_TOOL_MATERIALS = of("copper_tool_materials");
     public static final TagKey<Item> IRON_TOOL_MATERIALS = of("iron_tool_materials");
     public static final TagKey<Item> GOLD_TOOL_MATERIALS = of("gold_tool_materials");
     public static final TagKey<Item> DIAMOND_TOOL_MATERIALS = of("diamond_tool_materials");
     public static final TagKey<Item> NETHERITE_TOOL_MATERIALS = of("netherite_tool_materials");
     public static final TagKey<Item> REPAIRS_LEATHER_ARMOR = of("repairs_leather_armor");
+    public static final TagKey<Item> REPAIRS_COPPER_ARMOR = of("repairs_copper_armor");
     public static final TagKey<Item> REPAIRS_CHAIN_ARMOR = of("repairs_chain_armor");
     public static final TagKey<Item> REPAIRS_IRON_ARMOR = of("repairs_iron_armor");
     public static final TagKey<Item> REPAIRS_GOLD_ARMOR = of("repairs_gold_armor");

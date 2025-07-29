@@ -80,7 +80,7 @@ public abstract class MoveToTargetPosGoal extends Goal {
     @Override
     public void tick() {
         BlockPos blockPos = this.getTargetPos();
-        if (!blockPos.isWithinDistance(this.mob.getPos(), this.getDesiredDistanceToTarget())) {
+        if (!blockPos.isWithinDistance(this.mob.comp_4424(), this.getDesiredDistanceToTarget())) {
             this.reached = false;
             this.tryingTime++;
             if (this.shouldResetPath()) {

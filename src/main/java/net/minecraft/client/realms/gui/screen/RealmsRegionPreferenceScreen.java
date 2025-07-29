@@ -147,9 +147,9 @@ public class RealmsRegionPreferenceScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
                 RegionListWidget.this.setSelected(this);
-                return super.mouseClicked(mouseX, mouseY, button);
+                return super.mouseClicked(mouseX, mouseY, button, bl);
             }
         }
     }

@@ -21,7 +21,7 @@ import net.minecraft.client.render.BufferBuilderStorage;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.render.block.entity.BlockEntityRenderManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.annotation.Debug;
@@ -60,7 +60,7 @@ public class ChunkBuilder {
         NameableExecutor executor,
         BufferBuilderStorage bufferBuilderStorage,
         BlockRenderManager blockRenderManager,
-        BlockEntityRenderDispatcher blockEntityRenderDispatcher
+        BlockEntityRenderManager blockEntityRenderDispatcher
     ) {
         this.world = world;
         this.worldRenderer = worldRenderer;

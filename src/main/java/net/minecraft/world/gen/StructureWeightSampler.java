@@ -1,15 +1,18 @@
 package net.minecraft.world.gen;
 
 import com.google.common.annotations.VisibleForTesting;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectList;
-import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.structure.JigsawJunction;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
+import net.minecraft.structure.StructureStart;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
@@ -30,63 +33,103 @@ public class StructureWeightSampler implements DensityFunctionTypes.Beardifying 
             }
         }
     });
-    private final ObjectListIterator<StructureWeightSampler.Piece> pieceIterator;
-    private final ObjectListIterator<JigsawJunction> junctionIterator;
+    public static final StructureWeightSampler field_61464 = new StructureWeightSampler(List.of(), List.of(), null);
+    private final List<StructureWeightSampler.Piece> field_61465;
+    private final List<JigsawJunction> field_61466;
+    @Nullable
+    private final BlockBox field_61467;
 
-    public static StructureWeightSampler createStructureWeightSampler(StructureAccessor world, ChunkPos pos) {
-        int i = pos.getStartX();
-        int j = pos.getStartZ();
-        ObjectList<StructureWeightSampler.Piece> objectList = new ObjectArrayList<>(10);
-        ObjectList<JigsawJunction> objectList2 = new ObjectArrayList<>(32);
-        world.getStructureStarts(pos, structure -> structure.getTerrainAdaptation() != StructureTerrainAdaptation.NONE)
-            .forEach(
-                start -> {
-                    StructureTerrainAdaptation structureTerrainAdaptation = start.getStructure().getTerrainAdaptation();
+    public static StructureWeightSampler createStructureWeightSampler(StructureAccessor structureAccessor, ChunkPos chunkPos) {
+        List<StructureStart> list = structureAccessor.getStructureStarts(
+            chunkPos, structure -> structure.getTerrainAdaptation() != StructureTerrainAdaptation.NONE
+        );
+        if (list.isEmpty()) {
+            return field_61464;
+        }
 
-                    for (StructurePiece structurePiece : start.getChildren()) {
-                        if (structurePiece.intersectsChunk(pos, 12)) {
-                            if (structurePiece instanceof PoolStructurePiece poolStructurePiece) {
-                                StructurePool.Projection projection = poolStructurePiece.getPoolElement().getProjection();
-                                if (projection == StructurePool.Projection.RIGID) {
-                                    objectList.add(
-                                        new StructureWeightSampler.Piece(
-                                            poolStructurePiece.getBoundingBox(), structureTerrainAdaptation, poolStructurePiece.getGroundLevelDelta()
-                                        )
-                                    );
-                                }
+        int i = chunkPos.getStartX();
+        int j = chunkPos.getStartZ();
+        List<StructureWeightSampler.Piece> list2 = new ArrayList<>();
+        List<JigsawJunction> list3 = new ArrayList<>();
+        BlockBox blockBox = null;
 
-                                for (JigsawJunction jigsawJunction : poolStructurePiece.getJunctions()) {
-                                    int ix = jigsawJunction.getSourceX();
-                                    int jx = jigsawJunction.getSourceZ();
-                                    if (ix > i - 12 && jx > j - 12 && ix < i + 15 + 12 && jx < j + 15 + 12) {
-                                        objectList2.add(jigsawJunction);
-                                    }
-                                }
-                            } else {
-                                objectList.add(new StructureWeightSampler.Piece(structurePiece.getBoundingBox(), structureTerrainAdaptation, 0));
+        for (StructureStart structureStart : list) {
+            StructureTerrainAdaptation structureTerrainAdaptation = structureStart.getStructure().getTerrainAdaptation();
+
+            for (StructurePiece structurePiece : structureStart.getChildren()) {
+                if (structurePiece.intersectsChunk(chunkPos, 12)) {
+                    if (structurePiece instanceof PoolStructurePiece poolStructurePiece) {
+                        StructurePool.Projection projection = poolStructurePiece.getPoolElement().getProjection();
+                        if (projection == StructurePool.Projection.RIGID) {
+                            list2.add(
+                                new StructureWeightSampler.Piece(
+                                    poolStructurePiece.getBoundingBox(), structureTerrainAdaptation, poolStructurePiece.getGroundLevelDelta()
+                                )
+                            );
+                            blockBox = method_72681(blockBox, structurePiece.getBoundingBox());
+                        }
+
+                        for (JigsawJunction jigsawJunction : poolStructurePiece.getJunctions()) {
+                            int k = jigsawJunction.getSourceX();
+                            int l = jigsawJunction.getSourceZ();
+                            if (k > i - 12 && l > j - 12 && k < i + 15 + 12 && l < j + 15 + 12) {
+                                list3.add(jigsawJunction);
+                                BlockBox blockBox2 = new BlockBox(new BlockPos(k, jigsawJunction.getSourceGroundY(), l));
+                                blockBox = method_72681(blockBox, blockBox2);
                             }
                         }
+                    } else {
+                        list2.add(new StructureWeightSampler.Piece(structurePiece.getBoundingBox(), structureTerrainAdaptation, 0));
+                        blockBox = method_72681(blockBox, structurePiece.getBoundingBox());
                     }
                 }
-            );
-        return new StructureWeightSampler(objectList.iterator(), objectList2.iterator());
+            }
+        }
+
+        if (blockBox == null) {
+            return field_61464;
+        }
+
+        BlockBox blockBox3 = blockBox.expand(24);
+        return new StructureWeightSampler(List.copyOf(list2), List.copyOf(list3), blockBox3);
+    }
+
+    private static BlockBox method_72681(@Nullable BlockBox blockBox, BlockBox blockBox2) {
+        return blockBox == null ? blockBox2 : BlockBox.method_72690(blockBox, blockBox2);
     }
 
     @VisibleForTesting
-    public StructureWeightSampler(ObjectListIterator<StructureWeightSampler.Piece> pieceIterator, ObjectListIterator<JigsawJunction> junctionIterator) {
-        this.pieceIterator = pieceIterator;
-        this.junctionIterator = junctionIterator;
+    public StructureWeightSampler(List<StructureWeightSampler.Piece> list, List<JigsawJunction> list2, @Nullable BlockBox blockBox) {
+        this.field_61465 = list;
+        this.field_61466 = list2;
+        this.field_61467 = blockBox;
+    }
+
+    @Override
+    public void fill(double[] densities, DensityFunction.EachApplier applier) {
+        if (this.field_61467 == null) {
+            Arrays.fill(densities, 0.0);
+        } else {
+            DensityFunctionTypes.Beardifying.super.fill(densities, applier);
+        }
     }
 
     @Override
     public double sample(DensityFunction.NoisePos pos) {
+        if (this.field_61467 == null) {
+            return 0.0;
+        }
+
         int i = pos.blockX();
         int j = pos.blockY();
         int k = pos.blockZ();
+        if (!this.field_61467.contains(i, j, k)) {
+            return 0.0;
+        }
+
         double d = 0.0;
 
-        while (this.pieceIterator.hasNext()) {
-            StructureWeightSampler.Piece piece = this.pieceIterator.next();
+        for (StructureWeightSampler.Piece piece : this.field_61465) {
             BlockBox blockBox = piece.box();
             int l = piece.groundLevelDelta();
             int m = Math.max(0, Math.max(blockBox.getMinX() - i, i - blockBox.getMaxX()));
@@ -109,17 +152,13 @@ public class StructureWeightSampler implements DensityFunctionTypes.Beardifying 
             };
         }
 
-        this.pieceIterator.back(Integer.MAX_VALUE);
-
-        while (this.junctionIterator.hasNext()) {
-            JigsawJunction jigsawJunction = this.junctionIterator.next();
+        for (JigsawJunction jigsawJunction : this.field_61466) {
             int r = i - jigsawJunction.getSourceX();
             int s = j - jigsawJunction.getSourceGroundY();
             int t = k - jigsawJunction.getSourceZ();
             d += getStructureWeight(r, s, t, s) * 0.4;
         }
 
-        this.junctionIterator.back(Integer.MAX_VALUE);
         return d;
     }
 

@@ -21,6 +21,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.state.property.Properties;
@@ -41,7 +42,7 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
     public static final float MODEL_SCALE = 1.0F;
     private static final float TEXT_SCALE = 0.9F;
     private static final Vec3d TEXT_OFFSET = new Vec3d(0.0, -0.32F, 0.073F);
-    private final Map<HangingSignBlockEntityRenderer.Variant, Model> models;
+    private final Map<HangingSignBlockEntityRenderer.Variant, Model.SinglePartModel> models;
 
     public HangingSignBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
         super(context);
@@ -53,12 +54,12 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
         this.models = stream.collect(
             ImmutableMap.toImmutableMap(
                 variant -> (HangingSignBlockEntityRenderer.Variant)variant,
-                variant -> createModel(context.getLoadedEntityModels(), variant.woodType, variant.attachmentType)
+                variant -> createModel(context.loadedEntityModels(), variant.woodType, variant.attachmentType)
             )
         );
     }
 
-    public static Model createModel(LoadedEntityModels models, WoodType woodType, HangingSignBlockEntityRenderer.AttachmentType attachmentType) {
+    public static Model.SinglePartModel createModel(LoadedEntityModels models, WoodType woodType, HangingSignBlockEntityRenderer.AttachmentType attachmentType) {
         return new Model.SinglePartModel(models.getModelPart(EntityModelLayers.createHangingSign(woodType, attachmentType)), RenderLayer::getEntityCutoutNoCull);
     }
 
@@ -84,7 +85,7 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
     }
 
     @Override
-    protected Model getModel(BlockState state, WoodType woodType) {
+    protected Model.SinglePartModel getModel(BlockState state, WoodType woodType) {
         HangingSignBlockEntityRenderer.AttachmentType attachmentType = HangingSignBlockEntityRenderer.AttachmentType.from(state);
         return this.models.get(new HangingSignBlockEntityRenderer.Variant(woodType, attachmentType));
     }
@@ -99,13 +100,21 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
         return TEXT_OFFSET;
     }
 
-    public static void renderAsItem(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Model model, SpriteIdentifier texture) {
-        matrices.push();
-        setAngles(matrices, 0.0F);
-        matrices.scale(1.0F, -1.0F, -1.0F);
-        VertexConsumer vertexConsumer = texture.getVertexConsumer(vertexConsumers, model::getLayer);
-        model.render(matrices, vertexConsumer, light, overlay);
-        matrices.pop();
+    public static void renderAsItem(
+        SpriteHolder spriteHolder,
+        MatrixStack matrixStack,
+        VertexConsumerProvider vertexConsumerProvider,
+        int i,
+        int j,
+        Model.SinglePartModel singlePartModel,
+        SpriteIdentifier spriteIdentifier
+    ) {
+        matrixStack.push();
+        setAngles(matrixStack, 0.0F);
+        matrixStack.scale(1.0F, -1.0F, -1.0F);
+        VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(spriteHolder, vertexConsumerProvider, singlePartModel::getLayer);
+        singlePartModel.render(matrixStack, vertexConsumer, i, j);
+        matrixStack.pop();
     }
 
     public static TexturedModelData getTexturedModelData(HangingSignBlockEntityRenderer.AttachmentType attachmentType) {

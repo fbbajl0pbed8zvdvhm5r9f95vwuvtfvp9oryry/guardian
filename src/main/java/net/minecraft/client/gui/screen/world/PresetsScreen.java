@@ -327,9 +327,9 @@ public class PresetsScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
                 this.setPreset();
-                return super.mouseClicked(mouseX, mouseY, button);
+                return super.mouseClicked(mouseX, mouseY, button, bl);
             }
 
             void setPreset() {

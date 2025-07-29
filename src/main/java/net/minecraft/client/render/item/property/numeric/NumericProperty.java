@@ -5,12 +5,12 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EntityPos;
 
 @Environment(EnvType.CLIENT)
 public interface NumericProperty {
-    float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity holder, int seed);
+    float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable EntityPos pos, int seed);
 
     MapCodec<? extends NumericProperty> getCodec();
 }

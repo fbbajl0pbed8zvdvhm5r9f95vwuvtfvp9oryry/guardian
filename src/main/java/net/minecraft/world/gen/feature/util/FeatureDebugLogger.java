@@ -14,7 +14,6 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.PlacedFeature;
 import org.apache.commons.lang3.mutable.MutableInt;
@@ -64,19 +63,17 @@ public class FeatureDebugLogger {
                     Registry<PlacedFeature> registry = world.getRegistryManager().getOrThrow(RegistryKeys.PLACED_FEATURE);
                     String string2 = (bl ? "running" : "dead") + " " + string;
                     Integer integer = features.chunksWithFeatures().getValue();
-                    LOGGER.debug(string2 + " total_chunks: " + integer);
+                    LOGGER.debug("{} total_chunks: {}", string2, integer);
                     features.featureData()
                         .forEach(
                             (featureData, count) -> LOGGER.debug(
-                                string2
-                                    + " "
-                                    + String.format(Locale.ROOT, "%10d ", count)
-                                    + String.format(Locale.ROOT, "%10f ", (double)count.intValue() / integer.intValue())
-                                    + featureData.topFeature().flatMap(registry::getKey).<Identifier>map(RegistryKey::getValue)
-                                    + " "
-                                    + featureData.feature().feature()
-                                    + " "
-                                    + featureData.feature()
+                                "{} {} {} {} {} {}",
+                                string2,
+                                String.format(Locale.ROOT, "%10d", count),
+                                String.format(Locale.ROOT, "%10f", (double)count.intValue() / integer.intValue()),
+                                featureData.topFeature().flatMap(registry::getKey).map(RegistryKey::getValue),
+                                featureData.feature().feature(),
+                                featureData.feature()
                             )
                         );
                 }

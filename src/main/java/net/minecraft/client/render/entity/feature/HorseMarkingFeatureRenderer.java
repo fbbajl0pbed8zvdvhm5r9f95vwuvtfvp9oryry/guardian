@@ -5,9 +5,8 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.HorseEntityModel;
 import net.minecraft.client.render.entity.state.HorseEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -37,12 +36,19 @@ public class HorseMarkingFeatureRenderer extends FeatureRenderer<HorseEntityRend
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, HorseEntityRenderState horseEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, HorseEntityRenderState horseEntityRenderState, float f, float g
     ) {
         Identifier identifier = TEXTURES.get(horseEntityRenderState.marking);
         if (identifier != INVISIBLE_ID && !horseEntityRenderState.invisible) {
-            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityTranslucent(identifier));
-            this.getContextModel().render(matrixStack, vertexConsumer, i, LivingEntityRenderer.getOverlay(horseEntityRenderState, 0.0F));
+            entityRenderCommandQueue.pushModel(
+                this.getContextModel(),
+                horseEntityRenderState,
+                matrixStack,
+                RenderLayer.getEntityTranslucent(identifier),
+                i,
+                LivingEntityRenderer.getOverlay(horseEntityRenderState, 0.0F),
+                horseEntityRenderState.outlineColor
+            );
         }
     }
 }

@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.ModelWithHat;
 import net.minecraft.client.render.entity.state.ItemHolderEntityRenderState;
@@ -17,18 +17,18 @@ public class VillagerHeldItemFeatureRenderer<S extends ItemHolderEntityRenderSta
         super(context);
     }
 
-    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S itemHolderEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S itemHolderEntityRenderState, float f, float g) {
         ItemRenderState itemRenderState = itemHolderEntityRenderState.itemRenderState;
         if (!itemRenderState.isEmpty()) {
             matrixStack.push();
             this.applyTransforms(itemHolderEntityRenderState, matrixStack);
-            itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }
 
     protected void applyTransforms(S state, MatrixStack matrices) {
-        this.getContextModel().rotateArms(matrices);
+        this.getContextModel().rotateArms(state, matrices);
         matrices.multiply(RotationAxis.POSITIVE_X.rotation(0.75F));
         matrices.scale(1.07F, 1.07F, 1.07F);
         matrices.translate(0.0F, 0.13F, -0.34F);

@@ -109,7 +109,7 @@ public class GoatEntity extends AnimalEntity {
         return this.getWorld()
             .getRegistryManager()
             .getOrThrow(RegistryKeys.INSTRUMENT)
-            .getRandomEntry(tagKey, random)
+            .method_73042(tagKey, random)
             .map(instrument -> GoatHornItem.getStackForInstrument(Items.GOAT_HORN, (RegistryEntry<Instrument>)instrument))
             .orElseGet(() -> new ItemStack(Items.GOAT_HORN));
     }
@@ -347,7 +347,7 @@ public class GoatEntity extends AnimalEntity {
         }
 
         this.dataTracker.set(trackedData, false);
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.comp_4424();
         ItemStack itemStack = this.getGoatHornStack();
         double d = MathHelper.nextBetween(this.random, -0.2F, 0.2F);
         double e = MathHelper.nextBetween(this.random, 0.3F, 0.7F);

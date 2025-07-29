@@ -73,7 +73,7 @@ public class RideCommand {
             throw WRONG_DIMENSION_EXCEPTION.create();
         }
 
-        if (!rider.startRiding(vehicle, true)) {
+        if (!rider.startRiding(vehicle, true, true)) {
             throw GENERIC_FAILURE_EXCEPTION.create(rider.getDisplayName(), vehicle.getDisplayName());
         }
 

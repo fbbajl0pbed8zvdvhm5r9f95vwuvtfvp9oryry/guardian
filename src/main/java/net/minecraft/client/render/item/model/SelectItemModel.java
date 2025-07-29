@@ -17,10 +17,10 @@ import net.minecraft.client.render.item.property.select.SelectProperty;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.DataCache;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.ContextSwapper;
+import net.minecraft.util.EntityPos;
 import net.minecraft.util.dynamic.Codecs;
 
 @Environment(EnvType.CLIENT)
@@ -40,14 +40,14 @@ public class SelectItemModel<T> implements ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable LivingEntity user,
+        @Nullable EntityPos pos,
         int seed
     ) {
         state.addModelKey(this);
-        T object = this.property.getValue(stack, world, user, seed, displayContext);
+        T object = this.property.getValue(stack, world, pos == null ? null : pos.getEntity(), seed, displayContext);
         ItemModel itemModel = this.selector.get(object, world);
         if (itemModel != null) {
-            itemModel.update(state, stack, resolver, displayContext, world, user, seed);
+            itemModel.update(state, stack, resolver, displayContext, world, pos, seed);
         }
     }
 

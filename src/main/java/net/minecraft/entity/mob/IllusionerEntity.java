@@ -90,7 +90,7 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (this.getWorld().isClient && this.isInvisible()) {
+        if (this.getWorld().isClient() && this.isInvisible()) {
             this.mirrorSpellTimer--;
             if (this.mirrorSpellTimer < 0) {
                 this.mirrorSpellTimer = 0;

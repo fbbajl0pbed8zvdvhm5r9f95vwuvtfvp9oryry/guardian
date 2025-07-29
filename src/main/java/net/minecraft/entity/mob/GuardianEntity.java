@@ -130,7 +130,7 @@ public class GuardianEntity extends HostileEntity {
             return null;
         }
 
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             if (this.cachedBeamTarget != null) {
                 return this.cachedBeamTarget;
             } else {
@@ -189,7 +189,7 @@ public class GuardianEntity extends HostileEntity {
     @Override
     public void tickMovement() {
         if (this.isAlive()) {
-            if (this.getWorld().isClient) {
+            if (this.getWorld().isClient()) {
                 this.lastTailAngle = this.tailAngle;
                 if (!this.isTouchingWater()) {
                     this.spikesExtensionRate = 2.0F;

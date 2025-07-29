@@ -141,7 +141,7 @@ public class SnifferEntity extends AnimalEntity {
     }
 
     private Vec3d getDigLocation() {
-        return this.getPos().add(this.getRotationVecClient().multiply(2.25));
+        return this.comp_4424().add(this.getRotationVecClient().multiply(2.25));
     }
 
     @Override
@@ -342,7 +342,7 @@ public class SnifferEntity extends AnimalEntity {
     @Override
     public void breed(ServerWorld world, AnimalEntity other) {
         ItemStack itemStack = new ItemStack(Items.SNIFFER_EGG);
-        ItemEntity itemEntity = new ItemEntity(world, this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), itemStack);
+        ItemEntity itemEntity = new ItemEntity(world, this.comp_4424().getX(), this.comp_4424().getY(), this.comp_4424().getZ(), itemStack);
         itemEntity.setToDefaultPickupDelay();
         this.breed(world, other, null);
         this.playSound(SoundEvents.BLOCK_SNIFFER_EGG_PLOP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 0.5F);

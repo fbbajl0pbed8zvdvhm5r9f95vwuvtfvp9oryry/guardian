@@ -95,7 +95,7 @@ public class BlazeEntity extends HostileEntity {
             this.setVelocity(this.getVelocity().multiply(1.0, 0.6, 1.0));
         }
 
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             if (this.random.nextInt(24) == 0 && !this.isSilent()) {
                 this.getWorld()
                     .playSoundClient(

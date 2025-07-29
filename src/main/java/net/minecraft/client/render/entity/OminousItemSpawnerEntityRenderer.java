@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.OminousItemSpawnerEntity;
@@ -34,7 +34,7 @@ public class OminousItemSpawnerEntityRenderer extends EntityRenderer<OminousItem
         itemStackEntityRenderState.update(ominousItemSpawnerEntity, itemStack, this.itemModelManager);
     }
 
-    public void render(ItemStackEntityRenderState itemStackEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(ItemStackEntityRenderState itemStackEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         if (!itemStackEntityRenderState.itemRenderState.isEmpty()) {
             matrixStack.push();
             if (itemStackEntityRenderState.age <= 50.0F) {
@@ -44,7 +44,7 @@ public class OminousItemSpawnerEntityRenderer extends EntityRenderer<OminousItem
 
             float g = MathHelper.wrapDegrees(itemStackEntityRenderState.age * 40.0F);
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(g));
-            ItemEntityRenderer.render(matrixStack, vertexConsumerProvider, 15728880, itemStackEntityRenderState, this.random);
+            ItemEntityRenderer.render(matrixStack, entityRenderCommandQueue, 15728880, itemStackEntityRenderState, this.random);
             matrixStack.pop();
         }
     }

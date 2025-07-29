@@ -40,14 +40,14 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean mouseClicked(double mouseX, double mouseY, int button) {
+    default boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
         Optional<Element> optional = this.hoveredElement(mouseX, mouseY);
         if (optional.isEmpty()) {
             return false;
         }
 
         Element element = optional.get();
-        if (element.mouseClicked(mouseX, mouseY, button)) {
+        if (element.mouseClicked(mouseX, mouseY, button, bl) && element.method_72784()) {
             this.setFocused(element);
             if (button == 0) {
                 this.setDragging(true);

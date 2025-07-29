@@ -101,6 +101,7 @@ import net.minecraft.server.network.ServerPlayerInteractionManager;
 import net.minecraft.server.network.SpawnLocating;
 import net.minecraft.server.world.ChunkErrorHandler;
 import net.minecraft.server.world.ChunkTicketManager;
+import net.minecraft.server.world.ServerChunkLoadingManager;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureTemplateManager;
@@ -109,10 +110,10 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ModStatus;
+import net.minecraft.util.NameToIdCache;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.TickDurationMonitor;
 import net.minecraft.util.TimeHelper;
-import net.minecraft.util.UserCache;
 import net.minecraft.util.Util;
 import net.minecraft.util.WinNativeModuleUtil;
 import net.minecraft.util.WorldSavePath;
@@ -124,6 +125,7 @@ import net.minecraft.util.crash.SuppressedExceptionsTracker;
 import net.minecraft.util.function.Finishable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
@@ -159,6 +161,10 @@ import net.minecraft.world.WorldProperties;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
+import net.minecraft.world.chunk.ChunkLoadMap;
+import net.minecraft.world.chunk.ChunkLoadProgress;
+import net.minecraft.world.chunk.ChunkLoadingCounter;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.feature.MiscConfiguredFeatures;
@@ -203,7 +209,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private static final long PLAYER_SAMPLE_UPDATE_INTERVAL_NANOS = 5L * TimeHelper.SECOND_IN_NANOS;
     private static final long PREPARE_START_REGION_TICK_DELAY_NANOS = 10L * TimeHelper.MILLI_IN_NANOS;
     private static final int field_33218 = 12;
-    private static final int field_48466 = 5;
+    public static final int field_48466 = 5;
     private static final int field_33220 = 6000;
     private static final int field_47149 = 100;
     private static final int field_33221 = 3;
@@ -223,7 +229,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private MinecraftServer.DebugStart debugStart;
     private boolean needsDebugSetup;
     private final ServerNetworkIo networkIo;
-    private final WorldGenerationProgressListenerFactory worldGenerationProgressListenerFactory;
+    private final ChunkLoadProgress chunkLoadProgress;
     @Nullable
     private ServerMetadata metadata;
     @Nullable
@@ -311,7 +317,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         Proxy proxy,
         DataFixer dataFixer,
         ApiServices apiServices,
-        WorldGenerationProgressListenerFactory worldGenerationProgressListenerFactory
+        ChunkLoadProgress chunkLoadProgress
     ) {
         super("Server");
         this.combinedDynamicRegistries = saveLoader.combinedDynamicRegistries();
@@ -324,13 +330,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.dataPackManager = dataPackManager;
         this.resourceManagerHolder = new MinecraftServer.ResourceManagerHolder(saveLoader.resourceManager(), saveLoader.dataPackContents());
         this.apiServices = apiServices;
-        if (apiServices.userCache() != null) {
-            apiServices.userCache().setExecutor(this);
-        }
-
         this.networkIo = new ServerNetworkIo(this);
         this.tickManager = new ServerTickManager(this);
-        this.worldGenerationProgressListenerFactory = worldGenerationProgressListenerFactory;
+        this.chunkLoadProgress = chunkLoadProgress;
         this.session = session;
         this.saveHandler = session.createSaveHandler();
         this.dataFixer = dataFixer;
@@ -360,6 +362,39 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
      */
     protected abstract boolean setupServer() throws IOException;
 
+    /**
+     * {@return a {@link ChunkLoadMap} to visualize chunk loading in singleplayer}
+     */
+    public ChunkLoadMap createChunkLoadMap(final int radius) {
+        return new ChunkLoadMap() {
+            @Nullable
+            private ServerChunkLoadingManager chunkLoadingManager;
+            private int spawnChunkX;
+            private int spawnChunkZ;
+
+            @Override
+            public void initSpawnPos(RegistryKey<World> world, ChunkPos spawnPos) {
+                ServerWorld serverWorld = MinecraftServer.this.getWorld(world);
+                this.chunkLoadingManager = serverWorld != null ? serverWorld.getChunkManager().chunkLoadingManager : null;
+                this.spawnChunkX = spawnPos.x;
+                this.spawnChunkZ = spawnPos.z;
+            }
+
+            @Nullable
+            @Override
+            public ChunkStatus getStatus(int x, int z) {
+                return this.chunkLoadingManager == null
+                    ? null
+                    : this.chunkLoadingManager.getStatus(ChunkPos.toLong(x + this.spawnChunkX - radius, z + this.spawnChunkZ - radius));
+            }
+
+            @Override
+            public int getRadius() {
+                return radius;
+            }
+        };
+    }
+
     protected void loadWorld() {
         if (!FlightProfiler.INSTANCE.isProfiling()) {
         }
@@ -367,11 +402,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         boolean bl = false;
         Finishable finishable = FlightProfiler.INSTANCE.startWorldLoadProfiling();
         this.saveProperties.addServerBrand(this.getServerModName(), this.getModStatus().isModded());
-        WorldGenerationProgressListener worldGenerationProgressListener = this.worldGenerationProgressListenerFactory
-            .create(this.saveProperties.getGameRules().getInt(GameRules.SPAWN_CHUNK_RADIUS));
-        this.createWorlds(worldGenerationProgressListener);
+        this.createWorlds();
         this.updateDifficulty();
-        this.prepareStartRegion(worldGenerationProgressListener);
+        this.prepareStartRegion();
         if (finishable != null) {
             finishable.finish(true);
         }
@@ -388,7 +421,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     protected void updateDifficulty() {
     }
 
-    protected void createWorlds(WorldGenerationProgressListener worldGenerationProgressListener) {
+    protected void createWorlds() {
         ServerWorldProperties serverWorldProperties = this.saveProperties.getMainWorldProperties();
         boolean bl = this.saveProperties.isDebugWorld();
         Registry<DimensionOptions> registry = this.combinedDynamicRegistries.getCombinedRegistryManager().getOrThrow(RegistryKeys.DIMENSION);
@@ -400,18 +433,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         );
         DimensionOptions dimensionOptions = registry.get(DimensionOptions.OVERWORLD);
         ServerWorld serverWorld = new ServerWorld(
-            this,
-            this.workerExecutor,
-            this.session,
-            serverWorldProperties,
-            World.OVERWORLD,
-            dimensionOptions,
-            worldGenerationProgressListener,
-            bl,
-            m,
-            list,
-            true,
-            null
+            this, this.workerExecutor, this.session, serverWorldProperties, World.OVERWORLD, dimensionOptions, bl, m, list, true, null
         );
         this.worlds.put(World.OVERWORLD, serverWorld);
         PersistentStateManager persistentStateManager = serverWorld.getPersistentStateManager();
@@ -420,7 +442,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         WorldBorder worldBorder = serverWorld.getWorldBorder();
         if (!serverWorldProperties.isInitialized()) {
             try {
-                setupSpawn(serverWorld, serverWorldProperties, generatorOptions.hasBonusChest(), bl);
+                setupSpawn(serverWorld, serverWorldProperties, generatorOptions.hasBonusChest(), bl, this.chunkLoadProgress);
                 serverWorldProperties.setInitialized(true);
                 if (bl) {
                     this.setToDebugWorldProperties(this.saveProperties);
@@ -439,6 +461,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             serverWorldProperties.setInitialized(true);
         }
 
+        GlobalPos globalPos = this.getSpawnPos();
+        this.chunkLoadProgress.initSpawnPos(globalPos.dimension(), new ChunkPos(globalPos.pos()));
         this.getPlayerManager().setMainWorld(serverWorld);
         if (this.saveProperties.getCustomBossEvents() != null) {
             this.getBossBarManager().readNbt(this.saveProperties.getCustomBossEvents(), this.getRegistryManager());
@@ -458,7 +482,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                     unmodifiableLevelProperties,
                     registryKey2,
                     entry.getValue(),
-                    worldGenerationProgressListener,
                     bl,
                     m,
                     ImmutableList.of(),
@@ -473,12 +496,16 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         worldBorder.load(serverWorldProperties.getWorldBorder());
     }
 
-    private static void setupSpawn(ServerWorld world, ServerWorldProperties worldProperties, boolean bonusChest, boolean debugWorld) {
+    private static void setupSpawn(
+        ServerWorld world, ServerWorldProperties worldProperties, boolean bonusChest, boolean debugWorld, ChunkLoadProgress loadProgress
+    ) {
         if (debugWorld) {
             worldProperties.setSpawnPos(BlockPos.ORIGIN.up(80), 0.0F);
         } else {
             ServerChunkManager serverChunkManager = world.getChunkManager();
             ChunkPos chunkPos = new ChunkPos(serverChunkManager.getNoiseConfig().getMultiNoiseSampler().findBestSpawnPosition());
+            loadProgress.init(ChunkLoadProgress.Stage.PREPARE_GLOBAL_SPAWN, 0);
+            loadProgress.initSpawnPos(world.getRegistryKey(), chunkPos);
             int i = serverChunkManager.getChunkGenerator().getSpawnHeight(world);
             if (i < world.getBottomY()) {
                 BlockPos blockPos = chunkPos.getStartPos();
@@ -516,6 +543,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                     .flatMap(featureRegistry -> featureRegistry.getOptional(MiscConfiguredFeatures.BONUS_CHEST))
                     .ifPresent(feature -> feature.value().generate(world, serverChunkManager.getChunkGenerator(), world.random, worldProperties.getSpawnPos()));
             }
+
+            loadProgress.finish(ChunkLoadProgress.Stage.PREPARE_GLOBAL_SPAWN);
         }
     }
 
@@ -530,36 +559,33 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         serverWorldProperties.setGameMode(GameMode.SPECTATOR);
     }
 
-    private void prepareStartRegion(WorldGenerationProgressListener worldGenerationProgressListener) {
-        ServerWorld serverWorld = this.getOverworld();
-        LOGGER.info("Preparing start region for dimension {}", serverWorld.getRegistryKey().getValue());
-        BlockPos blockPos = serverWorld.getSpawnPos();
-        worldGenerationProgressListener.start(new ChunkPos(blockPos));
-        ServerChunkManager serverChunkManager = serverWorld.getChunkManager();
-        this.tickStartTimeNanos = Util.getMeasuringTimeNano();
-        serverWorld.setSpawnPos(blockPos, serverWorld.getSpawnAngle());
-        int i = this.getGameRules().getInt(GameRules.SPAWN_CHUNK_RADIUS);
-        int j = i > 0 ? MathHelper.square(WorldGenerationProgressListener.getStartRegionSize(i)) : 0;
+    private void prepareStartRegion() {
+        ChunkLoadingCounter chunkLoadingCounter = new ChunkLoadingCounter();
 
-        while (serverChunkManager.getTotalChunksLoadedCount() < j) {
+        for (ServerWorld serverWorld : this.worlds.values()) {
+            chunkLoadingCounter.load(serverWorld, () -> {
+                ChunkTicketManager chunkTicketManager = serverWorld.getPersistentStateManager().get(ChunkTicketManager.STATE_TYPE);
+                if (chunkTicketManager != null) {
+                    chunkTicketManager.promoteToRealTickets();
+                }
+            });
+        }
+
+        this.chunkLoadProgress.init(ChunkLoadProgress.Stage.LOAD_INITIAL_CHUNKS, chunkLoadingCounter.getTotalChunks());
+
+        do {
+            this.chunkLoadProgress
+                .progress(ChunkLoadProgress.Stage.LOAD_INITIAL_CHUNKS, chunkLoadingCounter.getFullChunks(), chunkLoadingCounter.getTotalChunks());
             this.tickStartTimeNanos = Util.getMeasuringTimeNano() + PREPARE_START_REGION_TICK_DELAY_NANOS;
             this.runTasksTillTickEnd();
-        }
+        } while (chunkLoadingCounter.getNonFullChunks() > 0);
 
-        this.tickStartTimeNanos = Util.getMeasuringTimeNano() + PREPARE_START_REGION_TICK_DELAY_NANOS;
-        this.runTasksTillTickEnd();
-
-        for (ServerWorld serverWorld2 : this.worlds.values()) {
-            ChunkTicketManager chunkTicketManager = serverWorld2.getPersistentStateManager().get(ChunkTicketManager.STATE_TYPE);
-            if (chunkTicketManager != null) {
-                chunkTicketManager.promoteToRealTickets();
-            }
-        }
-
-        this.tickStartTimeNanos = Util.getMeasuringTimeNano() + PREPARE_START_REGION_TICK_DELAY_NANOS;
-        this.runTasksTillTickEnd();
-        worldGenerationProgressListener.stop();
+        this.chunkLoadProgress.finish(ChunkLoadProgress.Stage.LOAD_INITIAL_CHUNKS);
         this.updateMobSpawnOptions();
+    }
+
+    public GlobalPos getSpawnPos() {
+        return new GlobalPos(World.OVERWORLD, this.getOverworld().getSpawnPos());
     }
 
     public GameMode getDefaultGameMode() {
@@ -796,10 +822,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             } catch (Throwable throwable4) {
                 LOGGER.error("Exception stopping the server", throwable4);
             } finally {
-                if (this.apiServices.userCache() != null) {
-                    this.apiServices.userCache().clearExecutor();
-                }
-
                 this.exit();
             }
         }
@@ -915,7 +937,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             return true;
         }
 
-        if (this.tickManager.isSprinting() || this.shouldKeepTicking()) {
+        if (this.tickManager.isSprinting() || this.method_72378() || this.shouldKeepTicking()) {
             for (ServerWorld serverWorld : this.getWorlds()) {
                 if (serverWorld.getChunkManager().executeQueuedTasks()) {
                     return true;
@@ -1531,9 +1553,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.apiServices.profileRepository();
     }
 
-    @Nullable
-    public UserCache getUserCache() {
-        return this.apiServices.userCache();
+    public NameToIdCache getNameToIdCache() {
+        return this.apiServices.nameToIdCache();
     }
 
     @Nullable
@@ -1582,10 +1603,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     public DataFixer getDataFixer() {
         return this.dataFixer;
-    }
-
-    public int getSpawnRadius(@Nullable ServerWorld world) {
-        return world != null ? world.getGameRules().getInt(GameRules.SPAWN_RADIUS) : 10;
     }
 
     public ServerAdvancementLoader getAdvancementLoader() {
@@ -1774,7 +1791,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             Whitelist whitelist = playerManager.getWhitelist();
 
             for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(playerManager.getPlayerList())) {
-                if (!whitelist.isAllowed(serverPlayerEntity.getGameProfile())) {
+                if (!whitelist.isAllowed(serverPlayerEntity.getPlayerConfigEntry())) {
                     serverPlayerEntity.networkHandler.disconnect(Text.translatable("multiplayer.disconnect.not_whitelisted"));
                 }
             }
@@ -1872,12 +1889,12 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.tickTimes;
     }
 
-    public int getPermissionLevel(GameProfile profile) {
-        if (this.getPlayerManager().isOperator(profile)) {
-            OperatorEntry operatorEntry = this.getPlayerManager().getOpList().get(profile);
+    public int getPermissionLevel(PlayerConfigEntry playerConfigEntry) {
+        if (this.getPlayerManager().isOperator(playerConfigEntry)) {
+            OperatorEntry operatorEntry = this.getPlayerManager().getOpList().get(playerConfigEntry);
             if (operatorEntry != null) {
                 return operatorEntry.getPermissionLevel();
-            } else if (this.isHost(profile)) {
+            } else if (this.isHost(playerConfigEntry)) {
                 return 4;
             } else if (this.isSingleplayer()) {
                 return this.getPlayerManager().areCheatsAllowed() ? 4 : 0;
@@ -1889,7 +1906,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
     }
 
-    public abstract boolean isHost(GameProfile profile);
+    public abstract boolean isHost(PlayerConfigEntry playerConfigEntry);
 
     public void dumpProperties(Path file) throws IOException {
     }
@@ -2136,6 +2153,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     public void handleCustomClickAction(Identifier id, Optional<NbtElement> payload) {
         LOGGER.debug("Received custom click action {} with payload {}", id, payload.orElse(null));
+    }
+
+    public ChunkLoadProgress method_73046() {
+        return this.chunkLoadProgress;
     }
 
     public boolean acceptsTransfers() {

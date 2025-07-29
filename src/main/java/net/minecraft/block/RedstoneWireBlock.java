@@ -302,7 +302,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        if (!oldState.isOf(state.getBlock()) && !world.isClient) {
+        if (!oldState.isOf(state.getBlock()) && !world.isClient()) {
             this.update(world, pos, state, null, true);
 
             for (Direction direction : Direction.Type.VERTICAL) {
@@ -342,7 +342,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     protected void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, @Nullable WireOrientation wireOrientation, boolean notify) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             if (sourceBlock != this || !areRedstoneExperimentsEnabled(world)) {
                 if (state.canPlaceAt(world, pos)) {
                     this.update(world, pos, state, wireOrientation, false);

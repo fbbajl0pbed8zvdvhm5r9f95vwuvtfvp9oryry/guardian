@@ -248,7 +248,7 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
                 return this.canSelect();
             }
         }
@@ -359,7 +359,7 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
                 SelectionListWidget.this.setSelected((ChatSelectionScreen.SelectionListWidget.Entry)null);
                 return this.toggle();
             }

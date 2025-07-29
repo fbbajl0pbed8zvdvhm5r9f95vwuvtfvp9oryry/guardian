@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -58,8 +57,8 @@ public class BitmapFont implements Font {
         }
 
         @Override
-        public BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter) {
-            return glyphRendererGetter.apply(
+        public BakedGlyph bake(GlyphBaker glyphBaker) {
+            return glyphBaker.bake(
                 new RenderableGlyph() {
                     @Override
                     public float getOversample() {

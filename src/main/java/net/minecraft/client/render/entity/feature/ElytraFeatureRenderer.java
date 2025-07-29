@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.ElytraEntityModel;
@@ -32,7 +32,7 @@ public class ElytraFeatureRenderer<S extends BipedEntityRenderState, M extends E
         this.equipmentRenderer = equipmentRenderer;
     }
 
-    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S bipedEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S bipedEntityRenderState, float f, float g) {
         ItemStack itemStack = bipedEntityRenderState.equippedChestStack;
         EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
         if (equippableComponent != null && !equippableComponent.assetId().isEmpty()) {
@@ -40,17 +40,18 @@ public class ElytraFeatureRenderer<S extends BipedEntityRenderState, M extends E
             ElytraEntityModel elytraEntityModel = bipedEntityRenderState.baby ? this.babyModel : this.model;
             matrixStack.push();
             matrixStack.translate(0.0F, 0.0F, 0.125F);
-            elytraEntityModel.setAngles(bipedEntityRenderState);
             this.equipmentRenderer
                 .render(
                     EquipmentModel.LayerType.WINGS,
                     equippableComponent.assetId().get(),
                     elytraEntityModel,
+                    bipedEntityRenderState,
                     itemStack,
                     matrixStack,
-                    vertexConsumerProvider,
+                    entityRenderCommandQueue,
                     i,
-                    identifier
+                    identifier,
+                    bipedEntityRenderState.outlineColor
                 );
             matrixStack.pop();
         }

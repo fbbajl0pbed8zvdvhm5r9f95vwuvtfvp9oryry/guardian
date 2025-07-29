@@ -11,6 +11,7 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Unit;
 
 /**
  * Represents the model of a thrown trident.
@@ -40,7 +41,7 @@ import net.minecraft.util.Identifier;
  * </div>
  */
 @Environment(EnvType.CLIENT)
-public class TridentEntityModel extends Model {
+public class TridentEntityModel extends Model<Unit> {
     public static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/trident.png");
 
     public TridentEntityModel(ModelPart root) {

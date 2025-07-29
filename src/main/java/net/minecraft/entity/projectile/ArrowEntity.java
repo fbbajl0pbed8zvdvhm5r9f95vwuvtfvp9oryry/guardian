@@ -73,7 +73,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             if (this.isInGround()) {
                 if (this.inGroundTime % 5 == 0) {
                     this.spawnParticles(1);

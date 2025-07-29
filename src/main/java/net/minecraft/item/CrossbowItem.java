@@ -187,7 +187,7 @@ public class CrossbowItem extends RangedWeaponItem {
 
     @Override
     public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             CrossbowItem.LoadingSounds loadingSounds = this.getLoadingSounds(stack);
             float f = (float)(stack.getMaxUseTime(user) - remainingUseTicks) / getPullTime(stack, user);
             if (f < 0.2F) {

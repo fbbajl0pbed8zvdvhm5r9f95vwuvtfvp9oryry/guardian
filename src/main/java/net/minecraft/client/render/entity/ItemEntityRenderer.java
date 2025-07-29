@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ItemEntityRenderState;
 import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
@@ -36,12 +37,11 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
 
     public void updateRenderState(ItemEntity itemEntity, ItemEntityRenderState itemEntityRenderState, float f) {
         super.updateRenderState(itemEntity, itemEntityRenderState, f);
-        itemEntityRenderState.age = itemEntity.getItemAge() + f;
         itemEntityRenderState.uniqueOffset = itemEntity.uniqueOffset;
         itemEntityRenderState.update(itemEntity, itemEntity.getStack(), this.itemModelManager);
     }
 
-    public void render(ItemEntityRenderState itemEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(ItemEntityRenderState itemEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         if (!itemEntityRenderState.itemRenderState.isEmpty()) {
             matrixStack.push();
             Box box = itemEntityRenderState.itemRenderState.getModelBoundingBox();
@@ -50,19 +50,64 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             matrixStack.translate(0.0F, g + f, 0.0F);
             float h = ItemEntity.getRotation(itemEntityRenderState.age, itemEntityRenderState.uniqueOffset);
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation(h));
-            renderStack(matrixStack, vertexConsumerProvider, i, itemEntityRenderState, this.random, box);
+            method_72986(matrixStack, entityRenderCommandQueue, itemEntityRenderState.light, itemEntityRenderState, this.random, box);
             matrixStack.pop();
-            super.render(itemEntityRenderState, matrixStack, vertexConsumerProvider, i);
+            super.render(itemEntityRenderState, matrixStack, entityRenderCommandQueue);
         }
     }
 
-    public static void render(MatrixStack matrices, VertexConsumerProvider provider, int light, ItemStackEntityRenderState state, Random random) {
-        renderStack(matrices, provider, light, state, random, state.itemRenderState.getModelBoundingBox());
+    public static void render(
+        MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, ItemStackEntityRenderState state, Random random
+    ) {
+        method_72986(matrices, entityRenderCommandQueue, light, state, random, state.itemRenderState.getModelBoundingBox());
     }
 
-    public static void renderStack(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, ItemStackEntityRenderState state, Random random, Box box
+    public static void method_72986(
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
+        int i,
+        ItemStackEntityRenderState itemStackEntityRenderState,
+        Random random,
+        Box box
     ) {
+        int j = itemStackEntityRenderState.renderedAmount;
+        if (j != 0) {
+            random.setSeed(itemStackEntityRenderState.seed);
+            ItemRenderState itemRenderState = itemStackEntityRenderState.itemRenderState;
+            float f = (float)box.getLengthZ();
+            if (f > 0.0625F) {
+                entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+
+                for (int k = 1; k < j; k++) {
+                    matrixStack.push();
+                    float g = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float h = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float l = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    matrixStack.translate(g, h, l);
+                    entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+                    matrixStack.pop();
+                }
+            } else {
+                float m = f * 1.5F;
+                matrixStack.translate(0.0F, 0.0F, -(m * (j - 1) / 2.0F));
+                entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+                matrixStack.translate(0.0F, 0.0F, m);
+
+                for (int n = 1; n < j; n++) {
+                    matrixStack.push();
+                    float o = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    float p = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    matrixStack.translate(o, p, 0.0F);
+                    entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+                    matrixStack.pop();
+                    matrixStack.translate(0.0F, 0.0F, m);
+                }
+            }
+        }
+    }
+
+    public static void renderStack(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, ItemStackEntityRenderState state, Random random) {
+        Box box = state.itemRenderState.getModelBoundingBox();
         int i = state.renderedAmount;
         if (i != 0) {
             random.setSeed(state.seed);

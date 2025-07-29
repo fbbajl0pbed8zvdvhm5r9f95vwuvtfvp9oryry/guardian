@@ -297,7 +297,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
 
     public boolean deflect(ProjectileDeflection deflection, @Nullable Entity deflector, @Nullable Entity owner, boolean fromAttack) {
         deflection.deflect(this, deflector, this.random);
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.setOwner(owner);
             this.onDeflected(deflector, fromAttack);
         }

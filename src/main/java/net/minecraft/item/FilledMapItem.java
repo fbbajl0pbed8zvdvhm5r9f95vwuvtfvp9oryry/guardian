@@ -318,7 +318,7 @@ public class FilledMapItem extends Item {
     public ActionResult useOnBlock(ItemUsageContext context) {
         BlockState blockState = context.getWorld().getBlockState(context.getBlockPos());
         if (blockState.isIn(BlockTags.BANNERS)) {
-            if (!context.getWorld().isClient) {
+            if (!context.getWorld().isClient()) {
                 MapState mapState = getMapState(context.getStack(), context.getWorld());
                 if (mapState != null && !mapState.addBanner(context.getWorld(), context.getBlockPos())) {
                     return ActionResult.FAIL;

@@ -97,7 +97,7 @@ public abstract class CommandBlockExecutor implements CommandOutput {
     }
 
     public boolean execute(World world) {
-        if (world.isClient || world.getTime() == this.lastExecution) {
+        if (world.isClient() || world.getTime() == this.lastExecution) {
             return false;
         }
 
@@ -178,7 +178,7 @@ public abstract class CommandBlockExecutor implements CommandOutput {
             return ActionResult.PASS;
         }
 
-        if (player.getWorld().isClient) {
+        if (player.getWorld().isClient()) {
             player.openCommandBlockMinecartScreen(this);
         }
 

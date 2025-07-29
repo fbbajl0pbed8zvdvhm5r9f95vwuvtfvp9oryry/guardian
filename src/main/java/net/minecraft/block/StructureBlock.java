@@ -49,7 +49,7 @@ public class StructureBlock extends BlockWithEntity implements OperatorBlock {
 
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             if (placer != null) {
                 BlockEntity blockEntity = world.getBlockEntity(pos);
                 if (blockEntity instanceof StructureBlockBlockEntity) {

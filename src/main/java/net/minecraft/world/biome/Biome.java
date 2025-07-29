@@ -169,7 +169,7 @@ public final class Biome {
     }
 
     public boolean canSetSnow(WorldView world, BlockPos pos) {
-        if (this.doesNotSnow(pos, world.getSeaLevel())) {
+        if (this.getPrecipitation(pos, world.getSeaLevel()) != Biome.Precipitation.SNOW) {
             return false;
         }
 

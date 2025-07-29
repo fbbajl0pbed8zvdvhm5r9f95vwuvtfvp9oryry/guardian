@@ -79,7 +79,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.MultiValueDebugSampleLogImpl;
-import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -227,7 +226,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     private void setPacketListener(NetworkState<?> state, PacketListener listener) {
-        Validate.notNull(listener, "packetListener");
+        Objects.requireNonNull(listener, "packetListener");
         NetworkSide networkSide = listener.getSide();
         if (networkSide != this.side) {
             throw new IllegalStateException("Trying to set listener for wrong side: connection is " + this.side + ", but listener is " + networkSide);

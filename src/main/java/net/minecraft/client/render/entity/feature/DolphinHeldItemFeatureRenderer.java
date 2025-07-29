@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.DolphinEntityModel;
 import net.minecraft.client.render.entity.state.DolphinEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
@@ -17,7 +17,7 @@ public class DolphinHeldItemFeatureRenderer extends FeatureRenderer<DolphinEntit
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, DolphinEntityRenderState dolphinEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, DolphinEntityRenderState dolphinEntityRenderState, float f, float g
     ) {
         ItemRenderState itemRenderState = dolphinEntityRenderState.itemRenderState;
         if (!itemRenderState.isEmpty()) {
@@ -31,7 +31,7 @@ public class DolphinHeldItemFeatureRenderer extends FeatureRenderer<DolphinEntit
                 matrixStack.translate(0.0F, 1.0F + k * 0.8F, -1.0F + k * 0.2F);
             }
 
-            itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

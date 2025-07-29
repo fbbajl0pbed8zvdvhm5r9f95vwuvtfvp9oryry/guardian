@@ -33,6 +33,7 @@ import net.minecraft.network.packet.s2c.login.LoginHelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
 import net.minecraft.network.state.ConfigurationStates;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringHelper;
@@ -151,7 +152,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
 
     private void tickVerify(GameProfile profile) {
         PlayerManager playerManager = this.server.getPlayerManager();
-        Text text = playerManager.checkCanJoin(this.connection.getAddress(), profile);
+        Text text = playerManager.checkCanJoin(this.connection.getAddress(), new PlayerConfigEntry(profile));
         if (text != null) {
             this.disconnect(text);
         } else {
@@ -163,7 +164,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
                     );
             }
 
-            boolean bl = playerManager.disconnectDuplicateLogins(profile);
+            boolean bl = playerManager.disconnectDuplicateLogins(profile.getId());
             if (bl) {
                 this.state = ServerLoginNetworkHandler.State.WAITING_FOR_DUPE_DISCONNECT;
             } else {

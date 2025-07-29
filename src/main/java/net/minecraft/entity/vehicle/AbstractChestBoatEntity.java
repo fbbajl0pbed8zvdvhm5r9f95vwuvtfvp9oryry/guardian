@@ -2,6 +2,7 @@ package net.minecraft.entity.vehicle;
 
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.RideableInventory;
@@ -67,7 +68,7 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        if (!this.getWorld().isClient && reason.shouldDestroy()) {
+        if (!this.getWorld().isClient() && reason.shouldDestroy()) {
             ItemScatterer.spawn(this.getWorld(), this, this);
         }
 
@@ -194,8 +195,8 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
     }
 
     @Override
-    public void onClose(PlayerEntity player) {
-        this.getWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.getPos(), GameEvent.Emitter.of(player));
+    public void onClose(ContainerUser user) {
+        this.getWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.comp_4424(), GameEvent.Emitter.of(user.asLivingEntity()));
     }
 }
 

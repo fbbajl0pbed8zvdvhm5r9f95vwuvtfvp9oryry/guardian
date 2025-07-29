@@ -171,6 +171,17 @@ public class BlockBox {
         return this;
     }
 
+    public static BlockBox method_72690(BlockBox blockBox, BlockBox blockBox2) {
+        return new BlockBox(
+            Math.min(blockBox.minX, blockBox2.minX),
+            Math.min(blockBox.minY, blockBox2.minY),
+            Math.min(blockBox.minZ, blockBox2.minZ),
+            Math.max(blockBox.maxX, blockBox2.maxX),
+            Math.max(blockBox.maxY, blockBox2.maxY),
+            Math.max(blockBox.maxZ, blockBox2.maxZ)
+        );
+    }
+
     /**
      * Expands this box to encompass the {@code pos}.
      * 

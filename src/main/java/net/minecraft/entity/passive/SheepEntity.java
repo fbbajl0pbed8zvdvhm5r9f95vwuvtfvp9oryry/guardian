@@ -88,7 +88,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
 
     @Override
     public void tickMovement() {
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             this.eatGrassTimer = Math.max(0, this.eatGrassTimer - 1);
         }
 

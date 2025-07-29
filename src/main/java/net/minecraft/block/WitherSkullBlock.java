@@ -49,7 +49,7 @@ public class WitherSkullBlock extends SkullBlock {
     }
 
     public static void onPlaced(World world, BlockPos pos, SkullBlockEntity blockEntity) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             BlockState blockState = blockEntity.getCachedState();
             boolean bl = blockState.isOf(Blocks.WITHER_SKELETON_SKULL) || blockState.isOf(Blocks.WITHER_SKELETON_WALL_SKULL);
             if (bl && pos.getY() >= world.getBottomY() && world.getDifficulty() != Difficulty.PEACEFUL) {
@@ -87,7 +87,7 @@ public class WitherSkullBlock extends SkullBlock {
         return stack.isOf(Items.WITHER_SKELETON_SKULL)
                 && pos.getY() >= world.getBottomY() + 2
                 && world.getDifficulty() != Difficulty.PEACEFUL
-                && !world.isClient
+                && !world.isClient()
             ? getWitherDispenserPattern().searchAround(world, pos) != null
             : false;
     }

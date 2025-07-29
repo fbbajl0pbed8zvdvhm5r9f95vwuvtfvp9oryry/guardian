@@ -335,9 +335,9 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
         if (this.isOpen() && !this.client.player.isSpectator()) {
-            if (this.recipesArea.mouseClicked(mouseX, mouseY, button, this.getLeft(), this.getTop(), 147, 166)) {
+            if (this.recipesArea.mouseClicked(mouseX, mouseY, button, this.getLeft(), this.getTop(), 147, 166, bl)) {
                 NetworkRecipeId networkRecipeId = this.recipesArea.getLastClickedRecipe();
                 RecipeResultCollection recipeResultCollection = this.recipesArea.getLastClickedResults();
                 if (networkRecipeId != null && recipeResultCollection != null) {
@@ -355,8 +355,8 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
                 return true;
             } else {
                 if (this.searchField != null) {
-                    boolean bl = this.searchFieldRect != null && this.searchFieldRect.contains(MathHelper.floor(mouseX), MathHelper.floor(mouseY));
-                    if (bl || this.searchField.mouseClicked(mouseX, mouseY, button)) {
+                    boolean bl2 = this.searchFieldRect != null && this.searchFieldRect.contains(MathHelper.floor(mouseX), MathHelper.floor(mouseY));
+                    if (bl2 || this.searchField.mouseClicked(mouseX, mouseY, button, bl)) {
                         this.searchField.setFocused(true);
                         return true;
                     }
@@ -364,17 +364,17 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
                     this.searchField.setFocused(false);
                 }
 
-                if (this.toggleCraftableButton.mouseClicked(mouseX, mouseY, button)) {
-                    boolean bl2 = this.toggleFilteringCraftable();
-                    this.toggleCraftableButton.setToggled(bl2);
+                if (this.toggleCraftableButton.mouseClicked(mouseX, mouseY, button, bl)) {
+                    boolean bl3 = this.toggleFilteringCraftable();
+                    this.toggleCraftableButton.setToggled(bl3);
                     this.updateTooltip();
                     this.sendBookDataPacket();
-                    this.refreshResults(false, bl2);
+                    this.refreshResults(false, bl3);
                     return true;
                 }
 
                 for (RecipeGroupButtonWidget recipeGroupButtonWidget : this.tabButtons) {
-                    if (recipeGroupButtonWidget.mouseClicked(mouseX, mouseY, button)) {
+                    if (recipeGroupButtonWidget.mouseClicked(mouseX, mouseY, button, bl)) {
                         if (this.currentTab != recipeGroupButtonWidget) {
                             if (this.currentTab != null) {
                                 this.currentTab.setToggled(false);
@@ -559,7 +559,7 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
         list.addAll(this.tabButtons);
         Screen.SelectedElementNarrationData selectedElementNarrationData = Screen.findSelectedElementData(list, null);
         if (selectedElementNarrationData != null) {
-            selectedElementNarrationData.selectable.appendNarrations(builder.nextMessage());
+            selectedElementNarrationData.selectable().appendNarrations(builder.nextMessage());
         }
     }
 

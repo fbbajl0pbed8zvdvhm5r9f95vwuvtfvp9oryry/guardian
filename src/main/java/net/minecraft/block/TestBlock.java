@@ -64,7 +64,7 @@ public class TestBlock extends BlockWithEntity implements OperatorBlock {
                 return ActionResult.PASS;
             }
 
-            if (world.isClient) {
+            if (world.isClient()) {
                 player.openTestBlockScreen(testBlockEntity);
             }
 

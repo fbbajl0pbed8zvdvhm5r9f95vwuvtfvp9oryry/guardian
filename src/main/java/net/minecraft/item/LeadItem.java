@@ -24,7 +24,7 @@ public class LeadItem extends Item {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.isIn(BlockTags.FENCES)) {
             PlayerEntity playerEntity = context.getPlayer();
-            if (!world.isClient && playerEntity != null) {
+            if (!world.isClient() && playerEntity != null) {
                 return attachHeldMobsToBlock(playerEntity, world, blockPos);
             }
         }

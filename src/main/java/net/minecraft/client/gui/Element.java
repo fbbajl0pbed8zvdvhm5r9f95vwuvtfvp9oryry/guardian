@@ -17,8 +17,6 @@ import net.minecraft.client.gui.navigation.NavigationDirection;
  */
 @Environment(EnvType.CLIENT)
 public interface Element extends Navigable {
-    long MAX_DOUBLE_CLICK_INTERVAL = 250L;
-
     /**
      * Callback for when a mouse move event has been captured.
      * 
@@ -45,7 +43,7 @@ public interface Element extends Navigable {
      * @param mouseY the Y coordinate of the mouse
      * @param button the mouse button number
      */
-    default boolean mouseClicked(double mouseX, double mouseY, int button) {
+    default boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
         return false;
     }
 
@@ -182,6 +180,10 @@ public interface Element extends Navigable {
     void setFocused(boolean focused);
 
     boolean isFocused();
+
+    default boolean method_72784() {
+        return true;
+    }
 
     @Nullable
     default GuiNavigationPath getFocusedPath() {

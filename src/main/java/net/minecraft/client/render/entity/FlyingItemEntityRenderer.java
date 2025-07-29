@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.FlyingItemEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -34,13 +34,15 @@ public class FlyingItemEntityRenderer<T extends Entity & FlyingItemEntity> exten
         return this.lit ? 15 : super.getBlockLight(entity, pos);
     }
 
-    public void render(FlyingItemEntityRenderState flyingItemEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(FlyingItemEntityRenderState flyingItemEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.scale(this.scale, this.scale, this.scale);
         matrixStack.multiply(this.dispatcher.getRotation());
-        flyingItemEntityRenderState.itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
+        entityRenderCommandQueue.pushItem(
+            matrixStack, flyingItemEntityRenderState.itemRenderState, flyingItemEntityRenderState.light, OverlayTexture.DEFAULT_UV
+        );
         matrixStack.pop();
-        super.render(flyingItemEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(flyingItemEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     public FlyingItemEntityRenderState createRenderState() {

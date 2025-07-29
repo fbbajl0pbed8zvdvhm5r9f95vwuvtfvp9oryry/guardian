@@ -204,16 +204,16 @@ public class DatapackCommand {
         }
 
         PackResourceMetadata packResourceMetadata = new PackResourceMetadata(
-            description, SharedConstants.getGameVersion().packVersion(ResourceType.SERVER_DATA), Optional.empty()
+            description, SharedConstants.getGameVersion().packVersion(ResourceType.SERVER_DATA).majorRange()
         );
-        DataResult<JsonElement> dataResult = PackResourceMetadata.CODEC.encodeStart(JsonOps.INSTANCE, packResourceMetadata);
+        DataResult<JsonElement> dataResult = PackResourceMetadata.SERVER_DATA_SERIALIZER.codec().encodeStart(JsonOps.INSTANCE, packResourceMetadata);
         Optional<Error<JsonElement>> optional = dataResult.error();
         if (optional.isPresent()) {
             throw METADATA_ENCODE_FAILURE_EXCEPTION.create(id, optional.get().message());
         }
 
         JsonObject jsonObject = new JsonObject();
-        jsonObject.add(PackResourceMetadata.SERIALIZER.name(), dataResult.getOrThrow());
+        jsonObject.add(PackResourceMetadata.SERVER_DATA_SERIALIZER.name(), dataResult.getOrThrow());
 
         try {
             Files.createDirectory(path2);

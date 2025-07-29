@@ -64,7 +64,7 @@ public class ChainRestrictedNeighborUpdater implements NeighborUpdater {
                 this.queue.push(entry);
             }
         } else if (this.depth - 1 == this.maxChainDepth) {
-            LOGGER.error("Too many chained neighbor updates. Skipping the rest. First skipped position: " + pos.toShortString());
+            LOGGER.error("Too many chained neighbor updates. Skipping the rest. First skipped position: {}", pos.toShortString());
         }
 
         if (!bl) {

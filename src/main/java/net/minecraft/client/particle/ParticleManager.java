@@ -32,11 +32,10 @@ import net.minecraft.block.BlockState;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteLoader;
-import net.minecraft.client.texture.TextureManager;
-import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
@@ -80,12 +79,9 @@ public class ParticleManager implements ResourceReloader {
     private final Int2ObjectMap<ParticleFactory<?>> factories = new Int2ObjectOpenHashMap<>();
     private final Queue<Particle> newParticles = Queues.newArrayDeque();
     private final Map<Identifier, ParticleManager.SimpleSpriteProvider> spriteAwareFactories = Maps.newHashMap();
-    private final SpriteAtlasTexture particleAtlasTexture;
     private final Object2IntOpenHashMap<ParticleGroup> groupCounts = new Object2IntOpenHashMap<>();
 
-    public ParticleManager(ClientWorld world, TextureManager textureManager) {
-        this.particleAtlasTexture = new SpriteAtlasTexture(SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE);
-        textureManager.registerTexture(this.particleAtlasTexture.getId(), this.particleAtlasTexture);
+    public ParticleManager(ClientWorld world) {
         this.world = world;
         this.registerDefaultFactories();
     }
@@ -229,13 +225,17 @@ public class ParticleManager implements ResourceReloader {
     }
 
     @Override
-    public CompletableFuture<Void> reload(ResourceReloader.Synchronizer synchronizer, ResourceManager manager, Executor prepareExecutor, Executor applyExecutor) {
+    public CompletableFuture<Void> reload(
+        ResourceReloader.Store store, Executor prepareExecutor, ResourceReloader.Synchronizer reloadSynchronizer, Executor applyExecutor
+    ) {
+        ResourceManager resourceManager = store.getResourceManager();
+
         @Environment(EnvType.CLIENT)
         record ReloadResult(Identifier id, Optional<List<Identifier>> sprites) {
         }
 
         CompletableFuture<List<ReloadResult>> completableFuture = CompletableFuture.<Map<Identifier, Resource>>supplyAsync(
-                () -> FINDER.findResources(manager), prepareExecutor
+                () -> FINDER.findResources(resourceManager), prepareExecutor
             )
             .thenCompose(particles -> {
                 List<CompletableFuture<ReloadResult>> list = new ArrayList<>(particles.size());
@@ -245,15 +245,13 @@ public class ParticleManager implements ResourceReloader {
                 });
                 return Util.combineSafe(list);
             });
-        CompletableFuture<SpriteLoader.StitchResult> completableFuture2 = SpriteLoader.fromAtlas(this.particleAtlasTexture)
-            .load(manager, Atlases.PARTICLES, 0, prepareExecutor)
-            .thenCompose(SpriteLoader.StitchResult::whenComplete);
-        return CompletableFuture.allOf(completableFuture2, completableFuture).thenCompose(synchronizer::whenPrepared).thenAcceptAsync(void_ -> {
+        CompletableFuture<SpriteLoader.StitchResult> completableFuture2 = store.getOrThrow(AtlasManager.stitchKey)
+            .getPreparations(SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE);
+        return CompletableFuture.allOf(completableFuture, completableFuture2).thenCompose(reloadSynchronizer::whenPrepared).thenAcceptAsync(void_ -> {
             this.clearParticles();
             Profiler profiler = Profilers.get();
             profiler.push("upload");
             SpriteLoader.StitchResult stitchResult = completableFuture2.join();
-            this.particleAtlasTexture.upload(stitchResult);
             profiler.swap("bindSpriteSets");
             Set<Identifier> set = new HashSet<>();
             Sprite sprite = stitchResult.missing();
@@ -263,7 +261,7 @@ public class ParticleManager implements ResourceReloader {
                     List<Sprite> list = new ArrayList<>();
 
                     for (Identifier identifier : optional.get()) {
-                        Sprite sprite2 = stitchResult.regions().get(identifier);
+                        Sprite sprite2 = stitchResult.getSprite(identifier);
                         if (sprite2 == null) {
                             set.add(identifier);
                             list.add(sprite);
@@ -285,10 +283,6 @@ public class ParticleManager implements ResourceReloader {
 
             profiler.pop();
         }, applyExecutor);
-    }
-
-    public void clearAtlas() {
-        this.particleAtlasTexture.clear();
     }
 
     private Optional<List<Identifier>> loadTextureList(Identifier id, Resource resource) {

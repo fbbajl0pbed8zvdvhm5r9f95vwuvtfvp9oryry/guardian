@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.List;
 import java.util.Map;
@@ -24,10 +25,12 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.registry.Registries;
 import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
@@ -54,7 +57,14 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
 public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements Waterloggable {
-    public static final MapCodec<ChestBlock> CODEC = createCodec(settings -> new ChestBlock(() -> BlockEntityType.CHEST, settings));
+    public static final MapCodec<ChestBlock> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                Registries.SOUND_EVENT.getCodec().fieldOf("open_sound").forGetter(ChestBlock::getOpenSound),
+                Registries.SOUND_EVENT.getCodec().fieldOf("close_sound").forGetter(ChestBlock::getCloseSound),
+                createSettingsCodec()
+            )
+            .apply(instance, (openSound, closeSound, settings) -> new ChestBlock(() -> BlockEntityType.CHEST, openSound, closeSound, settings))
+    );
     public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
     public static final EnumProperty<ChestType> CHEST_TYPE = Properties.CHEST_TYPE;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
@@ -63,6 +73,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     private static final Map<Direction, VoxelShape> DOUBLE_SHAPES_BY_DIRECTION = VoxelShapes.createHorizontalFacingShapeMap(
         Block.createCuboidZShape(14.0, 0.0, 14.0, 0.0, 15.0)
     );
+    private final SoundEvent openSound;
+    private final SoundEvent closeSound;
     private static final DoubleBlockProperties.PropertyRetriever<ChestBlockEntity, Optional<Inventory>> INVENTORY_RETRIEVER = new DoubleBlockProperties.PropertyRetriever<ChestBlockEntity, Optional<Inventory>>() {
         public Optional<Inventory> getFromBoth(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
             return Optional.of(new DoubleInventory(chestBlockEntity, chestBlockEntity2));
@@ -117,8 +129,15 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return CODEC;
     }
 
-    protected ChestBlock(Supplier<BlockEntityType<? extends ChestBlockEntity>> blockEntityTypeSupplier, AbstractBlock.Settings settings) {
+    protected ChestBlock(
+        Supplier<BlockEntityType<? extends ChestBlockEntity>> blockEntityTypeSupplier,
+        SoundEvent openSound,
+        SoundEvent closeSound,
+        AbstractBlock.Settings settings
+    ) {
         super(settings, blockEntityTypeSupplier);
+        this.openSound = openSound;
+        this.closeSound = closeSound;
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(CHEST_TYPE, ChestType.SINGLE).with(WATERLOGGED, false));
     }
 
@@ -146,7 +165,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             tickView.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
 
-        if (neighborState.isOf(this) && direction.getAxis().isHorizontal()) {
+        if (this.canMergeWith(neighborState) && direction.getAxis().isHorizontal()) {
             ChestType chestType = neighborState.get(CHEST_TYPE);
             if (state.get(CHEST_TYPE) == ChestType.SINGLE
                 && chestType != ChestType.SINGLE
@@ -161,6 +180,10 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return super.getStateForNeighborUpdate(state, world, tickView, pos, direction, neighborPos, neighborState, random);
     }
 
+    public boolean canMergeWith(BlockState state) {
+        return state.isOf(this);
+    }
+
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return switch ((ChestType)state.get(CHEST_TYPE)) {
@@ -172,6 +195,11 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     public static Direction getFacing(BlockState state) {
         Direction direction = state.get(FACING);
         return state.get(CHEST_TYPE) == ChestType.LEFT ? direction.rotateYClockwise() : direction.rotateYCounterclockwise();
+    }
+
+    public static BlockPos getPosInFrontOf(BlockPos pos, BlockState state) {
+        Direction direction = getFacing(state);
+        return pos.offset(direction);
     }
 
     @Override
@@ -208,7 +236,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     @Nullable
     private Direction getNeighborChestDirection(ItemPlacementContext ctx, Direction dir) {
         BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos().offset(dir));
-        return blockState.isOf(this) && blockState.get(CHEST_TYPE) == ChestType.SINGLE ? blockState.get(FACING) : null;
+        return this.canMergeWith(blockState) && blockState.get(CHEST_TYPE) == ChestType.SINGLE ? blockState.get(FACING) : null;
     }
 
     @Override
@@ -289,7 +317,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? validateTicker(type, this.getExpectedEntityType(), ChestBlockEntity::clientTick) : null;
+        return world.isClient() ? validateTicker(type, this.getExpectedEntityType(), ChestBlockEntity::clientTick) : null;
     }
 
     public static boolean isChestBlocked(WorldAccess world, BlockPos pos) {
@@ -322,7 +350,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     @Override
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         return ScreenHandler.calculateComparatorOutput(getInventory(this, state, world, pos, false));
     }
 
@@ -352,6 +380,14 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         if (blockEntity instanceof ChestBlockEntity) {
             ((ChestBlockEntity)blockEntity).onScheduledTick();
         }
+    }
+
+    public SoundEvent getOpenSound() {
+        return this.openSound;
+    }
+
+    public SoundEvent getCloseSound() {
+        return this.closeSound;
     }
 }
 

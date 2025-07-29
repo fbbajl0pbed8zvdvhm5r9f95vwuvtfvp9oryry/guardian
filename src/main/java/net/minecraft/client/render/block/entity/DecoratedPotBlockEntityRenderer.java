@@ -22,6 +22,8 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.Item;
@@ -33,6 +35,7 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity> {
+    private final SpriteHolder field_61787;
     private static final String NECK = "neck";
     private static final String FRONT = "front";
     private static final String BACK = "back";
@@ -50,15 +53,20 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
     private static final float field_46728 = 0.125F;
 
     public DecoratedPotBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this(context.getLoadedEntityModels());
+        this(context.loadedEntityModels(), context.materials());
     }
 
-    public DecoratedPotBlockEntityRenderer(LoadedEntityModels models) {
-        ModelPart modelPart = models.getModelPart(EntityModelLayers.DECORATED_POT_BASE);
+    public DecoratedPotBlockEntityRenderer(SpecialModelRenderer.BakeContext bakeContext) {
+        this(bakeContext.entityModelSet(), bakeContext.materials());
+    }
+
+    public DecoratedPotBlockEntityRenderer(LoadedEntityModels loadedEntityModels, SpriteHolder spriteHolder) {
+        this.field_61787 = spriteHolder;
+        ModelPart modelPart = loadedEntityModels.getModelPart(EntityModelLayers.DECORATED_POT_BASE);
         this.neck = modelPart.getChild(EntityModelPartNames.NECK);
         this.top = modelPart.getChild("top");
         this.bottom = modelPart.getChild(EntityModelPartNames.BOTTOM);
-        ModelPart modelPart2 = models.getModelPart(EntityModelLayers.DECORATED_POT_SIDES);
+        ModelPart modelPart2 = loadedEntityModels.getModelPart(EntityModelLayers.DECORATED_POT_SIDES);
         this.front = modelPart2.getChild("front");
         this.back = modelPart2.getChild("back");
         this.left = modelPart2.getChild("left");
@@ -148,21 +156,28 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         this.render(matrices, vertexConsumers, light, overlay, sherds);
     }
 
-    private void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Sherds sherds) {
-        VertexConsumer vertexConsumer = TexturedRenderLayers.DECORATED_POT_BASE.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid);
-        this.neck.render(matrices, vertexConsumer, light, overlay);
-        this.top.render(matrices, vertexConsumer, light, overlay);
-        this.bottom.render(matrices, vertexConsumer, light, overlay);
-        this.renderDecoratedSide(this.front, matrices, vertexConsumers, light, overlay, getTextureIdFromSherd(sherds.front()));
-        this.renderDecoratedSide(this.back, matrices, vertexConsumers, light, overlay, getTextureIdFromSherd(sherds.back()));
-        this.renderDecoratedSide(this.left, matrices, vertexConsumers, light, overlay, getTextureIdFromSherd(sherds.left()));
-        this.renderDecoratedSide(this.right, matrices, vertexConsumers, light, overlay, getTextureIdFromSherd(sherds.right()));
+    private void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int light, int overlay, Sherds sherds) {
+        VertexConsumer vertexConsumer = TexturedRenderLayers.DECORATED_POT_BASE
+            .getVertexConsumer(this.field_61787, vertexConsumerProvider, RenderLayer::getEntitySolid);
+        this.neck.render(matrixStack, vertexConsumer, light, overlay);
+        this.top.render(matrixStack, vertexConsumer, light, overlay);
+        this.bottom.render(matrixStack, vertexConsumer, light, overlay);
+        this.renderDecoratedSide(this.front, this.field_61787, matrixStack, vertexConsumerProvider, light, overlay, getTextureIdFromSherd(sherds.front()));
+        this.renderDecoratedSide(this.back, this.field_61787, matrixStack, vertexConsumerProvider, light, overlay, getTextureIdFromSherd(sherds.back()));
+        this.renderDecoratedSide(this.left, this.field_61787, matrixStack, vertexConsumerProvider, light, overlay, getTextureIdFromSherd(sherds.left()));
+        this.renderDecoratedSide(this.right, this.field_61787, matrixStack, vertexConsumerProvider, light, overlay, getTextureIdFromSherd(sherds.right()));
     }
 
     private void renderDecoratedSide(
-        ModelPart part, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, SpriteIdentifier textureId
+        ModelPart part,
+        SpriteHolder spriteHolder,
+        MatrixStack matrixStack,
+        VertexConsumerProvider vertexConsumerProvider,
+        int i,
+        int j,
+        SpriteIdentifier spriteIdentifier
     ) {
-        part.render(matrices, textureId.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid), light, overlay);
+        part.render(matrixStack, spriteIdentifier.getVertexConsumer(spriteHolder, vertexConsumerProvider, RenderLayer::getEntitySolid), i, j);
     }
 
     public void collectVertices(Set<Vector3f> vertices) {

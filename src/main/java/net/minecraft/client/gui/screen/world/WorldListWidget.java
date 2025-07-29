@@ -295,7 +295,6 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         private final WorldIcon icon;
         @Nullable
         private Path iconPath;
-        private long time;
 
         public WorldEntry(final WorldListWidget levelList, final LevelSummary level) {
             this.client = levelList.client;
@@ -429,15 +428,14 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
             if (!this.level.isSelectable()) {
                 return true;
             }
 
             WorldListWidget.this.setSelected(this);
-            if (!(mouseX - WorldListWidget.this.getRowLeft() <= 32.0) && Util.getMeasuringTimeMs() - this.time >= 250L) {
-                this.time = Util.getMeasuringTimeMs();
-                return super.mouseClicked(mouseX, mouseY, button);
+            if (!(mouseX - WorldListWidget.this.getRowLeft() <= 32.0) && !bl) {
+                return super.mouseClicked(mouseX, mouseY, button, bl);
             }
 
             if (this.isLevelSelectable()) {

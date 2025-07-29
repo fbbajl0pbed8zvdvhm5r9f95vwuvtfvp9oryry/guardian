@@ -1,6 +1,7 @@
 package net.minecraft;
 
 import java.util.Date;
+import net.minecraft.resource.PackVersion;
 import net.minecraft.resource.ResourceType;
 
 /**
@@ -16,17 +17,24 @@ public interface GameVersion {
 
     int protocolVersion();
 
-    int packVersion(ResourceType type);
+    PackVersion packVersion(ResourceType type);
 
     Date buildTime();
 
     boolean stable();
 
     record Impl(
-        String id, String name, SaveVersion dataVersion, int protocolVersion, int resourcePackVersion, int datapackVersion, Date buildTime, boolean stable
+        String id,
+        String name,
+        SaveVersion dataVersion,
+        int protocolVersion,
+        PackVersion resourcePackVersion,
+        PackVersion datapackVersion,
+        Date buildTime,
+        boolean stable
     ) implements GameVersion {
         @Override
-        public int packVersion(ResourceType type) {
+        public PackVersion packVersion(ResourceType type) {
             return switch (type) {
                 case CLIENT_RESOURCES -> this.resourcePackVersion;
                 case SERVER_DATA -> this.datapackVersion;

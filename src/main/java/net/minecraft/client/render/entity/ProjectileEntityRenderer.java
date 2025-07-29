@@ -4,8 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.ArrowEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.ProjectileEntityRenderState;
@@ -23,15 +22,21 @@ public abstract class ProjectileEntityRenderer<T extends PersistentProjectileEnt
         this.model = new ArrowEntityModel(context.getPart(EntityModelLayers.ARROW));
     }
 
-    public void render(S projectileEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(S projectileEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(projectileEntityRenderState.yaw - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(projectileEntityRenderState.pitch));
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityCutout(this.getTexture(projectileEntityRenderState)));
-        this.model.setAngles(projectileEntityRenderState);
-        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
+        entityRenderCommandQueue.pushModel(
+            this.model,
+            projectileEntityRenderState,
+            matrixStack,
+            RenderLayer.getEntityCutout(this.getTexture(projectileEntityRenderState)),
+            projectileEntityRenderState.light,
+            OverlayTexture.DEFAULT_UV,
+            projectileEntityRenderState.outlineColor
+        );
         matrixStack.pop();
-        super.render(projectileEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(projectileEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     protected abstract Identifier getTexture(S state);

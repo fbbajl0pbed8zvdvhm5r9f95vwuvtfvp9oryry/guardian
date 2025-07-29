@@ -14,9 +14,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Arm;
 
 @Environment(EnvType.CLIENT)
-public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> extends BipedEntityModel<S> implements ModelWithHat {
-    private final ModelPart hatRim = this.hat.getChild(EntityModelPartNames.HAT_RIM);
-
+public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> extends BipedEntityModel<S> implements ModelWithHat<S> {
     public ZombieVillagerEntityModel(ModelPart modelPart) {
         super(modelPart);
     }
@@ -71,7 +69,19 @@ public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> exte
         return TexturedModelData.of(modelData, 64, 64);
     }
 
-    public static TexturedModelData getArmorTexturedModelData(Dilation dilation) {
+    public static TexturedModelData getTexturedModelDataWithoutHead() {
+        return getTexturedModelData().transform(data -> {
+            data.getRoot().resetChildrenParts(EntityModelPartNames.HEAD).resetChildrenParts();
+            return data;
+        });
+    }
+
+    public static EquipmentModelData<TexturedModelData> getEquipmentModelData(Dilation hatDilation, Dilation armorDilation) {
+        return createEquipmentModelData(ZombieVillagerEntityModel::getArmorTexturedModelData, hatDilation, armorDilation)
+            .map(modelData -> TexturedModelData.of(modelData, 64, 32));
+    }
+
+    private static ModelData getArmorTexturedModelData(Dilation dilation) {
         ModelData modelData = BipedEntityModel.getModelData(dilation, 0.0F);
         ModelPartData modelPartData = modelData.getRoot();
         ModelPartData modelPartData2 = modelPartData.addChild(
@@ -93,7 +103,7 @@ public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> exte
             ModelTransform.origin(2.0F, 12.0F, 0.0F)
         );
         modelPartData2.getChild(EntityModelPartNames.HAT).addChild(EntityModelPartNames.HAT_RIM, ModelPartBuilder.create(), ModelTransform.NONE);
-        return TexturedModelData.of(modelData, 64, 32);
+        return modelData;
     }
 
     public void setAngles(S zombieVillagerRenderState) {
@@ -102,16 +112,8 @@ public class ZombieVillagerEntityModel<S extends ZombieVillagerRenderState> exte
         ArmPosing.zombieArms(this.leftArm, this.rightArm, zombieVillagerRenderState.attacking, f, zombieVillagerRenderState.age);
     }
 
-    @Override
-    public void setHatVisible(boolean visible) {
-        this.head.visible = visible;
-        this.hat.visible = visible;
-        this.hatRim.visible = visible;
-    }
-
-    @Override
-    public void rotateArms(MatrixStack stack) {
-        this.setArmAngle(Arm.RIGHT, stack);
+    public void rotateArms(ZombieVillagerRenderState zombieVillagerRenderState, MatrixStack matrixStack) {
+        this.setArmAngle(zombieVillagerRenderState, Arm.RIGHT, matrixStack);
     }
 }
 

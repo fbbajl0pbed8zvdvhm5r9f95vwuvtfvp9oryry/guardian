@@ -72,7 +72,7 @@ public class FrogEatEntityTask extends MultiTickTask<FrogEntity> {
         LivingEntity livingEntity = frogEntity.getBrain().getOptionalRegisteredMemory(MemoryModuleType.ATTACK_TARGET).get();
         TargetUtil.lookAt(frogEntity, livingEntity);
         frogEntity.setFrogTarget(livingEntity);
-        frogEntity.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(livingEntity.getPos(), 2.0F, 0));
+        frogEntity.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(livingEntity.comp_4424(), 2.0F, 0));
         this.moveToTargetTick = 10;
         this.phase = FrogEatEntityTask.Phase.MOVE_TO_TARGET;
     }
@@ -105,12 +105,12 @@ public class FrogEatEntityTask extends MultiTickTask<FrogEntity> {
                 if (livingEntity.distanceTo(frogEntity) < 1.75F) {
                     serverWorld.playSoundFromEntity(null, frogEntity, this.tongueSound, SoundCategory.NEUTRAL, 2.0F, 1.0F);
                     frogEntity.setPose(EntityPose.USING_TONGUE);
-                    livingEntity.setVelocity(livingEntity.getPos().relativize(frogEntity.getPos()).normalize().multiply(0.75));
-                    this.targetPos = livingEntity.getPos();
+                    livingEntity.setVelocity(livingEntity.comp_4424().relativize(frogEntity.comp_4424()).normalize().multiply(0.75));
+                    this.targetPos = livingEntity.comp_4424();
                     this.eatTick = 0;
                     this.phase = FrogEatEntityTask.Phase.CATCH_ANIMATION;
                 } else if (this.moveToTargetTick <= 0) {
-                    frogEntity.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(livingEntity.getPos(), 2.0F, 0));
+                    frogEntity.getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(livingEntity.comp_4424(), 2.0F, 0));
                     this.moveToTargetTick = 10;
                 } else {
                     this.moveToTargetTick--;

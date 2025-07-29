@@ -9,12 +9,16 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
 import net.minecraft.client.render.model.ModelBaker;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<BannerResultGuiElementRenderState> {
-    public BannerResultGuiElementRenderer(VertexConsumerProvider.Immediate immediate) {
+    private final SpriteHolder field_61624;
+
+    public BannerResultGuiElementRenderer(VertexConsumerProvider.Immediate immediate, SpriteHolder spriteHolder) {
         super(immediate);
+        this.field_61624 = spriteHolder;
     }
 
     @Override
@@ -26,6 +30,7 @@ public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<Ba
         MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_FLAT);
         matrixStack.translate(0.0F, 0.25F, 0.0F);
         BannerBlockEntityRenderer.renderCanvas(
+            this.field_61624,
             matrixStack,
             this.vertexConsumers,
             15728880,

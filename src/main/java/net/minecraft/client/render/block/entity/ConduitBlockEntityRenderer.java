@@ -16,6 +16,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.SpriteMapper;
 import net.minecraft.client.util.math.MatrixStack;
@@ -33,14 +34,16 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
     public static final SpriteIdentifier WIND_VERTICAL_TEXTURE = SPRITE_MAPPER.mapVanilla("wind_vertical");
     public static final SpriteIdentifier OPEN_EYE_TEXTURE = SPRITE_MAPPER.mapVanilla("open_eye");
     public static final SpriteIdentifier CLOSED_EYE_TEXTURE = SPRITE_MAPPER.mapVanilla("closed_eye");
+    private final SpriteHolder field_61785;
     private final ModelPart conduitEye;
     private final ModelPart conduitWind;
     private final ModelPart conduitShell;
     private final ModelPart conduit;
-    private final BlockEntityRenderDispatcher dispatcher;
+    private final BlockEntityRenderManager dispatcher;
 
     public ConduitBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.dispatcher = ctx.getRenderDispatcher();
+        this.field_61785 = ctx.materials();
+        this.dispatcher = ctx.renderDispatcher();
         this.conduitEye = ctx.getLayerModelPart(EntityModelLayers.CONDUIT_EYE);
         this.conduitWind = ctx.getLayerModelPart(EntityModelLayers.CONDUIT_WIND);
         this.conduitShell = ctx.getLayerModelPart(EntityModelLayers.CONDUIT_SHELL);
@@ -81,7 +84,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
         float g = conduitBlockEntity.ticks + f;
         if (!conduitBlockEntity.isActive()) {
             float h = conduitBlockEntity.getRotation(0.0F);
-            VertexConsumer vertexConsumer = BASE_TEXTURE.getVertexConsumer(vertexConsumerProvider, RenderLayer::getEntitySolid);
+            VertexConsumer vertexConsumer = BASE_TEXTURE.getVertexConsumer(this.field_61785, vertexConsumerProvider, RenderLayer::getEntitySolid);
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
             matrixStack.multiply(new Quaternionf().rotationY(h * (float) (Math.PI / 180.0)));
@@ -95,7 +98,8 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             matrixStack.translate(0.5F, 0.3F + l * 0.2F, 0.5F);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F).normalize();
             matrixStack.multiply(new Quaternionf().rotationAxis(k * (float) (Math.PI / 180.0), vector3f));
-            this.conduit.render(matrixStack, CAGE_TEXTURE.getVertexConsumer(vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull), i, j);
+            this.conduit
+                .render(matrixStack, CAGE_TEXTURE.getVertexConsumer(this.field_61785, vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull), i, j);
             matrixStack.pop();
             int m = conduitBlockEntity.ticks / 66 % 3;
             matrixStack.push();
@@ -107,7 +111,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             }
 
             VertexConsumer vertexConsumer2 = (m == 1 ? WIND_VERTICAL_TEXTURE : WIND_TEXTURE)
-                .getVertexConsumer(vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull);
+                .getVertexConsumer(this.field_61785, vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull);
             this.conduitWind.render(matrixStack, vertexConsumer2, i, j);
             matrixStack.pop();
             matrixStack.push();
@@ -128,7 +132,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
                 .render(
                     matrixStack,
                     (conduitBlockEntity.isEyeOpen() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE)
-                        .getVertexConsumer(vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull),
+                        .getVertexConsumer(this.field_61785, vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull),
                     i,
                     j
                 );

@@ -12,9 +12,9 @@ import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.ModelSettings;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EntityPos;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -36,7 +36,7 @@ public class MissingItemModel implements ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable LivingEntity user,
+        @Nullable EntityPos pos,
         int seed
     ) {
         state.addModelKey(this);

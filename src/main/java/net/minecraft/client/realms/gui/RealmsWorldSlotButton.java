@@ -68,8 +68,13 @@ public class RealmsWorldSlotButton extends ButtonWidget {
         this.setMessage(mutableText);
     }
 
-    static RealmsWorldSlotButton.Action getAction(RealmsServer server, boolean active, boolean minigame) {
-        return minigame || active && server.expired ? RealmsWorldSlotButton.Action.NOTHING : RealmsWorldSlotButton.Action.SWITCH_SLOT;
+    static RealmsWorldSlotButton.Action getAction(boolean bl, boolean active, boolean bl2) {
+        return bl || active && bl2 ? RealmsWorldSlotButton.Action.NOTHING : RealmsWorldSlotButton.Action.SWITCH_SLOT;
+    }
+
+    @Override
+    public boolean isNarratable() {
+        return this.state.action != RealmsWorldSlotButton.Action.NOTHING && super.isNarratable();
     }
 
     @Override
@@ -173,7 +178,7 @@ public class RealmsWorldSlotButton extends ButtonWidget {
                 this.active = server.activeSlot == slot && !server.isMinigame();
             }
 
-            this.action = RealmsWorldSlotButton.getAction(server, this.minigame, this.active);
+            this.action = RealmsWorldSlotButton.getAction(this.active, this.empty, server.expired);
         }
     }
 }

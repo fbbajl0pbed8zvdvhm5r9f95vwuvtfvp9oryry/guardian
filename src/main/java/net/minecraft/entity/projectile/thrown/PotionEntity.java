@@ -48,7 +48,7 @@ public abstract class PotionEntity extends ThrownItemEntity {
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
         super.onBlockHit(blockHitResult);
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             ItemStack itemStack = this.getStack();
             Direction direction = blockHitResult.getSide();
             BlockPos blockPos = blockHitResult.getBlockPos();
@@ -123,8 +123,8 @@ public abstract class PotionEntity extends ThrownItemEntity {
 
     @Override
     public DoubleDoubleImmutablePair getKnockback(LivingEntity target, DamageSource source) {
-        double d = target.getPos().x - this.getPos().x;
-        double e = target.getPos().z - this.getPos().z;
+        double d = target.comp_4424().x - this.comp_4424().x;
+        double e = target.comp_4424().z - this.comp_4424().z;
         return DoubleDoubleImmutablePair.of(d, e);
     }
 }

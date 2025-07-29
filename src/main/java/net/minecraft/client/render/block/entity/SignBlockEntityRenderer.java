@@ -20,6 +20,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
@@ -38,14 +39,14 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
                 ImmutableMap.toImmutableMap(
                     signType -> (WoodType)signType,
                     signType -> new SignBlockEntityRenderer.SignModelPair(
-                        createSignModel(ctx.getLoadedEntityModels(), signType, true), createSignModel(ctx.getLoadedEntityModels(), signType, false)
+                        createSignModel(ctx.loadedEntityModels(), signType, true), createSignModel(ctx.loadedEntityModels(), signType, false)
                     )
                 )
             );
     }
 
     @Override
-    protected Model getModel(BlockState state, WoodType woodType) {
+    protected Model.SinglePartModel getModel(BlockState state, WoodType woodType) {
         SignBlockEntityRenderer.SignModelPair signModelPair = this.typeToModelPair.get(woodType);
         return state.getBlock() instanceof SignBlock ? signModelPair.standing() : signModelPair.wall();
     }
@@ -83,10 +84,18 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
         return TEXT_OFFSET;
     }
 
-    public static void renderAsItem(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Model model, SpriteIdentifier texture) {
+    public static void renderAsItem(
+        SpriteHolder spriteHolder,
+        MatrixStack matrices,
+        VertexConsumerProvider vertexConsumers,
+        int light,
+        int overlay,
+        Model.SinglePartModel model,
+        SpriteIdentifier texture
+    ) {
         matrices.push();
         setTransformsForItem(matrices);
-        VertexConsumer vertexConsumer = texture.getVertexConsumer(vertexConsumers, model::getLayer);
+        VertexConsumer vertexConsumer = texture.getVertexConsumer(spriteHolder, vertexConsumers, model::getLayer);
         model.render(matrices, vertexConsumer, light, overlay);
         matrices.pop();
     }
@@ -96,7 +105,7 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
         matrices.scale(0.6666667F, -0.6666667F, -0.6666667F);
     }
 
-    public static Model createSignModel(LoadedEntityModels models, WoodType type, boolean standing) {
+    public static Model.SinglePartModel createSignModel(LoadedEntityModels models, WoodType type, boolean standing) {
         EntityModelLayer entityModelLayer = standing ? EntityModelLayers.createStandingSign(type) : EntityModelLayers.createWallSign(type);
         return new Model.SinglePartModel(models.getModelPart(entityModelLayer), RenderLayer::getEntityCutoutNoCull);
     }
@@ -113,7 +122,7 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    record SignModelPair(Model standing, Model wall) {
+    record SignModelPair(Model.SinglePartModel standing, Model.SinglePartModel wall) {
     }
 }
 

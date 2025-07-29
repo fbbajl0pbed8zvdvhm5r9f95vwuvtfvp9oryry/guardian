@@ -76,7 +76,7 @@ public interface Bucketable {
             ItemStack itemStack3 = ItemUsage.exchangeStack(itemStack, player, itemStack2, false);
             player.setStackInHand(hand, itemStack3);
             World world = entity.getWorld();
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 Criteria.FILLED_BUCKET.trigger((ServerPlayerEntity)player, itemStack2);
             }
 

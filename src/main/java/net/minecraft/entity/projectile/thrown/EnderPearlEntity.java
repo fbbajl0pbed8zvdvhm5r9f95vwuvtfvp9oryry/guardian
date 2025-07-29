@@ -172,8 +172,8 @@ public class EnderPearlEntity extends ThrownItemEntity {
 
     @Override
     public void tick() {
-        int i = ChunkSectionPos.getSectionCoordFloored(this.getPos().getX());
-        int j = ChunkSectionPos.getSectionCoordFloored(this.getPos().getZ());
+        int i = ChunkSectionPos.getSectionCoordFloored(this.comp_4424().getX());
+        int j = ChunkSectionPos.getSectionCoordFloored(this.comp_4424().getZ());
         Entity entity = this.getOwner();
         if (entity instanceof ServerPlayerEntity serverPlayerEntity
             && !entity.isAlive()
@@ -184,7 +184,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
         }
 
         if (this.isAlive()) {
-            BlockPos blockPos = BlockPos.ofFloored(this.getPos());
+            BlockPos blockPos = BlockPos.ofFloored(this.comp_4424());
             if ((
                     --this.chunkTicketExpiryTicks <= 0L
                         || i != ChunkSectionPos.getSectionCoord(blockPos.getX())
@@ -205,7 +205,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
     public Entity teleportTo(TeleportTarget teleportTarget) {
         Entity entity = super.teleportTo(teleportTarget);
         if (entity != null) {
-            entity.addPortalChunkTicketAt(BlockPos.ofFloored(entity.getPos()));
+            entity.addPortalChunkTicketAt(BlockPos.ofFloored(entity.comp_4424()));
         }
 
         return entity;

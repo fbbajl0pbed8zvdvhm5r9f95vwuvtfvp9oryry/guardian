@@ -10,6 +10,7 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.util.Unit;
 
 /**
  * Represents the model of a held shield.
@@ -30,7 +31,7 @@ import net.minecraft.client.render.RenderLayer;
  * </div>
  */
 @Environment(EnvType.CLIENT)
-public class ShieldEntityModel extends Model {
+public class ShieldEntityModel extends Model<Unit> {
     /**
      * The key of the plate model part, whose value is {@value}.
      */

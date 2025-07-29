@@ -5,17 +5,19 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EntityPos;
 
 @Environment(EnvType.CLIENT)
 public record CooldownProperty() implements NumericProperty {
     public static final MapCodec<CooldownProperty> CODEC = MapCodec.unit(new CooldownProperty());
 
     @Override
-    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity holder, int seed) {
-        return holder instanceof PlayerEntity playerEntity ? playerEntity.getItemCooldownManager().getCooldownProgress(stack, 0.0F) : 0.0F;
+    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable EntityPos pos, int seed) {
+        return pos != null && pos.getEntity() instanceof PlayerEntity playerEntity
+            ? playerEntity.getItemCooldownManager().getCooldownProgress(stack, 0.0F)
+            : 0.0F;
     }
 
     @Override

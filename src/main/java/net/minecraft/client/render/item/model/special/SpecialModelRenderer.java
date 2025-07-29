@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
@@ -30,9 +31,20 @@ public interface SpecialModelRenderer<T> {
     T getData(ItemStack stack);
 
     @Environment(EnvType.CLIENT)
+    interface BakeContext {
+        LoadedEntityModels entityModelSet();
+
+        SpriteHolder materials();
+
+        @Environment(EnvType.CLIENT)
+        record class_11696(LoadedEntityModels entityModelSet, SpriteHolder materials) implements SpecialModelRenderer.BakeContext {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     interface Unbaked {
         @Nullable
-        SpecialModelRenderer<?> bake(LoadedEntityModels entityModels);
+        SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context);
 
         MapCodec<? extends SpecialModelRenderer.Unbaked> getCodec();
     }

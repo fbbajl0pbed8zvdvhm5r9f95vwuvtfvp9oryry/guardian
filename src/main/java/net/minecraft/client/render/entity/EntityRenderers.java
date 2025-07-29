@@ -98,6 +98,7 @@ public class EntityRenderers {
         register(EntityType.CHICKEN, ChickenEntityRenderer::new);
         register(EntityType.COD, CodEntityRenderer::new);
         register(EntityType.COMMAND_BLOCK_MINECART, context -> new MinecartEntityRenderer(context, EntityModelLayers.COMMAND_BLOCK_MINECART));
+        register(EntityType.COPPER_GOLEM, CopperGolemEntityRenderer::new);
         register(EntityType.COW, CowEntityRenderer::new);
         register(EntityType.CREAKING, CreakingEntityRenderer::new);
         register(EntityType.CREEPER, CreeperEntityRenderer::new);
@@ -178,13 +179,7 @@ public class EntityRenderers {
         register(
             EntityType.PIGLIN,
             context -> new PiglinEntityRenderer(
-                context,
-                EntityModelLayers.PIGLIN,
-                EntityModelLayers.PIGLIN_BABY,
-                EntityModelLayers.PIGLIN_INNER_ARMOR,
-                EntityModelLayers.PIGLIN_OUTER_ARMOR,
-                EntityModelLayers.PIGLIN_BABY_INNER_ARMOR,
-                EntityModelLayers.PIGLIN_BABY_OUTER_ARMOR
+                context, EntityModelLayers.PIGLIN, EntityModelLayers.PIGLIN_BABY, EntityModelLayers.PIGLIN_EQUIPMENT, EntityModelLayers.PIGLIN_BABY_EQUIPMENT
             )
         );
         register(
@@ -193,10 +188,8 @@ public class EntityRenderers {
                 context,
                 EntityModelLayers.PIGLIN_BRUTE,
                 EntityModelLayers.PIGLIN_BRUTE,
-                EntityModelLayers.PIGLIN_BRUTE_INNER_ARMOR,
-                EntityModelLayers.PIGLIN_BRUTE_OUTER_ARMOR,
-                EntityModelLayers.PIGLIN_BRUTE_INNER_ARMOR,
-                EntityModelLayers.PIGLIN_BRUTE_OUTER_ARMOR
+                EntityModelLayers.PIGLIN_BRUTE_EQUIPMENT,
+                EntityModelLayers.PIGLIN_BRUTE_EQUIPMENT
             )
         );
         register(EntityType.PILLAGER, PillagerEntityRenderer::new);
@@ -259,10 +252,8 @@ public class EntityRenderers {
                 context,
                 EntityModelLayers.ZOMBIFIED_PIGLIN,
                 EntityModelLayers.ZOMBIFIED_PIGLIN_BABY,
-                EntityModelLayers.ZOMBIFIED_PIGLIN_INNER_ARMOR,
-                EntityModelLayers.ZOMBIFIED_PIGLIN_OUTER_ARMOR,
-                EntityModelLayers.ZOMBIFIED_PIGLIN_BABY_INNER_ARMOR,
-                EntityModelLayers.ZOMBIFIED_PIGLIN_BABY_OUTER_ARMOR
+                EntityModelLayers.ZOMBIFIED_PIGLIN_EQUIPMENT,
+                EntityModelLayers.ZOMBIFIED_PIGLIN_BABY_EQUIPMENT
             )
         );
     }

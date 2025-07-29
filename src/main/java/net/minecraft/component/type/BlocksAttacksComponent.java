@@ -112,7 +112,7 @@ public record BlocksAttacksComponent(
 
     public void onShieldHit(World world, ItemStack stack, LivingEntity entity, Hand hand, float itemDamage) {
         if (entity instanceof PlayerEntity playerEntity) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 playerEntity.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
             }
 

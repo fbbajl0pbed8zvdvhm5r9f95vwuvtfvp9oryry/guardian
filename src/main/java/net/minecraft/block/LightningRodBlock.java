@@ -36,7 +36,7 @@ public class LightningRodBlock extends RodBlock implements Waterloggable {
     private static final int field_31191 = 200;
 
     @Override
-    public MapCodec<LightningRodBlock> getCodec() {
+    public MapCodec<? extends LightningRodBlock> getCodec() {
         return CODEC;
     }
 

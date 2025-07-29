@@ -271,7 +271,8 @@ public class ChatInputSuggestor {
                 }
 
                 if (i > 0) {
-                    this.messages.add(formatException(CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create()));
+                    this.messages
+                        .add(formatException(CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(this.parse.getReader())));
                 }
             } else if (this.parse.getReader().canRead()) {
                 bl = true;

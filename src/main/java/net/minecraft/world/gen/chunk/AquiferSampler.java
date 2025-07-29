@@ -69,8 +69,19 @@ public interface AquiferSampler {
         private static final int field_31457 = 16;
         private static final int field_31458 = 12;
         private static final int field_31459 = 16;
+        private static final int field_61453 = 4;
+        private static final int field_61454 = 4;
         private static final int field_36220 = 11;
         private static final double NEEDS_FLUID_TICK_DISTANCE_THRESHOLD = maxDistance(MathHelper.square(10), MathHelper.square(12));
+        private static final int field_61455 = -5;
+        private static final int field_61456 = 1;
+        private static final int field_61457 = -5;
+        private static final int field_61458 = 0;
+        private static final int field_61459 = -1;
+        private static final int field_61460 = 0;
+        private static final int field_61461 = 1;
+        private static final int field_61462 = 1;
+        private static final int field_61463 = 1;
         private final ChunkNoiseSampler chunkNoiseSampler;
         private final DensityFunction barrierNoise;
         private final DensityFunction fluidLevelFloodednessNoise;
@@ -83,6 +94,7 @@ public interface AquiferSampler {
         private final DensityFunction erosionDensityFunction;
         private final DensityFunction depthDensityFunction;
         private boolean needsFluidTick;
+        private final int field_61452;
         private final int startX;
         private final int startY;
         private final int startZ;
@@ -109,20 +121,27 @@ public interface AquiferSampler {
             this.erosionDensityFunction = noiseRouter.erosion();
             this.depthDensityFunction = noiseRouter.depth();
             this.randomDeriver = randomSplitter;
-            this.startX = this.getLocalX(chunkPos.getStartX()) - 1;
+            this.startX = getLocalX(chunkPos.getStartX() + -5) + 0;
             this.fluidLevelSampler = fluidLevelSampler;
-            int i = this.getLocalX(chunkPos.getEndX()) + 1;
+            int i = getLocalX(chunkPos.getEndX() + -5) + 1;
             this.sizeX = i - this.startX + 1;
-            this.startY = this.getLocalY(minimumY) - 1;
-            int j = this.getLocalY(minimumY + height) + 1;
+            this.startY = getLocalY(minimumY + 1) + -1;
+            int j = getLocalY(minimumY + height + 1) + 1;
             int k = j - this.startY + 1;
-            this.startZ = this.getLocalZ(chunkPos.getStartZ()) - 1;
-            int l = this.getLocalZ(chunkPos.getEndZ()) + 1;
+            this.startZ = getLocalZ(chunkPos.getStartZ() + -5) + 0;
+            int l = getLocalZ(chunkPos.getEndZ() + -5) + 1;
             this.sizeZ = l - this.startZ + 1;
             int m = this.sizeX * k * this.sizeZ;
             this.waterLevels = new AquiferSampler.FluidLevel[m];
             this.blockPositions = new long[m];
             Arrays.fill(this.blockPositions, Long.MAX_VALUE);
+            int n = this.method_72680(
+                chunkNoiseSampler.estimateHighestSurfaceLevel(
+                    method_72677(this.startX, 0), method_72679(this.startZ, 0), method_72677(i, 9), method_72679(l, 9)
+                )
+            );
+            int o = getLocalY(n + 12) - -1;
+            this.field_61452 = method_72678(o, 11) - 1;
         }
 
         private int index(int x, int y, int z) {
@@ -135,31 +154,36 @@ public interface AquiferSampler {
         @Nullable
         @Override
         public BlockState apply(DensityFunction.NoisePos pos, double density) {
-            int i = pos.blockX();
-            int j = pos.blockY();
-            int k = pos.blockZ();
             if (density > 0.0) {
                 this.needsFluidTick = false;
                 return null;
             }
 
+            int i = pos.blockX();
+            int j = pos.blockY();
+            int k = pos.blockZ();
             AquiferSampler.FluidLevel fluidLevel = this.fluidLevelSampler.getFluidLevel(i, j, k);
+            if (j > this.field_61452) {
+                this.needsFluidTick = false;
+                return fluidLevel.getBlockState(j);
+            }
+
             if (fluidLevel.getBlockState(j).isOf(Blocks.LAVA)) {
                 this.needsFluidTick = false;
                 return Blocks.LAVA.getDefaultState();
             }
 
-            int l = Math.floorDiv(i - 5, 16);
-            int m = Math.floorDiv(j + 1, 12);
-            int n = Math.floorDiv(k - 5, 16);
+            int l = getLocalX(i + -5);
+            int m = getLocalY(j + 1);
+            int n = getLocalZ(k + -5);
             int o = Integer.MAX_VALUE;
             int p = Integer.MAX_VALUE;
             int q = Integer.MAX_VALUE;
             int r = Integer.MAX_VALUE;
-            long s = 0L;
-            long t = 0L;
-            long u = 0L;
-            long v = 0L;
+            int s = 0;
+            int t = 0;
+            int u = 0;
+            int v = 0;
 
             for (int w = 0; w <= 1; w++) {
                 for (int x = -1; x <= 1; x++) {
@@ -174,7 +198,7 @@ public interface AquiferSampler {
                             eb = db;
                         } else {
                             Random random = this.randomDeriver.split(z, ab, bb);
-                            eb = BlockPos.asLong(z * 16 + random.nextInt(10), ab * 12 + random.nextInt(9), bb * 16 + random.nextInt(10));
+                            eb = BlockPos.asLong(method_72677(z, random.nextInt(10)), method_72678(ab, random.nextInt(9)), method_72679(bb, random.nextInt(10)));
                             this.blockPositions[cb] = eb;
                         }
 
@@ -186,7 +210,7 @@ public interface AquiferSampler {
                             v = u;
                             u = t;
                             t = s;
-                            s = eb;
+                            s = cb;
                             r = q;
                             q = p;
                             p = o;
@@ -194,17 +218,17 @@ public interface AquiferSampler {
                         } else if (p >= jb) {
                             v = u;
                             u = t;
-                            t = eb;
+                            t = cb;
                             r = q;
                             q = p;
                             p = jb;
                         } else if (q >= jb) {
                             v = u;
-                            u = eb;
+                            u = cb;
                             r = q;
                             q = jb;
                         } else if (r >= jb) {
-                            v = eb;
+                            v = cb;
                             r = jb;
                         }
                     }
@@ -279,7 +303,7 @@ public interface AquiferSampler {
 
         private static double maxDistance(int i, int a) {
             double d = 25.0;
-            return 1.0 - Math.abs(a - i) / 25.0;
+            return 1.0 - (a - i) / 25.0;
         }
 
         private double calculateDensity(
@@ -342,33 +366,39 @@ public interface AquiferSampler {
             }
         }
 
-        private int getLocalX(int x) {
-            return Math.floorDiv(x, 16);
+        private static int getLocalX(int i) {
+            return i >> 4;
         }
 
-        private int getLocalY(int y) {
-            return Math.floorDiv(y, 12);
+        private static int method_72677(int i, int j) {
+            return (i << 4) + j;
         }
 
-        private int getLocalZ(int z) {
-            return Math.floorDiv(z, 16);
+        private static int getLocalY(int i) {
+            return Math.floorDiv(i, 12);
         }
 
-        private AquiferSampler.FluidLevel getWaterLevel(long pos) {
-            int i = BlockPos.unpackLongX(pos);
-            int j = BlockPos.unpackLongY(pos);
-            int k = BlockPos.unpackLongZ(pos);
-            int l = this.getLocalX(i);
-            int m = this.getLocalY(j);
-            int n = this.getLocalZ(k);
-            int o = this.index(l, m, n);
-            AquiferSampler.FluidLevel fluidLevel = this.waterLevels[o];
+        private static int method_72678(int i, int j) {
+            return i * 12 + j;
+        }
+
+        private static int getLocalZ(int i) {
+            return i >> 4;
+        }
+
+        private static int method_72679(int i, int j) {
+            return (i << 4) + j;
+        }
+
+        private AquiferSampler.FluidLevel getWaterLevel(int i) {
+            AquiferSampler.FluidLevel fluidLevel = this.waterLevels[i];
             if (fluidLevel != null) {
                 return fluidLevel;
             }
 
-            AquiferSampler.FluidLevel fluidLevel2 = this.getFluidLevel(i, j, k);
-            this.waterLevels[o] = fluidLevel2;
+            long l = this.blockPositions[i];
+            AquiferSampler.FluidLevel fluidLevel2 = this.getFluidLevel(BlockPos.unpackLongX(l), BlockPos.unpackLongY(l), BlockPos.unpackLongZ(l));
+            this.waterLevels[i] = fluidLevel2;
             return fluidLevel2;
         }
 
@@ -383,7 +413,7 @@ public interface AquiferSampler {
                 int l = blockX + ChunkSectionPos.getBlockCoord(is[0]);
                 int m = blockZ + ChunkSectionPos.getBlockCoord(is[1]);
                 int n = this.chunkNoiseSampler.estimateSurfaceHeight(l, m);
-                int o = n + 8;
+                int o = this.method_72680(n);
                 boolean bl2 = is[0] == 0 && is[1] == 0;
                 if (bl2 && k > o) {
                     return fluidLevel;
@@ -408,6 +438,10 @@ public interface AquiferSampler {
 
             int p = this.getFluidBlockY(blockX, blockY, blockZ, fluidLevel, i, bl);
             return new AquiferSampler.FluidLevel(p, this.getFluidBlockState(blockX, blockY, blockZ, fluidLevel, p));
+        }
+
+        private int method_72680(int i) {
+            return i + 8;
         }
 
         private int getFluidBlockY(int blockX, int blockY, int blockZ, AquiferSampler.FluidLevel defaultFluidLevel, int surfaceHeightEstimate, boolean bl) {

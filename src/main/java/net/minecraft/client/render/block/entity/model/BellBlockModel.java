@@ -2,7 +2,7 @@ package net.minecraft.client.render.block.entity.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BellBlockEntity;
+import net.minecraft.class_9943$class_11649;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -11,11 +11,10 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BellBlockModel extends Model {
+public class BellBlockModel extends Model<class_9943$class_11649> {
     private static final String BELL_BODY = "bell_body";
     private final ModelPart bellBody;
 
@@ -36,25 +35,29 @@ public class BellBlockModel extends Model {
         return TexturedModelData.of(modelData, 32, 32);
     }
 
-    public void update(BellBlockEntity blockEntity, float tickProgress) {
-        float f = blockEntity.ringTicks + tickProgress;
+    public void setAngles(class_9943$class_11649 lvt1) {
+        super.setAngles(lvt1);
+        float f = 0.0F;
         float g = 0.0F;
-        float h = 0.0F;
-        if (blockEntity.ringing) {
-            float i = MathHelper.sin(f / (float) Math.PI) / (4.0F + f / 3.0F);
-            if (blockEntity.lastSideHit == Direction.NORTH) {
-                g = -i;
-            } else if (blockEntity.lastSideHit == Direction.SOUTH) {
-                g = i;
-            } else if (blockEntity.lastSideHit == Direction.EAST) {
-                h = -i;
-            } else if (blockEntity.lastSideHit == Direction.WEST) {
-                h = i;
+        if (lvt1.field_61663 != null) {
+            float h = MathHelper.sin(lvt1.field_61662 / (float) Math.PI) / (4.0F + lvt1.field_61662 / 3.0F);
+            switch (lvt1.field_61663) {
+                case NORTH:
+                    f = -h;
+                    break;
+                case SOUTH:
+                    f = h;
+                    break;
+                case EAST:
+                    g = -h;
+                    break;
+                case WEST:
+                    g = h;
             }
         }
 
-        this.bellBody.pitch = g;
-        this.bellBody.roll = h;
+        this.bellBody.pitch = f;
+        this.bellBody.roll = g;
     }
 }
 

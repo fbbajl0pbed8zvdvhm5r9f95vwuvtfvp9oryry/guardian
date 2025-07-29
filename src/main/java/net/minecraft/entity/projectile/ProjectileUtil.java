@@ -24,14 +24,14 @@ public final class ProjectileUtil {
     public static HitResult getCollision(Entity entity, Predicate<Entity> predicate) {
         Vec3d vec3d = entity.getVelocity();
         World world = entity.getWorld();
-        Vec3d vec3d2 = entity.getPos();
+        Vec3d vec3d2 = entity.comp_4424();
         return getCollision(vec3d2, entity, predicate, vec3d, world, getToleranceMargin(entity), RaycastContext.ShapeType.COLLIDER);
     }
 
     public static HitResult getCollision(Entity entity, Predicate<Entity> predicate, RaycastContext.ShapeType raycastShapeType) {
         Vec3d vec3d = entity.getVelocity();
         World world = entity.getWorld();
-        Vec3d vec3d2 = entity.getPos();
+        Vec3d vec3d2 = entity.comp_4424();
         return getCollision(vec3d2, entity, predicate, vec3d, world, getToleranceMargin(entity), raycastShapeType);
     }
 

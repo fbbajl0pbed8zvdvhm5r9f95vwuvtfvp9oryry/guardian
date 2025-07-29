@@ -244,7 +244,7 @@ public abstract class MobSpawnerLogic {
 
     public boolean handleStatus(World world, int status) {
         if (status == 1) {
-            if (world.isClient) {
+            if (world.isClient()) {
                 this.spawnDelay = this.minSpawnDelay;
             }
 

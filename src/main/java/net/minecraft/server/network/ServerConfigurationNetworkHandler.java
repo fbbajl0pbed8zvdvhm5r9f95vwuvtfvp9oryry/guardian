@@ -3,6 +3,7 @@ package net.minecraft.server.network;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import javax.annotation.Nullable;
@@ -19,7 +20,6 @@ import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.c2s.config.ReadyC2SPacket;
 import net.minecraft.network.packet.c2s.config.SelectKnownPacksC2SPacket;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
-import net.minecraft.network.packet.s2c.common.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.common.ServerLinksS2CPacket;
 import net.minecraft.network.packet.s2c.config.FeaturesS2CPacket;
 import net.minecraft.network.state.PlayStateFactories;
@@ -28,6 +28,7 @@ import net.minecraft.registry.ServerDynamicRegistryType;
 import net.minecraft.registry.VersionedIdentifier;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.text.Text;
@@ -36,6 +37,7 @@ import org.slf4j.Logger;
 public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandler implements ServerConfigurationPacketListener, TickablePacketListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Text INVALID_PLAYER_DATA_TEXT = Text.translatable("multiplayer.disconnect.invalid_player_data");
+    private static final Text CONFIGURATION_ERROR_TEXT = Text.translatable("multiplayer.disconnect.configuration_error");
     private final GameProfile profile;
     private final Queue<ServerPlayerConfigurationTask> tasks = new ConcurrentLinkedQueue<>();
     @Nullable
@@ -43,6 +45,8 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     private SyncedClientOptions syncedOptions;
     @Nullable
     private SynchronizeRegistriesTask synchronizedRegistriesTask;
+    @Nullable
+    private PrepareSpawnTask field_61127;
 
     public ServerConfigurationNetworkHandler(MinecraftServer minecraftServer, ClientConnection clientConnection, ConnectedClientData connectedClientData) {
         super(minecraftServer, clientConnection, connectedClientData);
@@ -58,6 +62,11 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     @Override
     public void onDisconnected(DisconnectionInfo info) {
         LOGGER.info("{} lost connection: {}", this.profile, info.reason().getString());
+        if (this.field_61127 != null) {
+            this.field_61127.method_72298();
+            this.field_61127 = null;
+        }
+
         super.onDisconnected(info);
     }
 
@@ -83,11 +92,12 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
         this.synchronizedRegistriesTask = new SynchronizeRegistriesTask(list, combinedDynamicRegistries);
         this.tasks.add(this.synchronizedRegistriesTask);
         this.queueSendResourcePackTask();
-        this.tasks.add(new JoinWorldTask());
-        this.pollTask();
+        this.endConfiguration();
     }
 
     public void endConfiguration() {
+        this.field_61127 = new PrepareSpawnTask(this.server, new PlayerConfigEntry(this.profile));
+        this.tasks.add(this.field_61127);
         this.tasks.add(new JoinWorldTask());
         this.pollTask();
     }
@@ -133,24 +143,37 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
                 return;
             }
 
-            Text text = playerManager.checkCanJoin(this.connection.getAddress(), this.profile);
+            Text text = playerManager.checkCanJoin(this.connection.getAddress(), new PlayerConfigEntry(this.profile));
             if (text != null) {
                 this.disconnect(text);
                 return;
             }
 
-            ServerPlayerEntity serverPlayerEntity = new ServerPlayerEntity(this.server, this.server.getOverworld(), this.profile, this.syncedOptions);
-            playerManager.onPlayerConnect(this.connection, serverPlayerEntity, this.createClientData(this.syncedOptions));
+            Objects.requireNonNull(this.field_61127).method_72296(this.connection, this.createClientData(this.syncedOptions));
         } catch (Exception exception) {
             LOGGER.error("Couldn't place player in world", exception);
-            this.connection.send(new DisconnectS2CPacket(INVALID_PLAYER_DATA_TEXT));
-            this.connection.disconnect(INVALID_PLAYER_DATA_TEXT);
+            this.disconnect(INVALID_PLAYER_DATA_TEXT);
         }
     }
 
     @Override
     public void tick() {
         this.baseTick();
+        ServerPlayerConfigurationTask serverPlayerConfigurationTask = this.currentTask;
+        if (serverPlayerConfigurationTask != null) {
+            try {
+                if (serverPlayerConfigurationTask.method_72292()) {
+                    this.onTaskFinished(serverPlayerConfigurationTask.getKey());
+                }
+            } catch (Exception exception) {
+                LOGGER.error("Failed to tick configuration task {}", serverPlayerConfigurationTask.getKey(), exception);
+                this.disconnect(CONFIGURATION_ERROR_TEXT);
+            }
+        }
+
+        if (this.field_61127 != null) {
+            this.field_61127.method_72297();
+        }
     }
 
     private void pollTask() {
@@ -162,7 +185,13 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
             ServerPlayerConfigurationTask serverPlayerConfigurationTask = this.tasks.poll();
             if (serverPlayerConfigurationTask != null) {
                 this.currentTask = serverPlayerConfigurationTask;
-                serverPlayerConfigurationTask.sendPacket(this::sendPacket);
+
+                try {
+                    serverPlayerConfigurationTask.sendPacket(this::sendPacket);
+                } catch (Exception exception) {
+                    LOGGER.error("Failed to start configuration task {}", serverPlayerConfigurationTask.getKey(), exception);
+                    this.disconnect(CONFIGURATION_ERROR_TEXT);
+                }
             }
         }
     }

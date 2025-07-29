@@ -32,6 +32,7 @@ public abstract class PassiveEntity extends PathAwareEntity {
         super(entityType, world);
     }
 
+    @Nullable
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         if (entityData == null) {
@@ -61,7 +62,7 @@ public abstract class PassiveEntity extends PathAwareEntity {
     }
 
     public int getBreedingAge() {
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             return this.dataTracker.get(CHILD) ? -1 : 1;
         } else {
             return this.breedingAge;
@@ -129,7 +130,7 @@ public abstract class PassiveEntity extends PathAwareEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             if (this.happyTicksRemaining > 0) {
                 if (this.happyTicksRemaining % 4 == 0) {
                     this.getWorld()

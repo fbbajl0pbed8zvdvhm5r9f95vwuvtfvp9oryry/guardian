@@ -104,14 +104,7 @@ public class ScreenNarrator {
     }
 
     @Environment(EnvType.CLIENT)
-    static class PartIndex {
-        final NarrationPart part;
-        final int depth;
-
-        PartIndex(NarrationPart part, int depth) {
-            this.part = part;
-            this.depth = depth;
-        }
+    record PartIndex(NarrationPart part, int depth) {
     }
 }
 

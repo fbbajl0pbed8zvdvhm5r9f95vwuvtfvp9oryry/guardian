@@ -203,13 +203,13 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         if (this.isBaby() && i > 0) {
             this.getWorld()
                 .addParticleClient(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 this.growUp(i);
                 bl = true;
             }
         }
 
-        if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper() && !this.getWorld().isClient) {
+        if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper() && !this.getWorld().isClient()) {
             this.addTemper(j);
             bl = true;
         }

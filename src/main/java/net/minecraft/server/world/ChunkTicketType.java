@@ -3,49 +3,61 @@ package net.minecraft.server.world;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
-public record ChunkTicketType(long expiryTicks, boolean persist, ChunkTicketType.Use use) {
+public record ChunkTicketType(long expiryTicks, int flags) {
     public static final long NO_EXPIRATION = 0L;
-    public static final ChunkTicketType START = register("start", 0L, false, ChunkTicketType.Use.LOADING_AND_SIMULATION);
+    public static final int SERIALIZE = 1;
+    public static final int FOR_LOADING = 2;
+    public static final int FOR_SIMULATION = 4;
+    public static final int RESETS_IDLE_TIMEOUT = 8;
+    public static final int CAN_EXPIRE_BEFORE_LOAD = 16;
+    public static final ChunkTicketType PLAYER_SPAWN = register("player_spawn", 20L, FOR_LOADING);
+    public static final ChunkTicketType SPAWN_SEARCH = register("spawn_search", 1L, FOR_LOADING);
     /**
      * Used by the ender dragon to load the central end island during the boss battle.
      */
-    public static final ChunkTicketType DRAGON = register("dragon", 0L, false, ChunkTicketType.Use.LOADING_AND_SIMULATION);
-    public static final ChunkTicketType PLAYER_LOADING = register("player_loading", 0L, false, ChunkTicketType.Use.LOADING);
-    public static final ChunkTicketType PLAYER_SIMULATION = register("player_simulation", 0L, false, ChunkTicketType.Use.SIMULATION);
+    public static final ChunkTicketType DRAGON = register("dragon", NO_EXPIRATION, FOR_LOADING | FOR_SIMULATION);
+    public static final ChunkTicketType PLAYER_LOADING = register("player_loading", NO_EXPIRATION, FOR_LOADING);
+    public static final ChunkTicketType PLAYER_SIMULATION = register("player_simulation", NO_EXPIRATION, FOR_SIMULATION | RESETS_IDLE_TIMEOUT);
     /**
      * Used to force load chunks.
      */
-    public static final ChunkTicketType FORCED = register("forced", 0L, true, ChunkTicketType.Use.LOADING_AND_SIMULATION);
+    public static final ChunkTicketType FORCED = register("forced", NO_EXPIRATION, SERIALIZE | FOR_LOADING | FOR_SIMULATION | RESETS_IDLE_TIMEOUT);
     /**
      * Used by a nether portal to load chunks in the other dimension.
      */
-    public static final ChunkTicketType PORTAL = register("portal", 300L, true, ChunkTicketType.Use.LOADING_AND_SIMULATION);
-    public static final ChunkTicketType ENDER_PEARL = register("ender_pearl", 40L, false, ChunkTicketType.Use.LOADING_AND_SIMULATION);
+    public static final ChunkTicketType PORTAL = register("portal", 300L, SERIALIZE | FOR_LOADING | FOR_SIMULATION | RESETS_IDLE_TIMEOUT);
+    public static final ChunkTicketType ENDER_PEARL = register("ender_pearl", 40L, FOR_LOADING | FOR_SIMULATION | RESETS_IDLE_TIMEOUT);
     /**
      * Represents a type of ticket that has an unknown cause for loading chunks.
      */
-    public static final ChunkTicketType UNKNOWN = register("unknown", 1L, false, ChunkTicketType.Use.LOADING);
+    public static final ChunkTicketType UNKNOWN = register("unknown", 1L, FOR_LOADING | CAN_EXPIRE_BEFORE_LOAD);
 
-    private static ChunkTicketType register(String id, long expiryTicks, boolean persist, ChunkTicketType.Use use) {
-        return Registry.register(Registries.TICKET_TYPE, id, new ChunkTicketType(expiryTicks, persist, use));
+    private static ChunkTicketType register(String id, long expiryTicks, int flags) {
+        return Registry.register(Registries.TICKET_TYPE, id, new ChunkTicketType(expiryTicks, flags));
+    }
+
+    public boolean shouldSerialize() {
+        return (this.flags & 1) != 0;
     }
 
     public boolean isForLoading() {
-        return this.use == ChunkTicketType.Use.LOADING || this.use == ChunkTicketType.Use.LOADING_AND_SIMULATION;
+        return (this.flags & 2) != 0;
     }
 
     public boolean isForSimulation() {
-        return this.use == ChunkTicketType.Use.SIMULATION || this.use == ChunkTicketType.Use.LOADING_AND_SIMULATION;
+        return (this.flags & 4) != 0;
+    }
+
+    public boolean resetsIdleTimeout() {
+        return (this.flags & 8) != 0;
+    }
+
+    public boolean canExpireBeforeLoad() {
+        return (this.flags & 16) != 0;
     }
 
     public boolean canExpire() {
         return this.expiryTicks != 0L;
-    }
-
-    public enum Use {
-        LOADING,
-        SIMULATION,
-        LOADING_AND_SIMULATION;
     }
 }
 

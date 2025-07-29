@@ -6,18 +6,23 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.render.state.special.EntityGuiElementRenderState;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.entity.command.EntityRenderDispatcher;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class EntityGuiElementRenderer extends SpecialGuiElementRenderer<EntityGuiElementRenderState> {
-    private final EntityRenderDispatcher entityRenderDispatcher;
+    private final EntityRenderManager entityRenderDispatcher;
+    private final EntityRenderDispatcher renderCommandRenderer;
 
-    public EntityGuiElementRenderer(VertexConsumerProvider.Immediate vertexConsumers, EntityRenderDispatcher entityRenderDispatcher) {
+    public EntityGuiElementRenderer(
+        VertexConsumerProvider.Immediate vertexConsumers, EntityRenderManager entityRenderDispatcher, EntityRenderDispatcher renderCommandRenderer
+    ) {
         super(vertexConsumers);
         this.entityRenderDispatcher = entityRenderDispatcher;
+        this.renderCommandRenderer = renderCommandRenderer;
     }
 
     @Override
@@ -35,9 +40,8 @@ public class EntityGuiElementRenderer extends SpecialGuiElementRenderer<EntityGu
             this.entityRenderDispatcher.setRotation(quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI));
         }
 
-        this.entityRenderDispatcher.setRenderShadows(false);
-        this.entityRenderDispatcher.render(entityGuiElementRenderState.renderState(), 0.0, 0.0, 0.0, matrixStack, this.vertexConsumers, 15728880);
-        this.entityRenderDispatcher.setRenderShadows(true);
+        this.entityRenderDispatcher.render(entityGuiElementRenderState.renderState(), 0.0, 0.0, 0.0, matrixStack, this.renderCommandRenderer.getQueue());
+        this.renderCommandRenderer.render();
     }
 
     @Override

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -16,7 +17,6 @@ import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
-import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends GameOptionsScreen {
@@ -69,6 +69,11 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
         this.client.setScreen(this.parent);
     }
 
+    @Override
+    protected boolean method_72798() {
+        return !(this.parent instanceof AccessibilityOnboardingScreen);
+    }
+
     @Environment(EnvType.CLIENT)
     class LanguageSelectionListWidget extends AlwaysSelectedEntryListWidget<LanguageOptionsScreen.LanguageSelectionListWidget.LanguageEntry> {
         public LanguageSelectionListWidget(final MinecraftClient client) {
@@ -101,7 +106,6 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
         public class LanguageEntry extends AlwaysSelectedEntryListWidget.Entry<LanguageOptionsScreen.LanguageSelectionListWidget.LanguageEntry> {
             final String languageCode;
             private final Text languageDefinition;
-            private long clickTime;
 
             public LanguageEntry(final String languageCode, final LanguageDefinition languageDefinition) {
                 this.languageCode = languageCode;
@@ -133,14 +137,13 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
                 this.onPressed();
-                if (Util.getMeasuringTimeMs() - this.clickTime < 250L) {
+                if (bl) {
                     LanguageOptionsScreen.this.onDone();
                 }
 
-                this.clickTime = Util.getMeasuringTimeMs();
-                return super.mouseClicked(mouseX, mouseY, button);
+                return super.mouseClicked(mouseX, mouseY, button, bl);
             }
 
             private void onPressed() {

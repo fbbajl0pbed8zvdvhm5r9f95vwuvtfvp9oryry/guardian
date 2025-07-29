@@ -4,9 +4,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EntityPos;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -17,20 +16,19 @@ public abstract class NeedleAngleState {
         this.wobble = wobble;
     }
 
-    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity user, int seed) {
-        Entity entity = user != null ? user : stack.getHolder();
-        if (entity == null) {
-            return 0.0F;
+    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable EntityPos pos, int seed) {
+        if (pos == null) {
+            pos = stack.getHolder();
         }
 
-        if (world == null && entity.getWorld() instanceof ClientWorld clientWorld) {
+        if (world == null && pos != null && pos.getWorld() instanceof ClientWorld clientWorld) {
             world = clientWorld;
         }
 
-        return world == null ? 0.0F : this.getAngle(stack, world, seed, entity);
+        return world == null ? 0.0F : this.getAngle(stack, world, seed, pos);
     }
 
-    protected abstract float getAngle(ItemStack stack, ClientWorld world, int seed, Entity user);
+    protected abstract float getAngle(ItemStack stack, ClientWorld world, int seed, @Nullable EntityPos pos);
 
     protected boolean hasWobble() {
         return this.wobble;

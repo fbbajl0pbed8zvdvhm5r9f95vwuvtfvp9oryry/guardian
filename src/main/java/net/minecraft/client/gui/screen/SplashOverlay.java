@@ -76,6 +76,8 @@ public class SplashOverlay extends Overlay {
         if (f >= 1.0F) {
             if (this.client.currentScreen != null) {
                 this.client.currentScreen.renderWithTooltip(context, 0, 0, deltaTicks);
+            } else {
+                this.client.inGameHud.renderDeferredSubtitles();
             }
 
             int k = MathHelper.ceil((1.0F - MathHelper.clamp(f - 1.0F, 0.0F, 1.0F)) * 255.0F);
@@ -85,6 +87,8 @@ public class SplashOverlay extends Overlay {
         } else if (this.reloading) {
             if (this.client.currentScreen != null && g < 1.0F) {
                 this.client.currentScreen.renderWithTooltip(context, mouseX, mouseY, deltaTicks);
+            } else {
+                this.client.inGameHud.renderDeferredSubtitles();
             }
 
             int m = MathHelper.ceil(MathHelper.clamp(g, 0.15, 1.0) * 255.0);

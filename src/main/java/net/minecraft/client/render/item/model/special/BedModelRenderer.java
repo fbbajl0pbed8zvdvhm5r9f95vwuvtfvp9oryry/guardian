@@ -8,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BedBlockEntityRenderer;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -53,8 +52,8 @@ public class BedModelRenderer implements SimpleSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
-            return new BedModelRenderer(new BedBlockEntityRenderer(entityModels), TexturedRenderLayers.BED_SPRITE_MAPPER.map(this.texture));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
+            return new BedModelRenderer(new BedBlockEntityRenderer(context), TexturedRenderLayers.BED_SPRITE_MAPPER.map(this.texture));
         }
     }
 }

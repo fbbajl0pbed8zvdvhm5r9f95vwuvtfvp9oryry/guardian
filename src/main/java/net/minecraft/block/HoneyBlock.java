@@ -51,7 +51,7 @@ public class HoneyBlock extends TranslucentBlock {
     @Override
     public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
         entity.playSound(SoundEvents.BLOCK_HONEY_BLOCK_SLIDE, 1.0F, 1.0F);
-        if (!world.isClient) {
+        if (!world.isClient()) {
             world.sendEntityStatus(entity, EntityStatuses.DRIP_RICH_HONEY);
         }
 
@@ -122,7 +122,7 @@ public class HoneyBlock extends TranslucentBlock {
                 entity.playSound(SoundEvents.BLOCK_HONEY_BLOCK_SLIDE, 1.0F, 1.0F);
             }
 
-            if (!world.isClient && world.random.nextInt(5) == 0) {
+            if (!world.isClient() && world.random.nextInt(5) == 0) {
                 world.sendEntityStatus(entity, EntityStatuses.DRIP_HONEY);
             }
         }
@@ -137,7 +137,7 @@ public class HoneyBlock extends TranslucentBlock {
     }
 
     private static void addParticles(Entity entity, int count) {
-        if (entity.getWorld().isClient) {
+        if (entity.getWorld().isClient()) {
             BlockState blockState = Blocks.HONEY_BLOCK.getDefaultState();
 
             for (int i = 0; i < count; i++) {

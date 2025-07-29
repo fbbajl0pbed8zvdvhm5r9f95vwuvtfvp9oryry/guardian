@@ -17,7 +17,7 @@ public class BreezeMovementUtil {
         float f = target.headYaw + 180.0F + (float)random.nextGaussian() * 90.0F / 2.0F;
         float g = MathHelper.lerp(random.nextFloat(), 4.0F, 8.0F);
         Vec3d vec3d = Vec3d.fromPolar(0.0F, f).multiply(g);
-        return target.getPos().add(vec3d);
+        return target.comp_4424().add(vec3d);
     }
 
     public static boolean canMoveTo(BreezeEntity breeze, Vec3d pos) {

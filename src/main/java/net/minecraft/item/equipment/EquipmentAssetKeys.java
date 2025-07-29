@@ -10,6 +10,7 @@ import net.minecraft.util.Util;
 public interface EquipmentAssetKeys {
     RegistryKey<? extends Registry<EquipmentAsset>> REGISTRY_KEY = RegistryKey.ofRegistry(Identifier.ofVanilla("equipment_asset"));
     RegistryKey<EquipmentAsset> LEATHER = register("leather");
+    RegistryKey<EquipmentAsset> COPPER = register("copper");
     RegistryKey<EquipmentAsset> CHAINMAIL = register("chainmail");
     RegistryKey<EquipmentAsset> IRON = register("iron");
     RegistryKey<EquipmentAsset> GOLD = register("gold");

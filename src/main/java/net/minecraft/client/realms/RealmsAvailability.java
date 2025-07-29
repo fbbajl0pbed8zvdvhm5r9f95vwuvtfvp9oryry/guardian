@@ -12,7 +12,6 @@ import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.gui.screen.RealmsClientIncompatibleScreen;
 import net.minecraft.client.realms.gui.screen.RealmsGenericErrorScreen;
 import net.minecraft.client.realms.gui.screen.RealmsParentalConsentScreen;
-import net.minecraft.client.session.Session;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
@@ -37,8 +36,7 @@ public class RealmsAvailability {
     }
 
     private static CompletableFuture<RealmsAvailability.Info> checkInternal() {
-        Session session = MinecraftClient.getInstance().getSession();
-        return session.getAccountType() != Session.AccountType.MSA
+        return MinecraftClient.getInstance().isOfflineDeveloperMode()
             ? CompletableFuture.completedFuture(new RealmsAvailability.Info(RealmsAvailability.Type.AUTHENTICATION_ERROR))
             : CompletableFuture.supplyAsync(
                 () -> {

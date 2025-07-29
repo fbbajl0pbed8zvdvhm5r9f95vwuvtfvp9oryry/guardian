@@ -51,13 +51,13 @@ public abstract class PressableWidget extends ClickableWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
+    public void onClick(double mouseX, double mouseY, boolean bl) {
         this.onPress();
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!this.active || !this.visible) {
+        if (!this.isNarratable()) {
             return false;
         } else if (KeyCodes.isToggle(keyCode)) {
             this.playDownSound(MinecraftClient.getInstance().getSoundManager());

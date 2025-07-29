@@ -92,7 +92,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (BOOST_TIME.equals(data) && this.getWorld().isClient) {
+        if (BOOST_TIME.equals(data) && this.getWorld().isClient()) {
             this.saddledComponent.boost();
         }
 
@@ -142,7 +142,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         boolean bl = this.isBreedingItem(player.getStackInHand(hand));
         if (!bl && this.hasSaddleEquipped() && !this.hasPassengers() && !player.shouldCancelInteraction()) {
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 player.startRiding(this);
             }
 

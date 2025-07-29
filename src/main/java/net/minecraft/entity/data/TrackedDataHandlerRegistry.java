@@ -7,6 +7,7 @@ import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Oxidizable;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
@@ -14,6 +15,7 @@ import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.passive.ArmadilloEntity;
 import net.minecraft.entity.passive.CatVariant;
 import net.minecraft.entity.passive.ChickenVariant;
+import net.minecraft.entity.passive.CopperGolemState;
 import net.minecraft.entity.passive.CowVariant;
 import net.minecraft.entity.passive.FrogVariant;
 import net.minecraft.entity.passive.PigVariant;
@@ -127,6 +129,8 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<RegistryEntry<PaintingVariant>> PAINTING_VARIANT = TrackedDataHandler.create(PaintingVariant.ENTRY_PACKET_CODEC);
     public static final TrackedDataHandler<ArmadilloEntity.State> ARMADILLO_STATE = TrackedDataHandler.create(ArmadilloEntity.State.PACKET_CODEC);
     public static final TrackedDataHandler<SnifferEntity.State> SNIFFER_STATE = TrackedDataHandler.create(SnifferEntity.State.PACKET_CODEC);
+    public static final TrackedDataHandler<Oxidizable.OxidationLevel> OXIDATION_LEVEL = TrackedDataHandler.create(Oxidizable.OxidationLevel.PACKET_CODEC);
+    public static final TrackedDataHandler<CopperGolemState> COPPER_GOLEM_STATE = TrackedDataHandler.create(CopperGolemState.PACKET_CODEC);
     public static final TrackedDataHandler<Vector3f> VECTOR_3F = TrackedDataHandler.create(PacketCodecs.VECTOR_3F);
     public static final TrackedDataHandler<Quaternionf> QUATERNION_F = TrackedDataHandler.create(PacketCodecs.QUATERNION_F);
 
@@ -180,6 +184,8 @@ public class TrackedDataHandlerRegistry {
         register(PAINTING_VARIANT);
         register(SNIFFER_STATE);
         register(ARMADILLO_STATE);
+        register(COPPER_GOLEM_STATE);
+        register(OXIDATION_LEVEL);
         register(VECTOR_3F);
         register(QUATERNION_F);
     }

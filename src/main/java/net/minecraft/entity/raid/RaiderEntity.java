@@ -320,13 +320,13 @@ public abstract class RaiderEntity extends PatrolEntity {
             return this.raider.getNavigation().isIdle()
                 ? false
                 : this.raider.getTarget() == null
-                    && !this.home.isWithinDistance(this.raider.getPos(), this.raider.getWidth() + this.distance)
+                    && !this.home.isWithinDistance(this.raider.comp_4424(), this.raider.getWidth() + this.distance)
                     && !this.finished;
         }
 
         @Override
         public void stop() {
-            if (this.home.isWithinDistance(this.raider.getPos(), this.distance)) {
+            if (this.home.isWithinDistance(this.raider.comp_4424(), this.distance)) {
                 this.lastHomes.add(this.home);
             }
         }

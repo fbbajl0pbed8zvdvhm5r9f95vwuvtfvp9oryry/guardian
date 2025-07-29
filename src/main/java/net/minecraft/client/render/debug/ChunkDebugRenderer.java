@@ -3,6 +3,7 @@ package net.minecraft.client.render.debug;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.render.ChunkRenderingDataPreparer;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.RenderLayer;
@@ -30,7 +31,9 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
     @Override
     public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
         WorldRenderer worldRenderer = this.client.worldRenderer;
-        if (this.client.debugChunkInfo || this.client.debugChunkOcclusion) {
+        boolean bl = this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_PATHS);
+        boolean bl2 = this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_VISIBILITY);
+        if (bl || bl2) {
             ChunkRenderingDataPreparer chunkRenderingDataPreparer = worldRenderer.getChunkRenderingDataPreparer();
 
             for (ChunkBuilder.BuiltChunk builtChunk : worldRenderer.getBuiltChunks()) {
@@ -40,7 +43,7 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
                     matrices.push();
                     matrices.translate(blockPos.getX() - cameraX, blockPos.getY() - cameraY, blockPos.getZ() - cameraZ);
                     Matrix4f matrix4f = matrices.peek().getPositionMatrix();
-                    if (this.client.debugChunkInfo) {
+                    if (bl) {
                         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
                         int i = chunkInfo.propagationLevel == 0 ? 0 : MathHelper.hsvToRgb(chunkInfo.propagationLevel / 50.0F, 0.9F, 0.9F);
                         int j = i >> 16 & 0xFF;
@@ -62,14 +65,14 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
                         }
                     }
 
-                    if (this.client.debugChunkOcclusion && builtChunk.getCurrentRenderData().hasData()) {
+                    if (bl2 && builtChunk.getCurrentRenderData().hasData()) {
                         VertexConsumer vertexConsumer2 = vertexConsumers.getBuffer(RenderLayer.getLines());
                         int n = 0;
 
                         for (Direction direction2 : DIRECTIONS) {
                             for (Direction direction3 : DIRECTIONS) {
-                                boolean bl = builtChunk.getCurrentRenderData().isVisibleThrough(direction2, direction3);
-                                if (!bl) {
+                                boolean bl3 = builtChunk.getCurrentRenderData().isVisibleThrough(direction2, direction3);
+                                if (!bl3) {
                                     n++;
                                     vertexConsumer2.vertex(
                                             matrix4f, 8 + 8 * direction2.getOffsetX(), 8 + 8 * direction2.getOffsetY(), 8 + 8 * direction2.getOffsetZ()

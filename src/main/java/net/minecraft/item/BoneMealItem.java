@@ -38,7 +38,7 @@ public class BoneMealItem extends Item {
         BlockPos blockPos = context.getBlockPos();
         BlockPos blockPos2 = blockPos.offset(context.getSide());
         if (useOnFertilizable(context.getStack(), world, blockPos)) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 context.getPlayer().emitGameEvent(GameEvent.ITEM_INTERACT_FINISH);
                 world.syncWorldEvent(WorldEvents.BONE_MEAL_USED, blockPos, 15);
             }
@@ -48,7 +48,7 @@ public class BoneMealItem extends Item {
             BlockState blockState = world.getBlockState(blockPos);
             boolean bl = blockState.isSideSolidFullSquare(world, blockPos, context.getSide());
             if (bl && useOnGround(context.getStack(), world, blockPos2, context.getSide())) {
-                if (!world.isClient) {
+                if (!world.isClient()) {
                     context.getPlayer().emitGameEvent(GameEvent.ITEM_INTERACT_FINISH);
                     world.syncWorldEvent(WorldEvents.BONE_MEAL_USED, blockPos2, 15);
                 }
@@ -101,7 +101,7 @@ public class BoneMealItem extends Item {
                 if (registryEntry.isIn(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL)) {
                     if (i == 0 && facing != null && facing.getAxis().isHorizontal()) {
                         blockState = Registries.BLOCK
-                            .getRandomEntry(BlockTags.WALL_CORALS, world.random)
+                            .method_73042(BlockTags.WALL_CORALS, world.random)
                             .map(blockEntry -> blockEntry.value().getDefaultState())
                             .orElse(blockState);
                         if (blockState.contains(DeadCoralWallFanBlock.FACING)) {
@@ -109,7 +109,7 @@ public class BoneMealItem extends Item {
                         }
                     } else if (random.nextInt(4) == 0) {
                         blockState = Registries.BLOCK
-                            .getRandomEntry(BlockTags.UNDERWATER_BONEMEALS, world.random)
+                            .method_73042(BlockTags.UNDERWATER_BONEMEALS, world.random)
                             .map(blockEntry -> blockEntry.value().getDefaultState())
                             .orElse(blockState);
                     }

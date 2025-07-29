@@ -1,10 +1,11 @@
 package net.minecraft.client.render.entity;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.TridentEntityModel;
 import net.minecraft.client.render.entity.state.TridentEntityRenderState;
@@ -12,6 +13,7 @@ import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Unit;
 import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
@@ -24,16 +26,29 @@ public class TridentEntityRenderer extends EntityRenderer<TridentEntity, Trident
         this.model = new TridentEntityModel(context.getPart(EntityModelLayers.TRIDENT));
     }
 
-    public void render(TridentEntityRenderState tridentEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(TridentEntityRenderState tridentEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(tridentEntityRenderState.yaw - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(tridentEntityRenderState.pitch + 90.0F));
-        VertexConsumer vertexConsumer = ItemRenderer.getItemGlintConsumer(
-            vertexConsumerProvider, this.model.getLayer(TEXTURE), false, tridentEntityRenderState.enchanted
-        );
-        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
+        List<RenderLayer> list = ItemRenderer.method_72988(this.model.getLayer(TEXTURE), false, tridentEntityRenderState.enchanted);
+
+        for (int i = 0; i < list.size(); i++) {
+            entityRenderCommandQueue.pushModel(
+                this.model,
+                Unit.INSTANCE,
+                matrixStack,
+                list.get(i),
+                tridentEntityRenderState.light,
+                OverlayTexture.DEFAULT_UV,
+                -1,
+                null,
+                tridentEntityRenderState.outlineColor,
+                i
+            );
+        }
+
         matrixStack.pop();
-        super.render(tridentEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(tridentEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     public TridentEntityRenderState createRenderState() {

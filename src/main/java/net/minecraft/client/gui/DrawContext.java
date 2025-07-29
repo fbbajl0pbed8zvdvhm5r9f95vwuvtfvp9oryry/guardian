@@ -35,15 +35,20 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.MapRenderState;
+import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.item.KeyedItemRenderState;
-import net.minecraft.client.texture.GuiAtlasManager;
+import net.minecraft.client.resource.metadata.GuiResourceMetadata;
+import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.Scaling;
 import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.texture.TextureSetup;
+import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.entity.LivingEntity;
@@ -79,16 +84,19 @@ public class DrawContext {
     private final MinecraftClient client;
     private final Matrix3x2fStack matrices;
     private final DrawContext.ScissorStack scissorStack = new DrawContext.ScissorStack();
-    private final GuiAtlasManager guiAtlasManager;
+    private final SpriteHolder field_61531;
+    private final SpriteAtlasTexture field_61532;
     private final GuiRenderState state;
     @Nullable
     private Runnable tooltipDrawer;
 
-    private DrawContext(MinecraftClient client, Matrix3x2fStack matrices, GuiRenderState state) {
-        this.client = client;
+    private DrawContext(MinecraftClient minecraftClient, Matrix3x2fStack matrices, GuiRenderState guiRenderState) {
+        this.client = minecraftClient;
         this.matrices = matrices;
-        this.guiAtlasManager = client.getGuiAtlasManager();
-        this.state = state;
+        AtlasManager atlasManager = minecraftClient.getAtlasManager();
+        this.field_61531 = atlasManager;
+        this.field_61532 = atlasManager.getAtlasTexture(TexturedRenderLayers.GUI_ATLAS_TEXTURE);
+        this.state = guiRenderState;
     }
 
     public DrawContext(MinecraftClient client, GuiRenderState state) {
@@ -268,15 +276,24 @@ public class DrawContext {
         this.drawGuiTexture(pipeline, sprite, x, y, width, height, ColorHelper.withAlpha(alpha, Colors.WHITE));
     }
 
+    private static Scaling getScaling(Sprite sprite) {
+        return sprite.getContents().getAdditionalMetadataValue(GuiResourceMetadata.SERIALIZER).orElse(GuiResourceMetadata.DEFAULT).scaling();
+    }
+
     public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color) {
-        Sprite sprite2 = this.guiAtlasManager.getSprite(sprite);
-        Scaling scaling = this.guiAtlasManager.getScaling(sprite2);
-        if (scaling instanceof Scaling.Stretch) {
-            this.drawSpriteStretched(pipeline, sprite2, x, y, width, height, color);
-        } else if (scaling instanceof Scaling.Tile tile) {
-            this.drawSpriteTiled(pipeline, sprite2, x, y, width, height, 0, 0, tile.width(), tile.height(), tile.width(), tile.height(), color);
-        } else if (scaling instanceof Scaling.NineSlice nineSlice) {
-            this.drawSpriteNineSliced(pipeline, sprite2, nineSlice, x, y, width, height, color);
+        Sprite sprite2 = this.field_61532.getSprite(sprite);
+        Scaling scaling = getScaling(sprite2);
+        switch (scaling) {
+            case Scaling.Stretch stretch:
+                this.drawSpriteStretched(pipeline, sprite2, x, y, width, height, color);
+                break;
+            case Scaling.Tile tile:
+                this.drawSpriteTiled(pipeline, sprite2, x, y, width, height, 0, 0, tile.width(), tile.height(), tile.width(), tile.height(), color);
+                break;
+            case Scaling.NineSlice nineSlice:
+                this.drawSpriteNineSliced(pipeline, sprite2, nineSlice, x, y, width, height, color);
+                break;
+            default:
         }
     }
 
@@ -301,8 +318,8 @@ public class DrawContext {
     public void drawGuiTexture(
         RenderPipeline pipeline, Identifier sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height, int color
     ) {
-        Sprite sprite2 = this.guiAtlasManager.getSprite(sprite);
-        Scaling scaling = this.guiAtlasManager.getScaling(sprite2);
+        Sprite sprite2 = this.field_61532.getSprite(sprite);
+        Scaling scaling = getScaling(sprite2);
         if (scaling instanceof Scaling.Stretch) {
             this.drawSpriteRegion(pipeline, sprite2, textureWidth, textureHeight, u, v, x, y, width, height, color);
         } else {
@@ -947,12 +964,16 @@ public class DrawContext {
             .addSpecialElement(new BannerResultGuiElementRenderState(flag, baseColor, resultBannerPatterns, x1, y1, x2, y2, this.scissorStack.peekLast()));
     }
 
-    public void addSign(Model signModel, float scale, WoodType woodType, int x1, int y1, int x2, int y2) {
-        this.state.addSpecialElement(new SignGuiElementRenderState(signModel, woodType, x1, y1, x2, y2, scale, this.scissorStack.peekLast()));
+    public void addSign(Model.SinglePartModel singlePartModel, float scale, WoodType woodType, int x1, int y1, int x2, int y2) {
+        this.state.addSpecialElement(new SignGuiElementRenderState(singlePartModel, woodType, x1, y1, x2, y2, scale, this.scissorStack.peekLast()));
     }
 
     public void addProfilerChart(List<ProfilerTiming> chartData, int x1, int y1, int x2, int y2) {
         this.state.addSpecialElement(new ProfilerChartGuiElementRenderState(chartData, x1, y1, x2, y2, this.scissorStack.peekLast()));
+    }
+
+    public Sprite method_72741(SpriteIdentifier spriteIdentifier) {
+        return this.field_61531.getSprite(spriteIdentifier);
     }
 
     @Environment(EnvType.CLIENT)

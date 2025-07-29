@@ -38,7 +38,6 @@ import net.minecraft.server.dedicated.EulaReader;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.server.dedicated.ServerPropertiesHandler;
 import net.minecraft.server.dedicated.ServerPropertiesLoader;
-import net.minecraft.test.TestManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.Util;
@@ -251,14 +250,7 @@ public class Main {
             final MinecraftDedicatedServer minecraftDedicatedServer = MinecraftServer.startServer(
                 threadx -> {
                     MinecraftDedicatedServer minecraftDedicatedServerx = new MinecraftDedicatedServer(
-                        threadx,
-                        session,
-                        resourcePackManager,
-                        saveLoader,
-                        serverPropertiesLoader,
-                        Schemas.getFixer(),
-                        apiServices,
-                        WorldGenerationProgressLogger::create
+                        threadx, session, resourcePackManager, saveLoader, serverPropertiesLoader, Schemas.getFixer(), apiServices
                     );
                     minecraftDedicatedServerx.setServerPort(optionSet.valueOf(optionSpec12));
                     minecraftDedicatedServerx.setDemo(optionSet.has(optionSpec3));
@@ -268,7 +260,6 @@ public class Main {
                         minecraftDedicatedServerx.createGui();
                     }
 
-                    TestManager.INSTANCE.startTicking();
                     return minecraftDedicatedServerx;
                 }
             );

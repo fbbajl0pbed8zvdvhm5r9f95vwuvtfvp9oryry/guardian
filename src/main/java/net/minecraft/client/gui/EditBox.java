@@ -278,6 +278,13 @@ public class EditBox {
         this.moveCursor(CursorMovement.ABSOLUTE, substring.beginIndex + k);
     }
 
+    public void method_72748() {
+        EditBox.Substring substring = this.getPreviousWordAtCursor();
+        this.moveCursor(CursorMovement.ABSOLUTE, substring.beginIndex);
+        this.setSelecting(true);
+        this.moveCursor(CursorMovement.ABSOLUTE, substring.endIndex);
+    }
+
     /**
      * Handles the special keys, such as copy, cut, linebreak, and cursor movements.
      */

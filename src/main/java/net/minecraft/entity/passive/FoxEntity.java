@@ -199,7 +199,7 @@ public class FoxEntity extends AnimalEntity {
 
     @Override
     public void tickMovement() {
-        if (!this.getWorld().isClient && this.isAlive() && this.canActVoluntarily()) {
+        if (!this.getWorld().isClient() && this.isAlive() && this.canActVoluntarily()) {
             this.eatingTime++;
             ItemStack itemStack = this.getEquippedStack(EquipmentSlot.MAINHAND);
             if (this.canEat(itemStack)) {
@@ -498,7 +498,7 @@ public class FoxEntity extends AnimalEntity {
     }
 
     private void spit(ItemStack stack) {
-        if (!stack.isEmpty() && !this.getWorld().isClient) {
+        if (!stack.isEmpty() && !this.getWorld().isClient()) {
             ItemEntity itemEntity = new ItemEntity(
                 this.getWorld(), this.getX() + this.getRotationVector().x, this.getY() + 1.0, this.getZ() + this.getRotationVector().z, stack
             );

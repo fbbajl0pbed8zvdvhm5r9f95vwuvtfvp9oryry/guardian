@@ -10,7 +10,7 @@ import net.minecraft.client.texture.TextureSetup;
 
 @Environment(EnvType.CLIENT)
 public interface SimpleGuiElementRenderState extends GuiElementRenderState {
-    void setupVertices(VertexConsumer vertices, float depth);
+    void setupVertices(VertexConsumer vertices);
 
     RenderPipeline pipeline();
 

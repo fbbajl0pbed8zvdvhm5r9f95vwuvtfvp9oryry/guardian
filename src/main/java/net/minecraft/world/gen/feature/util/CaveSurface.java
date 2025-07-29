@@ -9,8 +9,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.TestableWorld;
 
 public abstract class CaveSurface {
-    public static CaveSurface.Bounded method_35326(int i, int j) {
-        return new CaveSurface.Bounded(i - 1, j + 1);
+    public static CaveSurface.Bounded method_35326(int floor, int ceiling) {
+        return new CaveSurface.Bounded(floor - 1, ceiling + 1);
     }
 
     public static CaveSurface.Bounded createBounded(int floor, int ceiling) {

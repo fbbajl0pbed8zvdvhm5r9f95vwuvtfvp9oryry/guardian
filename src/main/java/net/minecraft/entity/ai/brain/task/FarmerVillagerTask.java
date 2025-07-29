@@ -101,7 +101,7 @@ public class FarmerVillagerTask extends MultiTickTask<VillagerEntity> {
     }
 
     protected void keepRunning(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
-        if (this.currentTarget == null || this.currentTarget.isWithinDistance(villagerEntity.getPos(), 1.0)) {
+        if (this.currentTarget == null || this.currentTarget.isWithinDistance(villagerEntity.comp_4424(), 1.0)) {
             if (this.currentTarget != null && l > this.nextResponseTime) {
                 BlockState blockState = serverWorld.getBlockState(this.currentTarget);
                 Block block = blockState.getBlock();

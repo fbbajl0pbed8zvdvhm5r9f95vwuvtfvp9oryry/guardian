@@ -248,7 +248,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
             double d = mouseX - this.widget.getRowLeft();
             double e = mouseY - this.widget.getRowTop(this.widget.children().indexOf(this));
             if (this.isSelectable() && d <= 32.0) {
@@ -274,7 +274,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                 }
             }
 
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(mouseX, mouseY, button, bl);
         }
     }
 }

@@ -69,14 +69,14 @@ public class PistonBlock extends FacingBlock {
 
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             this.tryMove(world, pos, state);
         }
     }
 
     @Override
     protected void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, @Nullable WireOrientation wireOrientation, boolean notify) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             this.tryMove(world, pos, state);
         }
     }
@@ -84,7 +84,7 @@ public class PistonBlock extends FacingBlock {
     @Override
     protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
         if (!oldState.isOf(state.getBlock())) {
-            if (!world.isClient && world.getBlockEntity(pos) == null) {
+            if (!world.isClient() && world.getBlockEntity(pos) == null) {
                 this.tryMove(world, pos, state);
             }
         }
@@ -148,7 +148,7 @@ public class PistonBlock extends FacingBlock {
     protected boolean onSyncedBlockEvent(BlockState state, World world, BlockPos pos, int type, int data) {
         Direction direction = state.get(FACING);
         BlockState blockState = state.with(EXTENDED, true);
-        if (!world.isClient) {
+        if (!world.isClient()) {
             boolean bl = this.shouldExtend(world, pos, direction);
             if (bl && (type == 1 || type == 2)) {
                 world.setBlockState(pos, blockState, Block.NOTIFY_LISTENERS);

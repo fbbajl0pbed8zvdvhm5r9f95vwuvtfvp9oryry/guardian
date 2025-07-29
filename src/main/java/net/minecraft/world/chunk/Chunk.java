@@ -192,7 +192,7 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         Heightmap heightmap = this.heightmaps.get(type);
         if (heightmap == null) {
             if (SharedConstants.isDevelopment && this instanceof WorldChunk) {
-                LOGGER.error("Unprimed heightmap: " + type + " " + x + " " + z);
+                LOGGER.error("Unprimed heightmap: {} {} {}", type, x, z);
             }
 
             Heightmap.populateHeightmaps(this, EnumSet.of(type));

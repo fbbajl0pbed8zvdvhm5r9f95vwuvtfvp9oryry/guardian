@@ -305,7 +305,7 @@ public class GlCommandEncoder implements CommandEncoder {
             );
         }
 
-        this.backend.getBufferManager().setBufferSubData(glGpuBuffer.id, slice.offset(), source);
+        this.backend.getBufferManager().setBufferSubData(glGpuBuffer.id, slice.offset(), source, glGpuBuffer.usage());
     }
 
     @Override
@@ -371,8 +371,8 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Source buffer already closed");
         }
 
-        if ((glGpuBuffer.usage() & GpuBuffer.USAGE_COPY_DST) == 0) {
-            throw new IllegalStateException("Source buffer needs USAGE_COPY_DST to be a destination for a copy");
+        if ((glGpuBuffer.usage() & GpuBuffer.USAGE_COPY_SRC) == 0) {
+            throw new IllegalStateException("Source buffer needs USAGE_COPY_SRC to be a source for a copy");
         }
 
         GlGpuBuffer glGpuBuffer2 = (GlGpuBuffer)gpuBufferSlice2.buffer();
@@ -894,15 +894,18 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
                 }
 
-                if (pass.vertexBuffers[0] == null) {
-                    throw new IllegalStateException("Missing vertex buffer at slot 0");
+                CompiledShaderPipeline compiledShaderPipeline = pass.pipeline;
+                if (pass.vertexBuffers[0] == null && compiledShaderPipeline != null && !compiledShaderPipeline.info().getVertexFormat().getElements().isEmpty()
+                    )
+                 {
+                    throw new IllegalStateException("Vertex format contains elements but vertex buffer at slot 0 is null");
                 }
 
-                if (pass.vertexBuffers[0].isClosed()) {
+                if (pass.vertexBuffers[0] != null && pass.vertexBuffers[0].isClosed()) {
                     throw new IllegalStateException("Vertex buffer at slot 0 has been closed!");
                 }
 
-                if ((pass.vertexBuffers[0].usage() & GpuBuffer.USAGE_VERTEX) == 0) {
+                if (pass.vertexBuffers[0] != null && (pass.vertexBuffers[0].usage() & GpuBuffer.USAGE_VERTEX) == 0) {
                     throw new IllegalStateException("Vertex buffer must have GpuBuffer.USAGE_VERTEX!");
                 }
             }

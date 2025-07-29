@@ -12,6 +12,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.ElderGuardianEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.GuardianEntityModel;
+import net.minecraft.client.render.entity.state.GuardianEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
@@ -21,7 +22,7 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class ElderGuardianAppearanceParticle extends Particle {
-    private final Model model;
+    private final Model<GuardianEntityRenderState> model;
     private final RenderLayer layer = RenderLayer.getEntityTranslucent(ElderGuardianEntityRenderer.TEXTURE);
 
     ElderGuardianAppearanceParticle(ClientWorld clientWorld, double d, double e, double f) {

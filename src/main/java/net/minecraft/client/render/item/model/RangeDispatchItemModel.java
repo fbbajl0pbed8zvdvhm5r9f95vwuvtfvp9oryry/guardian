@@ -17,9 +17,9 @@ import net.minecraft.client.render.item.property.numeric.NumericProperties;
 import net.minecraft.client.render.item.property.numeric.NumericProperty;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EntityPos;
 
 @Environment(EnvType.CLIENT)
 public class RangeDispatchItemModel implements ItemModel {
@@ -65,11 +65,11 @@ public class RangeDispatchItemModel implements ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable LivingEntity user,
+        @Nullable EntityPos pos,
         int seed
     ) {
         state.addModelKey(this);
-        float f = this.property.getValue(stack, world, user, seed) * this.scale;
+        float f = this.property.getValue(stack, world, pos, seed) * this.scale;
         ItemModel itemModel;
         if (Float.isNaN(f)) {
             itemModel = this.fallback;
@@ -78,7 +78,7 @@ public class RangeDispatchItemModel implements ItemModel {
             itemModel = i == -1 ? this.fallback : this.models[i];
         }
 
-        itemModel.update(state, stack, resolver, displayContext, world, user, seed);
+        itemModel.update(state, stack, resolver, displayContext, world, pos, seed);
     }
 
     @Environment(EnvType.CLIENT)

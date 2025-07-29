@@ -15,12 +15,7 @@ public class BoggedEntityRenderer extends AbstractSkeletonEntityRenderer<BoggedE
     private static final Identifier OVERLAY_TEXTURE = Identifier.ofVanilla("textures/entity/skeleton/bogged_overlay.png");
 
     public BoggedEntityRenderer(EntityRendererFactory.Context context) {
-        super(
-            context,
-            EntityModelLayers.BOGGED_INNER_ARMOR,
-            EntityModelLayers.BOGGED_OUTER_ARMOR,
-            new BoggedEntityModel(context.getPart(EntityModelLayers.BOGGED))
-        );
+        super(context, EntityModelLayers.BOGGED_EQUIPMENT, new BoggedEntityModel(context.getPart(EntityModelLayers.BOGGED)));
         this.addFeature(new SkeletonOverlayFeatureRenderer<>(this, context.getEntityModels(), EntityModelLayers.BOGGED_OUTER, OVERLAY_TEXTURE));
     }
 

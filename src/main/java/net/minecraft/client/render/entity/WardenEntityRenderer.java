@@ -21,12 +21,16 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
 
     public WardenEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new WardenEntityModel(context.getPart(EntityModelLayers.WARDEN)), 0.9F);
+        WardenEntityModel wardenEntityModel = new WardenEntityModel(context.getPart(EntityModelLayers.WARDEN_BIOLUMINESCENT));
+        WardenEntityModel wardenEntityModel2 = new WardenEntityModel(context.getPart(EntityModelLayers.WARDEN_PULSATING_SPOTS));
+        WardenEntityModel wardenEntityModel3 = new WardenEntityModel(context.getPart(EntityModelLayers.WARDEN_TENDRILS));
+        WardenEntityModel wardenEntityModel4 = new WardenEntityModel(context.getPart(EntityModelLayers.WARDEN_HEART));
         this.addFeature(
             new EmissiveFeatureRenderer<>(
                 this,
-                BIOLUMINESCENT_LAYER_TEXTURE,
+                wardenEntityRenderState -> BIOLUMINESCENT_LAYER_TEXTURE,
                 (state, tickProgress) -> 1.0F,
-                WardenEntityModel::getHeadAndLimbs,
+                wardenEntityModel,
                 RenderLayer::getEntityTranslucentEmissive,
                 false
             )
@@ -34,9 +38,9 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
         this.addFeature(
             new EmissiveFeatureRenderer<>(
                 this,
-                PULSATING_SPOTS_1_TEXTURE,
+                wardenEntityRenderState -> PULSATING_SPOTS_1_TEXTURE,
                 (state, tickProgress) -> Math.max(0.0F, MathHelper.cos(tickProgress * 0.045F) * 0.25F),
-                WardenEntityModel::getBodyHeadAndLimbs,
+                wardenEntityModel2,
                 RenderLayer::getEntityTranslucentEmissive,
                 false
             )
@@ -44,21 +48,31 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
         this.addFeature(
             new EmissiveFeatureRenderer<>(
                 this,
-                PULSATING_SPOTS_2_TEXTURE,
+                wardenEntityRenderState -> PULSATING_SPOTS_2_TEXTURE,
                 (state, tickProgress) -> Math.max(0.0F, MathHelper.cos(tickProgress * 0.045F + (float) Math.PI) * 0.25F),
-                WardenEntityModel::getBodyHeadAndLimbs,
+                wardenEntityModel2,
                 RenderLayer::getEntityTranslucentEmissive,
                 false
             )
         );
         this.addFeature(
             new EmissiveFeatureRenderer<>(
-                this, TEXTURE, (state, tickProgress) -> state.tendrilAlpha, WardenEntityModel::getTendrils, RenderLayer::getEntityTranslucentEmissive, false
+                this,
+                wardenEntityRenderState -> TEXTURE,
+                (state, tickProgress) -> state.tendrilAlpha,
+                wardenEntityModel3,
+                RenderLayer::getEntityTranslucentEmissive,
+                false
             )
         );
         this.addFeature(
             new EmissiveFeatureRenderer<>(
-                this, HEART_TEXTURE, (state, tickProgress) -> state.heartAlpha, WardenEntityModel::getBody, RenderLayer::getEntityTranslucentEmissive, false
+                this,
+                wardenEntityRenderState -> HEART_TEXTURE,
+                (state, tickProgress) -> state.heartAlpha,
+                wardenEntityModel4,
+                RenderLayer::getEntityTranslucentEmissive,
+                false
             )
         );
     }

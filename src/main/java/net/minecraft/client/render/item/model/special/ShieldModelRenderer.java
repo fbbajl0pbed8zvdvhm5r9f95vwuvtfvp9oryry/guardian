@@ -10,10 +10,10 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.ShieldEntityModel;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.ModelBaker;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.ComponentMap;
@@ -26,10 +26,12 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
+    private final SpriteHolder field_61858;
     private final ShieldEntityModel model;
 
-    public ShieldModelRenderer(ShieldEntityModel model) {
-        this.model = model;
+    public ShieldModelRenderer(SpriteHolder spriteHolder, ShieldEntityModel shieldEntityModel) {
+        this.field_61858 = spriteHolder;
+        this.model = shieldEntityModel;
     }
 
     @Nullable
@@ -54,7 +56,8 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         matrixStack.push();
         matrixStack.scale(1.0F, -1.0F, -1.0F);
         SpriteIdentifier spriteIdentifier = bl2 ? ModelBaker.SHIELD_BASE : ModelBaker.SHIELD_BASE_NO_PATTERN;
-        VertexConsumer vertexConsumer = spriteIdentifier.getSprite()
+        VertexConsumer vertexConsumer = this.field_61858
+            .getSprite(spriteIdentifier)
             .getTextureSpecificVertexConsumer(
                 ItemRenderer.getItemGlintConsumer(
                     vertexConsumerProvider, this.model.getLayer(spriteIdentifier.getAtlasId()), itemDisplayContext == ItemDisplayContext.GUI, bl
@@ -63,6 +66,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         this.model.getHandle().render(matrixStack, vertexConsumer, i, j);
         if (bl2) {
             BannerBlockEntityRenderer.renderCanvas(
+                this.field_61858,
                 matrixStack,
                 vertexConsumerProvider,
                 i,
@@ -100,8 +104,8 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
-            return new ShieldModelRenderer(new ShieldEntityModel(entityModels.getModelPart(EntityModelLayers.SHIELD)));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
+            return new ShieldModelRenderer(context.materials(), new ShieldEntityModel(context.entityModelSet().getModelPart(EntityModelLayers.SHIELD)));
         }
     }
 }

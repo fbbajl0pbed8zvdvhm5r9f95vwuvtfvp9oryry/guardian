@@ -412,7 +412,7 @@ public class CamelEntity extends AbstractHorseEntity {
         if (bl3) {
             this.getWorld()
                 .addParticleClient(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 this.growUp(10);
             }
         }
@@ -624,7 +624,7 @@ public class CamelEntity extends AbstractHorseEntity {
 
     @Override
     public void openInventory(PlayerEntity player) {
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             player.openHorseInventory(this, this.items);
         }
     }

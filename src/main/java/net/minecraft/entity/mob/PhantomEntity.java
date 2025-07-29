@@ -108,14 +108,9 @@ public class PhantomEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected boolean isDisallowedInPeaceful() {
-        return true;
-    }
-
-    @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             float f = MathHelper.cos((this.getWingFlapTickOffset() + this.age) * 7.448451F * (float) (Math.PI / 180.0) + (float) Math.PI);
             float g = MathHelper.cos((this.getWingFlapTickOffset() + this.age + 1) * 7.448451F * (float) (Math.PI / 180.0) + (float) Math.PI);
             if (f > 0.0F && g <= 0.0F) {

@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.IronGolemEntityModel;
 import net.minecraft.client.render.entity.state.IronGolemEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -24,7 +24,12 @@ public class IronGolemFlowerFeatureRenderer extends FeatureRenderer<IronGolemEnt
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, IronGolemEntityRenderState ironGolemEntityRenderState, float f, float g
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
+        int i,
+        IronGolemEntityRenderState ironGolemEntityRenderState,
+        float f,
+        float g
     ) {
         if (ironGolemEntityRenderState.lookingAtVillagerTicks != 0) {
             matrixStack.push();
@@ -36,7 +41,7 @@ public class IronGolemFlowerFeatureRenderer extends FeatureRenderer<IronGolemEnt
             matrixStack.scale(0.5F, 0.5F, 0.5F);
             matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F));
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
-            this.blockRenderManager.renderBlockAsEntity(Blocks.POPPY.getDefaultState(), matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.pushBlock(matrixStack, Blocks.POPPY.getDefaultState(), i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

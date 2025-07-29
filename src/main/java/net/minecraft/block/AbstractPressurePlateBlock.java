@@ -78,7 +78,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             int i = this.getRedstoneOutput(state);
             if (i == 0) {
                 this.updatePlateState(entity, world, pos, state, i);

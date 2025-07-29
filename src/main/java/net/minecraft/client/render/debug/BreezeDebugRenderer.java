@@ -46,7 +46,7 @@ public class BreezeDebugRenderer {
                         .map(attackTarget -> attackTarget.getLerpedPos(this.client.getRenderTickCounter().getTickProgress(true)))
                         .ifPresent(
                             targetPos -> {
-                                drawLine(matrices, vertexConsumers, cameraX, cameraY, cameraZ, breeze.getPos(), targetPos, LIGHT_BLUE);
+                                drawLine(matrices, vertexConsumers, cameraX, cameraY, cameraZ, breeze.comp_4424(), targetPos, LIGHT_BLUE);
                                 Vec3d vec3d = targetPos.add(0.0, 0.01F, 0.0);
                                 drawCurve(
                                     matrices.peek().getPositionMatrix(),
@@ -81,7 +81,7 @@ public class BreezeDebugRenderer {
                             }
                         );
                     optional.map(DebugBreezeCustomPayload.BreezeInfo::jumpTarget).ifPresent(jumpTarget -> {
-                        drawLine(matrices, vertexConsumers, cameraX, cameraY, cameraZ, breeze.getPos(), jumpTarget.toCenterPos(), PINK);
+                        drawLine(matrices, vertexConsumers, cameraX, cameraY, cameraZ, breeze.comp_4424(), jumpTarget.toCenterPos(), PINK);
                         DebugRenderer.drawBox(
                             matrices, vertexConsumers, Box.from(Vec3d.of(jumpTarget)).offset(-cameraX, -cameraY, -cameraZ), 1.0F, 0.0F, 0.0F, 1.0F
                         );

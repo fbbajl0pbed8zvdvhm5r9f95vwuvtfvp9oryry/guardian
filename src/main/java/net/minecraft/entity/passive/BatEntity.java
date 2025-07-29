@@ -50,7 +50,7 @@ public class BatEntity extends AmbientEntity {
 
     public BatEntity(EntityType<? extends BatEntity> entityType, World world) {
         super(entityType, world);
-        if (!world.isClient) {
+        if (!world.isClient()) {
             this.setRoosting(true);
         }
     }
@@ -167,7 +167,7 @@ public class BatEntity extends AmbientEntity {
                 this.hangingPosition = null;
             }
 
-            if (this.hangingPosition == null || this.random.nextInt(30) == 0 || this.hangingPosition.isWithinDistance(this.getPos(), 2.0)) {
+            if (this.hangingPosition == null || this.random.nextInt(30) == 0 || this.hangingPosition.isWithinDistance(this.comp_4424(), 2.0)) {
                 this.hangingPosition = BlockPos.ofFloored(
                     this.getX() + this.random.nextInt(7) - this.random.nextInt(7),
                     this.getY() + this.random.nextInt(6) - 2.0,

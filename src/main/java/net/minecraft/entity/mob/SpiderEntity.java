@@ -82,7 +82,7 @@ public class SpiderEntity extends HostileEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.setClimbingWall(this.horizontalCollision);
         }
     }
@@ -153,7 +153,7 @@ public class SpiderEntity extends HostileEntity {
             if (skeletonEntity != null) {
                 skeletonEntity.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
                 skeletonEntity.initialize(world, difficulty, spawnReason, null);
-                skeletonEntity.startRiding(this);
+                skeletonEntity.startRiding(this, false, false);
             }
         }
 

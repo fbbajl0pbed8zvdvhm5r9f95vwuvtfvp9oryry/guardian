@@ -2,7 +2,6 @@ package net.minecraft.client.font;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,8 +44,8 @@ public enum BuiltinEmptyGlyph implements Glyph {
     }
 
     @Override
-    public BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter) {
-        return glyphRendererGetter.apply(
+    public BakedGlyph bake(GlyphBaker glyphBaker) {
+        return glyphBaker.bake(
             new RenderableGlyph() {
                 @Override
                 public int getWidth() {

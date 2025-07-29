@@ -521,8 +521,10 @@ public class StructureTemplate {
                     float f = entity.applyRotation(rotation);
                     f += entity.applyMirror(mirror) - entity.getYaw();
                     entity.refreshPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.getPitch());
-                    if (initializeMobs && entity instanceof MobEntity) {
-                        ((MobEntity)entity).initialize(world, world.getLocalDifficulty(BlockPos.ofFloored(vec3d2)), SpawnReason.STRUCTURE, null);
+                    entity.setBodyYaw(f);
+                    entity.setHeadYaw(f);
+                    if (initializeMobs && entity instanceof MobEntity mobEntity) {
+                        mobEntity.initialize(world, world.getLocalDifficulty(BlockPos.ofFloored(vec3d2)), SpawnReason.STRUCTURE, null);
                     }
 
                     world.spawnEntityAndPassengers(entity);

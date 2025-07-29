@@ -109,6 +109,7 @@ public class RenderPipelines {
         .withFragmentShader("core/gui")
         .withBlend(BlendFunction.TRANSLUCENT)
         .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
         .buildSnippet();
     private static final RenderPipeline.Snippet POSITION_TEX_COLOR_SNIPPET = RenderPipeline.builder(TRANSFORMS_AND_PROJECTION_SNIPPET)
         .withVertexShader("core/position_tex_color")
@@ -116,6 +117,10 @@ public class RenderPipelines {
         .withSampler("Sampler0")
         .withBlend(BlendFunction.TRANSLUCENT)
         .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, VertexFormat.DrawMode.QUADS)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .buildSnippet();
+    private static final RenderPipeline.Snippet field_61743 = RenderPipeline.builder(TEXT_SNIPPET)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
         .buildSnippet();
     private static final RenderPipeline.Snippet RENDERTYPE_OUTLINE_SNIPPET = RenderPipeline.builder(TRANSFORMS_AND_PROJECTION_SNIPPET)
         .withVertexShader("core/rendertype_outline")
@@ -128,8 +133,7 @@ public class RenderPipelines {
     public static final RenderPipeline.Snippet POST_EFFECT_PROCESSOR_SNIPPET = RenderPipeline.builder()
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
         .withDepthWrite(false)
-        .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
-        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withVertexFormat(VertexFormats.EMPTY, VertexFormat.DrawMode.TRIANGLES)
         .buildSnippet();
     public static final RenderPipeline SOLID = register(RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/solid").build());
     public static final RenderPipeline WIREFRAME = register(
@@ -398,6 +402,16 @@ public class RenderPipelines {
             .withSampler("Sampler2")
             .build()
     );
+    public static final RenderPipeline field_61741 = register(
+        RenderPipeline.builder(field_61743, FOG_SNIPPET)
+            .withLocation("pipeline/gui_text")
+            .withVertexShader("core/rendertype_text")
+            .withFragmentShader("core/rendertype_text")
+            .withSampler("Sampler0")
+            .withSampler("Sampler2")
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .build()
+    );
     public static final RenderPipeline RENDERTYPE_TEXT_BG = register(
         RenderPipeline.builder(TEXT_SNIPPET, FOG_SNIPPET)
             .withLocation("pipeline/text_background")
@@ -415,6 +429,15 @@ public class RenderPipelines {
             .withSampler("Sampler0")
             .withSampler("Sampler2")
             .withDepthBias(-1.0F, -10.0F)
+            .build()
+    );
+    public static final RenderPipeline field_61742 = register(
+        RenderPipeline.builder(field_61743, FOG_SNIPPET)
+            .withLocation("pipeline/gui_text_intensity")
+            .withVertexShader("core/rendertype_text_intensity")
+            .withFragmentShader("core/rendertype_text_intensity")
+            .withSampler("Sampler0")
+            .withSampler("Sampler2")
             .build()
     );
     public static final RenderPipeline RENDERTYPE_TEXT_POLYGON_OFFSET = register(
@@ -659,25 +682,25 @@ public class RenderPipelines {
     public static final RenderPipeline ENTITY_OUTLINE_BLIT = register(
         RenderPipeline.builder()
             .withLocation("pipeline/entity_outline_blit")
-            .withVertexShader("core/blit_screen")
+            .withVertexShader("core/screenquad")
             .withFragmentShader("core/blit_screen")
             .withSampler("InSampler")
             .withBlend(BlendFunction.ENTITY_OUTLINE_BLIT)
             .withDepthWrite(false)
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .withColorWrite(true, false)
-            .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
+            .withVertexFormat(VertexFormats.EMPTY, VertexFormat.DrawMode.TRIANGLES)
             .build()
     );
     public static final RenderPipeline TRACY_BLIT = register(
         RenderPipeline.builder()
             .withLocation("pipeline/tracy_blit")
-            .withVertexShader("core/blit_screen")
+            .withVertexShader("core/screenquad")
             .withFragmentShader("core/blit_screen")
             .withSampler("InSampler")
             .withDepthWrite(false)
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
+            .withVertexFormat(VertexFormats.EMPTY, VertexFormat.DrawMode.TRIANGLES)
             .build()
     );
     public static final RenderPipeline POSITION_TEX_PANORAMA = register(
@@ -698,10 +721,10 @@ public class RenderPipelines {
     public static final RenderPipeline BILT_SCREEN_LIGHTMAP = register(
         RenderPipeline.builder()
             .withLocation("pipeline/lightmap")
-            .withVertexShader("core/blit_screen")
+            .withVertexShader("core/screenquad")
             .withFragmentShader("core/lightmap")
             .withUniform("LightmapInfo", UniformType.UNIFORM_BUFFER)
-            .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.QUADS)
+            .withVertexFormat(VertexFormats.EMPTY, VertexFormat.DrawMode.TRIANGLES)
             .withDepthWrite(false)
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
             .build()

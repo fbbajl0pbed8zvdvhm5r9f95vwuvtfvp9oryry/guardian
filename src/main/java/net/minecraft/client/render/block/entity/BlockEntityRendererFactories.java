@@ -56,6 +56,8 @@ public class BlockEntityRendererFactories {
         register(BlockEntityType.DECORATED_POT, DecoratedPotBlockEntityRenderer::new);
         register(BlockEntityType.TRIAL_SPAWNER, TrialSpawnerBlockEntityRenderer::new);
         register(BlockEntityType.VAULT, VaultBlockEntityRenderer::new);
+        register(BlockEntityType.COPPER_GOLEM_STATUE, CopperGolemStatueBlockEntityRenderer::new);
+        register(BlockEntityType.SHELF, ShelfBlockEntityRenderer::new);
     }
 }
 

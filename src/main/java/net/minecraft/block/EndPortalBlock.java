@@ -56,7 +56,7 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         if (entity.canUsePortals(false)) {
-            if (!world.isClient
+            if (!world.isClient()
                 && world.getRegistryKey() == World.END
                 && entity instanceof ServerPlayerEntity serverPlayerEntity
                 && !serverPlayerEntity.seenCredits) {

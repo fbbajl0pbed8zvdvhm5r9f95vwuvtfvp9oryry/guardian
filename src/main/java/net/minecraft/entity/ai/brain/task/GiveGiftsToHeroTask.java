@@ -101,7 +101,7 @@ public class GiveGiftsToHeroTask extends MultiTickTask<VillagerEntity> {
     }
 
     private void giveGifts(ServerWorld world, VillagerEntity villager, LivingEntity recipient) {
-        villager.forEachGiftedItem(world, getGiftLootTable(villager), (worldx, stack) -> TargetUtil.give(villager, stack, recipient.getPos()));
+        villager.forEachGiftedItem(world, getGiftLootTable(villager), (worldx, stack) -> TargetUtil.give(villager, stack, recipient.comp_4424()));
     }
 
     private static RegistryKey<LootTable> getGiftLootTable(VillagerEntity villager) {

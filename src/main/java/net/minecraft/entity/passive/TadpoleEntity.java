@@ -113,7 +113,7 @@ public class TadpoleEntity extends FishEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.setTadpoleAge(this.tadpoleAge + 1);
         }
     }

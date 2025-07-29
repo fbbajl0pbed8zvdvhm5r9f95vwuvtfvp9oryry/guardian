@@ -17,9 +17,9 @@ import net.minecraft.client.render.model.ModelSettings;
 import net.minecraft.client.render.model.ModelTextures;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EntityPos;
 import net.minecraft.util.Identifier;
 import org.joml.Vector3f;
 
@@ -40,7 +40,7 @@ public class SpecialItemModel<T> implements ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable LivingEntity user,
+        @Nullable EntityPos pos,
         int seed
     ) {
         state.addModelKey(this);
@@ -83,7 +83,7 @@ public class SpecialItemModel<T> implements ItemModel {
 
         @Override
         public ItemModel bake(ItemModel.BakeContext context) {
-            SpecialModelRenderer<?> specialModelRenderer = this.specialModel.bake(context.entityModelSet());
+            SpecialModelRenderer<?> specialModelRenderer = this.specialModel.bake(context);
             if (specialModelRenderer == null) {
                 return context.missingItemModel();
             }

@@ -59,11 +59,10 @@ public class SmallPufferfishEntityModel extends EntityModel<EntityRenderState> {
         return TexturedModelData.of(modelData, 32, 32);
     }
 
-    @Override
-    public void setAngles(EntityRenderState state) {
-        super.setAngles(state);
-        this.rightFin.roll = -0.2F + 0.4F * MathHelper.sin(state.age * 0.2F);
-        this.leftFin.roll = 0.2F - 0.4F * MathHelper.sin(state.age * 0.2F);
+    public void setAngles(EntityRenderState entityRenderState) {
+        super.setAngles(entityRenderState);
+        this.rightFin.roll = -0.2F + 0.4F * MathHelper.sin(entityRenderState.age * 0.2F);
+        this.leftFin.roll = 0.2F - 0.4F * MathHelper.sin(entityRenderState.age * 0.2F);
     }
 }
 

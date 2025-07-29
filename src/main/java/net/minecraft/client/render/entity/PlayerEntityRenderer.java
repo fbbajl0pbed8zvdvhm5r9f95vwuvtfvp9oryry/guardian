@@ -8,6 +8,7 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.CapeFeatureRenderer;
 import net.minecraft.client.render.entity.feature.Deadmau5FeatureRenderer;
@@ -18,9 +19,9 @@ import net.minecraft.client.render.entity.feature.ShoulderParrotFeatureRenderer;
 import net.minecraft.client.render.entity.feature.StuckArrowsFeatureRenderer;
 import net.minecraft.client.render.entity.feature.StuckStingersFeatureRenderer;
 import net.minecraft.client.render.entity.feature.TridentRiptideFeatureRenderer;
-import net.minecraft.client.render.entity.model.ArmorEntityModel;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -55,8 +56,11 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         this.addFeature(
             new ArmorFeatureRenderer<>(
                 this,
-                new ArmorEntityModel(ctx.getPart(slim ? EntityModelLayers.PLAYER_SLIM_INNER_ARMOR : EntityModelLayers.PLAYER_INNER_ARMOR)),
-                new ArmorEntityModel(ctx.getPart(slim ? EntityModelLayers.PLAYER_SLIM_OUTER_ARMOR : EntityModelLayers.PLAYER_OUTER_ARMOR)),
+                EquipmentModelData.mapToEntityModel(
+                    slim ? EntityModelLayers.PLAYER_SLIM : EntityModelLayers.PLAYER_EQUIPMENT,
+                    ctx.getEntityModels(),
+                    modelPart -> new PlayerEntityModel(modelPart, slim)
+                ),
                 ctx.getEquipmentRenderer()
             )
         );
@@ -145,15 +149,32 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
     }
 
     protected void renderLabelIfPresent(
-        PlayerEntityRenderState playerEntityRenderState, Text text, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i
+        PlayerEntityRenderState playerEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         matrixStack.push();
         if (playerEntityRenderState.playerName != null) {
-            super.renderLabelIfPresent(playerEntityRenderState, playerEntityRenderState.playerName, matrixStack, vertexConsumerProvider, i);
+            entityRenderCommandQueue.pushLabel(
+                matrixStack,
+                playerEntityRenderState.nameLabelPos,
+                playerEntityRenderState.playerName,
+                !playerEntityRenderState.sneaking,
+                playerEntityRenderState.light,
+                playerEntityRenderState.squaredDistanceToCamera
+            );
             matrixStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
         }
 
-        super.renderLabelIfPresent(playerEntityRenderState, text, matrixStack, vertexConsumerProvider, i);
+        if (playerEntityRenderState.displayName != null) {
+            entityRenderCommandQueue.pushLabel(
+                matrixStack,
+                playerEntityRenderState.nameLabelPos,
+                playerEntityRenderState.displayName,
+                !playerEntityRenderState.sneaking,
+                playerEntityRenderState.light,
+                playerEntityRenderState.squaredDistanceToCamera
+            );
+        }
+
         matrixStack.pop();
     }
 

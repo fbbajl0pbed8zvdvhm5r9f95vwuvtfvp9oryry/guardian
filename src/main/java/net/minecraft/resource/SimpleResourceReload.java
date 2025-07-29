@@ -94,12 +94,14 @@ public class SimpleResourceReload<S> implements ResourceReload {
         };
         this.toPrepareCount.incrementAndGet();
         initialStage.thenRun(this.preparedCount::incrementAndGet);
+        ResourceReloader.Store store = new ResourceReloader.Store(manager);
+        reloaders.forEach(reloader -> reloader.prepareSharedState(store));
         CompletableFuture<?> completableFuture = initialStage;
         List<CompletableFuture<S>> list = new ArrayList<>();
 
         for (ResourceReloader resourceReloader : reloaders) {
             ResourceReloader.Synchronizer synchronizer = this.createSynchronizer(resourceReloader, completableFuture, applyExecutor);
-            CompletableFuture<S> completableFuture2 = factory.create(synchronizer, manager, resourceReloader, executor, executor2);
+            CompletableFuture<S> completableFuture2 = factory.create(store, synchronizer, resourceReloader, executor, executor2);
             list.add(completableFuture2);
             completableFuture = completableFuture2;
         }
@@ -172,12 +174,16 @@ public class SimpleResourceReload<S> implements ResourceReload {
      */
     @FunctionalInterface
     protected interface Factory<S> {
-        SimpleResourceReload.Factory<Void> SIMPLE = (synchronizer, manager, reloader, prepareExecutor, applyExecutor) -> reloader.reload(
-            synchronizer, manager, prepareExecutor, applyExecutor
+        SimpleResourceReload.Factory<Void> SIMPLE = (store, reloadSynchronizer, reloader, prepareExecutor, applyExecutor) -> reloader.reload(
+            store, prepareExecutor, reloadSynchronizer, applyExecutor
         );
 
         CompletableFuture<S> create(
-            ResourceReloader.Synchronizer synchronizer, ResourceManager manager, ResourceReloader reloader, Executor prepareExecutor, Executor applyExecutor
+            ResourceReloader.Store store,
+            ResourceReloader.Synchronizer reloadSynchronizer,
+            ResourceReloader reloader,
+            Executor prepareExecutor,
+            Executor applyExecutor
         );
     }
 }

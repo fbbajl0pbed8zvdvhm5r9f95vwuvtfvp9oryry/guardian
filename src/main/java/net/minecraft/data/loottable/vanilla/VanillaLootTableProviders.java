@@ -22,7 +22,10 @@ public class VanillaLootTableProviders {
                 new LootTableProvider.LootTypeGenerator(VanillaBarterLootTableGenerator::new, LootContextTypes.BARTER),
                 new LootTableProvider.LootTypeGenerator(VanillaGiftLootTableGenerator::new, LootContextTypes.GIFT),
                 new LootTableProvider.LootTypeGenerator(VanillaArchaeologyLootTableGenerator::new, LootContextTypes.ARCHAEOLOGY),
-                new LootTableProvider.LootTypeGenerator(VanillaShearingLootTableGenerator::new, LootContextTypes.SHEARING)
+                new LootTableProvider.LootTypeGenerator(VanillaShearingLootTableGenerator::new, LootContextTypes.SHEARING),
+                new LootTableProvider.LootTypeGenerator(VanillaBrushLootTableGenerator::new, LootContextTypes.ENTITY_INTERACT),
+                new LootTableProvider.LootTypeGenerator(VanillaHarvestLootTableGenerator::new, LootContextTypes.BLOCK_INTERACT),
+                new LootTableProvider.LootTypeGenerator(VanillaChargedCreeperLootTableGenerator::new, LootContextTypes.ENTITY)
             ),
             registriesFuture
         );

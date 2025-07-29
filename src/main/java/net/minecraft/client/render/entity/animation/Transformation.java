@@ -16,15 +16,15 @@ public record Transformation(Transformation.Target target, Keyframe... keyframes
     @Environment(EnvType.CLIENT)
     public static class Interpolations {
         public static final Transformation.Interpolation LINEAR = (dest, delta, keyframes, start, end, scale) -> {
-            Vector3f vector3f = keyframes[start].target();
-            Vector3f vector3f2 = keyframes[end].target();
+            Vector3f vector3f = keyframes[start].postTarget();
+            Vector3f vector3f2 = keyframes[end].preTarget();
             return vector3f.lerp(vector3f2, delta, dest).mul(scale);
         };
         public static final Transformation.Interpolation CUBIC = (dest, delta, keyframes, start, end, scale) -> {
-            Vector3f vector3f = keyframes[Math.max(0, start - 1)].target();
-            Vector3f vector3f2 = keyframes[start].target();
-            Vector3f vector3f3 = keyframes[end].target();
-            Vector3f vector3f4 = keyframes[Math.min(keyframes.length - 1, end + 1)].target();
+            Vector3f vector3f = keyframes[Math.max(0, start - 1)].postTarget();
+            Vector3f vector3f2 = keyframes[start].postTarget();
+            Vector3f vector3f3 = keyframes[end].postTarget();
+            Vector3f vector3f4 = keyframes[Math.min(keyframes.length - 1, end + 1)].postTarget();
             dest.set(
                 MathHelper.catmullRom(delta, vector3f.x(), vector3f2.x(), vector3f3.x(), vector3f4.x()) * scale,
                 MathHelper.catmullRom(delta, vector3f.y(), vector3f2.y(), vector3f3.y(), vector3f4.y()) * scale,

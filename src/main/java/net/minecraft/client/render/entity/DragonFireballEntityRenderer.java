@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.DragonFireballEntity;
@@ -27,18 +27,18 @@ public class DragonFireballEntityRenderer extends EntityRenderer<DragonFireballE
     }
 
     @Override
-    public void render(EntityRenderState state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
         matrices.push();
         matrices.scale(2.0F, 2.0F, 2.0F);
         matrices.multiply(this.dispatcher.getRotation());
-        MatrixStack.Entry entry = matrices.peek();
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(LAYER);
-        produceVertex(vertexConsumer, entry, light, 0.0F, 0, 0, 1);
-        produceVertex(vertexConsumer, entry, light, 1.0F, 0, 1, 1);
-        produceVertex(vertexConsumer, entry, light, 1.0F, 1, 1, 0);
-        produceVertex(vertexConsumer, entry, light, 0.0F, 1, 0, 0);
+        queue.pushCustom(matrices, LAYER, (entry, vertexConsumer) -> {
+            produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 0, 0, 1);
+            produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 0, 1, 1);
+            produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 1, 1, 0);
+            produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 1, 0, 0);
+        });
         matrices.pop();
-        super.render(state, matrices, vertexConsumers, light);
+        super.render(renderState, matrices, queue);
     }
 
     private static void produceVertex(VertexConsumer vertexConsumer, MatrixStack.Entry matrix, int light, float x, int z, int textureU, int textureV) {

@@ -69,8 +69,6 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     private int heldButtonCode;
     private boolean cancelNextRelease;
     private int draggedStackRemainder;
-    private long lastButtonClickTime;
-    private int lastClickedButton;
     private boolean doubleClicking;
     private ItemStack quickMovingStack = ItemStack.EMPTY;
 
@@ -317,32 +315,31 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (super.mouseClicked(mouseX, mouseY, button)) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        if (super.mouseClicked(mouseX, mouseY, button, bl)) {
             return true;
         }
 
-        boolean bl = this.client.options.pickItemKey.matchesMouse(button) && this.client.player.isInCreativeMode();
+        boolean bl2 = this.client.options.pickItemKey.matchesMouse(button) && this.client.player.isInCreativeMode();
         Slot slot = this.getSlotAt(mouseX, mouseY);
-        long l = Util.getMeasuringTimeMs();
-        this.doubleClicking = this.lastClickedSlot == slot && l - this.lastButtonClickTime < 250L && this.lastClickedButton == button;
+        this.doubleClicking = this.lastClickedSlot == slot && bl;
         this.cancelNextRelease = false;
-        if (button != 0 && button != GLFW.GLFW_MOUSE_BUTTON_RIGHT && !bl) {
+        if (button != 0 && button != GLFW.GLFW_MOUSE_BUTTON_RIGHT && !bl2) {
             this.onMouseClick(button);
         } else {
             int i = this.x;
             int j = this.y;
-            boolean bl2 = this.isClickOutsideBounds(mouseX, mouseY, i, j, button);
+            boolean bl3 = this.isClickOutsideBounds(mouseX, mouseY, i, j, button);
             int k = -1;
             if (slot != null) {
                 k = slot.id;
             }
 
-            if (bl2) {
+            if (bl3) {
                 k = -999;
             }
 
-            if (this.client.options.getTouchscreen().getValue() && bl2 && this.handler.getCursorStack().isEmpty()) {
+            if (this.client.options.getTouchscreen().getValue() && bl3 && this.handler.getCursorStack().isEmpty()) {
                 this.close();
                 return true;
             }
@@ -358,16 +355,16 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                     }
                 } else if (!this.cursorDragging) {
                     if (this.handler.getCursorStack().isEmpty()) {
-                        if (bl) {
+                        if (bl2) {
                             this.onMouseClick(slot, k, button, SlotActionType.CLONE);
                         } else {
-                            boolean bl3 = k != -999
+                            boolean bl4 = k != -999
                                 && (
                                     InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_SHIFT)
                                         || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT)
                                 );
                             SlotActionType slotActionType = SlotActionType.PICKUP;
-                            if (bl3) {
+                            if (bl4) {
                                 this.quickMovingStack = slot != null && slot.hasStack() ? slot.getStack().copy() : ItemStack.EMPTY;
                                 slotActionType = SlotActionType.QUICK_MOVE;
                             } else if (k == -999) {
@@ -386,7 +383,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                             this.heldButtonType = 0;
                         } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
                             this.heldButtonType = 1;
-                        } else if (bl) {
+                        } else if (bl2) {
                             this.heldButtonType = 2;
                         }
                     }
@@ -395,8 +392,6 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         }
 
         this.lastClickedSlot = slot;
-        this.lastButtonClickTime = l;
-        this.lastClickedButton = button;
         return true;
     }
 
@@ -492,7 +487,6 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             }
 
             this.doubleClicking = false;
-            this.lastButtonClickTime = 0L;
         } else {
             if (this.cursorDragging && this.heldButtonCode != button) {
                 this.cursorDragging = false;
@@ -562,10 +556,6 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                     this.onMouseClick(slot, k, button, bl3 ? SlotActionType.QUICK_MOVE : SlotActionType.PICKUP);
                 }
             }
-        }
-
-        if (this.handler.getCursorStack().isEmpty()) {
-            this.lastButtonClickTime = 0L;
         }
 
         this.cursorDragging = false;

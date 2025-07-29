@@ -60,7 +60,6 @@ import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -70,10 +69,10 @@ import org.apache.commons.lang3.mutable.MutableInt;
 
 public class TestCommand {
     public static final int field_33180 = 15;
-    public static final int field_33181 = 200;
+    public static final int field_33181 = 250;
     public static final int field_53735 = 10;
     public static final int field_53736 = 100;
-    private static final int field_33178 = 200;
+    private static final int field_33178 = 250;
     private static final int field_33179 = 1024;
     private static final int field_33182 = 3;
     private static final int field_33183 = 10000;
@@ -118,11 +117,16 @@ public class TestCommand {
         ServerCommandSource serverCommandSource = finder.getCommandSource();
         ServerWorld serverWorld = serverCommandSource.getWorld();
         TestRunContext.clearDebugMarkers(serverWorld);
-        List<BlockBox> list = finder.findTestPos()
+        List<TestInstanceBlockEntity> list = finder.findTestPos()
             .flatMap(pos -> serverWorld.getBlockEntity(pos, BlockEntityType.TEST_INSTANCE_BLOCK).stream())
-            .map(TestInstanceBlockEntity::getBlockBox)
             .toList();
-        list.forEach(box -> TestInstanceUtil.clearArea(box, serverWorld));
+
+        for (TestInstanceBlockEntity testInstanceBlockEntity : list) {
+            TestInstanceUtil.clearArea(testInstanceBlockEntity.getBlockBox(), serverWorld);
+            testInstanceBlockEntity.clearBarriers();
+            serverWorld.breakBlock(testInstanceBlockEntity.getPos(), false);
+        }
+
         if (list.isEmpty()) {
             throw NO_TESTS_TO_CLEAR_EXCEPTION.create();
         }
@@ -192,7 +196,8 @@ public class TestCommand {
             .batcher(Batches.batcher(100))
             .initialSpawner(testStructurePlacer)
             .reuseSpawner(testStructurePlacer)
-            .stopAfterFailure(true)
+            .stopAfterFailure()
+            .method_73076()
             .build();
         return start(serverCommandSource, testRunContext);
     }
@@ -393,7 +398,7 @@ public class TestCommand {
             .then(CommandManager.literal("clearthese").executes(context -> clear(TestFinder.builder().allStructures(context))))
             .then(
                 CommandManager.literal("clearall")
-                    .executes(context -> clear(TestFinder.builder().surface(context, 200)))
+                    .executes(context -> clear(TestFinder.builder().surface(context, 250)))
                     .then(
                         CommandManager.argument("radius", IntegerArgumentType.integer())
                             .executes(
@@ -539,7 +544,7 @@ public class TestCommand {
         ServerWorld serverWorld = source.getWorld();
         Optional<BlockPos> optional = TestInstanceUtil.findContainingTestInstanceBlock(blockPos, 15, serverWorld);
         if (optional.isEmpty()) {
-            optional = TestInstanceUtil.findContainingTestInstanceBlock(blockPos, 200, serverWorld);
+            optional = TestInstanceUtil.findContainingTestInstanceBlock(blockPos, 250, serverWorld);
         }
 
         if (optional.isEmpty()) {

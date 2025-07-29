@@ -1,14 +1,8 @@
 package net.minecraft.client.session;
 
 import com.mojang.util.UndashedUuid;
-import java.util.Arrays;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -19,15 +13,13 @@ public class Session {
     private final String accessToken;
     private final Optional<String> xuid;
     private final Optional<String> clientId;
-    private final Session.AccountType accountType;
 
-    public Session(String username, UUID uuid, String accessToken, Optional<String> xuid, Optional<String> clientId, Session.AccountType accountType) {
+    public Session(String username, UUID uuid, String accessToken, Optional<String> xuid, Optional<String> clientId) {
         this.username = username;
         this.uuid = uuid;
         this.accessToken = accessToken;
         this.xuid = xuid;
         this.clientId = clientId;
-        this.accountType = accountType;
     }
 
     public String getSessionId() {
@@ -55,34 +47,6 @@ public class Session {
 
     public Optional<String> getXuid() {
         return this.xuid;
-    }
-
-    public Session.AccountType getAccountType() {
-        return this.accountType;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum AccountType {
-        LEGACY("legacy"),
-        MOJANG("mojang"),
-        MSA("msa");
-
-        private static final Map<String, Session.AccountType> BY_NAME = Arrays.stream(values())
-            .collect(Collectors.toMap(type -> type.name, Function.identity()));
-        private final String name;
-
-        AccountType(final String name) {
-            this.name = name;
-        }
-
-        @Nullable
-        public static Session.AccountType byName(String name) {
-            return BY_NAME.get(name.toLowerCase(Locale.ROOT));
-        }
-
-        public String getName() {
-            return this.name;
-        }
     }
 }
 

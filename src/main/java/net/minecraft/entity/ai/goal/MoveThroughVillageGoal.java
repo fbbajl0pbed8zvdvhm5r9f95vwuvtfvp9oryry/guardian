@@ -130,7 +130,7 @@ public class MoveThroughVillageGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return this.mob.getNavigation().isIdle() ? false : !this.target.isWithinDistance(this.mob.getPos(), this.mob.getWidth() + this.distance);
+        return this.mob.getNavigation().isIdle() ? false : !this.target.isWithinDistance(this.mob.comp_4424(), this.mob.getWidth() + this.distance);
     }
 
     @Override
@@ -140,7 +140,7 @@ public class MoveThroughVillageGoal extends Goal {
 
     @Override
     public void stop() {
-        if (this.mob.getNavigation().isIdle() || this.target.isWithinDistance(this.mob.getPos(), this.distance)) {
+        if (this.mob.getNavigation().isIdle() || this.target.isWithinDistance(this.mob.comp_4424(), this.distance)) {
             this.visitedTargets.add(this.target);
         }
     }

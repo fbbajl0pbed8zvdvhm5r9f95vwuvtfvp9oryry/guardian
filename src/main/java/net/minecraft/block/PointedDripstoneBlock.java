@@ -134,7 +134,7 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
 
     @Override
     protected void onProjectileHit(World world, BlockState state, BlockHitResult hit, ProjectileEntity projectile) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             BlockPos blockPos = hit.getBlockPos();
             if (world instanceof ServerWorld serverWorld
                 && projectile.canModifyAt(serverWorld, blockPos)

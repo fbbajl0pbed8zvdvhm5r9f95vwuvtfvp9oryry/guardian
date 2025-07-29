@@ -18,6 +18,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.model.ChestBlockModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Direction;
@@ -27,12 +28,15 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> implements BlockEntityRenderer<T> {
+    private final SpriteHolder field_61784;
     private final ChestBlockModel singleChest;
     private final ChestBlockModel doubleChestLeft;
     private final ChestBlockModel doubleChestRight;
-    private final boolean christmas = isAroundChristmas();
+    private final boolean christmas;
 
     public ChestBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
+        this.field_61784 = context.materials();
+        this.christmas = isAroundChristmas();
         this.singleChest = new ChestBlockModel(context.getLayerModelPart(EntityModelLayers.CHEST));
         this.doubleChestLeft = new ChestBlockModel(context.getLayerModelPart(EntityModelLayers.DOUBLE_CHEST_LEFT));
         this.doubleChestRight = new ChestBlockModel(context.getLayerModelPart(EntityModelLayers.DOUBLE_CHEST_RIGHT));
@@ -68,7 +72,7 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
             g = 1.0F - g * g * g;
             int i = propertySource.apply(new LightmapCoordinatesRetriever<>()).applyAsInt(light);
             SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getChestTextureId(entity, chestType, this.christmas);
-            VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(vertexConsumers, RenderLayer::getEntityCutout);
+            VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(this.field_61784, vertexConsumers, RenderLayer::getEntityCutout);
             if (bl2) {
                 if (chestType == ChestType.LEFT) {
                     this.render(matrices, vertexConsumer, this.doubleChestLeft, g, i, overlay);
@@ -84,7 +88,7 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
     }
 
     private void render(MatrixStack matrices, VertexConsumer vertices, ChestBlockModel model, float animationProgress, int light, int overlay) {
-        model.setLockAndLidPitch(animationProgress);
+        model.setAngles(animationProgress);
         model.render(matrices, vertices, light, overlay);
     }
 }

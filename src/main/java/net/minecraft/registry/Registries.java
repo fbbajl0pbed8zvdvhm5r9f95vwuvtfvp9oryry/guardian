@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.Bootstrap;
@@ -135,7 +136,6 @@ import net.minecraft.world.gen.treedecorator.TreeDecoratorType;
 import net.minecraft.world.gen.trunk.TrunkPlacerType;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.minecraft.world.poi.PointOfInterestTypes;
-import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 
 public class Registries {
@@ -364,7 +364,7 @@ public class Registries {
 
             if (registry instanceof DefaultedRegistry) {
                 Identifier identifier = ((DefaultedRegistry)registry).getDefaultId();
-                Validate.notNull(registry.get(identifier), "Missing default of DefaultedMappedRegistry: " + identifier);
+                Objects.requireNonNull(registry.get(identifier), "Missing default of DefaultedMappedRegistry: " + identifier);
             }
         });
     }

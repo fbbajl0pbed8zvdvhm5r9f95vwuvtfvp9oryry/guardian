@@ -114,7 +114,7 @@ public class TestFinder implements TestInstanceFinder, TestInstanceBlockFinder {
             return this.build(
                 serverCommandSource,
                 TestFinder.NOOP_TEST_FUNCTION_FINDER,
-                () -> TestInstanceUtil.findTestInstanceBlocks(blockPos, 200, serverCommandSource.getWorld())
+                () -> TestInstanceUtil.findTestInstanceBlocks(blockPos, 250, serverCommandSource.getWorld())
             );
         }
 

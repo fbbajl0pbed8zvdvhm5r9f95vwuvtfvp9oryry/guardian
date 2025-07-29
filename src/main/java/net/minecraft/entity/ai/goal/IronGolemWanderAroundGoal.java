@@ -62,7 +62,7 @@ public class IronGolemWanderAroundGoal extends WanderAroundGoal {
         }
 
         VillagerEntity villagerEntity = list.get(this.mob.getWorld().random.nextInt(list.size()));
-        Vec3d vec3d = villagerEntity.getPos();
+        Vec3d vec3d = villagerEntity.comp_4424();
         return FuzzyTargeting.findTo(this.mob, 10, 7, vec3d);
     }
 

@@ -1,0 +1,42 @@
+package net.minecraft.server;
+
+import com.google.gson.JsonObject;
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.util.Uuids;
+
+public record PlayerConfigEntry(UUID id, String name) {
+    public PlayerConfigEntry(GameProfile profile) {
+        this(profile.getId(), profile.getName());
+    }
+
+    @Nullable
+    public static PlayerConfigEntry read(JsonObject object) {
+        if (object.has("uuid") && object.has("name")) {
+            String string = object.get("uuid").getAsString();
+
+            UUID uUID;
+            try {
+                uUID = UUID.fromString(string);
+            } catch (Throwable throwable) {
+                return null;
+            }
+
+            return new PlayerConfigEntry(uUID, object.get("name").getAsString());
+        } else {
+            return null;
+        }
+    }
+
+    public void write(JsonObject object) {
+        object.addProperty("uuid", this.id().toString());
+        object.addProperty("name", this.name());
+    }
+
+    public static PlayerConfigEntry method_72371(String nickname) {
+        UUID uUID = Uuids.getOfflinePlayerUuid(nickname);
+        return new PlayerConfigEntry(uUID, nickname);
+    }
+}
+

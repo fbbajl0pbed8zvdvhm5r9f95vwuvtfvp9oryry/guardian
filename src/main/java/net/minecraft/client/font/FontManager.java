@@ -20,6 +20,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -39,6 +40,7 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloader;
+import net.minecraft.text.Style;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiler.Profiler;
@@ -56,12 +58,19 @@ public class FontManager implements ResourceReloader, AutoCloseable {
     private final List<Font> fonts = new ArrayList<>();
     private final Map<Identifier, FontStorage> fontStorages = new HashMap<>();
     private final TextureManager textureManager;
-    @Nullable
-    private volatile FontStorage currentStorage;
+    private final FontManager.Fonts anyFonts = new FontManager.Fonts(false);
+    private final FontManager.Fonts advanceValidatedFonts = new FontManager.Fonts(true);
 
-    public FontManager(TextureManager manager) {
-        this.textureManager = manager;
-        this.missingStorage = Util.make(new FontStorage(manager, MISSING_STORAGE_ID), fontStorage -> fontStorage.setFonts(List.of(createEmptyFont()), Set.of()));
+    public FontManager(TextureManager textureManager) {
+        this.textureManager = textureManager;
+        this.missingStorage = this.createFontStorage(MISSING_STORAGE_ID, List.of(createEmptyFont()), Set.of());
+    }
+
+    private FontStorage createFontStorage(Identifier fontId, List<Font.FontFilterPair> allFonts, Set<FontFilterType> filters) {
+        GlyphBaker glyphBaker = new GlyphBaker(this.textureManager, fontId);
+        FontStorage fontStorage = new FontStorage(glyphBaker, fontId);
+        fontStorage.setFonts(allFonts, filters);
+        return fontStorage;
     }
 
     private static Font.FontFilterPair createEmptyFont() {
@@ -69,9 +78,11 @@ public class FontManager implements ResourceReloader, AutoCloseable {
     }
 
     @Override
-    public CompletableFuture<Void> reload(ResourceReloader.Synchronizer synchronizer, ResourceManager manager, Executor prepareExecutor, Executor applyExecutor) {
-        return this.loadIndex(manager, prepareExecutor)
-            .thenCompose(synchronizer::whenPrepared)
+    public CompletableFuture<Void> reload(
+        ResourceReloader.Store store, Executor prepareExecutor, ResourceReloader.Synchronizer reloadSynchronizer, Executor applyExecutor
+    ) {
+        return this.loadIndex(store.getResourceManager(), prepareExecutor)
+            .thenCompose(reloadSynchronizer::whenPrepared)
             .thenAcceptAsync(index -> this.reload(index, Profilers.get()), applyExecutor);
     }
 
@@ -178,18 +189,15 @@ public class FontManager implements ResourceReloader, AutoCloseable {
 
     private void reload(FontManager.ProviderIndex index, Profiler profiler) {
         profiler.push("closing");
-        this.currentStorage = null;
+        this.anyFonts.clear();
+        this.advanceValidatedFonts.clear();
         this.fontStorages.values().forEach(FontStorage::close);
         this.fontStorages.clear();
         this.fonts.forEach(Font::close);
         this.fonts.clear();
         Set<FontFilterType> set = getActiveFilters(MinecraftClient.getInstance().options);
         profiler.swap("reloading");
-        index.fontSets().forEach((id, fonts) -> {
-            FontStorage fontStorage = new FontStorage(this.textureManager, id);
-            fontStorage.setFonts(Lists.reverse((List<Font.FontFilterPair>)fonts), set);
-            this.fontStorages.put(id, fontStorage);
-        });
+        index.fontSets().forEach((id, fonts) -> this.fontStorages.put(id, this.createFontStorage(id, Lists.reverse((List<Font.FontFilterPair>)fonts), set)));
         this.fonts.addAll(index.allProviders);
         profiler.pop();
         if (!this.fontStorages.containsKey(MinecraftClient.DEFAULT_FONT_ID)) {
@@ -227,30 +235,21 @@ public class FontManager implements ResourceReloader, AutoCloseable {
     }
 
     public TextRenderer createTextRenderer() {
-        return new TextRenderer(this::getStorage, false);
+        return new TextRenderer(this.anyFonts);
     }
 
     public TextRenderer createAdvanceValidatingTextRenderer() {
-        return new TextRenderer(this::getStorage, true);
+        return new TextRenderer(this.advanceValidatedFonts);
     }
 
-    private FontStorage getStorageInternal(Identifier id) {
+    FontStorage getStorageInternal(Identifier id) {
         return this.fontStorages.getOrDefault(id, this.missingStorage);
-    }
-
-    private FontStorage getStorage(Identifier id) {
-        FontStorage fontStorage = this.currentStorage;
-        if (fontStorage != null && id.equals(fontStorage.getId())) {
-            return fontStorage;
-        }
-
-        FontStorage fontStorage2 = this.getStorageInternal(id);
-        this.currentStorage = fontStorage2;
-        return fontStorage2;
     }
 
     @Override
     public void close() {
+        this.anyFonts.close();
+        this.advanceValidatedFonts.close();
         this.fontStorages.values().forEach(FontStorage::close);
         this.fonts.forEach(Font::close);
         this.missingStorage.close();
@@ -333,6 +332,54 @@ public class FontManager implements ResourceReloader, AutoCloseable {
         @Override
         public String toString() {
             return "(" + this.fontId + ": builder #" + this.index + " from pack " + this.pack + ")";
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class Fonts implements TextRenderer.GlyphsProvider, AutoCloseable {
+        private final boolean advanceValidating;
+        @Nullable
+        private volatile FontStorage storage;
+        @Nullable
+        private volatile OnceBakedGlyph glyph;
+
+        Fonts(final boolean advanceValidating) {
+            this.advanceValidating = advanceValidating;
+        }
+
+        public void clear() {
+            this.storage = null;
+            this.glyph = null;
+        }
+
+        @Override
+        public void close() {
+            this.clear();
+        }
+
+        private FontStorage getStorage(Identifier fontId) {
+            FontStorage fontStorage = this.storage;
+            if (fontStorage != null && fontId.equals(fontStorage.getId())) {
+                return fontStorage;
+            }
+
+            FontStorage fontStorage2 = FontManager.this.getStorageInternal(fontId);
+            this.storage = fontStorage2;
+            return fontStorage2;
+        }
+
+        @Override
+        public GlyphProvider getGlyphs(Identifier fontId) {
+            return this.getStorage(fontId).getGlyphs(this.advanceValidating);
+        }
+
+        @Override
+        public OnceBakedGlyph defaultGlyph() {
+            if (this.glyph == null) {
+                this.glyph = FontManager.this.getStorageInternal(Style.DEFAULT_FONT_ID).getRectangleBakedGlyph();
+            }
+
+            return Objects.requireNonNull(this.glyph);
         }
     }
 

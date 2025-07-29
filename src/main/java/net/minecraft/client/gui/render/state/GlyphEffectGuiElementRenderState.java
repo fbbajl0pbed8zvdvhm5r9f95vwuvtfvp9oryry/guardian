@@ -16,9 +16,8 @@ import org.joml.Matrix4f;
 public record GlyphEffectGuiElementRenderState(Matrix3x2f pose, BakedGlyph whiteGlyph, BakedGlyph.Rectangle effect, @Nullable ScreenRect scissorArea)
     implements SimpleGuiElementRenderState {
     @Override
-    public void setupVertices(VertexConsumer vertices, float depth) {
-        Matrix4f matrix4f = new Matrix4f().mul(this.pose).translate(0.0F, 0.0F, depth);
-        this.whiteGlyph.drawRectangle(this.effect, matrix4f, vertices, 15728880, true);
+    public void setupVertices(VertexConsumer vertices) {
+        this.whiteGlyph.drawRectangle(this.effect, new Matrix4f().mul(this.pose), vertices, 15728880, true);
     }
 
     @Override

@@ -83,12 +83,15 @@ public class FunctionLoader implements ResourceReloader {
     }
 
     @Override
-    public CompletableFuture<Void> reload(ResourceReloader.Synchronizer synchronizer, ResourceManager manager, Executor prepareExecutor, Executor applyExecutor) {
+    public CompletableFuture<Void> reload(
+        ResourceReloader.Store store, Executor prepareExecutor, ResourceReloader.Synchronizer reloadSynchronizer, Executor applyExecutor
+    ) {
+        ResourceManager resourceManager = store.getResourceManager();
         CompletableFuture<Map<Identifier, List<TagGroupLoader.TrackedEntry>>> completableFuture = CompletableFuture.supplyAsync(
-            () -> this.tagLoader.loadTags(manager), prepareExecutor
+            () -> this.tagLoader.loadTags(resourceManager), prepareExecutor
         );
         CompletableFuture<Map<Identifier, CompletableFuture<CommandFunction<ServerCommandSource>>>> completableFuture2 = CompletableFuture.<Map<Identifier, Resource>>supplyAsync(
-                () -> FINDER.findResources(manager), prepareExecutor
+                () -> FINDER.findResources(resourceManager), prepareExecutor
             )
             .thenCompose(
                 functions -> {
@@ -111,7 +114,7 @@ public class FunctionLoader implements ResourceReloader {
                 }
             );
         return completableFuture.thenCombine(completableFuture2, Pair::of)
-            .thenCompose(synchronizer::whenPrepared)
+            .thenCompose(reloadSynchronizer::whenPrepared)
             .thenAcceptAsync(
                 intermediate -> {
                     Map<Identifier, CompletableFuture<CommandFunction<ServerCommandSource>>> map = (Map<Identifier, CompletableFuture<CommandFunction<ServerCommandSource>>>)intermediate.getSecond();

@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -22,9 +22,9 @@ public abstract class AgeableMobEntityRenderer<T extends MobEntity, S extends Li
     }
 
     @Override
-    public void render(S livingEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(S livingEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         this.model = livingEntityRenderState.baby ? this.babyModel : this.adultModel;
-        super.render(livingEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(livingEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 }
 

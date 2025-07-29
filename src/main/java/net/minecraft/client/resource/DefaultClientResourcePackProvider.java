@@ -30,9 +30,9 @@ import net.minecraft.util.path.SymlinkFinder;
 @Environment(EnvType.CLIENT)
 public class DefaultClientResourcePackProvider extends VanillaResourcePackProvider {
     private static final PackResourceMetadata METADATA = new PackResourceMetadata(
-        Text.translatable("resourcePack.vanilla.description"), SharedConstants.getGameVersion().packVersion(ResourceType.CLIENT_RESOURCES), Optional.empty()
+        Text.translatable("resourcePack.vanilla.description"), SharedConstants.getGameVersion().packVersion(ResourceType.CLIENT_RESOURCES).majorRange()
     );
-    private static final ResourceMetadataMap METADATA_MAP = ResourceMetadataMap.of(PackResourceMetadata.SERIALIZER, METADATA);
+    private static final ResourceMetadataMap METADATA_MAP = ResourceMetadataMap.of(PackResourceMetadata.CLIENT_RESOURCES_SERIALIZER, METADATA);
     public static final String HIGH_CONTRAST_ID = "high_contrast";
     private static final Map<String, Text> PROFILE_NAME_TEXTS = Map.of(
         "programmer_art", Text.translatable("resourcePack.programmer_art.name"), "high_contrast", Text.translatable("resourcePack.high_contrast.name")

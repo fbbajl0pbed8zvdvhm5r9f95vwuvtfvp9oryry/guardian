@@ -52,7 +52,7 @@ import net.minecraft.util.math.MathHelper;
  * </div>
  */
 @Environment(EnvType.CLIENT)
-public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityModel<T> implements ModelWithArms, ModelWithHead {
+public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityModel<T> implements ModelWithArms<T>, ModelWithHead {
     public static final ModelTransformer BABY_TRANSFORMER = new BabyModelTransformer(true, 16.0F, 0.0F, 2.0F, 2.0F, 24.0F, Set.of("head"));
     public static final float field_32505 = 0.25F;
     public static final float field_32506 = 0.5F;
@@ -126,6 +126,40 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
             EntityModelPartNames.LEFT_LEG,
             ModelPartBuilder.create().uv(0, 16).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation),
             ModelTransform.origin(1.9F, 12.0F + pivotOffsetY, 0.0F)
+        );
+        return modelData;
+    }
+
+    public static EquipmentModelData<ModelData> createEquipmentModelData(Dilation hatDilation, Dilation armorDilation) {
+        return createEquipmentModelData(BipedEntityModel::createEquipmentModelData, hatDilation, armorDilation);
+    }
+
+    protected static EquipmentModelData<ModelData> createEquipmentModelData(
+        Function<Dilation, ModelData> toModelData, Dilation hatDilation, Dilation armorDilation
+    ) {
+        ModelData modelData = toModelData.apply(armorDilation);
+        modelData.getRoot().resetChildrenExceptExact(Set.of("head"));
+        ModelData modelData2 = toModelData.apply(armorDilation);
+        modelData2.getRoot().resetChildrenExceptExact(Set.of("body", "left_arm", "right_arm"));
+        ModelData modelData3 = toModelData.apply(hatDilation);
+        modelData3.getRoot().resetChildrenExceptExact(Set.of("left_leg", "right_leg"));
+        ModelData modelData4 = toModelData.apply(armorDilation);
+        modelData4.getRoot().resetChildrenExceptExact(Set.of("left_leg", "right_leg"));
+        return new EquipmentModelData<>(modelData, modelData2, modelData3, modelData4);
+    }
+
+    private static ModelData createEquipmentModelData(Dilation dilation) {
+        ModelData modelData = getModelData(dilation, 0.0F);
+        ModelPartData modelPartData = modelData.getRoot();
+        modelPartData.addChild(
+            EntityModelPartNames.RIGHT_LEG,
+            ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation.add(-0.1F)),
+            ModelTransform.origin(-1.9F, 12.0F, 0.0F)
+        );
+        modelPartData.addChild(
+            EntityModelPartNames.LEFT_LEG,
+            ModelPartBuilder.create().uv(0, 16).mirrored().cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, dilation.add(-0.1F)),
+            ModelTransform.origin(1.9F, 12.0F, 0.0F)
         );
         return modelData;
     }
@@ -370,15 +404,6 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         return -65.0F * f + f * f;
     }
 
-    public void copyTransforms(BipedEntityModel<T> model) {
-        model.head.copyTransform(this.head);
-        model.body.copyTransform(this.body);
-        model.rightArm.copyTransform(this.rightArm);
-        model.leftArm.copyTransform(this.leftArm);
-        model.rightLeg.copyTransform(this.rightLeg);
-        model.leftLeg.copyTransform(this.leftLeg);
-    }
-
     public void setVisible(boolean visible) {
         this.head.visible = visible;
         this.hat.visible = visible;
@@ -389,10 +414,9 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         this.leftLeg.visible = visible;
     }
 
-    @Override
-    public void setArmAngle(Arm arm, MatrixStack matrices) {
-        this.root.applyTransform(matrices);
-        this.getArm(arm).applyTransform(matrices);
+    public void setArmAngle(BipedEntityRenderState bipedEntityRenderState, Arm arm, MatrixStack matrixStack) {
+        this.root.applyTransform(matrixStack);
+        this.getArm(arm).applyTransform(matrixStack);
     }
 
     protected ModelPart getArm(Arm arm) {

@@ -106,6 +106,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.renderBackground(context, mouseX, mouseY, deltaTicks);
         context.createNewRootLayer();
         this.render(context, mouseX, mouseY, deltaTicks);
+        this.client.inGameHud.renderDeferredSubtitles();
         context.renderTooltip();
     }
 
@@ -362,7 +363,11 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
         this.screenInitialized = true;
         this.narrateScreenIfNarrationEnabled(false);
-        this.setElementNarrationDelay(SCREEN_INIT_NARRATION_DELAY);
+        if (client.getNavigationType().isKeyboard()) {
+            this.method_72802(Long.MAX_VALUE);
+        } else {
+            this.setElementNarrationDelay(SCREEN_INIT_NARRATION_DELAY);
+        }
     }
 
     protected void clearAndInit() {
@@ -430,7 +435,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
-        this.client.gameRenderer.getRotatingPanoramaRenderer().render(context, this.width, this.height, true);
+        this.client.gameRenderer.getRotatingPanoramaRenderer().render(context, this.width, this.height, this.method_72798());
     }
 
     protected void renderDarkening(DrawContext context) {
@@ -454,6 +459,10 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     public boolean shouldPause() {
+        return true;
+    }
+
+    protected boolean method_72798() {
         return true;
     }
 
@@ -534,7 +543,11 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     private void setElementNarrationDelay(long delayMs) {
-        this.elementNarrationStartTime = Util.getMeasuringTimeMs() + delayMs;
+        this.method_72802(Util.getMeasuringTimeMs() + delayMs);
+    }
+
+    private void method_72802(long l) {
+        this.elementNarrationStartTime = l;
     }
 
     public void applyMouseMoveNarratorDelay() {
@@ -677,16 +690,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class SelectedElementNarrationData {
-        public final Selectable selectable;
-        public final int index;
-        public final Selectable.SelectionType selectType;
-
-        public SelectedElementNarrationData(Selectable selectable, int index, Selectable.SelectionType selectType) {
-            this.selectable = selectable;
-            this.index = index;
-            this.selectType = selectType;
-        }
+    public record SelectedElementNarrationData(Selectable selectable, int index, Selectable.SelectionType selectType) {
     }
 }
 

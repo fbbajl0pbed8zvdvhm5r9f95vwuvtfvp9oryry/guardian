@@ -103,7 +103,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (BOOST_TIME.equals(data) && this.getWorld().isClient) {
+        if (BOOST_TIME.equals(data) && this.getWorld().isClient()) {
             this.saddledComponent.boost();
         }
 
@@ -328,6 +328,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
         return AnimalEntity.createAnimalAttributes().add(EntityAttributes.MOVEMENT_SPEED, 0.175F);
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
         return !this.isPanicking() && !this.isBeingTempted() ? SoundEvents.ENTITY_STRIDER_AMBIENT : null;
@@ -386,7 +387,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         boolean bl = this.isBreedingItem(player.getStackInHand(hand));
         if (!bl && this.hasSaddleEquipped() && !this.hasPassengers() && !player.shouldCancelInteraction()) {
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 player.startRiding(this);
             }
 
@@ -453,7 +454,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
     private EntityData initializeRider(ServerWorldAccess world, LocalDifficulty difficulty, MobEntity rider, @Nullable EntityData entityData) {
         rider.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
         rider.initialize(world, difficulty, SpawnReason.JOCKEY, entityData);
-        rider.startRiding(this, true);
+        rider.startRiding(this, true, false);
         return new PassiveEntity.PassiveData(0.0F);
     }
 

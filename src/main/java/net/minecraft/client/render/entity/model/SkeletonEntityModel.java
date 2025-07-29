@@ -68,13 +68,12 @@ public class SkeletonEntityModel<S extends SkeletonEntityRenderState> extends Bi
         }
     }
 
-    @Override
-    public void setArmAngle(Arm arm, MatrixStack matrices) {
-        this.getRootPart().applyTransform(matrices);
+    public void setArmAngle(SkeletonEntityRenderState skeletonEntityRenderState, Arm arm, MatrixStack matrixStack) {
+        this.getRootPart().applyTransform(matrixStack);
         float f = arm == Arm.RIGHT ? 1.0F : -1.0F;
         ModelPart modelPart = this.getArm(arm);
         modelPart.originX += f;
-        modelPart.applyTransform(matrices);
+        modelPart.applyTransform(matrixStack);
         modelPart.originX -= f;
     }
 }

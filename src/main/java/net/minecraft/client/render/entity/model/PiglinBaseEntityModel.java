@@ -37,8 +37,18 @@ public class PiglinBaseEntityModel<S extends BipedEntityRenderState> extends Bip
             EntityModelPartNames.BODY, ModelPartBuilder.create().uv(16, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, dilation), ModelTransform.NONE
         );
         ModelPartData modelPartData2 = getModelPartData(dilation, modelData);
-        modelPartData2.addChild(EntityModelPartNames.HAT);
+        modelPartData2.resetChildrenParts(EntityModelPartNames.HAT);
         return modelData;
+    }
+
+    public static EquipmentModelData<ModelData> createEquipmentModelData(Dilation hatDilation, Dilation armorDilation) {
+        return PlayerEntityModel.createEquipmentModelData(hatDilation, armorDilation).map(modelData -> {
+            ModelPartData modelPartData = modelData.getRoot();
+            ModelPartData modelPartData2 = modelPartData.getChild(EntityModelPartNames.HEAD);
+            modelPartData2.addChild(EntityModelPartNames.LEFT_EAR, ModelPartBuilder.create(), ModelTransform.NONE);
+            modelPartData2.addChild(EntityModelPartNames.RIGHT_EAR, ModelPartBuilder.create(), ModelTransform.NONE);
+            return (ModelData)modelData;
+        });
     }
 
     public static ModelPartData getModelPartData(Dilation dilation, ModelData playerModelData) {

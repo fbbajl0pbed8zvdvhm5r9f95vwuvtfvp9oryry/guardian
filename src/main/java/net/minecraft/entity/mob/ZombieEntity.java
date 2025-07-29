@@ -184,7 +184,7 @@ public class ZombieEntity extends HostileEntity {
     @Override
     public void setBaby(boolean baby) {
         this.getDataTracker().set(BABY, baby);
-        if (this.getWorld() != null && !this.getWorld().isClient) {
+        if (this.getWorld() != null && !this.getWorld().isClient()) {
             EntityAttributeInstance entityAttributeInstance = this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
             entityAttributeInstance.removeModifier(BABY_SPEED_MODIFIER_ID);
             if (baby) {
@@ -208,7 +208,7 @@ public class ZombieEntity extends HostileEntity {
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient && this.isAlive() && !this.isAiDisabled()) {
+        if (!this.getWorld().isClient() && this.isAlive() && !this.isAiDisabled()) {
             if (this.isConvertingInWater()) {
                 this.ticksUntilWaterConversion--;
                 if (this.ticksUntilWaterConversion < 0) {
@@ -442,8 +442,8 @@ public class ZombieEntity extends HostileEntity {
     }
 
     @Override
-    public boolean onKilledOther(ServerWorld world, LivingEntity other) {
-        boolean bl = super.onKilledOther(world, other);
+    public boolean onKilledOther(ServerWorld world, LivingEntity other, DamageSource damageSource) {
+        boolean bl = super.onKilledOther(world, other, damageSource);
         if ((world.getDifficulty() == Difficulty.NORMAL || world.getDifficulty() == Difficulty.HARD) && other instanceof VillagerEntity villagerEntity) {
             if (world.getDifficulty() != Difficulty.HARD && this.random.nextBoolean()) {
                 return bl;
@@ -497,7 +497,7 @@ public class ZombieEntity extends HostileEntity {
                         if (!list.isEmpty()) {
                             ChickenEntity chickenEntity = list.get(0);
                             chickenEntity.setHasJockey(true);
-                            this.startRiding(chickenEntity);
+                            this.startRiding(chickenEntity, false, false);
                         }
                     } else if (random.nextFloat() < 0.05) {
                         ChickenEntity chickenEntity2 = EntityType.CHICKEN.create(this.getWorld(), SpawnReason.JOCKEY);
@@ -505,7 +505,7 @@ public class ZombieEntity extends HostileEntity {
                             chickenEntity2.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
                             chickenEntity2.initialize(world, difficulty, SpawnReason.JOCKEY, null);
                             chickenEntity2.setHasJockey(true);
-                            this.startRiding(chickenEntity2);
+                            this.startRiding(chickenEntity2, false, false);
                             world.spawnEntity(chickenEntity2);
                         }
                     }
@@ -580,25 +580,6 @@ public class ZombieEntity extends HostileEntity {
 
     protected void initAttributes() {
         this.getAttributeInstance(EntityAttributes.SPAWN_REINFORCEMENTS).setBaseValue(this.random.nextDouble() * 0.1F);
-    }
-
-    @Override
-    protected void dropEquipment(ServerWorld world, DamageSource source, boolean causedByPlayer) {
-        super.dropEquipment(world, source, causedByPlayer);
-        if (source.getAttacker() instanceof CreeperEntity creeperEntity && creeperEntity.shouldDropHead()) {
-            ItemStack itemStack = this.getSkull();
-            if (!itemStack.isEmpty()) {
-                creeperEntity.onHeadDropped();
-                this.dropStack(world, itemStack);
-            }
-        }
-    }
-
-    /**
-     * Returns the item stack this entity will drop when killed by a charged creeper.
-     */
-    protected ItemStack getSkull() {
-        return new ItemStack(Items.ZOMBIE_HEAD);
     }
 
     class DestroyEggGoal extends StepAndDestroyBlockGoal {

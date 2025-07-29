@@ -5,7 +5,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BabyModelPair;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.ChickenEntityModel;
 import net.minecraft.client.render.entity.model.ColdChickenEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -42,10 +42,10 @@ public class ChickenEntityRenderer extends MobEntityRenderer<ChickenEntity, Chic
         );
     }
 
-    public void render(ChickenEntityRenderState chickenEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(ChickenEntityRenderState chickenEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         if (chickenEntityRenderState.variant != null) {
             this.model = this.babyModelPairMap.get(chickenEntityRenderState.variant.modelAndTexture().model()).get(chickenEntityRenderState.baby);
-            super.render(chickenEntityRenderState, matrixStack, vertexConsumerProvider, i);
+            super.render(chickenEntityRenderState, matrixStack, entityRenderCommandQueue);
         }
     }
 

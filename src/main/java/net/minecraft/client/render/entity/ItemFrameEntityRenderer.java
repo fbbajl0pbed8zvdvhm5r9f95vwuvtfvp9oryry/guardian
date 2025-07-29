@@ -8,9 +8,8 @@ import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ItemFrameEntityRenderState;
 import net.minecraft.client.render.model.BlockStateManagers;
 import net.minecraft.client.render.model.BlockStateModel;
@@ -49,8 +48,8 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             : super.getBlockLight(itemFrameEntity, blockPos);
     }
 
-    public void render(ItemFrameEntityRenderState itemFrameEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
-        super.render(itemFrameEntityRenderState, matrixStack, vertexConsumerProvider, i);
+    public void render(ItemFrameEntityRenderState itemFrameEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+        super.render(itemFrameEntityRenderState, matrixStack, entityRenderCommandQueue);
         matrixStack.push();
         Direction direction = itemFrameEntityRenderState.facing;
         Vec3d vec3d = this.getPositionOffset(itemFrameEntityRenderState);
@@ -74,14 +73,14 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             BlockStateModel blockStateModel = this.blockRenderManager.getModel(blockState);
             matrixStack.push();
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
-            BlockModelRenderer.render(
-                matrixStack.peek(),
-                vertexConsumerProvider.getBuffer(RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
+            entityRenderCommandQueue.pushBlockStateModel(
+                matrixStack,
+                RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE),
                 blockStateModel,
                 1.0F,
                 1.0F,
                 1.0F,
-                i,
+                itemFrameEntityRenderState.light,
                 OverlayTexture.DEFAULT_UV
             );
             matrixStack.pop();
@@ -94,20 +93,20 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
         }
 
         if (itemFrameEntityRenderState.mapId != null) {
-            int k = itemFrameEntityRenderState.rotation % 4 * 2;
-            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(k * 360.0F / 8.0F));
+            int j = itemFrameEntityRenderState.rotation % 4 * 2;
+            matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(j * 360.0F / 8.0F));
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
-            float l = 0.0078125F;
+            float k = 0.0078125F;
             matrixStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
             matrixStack.translate(-64.0F, -64.0F, 0.0F);
             matrixStack.translate(0.0F, 0.0F, -1.0F);
-            int m = this.getLight(itemFrameEntityRenderState.glow, 15728850, i);
-            this.mapRenderer.draw(itemFrameEntityRenderState.mapRenderState, matrixStack, vertexConsumerProvider, true, m);
+            int l = this.getLight(itemFrameEntityRenderState.glow, 15728850, itemFrameEntityRenderState.light);
+            this.mapRenderer.draw(itemFrameEntityRenderState.mapRenderState, matrixStack, entityRenderCommandQueue, true, l);
         } else if (!itemFrameEntityRenderState.itemRenderState.isEmpty()) {
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(itemFrameEntityRenderState.rotation * 360.0F / 8.0F));
-            int n = this.getLight(itemFrameEntityRenderState.glow, 15728880, i);
+            int m = this.getLight(itemFrameEntityRenderState.glow, 15728880, itemFrameEntityRenderState.light);
             matrixStack.scale(0.5F, 0.5F, 0.5F);
-            itemFrameEntityRenderState.itemRenderState.render(matrixStack, vertexConsumerProvider, n, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.pushItem(matrixStack, itemFrameEntityRenderState.itemRenderState, m, OverlayTexture.DEFAULT_UV);
         }
 
         matrixStack.pop();

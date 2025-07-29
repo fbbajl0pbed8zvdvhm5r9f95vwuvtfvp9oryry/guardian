@@ -12,7 +12,7 @@ public class SkeletonEntityRenderer extends AbstractSkeletonEntityRenderer<Skele
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/skeleton/skeleton.png");
 
     public SkeletonEntityRenderer(EntityRendererFactory.Context context) {
-        super(context, EntityModelLayers.SKELETON, EntityModelLayers.SKELETON_INNER_ARMOR, EntityModelLayers.SKELETON_OUTER_ARMOR);
+        super(context, EntityModelLayers.SKELETON, EntityModelLayers.SKELETON_EQUIPMENT);
     }
 
     public Identifier getTexture(SkeletonEntityRenderState skeletonEntityRenderState) {

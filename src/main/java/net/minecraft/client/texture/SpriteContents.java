@@ -9,13 +9,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.AnimationFrameResourceMetadata;
 import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
-import net.minecraft.resource.metadata.ResourceMetadata;
+import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -33,15 +34,26 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
     NativeImage[] mipmapLevelsImages;
     @Nullable
     private final SpriteContents.Animation animation;
-    private final ResourceMetadata metadata;
+    private final List<ResourceMetadataSerializer.Value<?>> additionalMetadata;
 
-    public SpriteContents(Identifier id, SpriteDimensions dimensions, NativeImage image, ResourceMetadata metadata) {
+    public SpriteContents(Identifier id, SpriteDimensions dimensions, NativeImage image) {
+        this(id, dimensions, image, Optional.empty(), List.of());
+    }
+
+    public SpriteContents(
+        Identifier id,
+        SpriteDimensions dimensions,
+        NativeImage image,
+        Optional<AnimationResourceMetadata> animationResourceMetadata,
+        List<ResourceMetadataSerializer.Value<?>> additionalMetadata
+    ) {
         this.id = id;
         this.width = dimensions.width();
         this.height = dimensions.height();
-        this.metadata = metadata;
-        this.animation = metadata.decode(AnimationResourceMetadata.SERIALIZER)
-            .map(animationMetadata -> this.createAnimation(dimensions, image.getWidth(), image.getHeight(), animationMetadata))
+        this.additionalMetadata = additionalMetadata;
+        this.animation = animationResourceMetadata.<SpriteContents.Animation>map(
+                animationMetadata -> this.createAnimation(dimensions, image.getWidth(), image.getHeight(), animationMetadata)
+            )
             .orElse(null);
         this.image = image;
         this.mipmapLevelsImages = new NativeImage[]{this.image};
@@ -52,27 +64,22 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
             this.mipmapLevelsImages = MipmapHelper.getMipmapLevelsImages(this.mipmapLevelsImages, mipmapLevels);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Generating mipmaps for frame");
-            CrashReportSection crashReportSection = crashReport.addElement("Sprite being mipmapped");
-            crashReportSection.add("First frame", () -> {
-                StringBuilder stringBuilder = new StringBuilder();
-                if (stringBuilder.length() > 0) {
-                    stringBuilder.append(", ");
-                }
-
-                stringBuilder.append(this.image.getWidth()).append("x").append(this.image.getHeight());
-                return stringBuilder.toString();
-            });
-            CrashReportSection crashReportSection2 = crashReport.addElement("Frame being iterated");
-            crashReportSection2.add("Sprite name", this.id);
-            crashReportSection2.add("Sprite size", () -> this.width + " x " + this.height);
-            crashReportSection2.add("Sprite frames", () -> this.getFrameCount() + " frames");
-            crashReportSection2.add("Mipmap levels", mipmapLevels);
+            CrashReportSection crashReportSection = crashReport.addElement("Frame being iterated");
+            crashReportSection.add("Sprite name", this.id);
+            crashReportSection.add("Sprite size", () -> this.width + " x " + this.height);
+            crashReportSection.add("Sprite frames", () -> this.getFrameCount() + " frames");
+            crashReportSection.add("Mipmap levels", mipmapLevels);
+            crashReportSection.add("Original image size", () -> this.image.getWidth() + "x" + this.image.getHeight());
             throw new CrashException(crashReport);
         }
     }
 
     private int getFrameCount() {
         return this.animation != null ? this.animation.frames.size() : 1;
+    }
+
+    public boolean isAnimated() {
+        return this.getFrameCount() > 1;
     }
 
     @Nullable
@@ -160,8 +167,15 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         return this.animation != null ? this.animation.createAnimator() : null;
     }
 
-    public ResourceMetadata getMetadata() {
-        return this.metadata;
+    public <T> Optional<T> getAdditionalMetadataValue(ResourceMetadataSerializer<T> serializer) {
+        for (ResourceMetadataSerializer.Value<?> value : this.additionalMetadata) {
+            Optional<T> optional = value.getValueIfMatching(serializer);
+            if (optional.isPresent()) {
+                return optional;
+            }
+        }
+
+        return Optional.empty();
     }
 
     @Override

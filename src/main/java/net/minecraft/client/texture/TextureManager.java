@@ -122,15 +122,18 @@ public class TextureManager implements ResourceReloader, TextureTickListener, Au
     }
 
     @Override
-    public CompletableFuture<Void> reload(ResourceReloader.Synchronizer synchronizer, ResourceManager manager, Executor prepareExecutor, Executor applyExecutor) {
+    public CompletableFuture<Void> reload(
+        ResourceReloader.Store store, Executor prepareExecutor, ResourceReloader.Synchronizer reloadSynchronizer, Executor applyExecutor
+    ) {
+        ResourceManager resourceManager = store.getResourceManager();
         List<TextureManager.ReloadedTexture> list = new ArrayList<>();
         this.textures.forEach((id, texture) -> {
             if (texture instanceof ReloadableTexture reloadableTexture) {
-                list.add(reloadTexture(manager, id, reloadableTexture, prepareExecutor));
+                list.add(reloadTexture(resourceManager, id, reloadableTexture, prepareExecutor));
             }
         });
         return CompletableFuture.allOf(list.stream().map(TextureManager.ReloadedTexture::newContents).toArray(CompletableFuture[]::new))
-            .thenCompose(synchronizer::whenPrepared)
+            .thenCompose(reloadSynchronizer::whenPrepared)
             .thenAcceptAsync(v -> {
                 BuyRealmsScreen.refreshImages(this.resourceContainer);
 

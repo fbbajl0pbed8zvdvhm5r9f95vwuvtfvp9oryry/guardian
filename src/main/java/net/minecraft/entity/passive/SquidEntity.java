@@ -125,7 +125,7 @@ public class SquidEntity extends WaterAnimalEntity {
         this.lastTentacleAngle = this.tentacleAngle;
         this.thrustTimer = this.thrustTimer + this.thrustTimerSpeed;
         if (this.thrustTimer > Math.PI * 2) {
-            if (this.getWorld().isClient) {
+            if (this.getWorld().isClient()) {
                 this.thrustTimer = (float) (Math.PI * 2);
             } else {
                 this.thrustTimer -= (float) (Math.PI * 2);
@@ -167,7 +167,7 @@ public class SquidEntity extends WaterAnimalEntity {
             this.tiltAngle = this.tiltAngle + (-((float)MathHelper.atan2(d, vec3d.y)) * (180.0F / (float)Math.PI) - this.tiltAngle) * 0.1F;
         } else {
             this.tentacleAngle = MathHelper.abs(MathHelper.sin(this.thrustTimer)) * (float) Math.PI * 0.25F;
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 double e = this.getVelocity().y;
                 if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
                     e = 0.05 * (this.getStatusEffect(StatusEffects.LEVITATION).getAmplifier() + 1);

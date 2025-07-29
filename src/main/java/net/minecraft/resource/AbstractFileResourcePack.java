@@ -30,25 +30,25 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
         }
 
         try (InputStream inputStream = inputSupplier.get()) {
-            return parseMetadata(metadataSerializer, inputStream);
+            return parseMetadata(metadataSerializer, inputStream, this.info);
         }
     }
 
     @Nullable
-    public static <T> T parseMetadata(ResourceMetadataSerializer<T> metadataSerializer, InputStream inputStream) {
+    public static <T> T parseMetadata(ResourceMetadataSerializer<T> resourceMetadataSerializer, InputStream inputStream, ResourcePackInfo resourcePackInfo) {
         JsonObject jsonObject;
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             jsonObject = JsonHelper.deserialize(bufferedReader);
         } catch (Exception exception) {
-            LOGGER.error("Couldn't load {} metadata", metadataSerializer.name(), exception);
+            LOGGER.error("Couldn't load {} {} metadata: {}", resourcePackInfo.id(), resourceMetadataSerializer.name(), exception.getMessage());
             return null;
         }
 
-        return !jsonObject.has(metadataSerializer.name())
+        return !jsonObject.has(resourceMetadataSerializer.name())
             ? null
-            : metadataSerializer.codec()
-                .parse(JsonOps.INSTANCE, jsonObject.get(metadataSerializer.name()))
-                .ifError(error -> LOGGER.error("Couldn't load {} metadata: {}", metadataSerializer.name(), error))
+            : resourceMetadataSerializer.codec()
+                .parse(JsonOps.INSTANCE, jsonObject.get(resourceMetadataSerializer.name()))
+                .ifError(error -> LOGGER.error("Couldn't load {} {} metadata: {}", resourcePackInfo.id(), resourceMetadataSerializer.name(), error.message()))
                 .result()
                 .orElse(null);
     }

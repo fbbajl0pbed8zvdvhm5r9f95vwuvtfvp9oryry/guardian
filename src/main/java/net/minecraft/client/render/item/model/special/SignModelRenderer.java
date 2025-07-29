@@ -11,7 +11,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.SignBlockEntityRenderer;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -20,17 +20,19 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class SignModelRenderer implements SimpleSpecialModelRenderer {
-    private final Model model;
+    private final SpriteHolder spriteHolder;
+    private final Model.SinglePartModel model;
     private final SpriteIdentifier texture;
 
-    public SignModelRenderer(Model model, SpriteIdentifier texture) {
+    public SignModelRenderer(SpriteHolder spriteHolder, Model.SinglePartModel model, SpriteIdentifier texture) {
+        this.spriteHolder = spriteHolder;
         this.model = model;
         this.texture = texture;
     }
 
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        SignBlockEntityRenderer.renderAsItem(matrices, vertexConsumers, light, overlay, this.model, this.texture);
+        SignBlockEntityRenderer.renderAsItem(this.spriteHolder, matrices, vertexConsumers, light, overlay, this.model, this.texture);
     }
 
     @Override
@@ -60,12 +62,12 @@ public class SignModelRenderer implements SimpleSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
-            Model model = SignBlockEntityRenderer.createSignModel(entityModels, this.woodType, true);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
+            Model.SinglePartModel singlePartModel = SignBlockEntityRenderer.createSignModel(context.entityModelSet(), this.woodType, true);
             SpriteIdentifier spriteIdentifier = this.texture
                 .map(TexturedRenderLayers.SIGN_SPRITE_MAPPER::map)
                 .orElseGet(() -> TexturedRenderLayers.getSignTextureId(this.woodType));
-            return new SignModelRenderer(model, spriteIdentifier);
+            return new SignModelRenderer(context.materials(), singlePartModel, spriteIdentifier);
         }
     }
 }

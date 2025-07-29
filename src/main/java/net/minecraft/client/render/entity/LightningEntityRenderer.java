@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.LightningEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LightningEntity;
@@ -17,72 +17,75 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity, Lig
         super(context);
     }
 
-    public void render(LightningEntityRenderState lightningEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(LightningEntityRenderState lightningEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         float[] fs = new float[8];
         float[] gs = new float[8];
         float f = 0.0F;
         float g = 0.0F;
         Random random = Random.create(lightningEntityRenderState.seed);
 
-        for (int j = 7; j >= 0; j--) {
-            fs[j] = f;
-            gs[j] = g;
+        for (int i = 7; i >= 0; i--) {
+            fs[i] = f;
+            gs[i] = g;
             f += random.nextInt(11) - 5;
             g += random.nextInt(11) - 5;
         }
 
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getLightning());
-        Matrix4f matrix4f = matrixStack.peek().getPositionMatrix();
+        float h = f;
+        float j = g;
+        entityRenderCommandQueue.pushCustom(matrixStack, RenderLayer.getLightning(), (entry, vertexConsumer) -> {
+            Matrix4f matrix4f = entry.getPositionMatrix();
 
-        for (int k = 0; k < 4; k++) {
-            Random random2 = Random.create(lightningEntityRenderState.seed);
+            for (int i = 0; i < 4; i++) {
+                Random randomx = Random.create(lightningEntityRenderState.seed);
 
-            for (int l = 0; l < 3; l++) {
-                int m = 7;
-                int n = 0;
-                if (l > 0) {
-                    m = 7 - l;
-                }
-
-                if (l > 0) {
-                    n = m - 2;
-                }
-
-                float h = fs[m] - f;
-                float o = gs[m] - g;
-
-                for (int p = m; p >= n; p--) {
-                    float q = h;
-                    float r = o;
-                    if (l == 0) {
-                        h += random2.nextInt(11) - 5;
-                        o += random2.nextInt(11) - 5;
-                    } else {
-                        h += random2.nextInt(31) - 15;
-                        o += random2.nextInt(31) - 15;
+                for (int jx = 0; jx < 3; jx++) {
+                    int k = 7;
+                    int l = 0;
+                    if (jx > 0) {
+                        k = 7 - jx;
                     }
 
-                    float s = 0.5F;
-                    float t = 0.45F;
-                    float u = 0.45F;
-                    float v = 0.5F;
-                    float w = 0.1F + k * 0.2F;
-                    if (l == 0) {
-                        w *= p * 0.1F + 1.0F;
+                    if (jx > 0) {
+                        l = k - 2;
                     }
 
-                    float x = 0.1F + k * 0.2F;
-                    if (l == 0) {
-                        x *= (p - 1.0F) * 0.1F + 1.0F;
-                    }
+                    float hx = fs[k] - h;
+                    float m = gs[k] - j;
 
-                    drawBranch(matrix4f, vertexConsumer, h, o, p, q, r, 0.45F, 0.45F, 0.5F, w, x, false, false, true, false);
-                    drawBranch(matrix4f, vertexConsumer, h, o, p, q, r, 0.45F, 0.45F, 0.5F, w, x, true, false, true, true);
-                    drawBranch(matrix4f, vertexConsumer, h, o, p, q, r, 0.45F, 0.45F, 0.5F, w, x, true, true, false, true);
-                    drawBranch(matrix4f, vertexConsumer, h, o, p, q, r, 0.45F, 0.45F, 0.5F, w, x, false, true, false, false);
+                    for (int n = k; n >= l; n--) {
+                        float o = hx;
+                        float p = m;
+                        if (jx == 0) {
+                            hx += randomx.nextInt(11) - 5;
+                            m += randomx.nextInt(11) - 5;
+                        } else {
+                            hx += randomx.nextInt(31) - 15;
+                            m += randomx.nextInt(31) - 15;
+                        }
+
+                        float q = 0.5F;
+                        float r = 0.45F;
+                        float s = 0.45F;
+                        float t = 0.5F;
+                        float u = 0.1F + i * 0.2F;
+                        if (jx == 0) {
+                            u *= n * 0.1F + 1.0F;
+                        }
+
+                        float v = 0.1F + i * 0.2F;
+                        if (jx == 0) {
+                            v *= (n - 1.0F) * 0.1F + 1.0F;
+                        }
+
+                        drawBranch(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, false, false, true, false);
+                        drawBranch(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, true, false, true, true);
+                        drawBranch(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, true, true, false, true);
+                        drawBranch(matrix4f, vertexConsumer, hx, m, n, o, p, 0.45F, 0.45F, 0.5F, u, v, false, true, false, false);
+                    }
                 }
             }
-        }
+        });
     }
 
     private static void drawBranch(

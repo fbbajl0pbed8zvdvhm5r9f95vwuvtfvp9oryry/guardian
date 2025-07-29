@@ -69,7 +69,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             if (this.playingAnimation) {
                 this.ticksLeft--;
                 if (this.ticksLeft == 14) {

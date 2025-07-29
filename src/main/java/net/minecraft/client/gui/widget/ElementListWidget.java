@@ -100,19 +100,13 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
 
     @Override
     public void appendClickableNarrations(NarrationMessageBuilder builder) {
-        E entry = this.getHoveredEntry();
-        if (entry != null) {
+        if (this.getHoveredEntry() instanceof E entry) {
             entry.appendNarrations(builder.nextMessage());
             this.appendNarrations(builder, entry);
-        } else {
-            E entry2 = this.getFocused();
-            if (entry2 != null) {
-                entry2.appendNarrations(builder.nextMessage());
-                this.appendNarrations(builder, entry2);
-            }
+        } else if (this.getFocused() instanceof E entry2) {
+            entry2.appendNarrations(builder.nextMessage());
+            this.appendNarrations(builder, entry2);
         }
-
-        builder.put(NarrationPart.USAGE, Text.translatable("narration.component_list.usage"));
     }
 
     @Environment(EnvType.CLIENT)
@@ -134,8 +128,8 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            return ParentElement.super.mouseClicked(mouseX, mouseY, button);
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+            return ParentElement.super.mouseClicked(mouseX, mouseY, button, bl);
         }
 
         @Override
@@ -200,18 +194,17 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
             List<? extends Selectable> list = this.selectableChildren();
             Screen.SelectedElementNarrationData selectedElementNarrationData = Screen.findSelectedElementData(list, this.focusedSelectable);
             if (selectedElementNarrationData != null) {
-                if (selectedElementNarrationData.selectType.isFocused()) {
-                    this.focusedSelectable = selectedElementNarrationData.selectable;
+                if (selectedElementNarrationData.selectType().isFocused()) {
+                    this.focusedSelectable = selectedElementNarrationData.selectable();
                 }
 
                 if (list.size() > 1) {
-                    builder.put(NarrationPart.POSITION, Text.translatable("narrator.position.object_list", selectedElementNarrationData.index + 1, list.size()));
-                    if (selectedElementNarrationData.selectType == Selectable.SelectionType.FOCUSED) {
-                        builder.put(NarrationPart.USAGE, Text.translatable("narration.component_list.usage"));
-                    }
+                    builder.put(
+                        NarrationPart.POSITION, Text.translatable("narrator.position.object_list", selectedElementNarrationData.index() + 1, list.size())
+                    );
                 }
 
-                selectedElementNarrationData.selectable.appendNarrations(builder.nextMessage());
+                selectedElementNarrationData.selectable().appendNarrations(builder.nextMessage());
             }
         }
     }

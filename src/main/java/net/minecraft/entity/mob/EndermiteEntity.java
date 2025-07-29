@@ -107,7 +107,7 @@ public class EndermiteEntity extends HostileEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             for (int i = 0; i < 2; i++) {
                 this.getWorld()
                     .addParticleClient(

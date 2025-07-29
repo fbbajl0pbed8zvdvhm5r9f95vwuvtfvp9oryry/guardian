@@ -16,9 +16,8 @@ import org.joml.Matrix4f;
 public record GlyphGuiElementRenderState(Matrix3x2f pose, BakedGlyph.DrawnGlyph instance, @Nullable ScreenRect scissorArea)
     implements SimpleGuiElementRenderState {
     @Override
-    public void setupVertices(VertexConsumer vertices, float depth) {
-        Matrix4f matrix4f = new Matrix4f().mul(this.pose).translate(0.0F, 0.0F, depth);
-        this.instance.glyph().draw(this.instance, matrix4f, vertices, 15728880, true);
+    public void setupVertices(VertexConsumer vertices) {
+        this.instance.glyph().draw(this.instance, new Matrix4f().mul(this.pose), vertices, 15728880, true);
     }
 
     @Override

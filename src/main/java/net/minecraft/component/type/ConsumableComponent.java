@@ -82,7 +82,7 @@ public record ConsumableComponent(
         }
 
         stack.streamAll(Consumable.class).forEach(consumable -> consumable.onConsume(world, user, stack, this));
-        if (!world.isClient) {
+        if (!world.isClient()) {
             this.onConsumeEffects.forEach(effect -> effect.onConsume(world, stack, user));
         }
 

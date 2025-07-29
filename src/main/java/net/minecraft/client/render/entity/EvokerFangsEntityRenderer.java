@@ -3,8 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EvokerFangsEntityModel;
 import net.minecraft.client.render.entity.state.EvokerFangsEntityRenderState;
@@ -23,18 +22,24 @@ public class EvokerFangsEntityRenderer extends EntityRenderer<EvokerFangsEntity,
         this.model = new EvokerFangsEntityModel(context.getPart(EntityModelLayers.EVOKER_FANGS));
     }
 
-    public void render(EvokerFangsEntityRenderState evokerFangsEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(EvokerFangsEntityRenderState evokerFangsEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         float f = evokerFangsEntityRenderState.animationProgress;
         if (f != 0.0F) {
             matrixStack.push();
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F - evokerFangsEntityRenderState.yaw));
             matrixStack.scale(-1.0F, -1.0F, 1.0F);
             matrixStack.translate(0.0F, -1.501F, 0.0F);
-            this.model.setAngles(evokerFangsEntityRenderState);
-            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.model.getLayer(TEXTURE));
-            this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.pushModel(
+                this.model,
+                evokerFangsEntityRenderState,
+                matrixStack,
+                this.model.getLayer(TEXTURE),
+                evokerFangsEntityRenderState.light,
+                OverlayTexture.DEFAULT_UV,
+                evokerFangsEntityRenderState.outlineColor
+            );
             matrixStack.pop();
-            super.render(evokerFangsEntityRenderState, matrixStack, vertexConsumerProvider, i);
+            super.render(evokerFangsEntityRenderState, matrixStack, entityRenderCommandQueue);
         }
     }
 

@@ -3,8 +3,8 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
-import net.minecraft.client.render.entity.model.ArmorEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.model.ZombifiedPiglinEntityModel;
 import net.minecraft.client.render.entity.state.ZombifiedPiglinEntityRenderState;
 import net.minecraft.entity.mob.ZombifiedPiglinEntity;
@@ -18,10 +18,8 @@ public class ZombifiedPiglinEntityRenderer extends BipedEntityRenderer<Zombified
         EntityRendererFactory.Context context,
         EntityModelLayer mainLayer,
         EntityModelLayer babyMainLayer,
-        EntityModelLayer armorInnerLayer,
-        EntityModelLayer armorOuterLayer,
-        EntityModelLayer babyArmorInnerLayer,
-        EntityModelLayer babyArmorOuterLayer
+        EquipmentModelData<EntityModelLayer> equipmentModelData,
+        EquipmentModelData<EntityModelLayer> equipmentModelData2
     ) {
         super(
             context,
@@ -33,10 +31,8 @@ public class ZombifiedPiglinEntityRenderer extends BipedEntityRenderer<Zombified
         this.addFeature(
             new ArmorFeatureRenderer<>(
                 this,
-                new ArmorEntityModel(context.getPart(armorInnerLayer)),
-                new ArmorEntityModel(context.getPart(armorOuterLayer)),
-                new ArmorEntityModel(context.getPart(babyArmorInnerLayer)),
-                new ArmorEntityModel(context.getPart(babyArmorOuterLayer)),
+                EquipmentModelData.mapToEntityModel(equipmentModelData, context.getEntityModels(), ZombifiedPiglinEntityModel::new),
+                EquipmentModelData.mapToEntityModel(equipmentModelData2, context.getEntityModels(), ZombifiedPiglinEntityModel::new),
                 context.getEquipmentRenderer()
             )
         );

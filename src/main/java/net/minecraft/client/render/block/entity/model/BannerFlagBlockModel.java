@@ -13,7 +13,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BannerFlagBlockModel extends Model {
+public class BannerFlagBlockModel extends Model<Float> {
     private final ModelPart flag;
 
     public BannerFlagBlockModel(ModelPart root) {
@@ -32,8 +32,9 @@ public class BannerFlagBlockModel extends Model {
         return TexturedModelData.of(modelData, 64, 64);
     }
 
-    public void sway(float rotation) {
-        this.flag.pitch = (-0.0125F + 0.01F * MathHelper.cos((float) (Math.PI * 2) * rotation)) * (float) Math.PI;
+    public void setAngles(Float float_) {
+        super.setAngles(float_);
+        this.flag.pitch = (-0.0125F + 0.01F * MathHelper.cos((float) (Math.PI * 2) * float_)) * (float) Math.PI;
     }
 }
 

@@ -36,7 +36,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Urls;
-import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -275,12 +274,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
             if (RealmsSelectWorldTemplateScreen.this.currentLink != null) {
                 ConfirmLinkScreen.open(RealmsSelectWorldTemplateScreen.this, RealmsSelectWorldTemplateScreen.this.currentLink);
                 return true;
             } else {
-                return super.mouseClicked(mouseX, mouseY, button);
+                return super.mouseClicked(mouseX, mouseY, button, bl);
             }
         }
 
@@ -316,7 +315,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         private static final Text INFO_TOOLTIP_TEXT = Text.translatable("mco.template.info.tooltip");
         private static final Text TRAILER_TOOLTIP_TEXT = Text.translatable("mco.template.trailer.tooltip");
         public final WorldTemplate mTemplate;
-        private long lastClickTime;
         @Nullable
         private TexturedButtonWidget infoButton;
         @Nullable
@@ -340,23 +338,22 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.mTemplate;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
-            if (Util.getMeasuringTimeMs() - this.lastClickTime < 250L && this.isFocused()) {
+            if (bl && this.isFocused()) {
                 RealmsSelectWorldTemplateScreen.this.callback.accept(this.mTemplate);
             }
 
-            this.lastClickTime = Util.getMeasuringTimeMs();
             if (this.infoButton != null) {
-                this.infoButton.mouseClicked(mouseX, mouseY, button);
+                this.infoButton.mouseClicked(mouseX, mouseY, button, bl);
             }
 
             if (this.trailerButton != null) {
-                this.trailerButton.mouseClicked(mouseX, mouseY, button);
+                this.trailerButton.mouseClicked(mouseX, mouseY, button, bl);
             }
 
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(mouseX, mouseY, button, bl);
         }
 
         @Override

@@ -14,6 +14,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -30,12 +31,14 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
     private static final int GLOWING_BLACK_TEXT_COLOR = -988212;
     private static final int MAX_COLORED_TEXT_OUTLINE_RENDER_DISTANCE = MathHelper.square(16);
     private final TextRenderer textRenderer;
+    private final SpriteHolder field_61778;
 
     public AbstractSignBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this.textRenderer = context.getTextRenderer();
+        this.textRenderer = context.textRenderer();
+        this.field_61778 = context.materials();
     }
 
-    protected abstract Model getModel(BlockState state, WoodType woodType);
+    protected abstract Model.SinglePartModel getModel(BlockState state, WoodType woodType);
 
     protected abstract SpriteIdentifier getTextureId(WoodType woodType);
 
@@ -52,8 +55,8 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
     ) {
         BlockState blockState = signBlockEntity.getCachedState();
         AbstractSignBlock abstractSignBlock = (AbstractSignBlock)blockState.getBlock();
-        Model model = this.getModel(blockState, abstractSignBlock.getWoodType());
-        this.render(signBlockEntity, matrixStack, vertexConsumerProvider, i, j, blockState, abstractSignBlock, abstractSignBlock.getWoodType(), model);
+        Model.SinglePartModel singlePartModel = this.getModel(blockState, abstractSignBlock.getWoodType());
+        this.render(signBlockEntity, matrixStack, vertexConsumerProvider, i, j, blockState, abstractSignBlock, abstractSignBlock.getWoodType(), singlePartModel);
     }
 
     private void render(
@@ -65,11 +68,11 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         BlockState state,
         AbstractSignBlock block,
         WoodType woodType,
-        Model model
+        Model.SinglePartModel singlePartModel
     ) {
         matrices.push();
         this.applyTransforms(matrices, -block.getRotationDegrees(state), state);
-        this.renderSign(matrices, vertexConsumers, light, overlay, woodType, model);
+        this.renderSign(matrices, vertexConsumers, light, overlay, woodType, singlePartModel);
         this.renderText(
             blockEntity.getPos(),
             blockEntity.getFrontText(),
@@ -93,13 +96,15 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         matrices.pop();
     }
 
-    protected void renderSign(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, WoodType woodType, Model model) {
+    protected void renderSign(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumerProvider, int light, int overlay, WoodType woodType, Model.SinglePartModel singlePartModel
+    ) {
         matrices.push();
         float f = this.getSignScale();
         matrices.scale(f, -f, -f);
         SpriteIdentifier spriteIdentifier = this.getTextureId(woodType);
-        VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(vertexConsumers, model::getLayer);
-        model.render(matrices, vertexConsumer, light, overlay);
+        VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(this.field_61778, vertexConsumerProvider, singlePartModel::getLayer);
+        singlePartModel.render(matrices, vertexConsumer, light, overlay);
         matrices.pop();
     }
 

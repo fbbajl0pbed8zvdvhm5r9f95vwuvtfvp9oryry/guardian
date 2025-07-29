@@ -26,7 +26,7 @@ public class DebugStickItem extends Item {
 
     @Override
     public boolean canMine(ItemStack stack, BlockState state, World world, BlockPos pos, LivingEntity user) {
-        if (!world.isClient && user instanceof PlayerEntity playerEntity) {
+        if (!world.isClient() && user instanceof PlayerEntity playerEntity) {
             this.use(playerEntity, state, world, pos, false, stack);
         }
 
@@ -37,7 +37,7 @@ public class DebugStickItem extends Item {
     public ActionResult useOnBlock(ItemUsageContext context) {
         PlayerEntity playerEntity = context.getPlayer();
         World world = context.getWorld();
-        if (!world.isClient && playerEntity != null) {
+        if (!world.isClient() && playerEntity != null) {
             BlockPos blockPos = context.getBlockPos();
             if (!this.use(playerEntity, world.getBlockState(blockPos), world, blockPos, true, context.getStack())) {
                 return ActionResult.FAIL;

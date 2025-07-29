@@ -46,7 +46,7 @@ import net.minecraft.util.math.MathHelper;
  * </div>
  */
 @Environment(EnvType.CLIENT)
-public class VexEntityModel extends EntityModel<VexEntityRenderState> implements ModelWithArms {
+public class VexEntityModel extends EntityModel<VexEntityRenderState> implements ModelWithArms<VexEntityRenderState> {
     private final ModelPart body = this.root.getChild(EntityModelPartNames.BODY);
     private final ModelPart rightArm = this.body.getChild(EntityModelPartNames.RIGHT_ARM);
     private final ModelPart leftArm = this.body.getChild(EntityModelPartNames.LEFT_ARM);
@@ -144,15 +144,14 @@ public class VexEntityModel extends EntityModel<VexEntityRenderState> implements
         }
     }
 
-    @Override
-    public void setArmAngle(Arm arm, MatrixStack matrices) {
+    public void setArmAngle(VexEntityRenderState vexEntityRenderState, Arm arm, MatrixStack matrixStack) {
         boolean bl = arm == Arm.RIGHT;
         ModelPart modelPart = bl ? this.rightArm : this.leftArm;
-        this.root.applyTransform(matrices);
-        this.body.applyTransform(matrices);
-        modelPart.applyTransform(matrices);
-        matrices.scale(0.55F, 0.55F, 0.55F);
-        this.translateForHand(matrices, bl);
+        this.root.applyTransform(matrixStack);
+        this.body.applyTransform(matrixStack);
+        modelPart.applyTransform(matrixStack);
+        matrixStack.scale(0.55F, 0.55F, 0.55F);
+        this.translateForHand(matrixStack, bl);
     }
 
     private void translateForHand(MatrixStack matrices, boolean mainHand) {

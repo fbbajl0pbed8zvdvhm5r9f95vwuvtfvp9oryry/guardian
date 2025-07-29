@@ -67,6 +67,19 @@ public class PointOfInterestTypes {
         .stream()
         .flatMap(block -> block.getStateManager().getStates().stream())
         .collect(ImmutableSet.toImmutableSet());
+    private static final Set<BlockState> field_61256 = ImmutableList.of(
+            Blocks.LIGHTNING_ROD,
+            Blocks.EXPOSED_LIGHTNING_ROD,
+            Blocks.WEATHERED_LIGHTNING_ROD,
+            Blocks.OXIDIZED_LIGHTNING_ROD,
+            Blocks.WAXED_LIGHTNING_ROD,
+            Blocks.WAXED_EXPOSED_LIGHTNING_ROD,
+            Blocks.WAXED_WEATHERED_LIGHTNING_ROD,
+            Blocks.WAXED_OXIDIZED_LIGHTNING_ROD
+        )
+        .stream()
+        .flatMap(block -> block.getStateManager().getStates().stream())
+        .collect(ImmutableSet.toImmutableSet());
     private static final Map<BlockState, RegistryEntry<PointOfInterestType>> POI_STATES_TO_TYPE = Maps.newHashMap();
 
     private static Set<BlockState> getStatesOfBlock(Block block) {
@@ -128,7 +141,7 @@ public class PointOfInterestTypes {
         register(registry, NETHER_PORTAL, getStatesOfBlock(Blocks.NETHER_PORTAL), 0, 1);
         register(registry, LODESTONE, getStatesOfBlock(Blocks.LODESTONE), 0, 1);
         register(registry, TEST_INSTANCE, getStatesOfBlock(Blocks.TEST_INSTANCE_BLOCK), 0, 1);
-        return register(registry, LIGHTNING_ROD, getStatesOfBlock(Blocks.LIGHTNING_ROD), 0, 1);
+        return register(registry, LIGHTNING_ROD, field_61256, 0, 1);
     }
 }
 

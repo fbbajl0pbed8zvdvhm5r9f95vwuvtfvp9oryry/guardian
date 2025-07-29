@@ -2,24 +2,25 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class ItemPickupParticle extends Particle {
     private static final int field_32656 = 3;
-    private final Entity itemEntity;
     private final Entity interactingEntity;
     private int ticksExisted;
-    private final EntityRenderDispatcher dispatcher;
+    private final EntityRenderManager dispatcher;
+    private final EntityRenderState field_61731;
     private double targetX;
     private double targetY;
     private double targetZ;
@@ -27,21 +28,17 @@ public class ItemPickupParticle extends Particle {
     private double lastTargetY;
     private double lastTargetZ;
 
-    public ItemPickupParticle(EntityRenderDispatcher dispatcher, ClientWorld world, Entity itemEntity, Entity interactingEntity) {
+    public ItemPickupParticle(EntityRenderManager dispatcher, ClientWorld world, Entity itemEntity, Entity interactingEntity) {
         this(dispatcher, world, itemEntity, interactingEntity, itemEntity.getVelocity());
     }
 
-    private ItemPickupParticle(EntityRenderDispatcher dispatcher, ClientWorld world, Entity itemEntity, Entity interactingEntity, Vec3d velocity) {
+    private ItemPickupParticle(EntityRenderManager dispatcher, ClientWorld world, Entity itemEntity, Entity interactingEntity, Vec3d velocity) {
         super(world, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), velocity.x, velocity.y, velocity.z);
-        this.itemEntity = this.getOrCopy(itemEntity);
         this.interactingEntity = interactingEntity;
         this.dispatcher = dispatcher;
+        this.field_61731 = dispatcher.getAndUpdateRenderState(itemEntity, 1.0F);
         this.updateTargetPos();
         this.updateLastTargetPos();
-    }
-
-    private Entity getOrCopy(Entity entity) {
-        return !(entity instanceof ItemEntity) ? entity : ((ItemEntity)entity).copy();
     }
 
     @Override
@@ -56,20 +53,18 @@ public class ItemPickupParticle extends Particle {
         double d = MathHelper.lerp(tickProgress, this.lastTargetX, this.targetX);
         double e = MathHelper.lerp(tickProgress, this.lastTargetY, this.targetY);
         double g = MathHelper.lerp(tickProgress, this.lastTargetZ, this.targetZ);
-        double h = MathHelper.lerp(f, this.itemEntity.getX(), d);
-        double i = MathHelper.lerp(f, this.itemEntity.getY(), e);
-        double j = MathHelper.lerp(f, this.itemEntity.getZ(), g);
+        double h = MathHelper.lerp(f, this.field_61731.x, d);
+        double i = MathHelper.lerp(f, this.field_61731.y, e);
+        double j = MathHelper.lerp(f, this.field_61731.z, g);
         Vec3d vec3d = camera.getPos();
         this.dispatcher
             .render(
-                this.itemEntity,
+                this.field_61731,
                 h - vec3d.getX(),
                 i - vec3d.getY(),
                 j - vec3d.getZ(),
-                tickProgress,
                 new MatrixStack(),
-                vertexConsumers,
-                this.dispatcher.getLight(this.itemEntity, tickProgress)
+                MinecraftClient.getInstance().gameRenderer.getEntityRenderCommandQueue()
             );
     }
 

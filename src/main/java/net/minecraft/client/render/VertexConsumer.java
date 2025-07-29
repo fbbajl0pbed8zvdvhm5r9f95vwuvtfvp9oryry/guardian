@@ -290,9 +290,9 @@ public interface VertexConsumer {
         return this.vertex(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
-    default VertexConsumer vertex(Matrix3x2f matrix, float x, float y, float z) {
+    default VertexConsumer vertex(Matrix3x2f matrix, float x, float y) {
         Vector2f vector2f = matrix.transformPosition(x, y, new Vector2f());
-        return this.vertex(vector2f.x(), vector2f.y(), z);
+        return this.vertex(vector2f.x(), vector2f.y(), 0.0F);
     }
 
     default VertexConsumer normal(MatrixStack.Entry matrix, float x, float y, float z) {

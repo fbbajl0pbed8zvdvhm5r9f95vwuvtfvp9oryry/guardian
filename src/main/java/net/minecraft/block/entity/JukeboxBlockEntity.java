@@ -47,7 +47,7 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
     }
 
     public void dropRecord() {
-        if (this.world != null && !this.world.isClient) {
+        if (this.world != null && !this.world.isClient()) {
             BlockPos blockPos = this.getPos();
             ItemStack itemStack = this.getStack();
             if (!itemStack.isEmpty()) {

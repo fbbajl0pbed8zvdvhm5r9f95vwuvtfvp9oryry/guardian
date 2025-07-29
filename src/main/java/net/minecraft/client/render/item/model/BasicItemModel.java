@@ -24,11 +24,11 @@ import net.minecraft.client.render.model.ModelSettings;
 import net.minecraft.client.render.model.ModelTextures;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.util.EntityPos;
 import net.minecraft.util.Identifier;
 import org.joml.Vector3f;
 
@@ -48,7 +48,7 @@ public class BasicItemModel implements ItemModel {
         boolean bl = false;
 
         for (BakedQuad bakedQuad : quads) {
-            if (bakedQuad.sprite().isAnimated()) {
+            if (bakedQuad.sprite().getContents().isAnimated()) {
                 bl = true;
                 break;
             }
@@ -74,7 +74,7 @@ public class BasicItemModel implements ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable LivingEntity user,
+        @Nullable EntityPos pos,
         int seed
     ) {
         state.addModelKey(this);
@@ -90,7 +90,7 @@ public class BasicItemModel implements ItemModel {
         int[] is = layerRenderState.initTints(i);
 
         for (int j = 0; j < i; j++) {
-            int k = this.tints.get(j).getTint(stack, world, user);
+            int k = this.tints.get(j).getTint(stack, world, pos == null ? null : pos.getEntity());
             is[j] = k;
             state.addModelKey(k);
         }

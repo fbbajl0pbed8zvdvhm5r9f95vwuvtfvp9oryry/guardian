@@ -107,6 +107,10 @@ public class Blender {
         this.closeBlendingData = closeBlendingData;
     }
 
+    public boolean isEmpty() {
+        return this.blendingData.isEmpty() && this.closeBlendingData.isEmpty();
+    }
+
     public Blender.BlendResult calculate(int blockX, int blockZ) {
         int i = BiomeCoords.fromBlock(blockX);
         int j = BiomeCoords.fromBlock(blockZ);

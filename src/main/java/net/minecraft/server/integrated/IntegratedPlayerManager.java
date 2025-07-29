@@ -1,6 +1,5 @@
 package net.minecraft.server.integrated;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.net.SocketAddress;
 import javax.annotation.Nullable;
@@ -9,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.CombinedDynamicRegistries;
 import net.minecraft.registry.ServerDynamicRegistryType;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.storage.NbtWriteView;
@@ -30,7 +30,7 @@ public class IntegratedPlayerManager extends PlayerManager {
 
     @Override
     protected void savePlayerData(ServerPlayerEntity player) {
-        if (this.getServer().isHost(player.getGameProfile())) {
+        if (this.getServer().isHost(player.getPlayerConfigEntry())) {
             try (ErrorReporter.Logging logging = new ErrorReporter.Logging(player.getErrorReporterContext(), LOGGER)) {
                 NbtWriteView nbtWriteView = NbtWriteView.create(logging, player.getRegistryManager());
                 player.writeData(nbtWriteView);
@@ -42,10 +42,10 @@ public class IntegratedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public Text checkCanJoin(SocketAddress address, GameProfile profile) {
-        return this.getServer().isHost(profile) && this.getPlayer(profile.getName()) != null
+    public Text checkCanJoin(SocketAddress address, PlayerConfigEntry playerConfigEntry) {
+        return this.getServer().isHost(playerConfigEntry) && this.getPlayer(playerConfigEntry.name()) != null
             ? Text.translatable("multiplayer.disconnect.name_taken")
-            : super.checkCanJoin(address, profile);
+            : super.checkCanJoin(address, playerConfigEntry);
     }
 
     public IntegratedServer getServer() {

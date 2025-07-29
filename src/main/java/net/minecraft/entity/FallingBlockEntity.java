@@ -162,7 +162,7 @@ public class FallingBlockEntity extends Entity {
                         .raycast(
                             new RaycastContext(
                                 new Vec3d(this.lastX, this.lastY, this.lastZ),
-                                this.getPos(),
+                                this.comp_4424(),
                                 RaycastContext.ShapeType.COLLIDER,
                                 RaycastContext.FluidHandling.SOURCE_ONLY,
                                 this

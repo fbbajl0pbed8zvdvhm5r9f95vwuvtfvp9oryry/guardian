@@ -14,7 +14,7 @@ public class StrayEntityRenderer extends AbstractSkeletonEntityRenderer<StrayEnt
     private static final Identifier OVERLAY_TEXTURE = Identifier.ofVanilla("textures/entity/skeleton/stray_overlay.png");
 
     public StrayEntityRenderer(EntityRendererFactory.Context context) {
-        super(context, EntityModelLayers.STRAY, EntityModelLayers.STRAY_INNER_ARMOR, EntityModelLayers.STRAY_OUTER_ARMOR);
+        super(context, EntityModelLayers.STRAY, EntityModelLayers.STRAY_EQUIPMENT);
         this.addFeature(new SkeletonOverlayFeatureRenderer<>(this, context.getEntityModels(), EntityModelLayers.STRAY_OUTER, OVERLAY_TEXTURE));
     }
 

@@ -144,7 +144,6 @@ public class RealmsMainScreen extends RealmsScreen {
     private volatile boolean trialAvailable;
     @Nullable
     private volatile String newsLink;
-    long lastPlayButtonClickTime;
     final List<RealmsNotification> notifications = new ArrayList<>();
     private ButtonWidget purchaseButton;
     private RealmsMainScreen.NotificationButtonWidget inviteButton;
@@ -1085,15 +1084,11 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
             if (this.server.state == RealmsServer.State.UNINITIALIZED) {
                 this.createRealm();
-            } else if (this.server.shouldAllowPlay()) {
-                if (Util.getMeasuringTimeMs() - RealmsMainScreen.this.lastPlayButtonClickTime < 250L && this.isFocused()) {
-                    this.play();
-                }
-
-                RealmsMainScreen.this.lastPlayButtonClickTime = Util.getMeasuringTimeMs();
+            } else if (this.server.shouldAllowPlay() && bl && this.isFocused()) {
+                this.play();
             }
 
             return true;
@@ -1163,7 +1158,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
             this.showPopup();
             return true;
         }
@@ -1213,9 +1208,9 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            this.button.mouseClicked(mouseX, mouseY, button);
-            return super.mouseClicked(mouseX, mouseY, button);
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+            this.button.mouseClicked(mouseX, mouseY, button, bl);
+            return super.mouseClicked(mouseX, mouseY, button, bl);
         }
 
         @Override
@@ -1327,12 +1322,12 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
             if (this.dismissButton != null) {
-                this.dismissButton.mouseClicked(mouseX, mouseY, button);
+                this.dismissButton.mouseClicked(mouseX, mouseY, button, bl);
             }
 
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(mouseX, mouseY, button, bl);
         }
 
         @Override

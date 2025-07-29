@@ -1,9 +1,11 @@
 package net.minecraft.inventory;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -141,7 +143,7 @@ public interface Inventory extends Clearable, Iterable<ItemStack> {
      * other implementations can (and the vanilla code does) assume that the method is called
      * in the server.
      */
-    default void onOpen(PlayerEntity player) {
+    default void onOpen(ContainerUser user) {
     }
 
     /**
@@ -154,7 +156,11 @@ public interface Inventory extends Clearable, Iterable<ItemStack> {
      * other implementations can (and the vanilla code does) assume that the method is called
      * in the server.
      */
-    default void onClose(PlayerEntity player) {
+    default void onClose(ContainerUser user) {
+    }
+
+    default List<ContainerUser> getViewingUsers() {
+        return List.of();
     }
 
     /**

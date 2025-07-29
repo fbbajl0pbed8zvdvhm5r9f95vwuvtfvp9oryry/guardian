@@ -66,13 +66,13 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     public void tick() {
         Entity entity = this.getOwner();
         this.applyDrag();
-        if (this.getWorld().isClient || (entity == null || !entity.isRemoved()) && this.getWorld().isChunkLoaded(this.getBlockPos())) {
+        if (this.getWorld().isClient() || (entity == null || !entity.isRemoved()) && this.getWorld().isChunkLoaded(this.getBlockPos())) {
             HitResult hitResult = ProjectileUtil.getCollision(this, this::canHit, this.getRaycastShapeType());
             Vec3d vec3d;
             if (hitResult.getType() != HitResult.Type.MISS) {
                 vec3d = hitResult.getPos();
             } else {
-                vec3d = this.getPos().add(this.getVelocity());
+                vec3d = this.comp_4424().add(this.getVelocity());
             }
 
             ProjectileUtil.setRotationFromVelocity(this, 0.2F);
@@ -95,7 +95,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
 
     private void applyDrag() {
         Vec3d vec3d = this.getVelocity();
-        Vec3d vec3d2 = this.getPos();
+        Vec3d vec3d2 = this.comp_4424();
         float g;
         if (this.isTouchingWater()) {
             for (int i = 0; i < 4; i++) {
@@ -116,7 +116,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
 
     private void addParticles() {
         ParticleEffect particleEffect = this.getParticleType();
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.comp_4424();
         if (particleEffect != null) {
             this.getWorld().addParticleClient(particleEffect, vec3d.x, vec3d.y + 0.5, vec3d.z, 0.0, 0.0, 0.0);
         }

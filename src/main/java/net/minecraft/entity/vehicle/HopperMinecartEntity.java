@@ -94,7 +94,7 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     }
 
     private void tickHopper() {
-        if (!this.getWorld().isClient && this.isAlive() && this.isEnabled() && !this.hopperTicked && this.canOperate()) {
+        if (!this.getWorld().isClient() && this.isAlive() && this.isEnabled() && !this.hopperTicked && this.canOperate()) {
             this.hopperTicked = true;
             this.markDirty();
         }

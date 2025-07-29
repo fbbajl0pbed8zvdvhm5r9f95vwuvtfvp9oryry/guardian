@@ -7,13 +7,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.model.Baker;
 import net.minecraft.client.render.model.ResolvableModel;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.ContextSwapper;
+import net.minecraft.util.EntityPos;
 
 @Environment(EnvType.CLIENT)
 public interface ItemModel {
@@ -23,12 +25,14 @@ public interface ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable LivingEntity user,
+        @Nullable EntityPos pos,
         int seed
     );
 
     @Environment(EnvType.CLIENT)
-    record BakeContext(Baker blockModelBaker, LoadedEntityModels entityModelSet, ItemModel missingItemModel, @Nullable ContextSwapper contextSwapper) {
+    record BakeContext(
+        Baker blockModelBaker, LoadedEntityModels entityModelSet, SpriteHolder materials, ItemModel missingItemModel, @Nullable ContextSwapper contextSwapper
+    ) implements SpecialModelRenderer.BakeContext {
     }
 
     @Environment(EnvType.CLIENT)

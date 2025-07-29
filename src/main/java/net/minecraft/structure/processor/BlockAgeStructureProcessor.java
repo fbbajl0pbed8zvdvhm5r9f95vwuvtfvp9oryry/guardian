@@ -48,11 +48,11 @@ public class BlockAgeStructureProcessor extends StructureProcessor {
         if (blockState.isOf(Blocks.STONE_BRICKS) || blockState.isOf(Blocks.STONE) || blockState.isOf(Blocks.CHISELED_STONE_BRICKS)) {
             blockState2 = this.processBlocks(random);
         } else if (blockState.isIn(BlockTags.STAIRS)) {
-            blockState2 = this.processStairs(random, currentBlockInfo.state());
+            blockState2 = this.processStairs(blockState, random);
         } else if (blockState.isIn(BlockTags.SLABS)) {
-            blockState2 = this.processSlabs(random);
+            blockState2 = this.processSlabs(blockState, random);
         } else if (blockState.isIn(BlockTags.WALLS)) {
-            blockState2 = this.processWalls(random);
+            blockState2 = this.processWalls(blockState, random);
         } else if (blockState.isOf(Blocks.OBSIDIAN)) {
             blockState2 = this.processObsidian(random);
         }
@@ -74,28 +74,25 @@ public class BlockAgeStructureProcessor extends StructureProcessor {
     }
 
     @Nullable
-    private BlockState processStairs(Random random, BlockState state) {
-        Direction direction = state.get(StairsBlock.FACING);
-        BlockHalf blockHalf = state.get(StairsBlock.HALF);
+    private BlockState processStairs(BlockState blockState, Random random) {
         if (random.nextFloat() >= 0.5F) {
             return null;
         }
 
         BlockState[] blockStates = new BlockState[]{
-            Blocks.MOSSY_STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING, direction).with(StairsBlock.HALF, blockHalf),
-            Blocks.MOSSY_STONE_BRICK_SLAB.getDefaultState()
+            Blocks.MOSSY_STONE_BRICK_STAIRS.getStateWithProperties(blockState), Blocks.MOSSY_STONE_BRICK_SLAB.getDefaultState()
         };
         return this.process(random, AGEABLE_SLABS, blockStates);
     }
 
     @Nullable
-    private BlockState processSlabs(Random random) {
-        return random.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_SLAB.getDefaultState() : null;
+    private BlockState processSlabs(BlockState blockState, Random random) {
+        return random.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_SLAB.getStateWithProperties(blockState) : null;
     }
 
     @Nullable
-    private BlockState processWalls(Random random) {
-        return random.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_WALL.getDefaultState() : null;
+    private BlockState processWalls(BlockState blockState, Random random) {
+        return random.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_WALL.getStateWithProperties(blockState) : null;
     }
 
     @Nullable

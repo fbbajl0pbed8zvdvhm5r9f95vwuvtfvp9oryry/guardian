@@ -221,7 +221,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             this.ticksUnderwater++;
         }
 
-        if (!this.getWorld().isClient && this.ticksUnderwater >= 60.0F) {
+        if (!this.getWorld().isClient() && this.ticksUnderwater >= 60.0F) {
             this.removeAllPassengers();
         }
 
@@ -241,7 +241,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             }
 
             this.updateVelocity();
-            if (this.getWorld().isClient) {
+            if (this.getWorld().isClient()) {
                 this.updatePaddles();
                 this.getWorld().sendPacket(new BoatPaddleStateC2SPacket(this.isPaddleMoving(0), this.isPaddleMoving(1)));
             }
@@ -287,7 +287,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
         List<Entity> list = this.getWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2F, -0.01F, 0.2F), EntityPredicates.canBePushedBy(this));
         if (!list.isEmpty()) {
-            boolean bl = !this.getWorld().isClient && !(this.getControllingPassenger() instanceof PlayerEntity);
+            boolean bl = !this.getWorld().isClient() && !(this.getControllingPassenger() instanceof PlayerEntity);
 
             for (Entity entity : list) {
                 if (!entity.hasPassenger(this)) {
@@ -309,7 +309,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     }
 
     private void handleBubbleColumn() {
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             int i = this.getBubbleWobbleTicks();
             if (i > 0) {
                 this.bubbleWobbleStrength += 0.05F;
@@ -713,7 +713,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         if (actionResult != ActionResult.PASS) {
             return actionResult;
         } else {
-            return player.shouldCancelInteraction() || !(this.ticksUnderwater < 60.0F) || !this.getWorld().isClient && !player.startRiding(this)
+            return player.shouldCancelInteraction() || !(this.ticksUnderwater < 60.0F) || !this.getWorld().isClient() && !player.startRiding(this)
                 ? ActionResult.PASS
                 : ActionResult.SUCCESS;
         }
@@ -721,7 +721,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        if (!this.getWorld().isClient && reason.shouldDestroy() && this.isLeashed()) {
+        if (!this.getWorld().isClient() && reason.shouldDestroy() && this.isLeashed()) {
             this.detachLeash();
         }
 

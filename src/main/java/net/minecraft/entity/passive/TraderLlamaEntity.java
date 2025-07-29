@@ -77,7 +77,7 @@ public class TraderLlamaEntity extends LlamaEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.tryDespawn();
         }
     }

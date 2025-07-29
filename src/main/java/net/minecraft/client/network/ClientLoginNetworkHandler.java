@@ -26,6 +26,7 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.PacketCallbacks;
@@ -70,6 +71,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     private final Duration worldLoadTime;
     @Nullable
     private String minigameName;
+    private final ClientChunkLoadProgress field_61722;
     private final Map<Identifier, byte[]> serverCookies;
     private final boolean hasCookies;
     private final AtomicReference<ClientLoginNetworkHandler.State> state = new AtomicReference<>(ClientLoginNetworkHandler.State.CONNECTING);
@@ -82,6 +84,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
         boolean newWorld,
         @Nullable Duration worldLoadTime,
         Consumer<Text> statusConsumer,
+        ClientChunkLoadProgress clientChunkLoadProgress,
         @Nullable CookieStorage cookieStorage
     ) {
         this.connection = connection;
@@ -91,6 +94,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
         this.statusConsumer = statusConsumer;
         this.newWorld = newWorld;
         this.worldLoadTime = worldLoadTime;
+        this.field_61722 = clientChunkLoadProgress;
         this.serverCookies = cookieStorage != null ? new HashMap<>(cookieStorage.cookies()) : new HashMap<>();
         this.hasCookies = cookieStorage != null;
     }
@@ -183,6 +187,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
                     this.client,
                     this.connection,
                     new ClientConnectionState(
+                        this.field_61722,
                         gameProfile,
                         this.client.getTelemetryManager().createWorldSession(this.newWorld, this.worldLoadTime, this.minigameName),
                         ClientDynamicRegistryType.createCombinedDynamicRegistries().getCombinedRegistryManager(),

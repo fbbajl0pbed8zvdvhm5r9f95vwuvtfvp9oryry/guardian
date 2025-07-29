@@ -35,7 +35,19 @@ import org.slf4j.Logger;
 public class BlockEntityType<T extends BlockEntity> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final BlockEntityType<FurnaceBlockEntity> FURNACE = create("furnace", FurnaceBlockEntity::new, Blocks.FURNACE);
-    public static final BlockEntityType<ChestBlockEntity> CHEST = create("chest", ChestBlockEntity::new, Blocks.CHEST);
+    public static final BlockEntityType<ChestBlockEntity> CHEST = create(
+        "chest",
+        ChestBlockEntity::new,
+        Blocks.CHEST,
+        Blocks.COPPER_CHEST,
+        Blocks.EXPOSED_COPPER_CHEST,
+        Blocks.WEATHERED_COPPER_CHEST,
+        Blocks.OXIDIZED_COPPER_CHEST,
+        Blocks.WAXED_COPPER_CHEST,
+        Blocks.WAXED_EXPOSED_COPPER_CHEST,
+        Blocks.WAXED_WEATHERED_COPPER_CHEST,
+        Blocks.WAXED_OXIDIZED_COPPER_CHEST
+    );
     public static final BlockEntityType<TrappedChestBlockEntity> TRAPPED_CHEST = create("trapped_chest", TrappedChestBlockEntity::new, Blocks.TRAPPED_CHEST);
     public static final BlockEntityType<EnderChestBlockEntity> ENDER_CHEST = create("ender_chest", EnderChestBlockEntity::new, Blocks.ENDER_CHEST);
     public static final BlockEntityType<JukeboxBlockEntity> JUKEBOX = create("jukebox", JukeboxBlockEntity::new, Blocks.JUKEBOX);
@@ -237,6 +249,22 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<ChiseledBookshelfBlockEntity> CHISELED_BOOKSHELF = create(
         "chiseled_bookshelf", ChiseledBookshelfBlockEntity::new, Blocks.CHISELED_BOOKSHELF
     );
+    public static final BlockEntityType<ShelfBlockEntity> SHELF = create(
+        "shelf",
+        ShelfBlockEntity::new,
+        Blocks.ACACIA_SHELF,
+        Blocks.BAMBOO_SHELF,
+        Blocks.BIRCH_SHELF,
+        Blocks.CHERRY_SHELF,
+        Blocks.CRIMSON_SHELF,
+        Blocks.DARK_OAK_SHELF,
+        Blocks.JUNGLE_SHELF,
+        Blocks.MANGROVE_SHELF,
+        Blocks.OAK_SHELF,
+        Blocks.PALE_OAK_SHELF,
+        Blocks.SPRUCE_SHELF,
+        Blocks.WARPED_SHELF
+    );
     public static final BlockEntityType<BrushableBlockEntity> BRUSHABLE_BLOCK = create(
         "brushable_block", BrushableBlockEntity::new, Blocks.SUSPICIOUS_SAND, Blocks.SUSPICIOUS_GRAVEL
     );
@@ -247,6 +275,18 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<TestBlockEntity> TEST_BLOCK = create("test_block", TestBlockEntity::new, Blocks.TEST_BLOCK);
     public static final BlockEntityType<TestInstanceBlockEntity> TEST_INSTANCE_BLOCK = create(
         "test_instance_block", TestInstanceBlockEntity::new, Blocks.TEST_INSTANCE_BLOCK
+    );
+    public static final BlockEntityType<CopperGolemStatueBlockEntity> COPPER_GOLEM_STATUE = create(
+        "copper_golem_statue",
+        CopperGolemStatueBlockEntity::new,
+        Blocks.COPPER_GOLEM_STATUE,
+        Blocks.EXPOSED_COPPER_GOLEM_STATUE,
+        Blocks.WEATHERED_COPPER_GOLEM_STATUE,
+        Blocks.OXIDIZED_COPPER_GOLEM_STATUE,
+        Blocks.WAXED_COPPER_GOLEM_STATUE,
+        Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE,
+        Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE,
+        Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE
     );
     private static final Set<BlockEntityType<?>> POTENTIALLY_EXECUTES_COMMANDS = Set.of(COMMAND_BLOCK, LECTERN, SIGN, HANGING_SIGN, MOB_SPAWNER, TRIAL_SPAWNER);
     private final BlockEntityType.BlockEntityFactory<? extends T> factory;

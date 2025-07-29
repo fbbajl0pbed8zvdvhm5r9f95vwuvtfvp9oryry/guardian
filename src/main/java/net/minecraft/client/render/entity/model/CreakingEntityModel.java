@@ -1,6 +1,6 @@
 package net.minecraft.client.render.entity.model;
 
-import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelData;
@@ -15,9 +15,7 @@ import net.minecraft.client.render.entity.state.CreakingEntityRenderState;
 
 @Environment(EnvType.CLIENT)
 public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> {
-    public static final List<ModelPart> INACTIVE_EMISSIVE_PARTS = List.of();
     private final ModelPart head;
-    private final List<ModelPart> activeEmissiveParts;
     private final Animation walkingAnimation;
     private final Animation attackingAnimation;
     private final Animation invulnerableAnimation;
@@ -28,7 +26,6 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
         ModelPart modelPart2 = modelPart.getChild(EntityModelPartNames.ROOT);
         ModelPart modelPart3 = modelPart2.getChild(EntityModelPartNames.UPPER_BODY);
         this.head = modelPart3.getChild(EntityModelPartNames.HEAD);
-        this.activeEmissiveParts = List.of(this.head);
         this.walkingAnimation = CreakingAnimations.WALKING.createAnimation(modelPart2);
         this.attackingAnimation = CreakingAnimations.ATTACKING.createAnimation(modelPart2);
         this.invulnerableAnimation = CreakingAnimations.INVULNERABLE.createAnimation(modelPart2);
@@ -100,6 +97,12 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
         return TexturedModelData.of(modelData, 64, 64);
     }
 
+    public static TexturedModelData getEyesTexturedModelData() {
+        ModelData modelData = getModelData();
+        modelData.getRoot().resetChildrenExceptExact(Set.of("head"));
+        return TexturedModelData.of(modelData, 64, 64);
+    }
+
     public void setAngles(CreakingEntityRenderState creakingEntityRenderState) {
         super.setAngles(creakingEntityRenderState);
         this.head.pitch = creakingEntityRenderState.pitch * (float) (Math.PI / 180.0);
@@ -111,10 +114,6 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
         this.attackingAnimation.apply(creakingEntityRenderState.attackAnimationState, creakingEntityRenderState.age);
         this.invulnerableAnimation.apply(creakingEntityRenderState.invulnerableAnimationState, creakingEntityRenderState.age);
         this.crumblingAnimation.apply(creakingEntityRenderState.crumblingAnimationState, creakingEntityRenderState.age);
-    }
-
-    public List<ModelPart> getEmissiveParts(CreakingEntityRenderState state) {
-        return !state.glowingEyes ? INACTIVE_EMISSIVE_PARTS : this.activeEmissiveParts;
     }
 }
 

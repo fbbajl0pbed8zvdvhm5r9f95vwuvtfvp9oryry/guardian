@@ -154,12 +154,6 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     @Override
     protected void dropEquipment(ServerWorld world, DamageSource source, boolean causedByPlayer) {
         super.dropEquipment(world, source, causedByPlayer);
-        if (source.getAttacker() instanceof CreeperEntity creeperEntity && creeperEntity.shouldDropHead()) {
-            ItemStack itemStack = new ItemStack(Items.PIGLIN_HEAD);
-            creeperEntity.onHeadDropped();
-            this.dropStack(world, itemStack);
-        }
-
         this.inventory.clearToList().forEach(stack -> this.dropStack(world, stack));
     }
 
@@ -214,11 +208,6 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
         this.initEquipment(random, difficulty);
         this.updateEnchantments(world, random, difficulty);
         return super.initialize(world, difficulty, spawnReason, entityData);
-    }
-
-    @Override
-    protected boolean isDisallowedInPeaceful() {
-        return false;
     }
 
     @Override
@@ -278,7 +267,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     @Override
     public void setBaby(boolean baby) {
         this.getDataTracker().set(BABY, baby);
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             EntityAttributeInstance entityAttributeInstance = this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
             entityAttributeInstance.removeModifier(BABY_SPEED_BOOST.id());
             if (baby) {
@@ -440,12 +429,12 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force) {
+    public boolean startRiding(Entity entity, boolean force, boolean bl) {
         if (this.isBaby() && entity.getType() == EntityType.HOGLIN) {
             entity = this.getTopMostPassenger(entity, 3);
         }
 
-        return super.startRiding(entity, force);
+        return super.startRiding(entity, force, bl);
     }
 
     /**
@@ -463,7 +452,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.getWorld().isClient ? null : PiglinBrain.getCurrentActivitySound(this).orElse(null);
+        return this.getWorld().isClient() ? null : PiglinBrain.getCurrentActivitySound(this).orElse(null);
     }
 
     @Override

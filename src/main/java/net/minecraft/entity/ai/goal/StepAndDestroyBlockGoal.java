@@ -78,7 +78,7 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
             if (this.counter > 0) {
                 Vec3d vec3d = this.stepAndDestroyMob.getVelocity();
                 this.stepAndDestroyMob.setVelocity(vec3d.x, 0.3, vec3d.z);
-                if (!world.isClient) {
+                if (!world.isClient()) {
                     double d = 0.08;
                     ((ServerWorld)world)
                         .spawnParticles(
@@ -105,7 +105,7 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
 
             if (this.counter > 60) {
                 world.removeBlock(blockPos2, false);
-                if (!world.isClient) {
+                if (!world.isClient()) {
                     for (int i = 0; i < 20; i++) {
                         double e = random.nextGaussian() * 0.02;
                         double f = random.nextGaussian() * 0.02;

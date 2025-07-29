@@ -7,13 +7,13 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.TranslucentBlock;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.FluidTags;
@@ -32,12 +32,12 @@ public class FluidRenderer {
     private final Sprite[] waterSprites = new Sprite[2];
     private Sprite waterOverlaySprite;
 
-    protected void onResourceReload() {
-        this.lavaSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.LAVA.getDefaultState()).particleSprite();
-        this.lavaSprites[1] = ModelBaker.LAVA_FLOW.getSprite();
-        this.waterSprites[0] = MinecraftClient.getInstance().getBakedModelManager().getBlockModels().getModel(Blocks.WATER.getDefaultState()).particleSprite();
-        this.waterSprites[1] = ModelBaker.WATER_FLOW.getSprite();
-        this.waterOverlaySprite = ModelBaker.WATER_OVERLAY.getSprite();
+    protected void onResourceReload(BlockModels blockModels, SpriteHolder spriteHolder) {
+        this.lavaSprites[0] = blockModels.getModel(Blocks.LAVA.getDefaultState()).particleSprite();
+        this.lavaSprites[1] = spriteHolder.getSprite(ModelBaker.LAVA_FLOW);
+        this.waterSprites[0] = blockModels.getModel(Blocks.WATER.getDefaultState()).particleSprite();
+        this.waterSprites[1] = spriteHolder.getSprite(ModelBaker.WATER_FLOW);
+        this.waterOverlaySprite = spriteHolder.getSprite(ModelBaker.WATER_OVERLAY);
     }
 
     private static boolean isSameFluid(FluidState a, FluidState b) {

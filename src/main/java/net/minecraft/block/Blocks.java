@@ -1180,6 +1180,126 @@ public class Blocks {
             .sounds(BlockSoundGroup.CHISELED_BOOKSHELF)
             .burnable()
     );
+    public static final Block ACACIA_SHELF = register(
+        "acacia_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block BAMBOO_SHELF = register(
+        "bamboo_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block BIRCH_SHELF = register(
+        "birch_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block CHERRY_SHELF = register(
+        "cherry_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block CRIMSON_SHELF = register(
+        "crimson_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block DARK_OAK_SHELF = register(
+        "dark_oak_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block JUNGLE_SHELF = register(
+        "jungle_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block MANGROVE_SHELF = register(
+        "mangrove_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block OAK_SHELF = register(
+        "oak_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block PALE_OAK_SHELF = register(
+        "pale_oak_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block SPRUCE_SHELF = register(
+        "spruce_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
+    public static final Block WARPED_SHELF = register(
+        "warped_shelf",
+        ShelfBlock::new,
+        AbstractBlock.Settings.create()
+            .mapColor(MapColor.OAK_TAN)
+            .instrument(NoteBlockInstrument.BASS)
+            .sounds(BlockSoundGroup.SHELF)
+            .burnable()
+            .strength(2.0F, 3.0F)
+    );
     public static final Block MOSSY_COBBLESTONE = register(
         "mossy_cobblestone",
         AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresTool().strength(2.0F, 6.0F)
@@ -1249,7 +1369,7 @@ public class Blocks {
     public static final Block OAK_STAIRS = registerOldStairsBlock("oak_stairs", OAK_PLANKS);
     public static final Block CHEST = register(
         "chest",
-        settings -> new ChestBlock(() -> BlockEntityType.CHEST, settings),
+        settings -> new ChestBlock(() -> BlockEntityType.CHEST, SoundEvents.BLOCK_CHEST_OPEN, SoundEvents.BLOCK_CHEST_CLOSE, settings),
         AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).instrument(NoteBlockInstrument.BASS).strength(2.5F).sounds(BlockSoundGroup.WOOD).burnable()
     );
     public static final Block REDSTONE_WIRE = register(
@@ -6283,10 +6403,134 @@ public class Blocks {
     public static final Block WAXED_OXIDIZED_COPPER_BULB = register(
         "waxed_oxidized_copper_bulb", BulbBlock::new, AbstractBlock.Settings.copy(OXIDIZED_COPPER_BULB)
     );
+    public static final Block COPPER_CHEST = register(
+        "copper_chest",
+        settings -> new OxidizableCopperChestBlock(
+            Oxidizable.OxidationLevel.UNAFFECTED, SoundEvents.BLOCK_COPPER_CHEST_OPEN, SoundEvents.BLOCK_COPPER_CHEST_CLOSE, settings
+        ),
+        AbstractBlock.Settings.create()
+            .mapColor(COPPER_BLOCK.getDefaultMapColor())
+            .strength(3.0F, 6.0F)
+            .resistance(2.5F)
+            .sounds(BlockSoundGroup.COPPER)
+            .requiresTool()
+    );
+    public static final Block EXPOSED_COPPER_CHEST = register(
+        "exposed_copper_chest",
+        settings -> new OxidizableCopperChestBlock(
+            Oxidizable.OxidationLevel.EXPOSED, SoundEvents.BLOCK_COPPER_CHEST_OPEN, SoundEvents.BLOCK_COPPER_CHEST_CLOSE, settings
+        ),
+        AbstractBlock.Settings.copy(COPPER_CHEST).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+    );
+    public static final Block WEATHERED_COPPER_CHEST = register(
+        "weathered_copper_chest",
+        settings -> new OxidizableCopperChestBlock(
+            Oxidizable.OxidationLevel.WEATHERED, SoundEvents.BLOCK_COPPER_CHEST_WEATHERED_OPEN, SoundEvents.BLOCK_COPPER_CHEST_WEATHERED_CLOSE, settings
+        ),
+        AbstractBlock.Settings.copy(COPPER_CHEST).mapColor(MapColor.DARK_AQUA)
+    );
+    public static final Block OXIDIZED_COPPER_CHEST = register(
+        "oxidized_copper_chest",
+        settings -> new OxidizableCopperChestBlock(
+            Oxidizable.OxidationLevel.OXIDIZED, SoundEvents.BLOCK_COPPER_CHEST_OXIDIZED_OPEN, SoundEvents.BLOCK_COPPER_CHEST_OXIDIZED_CLOSE, settings
+        ),
+        AbstractBlock.Settings.copy(COPPER_CHEST).mapColor(MapColor.TEAL)
+    );
+    public static final Block WAXED_COPPER_CHEST = register(
+        "waxed_copper_chest",
+        settings -> new CopperChestBlock(
+            Oxidizable.OxidationLevel.UNAFFECTED, SoundEvents.BLOCK_COPPER_CHEST_OPEN, SoundEvents.BLOCK_COPPER_CHEST_CLOSE, settings
+        ),
+        AbstractBlock.Settings.copy(COPPER_CHEST)
+    );
+    public static final Block WAXED_EXPOSED_COPPER_CHEST = register(
+        "waxed_exposed_copper_chest",
+        settings -> new CopperChestBlock(Oxidizable.OxidationLevel.EXPOSED, SoundEvents.BLOCK_COPPER_CHEST_OPEN, SoundEvents.BLOCK_COPPER_CHEST_CLOSE, settings),
+        AbstractBlock.Settings.copy(EXPOSED_COPPER_CHEST)
+    );
+    public static final Block WAXED_WEATHERED_COPPER_CHEST = register(
+        "waxed_weathered_copper_chest",
+        settings -> new CopperChestBlock(
+            Oxidizable.OxidationLevel.WEATHERED, SoundEvents.BLOCK_COPPER_CHEST_WEATHERED_OPEN, SoundEvents.BLOCK_COPPER_CHEST_WEATHERED_CLOSE, settings
+        ),
+        AbstractBlock.Settings.copy(WEATHERED_COPPER_CHEST)
+    );
+    public static final Block WAXED_OXIDIZED_COPPER_CHEST = register(
+        "waxed_oxidized_copper_chest",
+        settings -> new CopperChestBlock(
+            Oxidizable.OxidationLevel.OXIDIZED, SoundEvents.BLOCK_COPPER_CHEST_OXIDIZED_OPEN, SoundEvents.BLOCK_COPPER_CHEST_OXIDIZED_CLOSE, settings
+        ),
+        AbstractBlock.Settings.copy(OXIDIZED_COPPER_CHEST)
+    );
+    public static final Block COPPER_GOLEM_STATUE = register(
+        "copper_golem_statue",
+        settings -> new OxidizableCopperGolemStatueBlock(Oxidizable.OxidationLevel.UNAFFECTED, settings),
+        AbstractBlock.Settings.create().mapColor(COPPER_BLOCK.getDefaultMapColor()).strength(3.0F, 6.0F).sounds(BlockSoundGroup.COPPER_GOLEM_STATUE)
+    );
+    public static final Block EXPOSED_COPPER_GOLEM_STATUE = register(
+        "exposed_copper_golem_statue",
+        settings -> new OxidizableCopperGolemStatueBlock(Oxidizable.OxidationLevel.EXPOSED, settings),
+        AbstractBlock.Settings.copy(COPPER_CHEST).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+    );
+    public static final Block WEATHERED_COPPER_GOLEM_STATUE = register(
+        "weathered_copper_golem_statue",
+        settings -> new OxidizableCopperGolemStatueBlock(Oxidizable.OxidationLevel.WEATHERED, settings),
+        AbstractBlock.Settings.copy(COPPER_CHEST).mapColor(MapColor.DARK_AQUA)
+    );
+    public static final Block OXIDIZED_COPPER_GOLEM_STATUE = register(
+        "oxidized_copper_golem_statue",
+        settings -> new OxidizableCopperGolemStatueBlock(Oxidizable.OxidationLevel.OXIDIZED, settings),
+        AbstractBlock.Settings.copy(COPPER_CHEST).mapColor(MapColor.TEAL)
+    );
+    public static final Block WAXED_COPPER_GOLEM_STATUE = register(
+        "waxed_copper_golem_statue",
+        settings -> new CopperGolemStatueBlock(Oxidizable.OxidationLevel.UNAFFECTED, settings),
+        AbstractBlock.Settings.copy(COPPER_GOLEM_STATUE)
+    );
+    public static final Block WAXED_EXPOSED_COPPER_GOLEM_STATUE = register(
+        "waxed_exposed_copper_golem_statue",
+        settings -> new CopperGolemStatueBlock(Oxidizable.OxidationLevel.EXPOSED, settings),
+        AbstractBlock.Settings.copy(EXPOSED_COPPER_GOLEM_STATUE)
+    );
+    public static final Block WAXED_WEATHERED_COPPER_GOLEM_STATUE = register(
+        "waxed_weathered_copper_golem_statue",
+        settings -> new CopperGolemStatueBlock(Oxidizable.OxidationLevel.WEATHERED, settings),
+        AbstractBlock.Settings.copy(WEATHERED_COPPER_GOLEM_STATUE)
+    );
+    public static final Block WAXED_OXIDIZED_COPPER_GOLEM_STATUE = register(
+        "waxed_oxidized_copper_golem_statue",
+        settings -> new CopperGolemStatueBlock(Oxidizable.OxidationLevel.OXIDIZED, settings),
+        AbstractBlock.Settings.copy(OXIDIZED_COPPER_GOLEM_STATUE)
+    );
     public static final Block LIGHTNING_ROD = register(
         "lightning_rod",
-        LightningRodBlock::new,
+        settings -> new OxidizableLightningRodBlock(Oxidizable.OxidationLevel.UNAFFECTED, settings),
         AbstractBlock.Settings.create().mapColor(MapColor.ORANGE).solid().requiresTool().strength(3.0F, 6.0F).sounds(BlockSoundGroup.COPPER).nonOpaque()
+    );
+    public static final Block EXPOSED_LIGHTNING_ROD = register(
+        "exposed_lightning_rod",
+        settings -> new OxidizableLightningRodBlock(Oxidizable.OxidationLevel.EXPOSED, settings),
+        AbstractBlock.Settings.copy(LIGHTNING_ROD).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+    );
+    public static final Block WEATHERED_LIGHTNING_ROD = register(
+        "weathered_lightning_rod",
+        settings -> new OxidizableLightningRodBlock(Oxidizable.OxidationLevel.WEATHERED, settings),
+        AbstractBlock.Settings.copy(LIGHTNING_ROD).mapColor(MapColor.DARK_AQUA)
+    );
+    public static final Block OXIDIZED_LIGHTNING_ROD = register(
+        "oxidized_lightning_rod",
+        settings -> new OxidizableLightningRodBlock(Oxidizable.OxidationLevel.OXIDIZED, settings),
+        AbstractBlock.Settings.copy(LIGHTNING_ROD).mapColor(MapColor.TEAL)
+    );
+    public static final Block WAXED_LIGHTNING_ROD = register("waxed_lightning_rod", LightningRodBlock::new, AbstractBlock.Settings.copy(LIGHTNING_ROD));
+    public static final Block WAXED_EXPOSED_LIGHTNING_ROD = register(
+        "waxed_exposed_lightning_rod", LightningRodBlock::new, AbstractBlock.Settings.copy(EXPOSED_LIGHTNING_ROD)
+    );
+    public static final Block WAXED_WEATHERED_LIGHTNING_ROD = register(
+        "waxed_weathered_lightning_rod", LightningRodBlock::new, AbstractBlock.Settings.copy(WEATHERED_LIGHTNING_ROD)
+    );
+    public static final Block WAXED_OXIDIZED_LIGHTNING_ROD = register(
+        "waxed_oxidized_lightning_rod", LightningRodBlock::new, AbstractBlock.Settings.copy(OXIDIZED_LIGHTNING_ROD)
     );
     public static final Block POINTED_DRIPSTONE = register(
         "pointed_dripstone",

@@ -45,5 +45,10 @@ public class PageTurnWidget extends ButtonWidget {
             soundManager.play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.0F));
         }
     }
+
+    @Override
+    public boolean method_72784() {
+        return false;
+    }
 }
 

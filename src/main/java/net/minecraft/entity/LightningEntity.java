@@ -9,11 +9,11 @@ import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.LightningRodBlock;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -70,7 +70,7 @@ public class LightningEntity extends Entity {
     private void powerLightningRod() {
         BlockPos blockPos = this.getAffectedBlockPos();
         BlockState blockState = this.getWorld().getBlockState(blockPos);
-        if (blockState.isOf(Blocks.LIGHTNING_ROD)) {
+        if (blockState.isIn(BlockTags.LIGHTNING_RODS)) {
             ((LightningRodBlock)blockState.getBlock()).setPowered(blockState, this.getWorld(), blockPos);
         }
     }
@@ -166,7 +166,7 @@ public class LightningEntity extends Entity {
     }
 
     private BlockPos getAffectedBlockPos() {
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.comp_4424();
         return BlockPos.ofFloored(vec3d.x, vec3d.y - 1.0E-6, vec3d.z);
     }
 
@@ -194,7 +194,7 @@ public class LightningEntity extends Entity {
         BlockState blockState = world.getBlockState(pos);
         BlockPos blockPos;
         BlockState blockState2;
-        if (blockState.isOf(Blocks.LIGHTNING_ROD)) {
+        if (blockState.isIn(BlockTags.LIGHTNING_RODS)) {
             blockPos = pos.offset(blockState.get(LightningRodBlock.FACING).getOpposite());
             blockState2 = world.getBlockState(blockPos);
         } else {

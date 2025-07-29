@@ -94,7 +94,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
                     BeaconBlockEntity.this.level = value;
                     break;
                 case 1:
-                    if (!BeaconBlockEntity.this.world.isClient && !BeaconBlockEntity.this.beamSegments.isEmpty()) {
+                    if (!BeaconBlockEntity.this.world.isClient() && !BeaconBlockEntity.this.beamSegments.isEmpty()) {
                         BeaconBlockEntity.playSound(BeaconBlockEntity.this.world, BeaconBlockEntity.this.pos, SoundEvents.BLOCK_BEACON_POWER_SELECT);
                     }
 
@@ -181,7 +181,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
             blockEntity.minY = world.getBottomY() - 1;
             boolean bl = o > 0;
             blockEntity.beamSegments = blockEntity.field_19178;
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 boolean bl2 = blockEntity.level > 0;
                 if (!bl && bl2) {
                     playSound(world, pos, SoundEvents.BLOCK_BEACON_ACTIVATE);
@@ -235,7 +235,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
     private static void applyPlayerEffects(
         World world, BlockPos pos, int beaconLevel, @Nullable RegistryEntry<StatusEffect> primaryEffect, @Nullable RegistryEntry<StatusEffect> secondaryEffect
     ) {
-        if (!world.isClient && primaryEffect != null) {
+        if (!world.isClient() && primaryEffect != null) {
             double d = beaconLevel * 10 + 10;
             int i = 0;
             if (beaconLevel >= 4 && Objects.equals(primaryEffect, secondaryEffect)) {

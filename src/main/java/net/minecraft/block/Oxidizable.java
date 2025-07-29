@@ -4,9 +4,14 @@ import com.google.common.base.Suppliers;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableBiMap;
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.Optional;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.function.ValueLists;
 
 public interface Oxidizable extends Degradable<Oxidizable.OxidationLevel> {
     Supplier<BiMap<Block, Block>> OXIDATION_LEVEL_INCREASES = Suppliers.memoize(
@@ -38,6 +43,15 @@ public interface Oxidizable extends Degradable<Oxidizable.OxidationLevel> {
             .put(Blocks.COPPER_BULB, Blocks.EXPOSED_COPPER_BULB)
             .put(Blocks.EXPOSED_COPPER_BULB, Blocks.WEATHERED_COPPER_BULB)
             .put(Blocks.WEATHERED_COPPER_BULB, Blocks.OXIDIZED_COPPER_BULB)
+            .put(Blocks.COPPER_CHEST, Blocks.EXPOSED_COPPER_CHEST)
+            .put(Blocks.EXPOSED_COPPER_CHEST, Blocks.WEATHERED_COPPER_CHEST)
+            .put(Blocks.WEATHERED_COPPER_CHEST, Blocks.OXIDIZED_COPPER_CHEST)
+            .put(Blocks.COPPER_GOLEM_STATUE, Blocks.EXPOSED_COPPER_GOLEM_STATUE)
+            .put(Blocks.EXPOSED_COPPER_GOLEM_STATUE, Blocks.WEATHERED_COPPER_GOLEM_STATUE)
+            .put(Blocks.WEATHERED_COPPER_GOLEM_STATUE, Blocks.OXIDIZED_COPPER_GOLEM_STATUE)
+            .put(Blocks.LIGHTNING_ROD, Blocks.EXPOSED_LIGHTNING_ROD)
+            .put(Blocks.EXPOSED_LIGHTNING_ROD, Blocks.WEATHERED_LIGHTNING_ROD)
+            .put(Blocks.WEATHERED_LIGHTNING_ROD, Blocks.OXIDIZED_LIGHTNING_ROD)
             .build()
     );
     Supplier<BiMap<Block, Block>> OXIDATION_LEVEL_DECREASES = Suppliers.memoize(() -> OXIDATION_LEVEL_INCREASES.get().inverse());
@@ -84,7 +98,11 @@ public interface Oxidizable extends Degradable<Oxidizable.OxidationLevel> {
         WEATHERED("weathered"),
         OXIDIZED("oxidized");
 
+        public static final IntFunction<Oxidizable.OxidationLevel> indexMapper = ValueLists.createIndexToValueFunction(
+            Enum::ordinal, values(), ValueLists.OutOfBoundsHandling.CLAMP
+        );
         public static final Codec<Oxidizable.OxidationLevel> CODEC = StringIdentifiable.createCodec(Oxidizable.OxidationLevel::values);
+        public static final PacketCodec<ByteBuf, Oxidizable.OxidationLevel> PACKET_CODEC = PacketCodecs.indexed(indexMapper, Enum::ordinal);
         private final String id;
 
         OxidationLevel(final String id) {
@@ -94,6 +112,14 @@ public interface Oxidizable extends Degradable<Oxidizable.OxidationLevel> {
         @Override
         public String asString() {
             return this.id;
+        }
+
+        public Oxidizable.OxidationLevel getIncreased() {
+            return indexMapper.apply(this.ordinal() + 1);
+        }
+
+        public Oxidizable.OxidationLevel getDecreased() {
+            return indexMapper.apply(this.ordinal() - 1);
         }
     }
 }

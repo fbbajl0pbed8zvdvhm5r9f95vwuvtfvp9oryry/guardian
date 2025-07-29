@@ -18,6 +18,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.LightType;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -48,11 +49,6 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
         if (f > 0.5F) {
             this.despawnCounter += 2;
         }
-    }
-
-    @Override
-    protected boolean isDisallowedInPeaceful() {
-        return true;
     }
 
     @Override
@@ -124,8 +120,8 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return true;
+    protected boolean shouldDropLoot(ServerWorld serverWorld) {
+        return serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT);
     }
 
     public boolean isAngryAt(ServerWorld world, PlayerEntity player) {

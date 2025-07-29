@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
+import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.model.ZombieEntityModel;
 import net.minecraft.client.render.entity.state.ZombieEntityRenderState;
 import net.minecraft.entity.mob.ZombieEntity;
@@ -14,12 +15,14 @@ public abstract class ZombieBaseEntityRenderer<T extends ZombieEntity, S extends
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/zombie/zombie.png");
 
     protected ZombieBaseEntityRenderer(
-        EntityRendererFactory.Context context, M mainModel, M babyMainModel, M armorInnerModel, M armorOuterModel, M babyArmorInnerModel, M babyArmorOuterModel
+        EntityRendererFactory.Context context,
+        M mainModel,
+        M babyMainModel,
+        EquipmentModelData<M> equipmentModelData,
+        EquipmentModelData<M> equipmentModelData2
     ) {
         super(context, mainModel, babyMainModel, 0.5F);
-        this.addFeature(
-            new ArmorFeatureRenderer<>(this, armorInnerModel, armorOuterModel, babyArmorInnerModel, babyArmorOuterModel, context.getEquipmentRenderer())
-        );
+        this.addFeature(new ArmorFeatureRenderer<>(this, equipmentModelData, equipmentModelData2, context.getEquipmentRenderer()));
     }
 
     public Identifier getTexture(S zombieEntityRenderState) {

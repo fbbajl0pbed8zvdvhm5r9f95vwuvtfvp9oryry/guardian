@@ -14,7 +14,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
@@ -119,11 +119,11 @@ public class HeldItemRenderer {
     private float lastEquipProgressMainHand;
     private float equipProgressOffHand;
     private float lastEquipProgressOffHand;
-    private final EntityRenderDispatcher entityRenderDispatcher;
+    private final EntityRenderManager entityRenderDispatcher;
     private final ItemRenderer itemRenderer;
     private final ItemModelManager itemModelManager;
 
-    public HeldItemRenderer(MinecraftClient client, EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer, ItemModelManager itemModelManager) {
+    public HeldItemRenderer(MinecraftClient client, EntityRenderManager entityRenderDispatcher, ItemRenderer itemRenderer, ItemModelManager itemModelManager) {
         this.client = client;
         this.entityRenderDispatcher = entityRenderDispatcher;
         this.itemRenderer = itemRenderer;
@@ -224,7 +224,7 @@ public class HeldItemRenderer {
         this.renderFirstPersonMap(matrices, vertexConsumers, light, this.mainHand);
     }
 
-    private void renderFirstPersonMap(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int swingProgress, ItemStack stack) {
+    private void renderFirstPersonMap(MatrixStack matrices, VertexConsumerProvider vertexConsumerProvider, int swingProgress, ItemStack stack) {
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
         matrices.scale(0.38F, 0.38F, 0.38F);
@@ -232,7 +232,7 @@ public class HeldItemRenderer {
         matrices.scale(0.0078125F, 0.0078125F, 0.0078125F);
         MapIdComponent mapIdComponent = stack.get(DataComponentTypes.MAP_ID);
         MapState mapState = FilledMapItem.getMapState(mapIdComponent, this.client.world);
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(mapState == null ? MAP_BACKGROUND : MAP_BACKGROUND_CHECKERBOARD);
+        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(mapState == null ? MAP_BACKGROUND : MAP_BACKGROUND_CHECKERBOARD);
         Matrix4f matrix4f = matrices.peek().getPositionMatrix();
         vertexConsumer.vertex(matrix4f, -7.0F, 135.0F, 0.0F).color(Colors.WHITE).texture(0.0F, 1.0F).light(swingProgress);
         vertexConsumer.vertex(matrix4f, 135.0F, 135.0F, 0.0F).color(Colors.WHITE).texture(1.0F, 1.0F).light(swingProgress);
@@ -241,7 +241,7 @@ public class HeldItemRenderer {
         if (mapState != null) {
             MapRenderer mapRenderer = this.client.getMapRenderer();
             mapRenderer.update(mapIdComponent, mapState, this.mapRenderState);
-            mapRenderer.draw(this.mapRenderState, matrices, vertexConsumers, false, swingProgress);
+            mapRenderer.draw(this.mapRenderState, matrices, this.client.gameRenderer.getEntityRenderCommandQueue(), false, swingProgress);
         }
     }
 
@@ -358,6 +358,7 @@ public class HeldItemRenderer {
             this.renderFirstPersonItem(player, tickProgress, g, Hand.OFF_HAND, l, this.offHand, m, matrices, vertexConsumers, light);
         }
 
+        this.client.gameRenderer.getEntityRenderDispatcher().render();
         vertexConsumers.draw();
     }
 

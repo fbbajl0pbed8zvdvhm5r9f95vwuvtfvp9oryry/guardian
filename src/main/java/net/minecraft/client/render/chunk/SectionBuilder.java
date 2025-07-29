@@ -21,7 +21,7 @@ import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.render.block.entity.BlockEntityRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.model.BlockModelPart;
 import net.minecraft.client.util.BufferAllocator;
@@ -34,9 +34,9 @@ import net.minecraft.util.math.random.Random;
 @Environment(EnvType.CLIENT)
 public class SectionBuilder {
     private final BlockRenderManager blockRenderManager;
-    private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
+    private final BlockEntityRenderManager blockEntityRenderDispatcher;
 
-    public SectionBuilder(BlockRenderManager blockRenderManager, BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
+    public SectionBuilder(BlockRenderManager blockRenderManager, BlockEntityRenderManager blockEntityRenderDispatcher) {
         this.blockRenderManager = blockRenderManager;
         this.blockEntityRenderDispatcher = blockEntityRenderDispatcher;
     }

@@ -42,7 +42,6 @@ import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
-import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.ReconfiguringScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.StatsScreen;
@@ -54,6 +53,7 @@ import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.gui.screen.ingame.HorseScreen;
 import net.minecraft.client.gui.screen.ingame.TestInstanceBlockScreen;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookProvider;
+import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
 import net.minecraft.client.input.KeyboardInput;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.ServerList;
@@ -72,6 +72,7 @@ import net.minecraft.client.sound.PassiveBeeSoundInstance;
 import net.minecraft.client.sound.SnifferDigSoundInstance;
 import net.minecraft.client.toast.RecipeToast;
 import net.minecraft.client.toast.SystemToast;
+import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.client.world.ClientWaypointHandler;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.DataCache;
@@ -425,7 +426,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private final PingMeasurer pingMeasurer;
     private final DebugSampleSubscriber debugSampleSubscriber;
     @Nullable
-    private WorldLoadingState worldLoadingState;
+    private ClientChunkLoadProgress chunkLoadProgress;
     private boolean secureChatEnforced;
     private boolean displayedUnsecureChatWarning = false;
     private volatile boolean worldCleared;
@@ -454,6 +455,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
         this.brewingRecipeRegistry = BrewingRecipeRegistry.create(this.enabledFeatures);
         this.fuelRegistry = FuelRegistry.createDefault(clientConnectionState.receivedRegistries(), this.enabledFeatures);
+        this.chunkLoadProgress = clientConnectionState.chunkLoadProgress();
     }
 
     public ClientCommandSource getCommandSource() {
@@ -469,7 +471,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     public void clearWorld() {
         this.clearCachedData();
         this.world = null;
-        this.worldLoadingState = null;
+        this.chunkLoadProgress = null;
     }
 
     private void clearCachedData() {
@@ -516,7 +518,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             commonPlayerSpawnInfo.seed(),
             i
         );
-        this.client.joinWorld(this.world, DownloadingTerrainScreen.WorldEntryReason.OTHER);
+        this.client.joinWorld(this.world);
         if (this.client.player == null) {
             this.client.player = this.client.interactionManager.createPlayer(this.world, new StatHandler(), new ClientRecipeBook());
             this.client.player.setYaw(-180.0F);
@@ -532,7 +534,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.client.player.input = new KeyboardInput(this.client.options);
         this.client.interactionManager.copyAbilities(this.client.player);
         this.client.cameraEntity = this.client.player;
-        this.startWorldLoading(this.client.player, this.world, DownloadingTerrainScreen.WorldEntryReason.OTHER);
+        this.startWorldLoading(this.client.player, this.world, LevelLoadingScreen.WorldEntryReason.OTHER);
         this.client.player.setReducedDebugInfo(packet.reducedDebugInfo());
         this.client.player.setShowsDeathScreen(packet.showDeathScreen());
         this.client.player.setLimitedCraftingEnabled(packet.doLimitedCrafting());
@@ -638,7 +640,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             if (!entity.isLogicalSideForUpdatingMovement()) {
                 float f = packet.values().yaw();
                 float g = packet.values().pitch();
-                boolean bl = entity.getPos().squaredDistanceTo(vec3d) > 4096.0;
+                boolean bl = entity.comp_4424().squaredDistanceTo(vec3d) > 4096.0;
                 if (this.world.hasEntity(entity) && !bl) {
                     entity.updateTrackedPositionAndAngles(vec3d, f, g);
                 } else {
@@ -740,7 +742,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                         entity.updateTrackedPositionAndAngles(vec3d2, entity.getYaw(), entity.getPitch());
                     }
                 } else if (packet.hasRotation()) {
-                    entity.updateTrackedPositionAndAngles(entity.getPos(), packet.getYaw(), packet.getPitch());
+                    entity.updateTrackedPositionAndAngles(entity.comp_4424(), packet.getYaw(), packet.getPitch());
                 }
 
                 entity.setOnGround(packet.isOnGround());
@@ -939,6 +941,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     this.client,
                     this.connection,
                     new ClientConnectionState(
+                        new ClientChunkLoadProgress(),
                         this.profile,
                         this.worldSession,
                         this.combinedDynamicRegistries,
@@ -1134,7 +1137,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             for (int i : packet.getPassengerIds()) {
                 Entity entity2 = this.world.getEntityById(i);
                 if (entity2 != null) {
-                    entity2.startRiding(entity, true);
+                    entity2.startRiding(entity, true, false);
                     if (entity2 == this.client.player) {
                         this.removedPlayerVehicleId = OptionalInt.empty();
                         if (!bl) {
@@ -1232,7 +1235,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         ClientPlayerEntity clientPlayerEntity = this.client.player;
         RegistryKey<World> registryKey2 = clientPlayerEntity.getWorld().getRegistryKey();
         boolean bl = registryKey != registryKey2;
-        DownloadingTerrainScreen.WorldEntryReason worldEntryReason = this.getWorldEntryReason(clientPlayerEntity.isDead(), registryKey, registryKey2);
+        LevelLoadingScreen.WorldEntryReason worldEntryReason = this.getWorldEntryReason(clientPlayerEntity.isDead(), registryKey, registryKey2);
         if (bl) {
             Map<MapIdComponent, MapState> map = this.world.getMapStates();
             boolean bl2 = commonPlayerSpawnInfo.isDebug();
@@ -1253,7 +1256,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 i
             );
             this.world.putMapStates(map);
-            this.client.joinWorld(this.world, worldEntryReason);
+            this.client.joinWorld(this.world);
         }
 
         this.client.cameraEntity = null;
@@ -1322,13 +1325,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.client.interactionManager.setGameModes(commonPlayerSpawnInfo.gameMode(), commonPlayerSpawnInfo.lastGameMode());
     }
 
-    private DownloadingTerrainScreen.WorldEntryReason getWorldEntryReason(boolean dead, RegistryKey<World> from, RegistryKey<World> to) {
-        DownloadingTerrainScreen.WorldEntryReason worldEntryReason = DownloadingTerrainScreen.WorldEntryReason.OTHER;
+    private LevelLoadingScreen.WorldEntryReason getWorldEntryReason(boolean dead, RegistryKey<World> from, RegistryKey<World> to) {
+        LevelLoadingScreen.WorldEntryReason worldEntryReason = LevelLoadingScreen.WorldEntryReason.OTHER;
         if (!dead) {
             if (from == World.NETHER || to == World.NETHER) {
-                worldEntryReason = DownloadingTerrainScreen.WorldEntryReason.NETHER_PORTAL;
+                worldEntryReason = LevelLoadingScreen.WorldEntryReason.NETHER_PORTAL;
             } else if (from == World.END || to == World.END) {
-                worldEntryReason = DownloadingTerrainScreen.WorldEntryReason.END_PORTAL;
+                worldEntryReason = LevelLoadingScreen.WorldEntryReason.END_PORTAL;
             }
         }
 
@@ -1602,14 +1605,22 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             this.client.player.setShowsDeathScreen(f == GameStateChangeS2CPacket.DEMO_OPEN_SCREEN);
         } else if (reason == GameStateChangeS2CPacket.LIMITED_CRAFTING_TOGGLED) {
             this.client.player.setLimitedCraftingEnabled(f == 1.0F);
-        } else if (reason == GameStateChangeS2CPacket.INITIAL_CHUNKS_COMING && this.worldLoadingState != null) {
-            this.worldLoadingState.handleChunksComingPacket();
+        } else if (reason == GameStateChangeS2CPacket.INITIAL_CHUNKS_COMING && this.chunkLoadProgress != null) {
+            this.chunkLoadProgress.initialChunksComing();
         }
     }
 
-    private void startWorldLoading(ClientPlayerEntity player, ClientWorld world, DownloadingTerrainScreen.WorldEntryReason worldEntryReason) {
-        this.worldLoadingState = new WorldLoadingState(player, world, this.client.worldRenderer);
-        this.client.setScreen(new DownloadingTerrainScreen(this.worldLoadingState::isReady, worldEntryReason));
+    private void startWorldLoading(ClientPlayerEntity player, ClientWorld world, LevelLoadingScreen.WorldEntryReason reason) {
+        if (this.chunkLoadProgress == null) {
+            this.chunkLoadProgress = new ClientChunkLoadProgress();
+        }
+
+        this.chunkLoadProgress.startWorldLoading(player, world, this.client.worldRenderer);
+        if (this.client.currentScreen instanceof LevelLoadingScreen levelLoadingScreen) {
+            levelLoadingScreen.init(this.chunkLoadProgress, reason);
+        } else {
+            this.client.setScreen(new LevelLoadingScreen(this.chunkLoadProgress, reason));
+        }
     }
 
     @Override
@@ -2114,7 +2125,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             if (entity.isInterpolating()) {
                 vec3d2 = entity.getInterpolator().getLerpedPos();
             } else {
-                vec3d2 = entity.getPos();
+                vec3d2 = entity.comp_4424();
             }
 
             if (vec3d.distanceTo(vec3d2) > 1.0E-5F) {
@@ -2739,12 +2750,19 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
         this.debugSampleSubscriber.tick();
         this.worldSession.tick();
-        if (this.worldLoadingState != null) {
-            this.worldLoadingState.tick();
-            if (this.worldLoadingState.isReady() && !this.client.player.isLoaded()) {
-                this.connection.send(new PlayerLoadedC2SPacket());
-                this.client.player.setLoaded(true);
+        if (this.chunkLoadProgress != null) {
+            this.chunkLoadProgress.tick();
+            if (this.chunkLoadProgress.isDone()) {
+                this.method_72898();
+                this.chunkLoadProgress = null;
             }
+        }
+    }
+
+    private void method_72898() {
+        if (!this.client.player.isLoaded()) {
+            this.connection.send(new PlayerLoadedC2SPacket());
+            this.client.player.setLoaded(true);
         }
     }
 

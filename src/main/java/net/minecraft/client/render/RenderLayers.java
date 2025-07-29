@@ -281,7 +281,6 @@ public class RenderLayers {
         map.put(Blocks.MEDIUM_AMETHYST_BUD, blockRenderLayer3);
         map.put(Blocks.LARGE_AMETHYST_BUD, blockRenderLayer3);
         map.put(Blocks.AMETHYST_CLUSTER, blockRenderLayer3);
-        map.put(Blocks.LIGHTNING_ROD, blockRenderLayer3);
         map.put(Blocks.CAVE_VINES, blockRenderLayer3);
         map.put(Blocks.CAVE_VINES_PLANT, blockRenderLayer3);
         map.put(Blocks.SPORE_BLOSSOM, blockRenderLayer3);

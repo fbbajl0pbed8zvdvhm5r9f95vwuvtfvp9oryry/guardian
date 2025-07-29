@@ -126,7 +126,7 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             return this.shouldRespond() ? ActionResult.SUCCESS : ActionResult.CONSUME;
         }
 

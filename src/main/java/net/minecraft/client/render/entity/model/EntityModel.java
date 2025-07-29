@@ -23,7 +23,7 @@ import net.minecraft.util.Identifier;
  * inaccurate. Model parts with an associated field are required.
  */
 @Environment(EnvType.CLIENT)
-public abstract class EntityModel<T extends EntityRenderState> extends Model {
+public abstract class EntityModel<T extends EntityRenderState> extends Model<T> {
     public static final float field_52908 = -1.501F;
 
     protected EntityModel(ModelPart root) {
@@ -32,10 +32,6 @@ public abstract class EntityModel<T extends EntityRenderState> extends Model {
 
     protected EntityModel(ModelPart modelPart, Function<Identifier, RenderLayer> function) {
         super(modelPart, function);
-    }
-
-    public void setAngles(T state) {
-        this.resetTransforms();
     }
 }
 

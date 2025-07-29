@@ -54,7 +54,11 @@ public abstract class SliderWidget extends ClickableWidget {
         builder.put(NarrationPart.TITLE, this.getNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                builder.put(NarrationPart.USAGE, Text.translatable("narration.slider.usage.focused"));
+                if (this.sliderFocused) {
+                    builder.put(NarrationPart.USAGE, Text.translatable("narration.slider.usage.focused"));
+                } else {
+                    builder.put(NarrationPart.USAGE, Text.translatable("narration.slider.usage.focused.keyboard_cannot_change_value"));
+                }
             } else {
                 builder.put(NarrationPart.USAGE, Text.translatable("narration.slider.usage.hovered"));
             }
@@ -81,7 +85,7 @@ public abstract class SliderWidget extends ClickableWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
+    public void onClick(double mouseX, double mouseY, boolean bl) {
         this.setValueFromMouse(mouseX);
     }
 

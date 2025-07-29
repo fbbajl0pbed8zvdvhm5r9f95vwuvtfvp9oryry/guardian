@@ -16,7 +16,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class IllagerEntityModel<S extends IllagerEntityRenderState> extends EntityModel<S> implements ModelWithArms, ModelWithHead {
+public class IllagerEntityModel<S extends IllagerEntityRenderState> extends EntityModel<S> implements ModelWithArms<S>, ModelWithHead {
     private final ModelPart head;
     private final ModelPart hat;
     private final ModelPart arms;
@@ -195,10 +195,9 @@ public class IllagerEntityModel<S extends IllagerEntityRenderState> extends Enti
         return this.head;
     }
 
-    @Override
-    public void setArmAngle(Arm arm, MatrixStack matrices) {
-        this.root.applyTransform(matrices);
-        this.getAttackingArm(arm).applyTransform(matrices);
+    public void setArmAngle(IllagerEntityRenderState illagerEntityRenderState, Arm arm, MatrixStack matrixStack) {
+        this.root.applyTransform(matrixStack);
+        this.getAttackingArm(arm).applyTransform(matrixStack);
     }
 }
 

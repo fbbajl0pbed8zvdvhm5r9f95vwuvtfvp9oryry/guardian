@@ -82,13 +82,10 @@ public class TestInstanceUtil {
 
     public static void clearArea(BlockBox area, ServerWorld world) {
         int i = area.getMinY() - 1;
-        BlockBox blockBox = new BlockBox(
-            area.getMinX() - 2, area.getMinY() - 3, area.getMinZ() - 3, area.getMaxX() + 3, area.getMaxY() + 20, area.getMaxZ() + 3
-        );
-        BlockPos.stream(blockBox).forEach(pos -> resetBlock(i, pos, world));
-        world.getBlockTickScheduler().clearNextTicks(blockBox);
-        world.clearUpdatesInArea(blockBox);
-        Box box = Box.from(blockBox);
+        BlockPos.stream(area).forEach(pos -> resetBlock(i, pos, world));
+        world.getBlockTickScheduler().clearNextTicks(area);
+        world.clearUpdatesInArea(area);
+        Box box = Box.from(area);
         List<Entity> list = world.getEntitiesByClass(Entity.class, box, entity -> !(entity instanceof PlayerEntity));
         list.forEach(Entity::discard);
     }
@@ -124,10 +121,10 @@ public class TestInstanceUtil {
     }
 
     public static Stream<BlockPos> findTargetedTestInstanceBlock(BlockPos pos, Entity entity, ServerWorld world) {
-        int i = 200;
+        int i = 250;
         Vec3d vec3d = entity.getEyePos();
-        Vec3d vec3d2 = vec3d.add(entity.getRotationVector().multiply(200.0));
-        return findTestInstanceBlocks(pos, 200, world)
+        Vec3d vec3d2 = vec3d.add(entity.getRotationVector().multiply(250.0));
+        return findTestInstanceBlocks(pos, 250, world)
             .map(blockPos -> world.getBlockEntity(blockPos, BlockEntityType.TEST_INSTANCE_BLOCK))
             .flatMap(Optional::stream)
             .filter(testInstanceBlockEntity -> testInstanceBlockEntity.getBox().raycast(vec3d, vec3d2).isPresent())

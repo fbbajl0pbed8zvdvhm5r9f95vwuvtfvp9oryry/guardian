@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.RenderLayer;
@@ -53,8 +54,6 @@ public class DebugRenderer {
     public final BreezeDebugRenderer breezeDebugRenderer;
     public final ChunkDebugRenderer chunkDebugRenderer;
     public final OctreeDebugRenderer octreeDebugRenderer;
-    private boolean showChunkBorder;
-    private boolean showOctree;
 
     public DebugRenderer(MinecraftClient client) {
         this.waterDebugRenderer = new WaterDebugRenderer(client);
@@ -107,21 +106,13 @@ public class DebugRenderer {
         this.chunkDebugRenderer.clear();
     }
 
-    public boolean toggleShowChunkBorder() {
-        this.showChunkBorder = !this.showChunkBorder;
-        return this.showChunkBorder;
-    }
-
-    public boolean toggleShowOctree() {
-        return this.showOctree = !this.showOctree;
-    }
-
     public void render(MatrixStack matrices, Frustum frustum, VertexConsumerProvider.Immediate vertexConsumers, double cameraX, double cameraY, double cameraZ) {
-        if (this.showChunkBorder && !MinecraftClient.getInstance().hasReducedDebugInfo()) {
+        if (MinecraftClient.getInstance().debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_BORDERS)
+            && !MinecraftClient.getInstance().hasReducedDebugInfo()) {
             this.chunkBorderDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ);
         }
 
-        if (this.showOctree) {
+        if (MinecraftClient.getInstance().debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_OCTREE)) {
             this.octreeDebugRenderer.render(matrices, frustum, vertexConsumers, cameraX, cameraY, cameraZ);
         }
 

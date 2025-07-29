@@ -3,11 +3,12 @@ package net.minecraft.client.render.item.property.numeric;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EntityPos;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.random.Random;
 
@@ -31,8 +32,8 @@ public class TimeProperty extends NeedleAngleState implements NumericProperty {
     }
 
     @Override
-    protected float getAngle(ItemStack stack, ClientWorld world, int seed, Entity user) {
-        float f = this.source.getAngle(world, stack, user, this.random);
+    protected float getAngle(ItemStack stack, ClientWorld world, int seed, @Nullable EntityPos pos) {
+        float f = this.source.getAngle(world, stack, pos, this.random);
         long l = world.getTime();
         if (this.angler.shouldUpdate(l)) {
             this.angler.update(l, f);
@@ -50,19 +51,19 @@ public class TimeProperty extends NeedleAngleState implements NumericProperty {
     public enum Source implements StringIdentifiable {
         RANDOM("random") {
             @Override
-            public float getAngle(ClientWorld world, ItemStack stack, Entity user, Random random) {
+            public float getAngle(@Nullable ClientWorld world, ItemStack stack, @Nullable EntityPos entityPos, Random random) {
                 return random.nextFloat();
             }
         },
         DAYTIME("daytime") {
             @Override
-            public float getAngle(ClientWorld world, ItemStack stack, Entity user, Random random) {
+            public float getAngle(ClientWorld world, ItemStack stack, @Nullable EntityPos entityPos, Random random) {
                 return world.getSkyAngle(1.0F);
             }
         },
         MOON_PHASE("moon_phase") {
             @Override
-            public float getAngle(ClientWorld world, ItemStack stack, Entity user, Random random) {
+            public float getAngle(ClientWorld world, ItemStack stack, @Nullable EntityPos entityPos, Random random) {
                 return world.getMoonPhase() / 8.0F;
             }
         };
@@ -79,7 +80,7 @@ public class TimeProperty extends NeedleAngleState implements NumericProperty {
             return this.name;
         }
 
-        abstract float getAngle(ClientWorld world, ItemStack stack, Entity user, Random random);
+        abstract float getAngle(ClientWorld world, ItemStack stack, @Nullable EntityPos entityPos, Random random);
     }
 }
 

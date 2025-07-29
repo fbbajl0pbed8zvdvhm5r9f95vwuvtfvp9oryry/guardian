@@ -6,9 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.ModelWithHead;
@@ -34,7 +34,7 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
         this.headModels = Util.memoize(type -> SkullBlockEntityRenderer.getModels(models, type));
     }
 
-    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S livingEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
         if (!livingEntityRenderState.headItemRenderState.isEmpty() || livingEntityRenderState.wearingSkullType != null) {
             matrixStack.push();
             matrixStack.scale(this.headTransformation.horizontalScale(), 1.0F, this.headTransformation.horizontalScale());
@@ -48,12 +48,19 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
                 SkullBlock.SkullType skullType = livingEntityRenderState.wearingSkullType;
                 SkullBlockEntityModel skullBlockEntityModel = this.headModels.apply(skullType);
                 RenderLayer renderLayer = SkullBlockEntityRenderer.getRenderLayer(skullType, livingEntityRenderState.wearingSkullProfile);
-                SkullBlockEntityRenderer.renderSkull(
-                    null, 180.0F, livingEntityRenderState.headItemAnimationProgress, matrixStack, vertexConsumerProvider, i, skullBlockEntityModel, renderLayer
+                SkullBlockEntityRenderer.method_72958(
+                    180.0F,
+                    livingEntityRenderState.headItemAnimationProgress,
+                    matrixStack,
+                    entityRenderCommandQueue,
+                    i,
+                    skullBlockEntityModel,
+                    renderLayer,
+                    livingEntityRenderState.outlineColor
                 );
             } else {
                 translate(matrixStack, this.headTransformation);
-                livingEntityRenderState.headItemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
+                entityRenderCommandQueue.pushItem(matrixStack, livingEntityRenderState.headItemRenderState, i, OverlayTexture.DEFAULT_UV);
             }
 
             matrixStack.pop();

@@ -115,7 +115,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
                 player.incrementStat(Stats.TALKED_TO_VILLAGER);
             }
 
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 if (this.getOffers().isEmpty()) {
                     return ActionResult.CONSUME;
                 }
@@ -209,7 +209,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.tickDespawnDelay();
         }
     }
@@ -269,7 +269,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
         }
 
         private boolean isTooFarFrom(BlockPos pos, double proximityDistance) {
-            return !pos.isWithinDistance(this.trader.getPos(), proximityDistance);
+            return !pos.isWithinDistance(this.trader.comp_4424(), proximityDistance);
         }
     }
 }

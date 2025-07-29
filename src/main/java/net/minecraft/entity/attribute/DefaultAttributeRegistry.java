@@ -55,6 +55,7 @@ import net.minecraft.entity.passive.BeeEntity;
 import net.minecraft.entity.passive.CamelEntity;
 import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.passive.ChickenEntity;
+import net.minecraft.entity.passive.CopperGolemEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.DolphinEntity;
 import net.minecraft.entity.passive.FishEntity;
@@ -101,6 +102,7 @@ public class DefaultAttributeRegistry {
         .put(EntityType.CAVE_SPIDER, CaveSpiderEntity.createCaveSpiderAttributes().build())
         .put(EntityType.CHICKEN, ChickenEntity.createChickenAttributes().build())
         .put(EntityType.COD, FishEntity.createFishAttributes().build())
+        .put(EntityType.COPPER_GOLEM, CopperGolemEntity.createCopperGolemAttributes().build())
         .put(EntityType.COW, CowEntity.createCowAttributes().build())
         .put(EntityType.CREAKING, CreakingEntity.createCreakingAttributes().build())
         .put(EntityType.CREEPER, CreeperEntity.createCreeperAttributes().build())

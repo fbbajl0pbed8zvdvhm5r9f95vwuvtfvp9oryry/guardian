@@ -23,7 +23,7 @@ public class FishingRodItem extends Item {
     public ActionResult use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
         if (user.fishHook != null) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 int i = user.fishHook.use(itemStack);
                 itemStack.damage(i, user, LivingEntity.getSlotForHand(hand));
             }

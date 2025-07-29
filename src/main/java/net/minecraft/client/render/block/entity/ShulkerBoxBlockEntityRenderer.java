@@ -13,6 +13,8 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.DyeColor;
@@ -22,13 +24,19 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity> {
+    private final SpriteHolder field_61794;
     private final ShulkerBoxBlockEntityRenderer.ShulkerBoxBlockModel model;
 
     public ShulkerBoxBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this(ctx.getLoadedEntityModels());
+        this(ctx.loadedEntityModels(), ctx.materials());
     }
 
-    public ShulkerBoxBlockEntityRenderer(LoadedEntityModels models) {
+    public ShulkerBoxBlockEntityRenderer(SpecialModelRenderer.BakeContext bakeContext) {
+        this(bakeContext.entityModelSet(), bakeContext.materials());
+    }
+
+    public ShulkerBoxBlockEntityRenderer(LoadedEntityModels models, SpriteHolder spriteHolder) {
+        this.field_61794 = spriteHolder;
         this.model = new ShulkerBoxBlockEntityRenderer.ShulkerBoxBlockModel(models.getModelPart(EntityModelLayers.SHULKER_BOX));
     }
 
@@ -49,11 +57,17 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
     }
 
     public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Direction facing, float openness, SpriteIdentifier textureId
+        MatrixStack matrices,
+        VertexConsumerProvider vertexConsumerProvider,
+        int light,
+        int overlay,
+        Direction facing,
+        float openness,
+        SpriteIdentifier textureId
     ) {
         matrices.push();
         this.setTransforms(matrices, facing, openness);
-        VertexConsumer vertexConsumer = textureId.getVertexConsumer(vertexConsumers, this.model::getLayer);
+        VertexConsumer vertexConsumer = textureId.getVertexConsumer(this.field_61794, vertexConsumerProvider, this.model::getLayer);
         this.model.render(matrices, vertexConsumer, light, overlay);
         matrices.pop();
     }
@@ -65,7 +79,7 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         matrices.multiply(facing.getRotationQuaternion());
         matrices.scale(1.0F, -1.0F, -1.0F);
         matrices.translate(0.0F, -1.0F, 0.0F);
-        this.model.animateLid(openness);
+        this.model.setAngles(openness);
     }
 
     public void collectVertices(Direction facing, float openness, Set<Vector3f> vertices) {
@@ -75,7 +89,7 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
     }
 
     @Environment(EnvType.CLIENT)
-    static class ShulkerBoxBlockModel extends Model {
+    static class ShulkerBoxBlockModel extends Model<Float> {
         private final ModelPart lid;
 
         public ShulkerBoxBlockModel(ModelPart root) {
@@ -83,9 +97,10 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
             this.lid = root.getChild("lid");
         }
 
-        public void animateLid(float openness) {
-            this.lid.setOrigin(0.0F, 24.0F - openness * 0.5F * 16.0F, 0.0F);
-            this.lid.yaw = 270.0F * openness * (float) (Math.PI / 180.0);
+        public void setAngles(Float float_) {
+            super.setAngles(float_);
+            this.lid.setOrigin(0.0F, 24.0F - float_ * 0.5F * 16.0F, 0.0F);
+            this.lid.yaw = 270.0F * float_ * (float) (Math.PI / 180.0);
         }
     }
 }

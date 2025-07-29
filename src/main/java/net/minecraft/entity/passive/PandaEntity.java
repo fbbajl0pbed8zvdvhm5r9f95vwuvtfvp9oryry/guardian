@@ -400,9 +400,9 @@ public class PandaEntity extends AnimalEntity {
 
         if (this.isEating()) {
             this.playEatingAnimation();
-            if (!this.getWorld().isClient && this.getEatingTicks() > 80 && this.random.nextInt(20) == 1) {
+            if (!this.getWorld().isClient() && this.getEatingTicks() > 80 && this.random.nextInt(20) == 1) {
                 if (this.getEatingTicks() > 100 && this.getEquippedStack(EquipmentSlot.MAINHAND).isIn(ItemTags.PANDA_EATS_FROM_GROUND)) {
-                    if (!this.getWorld().isClient) {
+                    if (!this.getWorld().isClient()) {
                         this.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                         this.emitGameEvent(GameEvent.EAT);
                     }
@@ -490,7 +490,7 @@ public class PandaEntity extends AnimalEntity {
         if (this.playingTicks > 32) {
             this.setPlaying(false);
         } else {
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 Vec3d vec3d = this.getVelocity();
                 if (this.playingTicks == 1) {
                     float f = this.getYaw() * (float) (Math.PI / 180.0);
@@ -631,7 +631,7 @@ public class PandaEntity extends AnimalEntity {
             if (this.isBaby()) {
                 this.eat(player, hand, itemStack);
                 this.growUp((int)(-this.getBreedingAge() / 20 * 0.1F), true);
-            } else if (!this.getWorld().isClient && this.getBreedingAge() == 0 && this.canEat()) {
+            } else if (!this.getWorld().isClient() && this.getBreedingAge() == 0 && this.canEat()) {
                 this.eat(player, hand, itemStack);
                 this.lovePlayer(player);
             } else {

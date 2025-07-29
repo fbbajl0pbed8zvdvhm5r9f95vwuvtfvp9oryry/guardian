@@ -71,8 +71,6 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
     protected void init() {
         super.init();
         this.buttons.clear();
-        this.addButton(new BeaconScreen.DoneButtonWidget(this.x + 164, this.y + 107));
-        this.addButton(new BeaconScreen.CancelButtonWidget(this.x + 190, this.y + 107));
 
         for (int i = 0; i <= 2; i++) {
             int j = BeaconBlockEntity.EFFECTS_BY_LEVEL.get(i).size();
@@ -107,6 +105,8 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         );
         effectButtonWidget3.visible = false;
         this.addButton(effectButtonWidget3);
+        this.addButton(new BeaconScreen.DoneButtonWidget(this.x + 164, this.y + 107));
+        this.addButton(new BeaconScreen.CancelButtonWidget(this.x + 190, this.y + 107));
     }
 
     @Override
@@ -290,9 +290,10 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
     abstract static class IconButtonWidget extends BeaconScreen.BaseButtonWidget {
         private final Identifier texture;
 
-        protected IconButtonWidget(int x, int y, Identifier texture, Text message) {
+        protected IconButtonWidget(int x, int y, Identifier identifier, Text message) {
             super(x, y, message);
-            this.texture = texture;
+            this.setTooltip(Tooltip.of(message));
+            this.texture = identifier;
         }
 
         @Override

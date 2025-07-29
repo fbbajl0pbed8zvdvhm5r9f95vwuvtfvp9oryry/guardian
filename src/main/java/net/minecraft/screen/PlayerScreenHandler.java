@@ -94,7 +94,7 @@ public class PlayerScreenHandler extends AbstractCraftingScreenHandler {
     public void onClosed(PlayerEntity player) {
         super.onClosed(player);
         this.craftingResultInventory.clear();
-        if (!player.getWorld().isClient) {
+        if (!player.getWorld().isClient()) {
             this.dropInventory(player, this.craftingInventory);
         }
     }

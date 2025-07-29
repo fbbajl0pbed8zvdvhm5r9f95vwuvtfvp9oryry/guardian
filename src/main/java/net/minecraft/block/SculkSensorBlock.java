@@ -99,7 +99,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
             && world.getBlockEntity(pos) instanceof SculkSensorBlockEntity sculkSensorBlockEntity
             && world instanceof ServerWorld serverWorld
             && sculkSensorBlockEntity.getVibrationCallback().accepts(serverWorld, pos, GameEvent.STEP, GameEvent.Emitter.of(state))) {
-            sculkSensorBlockEntity.getEventListener().forceListen(serverWorld, GameEvent.STEP, GameEvent.Emitter.of(entity), entity.getPos());
+            sculkSensorBlockEntity.getEventListener().forceListen(serverWorld, GameEvent.STEP, GameEvent.Emitter.of(entity), entity.comp_4424());
         }
 
         super.onSteppedOn(world, pos, state, entity);
@@ -154,7 +154,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return !world.isClient
+        return !world.isClient()
             ? validateTicker(
                 type,
                 BlockEntityType.SCULK_SENSOR,
@@ -259,7 +259,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
     }
 
     @Override
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         if (world.getBlockEntity(pos) instanceof SculkSensorBlockEntity sculkSensorBlockEntity) {
             return getPhase(state) == SculkSensorPhase.ACTIVE ? sculkSensorBlockEntity.getLastVibrationFrequency() : 0;
         } else {

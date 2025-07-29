@@ -52,11 +52,9 @@ import net.minecraft.util.math.MathHelper;
  * </div>
  */
 @Environment(EnvType.CLIENT)
-public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderState> implements ModelWithHead, ModelWithHat {
+public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderState> implements ModelWithHead, ModelWithHat<VillagerEntityRenderState> {
     public static final ModelTransformer BABY_TRANSFORMER = ModelTransformer.scaling(0.5F);
     private final ModelPart head;
-    private final ModelPart hat;
-    private final ModelPart hatRim;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
     private final ModelPart arms;
@@ -64,8 +62,6 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
     public VillagerResemblingModel(ModelPart modelPart) {
         super(modelPart);
         this.head = modelPart.getChild(EntityModelPartNames.HEAD);
-        this.hat = this.head.getChild(EntityModelPartNames.HAT);
-        this.hatRim = this.hat.getChild(EntityModelPartNames.HAT_RIM);
         this.rightLeg = modelPart.getChild(EntityModelPartNames.RIGHT_LEG);
         this.leftLeg = modelPart.getChild(EntityModelPartNames.LEFT_LEG);
         this.arms = modelPart.getChild(EntityModelPartNames.ARMS);
@@ -125,6 +121,12 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
         return modelData;
     }
 
+    public static ModelData method_72868() {
+        ModelData modelData = getModelData();
+        modelData.getRoot().resetChildrenParts(EntityModelPartNames.HEAD).resetChildrenParts();
+        return modelData;
+    }
+
     public void setAngles(VillagerEntityRenderState villagerEntityRenderState) {
         super.setAngles(villagerEntityRenderState);
         this.head.yaw = villagerEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
@@ -153,17 +155,9 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
         return this.head;
     }
 
-    @Override
-    public void setHatVisible(boolean visible) {
-        this.head.visible = visible;
-        this.hat.visible = visible;
-        this.hatRim.visible = visible;
-    }
-
-    @Override
-    public void rotateArms(MatrixStack stack) {
-        this.root.applyTransform(stack);
-        this.arms.applyTransform(stack);
+    public void rotateArms(VillagerEntityRenderState villagerEntityRenderState, MatrixStack matrixStack) {
+        this.root.applyTransform(matrixStack);
+        this.arms.applyTransform(matrixStack);
     }
 }
 

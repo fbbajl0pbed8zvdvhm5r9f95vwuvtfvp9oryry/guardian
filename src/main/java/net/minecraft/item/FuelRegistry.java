@@ -52,6 +52,7 @@ public class FuelRegistry {
             .add(Blocks.BAMBOO_MOSAIC_SLAB, itemSmeltTime * 3 / 4)
             .add(ItemTags.WOODEN_TRAPDOORS, itemSmeltTime * 3 / 2)
             .add(ItemTags.WOODEN_PRESSURE_PLATES, itemSmeltTime * 3 / 2)
+            .add(ItemTags.WOODEN_SHELVES, itemSmeltTime * 3 / 2)
             .add(ItemTags.WOODEN_FENCES, itemSmeltTime * 3 / 2)
             .add(ItemTags.FENCE_GATES, itemSmeltTime * 3 / 2)
             .add(Blocks.NOTE_BLOCK, itemSmeltTime * 3 / 2)

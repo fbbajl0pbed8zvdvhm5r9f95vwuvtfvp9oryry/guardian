@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
@@ -48,13 +48,23 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
         this(context, equipmentRenderer, layerType, saddleStackGetter, model, model);
     }
 
-    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S livingEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
         ItemStack itemStack = this.saddleStackGetter.apply(livingEntityRenderState);
         EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
         if (equippableComponent != null && !equippableComponent.assetId().isEmpty()) {
             EM entityModel = livingEntityRenderState.baby ? this.babyModel : this.adultModel;
-            entityModel.setAngles(livingEntityRenderState);
-            this.equipmentRenderer.render(this.layerType, equippableComponent.assetId().get(), entityModel, itemStack, matrixStack, vertexConsumerProvider, i);
+            this.equipmentRenderer
+                .render(
+                    this.layerType,
+                    equippableComponent.assetId().get(),
+                    entityModel,
+                    livingEntityRenderState,
+                    itemStack,
+                    matrixStack,
+                    entityRenderCommandQueue,
+                    i,
+                    livingEntityRenderState.outlineColor
+                );
         }
     }
 }

@@ -10,13 +10,17 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class SignGuiElementRenderer extends SpecialGuiElementRenderer<SignGuiElementRenderState> {
-    public SignGuiElementRenderer(VertexConsumerProvider.Immediate immediate) {
+    private final SpriteHolder field_61627;
+
+    public SignGuiElementRenderer(VertexConsumerProvider.Immediate immediate, SpriteHolder spriteHolder) {
         super(immediate);
+        this.field_61627 = spriteHolder;
     }
 
     @Override
@@ -28,9 +32,9 @@ public class SignGuiElementRenderer extends SpecialGuiElementRenderer<SignGuiEle
         MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_FLAT);
         matrixStack.translate(0.0F, -0.75F, 0.0F);
         SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getSignTextureId(signGuiElementRenderState.woodType());
-        Model model = signGuiElementRenderState.signModel();
-        VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(this.vertexConsumers, model::getLayer);
-        model.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);
+        Model.SinglePartModel singlePartModel = signGuiElementRenderState.signModel();
+        VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(this.field_61627, this.vertexConsumers, singlePartModel::getLayer);
+        singlePartModel.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);
     }
 
     @Override

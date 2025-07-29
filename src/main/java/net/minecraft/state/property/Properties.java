@@ -1,5 +1,6 @@
 package net.minecraft.state.property;
 
+import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.block.enums.Attachment;
 import net.minecraft.block.enums.BambooLeaves;
 import net.minecraft.block.enums.BedPart;
@@ -15,6 +16,7 @@ import net.minecraft.block.enums.Orientation;
 import net.minecraft.block.enums.PistonType;
 import net.minecraft.block.enums.RailShape;
 import net.minecraft.block.enums.SculkSensorPhase;
+import net.minecraft.block.enums.SideChainPart;
 import net.minecraft.block.enums.SlabType;
 import net.minecraft.block.enums.StairShape;
 import net.minecraft.block.enums.StructureBlockMode;
@@ -294,6 +296,7 @@ public class Properties {
      * A property that specifies if a block is the upper or lower half.
      */
     public static final EnumProperty<BlockHalf> BLOCK_HALF = EnumProperty.of("half", BlockHalf.class);
+    public static final EnumProperty<SideChainPart> SIDE_CHAIN = EnumProperty.of("side_chain", SideChainPart.class);
     /**
      * A property that specifies the two directions a rail connects to.
      */
@@ -563,5 +566,9 @@ public class Properties {
      * <p>Yes, despite item frames being entities, they use block states. Weird, right?
      */
     public static final BooleanProperty MAP = BooleanProperty.of("map");
+    /**
+     * A property that specifies the pose of a copper golem statue block.
+     */
+    public static final EnumProperty<CopperGolemStatueBlock.Pose> COPPER_GOLEM_POSE = EnumProperty.of("copper_golem_pose", CopperGolemStatueBlock.Pose.class);
 }
 

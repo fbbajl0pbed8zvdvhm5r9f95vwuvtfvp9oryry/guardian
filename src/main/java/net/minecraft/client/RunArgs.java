@@ -64,6 +64,7 @@ public class RunArgs {
         public final boolean onlineChatDisabled;
         public final boolean tracyEnabled;
         public final boolean renderDebugLabels;
+        public final boolean offlineDeveloperMode;
 
         public Game(
             boolean demo,
@@ -72,7 +73,8 @@ public class RunArgs {
             boolean multiplayerDisabled,
             boolean onlineChatDisabled,
             boolean tracyEnabled,
-            boolean renderDebugLabels
+            boolean renderDebugLabels,
+            boolean offlineDeveloperMode
         ) {
             this.demo = demo;
             this.version = version;
@@ -81,6 +83,7 @@ public class RunArgs {
             this.onlineChatDisabled = onlineChatDisabled;
             this.tracyEnabled = tracyEnabled;
             this.renderDebugLabels = renderDebugLabels;
+            this.offlineDeveloperMode = offlineDeveloperMode;
         }
     }
 

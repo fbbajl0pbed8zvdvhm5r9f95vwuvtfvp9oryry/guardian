@@ -150,7 +150,7 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
             return false;
         }
 
-        if (player.getWorld().isClient) {
+        if (player.getWorld().isClient()) {
             player.openStructureBlockScreen(this);
         }
 
@@ -438,7 +438,7 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
     }
 
     public boolean isStructureAvailable() {
-        if (this.mode == StructureBlockMode.LOAD && !this.world.isClient && this.templateName != null) {
+        if (this.mode == StructureBlockMode.LOAD && !this.world.isClient() && this.templateName != null) {
             ServerWorld serverWorld = (ServerWorld)this.world;
             StructureTemplateManager structureTemplateManager = serverWorld.getStructureTemplateManager();
 

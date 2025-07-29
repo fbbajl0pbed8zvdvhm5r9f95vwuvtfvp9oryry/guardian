@@ -1,12 +1,13 @@
 package net.minecraft.server.dedicated.command;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.GameProfileArgumentType;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.Whitelist;
 import net.minecraft.server.WhitelistEntry;
@@ -39,8 +40,9 @@ public class WhitelistCommand {
                                         return CommandSource.suggestMatching(
                                             playerManager.getPlayerList()
                                                 .stream()
-                                                .filter(player -> !playerManager.getWhitelist().isAllowed(player.getGameProfile()))
-                                                .map(player -> player.getGameProfile().getName()),
+                                                .map(PlayerEntity::getPlayerConfigEntry)
+                                                .filter(playerConfigEntry -> !playerManager.getWhitelist().isAllowed(playerConfigEntry))
+                                                .map(PlayerConfigEntry::name),
                                             builder
                                         );
                                     }
@@ -71,15 +73,15 @@ public class WhitelistCommand {
         return 1;
     }
 
-    private static int executeAdd(ServerCommandSource source, Collection<GameProfile> targets) throws CommandSyntaxException {
+    private static int executeAdd(ServerCommandSource source, Collection<PlayerConfigEntry> targets) throws CommandSyntaxException {
         Whitelist whitelist = source.getServer().getPlayerManager().getWhitelist();
         int i = 0;
 
-        for (GameProfile gameProfile : targets) {
-            if (!whitelist.isAllowed(gameProfile)) {
-                WhitelistEntry whitelistEntry = new WhitelistEntry(gameProfile);
+        for (PlayerConfigEntry playerConfigEntry : targets) {
+            if (!whitelist.isAllowed(playerConfigEntry)) {
+                WhitelistEntry whitelistEntry = new WhitelistEntry(playerConfigEntry);
                 whitelist.add(whitelistEntry);
-                source.sendFeedback(() -> Text.translatable("commands.whitelist.add.success", Text.literal(gameProfile.getName())), true);
+                source.sendFeedback(() -> Text.translatable("commands.whitelist.add.success", Text.literal(playerConfigEntry.name())), true);
                 i++;
             }
         }
@@ -91,15 +93,15 @@ public class WhitelistCommand {
         }
     }
 
-    private static int executeRemove(ServerCommandSource source, Collection<GameProfile> targets) throws CommandSyntaxException {
+    private static int executeRemove(ServerCommandSource source, Collection<PlayerConfigEntry> targets) throws CommandSyntaxException {
         Whitelist whitelist = source.getServer().getPlayerManager().getWhitelist();
         int i = 0;
 
-        for (GameProfile gameProfile : targets) {
-            if (whitelist.isAllowed(gameProfile)) {
-                WhitelistEntry whitelistEntry = new WhitelistEntry(gameProfile);
+        for (PlayerConfigEntry playerConfigEntry : targets) {
+            if (whitelist.isAllowed(playerConfigEntry)) {
+                WhitelistEntry whitelistEntry = new WhitelistEntry(playerConfigEntry);
                 whitelist.remove(whitelistEntry);
-                source.sendFeedback(() -> Text.translatable("commands.whitelist.remove.success", Text.literal(gameProfile.getName())), true);
+                source.sendFeedback(() -> Text.translatable("commands.whitelist.remove.success", Text.literal(playerConfigEntry.name())), true);
                 i++;
             }
         }

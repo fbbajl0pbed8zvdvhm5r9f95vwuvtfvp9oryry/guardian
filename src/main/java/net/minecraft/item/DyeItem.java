@@ -27,7 +27,7 @@ public class DyeItem extends Item implements SignChangingItem {
     public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
         if (entity instanceof SheepEntity sheepEntity && sheepEntity.isAlive() && !sheepEntity.isSheared() && sheepEntity.getColor() != this.color) {
             sheepEntity.getWorld().playSoundFromEntity(user, sheepEntity, SoundEvents.ITEM_DYE_USE, SoundCategory.PLAYERS, 1.0F, 1.0F);
-            if (!user.getWorld().isClient) {
+            if (!user.getWorld().isClient()) {
                 sheepEntity.setColor(this.color);
                 stack.decrement(1);
             }

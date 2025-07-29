@@ -11,7 +11,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.HangingSignBlockEntityRenderer;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -20,17 +20,19 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class HangingSignModelRenderer implements SimpleSpecialModelRenderer {
-    private final Model model;
+    private final SpriteHolder field_61857;
+    private final Model.SinglePartModel model;
     private final SpriteIdentifier texture;
 
-    public HangingSignModelRenderer(Model model, SpriteIdentifier texture) {
-        this.model = model;
-        this.texture = texture;
+    public HangingSignModelRenderer(SpriteHolder spriteHolder, Model.SinglePartModel singlePartModel, SpriteIdentifier spriteIdentifier) {
+        this.field_61857 = spriteHolder;
+        this.model = singlePartModel;
+        this.texture = spriteIdentifier;
     }
 
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        HangingSignBlockEntityRenderer.renderAsItem(matrices, vertexConsumers, light, overlay, this.model, this.texture);
+        HangingSignBlockEntityRenderer.renderAsItem(this.field_61857, matrices, vertexConsumers, light, overlay, this.model, this.texture);
     }
 
     @Override
@@ -61,12 +63,14 @@ public class HangingSignModelRenderer implements SimpleSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
-            Model model = HangingSignBlockEntityRenderer.createModel(entityModels, this.woodType, HangingSignBlockEntityRenderer.AttachmentType.CEILING_MIDDLE);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
+            Model.SinglePartModel singlePartModel = HangingSignBlockEntityRenderer.createModel(
+                context.entityModelSet(), this.woodType, HangingSignBlockEntityRenderer.AttachmentType.CEILING_MIDDLE
+            );
             SpriteIdentifier spriteIdentifier = this.texture
                 .map(TexturedRenderLayers.HANGING_SIGN_SPRITE_MAPPER::map)
                 .orElseGet(() -> TexturedRenderLayers.getHangingSignTextureId(this.woodType));
-            return new HangingSignModelRenderer(model, spriteIdentifier);
+            return new HangingSignModelRenderer(context.materials(), singlePartModel, spriteIdentifier);
         }
     }
 }

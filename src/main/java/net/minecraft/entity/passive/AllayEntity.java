@@ -233,7 +233,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.getWorld().isClient && this.isAlive() && this.age % 10 == 0) {
+        if (!this.getWorld().isClient() && this.isAlive() && this.age % 10 == 0) {
             this.heal(1.0F);
         }
 
@@ -248,7 +248,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             this.lastItemHoldAnimationTicks = this.itemHoldAnimationTicks;
             if (this.isHoldingItem()) {
                 this.itemHoldAnimationTicks = MathHelper.clamp(this.itemHoldAnimationTicks + 1.0F, 0.0F, 5.0F);
@@ -324,7 +324,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
             this.swingHand(Hand.MAIN_HAND);
 
             for (ItemStack itemStack4 : this.getInventory().clearToList()) {
-                TargetUtil.give(this, itemStack4, this.getPos());
+                TargetUtil.give(this, itemStack4, this.comp_4424());
             }
 
             this.getBrain().forget(MemoryModuleType.LIKED_PLAYER);
@@ -405,14 +405,14 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     public void setDancing(boolean dancing) {
-        if (!this.getWorld().isClient && this.canActVoluntarily() && (!dancing || !this.isPanicking())) {
+        if (!this.getWorld().isClient() && this.canActVoluntarily() && (!dancing || !this.isPanicking())) {
             this.dataTracker.set(DANCING, dancing);
         }
     }
 
     private boolean shouldStopDancing() {
         return this.jukeboxPos == null
-            || !this.jukeboxPos.isWithinDistance(this.getPos(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())
+            || !this.jukeboxPos.isWithinDistance(this.comp_4424(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())
             || !this.getWorld().getBlockState(this.jukeboxPos).isOf(Blocks.JUKEBOX);
     }
 
@@ -485,7 +485,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     private void duplicate() {
         AllayEntity allayEntity = EntityType.ALLAY.create(this.getWorld(), SpawnReason.BREEDING);
         if (allayEntity != null) {
-            allayEntity.refreshPositionAfterTeleport(this.getPos());
+            allayEntity.refreshPositionAfterTeleport(this.comp_4424());
             allayEntity.setPersistent();
             allayEntity.startDuplicationCooldown();
             this.startDuplicationCooldown();

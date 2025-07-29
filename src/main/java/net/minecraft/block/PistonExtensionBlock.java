@@ -73,7 +73,7 @@ public class PistonExtensionBlock extends BlockWithEntity {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient && world.getBlockEntity(pos) == null) {
+        if (!world.isClient() && world.getBlockEntity(pos) == null) {
             world.removeBlock(pos, false);
             return ActionResult.CONSUME;
         } else {

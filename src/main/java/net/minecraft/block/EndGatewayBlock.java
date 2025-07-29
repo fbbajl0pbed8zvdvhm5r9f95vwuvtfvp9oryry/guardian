@@ -42,7 +42,7 @@ public class EndGatewayBlock extends BlockWithEntity implements Portal {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return validateTicker(type, BlockEntityType.END_GATEWAY, world.isClient ? EndGatewayBlockEntity::clientTick : EndGatewayBlockEntity::serverTick);
+        return validateTicker(type, BlockEntityType.END_GATEWAY, world.isClient() ? EndGatewayBlockEntity::clientTick : EndGatewayBlockEntity::serverTick);
     }
 
     @Override
@@ -85,7 +85,7 @@ public class EndGatewayBlock extends BlockWithEntity implements Portal {
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
         if (entity.canUsePortals(false)
-            && !world.isClient
+            && !world.isClient()
             && world.getBlockEntity(pos) instanceof EndGatewayBlockEntity endGatewayBlockEntity
             && !endGatewayBlockEntity.needsCooldownBeforeTeleporting()) {
             entity.tryUsePortal(this, pos);

@@ -22,7 +22,7 @@ public class SignItem extends VerticallyAttachableBlockItem {
     @Override
     protected boolean postPlacement(BlockPos pos, World world, @Nullable PlayerEntity player, ItemStack stack, BlockState state) {
         boolean bl = super.postPlacement(pos, world, player, stack, state);
-        if (!world.isClient
+        if (!world.isClient()
             && !bl
             && player != null
             && world.getBlockEntity(pos) instanceof SignBlockEntity signBlockEntity

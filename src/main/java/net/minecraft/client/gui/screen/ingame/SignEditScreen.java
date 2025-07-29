@@ -16,7 +16,7 @@ public class SignEditScreen extends AbstractSignEditScreen {
     public static final float TEXT_SCALE_MULTIPLIER = 0.9765628F;
     private static final Vector3f TEXT_SCALE = new Vector3f(0.9765628F, 0.9765628F, 0.9765628F);
     @Nullable
-    private Model model;
+    private Model.SinglePartModel model;
 
     public SignEditScreen(SignBlockEntity sign, boolean filtered, boolean bl) {
         super(sign, filtered, bl);

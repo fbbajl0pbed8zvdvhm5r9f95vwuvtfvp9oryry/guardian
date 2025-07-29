@@ -1285,7 +1285,7 @@ public class TradeOffers {
             Optional<RegistryEntry<Enchantment>> optional = entity.getWorld()
                 .getRegistryManager()
                 .getOrThrow(RegistryKeys.ENCHANTMENT)
-                .getRandomEntry(this.possibleEnchantments, random);
+                .method_73042(this.possibleEnchantments, random);
             int l;
             ItemStack itemStack;
             if (!optional.isEmpty()) {

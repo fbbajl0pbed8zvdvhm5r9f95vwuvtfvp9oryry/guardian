@@ -400,24 +400,24 @@ public class BlendingData {
 
     private static int getX(int index) {
         if (index < NORTH_WEST_END_INDEX) {
-            return method_39355(LAST_CHUNK_BIOME_INDEX - index);
+            return clampPositive(LAST_CHUNK_BIOME_INDEX - index);
         }
 
         int i = index - NORTH_WEST_END_INDEX;
-        return CHUNK_BIOME_END_INDEX - method_39355(CHUNK_BIOME_END_INDEX - i);
+        return CHUNK_BIOME_END_INDEX - clampPositive(CHUNK_BIOME_END_INDEX - i);
     }
 
     private static int getZ(int index) {
         if (index < NORTH_WEST_END_INDEX) {
-            return method_39355(index - LAST_CHUNK_BIOME_INDEX);
+            return clampPositive(index - LAST_CHUNK_BIOME_INDEX);
         }
 
         int i = index - NORTH_WEST_END_INDEX;
-        return CHUNK_BIOME_END_INDEX - method_39355(i - CHUNK_BIOME_END_INDEX);
+        return CHUNK_BIOME_END_INDEX - clampPositive(i - CHUNK_BIOME_END_INDEX);
     }
 
-    private static int method_39355(int i) {
-        return i & ~(i >> 31);
+    private static int clampPositive(int value) {
+        return value & ~(value >> 31);
     }
 
     public HeightLimitView getOldHeightLimit() {

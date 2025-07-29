@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -61,7 +62,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         this.method_72240(stitchResult.width(), stitchResult.height(), stitchResult.mipLevel());
         this.clear();
         this.setFilter(false, this.mipLevel > 1);
-        this.sprites = Map.copyOf(stitchResult.regions());
+        this.sprites = Map.copyOf(stitchResult.sprites());
         this.missingSprite = this.sprites.get(MissingSprite.getMissingSpriteId());
         if (this.missingSprite == null) {
             throw new IllegalStateException("Atlas '" + this.id + "' (" + this.sprites.size() + " sprites) has no missing texture sprite");
@@ -70,7 +71,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         List<SpriteContents> list = new ArrayList<>();
         List<Sprite.TickableAnimation> list2 = new ArrayList<>();
 
-        for (Sprite sprite : stitchResult.regions().values()) {
+        for (Sprite sprite : stitchResult.sprites().values()) {
             list.add(sprite.getContents());
 
             try {
@@ -143,6 +144,10 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         } else {
             return sprite;
         }
+    }
+
+    public Sprite getMissingSprite() {
+        return Objects.requireNonNull(this.missingSprite, "Atlas not initialized");
     }
 
     public void clear() {

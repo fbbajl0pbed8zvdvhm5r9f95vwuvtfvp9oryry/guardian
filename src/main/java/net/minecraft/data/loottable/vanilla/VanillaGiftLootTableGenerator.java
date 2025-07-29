@@ -333,6 +333,10 @@ public record VanillaGiftLootTableGenerator(RegistryWrapper.WrapperLookup regist
             LootTables.ARMADILLO_SHED_GAMEPLAY,
             LootTable.builder().pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(Items.ARMADILLO_SCUTE)))
         );
+        lootTableBiConsumer.accept(
+            LootTables.TURTLE_GROW_GAMEPLAY,
+            LootTable.builder().pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(Items.TURTLE_SCUTE)))
+        );
     }
 }
 

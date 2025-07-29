@@ -1,7 +1,9 @@
 package net.minecraft.client.gui.screen.option;
 
+import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
@@ -24,7 +26,6 @@ public class AccessibilityOptionsScreen extends GameOptionsScreen {
             gameOptions.getNarrator(),
             gameOptions.getShowSubtitles(),
             gameOptions.getHighContrast(),
-            gameOptions.getAutoJump(),
             gameOptions.getMenuBackgroundBlurriness(),
             gameOptions.getTextBackgroundOpacity(),
             gameOptions.getBackgroundForChatOnly(),
@@ -33,8 +34,6 @@ public class AccessibilityOptionsScreen extends GameOptionsScreen {
             gameOptions.getChatDelay(),
             gameOptions.getNotificationDisplayTime(),
             gameOptions.getBobView(),
-            gameOptions.getSneakToggled(),
-            gameOptions.getSprintToggled(),
             gameOptions.getDistortionEffectScale(),
             gameOptions.getFovEffectScale(),
             gameOptions.getDarknessEffectScale(),
@@ -72,7 +71,14 @@ public class AccessibilityOptionsScreen extends GameOptionsScreen {
 
     @Override
     protected void addOptions() {
-        this.body.addAll(getOptions(this.gameOptions));
+        SimpleOption<?>[] simpleOptions = getOptions(this.gameOptions);
+        ButtonWidget buttonWidget = ButtonWidget.builder(
+                OptionsScreen.CONTROL_TEXT, buttonWidgetx -> this.client.setScreen(new ControlsOptionsScreen(this, this.gameOptions))
+            )
+            .build();
+        SimpleOption<?> simpleOption = simpleOptions[0];
+        this.body.addWidgetEntry(simpleOption.createWidget(this.gameOptions), buttonWidget);
+        this.body.addAll(Arrays.stream(simpleOptions).filter(simpleOption2 -> simpleOption2 != simpleOption).toArray(SimpleOption[]::new));
     }
 
     @Override
@@ -82,6 +88,11 @@ public class AccessibilityOptionsScreen extends GameOptionsScreen {
             ButtonWidget.builder(Text.translatable("options.accessibility.link"), ConfirmLinkScreen.opening(this, Urls.JAVA_ACCESSIBILITY)).build()
         );
         directionalLayoutWidget.add(ButtonWidget.builder(ScreenTexts.DONE, button -> this.client.setScreen(this.parent)).build());
+    }
+
+    @Override
+    protected boolean method_72798() {
+        return !(this.parent instanceof AccessibilityOnboardingScreen);
     }
 
     private boolean isMinecartImprovementsExperimentEnabled() {

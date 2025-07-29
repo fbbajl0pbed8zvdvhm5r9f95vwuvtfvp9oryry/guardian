@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -16,36 +16,41 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public abstract class StuckObjectsFeatureRenderer<M extends PlayerEntityModel> extends FeatureRenderer<PlayerEntityRenderState, M> {
-    private final Model model;
+public abstract class StuckObjectsFeatureRenderer<M extends PlayerEntityModel, S> extends FeatureRenderer<PlayerEntityRenderState, M> {
+    private final Model<S> model;
+    private final S field_61808;
     private final Identifier texture;
     private final StuckObjectsFeatureRenderer.RenderPosition renderPosition;
 
     public StuckObjectsFeatureRenderer(
         LivingEntityRenderer<?, PlayerEntityRenderState, M> entityRenderer,
-        Model model,
-        Identifier texture,
+        Model<S> model,
+        S object,
+        Identifier identifier,
         StuckObjectsFeatureRenderer.RenderPosition renderPosition
     ) {
         super(entityRenderer);
         this.model = model;
-        this.texture = texture;
+        this.field_61808 = object;
+        this.texture = identifier;
         this.renderPosition = renderPosition;
     }
 
     protected abstract int getObjectCount(PlayerEntityRenderState playerRenderState);
 
-    private void renderObject(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float f, float directionX, float directionY) {
+    private void renderObject(
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int light, float f, float directionX, float directionY, int i
+    ) {
         float g = MathHelper.sqrt(f * f + directionY * directionY);
         float h = (float)(Math.atan2(f, directionY) * 180.0F / (float)Math.PI);
-        float i = (float)(Math.atan2(directionX, g) * 180.0F / (float)Math.PI);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(h - 90.0F));
-        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(i));
-        this.model.render(matrices, vertexConsumers.getBuffer(this.model.getLayer(this.texture)), light, OverlayTexture.DEFAULT_UV);
+        float j = (float)(Math.atan2(directionX, g) * 180.0F / (float)Math.PI);
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(h - 90.0F));
+        matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(j));
+        entityRenderCommandQueue.pushModel(this.model, this.field_61808, matrixStack, this.model.getLayer(this.texture), light, OverlayTexture.DEFAULT_UV, i);
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
     ) {
         int j = this.getObjectCount(playerEntityRenderState);
         if (j > 0) {
@@ -78,7 +83,9 @@ public abstract class StuckObjectsFeatureRenderer<M extends PlayerEntityModel> e
                     MathHelper.lerp(l, cuboid.minY, cuboid.maxY) / 16.0F,
                     MathHelper.lerp(m, cuboid.minZ, cuboid.maxZ) / 16.0F
                 );
-                this.renderObject(matrixStack, vertexConsumerProvider, i, -(h * 2.0F - 1.0F), -(l * 2.0F - 1.0F), -(m * 2.0F - 1.0F));
+                this.renderObject(
+                    matrixStack, entityRenderCommandQueue, i, -(h * 2.0F - 1.0F), -(l * 2.0F - 1.0F), -(m * 2.0F - 1.0F), playerEntityRenderState.outlineColor
+                );
                 matrixStack.pop();
             }
         }

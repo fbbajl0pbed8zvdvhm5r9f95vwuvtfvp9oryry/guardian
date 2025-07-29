@@ -176,6 +176,19 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                 )
         );
         this.register(
+            EntityType.COPPER_GOLEM,
+            LootTable.builder()
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            ItemEntry.builder(Items.COPPER_INGOT)
+                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 3.0F)))
+                                .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)))
+                        )
+                )
+        );
+        this.register(
             EntityType.COW,
             LootTable.builder()
                 .pool(

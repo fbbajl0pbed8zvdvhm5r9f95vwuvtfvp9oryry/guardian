@@ -79,13 +79,12 @@ public class SilverfishEntityModel extends EntityModel<EntityRenderState> {
         return TexturedModelData.of(modelData, 64, 32);
     }
 
-    @Override
-    public void setAngles(EntityRenderState state) {
-        super.setAngles(state);
+    public void setAngles(EntityRenderState entityRenderState) {
+        super.setAngles(entityRenderState);
 
         for (int i = 0; i < this.body.length; i++) {
-            this.body[i].yaw = MathHelper.cos(state.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(i - 2));
-            this.body[i].originX = MathHelper.sin(state.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(i - 2);
+            this.body[i].yaw = MathHelper.cos(entityRenderState.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(i - 2));
+            this.body[i].originX = MathHelper.sin(entityRenderState.age * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(i - 2);
         }
 
         this.scales[0].yaw = this.body[2].yaw;

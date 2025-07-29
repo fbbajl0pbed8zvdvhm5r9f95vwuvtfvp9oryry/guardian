@@ -125,7 +125,7 @@ public class TurtleEggBlock extends Block {
 
     @Override
     protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        if (isSandBelow(world, pos) && !world.isClient) {
+        if (isSandBelow(world, pos) && !world.isClient()) {
             world.syncWorldEvent(WorldEvents.TURTLE_EGG_PLACED, pos, 15);
         }
     }

@@ -538,7 +538,8 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
         Text text = Text.translatable("chat.type.admin", this.getDisplayName(), message).formatted(Formatting.GRAY, Formatting.ITALIC);
         if (this.server.getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK)) {
             for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getPlayerList()) {
-                if (serverPlayerEntity.getCommandOutput() != this.output && this.server.getPlayerManager().isOperator(serverPlayerEntity.getGameProfile())) {
+                if (serverPlayerEntity.getCommandOutput() != this.output
+                    && this.server.getPlayerManager().isOperator(serverPlayerEntity.getPlayerConfigEntry())) {
                     serverPlayerEntity.sendMessage(text);
                 }
             }

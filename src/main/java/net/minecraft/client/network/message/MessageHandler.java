@@ -44,12 +44,21 @@ public class MessageHandler {
      * has passed, and otherwise does nothing.
      */
     public void processDelayedMessages() {
-        if (this.chatDelay != 0L) {
-            if (Util.getMeasuringTimeMs() >= this.lastProcessTime + this.chatDelay) {
-                MessageHandler.ProcessableMessage processableMessage = this.delayedMessages.poll();
-
-                while (processableMessage != null && !processableMessage.accept()) {
-                    processableMessage = this.delayedMessages.poll();
+        if (this.client.isPaused()) {
+            if (this.chatDelay > 0L) {
+                this.lastProcessTime += 50L;
+            }
+        } else {
+            if (this.chatDelay == 0L) {
+                if (!this.delayedMessages.isEmpty()) {
+                    this.processAll();
+                }
+            } else {
+                MessageHandler.ProcessableMessage processableMessage;
+                if (Util.getMeasuringTimeMs() >= this.lastProcessTime + this.chatDelay) {
+                    do {
+                        processableMessage = this.delayedMessages.poll();
+                    } while (processableMessage != null && !processableMessage.accept());
                 }
             }
         }
@@ -61,9 +70,8 @@ public class MessageHandler {
      */
     public void setChatDelay(double chatDelay) {
         long l = (long)(chatDelay * 1000.0);
-        if (l == 0L && this.chatDelay > 0L) {
-            this.delayedMessages.forEach(MessageHandler.ProcessableMessage::accept);
-            this.delayedMessages.clear();
+        if (l == 0L && this.chatDelay > 0L && !this.client.isPaused()) {
+            this.processAll();
         }
 
         this.chatDelay = l;
@@ -89,6 +97,7 @@ public class MessageHandler {
     public void processAll() {
         this.delayedMessages.forEach(MessageHandler.ProcessableMessage::accept);
         this.delayedMessages.clear();
+        this.lastProcessTime = 0L;
     }
 
     /**

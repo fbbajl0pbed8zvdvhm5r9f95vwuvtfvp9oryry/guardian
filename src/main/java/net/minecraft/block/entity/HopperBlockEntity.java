@@ -103,7 +103,7 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
     }
 
     private static boolean insertAndExtract(World world, BlockPos pos, BlockState state, HopperBlockEntity blockEntity, BooleanSupplier booleanSupplier) {
-        if (world.isClient) {
+        if (world.isClient()) {
             return false;
         }
 

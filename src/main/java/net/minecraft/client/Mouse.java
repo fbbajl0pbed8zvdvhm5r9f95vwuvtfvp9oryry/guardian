@@ -21,6 +21,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.Window;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.util.Colors;
+import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -34,12 +35,15 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class Mouse {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final long field_61505 = 250L;
     private final MinecraftClient client;
     private boolean leftButtonClicked;
     private boolean middleButtonClicked;
     private boolean rightButtonClicked;
     private double x;
     private double y;
+    protected long field_61506;
+    protected int field_61507;
     private int controlLeftClicks;
     private int activeButton = -1;
     private boolean hasResolutionChanged = true;
@@ -71,24 +75,28 @@ public class Mouse {
                 if (bl) {
                     if ((mods & 2) == 2) {
                         button = 1;
-                        this.controlLeftClicks++;
+                        this.controlLeftClicks = this.controlLeftClicks + GLFW.GLFW_MOUSE_BUTTON_RIGHT;
                     }
                 } else if (this.controlLeftClicks > 0) {
-                    button = 1;
-                    this.controlLeftClicks--;
+                    button = GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                    this.controlLeftClicks = this.controlLeftClicks - GLFW.GLFW_MOUSE_BUTTON_RIGHT;
                 }
             }
 
             int i = button;
             if (bl) {
-                if (this.client.options.getTouchscreen().getValue() && this.field_1796++ > 0) {
-                    return;
+                if (this.client.options.getTouchscreen().getValue()) {
+                    int var10000 = this.field_1796;
+                    this.field_1796 = this.field_1796 + GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                    if (var10000 > 0) {
+                        return;
+                    }
                 }
 
                 this.activeButton = i;
                 this.glfwTime = GlfwUtil.getTime();
-            } else if (this.activeButton != -1) {
-                if (this.client.options.getTouchscreen().getValue() && --this.field_1796 > 0) {
+            } else if (this.activeButton != GLFW.GLFW_KEY_UNKNOWN) {
+                if (this.client.options.getTouchscreen().getValue() && (this.field_1796 = this.field_1796 - GLFW.GLFW_MOUSE_BUTTON_RIGHT) > 0) {
                     return;
                 }
 
@@ -108,7 +116,11 @@ public class Mouse {
                         screen.applyMousePressScrollNarratorDelay();
 
                         try {
-                            if (screen.mouseClicked(d, e, i)) {
+                            long l = Util.getMeasuringTimeMs();
+                            boolean bl2 = l - this.field_61506 < 250L && this.field_61507 == i;
+                            if (screen.mouseClicked(d, e, i, bl2)) {
+                                this.field_61506 = l;
+                                this.field_61507 = i;
                                 return;
                             }
                         } catch (Throwable throwable) {
@@ -369,14 +381,11 @@ public class Mouse {
             j = this.cursorDeltaY * f;
         }
 
-        int o = 1;
-        if (this.client.options.getInvertYMouse().getValue()) {
-            o = -1;
-        }
-
         this.client.getTutorialManager().onUpdateMouse(i, j);
         if (this.client.player != null) {
-            this.client.player.changeLookDirection(i, j * o);
+            this.client
+                .player
+                .changeLookDirection(this.client.options.method_72706().getValue() ? -i : i, this.client.options.getInvertYMouse().getValue() ? -j : j);
         }
     }
 

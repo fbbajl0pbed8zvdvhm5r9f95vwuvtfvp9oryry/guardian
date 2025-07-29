@@ -25,7 +25,6 @@ import net.minecraft.client.texture.SpriteDimensions;
 import net.minecraft.client.texture.SpriteOpener;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
-import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import org.slf4j.Logger;
@@ -128,9 +127,7 @@ public record PalettedPermutationsAtlasSource(List<Identifier> textures, Identif
         public SpriteContents apply(SpriteOpener spriteOpener) {
             try {
                 NativeImage nativeImage = this.baseImage.read().applyToCopy(this.palette.get());
-                return new SpriteContents(
-                    this.permutationLocation, new SpriteDimensions(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage, ResourceMetadata.NONE
-                );
+                return new SpriteContents(this.permutationLocation, new SpriteDimensions(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage);
             } catch (IOException | IllegalArgumentException exception) {
                 PalettedPermutationsAtlasSource.LOGGER.error("unable to apply palette to {}", this.permutationLocation, exception);
                 return null;

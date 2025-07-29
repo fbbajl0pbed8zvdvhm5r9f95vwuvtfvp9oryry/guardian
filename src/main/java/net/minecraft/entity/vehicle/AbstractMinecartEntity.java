@@ -372,11 +372,11 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     @Override
     public void move(MovementType type, Vec3d movement) {
         if (areMinecartImprovementsEnabled(this.getWorld())) {
-            Vec3d vec3d = this.getPos().add(movement);
+            Vec3d vec3d = this.comp_4424().add(movement);
             super.move(type, movement);
             boolean bl = this.controller.handleCollision();
             if (bl) {
-                super.move(type, vec3d.subtract(this.getPos()));
+                super.move(type, vec3d.subtract(this.comp_4424()));
             }
 
             if (type.equals(MovementType.PISTON)) {
@@ -393,7 +393,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         if (areMinecartImprovementsEnabled(this.getWorld())) {
             super.tickBlockCollision();
         } else {
-            this.tickBlockCollision(this.getPos(), this.getPos());
+            this.tickBlockCollision(this.comp_4424(), this.comp_4424());
             this.clearQueuedCollisionChecks();
         }
     }
@@ -479,7 +479,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
 
     @Override
     public void pushAwayFrom(Entity entity) {
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             if (!entity.noClip && !this.noClip) {
                 if (!this.hasPassenger(entity)) {
                     double d = entity.getX() - this.getX();

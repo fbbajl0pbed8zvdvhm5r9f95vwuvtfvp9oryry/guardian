@@ -37,7 +37,7 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.loot.LootTables;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -259,7 +259,7 @@ public class TurtleEntity extends AnimalEntity {
     protected void onGrowUp() {
         super.onGrowUp();
         if (!this.isBaby() && this.getWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
-            this.dropItem(serverWorld, Items.TURTLE_SCUTE, 1);
+            this.forEachGiftedItem(serverWorld, LootTables.TURTLE_GROW_GAMEPLAY, this::dropStack);
         }
     }
 
@@ -269,7 +269,7 @@ public class TurtleEntity extends AnimalEntity {
             this.updateVelocity(0.1F, movementInput);
             this.move(MovementType.SELF, this.getVelocity());
             this.setVelocity(this.getVelocity().multiply(0.9));
-            if (this.getTarget() == null && (!this.landBound || !this.homePos.isWithinDistance(this.getPos(), 20.0))) {
+            if (this.getTarget() == null && (!this.landBound || !this.homePos.isWithinDistance(this.comp_4424(), 20.0))) {
                 this.setVelocity(this.getVelocity().add(0.0, -0.005, 0.0));
             }
         } else {
@@ -311,7 +311,7 @@ public class TurtleEntity extends AnimalEntity {
             } else if (this.turtle.hasEgg()) {
                 return true;
             } else {
-                return this.turtle.getRandom().nextInt(toGoalTicks(700)) != 0 ? false : !this.turtle.homePos.isWithinDistance(this.turtle.getPos(), 64.0);
+                return this.turtle.getRandom().nextInt(toGoalTicks(700)) != 0 ? false : !this.turtle.homePos.isWithinDistance(this.turtle.comp_4424(), 64.0);
             }
         }
 
@@ -329,13 +329,13 @@ public class TurtleEntity extends AnimalEntity {
 
         @Override
         public boolean shouldContinue() {
-            return !this.turtle.homePos.isWithinDistance(this.turtle.getPos(), 7.0) && !this.noPath && this.homeReachingTryTicks <= this.getTickCount(600);
+            return !this.turtle.homePos.isWithinDistance(this.turtle.comp_4424(), 7.0) && !this.noPath && this.homeReachingTryTicks <= this.getTickCount(600);
         }
 
         @Override
         public void tick() {
             BlockPos blockPos = this.turtle.homePos;
-            boolean bl = blockPos.isWithinDistance(this.turtle.getPos(), 16.0);
+            boolean bl = blockPos.isWithinDistance(this.turtle.comp_4424(), 16.0);
             if (bl) {
                 this.homeReachingTryTicks++;
             }
@@ -371,12 +371,12 @@ public class TurtleEntity extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return this.turtle.hasEgg() && this.turtle.homePos.isWithinDistance(this.turtle.getPos(), 9.0) ? super.canStart() : false;
+            return this.turtle.hasEgg() && this.turtle.homePos.isWithinDistance(this.turtle.comp_4424(), 9.0) ? super.canStart() : false;
         }
 
         @Override
         public boolean shouldContinue() {
-            return super.shouldContinue() && this.turtle.hasEgg() && this.turtle.homePos.isWithinDistance(this.turtle.getPos(), 9.0);
+            return super.shouldContinue() && this.turtle.hasEgg() && this.turtle.homePos.isWithinDistance(this.turtle.comp_4424(), 9.0);
         }
 
         @Override
@@ -555,7 +555,7 @@ public class TurtleEntity extends AnimalEntity {
         private void updateVelocity() {
             if (this.turtle.isTouchingWater()) {
                 this.turtle.setVelocity(this.turtle.getVelocity().add(0.0, 0.005, 0.0));
-                if (!this.turtle.homePos.isWithinDistance(this.turtle.getPos(), 16.0)) {
+                if (!this.turtle.homePos.isWithinDistance(this.turtle.comp_4424(), 16.0)) {
                     this.turtle.setMovementSpeed(Math.max(this.turtle.getMovementSpeed() / 2.0F, 0.08F));
                 }
 

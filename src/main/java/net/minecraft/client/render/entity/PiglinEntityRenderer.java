@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
-import net.minecraft.client.render.entity.model.ArmorEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.model.PiglinEntityModel;
 import net.minecraft.client.render.entity.state.PiglinEntityRenderState;
 import net.minecraft.entity.EntityType;
@@ -23,19 +23,15 @@ public class PiglinEntityRenderer extends BipedEntityRenderer<AbstractPiglinEnti
         EntityRendererFactory.Context ctx,
         EntityModelLayer mainLayer,
         EntityModelLayer babyMainLayer,
-        EntityModelLayer armorInnerLayer,
-        EntityModelLayer armorOuterLayer,
-        EntityModelLayer babyArmorInnerLayer,
-        EntityModelLayer babyArmorOuterLayer
+        EquipmentModelData<EntityModelLayer> equipmentModelData,
+        EquipmentModelData<EntityModelLayer> equipmentModelData2
     ) {
         super(ctx, new PiglinEntityModel(ctx.getPart(mainLayer)), new PiglinEntityModel(ctx.getPart(babyMainLayer)), 0.5F, HEAD_TRANSFORMATION);
         this.addFeature(
             new ArmorFeatureRenderer<>(
                 this,
-                new ArmorEntityModel(ctx.getPart(armorInnerLayer)),
-                new ArmorEntityModel(ctx.getPart(armorOuterLayer)),
-                new ArmorEntityModel(ctx.getPart(babyArmorInnerLayer)),
-                new ArmorEntityModel(ctx.getPart(babyArmorOuterLayer)),
+                EquipmentModelData.mapToEntityModel(equipmentModelData, ctx.getEntityModels(), PiglinEntityModel::new),
+                EquipmentModelData.mapToEntityModel(equipmentModelData2, ctx.getEntityModels(), PiglinEntityModel::new),
                 ctx.getEquipmentRenderer()
             )
         );

@@ -35,9 +35,12 @@ public class ClientSamplerSource implements SamplerSource {
         this.samplers.add(Sampler.create("renderedChunks", SampleType.CHUNK_RENDERING, this.renderer, WorldRenderer::getCompletedChunkCount));
         this.samplers.add(Sampler.create("lastViewDistance", SampleType.CHUNK_RENDERING, this.renderer, WorldRenderer::getViewDistance));
         ChunkBuilder chunkBuilder = this.renderer.getChunkBuilder();
-        this.samplers.add(Sampler.create("toUpload", SampleType.CHUNK_RENDERING_DISPATCHING, chunkBuilder, ChunkBuilder::getChunksToUpload));
-        this.samplers.add(Sampler.create("freeBufferCount", SampleType.CHUNK_RENDERING_DISPATCHING, chunkBuilder, ChunkBuilder::getFreeBufferCount));
-        this.samplers.add(Sampler.create("compileQueueSize", SampleType.CHUNK_RENDERING_DISPATCHING, chunkBuilder, ChunkBuilder::getScheduledTaskCount));
+        if (chunkBuilder != null) {
+            this.samplers.add(Sampler.create("toUpload", SampleType.CHUNK_RENDERING_DISPATCHING, chunkBuilder, ChunkBuilder::getChunksToUpload));
+            this.samplers.add(Sampler.create("freeBufferCount", SampleType.CHUNK_RENDERING_DISPATCHING, chunkBuilder, ChunkBuilder::getFreeBufferCount));
+            this.samplers.add(Sampler.create("compileQueueSize", SampleType.CHUNK_RENDERING_DISPATCHING, chunkBuilder, ChunkBuilder::getScheduledTaskCount));
+        }
+
         if (GlTimer.getInstance().isPresent()) {
             this.samplers.add(Sampler.create("gpuUtilization", SampleType.GPU, MinecraftClient.getInstance(), MinecraftClient::getGpuUtilizationPercentage));
         }

@@ -30,7 +30,7 @@ public class TestInstanceBlock extends BlockWithEntity implements OperatorBlock 
                 return ActionResult.PASS;
             }
 
-            if (player.getWorld().isClient) {
+            if (player.getWorld().isClient()) {
                 player.openTestInstanceBlockScreen(testInstanceBlockEntity);
             }
 

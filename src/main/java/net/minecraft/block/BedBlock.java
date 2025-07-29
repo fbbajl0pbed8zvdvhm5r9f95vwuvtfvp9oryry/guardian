@@ -77,7 +77,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (world.isClient) {
+        if (world.isClient()) {
             return ActionResult.SUCCESS_SERVER;
         }
 
@@ -188,7 +188,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
 
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient && player.shouldSkipBlockDrops()) {
+        if (!world.isClient() && player.shouldSkipBlockDrops()) {
             BedPart bedPart = state.get(PART);
             if (bedPart == BedPart.FOOT) {
                 BlockPos blockPos = pos.offset(getDirectionTowardsOtherPart(bedPart, state.get(FACING)));
@@ -301,7 +301,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
         super.onPlaced(world, pos, state, placer, itemStack);
-        if (!world.isClient) {
+        if (!world.isClient()) {
             BlockPos blockPos = pos.offset(state.get(FACING));
             world.setBlockState(blockPos, state.with(PART, BedPart.HEAD), Block.NOTIFY_ALL);
             world.updateNeighbors(pos, Blocks.AIR);

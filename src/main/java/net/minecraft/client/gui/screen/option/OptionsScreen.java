@@ -34,7 +34,7 @@ public class OptionsScreen extends Screen {
     private static final Text SKIN_CUSTOMIZATION_TEXT = Text.translatable("options.skinCustomisation");
     private static final Text SOUNDS_TEXT = Text.translatable("options.sounds");
     private static final Text VIDEO_TEXT = Text.translatable("options.video");
-    private static final Text CONTROL_TEXT = Text.translatable("options.controls");
+    public static final Text CONTROL_TEXT = Text.translatable("options.controls");
     private static final Text LANGUAGE_TEXT = Text.translatable("options.language");
     private static final Text CHAT_TEXT = Text.translatable("options.chat");
     private static final Text RESOURCE_PACK_TEXT = Text.translatable("options.resourcepack");

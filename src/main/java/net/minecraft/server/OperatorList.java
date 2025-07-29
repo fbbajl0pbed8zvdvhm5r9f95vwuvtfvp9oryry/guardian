@@ -1,32 +1,31 @@
 package net.minecraft.server;
 
 import com.google.gson.JsonObject;
-import com.mojang.authlib.GameProfile;
 import java.io.File;
 import java.util.Objects;
 
-public class OperatorList extends ServerConfigList<GameProfile, OperatorEntry> {
+public class OperatorList extends ServerConfigList<PlayerConfigEntry, OperatorEntry> {
     public OperatorList(File file) {
         super(file);
     }
 
     @Override
-    protected ServerConfigEntry<GameProfile> fromJson(JsonObject json) {
+    protected ServerConfigEntry<PlayerConfigEntry> fromJson(JsonObject json) {
         return new OperatorEntry(json);
     }
 
     @Override
     public String[] getNames() {
-        return this.values().stream().map(ServerConfigEntry::getKey).filter(Objects::nonNull).map(GameProfile::getName).toArray(String[]::new);
+        return this.values().stream().map(ServerConfigEntry::getKey).filter(Objects::nonNull).map(PlayerConfigEntry::name).toArray(String[]::new);
     }
 
-    public boolean canBypassPlayerLimit(GameProfile profile) {
-        OperatorEntry operatorEntry = this.get(profile);
+    public boolean canBypassPlayerLimit(PlayerConfigEntry playerConfigEntry) {
+        OperatorEntry operatorEntry = this.get(playerConfigEntry);
         return operatorEntry != null ? operatorEntry.canBypassPlayerLimit() : false;
     }
 
-    protected String toString(GameProfile gameProfile) {
-        return gameProfile.getId().toString();
+    protected String toString(PlayerConfigEntry playerConfigEntry) {
+        return playerConfigEntry.id().toString();
     }
 }
 

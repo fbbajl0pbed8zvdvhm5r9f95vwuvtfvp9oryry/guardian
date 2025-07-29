@@ -4,8 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.WindChargeEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -24,11 +23,17 @@ public class WindChargeEntityRenderer extends EntityRenderer<AbstractWindChargeE
     }
 
     @Override
-    public void render(EntityRenderState state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getBreezeWind(TEXTURE, this.getXOffset(state.age) % 1.0F, 0.0F));
-        this.model.setAngles(state);
-        this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
-        super.render(state, matrices, vertexConsumers, light);
+    public void render(EntityRenderState renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
+        queue.pushModel(
+            this.model,
+            renderState,
+            matrices,
+            RenderLayer.getBreezeWind(TEXTURE, this.getXOffset(renderState.age) % 1.0F, 0.0F),
+            renderState.light,
+            OverlayTexture.DEFAULT_UV,
+            renderState.outlineColor
+        );
+        super.render(renderState, matrices, queue);
     }
 
     protected float getXOffset(float tickProgress) {

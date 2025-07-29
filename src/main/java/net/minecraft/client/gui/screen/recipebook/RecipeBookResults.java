@@ -150,11 +150,11 @@ public class RecipeBookResults {
         this.alternatesWidget.setVisible(false);
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button, int areaLeft, int areaTop, int areaWidth, int areaHeight) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, int areaLeft, int areaTop, int areaWidth, int areaHeight, boolean bl) {
         this.lastClickedRecipe = null;
         this.resultCollection = null;
         if (this.alternatesWidget.isVisible()) {
-            if (this.alternatesWidget.mouseClicked(mouseX, mouseY, button)) {
+            if (this.alternatesWidget.mouseClicked(mouseX, mouseY, button, bl)) {
                 this.lastClickedRecipe = this.alternatesWidget.getLastClickedRecipe();
                 this.resultCollection = this.alternatesWidget.getResults();
             } else {
@@ -163,13 +163,13 @@ public class RecipeBookResults {
 
             return true;
         } else {
-            if (this.nextPageButton.mouseClicked(mouseX, mouseY, button)) {
+            if (this.nextPageButton.mouseClicked(mouseX, mouseY, button, bl)) {
                 this.currentPage++;
                 this.refreshResultButtons();
                 return true;
             }
 
-            if (this.prevPageButton.mouseClicked(mouseX, mouseY, button)) {
+            if (this.prevPageButton.mouseClicked(mouseX, mouseY, button, bl)) {
                 this.currentPage--;
                 this.refreshResultButtons();
                 return true;
@@ -178,7 +178,7 @@ public class RecipeBookResults {
             ContextParameterMap contextParameterMap = SlotDisplayContexts.createParameters(this.client.world);
 
             for (AnimatedResultButton animatedResultButton : this.resultButtons) {
-                if (animatedResultButton.mouseClicked(mouseX, mouseY, button)) {
+                if (animatedResultButton.mouseClicked(mouseX, mouseY, button, bl)) {
                     if (button == 0) {
                         this.lastClickedRecipe = animatedResultButton.getCurrentId();
                         this.resultCollection = animatedResultButton.getResultCollection();

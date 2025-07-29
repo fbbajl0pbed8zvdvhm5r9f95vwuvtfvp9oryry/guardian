@@ -42,7 +42,7 @@ public class GlGpuBuffer extends GpuBuffer {
         if (!this.closed) {
             this.closed = true;
             if (this.backingBuffer != null) {
-                this.bufferManager.unmapBuffer(this.id);
+                this.bufferManager.unmapBuffer(this.id, this.usage());
                 this.backingBuffer = null;
             }
 

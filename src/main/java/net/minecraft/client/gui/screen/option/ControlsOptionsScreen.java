@@ -13,7 +13,15 @@ public class ControlsOptionsScreen extends GameOptionsScreen {
     private static final Text TITLE_TEXT = Text.translatable("controls.title");
 
     private static SimpleOption<?>[] getOptions(GameOptions gameOptions) {
-        return new SimpleOption[]{gameOptions.getSneakToggled(), gameOptions.getSprintToggled(), gameOptions.getAutoJump(), gameOptions.getOperatorItemsTab()};
+        return new SimpleOption[]{
+            gameOptions.getSneakToggled(),
+            gameOptions.getSprintToggled(),
+            gameOptions.method_72707(),
+            gameOptions.method_72708(),
+            gameOptions.getAutoJump(),
+            gameOptions.method_72709(),
+            gameOptions.getOperatorItemsTab()
+        };
     }
 
     public ControlsOptionsScreen(Screen parent, GameOptions options) {

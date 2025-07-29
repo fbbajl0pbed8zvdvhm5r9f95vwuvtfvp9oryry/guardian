@@ -39,7 +39,7 @@ public class ScaffoldingItem extends BlockItem {
         BlockPos.Mutable mutable = blockPos.mutableCopy().move(direction);
 
         while (i < 7) {
-            if (!world.isClient && !world.isInBuildLimit(mutable)) {
+            if (!world.isClient() && !world.isInBuildLimit(mutable)) {
                 PlayerEntity playerEntity = context.getPlayer();
                 int j = world.getTopYInclusive();
                 if (playerEntity instanceof ServerPlayerEntity && mutable.getY() > j) {

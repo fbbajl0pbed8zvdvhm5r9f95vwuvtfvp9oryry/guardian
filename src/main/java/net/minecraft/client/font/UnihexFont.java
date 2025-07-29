@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.IntBuffer;
 import java.util.List;
-import java.util.function.Function;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import javax.annotation.Nullable;
@@ -448,8 +447,8 @@ public class UnihexFont implements Font {
         }
 
         @Override
-        public BakedGlyph bake(Function<RenderableGlyph, BakedGlyph> glyphRendererGetter) {
-            return glyphRendererGetter.apply(
+        public BakedGlyph bake(GlyphBaker glyphBaker) {
+            return glyphBaker.bake(
                 new RenderableGlyph() {
                     @Override
                     public float getOversample() {

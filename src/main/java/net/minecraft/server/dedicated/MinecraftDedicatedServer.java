@@ -1,7 +1,6 @@
 package net.minecraft.server.dedicated;
 
 import com.google.common.collect.Lists;
-import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
@@ -20,15 +19,15 @@ import java.util.Locale;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.SampleSubscriptionTracker;
 import net.minecraft.server.SaveLoader;
 import net.minecraft.server.ServerConfigHandler;
 import net.minecraft.server.ServerLinks;
-import net.minecraft.server.WorldGenerationProgressListenerFactory;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.filter.AbstractTextFilterer;
@@ -40,7 +39,6 @@ import net.minecraft.server.rcon.RconListener;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.SystemDetails;
-import net.minecraft.util.UserCache;
 import net.minecraft.util.Util;
 import net.minecraft.util.logging.UncaughtExceptionHandler;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
@@ -53,6 +51,7 @@ import net.minecraft.util.profiler.log.SubscribableDebugSampleLog;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.LoggingChunkLoadProgress;
 import net.minecraft.world.level.storage.LevelStorage;
 import org.slf4j.Logger;
 
@@ -84,10 +83,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         SaveLoader saveLoader,
         ServerPropertiesLoader propertiesLoader,
         DataFixer dataFixer,
-        ApiServices apiServices,
-        WorldGenerationProgressListenerFactory worldGenerationProgressListenerFactory
+        ApiServices apiServices
     ) {
-        super(serverThread, session, dataPackManager, saveLoader, Proxy.NO_PROXY, dataFixer, apiServices, worldGenerationProgressListenerFactory);
+        super(serverThread, session, dataPackManager, saveLoader, Proxy.NO_PROXY, dataFixer, apiServices, LoggingChunkLoadProgress.withoutPlayer());
         this.propertiesLoader = propertiesLoader;
         this.rconCommandOutput = new RconCommandOutput(this);
         this.filterer = AbstractTextFilterer.createTextFilter(propertiesLoader.getPropertiesHandler());
@@ -169,7 +167,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         }
 
         if (this.convertData()) {
-            this.getUserCache().save();
+            this.getNameToIdCache().save();
         }
 
         if (!ServerConfigHandler.checkSuccess(this)) {
@@ -180,8 +178,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.subscriptionTracker = new SampleSubscriptionTracker(this.getPlayerManager());
         this.debugSampleLog = new SubscribableDebugSampleLog(ServerTickType.values().length, this.subscriptionTracker, DebugSampleType.TICK_TIME);
         long l = Util.getMeasuringTimeNano();
-        SkullBlockEntity.setServices(this.apiServices, this);
-        UserCache.setUseRemote(this.isOnlineMode());
+        ProfileComponent.method_72519(this.apiServices, this);
+        this.apiServices.nameToIdCache().setOfflineMode(!this.isOnlineMode());
         LOGGER.info("Preparing level \"{}\"", this.getLevelName());
         this.loadWorld();
         long m = Util.getMeasuringTimeNano() - l;
@@ -368,7 +366,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             return false;
         }
 
-        if (this.getPlayerManager().isOperator(player.getGameProfile())) {
+        if (this.getPlayerManager().isOperator(player.getPlayerConfigEntry())) {
             return false;
         }
 
@@ -535,11 +533,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     public void shutdown() {
         super.shutdown();
         Util.shutdownExecutors();
-        SkullBlockEntity.clearServices();
+        ProfileComponent.method_72521();
     }
 
     @Override
-    public boolean isHost(GameProfile profile) {
+    public boolean isHost(PlayerConfigEntry playerConfigEntry) {
         return false;
     }
 

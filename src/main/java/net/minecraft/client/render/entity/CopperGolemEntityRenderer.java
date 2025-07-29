@@ -1,0 +1,60 @@
+package net.minecraft.client.render.entity;
+
+import java.util.function.Function;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.entity.feature.EmissiveFeatureRenderer;
+import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
+import net.minecraft.client.render.entity.model.CopperGolemEntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.render.entity.state.CopperGolemEntityRenderState;
+import net.minecraft.entity.passive.CopperGolemEntity;
+import net.minecraft.entity.passive.CopperGolemOxidationLevels;
+import net.minecraft.util.Identifier;
+
+@Environment(EnvType.CLIENT)
+public class CopperGolemEntityRenderer extends MobEntityRenderer<CopperGolemEntity, CopperGolemEntityRenderState, CopperGolemEntityModel> {
+    public CopperGolemEntityRenderer(EntityRendererFactory.Context context) {
+        super(context, new CopperGolemEntityModel(context.getPart(EntityModelLayers.COPPER_GOLEM)), 0.5F);
+        this.addFeature(
+            new EmissiveFeatureRenderer<>(
+                this,
+                getEyeTextureGetter(),
+                (state, tickProgress) -> 1.0F,
+                new CopperGolemEntityModel(context.getPart(EntityModelLayers.COPPER_GOLEM)),
+                RenderLayer::getEyes,
+                true
+            )
+        );
+        this.addFeature(new HeldItemFeatureRenderer<>(this));
+    }
+
+    public Identifier getTexture(CopperGolemEntityRenderState copperGolemEntityRenderState) {
+        return CopperGolemOxidationLevels.get(copperGolemEntityRenderState.oxidationLevel).texture();
+    }
+
+    private static Function<CopperGolemEntityRenderState, Identifier> getEyeTextureGetter() {
+        return state -> CopperGolemOxidationLevels.get(state.oxidationLevel).eyeTexture();
+    }
+
+    public CopperGolemEntityRenderState createRenderState() {
+        return new CopperGolemEntityRenderState();
+    }
+
+    public void updateRenderState(CopperGolemEntity copperGolemEntity, CopperGolemEntityRenderState copperGolemEntityRenderState, float f) {
+        super.updateRenderState(copperGolemEntity, copperGolemEntityRenderState, f);
+        ArmedEntityRenderState.updateRenderState(copperGolemEntity, copperGolemEntityRenderState, this.itemModelResolver);
+        copperGolemEntityRenderState.oxidationLevel = copperGolemEntity.getOxidationLevel();
+        copperGolemEntityRenderState.copperGolemState = copperGolemEntity.getState();
+        copperGolemEntityRenderState.field_61813.copyFrom(copperGolemEntity.method_72464());
+        copperGolemEntityRenderState.field_61814.copyFrom(copperGolemEntity.method_72465());
+        copperGolemEntityRenderState.spinHeadAnimationState.copyFrom(copperGolemEntity.getSpinHeadAnimationState());
+        copperGolemEntityRenderState.gettingItemAnimationState.copyFrom(copperGolemEntity.getGettingItemAnimationState());
+        copperGolemEntityRenderState.gettingNoItemAnimationState.copyFrom(copperGolemEntity.getGettingNoItemAnimationState());
+        copperGolemEntityRenderState.droppingItemAnimationState.copyFrom(copperGolemEntity.getDroppingItemAnimationState());
+        copperGolemEntityRenderState.droppingNoItemAnimationState.copyFrom(copperGolemEntity.getDroppingNoItemAnimationState());
+    }
+}
+

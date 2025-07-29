@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.DrownedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -23,10 +23,10 @@ public class DrownedOverlayFeatureRenderer extends FeatureRenderer<ZombieEntityR
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, ZombieEntityRenderState zombieEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, ZombieEntityRenderState zombieEntityRenderState, float f, float g
     ) {
         DrownedEntityModel drownedEntityModel = zombieEntityRenderState.baby ? this.babyModel : this.model;
-        render(drownedEntityModel, SKIN, matrixStack, vertexConsumerProvider, i, zombieEntityRenderState, -1);
+        render(drownedEntityModel, SKIN, matrixStack, entityRenderCommandQueue, i, zombieEntityRenderState, -1, 1);
     }
 }
 

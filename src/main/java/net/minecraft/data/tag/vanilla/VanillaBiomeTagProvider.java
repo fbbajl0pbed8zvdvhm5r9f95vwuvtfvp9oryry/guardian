@@ -182,6 +182,7 @@ public class VanillaBiomeTagProvider extends SimpleTagProvider<Biome> {
             .add(BiomeKeys.ERODED_BADLANDS)
             .add(BiomeKeys.WOODED_BADLANDS)
             .add(BiomeKeys.MEADOW)
+            .add(BiomeKeys.CHERRY_GROVE)
             .add(BiomeKeys.GROVE)
             .add(BiomeKeys.SNOWY_SLOPES)
             .add(BiomeKeys.FROZEN_PEAKS)

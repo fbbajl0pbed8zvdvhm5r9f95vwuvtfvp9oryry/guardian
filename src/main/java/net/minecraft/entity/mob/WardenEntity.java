@@ -142,7 +142,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
 
     @Override
     public boolean canSpawn(WorldView world) {
-        return super.canSpawn(world) && world.isSpaceEmpty(this, this.getType().getDimensions().getBoxAt(this.getPos()));
+        return super.canSpawn(world) && world.isSpaceEmpty(this, this.getType().getDimensions().getBoxAt(this.comp_4424()));
     }
 
     @Override
@@ -293,7 +293,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
         profiler.pop();
         super.mobTick(world);
         if ((this.age + this.getId()) % 120 == 0) {
-            addDarknessToClosePlayers(world, this.getPos(), this, 20);
+            addDarknessToClosePlayers(world, this.comp_4424(), this, 20);
         }
 
         if (this.age % 20 == 0) {

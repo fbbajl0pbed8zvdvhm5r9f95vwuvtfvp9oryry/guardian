@@ -128,7 +128,6 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
 
     public void setFinished() {
         this.setData(this.data.withStatus(TestInstanceBlockEntity.Status.FINISHED));
-        this.clearBarriers();
     }
 
     public void setRunning() {
@@ -312,6 +311,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
             .setUpdateNeighbors(true);
         BlockPos blockPos = this.getStartPos();
         this.setChunksForced();
+        TestInstanceUtil.clearArea(this.getBlockBox(), world);
         this.discardEntities();
         template.place(
             world, blockPos, blockPos, structurePlacementData, world.getRandom(), Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS | Block.NOTIFY_LISTENERS

@@ -108,7 +108,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
 
     @Override
     public void tickMovement() {
-        if (!this.getWorld().isClient && this.isAlive()) {
+        if (!this.getWorld().isClient() && this.isAlive()) {
             this.raidGoal.decreaseCooldown();
             if (this.raidGoal.getCooldown() <= 0) {
                 this.attackPlayerGoal.setEnabled(true);

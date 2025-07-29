@@ -9,13 +9,15 @@ import net.minecraft.client.render.entity.model.ArrowEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
+import net.minecraft.client.render.entity.state.ProjectileEntityRenderState;
 
 @Environment(EnvType.CLIENT)
-public class StuckArrowsFeatureRenderer<M extends PlayerEntityModel> extends StuckObjectsFeatureRenderer<M> {
+public class StuckArrowsFeatureRenderer<M extends PlayerEntityModel> extends StuckObjectsFeatureRenderer<M, ProjectileEntityRenderState> {
     public StuckArrowsFeatureRenderer(LivingEntityRenderer<?, PlayerEntityRenderState, M> entityRenderer, EntityRendererFactory.Context context) {
         super(
             entityRenderer,
             new ArrowEntityModel(context.getPart(EntityModelLayers.ARROW)),
+            new ProjectileEntityRenderState(),
             ArrowEntityRenderer.TEXTURE,
             StuckObjectsFeatureRenderer.RenderPosition.IN_CUBE
         );

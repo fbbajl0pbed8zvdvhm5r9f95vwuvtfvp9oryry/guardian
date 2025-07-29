@@ -113,7 +113,7 @@ public class TripwireBlock extends Block {
 
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient && !player.getMainHandStack().isEmpty() && player.getMainHandStack().isOf(Items.SHEARS)) {
+        if (!world.isClient() && !player.getMainHandStack().isEmpty() && player.getMainHandStack().isOf(Items.SHEARS)) {
             world.setBlockState(pos, state.with(DISARMED, true), Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK);
             world.emitGameEvent(player, GameEvent.SHEAR, pos);
         }
@@ -147,7 +147,7 @@ public class TripwireBlock extends Block {
 
     @Override
     protected void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity, EntityCollisionHandler handler) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             if (!state.get(POWERED)) {
                 this.updatePowered(world, pos, List.of(entity));
             }

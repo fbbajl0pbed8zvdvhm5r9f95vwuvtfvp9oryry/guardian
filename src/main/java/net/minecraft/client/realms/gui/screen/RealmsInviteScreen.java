@@ -24,6 +24,7 @@ public class RealmsInviteScreen extends RealmsScreen {
     private static final Text INVITE_PROFILE_NAME_TEXT = Text.translatable("mco.configure.world.invite.profile.name").withColor(Colors.LIGHT_GRAY);
     private static final Text INVITING_TEXT = Text.translatable("mco.configure.world.players.inviting").withColor(Colors.LIGHT_GRAY);
     private static final Text PLAYER_ERROR_TEXT = Text.translatable("mco.configure.world.players.error").withColor(Colors.RED);
+    private static final Text field_61501 = Text.translatable("mco.configure.world.players.invite.duplicate").withColor(Colors.RED);
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
     @Nullable
     private TextFieldWidget nameWidget;
@@ -70,6 +71,8 @@ public class RealmsInviteScreen extends RealmsScreen {
         if (this.inviteButton != null && this.nameWidget != null) {
             if (StringHelper.isBlank(this.nameWidget.getText())) {
                 this.showError(PLAYER_ERROR_TEXT);
+            } else if (this.serverData.players.stream().anyMatch(playerInfo -> playerInfo.getName().equalsIgnoreCase(this.nameWidget.getText()))) {
+                this.showError(field_61501);
             } else {
                 long l = this.serverData.id;
                 String string = this.nameWidget.getText().trim();

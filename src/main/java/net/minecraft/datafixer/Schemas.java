@@ -363,6 +363,9 @@ import net.minecraft.datafixer.schema.Schema4307;
 import net.minecraft.datafixer.schema.Schema4312;
 import net.minecraft.datafixer.schema.Schema4420;
 import net.minecraft.datafixer.schema.Schema4421;
+import net.minecraft.datafixer.schema.Schema4531;
+import net.minecraft.datafixer.schema.Schema4532;
+import net.minecraft.datafixer.schema.Schema4533;
 import net.minecraft.datafixer.schema.Schema501;
 import net.minecraft.datafixer.schema.Schema700;
 import net.minecraft.datafixer.schema.Schema701;
@@ -1545,6 +1548,12 @@ public class Schemas {
         builder.addFixer(new ChoiceTypesFix(schema268, "Added Happy Ghast", TypeReferences.ENTITY));
         Schema schema269 = builder.addSchema(4424, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new RemoveFeatureTogglesFix(schema269, "Remove Locator Bar experimental feature flag", Set.of("minecraft:locator_bar")));
+        Schema schema270 = builder.addSchema(4531, Schema4531::new);
+        builder.addFixer(new ChoiceTypesFix(schema270, "Added Copper Golem", TypeReferences.ENTITY));
+        Schema schema271 = builder.addSchema(4532, Schema4532::new);
+        builder.addFixer(new ChoiceTypesFix(schema271, "Added Copper Golem Statue Block Entity", TypeReferences.BLOCK_ENTITY));
+        Schema schema272 = builder.addSchema(4533, Schema4533::new);
+        builder.addFixer(new ChoiceTypesFix(schema272, "Added Shelf", TypeReferences.BLOCK_ENTITY));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

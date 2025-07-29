@@ -29,6 +29,7 @@ import net.minecraft.client.gui.CubeMapRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.RotatingCubeMapRenderer;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
+import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.gui.render.BannerResultGuiElementRenderer;
 import net.minecraft.client.gui.render.BookModelGuiElementRenderer;
 import net.minecraft.client.gui.render.EntityGuiElementRenderer;
@@ -40,8 +41,13 @@ import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.entity.EntityRenderStates;
+import net.minecraft.client.render.entity.command.BatchingEntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.EntityRenderDispatcher;
 import net.minecraft.client.render.fog.FogRenderer;
 import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.Pool;
 import net.minecraft.client.util.ScreenshotRecorder;
@@ -130,6 +136,9 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private final FogRenderer fogRenderer = new FogRenderer();
     private final GuiRenderer guiRenderer;
     private final GuiRenderState guiState;
+    private final EntityRenderStates entityRenderStates = new EntityRenderStates();
+    private final BatchingEntityRenderCommandQueue entityRenderCommandQueue;
+    private final EntityRenderDispatcher entityRenderDispatcher;
     @Nullable
     private Identifier postProcessorId;
     private boolean postProcessorEnabled;
@@ -139,26 +148,33 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private final RawProjectionMatrix worldProjectionMatrix = new RawProjectionMatrix("level");
     private final ProjectionMatrix3 hudProjectionMatrix = new ProjectionMatrix3("3d hud", 0.05F, 100.0F);
 
-    public GameRenderer(MinecraftClient client, HeldItemRenderer firstPersonHeldItemRenderer, BufferBuilderStorage buffers) {
+    public GameRenderer(
+        MinecraftClient client, HeldItemRenderer firstPersonHeldItemRenderer, BufferBuilderStorage buffers, BlockRenderManager blockRenderManager
+    ) {
         this.client = client;
         this.firstPersonRenderer = firstPersonHeldItemRenderer;
         this.lightmapTextureManager = new LightmapTextureManager(this, client);
         this.buffers = buffers;
         this.guiState = new GuiRenderState();
         VertexConsumerProvider.Immediate immediate = buffers.getEntityVertexConsumers();
+        AtlasManager atlasManager = client.getAtlasManager();
+        this.entityRenderCommandQueue = new BatchingEntityRenderCommandQueue();
+        this.entityRenderDispatcher = new EntityRenderDispatcher(
+            this.entityRenderCommandQueue, blockRenderManager, immediate, atlasManager, buffers.getOutlineVertexConsumers(), client.textRenderer
+        );
         this.guiRenderer = new GuiRenderer(
             this.guiState,
             immediate,
             List.of(
-                new EntityGuiElementRenderer(immediate, client.getEntityRenderDispatcher()),
+                new EntityGuiElementRenderer(immediate, client.getEntityRenderDispatcher(), this.entityRenderDispatcher),
                 new PlayerSkinGuiElementRenderer(immediate),
                 new BookModelGuiElementRenderer(immediate),
-                new BannerResultGuiElementRenderer(immediate),
-                new SignGuiElementRenderer(immediate),
+                new BannerResultGuiElementRenderer(immediate, atlasManager),
+                new SignGuiElementRenderer(immediate, atlasManager),
                 new ProfilerChartGuiElementRenderer(immediate)
             )
         );
-        this.overlayRenderer = new InGameOverlayRenderer(client, immediate);
+        this.overlayRenderer = new InGameOverlayRenderer(client, atlasManager, immediate);
     }
 
     @Override
@@ -173,6 +189,18 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.diffuseLighting.close();
         this.panoramaRenderer.close();
         this.fogRenderer.close();
+    }
+
+    public BatchingEntityRenderCommandQueue getEntityRenderCommandQueue() {
+        return this.entityRenderCommandQueue;
+    }
+
+    public EntityRenderDispatcher getEntityRenderDispatcher() {
+        return this.entityRenderDispatcher;
+    }
+
+    public EntityRenderStates getEntityRenderStates() {
+        return this.entityRenderStates;
     }
 
     public void setBlockOutlineEnabled(boolean blockOutlineEnabled) {
@@ -552,8 +580,11 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                 }
             }
 
+            this.client.inGameHud.renderDebugHud(drawContext);
+            this.client.inGameHud.renderDeferredSubtitles();
             this.guiRenderer.render(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
             this.guiRenderer.incrementFrame();
+            this.entityRenderCommandQueue.onNextFrame();
             this.pool.decrementLifespan();
         }
     }
@@ -700,7 +731,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         immediate.draw();
         profiler.pop();
         RenderSystem.setShaderFog(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
-        if (this.client.inGameHud.shouldRenderCrosshair()) {
+        if (this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.THREE_DIMENSIONAL_CROSSHAIR)) {
             this.client.getDebugHud().renderDebugCrosshair(camera);
         }
     }

@@ -226,7 +226,7 @@ public class CreakingEntity extends HostileEntity {
             this.attackAnimationTimer--;
         }
 
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             boolean bl = this.dataTracker.get(UNROOTED);
             boolean bl2 = this.shouldBeUnrooted();
             if (bl2 != bl) {
@@ -247,7 +247,7 @@ public class CreakingEntity extends HostileEntity {
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             BlockPos blockPos = this.getHomePos();
             if (blockPos != null) {
                 boolean bl = this.getWorld().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
@@ -259,7 +259,7 @@ public class CreakingEntity extends HostileEntity {
         }
 
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             this.tickAttackAnimation();
             this.updateCrumblingEyeFlicker();
         }

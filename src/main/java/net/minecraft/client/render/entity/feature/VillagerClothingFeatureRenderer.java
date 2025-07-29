@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.ModelWithHat;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
@@ -39,14 +39,20 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
     private final Object2ObjectMap<RegistryKey<VillagerProfession>, VillagerResourceMetadata.HatType> professionToHat = new Object2ObjectOpenHashMap<>();
     private final ResourceManager resourceManager;
     private final String entityType;
+    private final M field_61809;
+    private final M field_61810;
 
-    public VillagerClothingFeatureRenderer(FeatureRendererContext<S, M> context, ResourceManager resourceManager, String entityType) {
+    public VillagerClothingFeatureRenderer(
+        FeatureRendererContext<S, M> context, ResourceManager resourceManager, String entityType, M entityModel, M entityModel2
+    ) {
         super(context);
         this.resourceManager = resourceManager;
         this.entityType = entityType;
+        this.field_61809 = entityModel;
+        this.field_61810 = entityModel2;
     }
 
-    public void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, S livingEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
         if (!livingEntityRenderState.invisible) {
             VillagerData villagerData = livingEntityRenderState.getVillagerData();
             if (villagerData != null) {
@@ -55,21 +61,19 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
                 VillagerResourceMetadata.HatType hatType = this.getHatType(this.villagerTypeToHat, "type", registryEntry);
                 VillagerResourceMetadata.HatType hatType2 = this.getHatType(this.professionToHat, "profession", registryEntry2);
                 M entityModel = this.getContextModel();
-                entityModel.setHatVisible(
-                    hatType2 == VillagerResourceMetadata.HatType.NONE
-                        || hatType2 == VillagerResourceMetadata.HatType.PARTIAL && hatType != VillagerResourceMetadata.HatType.FULL
-                );
                 Identifier identifier = this.getTexture("type", registryEntry);
-                renderModel(entityModel, identifier, matrixStack, vertexConsumerProvider, i, livingEntityRenderState, -1);
-                entityModel.setHatVisible(true);
+                boolean bl = hatType2 == VillagerResourceMetadata.HatType.NONE
+                    || hatType2 == VillagerResourceMetadata.HatType.PARTIAL && hatType != VillagerResourceMetadata.HatType.FULL;
+                M entityModel2 = livingEntityRenderState.baby ? this.field_61810 : this.field_61809;
+                renderModel(bl ? entityModel : entityModel2, identifier, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 0);
                 if (!registryEntry2.matchesKey(VillagerProfession.NONE) && !livingEntityRenderState.baby) {
                     Identifier identifier2 = this.getTexture("profession", registryEntry2);
-                    renderModel(entityModel, identifier2, matrixStack, vertexConsumerProvider, i, livingEntityRenderState, -1);
+                    renderModel(entityModel, identifier2, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 1);
                     if (!registryEntry2.matchesKey(VillagerProfession.NITWIT)) {
                         Identifier identifier3 = this.getTexture(
                             "profession_level", LEVEL_TO_ID.get(MathHelper.clamp(villagerData.level(), 1, LEVEL_TO_ID.size()))
                         );
-                        renderModel(entityModel, identifier3, matrixStack, vertexConsumerProvider, i, livingEntityRenderState, -1);
+                        renderModel(entityModel, identifier3, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 2);
                     }
                 }
             }

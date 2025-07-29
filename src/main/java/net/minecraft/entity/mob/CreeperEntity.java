@@ -29,6 +29,7 @@ import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.loot.LootTables;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -53,7 +54,7 @@ public class CreeperEntity extends HostileEntity {
     private int currentFuseTime;
     private int fuseTime = 30;
     private int explosionRadius = 3;
-    private int headsDropped;
+    private boolean headsDropped;
 
     public CreeperEntity(EntityType<? extends CreeperEntity> entityType, World world) {
         super(entityType, world);
@@ -167,13 +168,15 @@ public class CreeperEntity extends HostileEntity {
     }
 
     @Override
-    protected void dropEquipment(ServerWorld world, DamageSource source, boolean causedByPlayer) {
-        super.dropEquipment(world, source, causedByPlayer);
-        Entity entity = source.getAttacker();
-        if (entity != this && entity instanceof CreeperEntity creeperEntity && creeperEntity.shouldDropHead()) {
-            creeperEntity.onHeadDropped();
-            this.dropItem(world, Items.CREEPER_HEAD);
+    public boolean onKilledOther(ServerWorld world, LivingEntity other, DamageSource damageSource) {
+        if (this.shouldDropLoot(world) && this.isCharged() && !this.headsDropped) {
+            other.method_72396(world, damageSource, false, LootTables.ROOT_CHARGED_CREEPER, itemStack -> {
+                other.dropStack(world, itemStack);
+                this.headsDropped = true;
+            });
         }
+
+        return super.onKilledOther(world, other, damageSource);
     }
 
     @Override
@@ -210,7 +213,7 @@ public class CreeperEntity extends HostileEntity {
             SoundEvent soundEvent = itemStack.isOf(Items.FIRE_CHARGE) ? SoundEvents.ITEM_FIRECHARGE_USE : SoundEvents.ITEM_FLINTANDSTEEL_USE;
             this.getWorld()
                 .playSound(player, this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundCategory(), 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 this.ignite();
                 if (!itemStack.isDamageable()) {
                     itemStack.decrement(1);
@@ -261,14 +264,6 @@ public class CreeperEntity extends HostileEntity {
 
     public void ignite() {
         this.dataTracker.set(IGNITED, true);
-    }
-
-    public boolean shouldDropHead() {
-        return this.isCharged() && this.headsDropped < 1;
-    }
-
-    public void onHeadDropped() {
-        this.headsDropped++;
     }
 }
 

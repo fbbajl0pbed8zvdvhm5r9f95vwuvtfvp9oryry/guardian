@@ -10,22 +10,25 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.ConduitBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
+    private final SpriteHolder field_61853;
     private final ModelPart shell;
 
-    public ConduitModelRenderer(ModelPart shell) {
-        this.shell = shell;
+    public ConduitModelRenderer(SpriteHolder spriteHolder, ModelPart modelPart) {
+        this.field_61853 = spriteHolder;
+        this.shell = modelPart;
     }
 
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        VertexConsumer vertexConsumer = ConduitBlockEntityRenderer.BASE_TEXTURE.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid);
+        VertexConsumer vertexConsumer = ConduitBlockEntityRenderer.BASE_TEXTURE
+            .getVertexConsumer(this.field_61853, vertexConsumers, RenderLayer::getEntitySolid);
         matrices.push();
         matrices.translate(0.5F, 0.5F, 0.5F);
         this.shell.render(matrices, vertexConsumer, light, overlay);
@@ -49,8 +52,8 @@ public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(LoadedEntityModels entityModels) {
-            return new ConduitModelRenderer(entityModels.getModelPart(EntityModelLayers.CONDUIT_SHELL));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
+            return new ConduitModelRenderer(context.materials(), context.entityModelSet().getModelPart(EntityModelLayers.CONDUIT_SHELL));
         }
     }
 }

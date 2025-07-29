@@ -10,10 +10,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.Oxidizable;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.WoodType;
 import net.minecraft.client.render.block.entity.ChestBlockEntityRenderer;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
@@ -155,6 +155,14 @@ public class SpecialModelTypes {
         .put(Blocks.CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.NORMAL_ID))
         .put(Blocks.TRAPPED_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.TRAPPED_ID))
         .put(Blocks.ENDER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.ENDER_ID))
+        .put(Blocks.COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.UNAFFECTED))
+        .put(Blocks.EXPOSED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.EXPOSED))
+        .put(Blocks.WEATHERED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.WEATHERED))
+        .put(Blocks.OXIDIZED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.OXIDIZED))
+        .put(Blocks.WAXED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.UNAFFECTED))
+        .put(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.EXPOSED))
+        .put(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.WEATHERED))
+        .put(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.OXIDIZED))
         .put(Blocks.DECORATED_POT, new DecoratedPotModelRenderer.Unbaked())
         .build();
     private static final ChestModelRenderer.Unbaked CHRISTMAS_CHEST = new ChestModelRenderer.Unbaked(ChestModelRenderer.CHRISTMAS_ID);
@@ -164,6 +172,7 @@ public class SpecialModelTypes {
         ID_MAPPER.put(Identifier.ofVanilla("banner"), BannerModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("conduit"), ConduitModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("chest"), ChestModelRenderer.Unbaked.CODEC);
+        ID_MAPPER.put(Identifier.ofVanilla("copper_golem_statue"), CopperGolemStatueModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("head"), HeadModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("player_head"), PlayerHeadModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("shulker_box"), ShulkerBoxModelRenderer.Unbaked.CODEC);
@@ -174,7 +183,7 @@ public class SpecialModelTypes {
         ID_MAPPER.put(Identifier.ofVanilla("hanging_sign"), HangingSignModelRenderer.Unbaked.CODEC);
     }
 
-    public static Map<Block, SpecialModelRenderer<?>> buildBlockToModelTypeMap(LoadedEntityModels entityModels) {
+    public static Map<Block, SpecialModelRenderer<?>> buildBlockToModelTypeMap(SpecialModelRenderer.BakeContext bakeContext) {
         Map<Block, SpecialModelRenderer.Unbaked> map = new HashMap<>(BLOCK_TO_MODEL_TYPE);
         if (ChestBlockEntityRenderer.isAroundChristmas()) {
             map.put(Blocks.CHEST, CHRISTMAS_CHEST);
@@ -183,7 +192,7 @@ public class SpecialModelTypes {
 
         Builder<Block, SpecialModelRenderer<?>> builder = ImmutableMap.builder();
         map.forEach((block, modelType) -> {
-            SpecialModelRenderer<?> specialModelRenderer = modelType.bake(entityModels);
+            SpecialModelRenderer<?> specialModelRenderer = modelType.bake(bakeContext);
             if (specialModelRenderer != null) {
                 builder.put(block, specialModelRenderer);
             }

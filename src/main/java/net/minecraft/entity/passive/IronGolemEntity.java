@@ -129,7 +129,7 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
             this.lookingAtVillagerTicksLeft--;
         }
 
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.tickAngerLogic((ServerWorld)this.getWorld(), true);
         }
     }

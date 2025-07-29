@@ -1,0 +1,107 @@
+package net.minecraft.block.entity;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.component.ComponentMap;
+import net.minecraft.component.ComponentsAccess;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ContainerComponent;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventories;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.ListInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.storage.NbtWriteView;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
+import net.minecraft.util.ErrorReporter;
+import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.event.GameEvent;
+import org.slf4j.Logger;
+
+public class ShelfBlockEntity extends BlockEntity implements ListInventory {
+    public static final int SLOT_COUNT = 3;
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private final DefaultedList<ItemStack> heldStacks = DefaultedList.ofSize(3, ItemStack.EMPTY);
+
+    public ShelfBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntityType.SHELF, pos, state);
+    }
+
+    @Override
+    protected void readData(ReadView view) {
+        super.readData(view);
+        this.heldStacks.clear();
+        Inventories.readData(view, this.heldStacks);
+    }
+
+    @Override
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        Inventories.writeData(view, this.heldStacks, true);
+    }
+
+    public BlockEntityUpdateS2CPacket toUpdatePacket() {
+        return BlockEntityUpdateS2CPacket.create(this);
+    }
+
+    @Override
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this.getReporterContext(), LOGGER)) {
+            NbtWriteView nbtWriteView = NbtWriteView.create(logging, registries);
+            Inventories.writeData(nbtWriteView, this.heldStacks, true);
+            return nbtWriteView.getNbt();
+        }
+    }
+
+    @Override
+    public DefaultedList<ItemStack> getHeldStacks() {
+        return this.heldStacks;
+    }
+
+    @Override
+    public boolean canPlayerUse(PlayerEntity player) {
+        return Inventory.canPlayerUse(this, player);
+    }
+
+    public ItemStack swapStackNoMarkDirty(int slot, ItemStack stack) {
+        ItemStack itemStack = this.removeStack(slot);
+        this.setStackNoMarkDirty(slot, stack);
+        return itemStack;
+    }
+
+    public void markDirty(RegistryEntry.Reference<GameEvent> event) {
+        super.markDirty();
+        this.world.emitGameEvent(event, this.pos, GameEvent.Emitter.of(this.getCachedState()));
+        this.getWorld().updateListeners(this.getPos(), this.getCachedState(), this.getCachedState(), Block.NOTIFY_ALL);
+    }
+
+    @Override
+    public void markDirty() {
+        this.markDirty(GameEvent.BLOCK_ACTIVATE);
+    }
+
+    @Override
+    protected void readComponents(ComponentsAccess components) {
+        super.readComponents(components);
+        components.getOrDefault(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT).copyTo(this.heldStacks);
+    }
+
+    @Override
+    protected void addComponents(ComponentMap.Builder builder) {
+        super.addComponents(builder);
+        builder.add(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(this.heldStacks));
+    }
+
+    @Override
+    public void removeFromCopiedStackData(WriteView view) {
+        view.remove("Items");
+    }
+}
+

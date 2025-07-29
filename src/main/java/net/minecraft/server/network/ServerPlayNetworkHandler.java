@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -329,7 +330,8 @@ public class ServerPlayNetworkHandler
         this.creativeItemDropCooldown.tick();
         if (this.player.getLastActionTime() > 0L
             && this.server.getPlayerIdleTimeout() > 0
-            && Util.getMeasuringTimeMs() - this.player.getLastActionTime() > this.server.getPlayerIdleTimeout() * 1000L * 60L) {
+            && Util.getMeasuringTimeMs() - this.player.getLastActionTime() > TimeUnit.MINUTES.toMillis(this.server.getPlayerIdleTimeout())
+            && !this.player.notInAnyWorld) {
             this.disconnect(Text.translatable("multiplayer.disconnect.idling"));
         }
     }
@@ -1189,7 +1191,7 @@ public class ServerPlayNetworkHandler
         }
 
         this.player.setPosition(pos, flags);
-        this.requestedTeleportPos = this.player.getPos();
+        this.requestedTeleportPos = this.player.comp_4424();
         this.sendPacket(PlayerPositionLookS2CPacket.of(this.requestedTeleportId, pos, flags));
     }
 
@@ -1596,8 +1598,8 @@ public class ServerPlayNetworkHandler
     private void checkForSpam() {
         this.messageCooldown.increment();
         if (!this.messageCooldown.canUse()
-            && !this.server.getPlayerManager().isOperator(this.player.getGameProfile())
-            && !this.server.isHost(this.player.getGameProfile())) {
+            && !this.server.getPlayerManager().isOperator(this.player.getPlayerConfigEntry())
+            && !this.server.isHost(this.player.getPlayerConfigEntry())) {
             this.disconnect(Text.translatable("disconnect.spam"));
         }
     }
@@ -1638,7 +1640,7 @@ public class ServerPlayNetworkHandler
                 case STOP_SLEEPING:
                     if (this.player.isSleeping()) {
                         this.player.wakeUp(false, true);
-                        this.requestedTeleportPos = this.player.getPos();
+                        this.requestedTeleportPos = this.player.comp_4424();
                     }
                     break;
                 case START_RIDING_JUMP:

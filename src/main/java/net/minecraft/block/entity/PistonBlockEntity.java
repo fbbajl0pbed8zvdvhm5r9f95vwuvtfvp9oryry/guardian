@@ -188,12 +188,12 @@ public class PistonBlockEntity extends BlockEntity {
 
     private static void moveEntity(Direction direction, Entity entity, double distance, Direction movementDirection) {
         ENTITY_MOVEMENT_DIRECTION.set(direction);
-        Vec3d vec3d = entity.getPos();
+        Vec3d vec3d = entity.comp_4424();
         entity.move(
             MovementType.PISTON,
             new Vec3d(distance * movementDirection.getOffsetX(), distance * movementDirection.getOffsetY(), distance * movementDirection.getOffsetZ())
         );
-        entity.tickBlockCollision(vec3d, entity.getPos());
+        entity.tickBlockCollision(vec3d, entity.comp_4424());
         entity.popQueuedCollisionCheck();
         ENTITY_MOVEMENT_DIRECTION.set(null);
     }
@@ -273,7 +273,7 @@ public class PistonBlockEntity extends BlockEntity {
     }
 
     public void finish() {
-        if (this.world != null && (this.lastProgress < 1.0F || this.world.isClient)) {
+        if (this.world != null && (this.lastProgress < 1.0F || this.world.isClient())) {
             this.progress = 1.0F;
             this.lastProgress = this.progress;
             this.world.removeBlockEntity(this.pos);
@@ -305,7 +305,7 @@ public class PistonBlockEntity extends BlockEntity {
         blockEntity.savedWorldTime = world.getTime();
         blockEntity.lastProgress = blockEntity.progress;
         if (blockEntity.lastProgress >= 1.0F) {
-            if (world.isClient && blockEntity.field_26705 < 5) {
+            if (world.isClient() && blockEntity.field_26705 < 5) {
                 blockEntity.field_26705++;
             } else {
                 world.removeBlockEntity(pos);

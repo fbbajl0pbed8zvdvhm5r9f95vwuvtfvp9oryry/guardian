@@ -86,9 +86,9 @@ public class MaceItem extends Item {
     private Vec3d getCurrentExplosionImpactPos(ServerPlayerEntity player) {
         return player.shouldIgnoreFallDamageFromCurrentExplosion()
                 && player.currentExplosionImpactPos != null
-                && player.currentExplosionImpactPos.y <= player.getPos().y
+                && player.currentExplosionImpactPos.y <= player.comp_4424().y
             ? player.currentExplosionImpactPos
-            : player.getPos();
+            : player.comp_4424();
     }
 
     @Override
@@ -128,7 +128,7 @@ public class MaceItem extends Item {
     private static void knockbackNearbyEntities(World world, Entity attacker, Entity attacked) {
         world.syncWorldEvent(WorldEvents.SMASH_ATTACK, attacked.getSteppingPos(), 750);
         world.getEntitiesByClass(LivingEntity.class, attacked.getBoundingBox().expand(3.5), getKnockbackPredicate(attacker, attacked)).forEach(entity -> {
-            Vec3d vec3d = entity.getPos().subtract(attacked.getPos());
+            Vec3d vec3d = entity.comp_4424().subtract(attacked.comp_4424());
             double d = getKnockback(attacker, entity, vec3d);
             Vec3d vec3d2 = vec3d.normalize().multiply(d);
             if (d > 0.0) {

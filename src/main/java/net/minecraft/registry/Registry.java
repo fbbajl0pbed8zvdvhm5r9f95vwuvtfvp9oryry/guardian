@@ -355,14 +355,6 @@ public interface Registry<T> extends Keyable, RegistryWrapper.Impl<T>, IndexedIt
         return DataFixUtils.orElse(this.getOptional(tag), List.<T>of());
     }
 
-    /**
-     * {@return a random entry from {@code tag}, or an empty {@link Optional} if the
-     * tag is empty}
-     */
-    default Optional<RegistryEntry<T>> getRandomEntry(TagKey<T> tag, Random random) {
-        return this.getOptional(tag).flatMap(entryList -> entryList.getRandom(random));
-    }
-
     Stream<RegistryEntryList.Named<T>> streamTags();
 
     default IndexedIterable<RegistryEntry<T>> getIndexedEntries() {

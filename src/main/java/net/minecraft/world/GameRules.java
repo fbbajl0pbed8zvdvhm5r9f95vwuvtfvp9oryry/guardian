@@ -32,7 +32,6 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.network.ServerWaypointHandler;
-import net.minecraft.server.world.ServerWorld;
 import org.slf4j.Logger;
 
 public class GameRules {
@@ -269,12 +268,6 @@ public class GameRules {
         "minecartMaxSpeed",
         GameRules.Category.MISC,
         GameRules.IntRule.create(8, 1, 1000, FeatureSet.of(FeatureFlags.MINECART_IMPROVEMENTS), (server, value) -> {})
-    );
-    public static final GameRules.Key<GameRules.IntRule> SPAWN_CHUNK_RADIUS = register(
-        "spawnChunkRadius", GameRules.Category.MISC, GameRules.IntRule.create(2, 0, 32, FeatureSet.empty(), (server, value) -> {
-            ServerWorld serverWorld = server.getOverworld();
-            serverWorld.setSpawnPos(serverWorld.getSpawnPos(), serverWorld.getSpawnAngle());
-        })
     );
     public static final GameRules.Key<GameRules.BooleanRule> TNT_EXPLODES = register("tntExplodes", GameRules.Category.MISC, GameRules.BooleanRule.create(true));
     public static final GameRules.Key<GameRules.BooleanRule> LOCATOR_BAR = register(

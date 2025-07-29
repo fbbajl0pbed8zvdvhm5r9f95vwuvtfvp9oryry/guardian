@@ -15,21 +15,28 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.LanServerPinger;
 import net.minecraft.client.toast.SystemToast;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.SaveLoader;
-import net.minecraft.server.WorldGenerationProgressListenerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.storage.ReadView;
 import net.minecraft.util.ApiServices;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.ModStatus;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.profiler.MultiValueDebugSampleLogImpl;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.chunk.ChunkLoadProgress;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.storage.StorageKey;
 import org.slf4j.Logger;
@@ -56,18 +63,9 @@ public class IntegratedServer extends MinecraftServer {
         ResourcePackManager dataPackManager,
         SaveLoader saveLoader,
         ApiServices apiServices,
-        WorldGenerationProgressListenerFactory worldGenerationProgressListenerFactory
+        ChunkLoadProgress chunkLoadProgress
     ) {
-        super(
-            serverThread,
-            session,
-            dataPackManager,
-            saveLoader,
-            client.getNetworkProxy(),
-            client.getDataFixer(),
-            apiServices,
-            worldGenerationProgressListenerFactory
-        );
+        super(serverThread, session, dataPackManager, saveLoader, client.getNetworkProxy(), client.getDataFixer(), apiServices, chunkLoadProgress);
         this.setHostProfile(client.getGameProfile());
         this.setDemo(client.isDemo());
         this.setPlayerManager(new IntegratedPlayerManager(this, this.getCombinedDynamicRegistries(), this.saveHandler));
@@ -96,7 +94,7 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public void tick(BooleanSupplier shouldKeepTicking) {
         boolean bl = this.paused;
-        this.paused = MinecraftClient.getInstance().isPaused();
+        this.paused = MinecraftClient.getInstance().isPaused() || this.getPlayerManager().getPlayerList().isEmpty();
         Profiler profiler = Profilers.get();
         if (!bl && this.paused) {
             profiler.push("autoSave");
@@ -105,11 +103,10 @@ public class IntegratedServer extends MinecraftServer {
             profiler.pop();
         }
 
-        boolean bl2 = MinecraftClient.getInstance().getNetworkHandler() != null;
-        if (bl2 && this.paused) {
+        if (this.paused) {
             this.incrementTotalWorldTimeStat();
         } else {
-            if (bl && !this.paused) {
+            if (bl) {
                 this.sendTimeUpdatePackets();
             }
 
@@ -139,6 +136,8 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     private void incrementTotalWorldTimeStat() {
+        this.tickNetworkIo();
+
         for (ServerPlayerEntity serverPlayerEntity : this.getPlayerManager().getPlayerList()) {
             serverPlayerEntity.incrementStat(Stats.TOTAL_WORLD_TIME);
         }
@@ -204,7 +203,7 @@ public class IntegratedServer extends MinecraftServer {
             this.lanPinger.start();
             this.forcedGameMode = gameMode;
             this.getPlayerManager().setCheatsAllowed(cheatsAllowed);
-            int i = this.getPermissionLevel(this.client.player.getGameProfile());
+            int i = this.getPermissionLevel(this.client.player.getPlayerConfigEntry());
             this.client.player.setClientPermissionLevel(i);
 
             for (ServerPlayerEntity serverPlayerEntity : this.getPlayerManager().getPlayerList()) {
@@ -278,8 +277,8 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isHost(GameProfile profile) {
-        return this.getHostProfile() != null && profile.getName().equalsIgnoreCase(this.getHostProfile().getName());
+    public boolean isHost(PlayerConfigEntry playerConfigEntry) {
+        return this.getHostProfile() != null && playerConfigEntry.name().equalsIgnoreCase(this.getHostProfile().getName());
     }
 
     @Override
@@ -296,6 +295,24 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public GameMode getForcedGameMode() {
         return this.isRemote() && !this.isHardcore() ? MoreObjects.firstNonNull(this.forcedGameMode, this.saveProperties.getGameMode()) : null;
+    }
+
+    @Override
+    public GlobalPos getSpawnPos() {
+        NbtCompound nbtCompound = this.saveProperties.getPlayerData();
+        if (nbtCompound == null) {
+            return super.getSpawnPos();
+        }
+
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
+            ReadView readView = NbtReadView.create(logging, this.getRegistryManager(), nbtCompound);
+            ServerPlayerEntity.SavePos savePos = readView.read(ServerPlayerEntity.SavePos.CODEC).orElse(ServerPlayerEntity.SavePos.EMPTY);
+            if (savePos.dimension().isPresent() && savePos.position().isPresent()) {
+                return new GlobalPos(savePos.dimension().get(), BlockPos.ofFloored(savePos.position().get()));
+            }
+        }
+
+        return super.getSpawnPos();
     }
 
     @Override

@@ -4,8 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -18,15 +17,22 @@ public abstract class EnergySwirlOverlayFeatureRenderer<S extends EntityRenderSt
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, S state, float limbAngle, float limbDistance) {
+    public void render(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, S state, float limbAngle, float limbDistance) {
         if (this.shouldRender(state)) {
             float f = state.age;
             M entityModel = this.getEnergySwirlModel();
-            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(
-                RenderLayer.getEnergySwirl(this.getEnergySwirlTexture(), this.getEnergySwirlX(f) % 1.0F, f * 0.01F % 1.0F)
+            entityRenderCommandQueue.pushModel(
+                entityModel,
+                state,
+                matrices,
+                RenderLayer.getEnergySwirl(this.getEnergySwirlTexture(), this.getEnergySwirlX(f) % 1.0F, f * 0.01F % 1.0F),
+                light,
+                OverlayTexture.DEFAULT_UV,
+                -8355712,
+                null,
+                state.outlineColor,
+                1
             );
-            entityModel.setAngles(state);
-            entityModel.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV, -8355712);
         }
     }
 

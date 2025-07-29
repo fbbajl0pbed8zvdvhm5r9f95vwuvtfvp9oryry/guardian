@@ -14,6 +14,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemDisplayContext;
@@ -31,6 +32,7 @@ import org.joml.Matrix4f;
 public class InGameOverlayRenderer {
     private static final Identifier UNDERWATER_TEXTURE = Identifier.ofVanilla("textures/misc/underwater.png");
     private final MinecraftClient client;
+    private final SpriteHolder field_61744;
     private final VertexConsumerProvider vertexConsumers;
     public static final int field_59969 = 40;
     @Nullable
@@ -39,9 +41,10 @@ public class InGameOverlayRenderer {
     private float floatingItemOffsetX;
     private float floatingItemOffsetY;
 
-    public InGameOverlayRenderer(MinecraftClient client, VertexConsumerProvider vertexConsumers) {
+    public InGameOverlayRenderer(MinecraftClient client, SpriteHolder spriteHolder, VertexConsumerProvider vertexConsumerProvider) {
         this.client = client;
-        this.vertexConsumers = vertexConsumers;
+        this.field_61744 = spriteHolder;
+        this.vertexConsumers = vertexConsumerProvider;
     }
 
     public void tickFloatingItemTimer() {
@@ -70,7 +73,8 @@ public class InGameOverlayRenderer {
                 }
 
                 if (this.client.player.isOnFire()) {
-                    renderFireOverlay(matrixStack, this.vertexConsumers);
+                    Sprite sprite = this.field_61744.getSprite(ModelBaker.FIRE_1);
+                    renderFireOverlay(matrixStack, this.vertexConsumers, sprite);
                 }
             }
         }
@@ -177,8 +181,7 @@ public class InGameOverlayRenderer {
         vertexConsumer.vertex(matrix4f, -1.0F, 1.0F, -0.5F).texture(4.0F + n, 0.0F + o).color(i);
     }
 
-    private static void renderFireOverlay(MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
-        Sprite sprite = ModelBaker.FIRE_1.getSprite();
+    private static void renderFireOverlay(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Sprite sprite) {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getFireScreenEffect(sprite.getAtlasId()));
         float f = sprite.getMinU();
         float g = sprite.getMaxU();

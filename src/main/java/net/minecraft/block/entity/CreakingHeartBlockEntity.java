@@ -212,7 +212,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
         }
 
         CreakingEntity creakingEntity = optional.get();
-        world.emitGameEvent(creakingEntity, GameEvent.ENTITY_PLACE, creakingEntity.getPos());
+        world.emitGameEvent(creakingEntity, GameEvent.ENTITY_PLACE, creakingEntity.comp_4424());
         world.sendEntityStatus(creakingEntity, EntityStatuses.ADD_DEATH_PARTICLES);
         creakingEntity.initHomePos(blockPos);
         return creakingEntity;

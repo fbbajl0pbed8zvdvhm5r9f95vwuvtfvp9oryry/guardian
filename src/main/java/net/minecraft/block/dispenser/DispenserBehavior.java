@@ -84,7 +84,10 @@ public interface DispenserBehavior {
             @Override
             public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
                 Direction direction = pointer.state().get(DispenserBlock.FACING);
-                EntityType<?> entityType = ((SpawnEggItem)stack.getItem()).getEntityType(pointer.world().getRegistryManager(), stack);
+                EntityType<?> entityType = ((SpawnEggItem)stack.getItem()).getEntityType(stack);
+                if (entityType == null) {
+                    return stack;
+                }
 
                 try {
                     entityType.spawnFromItemStack(
@@ -249,7 +252,7 @@ public interface DispenserBehavior {
                 BlockPos blockPos = pointer.pos().offset(pointer.state().get(DispenserBlock.FACING));
                 if (!BoneMealItem.useOnFertilizable(stack, world, blockPos) && !BoneMealItem.useOnGround(stack, world, blockPos, null)) {
                     this.setSuccess(false);
-                } else if (!world.isClient) {
+                } else if (!world.isClient()) {
                     world.syncWorldEvent(WorldEvents.BONE_MEAL_USED, blockPos, 15);
                 }
 
@@ -317,7 +320,7 @@ public interface DispenserBehavior {
                 BlockPos blockPos = pointer.pos().offset(pointer.state().get(DispenserBlock.FACING));
                 CarvedPumpkinBlock carvedPumpkinBlock = (CarvedPumpkinBlock)Blocks.CARVED_PUMPKIN;
                 if (world.isAir(blockPos) && carvedPumpkinBlock.canDispense(world, blockPos)) {
-                    if (!world.isClient) {
+                    if (!world.isClient()) {
                         world.setBlockState(blockPos, carvedPumpkinBlock.getDefaultState(), Block.NOTIFY_ALL);
                         world.emitGameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                     }
@@ -400,7 +403,7 @@ public interface DispenserBehavior {
                 }
 
                 for (ArmadilloEntity armadilloEntity : list) {
-                    if (armadilloEntity.brushScute()) {
+                    if (armadilloEntity.brushScute(null, stack)) {
                         stack.damage(16, serverWorld, null, item -> {});
                         return stack;
                     }
@@ -447,7 +450,7 @@ public interface DispenserBehavior {
                         return this.fallbackBehavior.dispense(pointer, stack);
                     }
 
-                    if (!serverWorld.isClient) {
+                    if (!serverWorld.isClient()) {
                         for (int i = 0; i < 5; i++) {
                             serverWorld.spawnParticles(
                                 ParticleTypes.SPLASH,

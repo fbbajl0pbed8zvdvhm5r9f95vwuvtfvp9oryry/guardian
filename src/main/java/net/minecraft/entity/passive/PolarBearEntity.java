@@ -182,7 +182,7 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             if (this.warningAnimationProgress != this.lastWarningAnimationProgress) {
                 this.calculateDimensions();
             }
@@ -199,7 +199,7 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
             this.warningSoundCooldown--;
         }
 
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.tickAngerLogic((ServerWorld)this.getWorld(), true);
         }
     }

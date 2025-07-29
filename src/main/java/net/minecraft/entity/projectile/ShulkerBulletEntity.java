@@ -116,7 +116,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         double f = blockPos.getY() + d;
         double g = blockPos.getZ() + 0.5;
         Direction direction = null;
-        if (!blockPos.isWithinDistance(this.getPos(), 2.0)) {
+        if (!blockPos.isWithinDistance(this.comp_4424(), 2.0)) {
             BlockPos blockPos3 = this.getBlockPos();
             List<Direction> list = Lists.newArrayList();
             if (axis != Direction.Axis.X) {
@@ -193,7 +193,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         super.tick();
         Entity entity = !this.getWorld().isClient() ? LazyEntityReference.resolve(this.target, this.getWorld(), Entity.class) : null;
         HitResult hitResult = null;
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             if (entity == null) {
                 this.target = null;
             }
@@ -212,7 +212,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         }
 
         Vec3d vec3d2 = this.getVelocity();
-        this.setPosition(this.getPos().add(vec3d2));
+        this.setPosition(this.comp_4424().add(vec3d2));
         this.tickBlockCollision();
         if (this.portalManager != null && this.portalManager.isInPortal()) {
             this.tickPortalTeleportation();
@@ -223,7 +223,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         }
 
         ProjectileUtil.setRotationFromVelocity(this, 0.5F);
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             this.getWorld()
                 .addParticleClient(ParticleTypes.END_ROD, this.getX() - vec3d2.x, this.getY() - vec3d2.y + 0.15, this.getZ() - vec3d2.z, 0.0, 0.0, 0.0);
         } else if (entity != null) {
@@ -304,7 +304,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
 
     private void destroy() {
         this.discard();
-        this.getWorld().emitGameEvent(GameEvent.ENTITY_DAMAGE, this.getPos(), GameEvent.Emitter.of(this));
+        this.getWorld().emitGameEvent(GameEvent.ENTITY_DAMAGE, this.comp_4424(), GameEvent.Emitter.of(this));
     }
 
     @Override

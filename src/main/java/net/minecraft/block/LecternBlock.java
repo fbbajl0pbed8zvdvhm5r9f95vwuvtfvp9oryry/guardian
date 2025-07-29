@@ -4,11 +4,12 @@ import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.LecternBlockEntity;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.TypedEntityData;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
@@ -82,9 +83,9 @@ public class LecternBlock extends BlockWithEntity {
         ItemStack itemStack = ctx.getStack();
         PlayerEntity playerEntity = ctx.getPlayer();
         boolean bl = false;
-        if (!world.isClient && playerEntity != null && playerEntity.isCreativeLevelTwoOp()) {
-            NbtComponent nbtComponent = itemStack.getOrDefault(DataComponentTypes.BLOCK_ENTITY_DATA, NbtComponent.DEFAULT);
-            if (nbtComponent.contains("Book")) {
+        if (!world.isClient() && playerEntity != null && playerEntity.isCreativeLevelTwoOp()) {
+            TypedEntityData<BlockEntityType<?>> typedEntityData = itemStack.get(DataComponentTypes.BLOCK_ENTITY_DATA);
+            if (typedEntityData != null && typedEntityData.contains("Book")) {
                 bl = true;
             }
         }
@@ -124,7 +125,7 @@ public class LecternBlock extends BlockWithEntity {
 
     public static boolean putBookIfAbsent(@Nullable LivingEntity user, World world, BlockPos pos, BlockState state, ItemStack stack) {
         if (!state.get(HAS_BOOK)) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 putBook(user, world, pos, state, stack);
             }
 
@@ -198,7 +199,7 @@ public class LecternBlock extends BlockWithEntity {
     }
 
     @Override
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         if (state.get(HAS_BOOK)) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity instanceof LecternBlockEntity) {
@@ -223,7 +224,7 @@ public class LecternBlock extends BlockWithEntity {
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (state.get(HAS_BOOK)) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 this.openScreen(world, pos, player);
             }
 

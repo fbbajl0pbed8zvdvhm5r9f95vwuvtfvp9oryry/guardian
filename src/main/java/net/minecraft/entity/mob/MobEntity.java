@@ -15,6 +15,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
+import net.minecraft.component.type.UseRemainderComponent;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
@@ -346,7 +347,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     public void playSpawnEffects() {
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             this.addDeathParticles();
         } else {
             this.getWorld().sendEntityStatus(this, EntityStatuses.PLAY_SPAWN_EFFECTS);
@@ -365,7 +366,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient && this.age % 5 == 0) {
+        if (!this.getWorld().isClient() && this.age % 5 == 0) {
             this.updateGoalControls();
         }
     }
@@ -433,8 +434,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    protected void dropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer) {
-        super.dropLoot(world, damageSource, causedByPlayer);
+    protected void dropLoot(ServerWorld serverWorld, DamageSource damageSource, boolean causedByPlayer) {
+        super.dropLoot(serverWorld, damageSource, causedByPlayer);
         this.lootTable = Optional.empty();
     }
 
@@ -646,13 +647,9 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return this.hasVehicle();
     }
 
-    protected boolean isDisallowedInPeaceful() {
-        return false;
-    }
-
     @Override
     public void checkDespawn() {
-        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && this.isDisallowedInPeaceful()) {
+        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
             this.discard();
         } else if (!this.isPersistent() && !this.cannotDespawn()) {
             Entity entity = this.getWorld().getClosestPlayer(this, -1.0);
@@ -952,7 +949,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     private LootWorldContext createEquipmentLootParameters(ServerWorld world) {
         return new LootWorldContext.Builder(world)
-            .add(LootContextParameters.ORIGIN, this.getPos())
+            .add(LootContextParameters.ORIGIN, this.comp_4424())
             .add(LootContextParameters.THIS_ENTITY, this)
             .build(LootContextTypes.EQUIPMENT);
     }
@@ -971,6 +968,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         if (random.nextFloat() < 0.15F * localDifficulty.getClampedLocalDifficulty()) {
             int i = random.nextInt(2);
             float f = this.getWorld().getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
+            if (random.nextFloat() < 0.095F) {
+                i++;
+            }
+
             if (random.nextFloat() < 0.095F) {
                 i++;
             }
@@ -1009,48 +1010,56 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
                 if (equipmentLevel == 0) {
                     return Items.LEATHER_HELMET;
                 } else if (equipmentLevel == 1) {
-                    return Items.GOLDEN_HELMET;
+                    return Items.COPPER_HELMET;
                 } else if (equipmentLevel == 2) {
-                    return Items.CHAINMAIL_HELMET;
+                    return Items.GOLDEN_HELMET;
                 } else if (equipmentLevel == 3) {
-                    return Items.IRON_HELMET;
+                    return Items.CHAINMAIL_HELMET;
                 } else if (equipmentLevel == 4) {
+                    return Items.IRON_HELMET;
+                } else if (equipmentLevel == 5) {
                     return Items.DIAMOND_HELMET;
                 }
             case CHEST:
                 if (equipmentLevel == 0) {
                     return Items.LEATHER_CHESTPLATE;
                 } else if (equipmentLevel == 1) {
-                    return Items.GOLDEN_CHESTPLATE;
+                    return Items.COPPER_CHESTPLATE;
                 } else if (equipmentLevel == 2) {
-                    return Items.CHAINMAIL_CHESTPLATE;
+                    return Items.GOLDEN_CHESTPLATE;
                 } else if (equipmentLevel == 3) {
-                    return Items.IRON_CHESTPLATE;
+                    return Items.CHAINMAIL_CHESTPLATE;
                 } else if (equipmentLevel == 4) {
+                    return Items.IRON_CHESTPLATE;
+                } else if (equipmentLevel == 5) {
                     return Items.DIAMOND_CHESTPLATE;
                 }
             case LEGS:
                 if (equipmentLevel == 0) {
                     return Items.LEATHER_LEGGINGS;
                 } else if (equipmentLevel == 1) {
-                    return Items.GOLDEN_LEGGINGS;
+                    return Items.COPPER_LEGGINGS;
                 } else if (equipmentLevel == 2) {
-                    return Items.CHAINMAIL_LEGGINGS;
+                    return Items.GOLDEN_LEGGINGS;
                 } else if (equipmentLevel == 3) {
-                    return Items.IRON_LEGGINGS;
+                    return Items.CHAINMAIL_LEGGINGS;
                 } else if (equipmentLevel == 4) {
+                    return Items.IRON_LEGGINGS;
+                } else if (equipmentLevel == 5) {
                     return Items.DIAMOND_LEGGINGS;
                 }
             case FEET:
                 if (equipmentLevel == 0) {
                     return Items.LEATHER_BOOTS;
                 } else if (equipmentLevel == 1) {
-                    return Items.GOLDEN_BOOTS;
+                    return Items.COPPER_BOOTS;
                 } else if (equipmentLevel == 2) {
-                    return Items.CHAINMAIL_BOOTS;
+                    return Items.GOLDEN_BOOTS;
                 } else if (equipmentLevel == 3) {
-                    return Items.IRON_BOOTS;
+                    return Items.CHAINMAIL_BOOTS;
                 } else if (equipmentLevel == 4) {
+                    return Items.IRON_BOOTS;
+                } else if (equipmentLevel == 5) {
                     return Items.DIAMOND_BOOTS;
                 }
             default:
@@ -1166,7 +1175,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             if (this.getWorld() instanceof ServerWorld) {
                 SpawnEggItem spawnEggItem = (SpawnEggItem)itemStack.getItem();
                 Optional<MobEntity> optional = spawnEggItem.spawnBaby(
-                    player, this, (EntityType<? extends MobEntity>)this.getType(), (ServerWorld)this.getWorld(), this.getPos(), itemStack
+                    player, this, (EntityType<? extends MobEntity>)this.getType(), (ServerWorld)this.getWorld(), this.comp_4424(), itemStack
                 );
                 optional.ifPresent(entity -> this.onPlayerSpawnedChild(player, entity));
                 if (optional.isEmpty()) {
@@ -1185,6 +1194,16 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         return ActionResult.PASS;
+    }
+
+    protected void eat(PlayerEntity playerEntity, Hand hand, ItemStack itemStack) {
+        int i = itemStack.getCount();
+        UseRemainderComponent useRemainderComponent = itemStack.get(DataComponentTypes.USE_REMAINDER);
+        itemStack.decrementUnlessCreative(1, playerEntity);
+        if (useRemainderComponent != null) {
+            ItemStack itemStack2 = useRemainderComponent.convert(itemStack, i, playerEntity.isInCreativeMode(), playerEntity::giveOrDropStack);
+            playerEntity.setStackInHand(hand, itemStack2);
+        }
     }
 
     public boolean isInPositionTargetRange() {
@@ -1295,13 +1314,13 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force) {
-        boolean bl = super.startRiding(entity, force);
-        if (bl && this.isLeashed()) {
+    public boolean startRiding(Entity entity, boolean force, boolean bl) {
+        boolean bl2 = super.startRiding(entity, force, bl);
+        if (bl2 && this.isLeashed()) {
             this.detachLeash();
         }
 
-        return bl;
+        return bl2;
     }
 
     @Override
@@ -1407,7 +1426,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     protected boolean isAffectedByDaylight() {
-        if (this.getWorld().isDay() && !this.getWorld().isClient) {
+        if (this.getWorld().isDay() && !this.getWorld().isClient()) {
             float f = this.getBrightnessAtEyes();
             BlockPos blockPos = BlockPos.ofFloored(this.getX(), this.getEyeY(), this.getZ());
             boolean bl = this.isTouchingWaterOrRain() || this.inPowderSnow || this.wasInPowderSnow;

@@ -10,8 +10,17 @@ public class StickyKeyBinding extends KeyBinding {
     private final BooleanSupplier toggleGetter;
 
     public StickyKeyBinding(String id, int code, String category, BooleanSupplier toggleGetter) {
-        super(id, InputUtil.Type.KEYSYM, code, category);
-        this.toggleGetter = toggleGetter;
+        this(id, InputUtil.Type.KEYSYM, code, category, toggleGetter);
+    }
+
+    public StickyKeyBinding(String string, InputUtil.Type type, int i, String string2, BooleanSupplier booleanSupplier) {
+        super(string, type, i, string2);
+        this.toggleGetter = booleanSupplier;
+    }
+
+    @Override
+    protected boolean method_72701() {
+        return super.method_72701() && !this.toggleGetter.getAsBoolean();
     }
 
     @Override

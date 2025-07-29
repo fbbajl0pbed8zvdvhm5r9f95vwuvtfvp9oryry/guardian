@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity.model;
 
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Dilation;
@@ -50,7 +51,7 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
         this.longJumpingAnimation = BreezeAnimations.LONG_JUMPING.createAnimation(modelPart);
     }
 
-    public static TexturedModelData getTexturedModelData(int textureWidth, int textureHeight) {
+    private static ModelData createModelData() {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.BODY, ModelPartBuilder.create(), ModelTransform.origin(0.0F, 0.0F, 0.0F));
@@ -118,7 +119,25 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
                 .cuboid(-2.5F, -8.0F, -2.5F, 5.0F, 8.0F, 5.0F, new Dilation(0.0F)),
             ModelTransform.origin(0.0F, -6.0F, 0.0F)
         );
-        return TexturedModelData.of(modelData, textureWidth, textureHeight);
+        return modelData;
+    }
+
+    public static TexturedModelData getTexturedModelData() {
+        ModelData modelData = createModelData();
+        modelData.getRoot().resetChildrenExcept(Set.of("head", "rods"));
+        return TexturedModelData.of(modelData, 32, 32);
+    }
+
+    public static TexturedModelData getWindTexturedModelData() {
+        ModelData modelData = createModelData();
+        modelData.getRoot().resetChildrenExcept(Set.of("wind_body"));
+        return TexturedModelData.of(modelData, 128, 128);
+    }
+
+    public static TexturedModelData getEyesTexturedModelData() {
+        ModelData modelData = createModelData();
+        modelData.getRoot().resetChildrenExcept(Set.of("eyes"));
+        return TexturedModelData.of(modelData, 32, 32);
     }
 
     public void setAngles(BreezeEntityRenderState breezeEntityRenderState) {

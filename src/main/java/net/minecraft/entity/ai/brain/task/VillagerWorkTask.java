@@ -30,7 +30,7 @@ public class VillagerWorkTask extends MultiTickTask<VillagerEntity> {
 
         this.lastCheckedTime = serverWorld.getTime();
         GlobalPos globalPos = villagerEntity.getBrain().getOptionalRegisteredMemory(MemoryModuleType.JOB_SITE).get();
-        return globalPos.dimension() == serverWorld.getRegistryKey() && globalPos.pos().isWithinDistance(villagerEntity.getPos(), 1.73);
+        return globalPos.dimension() == serverWorld.getRegistryKey() && globalPos.pos().isWithinDistance(villagerEntity.comp_4424(), 1.73);
     }
 
     protected void run(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
@@ -55,7 +55,7 @@ public class VillagerWorkTask extends MultiTickTask<VillagerEntity> {
         }
 
         GlobalPos globalPos = optional.get();
-        return globalPos.dimension() == serverWorld.getRegistryKey() && globalPos.pos().isWithinDistance(villagerEntity.getPos(), 1.73);
+        return globalPos.dimension() == serverWorld.getRegistryKey() && globalPos.pos().isWithinDistance(villagerEntity.comp_4424(), 1.73);
     }
 }
 

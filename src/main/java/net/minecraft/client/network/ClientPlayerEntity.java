@@ -22,7 +22,6 @@ import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
-import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.ingame.BookEditScreen;
 import net.minecraft.client.gui.screen.ingame.CommandBlockScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -33,6 +32,7 @@ import net.minecraft.client.gui.screen.ingame.SignEditScreen;
 import net.minecraft.client.gui.screen.ingame.StructureBlockScreen;
 import net.minecraft.client.gui.screen.ingame.TestBlockScreen;
 import net.minecraft.client.gui.screen.ingame.TestInstanceBlockScreen;
+import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
 import net.minecraft.client.input.Input;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.recipebook.ClientRecipeBook;
@@ -177,8 +177,8 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force) {
-        if (!super.startRiding(entity, force)) {
+    public boolean startRiding(Entity entity, boolean force, boolean bl) {
+        if (!super.startRiding(entity, force, bl)) {
             return false;
         }
 
@@ -264,9 +264,9 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             boolean bl2 = g != 0.0 || h != 0.0;
             if (bl && bl2) {
                 this.networkHandler
-                    .sendPacket(new PlayerMoveC2SPacket.Full(this.getPos(), this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
+                    .sendPacket(new PlayerMoveC2SPacket.Full(this.comp_4424(), this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
             } else if (bl) {
-                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(this.getPos(), this.isOnGround(), this.horizontalCollision));
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(this.comp_4424(), this.isOnGround(), this.horizontalCollision));
             } else if (bl2) {
                 this.networkHandler
                     .sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
@@ -355,6 +355,12 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     @Override
     public void sendAbilitiesUpdate() {
         this.networkHandler.sendPacket(new UpdatePlayerAbilitiesC2SPacket(this.getAbilities()));
+    }
+
+    @Override
+    public void setReducedDebugInfo(boolean reducedDebugInfo) {
+        super.setReducedDebugInfo(reducedDebugInfo);
+        this.client.debugHudEntryList.updateVisibleEntries();
     }
 
     @Override
@@ -702,7 +708,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             this.ticksLeftToDoubleTapSprint--;
         }
 
-        if (!(this.client.currentScreen instanceof DownloadingTerrainScreen)) {
+        if (!(this.client.currentScreen instanceof LevelLoadingScreen)) {
             this.tickNausea(this.getCurrentPortalEffect() == Portal.Effect.CONFUSION);
             this.tickPortalCooldown();
         }
@@ -741,7 +747,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
                 if (this.ticksLeftToDoubleTapSprint > 0) {
                     this.setSprinting(true);
                 } else {
-                    this.ticksLeftToDoubleTapSprint = 7;
+                    this.ticksLeftToDoubleTapSprint = this.client.options.method_72709().getValue();
                 }
             }
 
@@ -953,7 +959,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     protected void autoJump(float dx, float dz) {
         if (this.shouldAutoJump()) {
-            Vec3d vec3d = this.getPos();
+            Vec3d vec3d = this.comp_4424();
             Vec3d vec3d2 = vec3d.add(dx, 0.0, dz);
             Vec3d vec3d3 = new Vec3d(dx, 0.0, dz);
             float f = this.getMovementSpeed();
@@ -1178,7 +1184,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public float getBodyYaw() {
+    public float comp_4425() {
         return this.getYaw();
     }
 

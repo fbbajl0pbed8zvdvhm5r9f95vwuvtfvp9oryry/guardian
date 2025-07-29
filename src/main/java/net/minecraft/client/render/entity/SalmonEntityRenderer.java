@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SalmonEntityModel;
 import net.minecraft.client.render.entity.state.SalmonEntityRenderState;
@@ -56,16 +56,13 @@ public class SalmonEntityRenderer extends MobEntityRenderer<SalmonEntity, Salmon
         }
     }
 
-    public void render(SalmonEntityRenderState salmonEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
-        if (salmonEntityRenderState.variant == SalmonEntity.Variant.SMALL) {
-            this.model = this.smallModel;
-        } else if (salmonEntityRenderState.variant == SalmonEntity.Variant.LARGE) {
-            this.model = this.largeModel;
-        } else {
-            this.model = this.mediumModel;
-        }
-
-        super.render(salmonEntityRenderState, matrixStack, vertexConsumerProvider, i);
+    public void render(SalmonEntityRenderState salmonEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+        this.model = switch (salmonEntityRenderState.variant) {
+            case SMALL -> this.smallModel;
+            case MEDIUM -> this.mediumModel;
+            case LARGE -> this.largeModel;
+        };
+        super.render(salmonEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 }
 

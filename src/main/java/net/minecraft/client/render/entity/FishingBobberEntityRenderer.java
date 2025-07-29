@@ -7,7 +7,7 @@ import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.FishingBobberEntityState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
@@ -33,31 +33,30 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         return super.shouldRender(fishingBobberEntity, frustum, d, e, f) && fishingBobberEntity.getPlayerOwner() != null;
     }
 
-    public void render(FishingBobberEntityState fishingBobberEntityState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(FishingBobberEntityState fishingBobberEntityState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.push();
         matrixStack.scale(0.5F, 0.5F, 0.5F);
         matrixStack.multiply(this.dispatcher.getRotation());
-        MatrixStack.Entry entry = matrixStack.peek();
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(LAYER);
-        vertex(vertexConsumer, entry, i, 0.0F, 0, 0, 1);
-        vertex(vertexConsumer, entry, i, 1.0F, 0, 1, 1);
-        vertex(vertexConsumer, entry, i, 1.0F, 1, 1, 0);
-        vertex(vertexConsumer, entry, i, 0.0F, 1, 0, 0);
+        entityRenderCommandQueue.pushCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
+            vertex(vertexConsumer, entry, fishingBobberEntityState.light, 0.0F, 0, 0, 1);
+            vertex(vertexConsumer, entry, fishingBobberEntityState.light, 1.0F, 0, 1, 1);
+            vertex(vertexConsumer, entry, fishingBobberEntityState.light, 1.0F, 1, 1, 0);
+            vertex(vertexConsumer, entry, fishingBobberEntityState.light, 0.0F, 1, 0, 0);
+        });
         matrixStack.pop();
         float f = (float)fishingBobberEntityState.pos.x;
         float g = (float)fishingBobberEntityState.pos.y;
         float h = (float)fishingBobberEntityState.pos.z;
-        VertexConsumer vertexConsumer2 = vertexConsumerProvider.getBuffer(RenderLayer.getLineStrip());
-        MatrixStack.Entry entry2 = matrixStack.peek();
-        int j = 16;
+        entityRenderCommandQueue.pushCustom(matrixStack, RenderLayer.getLineStrip(), (entry, vertexConsumer) -> {
+            int i = 16;
 
-        for (int k = 0; k <= 16; k++) {
-            renderFishingLine(f, g, h, vertexConsumer2, entry2, percentage(k, 16), percentage(k + 1, 16));
-        }
-
+            for (int j = 0; j <= 16; j++) {
+                renderFishingLine(f, g, h, vertexConsumer, entry, percentage(j, 16), percentage(j + 1, 16));
+            }
+        });
         matrixStack.pop();
-        super.render(fishingBobberEntityState, matrixStack, vertexConsumerProvider, i);
+        super.render(fishingBobberEntityState, matrixStack, entityRenderCommandQueue);
     }
 
     public static Arm getArmHoldingRod(PlayerEntity player) {

@@ -154,8 +154,8 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                 + decimalFormat.format(d)
                 + " PV: "
                 + decimalFormat.format(DensityFunctions.getPeaksValleysNoise((float)d))
-                + " AS: "
-                + decimalFormat.format(noiseRouter.initialDensityWithoutJaggedness().sample(unblendedNoisePos))
+                + " PS: "
+                + decimalFormat.format(noiseRouter.preliminarySurfaceLevel().sample(unblendedNoisePos))
                 + " N: "
                 + decimalFormat.format(noiseRouter.finalDensity().sample(unblendedNoisePos))
         );

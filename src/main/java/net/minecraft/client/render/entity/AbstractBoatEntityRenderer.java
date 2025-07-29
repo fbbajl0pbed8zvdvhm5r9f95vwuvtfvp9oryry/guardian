@@ -4,8 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.BoatEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -21,7 +20,7 @@ public abstract class AbstractBoatEntityRenderer extends EntityRenderer<Abstract
         this.shadowRadius = 0.8F;
     }
 
-    public void render(BoatEntityRenderState boatEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(BoatEntityRenderState boatEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.translate(0.0F, 0.375F, 0.0F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - boatEntityRenderState.yaw));
@@ -39,16 +38,21 @@ public abstract class AbstractBoatEntityRenderer extends EntityRenderer<Abstract
 
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
-        EntityModel<BoatEntityRenderState> entityModel = this.getModel();
-        entityModel.setAngles(boatEntityRenderState);
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.getRenderLayer());
-        entityModel.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
-        this.renderWaterMask(boatEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        entityRenderCommandQueue.pushModel(
+            this.getModel(),
+            boatEntityRenderState,
+            matrixStack,
+            this.getRenderLayer(),
+            boatEntityRenderState.light,
+            OverlayTexture.DEFAULT_UV,
+            boatEntityRenderState.outlineColor
+        );
+        this.renderWaterMask(boatEntityRenderState, matrixStack, entityRenderCommandQueue, boatEntityRenderState.light);
         matrixStack.pop();
-        super.render(boatEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(boatEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
-    protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+    protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light) {
     }
 
     protected abstract EntityModel<BoatEntityRenderState> getModel();

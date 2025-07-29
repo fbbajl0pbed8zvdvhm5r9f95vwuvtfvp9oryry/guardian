@@ -18,11 +18,12 @@ import net.minecraft.client.gui.hud.bar.Bar;
 import net.minecraft.client.gui.hud.bar.ExperienceBar;
 import net.minecraft.client.gui.hud.bar.JumpBar;
 import net.minecraft.client.gui.hud.bar.LocatorBar;
-import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
+import net.minecraft.client.gui.hud.debug.DebugHudEntries;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.AttackIndicator;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.option.Perspective;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.texture.MissingSprite;
@@ -172,6 +173,8 @@ public class InGameHud {
     private long lastHealthCheckTime;
     private long heartJumpEndTick;
     private int lastBurstBubble;
+    @Nullable
+    private Runnable deferredSubtitleRenderer;
     private float autosaveIndicatorAlpha;
     private float lastAutosaveIndicatorAlpha;
     private Pair<InGameHud.BarType, Bar> currentBar = Pair.of(InGameHud.BarType.EMPTY, Bar.EMPTY);
@@ -206,7 +209,7 @@ public class InGameHud {
     }
 
     public void render(DrawContext context, RenderTickCounter tickCounter) {
-        if (this.client.currentScreen == null || !(this.client.currentScreen instanceof DownloadingTerrainScreen)) {
+        if (!(this.client.currentScreen instanceof LevelLoadingScreen)) {
             if (!this.client.options.hudHidden) {
                 this.renderMiscOverlays(context, tickCounter);
                 this.renderCrosshair(context, tickCounter);
@@ -217,15 +220,17 @@ public class InGameHud {
             }
 
             this.renderSleepOverlay(context, tickCounter);
+            boolean bl = this.client.currentScreen instanceof HandledScreen;
             if (!this.client.options.hudHidden) {
                 this.renderDemoTimer(context, tickCounter);
-                this.renderDebugHud(context, tickCounter);
                 this.renderScoreboardSidebar(context, tickCounter);
                 this.renderOverlayMessage(context, tickCounter);
                 this.renderTitleAndSubtitle(context, tickCounter);
                 this.renderChat(context, tickCounter);
                 this.renderPlayerList(context, tickCounter);
-                this.renderSubtitlesHud(context, tickCounter);
+                this.renderSubtitlesHud(context, bl || this.client.currentScreen == null);
+            } else if (bl) {
+                this.renderSubtitlesHud(context, true);
             }
         }
     }
@@ -234,15 +239,24 @@ public class InGameHud {
         this.bossBarHud.render(context);
     }
 
-    private void renderDebugHud(DrawContext context, RenderTickCounter tickCounter) {
-        if (this.debugHud.shouldShowDebugHud()) {
-            context.createNewRootLayer();
-            this.debugHud.render(context);
+    public void renderDebugHud(DrawContext context) {
+        this.debugHud.render(context);
+    }
+
+    private void renderSubtitlesHud(DrawContext context, boolean defer) {
+        if (defer) {
+            this.deferredSubtitleRenderer = () -> this.subtitlesHud.render(context);
+        } else {
+            this.deferredSubtitleRenderer = null;
+            this.subtitlesHud.render(context);
         }
     }
 
-    private void renderSubtitlesHud(DrawContext context, RenderTickCounter tickCounter) {
-        this.subtitlesHud.render(context);
+    public void renderDeferredSubtitles() {
+        if (this.deferredSubtitleRenderer != null) {
+            this.deferredSubtitleRenderer.run();
+            this.deferredSubtitleRenderer = null;
+        }
     }
 
     private void renderMiscOverlays(DrawContext context, RenderTickCounter tickCounter) {
@@ -423,7 +437,7 @@ public class InGameHud {
         GameOptions gameOptions = this.client.options;
         if (gameOptions.getPerspective().isFirstPerson()) {
             if (this.client.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR || this.shouldRenderSpectatorCrosshair(this.client.crosshairTarget)) {
-                if (!this.shouldRenderCrosshair()) {
+                if (!this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.THREE_DIMENSIONAL_CROSSHAIR)) {
                     context.createNewRootLayer();
                     int i = 15;
                     context.drawGuiTexture(
@@ -455,13 +469,6 @@ public class InGameHud {
                 }
             }
         }
-    }
-
-    public boolean shouldRenderCrosshair() {
-        return this.debugHud.shouldShowDebugHud()
-            && this.client.options.getPerspective() == Perspective.FIRST_PERSON
-            && !this.client.player.hasReducedDebugInfo()
-            && !this.client.options.getReducedDebugInfo().getValue();
     }
 
     private boolean shouldRenderSpectatorCrosshair(@Nullable HitResult hitResult) {

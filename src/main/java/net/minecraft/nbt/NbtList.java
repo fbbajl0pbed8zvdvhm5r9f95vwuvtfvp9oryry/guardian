@@ -324,7 +324,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
     }
 
     /**
-     * {@return the long array at {@code index}, or an empty int array if the index is
+     * {@return the long array at {@code index}, or an empty long array if the index is
      * out of bounds or if this is not a list of long arrays}
      * 
      * @apiNote Modifying the returned array also modifies the NBT long array.

@@ -319,15 +319,13 @@ public abstract class AbstractChunkHolder {
     @Nullable
     @Debug
     public ChunkStatus getLatestStatus() {
-        for (int i = STATUSES.size() - 1; i >= 0; i--) {
-            ChunkStatus chunkStatus = STATUSES.get(i);
-            Chunk chunk = this.getUncheckedOrNull(chunkStatus);
-            if (chunk != null) {
-                return chunkStatus;
-            }
+        ChunkStatus chunkStatus = this.currentStatus.get();
+        if (chunkStatus == null) {
+            return null;
         }
 
-        return null;
+        Chunk chunk = this.getUncheckedOrNull(chunkStatus);
+        return chunk != null ? chunkStatus : chunkStatus.getPrevious();
     }
 }
 

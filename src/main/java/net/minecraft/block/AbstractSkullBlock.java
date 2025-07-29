@@ -36,7 +36,7 @@ public abstract class AbstractSkullBlock extends BlockWithEntity {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        if (world.isClient) {
+        if (world.isClient()) {
             boolean bl = state.isOf(Blocks.DRAGON_HEAD)
                 || state.isOf(Blocks.DRAGON_WALL_HEAD)
                 || state.isOf(Blocks.PIGLIN_HEAD)
@@ -70,7 +70,7 @@ public abstract class AbstractSkullBlock extends BlockWithEntity {
 
     @Override
     protected void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, @Nullable WireOrientation wireOrientation, boolean notify) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             boolean bl = world.isReceivingRedstonePower(pos);
             if (bl != state.get(POWERED)) {
                 world.setBlockState(pos, state.with(POWERED, bl), Block.NOTIFY_LISTENERS);

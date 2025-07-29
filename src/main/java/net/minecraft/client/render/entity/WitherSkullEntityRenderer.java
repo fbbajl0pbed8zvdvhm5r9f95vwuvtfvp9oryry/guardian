@@ -8,8 +8,7 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
@@ -43,14 +42,20 @@ public class WitherSkullEntityRenderer extends EntityRenderer<WitherSkullEntity,
         return 15;
     }
 
-    public void render(WitherSkullEntityRenderState witherSkullEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(WitherSkullEntityRenderState witherSkullEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.model.getLayer(this.getTexture(witherSkullEntityRenderState)));
-        this.model.setHeadRotation(0.0F, witherSkullEntityRenderState.yaw, witherSkullEntityRenderState.pitch);
-        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV);
+        entityRenderCommandQueue.pushModel(
+            this.model,
+            witherSkullEntityRenderState.field_61825,
+            matrixStack,
+            this.model.getLayer(this.getTexture(witherSkullEntityRenderState)),
+            witherSkullEntityRenderState.light,
+            OverlayTexture.DEFAULT_UV,
+            witherSkullEntityRenderState.outlineColor
+        );
         matrixStack.pop();
-        super.render(witherSkullEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(witherSkullEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     private Identifier getTexture(WitherSkullEntityRenderState state) {
@@ -64,8 +69,9 @@ public class WitherSkullEntityRenderer extends EntityRenderer<WitherSkullEntity,
     public void updateRenderState(WitherSkullEntity witherSkullEntity, WitherSkullEntityRenderState witherSkullEntityRenderState, float f) {
         super.updateRenderState(witherSkullEntity, witherSkullEntityRenderState, f);
         witherSkullEntityRenderState.charged = witherSkullEntity.isCharged();
-        witherSkullEntityRenderState.yaw = witherSkullEntity.getLerpedYaw(f);
-        witherSkullEntityRenderState.pitch = witherSkullEntity.getLerpedPitch(f);
+        witherSkullEntityRenderState.field_61825.field_61681 = 0.0F;
+        witherSkullEntityRenderState.field_61825.field_61682 = witherSkullEntity.getLerpedYaw(f);
+        witherSkullEntityRenderState.field_61825.field_61683 = witherSkullEntity.getLerpedPitch(f);
     }
 }
 

@@ -261,6 +261,17 @@ public abstract class RecipeGenerator {
         this.createSlabRecipe(category, output, Ingredient.ofItem(input)).criterion(hasItem(input), this.conditionsFromItem(input)).offerTo(this.exporter);
     }
 
+    protected void method_73067(ItemConvertible itemConvertible, ItemConvertible itemConvertible2) {
+        this.createShaped(RecipeCategory.DECORATIONS, itemConvertible, 6)
+            .input('#', itemConvertible2)
+            .pattern("###")
+            .pattern("   ")
+            .pattern("###")
+            .group("shelf")
+            .criterion(hasItem(itemConvertible2), this.conditionsFromItem(itemConvertible2))
+            .offerTo(this.exporter);
+    }
+
     protected CraftingRecipeJsonBuilder createSlabRecipe(RecipeCategory category, ItemConvertible output, Ingredient input) {
         return this.createShaped(category, output, 6).input('#', input).pattern("###");
     }

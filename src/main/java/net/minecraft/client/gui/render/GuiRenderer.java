@@ -72,7 +72,7 @@ import org.slf4j.Logger;
 public class GuiRenderer implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final float field_59906 = 10000.0F;
-    private static final float field_59901 = 0.0F;
+    public static final float field_59901 = 0.0F;
     private static final float field_59907 = 1000.0F;
     public static final int field_59902 = 1000;
     public static final int field_59903 = -1000;
@@ -273,7 +273,7 @@ public class GuiRenderer implements AutoCloseable {
             this.scissorArea = screenRect;
         }
 
-        state.setupVertices(this.buffer, 0.0F + depth);
+        state.setupVertices(this.buffer);
     }
 
     private void prepareTextElements() {
@@ -625,7 +625,7 @@ public class GuiRenderer implements AutoCloseable {
         return new BufferBuilder(this.allocator, pipeline.getVertexFormatMode(), pipeline.getVertexFormat());
     }
 
-    private boolean scissorChanged(@Nullable ScreenRect oldScissorArea, @Nullable ScreenRect newScissorArea) {
+    private boolean scissorChanged(ScreenRect oldScissorArea, @Nullable ScreenRect newScissorArea) {
         if (oldScissorArea == newScissorArea) {
             return false;
         } else {

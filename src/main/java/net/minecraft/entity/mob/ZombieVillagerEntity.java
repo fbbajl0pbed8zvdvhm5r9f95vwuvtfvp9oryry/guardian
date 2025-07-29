@@ -13,7 +13,6 @@ import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityInteraction;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -49,8 +48,6 @@ import net.minecraft.village.VillagerDataContainer;
 import net.minecraft.village.VillagerGossips;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.village.VillagerType;
-import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 
@@ -82,7 +79,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(CONVERTING, false);
-        builder.add(VILLAGER_DATA, VillagerEntity.createVillagerData());
+        builder.add(VILLAGER_DATA, this.method_72497());
     }
 
     @Override
@@ -99,7 +96,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        this.dataTracker.set(VILLAGER_DATA, view.read("VillagerData", VillagerData.CODEC).orElseGet(VillagerEntity::createVillagerData));
+        this.dataTracker.set(VILLAGER_DATA, view.read("VillagerData", VillagerData.CODEC).orElseGet(this::method_72497));
         this.offerData = view.read("Offers", TradeOfferList.CODEC).orElse(null);
         this.gossip = view.read("Gossips", VillagerGossips.CODEC).orElse(null);
         int i = view.getInt("ConversionTime", -1);
@@ -114,9 +111,21 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         this.experience = view.getInt("Xp", 0);
     }
 
+    private VillagerData method_72497() {
+        World world = this.getWorld();
+        Optional<RegistryEntry.Reference<VillagerProfession>> optional = Registries.VILLAGER_PROFESSION.getRandom(this.random);
+        VillagerData villagerData = VillagerEntity.createVillagerData()
+            .withType(world.getRegistryManager(), VillagerType.forBiome(world.getBiome(this.getBlockPos())));
+        if (optional.isPresent()) {
+            villagerData = villagerData.withProfession(optional.get());
+        }
+
+        return villagerData;
+    }
+
     @Override
     public void tick() {
-        if (!this.getWorld().isClient && this.isAlive() && this.isConverting()) {
+        if (!this.getWorld().isClient() && this.isAlive() && this.isConverting()) {
             int i = this.getConversionRate();
             this.conversionTimer -= i;
             if (this.conversionTimer <= 0) {
@@ -133,7 +142,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         if (itemStack.isOf(Items.GOLDEN_APPLE)) {
             if (this.hasStatusEffect(StatusEffects.WEAKNESS)) {
                 itemStack.decrementUnlessCreative(1, player);
-                if (!this.getWorld().isClient) {
+                if (!this.getWorld().isClient()) {
                     this.setConverting(player.getUuid(), this.random.nextInt(2401) + 3600);
                 }
 
@@ -287,30 +296,12 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         return SoundEvents.ENTITY_ZOMBIE_VILLAGER_STEP;
     }
 
-    @Override
-    protected ItemStack getSkull() {
-        return ItemStack.EMPTY;
-    }
-
     public void setOfferData(TradeOfferList offerData) {
         this.offerData = offerData;
     }
 
     public void setGossip(VillagerGossips gossip) {
         this.gossip = gossip;
-    }
-
-    @Nullable
-    @Override
-    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        VillagerData villagerData = this.getVillagerData().withType(world.getRegistryManager(), VillagerType.forBiome(world.getBiome(this.getBlockPos())));
-        Optional<RegistryEntry.Reference<VillagerProfession>> optional = Registries.VILLAGER_PROFESSION.getRandom(this.random);
-        if (optional.isPresent()) {
-            villagerData = villagerData.withProfession(optional.get());
-        }
-
-        this.setVillagerData(villagerData);
-        return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
     @Override

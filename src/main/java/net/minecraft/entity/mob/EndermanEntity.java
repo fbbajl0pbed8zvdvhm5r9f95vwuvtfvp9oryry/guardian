@@ -177,7 +177,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (ANGRY.equals(data) && this.isProvoked() && this.getWorld().isClient) {
+        if (ANGRY.equals(data) && this.isProvoked() && this.getWorld().isClient()) {
             this.playAngrySound();
         }
 
@@ -208,7 +208,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
 
     @Override
     public void tickMovement() {
-        if (this.getWorld().isClient) {
+        if (this.getWorld().isClient()) {
             for (int i = 0; i < 2; i++) {
                 this.getWorld()
                     .addParticleClient(
@@ -224,7 +224,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         }
 
         this.jumping = false;
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.tickAngerLogic((ServerWorld)this.getWorld(), true);
         }
 
@@ -281,7 +281,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         boolean bl = blockState.blocksMovement();
         boolean bl2 = blockState.getFluidState().isIn(FluidTags.WATER);
         if (bl && !bl2) {
-            Vec3d vec3d = this.getPos();
+            Vec3d vec3d = this.comp_4424();
             boolean bl3 = this.teleport(x, y, z, true);
             if (bl3) {
                 this.getWorld().emitGameEvent(GameEvent.TELEPORT, vec3d, GameEvent.Emitter.of(this));
@@ -323,7 +323,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
                 itemStack, world.getRegistryManager(), EnchantmentProviders.ENDERMAN_LOOT_DROP, world.getLocalDifficulty(this.getBlockPos()), this.getRandom()
             );
             LootWorldContext.Builder builder = new LootWorldContext.Builder((ServerWorld)this.getWorld())
-                .add(LootContextParameters.ORIGIN, this.getPos())
+                .add(LootContextParameters.ORIGIN, this.comp_4424())
                 .add(LootContextParameters.TOOL, itemStack)
                 .addOptional(LootContextParameters.THIS_ENTITY, this);
 

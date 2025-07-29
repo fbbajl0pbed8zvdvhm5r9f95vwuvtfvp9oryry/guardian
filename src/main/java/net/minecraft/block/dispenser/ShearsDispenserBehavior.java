@@ -23,7 +23,7 @@ public class ShearsDispenserBehavior extends FallibleItemDispenserBehavior {
         ServerWorld serverWorld = pointer.world();
         if (!serverWorld.isClient()) {
             BlockPos blockPos = pointer.pos().offset(pointer.state().get(DispenserBlock.FACING));
-            this.setSuccess(tryShearBlock(serverWorld, blockPos) || tryShearEntity(serverWorld, blockPos, stack));
+            this.setSuccess(tryShearBlock(serverWorld, stack, blockPos) || tryShearEntity(serverWorld, blockPos, stack));
             if (this.isSuccess()) {
                 stack.damage(1, serverWorld, null, item -> {});
             }
@@ -32,15 +32,15 @@ public class ShearsDispenserBehavior extends FallibleItemDispenserBehavior {
         return stack;
     }
 
-    private static boolean tryShearBlock(ServerWorld world, BlockPos pos) {
-        BlockState blockState = world.getBlockState(pos);
+    private static boolean tryShearBlock(ServerWorld world, ItemStack itemStack, BlockPos blockPos) {
+        BlockState blockState = world.getBlockState(blockPos);
         if (blockState.isIn(BlockTags.BEEHIVES, state -> state.contains(BeehiveBlock.HONEY_LEVEL) && state.getBlock() instanceof BeehiveBlock)) {
             int i = blockState.get(BeehiveBlock.HONEY_LEVEL);
             if (i >= 5) {
-                world.playSound(null, pos, SoundEvents.BLOCK_BEEHIVE_SHEAR, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                BeehiveBlock.dropHoneycomb(world, pos);
-                ((BeehiveBlock)blockState.getBlock()).takeHoney(world, blockState, pos, null, BeehiveBlockEntity.BeeState.BEE_RELEASED);
-                world.emitGameEvent(null, GameEvent.SHEAR, pos);
+                world.playSound(null, blockPos, SoundEvents.BLOCK_BEEHIVE_SHEAR, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                BeehiveBlock.dropHoneycomb(world, itemStack, blockState, world.getBlockEntity(blockPos), null, blockPos);
+                ((BeehiveBlock)blockState.getBlock()).takeHoney(world, blockState, blockPos, null, BeehiveBlockEntity.BeeState.BEE_RELEASED);
+                world.emitGameEvent(null, GameEvent.SHEAR, blockPos);
                 return true;
             }
         }

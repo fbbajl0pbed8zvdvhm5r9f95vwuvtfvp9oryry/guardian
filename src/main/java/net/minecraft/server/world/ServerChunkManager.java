@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -22,7 +23,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.WorldGenerationProgressListener;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.util.Util;
@@ -89,9 +89,8 @@ public class ServerChunkManager extends ChunkManager {
         int viewDistance,
         int simulationDistance,
         boolean dsync,
-        WorldGenerationProgressListener worldGenerationProgressListener,
         ChunkStatusChangeListener chunkStatusChangeListener,
-        Supplier<PersistentStateManager> persistentStateManagerFactory
+        Supplier<PersistentStateManager> supplier
     ) {
         this.world = world;
         this.mainThreadExecutor = new ServerChunkManager.MainThreadExecutor(world);
@@ -115,9 +114,8 @@ public class ServerChunkManager extends ChunkManager {
             this.mainThreadExecutor,
             this,
             chunkGenerator,
-            worldGenerationProgressListener,
             chunkStatusChangeListener,
-            persistentStateManagerFactory,
+            supplier,
             this.ticketManager,
             viewDistance,
             dsync
@@ -135,10 +133,6 @@ public class ServerChunkManager extends ChunkManager {
     @Nullable
     private ChunkHolder getChunkHolder(long pos) {
         return this.chunkLoadingManager.getChunkHolder(pos);
-    }
-
-    public int getTotalChunksLoadedCount() {
-        return this.chunkLoadingManager.getTotalChunksLoadedCount();
     }
 
     private void putInCache(long pos, @Nullable Chunk chunk, ChunkStatus status) {
@@ -488,8 +482,28 @@ public class ServerChunkManager extends ChunkManager {
         });
     }
 
+    public boolean shouldResetIdleTimeout() {
+        return this.ticketManager.shouldResetIdleTimeout();
+    }
+
     public void addTicket(ChunkTicket ticket, ChunkPos pos) {
         this.ticketManager.addTicket(ticket, pos);
+    }
+
+    public CompletableFuture<?> method_72267(ChunkTicketType ticketType, ChunkPos pos, int radius) {
+        if (!ticketType.isForLoading()) {
+            throw new IllegalStateException("Ticket type " + ticketType + " does not trigger chunk loading");
+        }
+
+        if (ticketType.canExpireBeforeLoad()) {
+            throw new IllegalStateException("Ticket type " + ticketType + " can expire before it loads, cannot fetch asynchronously");
+        }
+
+        this.addTicket(ticketType, pos, radius);
+        this.updateChunks();
+        ChunkHolder chunkHolder = this.getChunkHolder(pos.toLong());
+        Objects.requireNonNull(chunkHolder, "No chunk was scheduled for loading");
+        return this.chunkLoadingManager.getRegion(chunkHolder, radius, distance -> ChunkStatus.FULL);
     }
 
     public void addTicket(ChunkTicketType type, ChunkPos pos, int radius) {

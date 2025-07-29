@@ -4,6 +4,7 @@ import java.util.Optional;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
+import net.minecraft.util.math.random.Random;
 
 public interface RegistryEntryLookup<T> {
     Optional<RegistryEntry.Reference<T>> getOptional(RegistryKey<T> key);
@@ -16,6 +17,10 @@ public interface RegistryEntryLookup<T> {
 
     default RegistryEntryList.Named<T> getOrThrow(TagKey<T> tag) {
         return this.getOptional(tag).orElseThrow(() -> new IllegalStateException("Missing tag " + tag));
+    }
+
+    default Optional<RegistryEntry<T>> method_73042(TagKey<T> tagKey, Random random) {
+        return this.getOptional(tagKey).flatMap(named -> named.getRandom(random));
     }
 
     interface RegistryLookup {

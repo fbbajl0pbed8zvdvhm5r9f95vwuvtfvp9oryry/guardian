@@ -36,6 +36,7 @@ public class EquipmentAssetProvider implements DataProvider {
                 .build()
         );
         equipmentBiConsumer.accept(EquipmentAssetKeys.CHAINMAIL, createHumanoidOnlyModel("chainmail"));
+        equipmentBiConsumer.accept(EquipmentAssetKeys.COPPER, createHumanoidAndHorseModel("copper"));
         equipmentBiConsumer.accept(EquipmentAssetKeys.IRON, createHumanoidAndHorseModel("iron"));
         equipmentBiConsumer.accept(EquipmentAssetKeys.GOLD, createHumanoidAndHorseModel("gold"));
         equipmentBiConsumer.accept(EquipmentAssetKeys.DIAMOND, createHumanoidAndHorseModel("diamond"));

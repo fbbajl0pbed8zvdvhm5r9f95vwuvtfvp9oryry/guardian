@@ -18,7 +18,7 @@ public class WalkTowardsLookTargetTask {
                     Optional<LookTarget> optional = lookTargetFunction.apply(entity);
                     if (!optional.isEmpty() && predicate.test(entity)) {
                         LookTarget lookTargetx = optional.get();
-                        if (entity.getPos().isInRange(lookTargetx.getPos(), searchRange)) {
+                        if (entity.comp_4424().isInRange(lookTargetx.getPos(), searchRange)) {
                             return false;
                         }
 

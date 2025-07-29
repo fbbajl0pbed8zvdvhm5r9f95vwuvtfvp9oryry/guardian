@@ -1,99 +1,62 @@
 package net.minecraft.client.gui.hud;
 
 import com.google.common.base.Strings;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.DataFixUtils;
-import it.unimi.dsi.fastutil.longs.LongSet;
-import it.unimi.dsi.fastutil.longs.LongSets;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import java.lang.management.GarbageCollectorMXBean;
-import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
-import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.DynamicUniforms;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.hud.debug.PacketSizeChart;
-import net.minecraft.client.gui.hud.debug.PieChart;
-import net.minecraft.client.gui.hud.debug.PingChart;
-import net.minecraft.client.gui.hud.debug.RenderingChart;
-import net.minecraft.client.gui.hud.debug.TickChart;
-import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.gui.hud.debug.DebugHudEntries;
+import net.minecraft.client.gui.hud.debug.DebugHudEntry;
+import net.minecraft.client.gui.hud.debug.DebugHudLines;
+import net.minecraft.client.gui.hud.debug.DebugHudProfile;
+import net.minecraft.client.gui.hud.debug.chart.PacketSizeChart;
+import net.minecraft.client.gui.hud.debug.chart.PieChart;
+import net.minecraft.client.gui.hud.debug.chart.PingChart;
+import net.minecraft.client.gui.hud.debug.chart.RenderingChart;
+import net.minecraft.client.gui.hud.debug.chart.TickChart;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.BufferAllocator;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.network.ClientConnection;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.ServerTickManager;
 import net.minecraft.server.integrated.IntegratedServer;
-import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.property.Property;
 import net.minecraft.util.Colors;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.MultiValueDebugSampleLogImpl;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.util.profiler.ServerTickType;
 import net.minecraft.util.profiler.log.DebugSampleType;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.LightType;
-import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.source.BiomeSource;
-import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.noise.NoiseConfig;
-import net.minecraft.world.tick.TickManager;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
@@ -107,36 +70,16 @@ public class DebugHud {
     private static final int field_32188 = 2;
     private static final int field_32189 = 2;
     private static final int field_32190 = 2;
-    private static final Map<Heightmap.Type, String> HEIGHT_MAP_TYPES = Maps.newEnumMap(
-        Map.of(
-            Heightmap.Type.WORLD_SURFACE_WG,
-            "SW",
-            Heightmap.Type.WORLD_SURFACE,
-            "S",
-            Heightmap.Type.OCEAN_FLOOR_WG,
-            "OW",
-            Heightmap.Type.OCEAN_FLOOR,
-            "O",
-            Heightmap.Type.MOTION_BLOCKING,
-            "M",
-            Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-            "ML"
-        )
-    );
     private final MinecraftClient client;
-    private final DebugHud.AllocationRateCalculator allocationRateCalculator;
     private final TextRenderer textRenderer;
     private final GpuBuffer debugCrosshairBuffer;
     private final RenderSystem.ShapeIndexBuffer debugCrosshairIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.LINES);
-    private HitResult blockHit;
-    private HitResult fluidHit;
     @Nullable
     private ChunkPos pos;
     @Nullable
     private WorldChunk chunk;
     @Nullable
     private CompletableFuture<WorldChunk> chunkFuture;
-    private boolean showDebugHud;
     private boolean renderingChartVisible;
     private boolean renderingAndTickChartsVisible;
     private boolean packetSizeAndPingChartsVisible;
@@ -153,10 +96,11 @@ public class DebugHud {
 
     public DebugHud(MinecraftClient client) {
         this.client = client;
-        this.allocationRateCalculator = new DebugHud.AllocationRateCalculator();
         this.textRenderer = client.textRenderer;
         this.renderingChart = new RenderingChart(this.textRenderer, this.frameNanosLog);
-        this.tickChart = new TickChart(this.textRenderer, this.tickNanosLog, () -> client.world.getTickManager().getMillisPerTick());
+        this.tickChart = new TickChart(
+            this.textRenderer, this.tickNanosLog, () -> client.world == null ? 0.0F : client.world.getTickManager().getMillisPerTick()
+        );
         this.pingChart = new PingChart(this.textRenderer, this.pingLog);
         this.packetSizeChart = new PacketSizeChart(this.textRenderer, this.packetSizeLog);
         this.pieChart = new PieChart(this.textRenderer);
@@ -182,67 +126,150 @@ public class DebugHud {
     }
 
     public void render(DrawContext context) {
-        Profiler profiler = Profilers.get();
-        profiler.push("debug");
-        Entity entity = this.client.getCameraEntity();
-        this.blockHit = entity.raycast(20.0, 0.0F, false);
-        this.fluidHit = entity.raycast(20.0, 0.0F, true);
-        this.drawLeftText(context);
-        this.drawRightText(context);
-        context.createNewRootLayer();
-        this.pieChart.setBottomMargin(10);
-        if (this.renderingAndTickChartsVisible) {
-            int i = context.getScaledWindowWidth();
-            int j = i / 2;
-            this.renderingChart.render(context, 0, this.renderingChart.getWidth(j));
-            if (this.tickNanosLog.getLength() > 0) {
-                int k = this.tickChart.getWidth(j);
-                this.tickChart.render(context, i - k, k);
+        if (this.client.isFinishedLoading()) {
+            Collection<Identifier> collection = this.client.debugHudEntryList.getVisibleEntries();
+            if (!collection.isEmpty()) {
+                context.createNewRootLayer();
+                Profiler profiler = Profilers.get();
+                profiler.push("debug");
+                ChunkPos chunkPos;
+                if (this.client.getCameraEntity() != null && this.client.world != null) {
+                    BlockPos blockPos = this.client.getCameraEntity().getBlockPos();
+                    chunkPos = new ChunkPos(blockPos);
+                } else {
+                    chunkPos = null;
+                }
+
+                if (!Objects.equals(this.pos, chunkPos)) {
+                    this.pos = chunkPos;
+                    this.resetChunk();
+                }
+
+                final List<String> list = new ArrayList<>();
+                final List<String> list2 = new ArrayList<>();
+                final Map<Identifier, Collection<String>> map = new LinkedHashMap<>();
+                final List<String> list3 = new ArrayList<>();
+                DebugHudLines debugHudLines = new DebugHudLines() {
+                    @Override
+                    public void addPriorityLine(String line) {
+                        if (list.size() > list2.size()) {
+                            list2.add(line);
+                        } else {
+                            list.add(line);
+                        }
+                    }
+
+                    @Override
+                    public void addLine(String line) {
+                        list3.add(line);
+                    }
+
+                    @Override
+                    public void addLinesToSection(Identifier sectionId, Collection<String> lines) {
+                        map.computeIfAbsent(sectionId, sectionLines -> new ArrayList<>()).addAll(lines);
+                    }
+
+                    @Override
+                    public void addLineToSection(Identifier sectionId, String line) {
+                        map.computeIfAbsent(sectionId, sectionLines -> new ArrayList<>()).add(line);
+                    }
+                };
+                World world = this.getWorld();
+
+                for (Identifier identifier : collection) {
+                    DebugHudEntry debugHudEntry = DebugHudEntries.get(identifier);
+                    if (debugHudEntry != null) {
+                        debugHudEntry.render(debugHudLines, world, this.getClientChunk(), this.getChunk());
+                    }
+                }
+
+                if (!list.isEmpty()) {
+                    list.add("");
+                }
+
+                if (!list2.isEmpty()) {
+                    list2.add("");
+                }
+
+                if (!list3.isEmpty()) {
+                    int i = (list3.size() + 1) / 2;
+                    list.addAll(list3.subList(0, i));
+                    list2.addAll(list3.subList(i, list3.size()));
+                    list.add("");
+                    if (i < list3.size()) {
+                        list2.add("");
+                    }
+                }
+
+                List<Collection<String>> list4 = new ArrayList<>(map.values());
+                if (!list4.isEmpty()) {
+                    int j = (list4.size() + 1) / 2;
+
+                    for (int k = 0; k < list4.size(); k++) {
+                        Collection<String> collection2 = list4.get(k);
+                        if (!collection2.isEmpty()) {
+                            if (k < j) {
+                                list.addAll(collection2);
+                                list.add("");
+                            } else {
+                                list2.addAll(collection2);
+                                list2.add("");
+                            }
+                        }
+                    }
+                }
+
+                if (this.client.debugHudEntryList.isF3Enabled()) {
+                    list.add("");
+                    boolean bl = this.client.getServer() != null;
+                    list.add(
+                        "Debug charts: [F3+1] Profiler "
+                            + (this.renderingChartVisible ? "visible" : "hidden")
+                            + "; [F3+2] "
+                            + (bl ? "FPS + TPS " : "FPS ")
+                            + (this.renderingAndTickChartsVisible ? "visible" : "hidden")
+                            + "; [F3+3] "
+                            + (!this.client.isInSingleplayer() ? "Bandwidth + Ping" : "Ping")
+                            + (this.packetSizeAndPingChartsVisible ? " visible" : " hidden")
+                    );
+                    list.add("For help: press F3 + Q. To edit: press F3 + F5");
+                }
+
+                this.drawText(context, list, true);
+                this.drawText(context, list2, false);
+                context.createNewRootLayer();
+                this.pieChart.setBottomMargin(10);
+                if (this.shouldRenderTickCharts()) {
+                    int l = context.getScaledWindowWidth();
+                    int m = l / 2;
+                    this.renderingChart.render(context, 0, this.renderingChart.getWidth(m));
+                    if (this.tickNanosLog.getLength() > 0) {
+                        int n = this.tickChart.getWidth(m);
+                        this.tickChart.render(context, l - n, n);
+                    }
+
+                    this.pieChart.setBottomMargin(this.tickChart.getHeight());
+                }
+
+                if (this.shouldShowPacketSizeAndPingCharts() && this.client.getNetworkHandler() != null) {
+                    int o = context.getScaledWindowWidth();
+                    int p = o / 2;
+                    if (!this.client.isInSingleplayer()) {
+                        this.packetSizeChart.render(context, 0, this.packetSizeChart.getWidth(p));
+                    }
+
+                    int q = this.pingChart.getWidth(p);
+                    this.pingChart.render(context, o - q, q);
+                    this.pieChart.setBottomMargin(this.pingChart.getHeight());
+                }
+
+                try (ScopedProfiler scopedProfiler = profiler.scoped("profilerPie")) {
+                    this.pieChart.render(context);
+                }
+
+                profiler.pop();
             }
-
-            this.pieChart.setBottomMargin(this.tickChart.getHeight());
         }
-
-        if (this.packetSizeAndPingChartsVisible) {
-            int l = context.getScaledWindowWidth();
-            int m = l / 2;
-            if (!this.client.isInSingleplayer()) {
-                this.packetSizeChart.render(context, 0, this.packetSizeChart.getWidth(m));
-            }
-
-            int n = this.pingChart.getWidth(m);
-            this.pingChart.render(context, l - n, n);
-            this.pieChart.setBottomMargin(this.pingChart.getHeight());
-        }
-
-        try (ScopedProfiler scopedProfiler = profiler.scoped("profilerPie")) {
-            this.pieChart.render(context);
-        }
-
-        profiler.pop();
-    }
-
-    protected void drawLeftText(DrawContext context) {
-        List<String> list = this.getLeftText();
-        list.add("");
-        boolean bl = this.client.getServer() != null;
-        list.add(
-            "Debug charts: [F3+1] Profiler "
-                + (this.renderingChartVisible ? "visible" : "hidden")
-                + "; [F3+2] "
-                + (bl ? "FPS + TPS " : "FPS ")
-                + (this.renderingAndTickChartsVisible ? "visible" : "hidden")
-                + "; [F3+3] "
-                + (!this.client.isInSingleplayer() ? "Bandwidth + Ping" : "Ping")
-                + (this.packetSizeAndPingChartsVisible ? " visible" : " hidden")
-        );
-        list.add("For help: press F3 + Q");
-        this.drawText(context, list, true);
-    }
-
-    protected void drawRightText(DrawContext context) {
-        List<String> list = this.getRightText();
-        this.drawText(context, list, false);
     }
 
     private void drawText(DrawContext context, List<String> text, boolean left) {
@@ -269,413 +296,96 @@ public class DebugHud {
         }
     }
 
-    protected List<String> getLeftText() {
-        IntegratedServer integratedServer = this.client.getServer();
-        ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.getNetworkHandler();
-        ClientConnection clientConnection = clientPlayNetworkHandler.getConnection();
-        float f = clientConnection.getAveragePacketsSent();
-        float g = clientConnection.getAveragePacketsReceived();
-        TickManager tickManager = this.getWorld().getTickManager();
-        String string;
-        if (tickManager.isStepping()) {
-            string = " (frozen - stepping)";
-        } else if (tickManager.isFrozen()) {
-            string = " (frozen)";
-        } else {
-            string = "";
-        }
-
-        String string5;
-        if (integratedServer != null) {
-            ServerTickManager serverTickManager = integratedServer.getTickManager();
-            boolean bl = serverTickManager.isSprinting();
-            if (bl) {
-                string = " (sprinting)";
-            }
-
-            String string4 = bl ? "-" : String.format(Locale.ROOT, "%.1f", tickManager.getMillisPerTick());
-            string5 = String.format(
-                Locale.ROOT, "Integrated server @ %.1f/%s ms%s, %.0f tx, %.0f rx", integratedServer.getAverageTickTime(), string4, string, f, g
-            );
-        } else {
-            string5 = String.format(Locale.ROOT, "\"%s\" server%s, %.0f tx, %.0f rx", clientPlayNetworkHandler.getBrand(), string, f, g);
-        }
-
-        BlockPos blockPos = this.client.getCameraEntity().getBlockPos();
-        if (this.client.hasReducedDebugInfo()) {
-            return Lists.newArrayList(
-                "Minecraft "
-                    + SharedConstants.getGameVersion().name()
-                    + " ("
-                    + this.client.getGameVersion()
-                    + "/"
-                    + ClientBrandRetriever.getClientModName()
-                    + ")",
-                this.client.fpsDebugString,
-                string5,
-                this.client.worldRenderer.getChunksDebugString(),
-                this.client.worldRenderer.getEntitiesDebugString(),
-                "P: " + this.client.particleManager.getDebugString() + ". T: " + this.client.world.getRegularEntityCount(),
-                this.client.world.asString(),
-                "",
-                String.format(Locale.ROOT, "Chunk-relative: %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15)
-            );
-        }
-
-        Entity entity = this.client.getCameraEntity();
-        Direction direction = entity.getHorizontalFacing();
-
-        String string11 = switch (direction) {
-            case NORTH -> "Towards negative Z";
-            case SOUTH -> "Towards positive Z";
-            case WEST -> "Towards negative X";
-            case EAST -> "Towards positive X";
-            default -> "Invalid";
-        };
-        ChunkPos chunkPos = new ChunkPos(blockPos);
-        if (!Objects.equals(this.pos, chunkPos)) {
-            this.pos = chunkPos;
-            this.resetChunk();
-        }
-
-        World world = this.getWorld();
-        LongSet longSet = world instanceof ServerWorld ? ((ServerWorld)world).getForcedChunks() : LongSets.EMPTY_SET;
-        List<String> list = Lists.newArrayList(
-            "Minecraft "
-                + SharedConstants.getGameVersion().name()
-                + " ("
-                + this.client.getGameVersion()
-                + "/"
-                + ClientBrandRetriever.getClientModName()
-                + ("release".equalsIgnoreCase(this.client.getVersionType()) ? "" : "/" + this.client.getVersionType())
-                + ")",
-            this.client.fpsDebugString,
-            string5,
-            this.client.worldRenderer.getChunksDebugString(),
-            this.client.worldRenderer.getEntitiesDebugString(),
-            "P: " + this.client.particleManager.getDebugString() + ". T: " + this.client.world.getRegularEntityCount(),
-            this.client.world.asString()
-        );
-        String string12 = this.getServerWorldDebugString();
-        if (string12 != null) {
-            list.add(string12);
-        }
-
-        list.add(this.client.world.getRegistryKey().getValue() + " FC: " + longSet.size());
-        list.add("");
-        list.add(
-            String.format(
-                Locale.ROOT,
-                "XYZ: %.3f / %.5f / %.3f",
-                this.client.getCameraEntity().getX(),
-                this.client.getCameraEntity().getY(),
-                this.client.getCameraEntity().getZ()
-            )
-        );
-        list.add(
-            String.format(
-                Locale.ROOT,
-                "Block: %d %d %d [%d %d %d]",
-                blockPos.getX(),
-                blockPos.getY(),
-                blockPos.getZ(),
-                blockPos.getX() & 15,
-                blockPos.getY() & 15,
-                blockPos.getZ() & 15
-            )
-        );
-        list.add(
-            String.format(
-                Locale.ROOT,
-                "Chunk: %d %d %d [%d %d in r.%d.%d.mca]",
-                chunkPos.x,
-                ChunkSectionPos.getSectionCoord(blockPos.getY()),
-                chunkPos.z,
-                chunkPos.getRegionRelativeX(),
-                chunkPos.getRegionRelativeZ(),
-                chunkPos.getRegionX(),
-                chunkPos.getRegionZ()
-            )
-        );
-        list.add(
-            String.format(
-                Locale.ROOT,
-                "Facing: %s (%s) (%.1f / %.1f)",
-                direction,
-                string11,
-                MathHelper.wrapDegrees(entity.getYaw()),
-                MathHelper.wrapDegrees(entity.getPitch())
-            )
-        );
-        WorldChunk worldChunk = this.getClientChunk();
-        if (worldChunk.isEmpty()) {
-            list.add("Waiting for chunk...");
-        } else {
-            int i = this.client.world.getChunkManager().getLightingProvider().getLight(blockPos, 0);
-            int j = this.client.world.getLightLevel(LightType.SKY, blockPos);
-            int k = this.client.world.getLightLevel(LightType.BLOCK, blockPos);
-            list.add("Client Light: " + i + " (" + j + " sky, " + k + " block)");
-            WorldChunk worldChunk2 = this.getChunk();
-            StringBuilder stringBuilder = new StringBuilder("CH");
-
-            for (Heightmap.Type type : Heightmap.Type.values()) {
-                if (type.shouldSendToClient()) {
-                    stringBuilder.append(" ")
-                        .append(HEIGHT_MAP_TYPES.get(type))
-                        .append(": ")
-                        .append(worldChunk.sampleHeightmap(type, blockPos.getX(), blockPos.getZ()));
-                }
-            }
-
-            list.add(stringBuilder.toString());
-            stringBuilder.setLength(0);
-            stringBuilder.append("SH");
-
-            for (Heightmap.Type type2 : Heightmap.Type.values()) {
-                if (type2.isStoredServerSide()) {
-                    stringBuilder.append(" ").append(HEIGHT_MAP_TYPES.get(type2)).append(": ");
-                    if (worldChunk2 != null) {
-                        stringBuilder.append(worldChunk2.sampleHeightmap(type2, blockPos.getX(), blockPos.getZ()));
-                    } else {
-                        stringBuilder.append("??");
-                    }
-                }
-            }
-
-            list.add(stringBuilder.toString());
-            if (this.client.world.isInHeightLimit(blockPos.getY())) {
-                list.add("Biome: " + getBiomeString(this.client.world.getBiome(blockPos)));
-                if (worldChunk2 != null) {
-                    float h = world.getMoonSize();
-                    long l = worldChunk2.getInhabitedTime();
-                    LocalDifficulty localDifficulty = new LocalDifficulty(world.getDifficulty(), world.getTimeOfDay(), l, h);
-                    list.add(
-                        String.format(
-                            Locale.ROOT,
-                            "Local Difficulty: %.2f // %.2f (Day %d)",
-                            localDifficulty.getLocalDifficulty(),
-                            localDifficulty.getClampedLocalDifficulty(),
-                            this.client.world.getTimeOfDay() / 24000L
-                        )
-                    );
-                } else {
-                    list.add("Local Difficulty: ??");
-                }
-            }
-
-            if (worldChunk2 != null && worldChunk2.usesOldNoise()) {
-                list.add("Blending: Old");
-            }
-        }
-
-        ServerWorld serverWorld = this.getServerWorld();
-        if (serverWorld != null) {
-            ServerChunkManager serverChunkManager = serverWorld.getChunkManager();
-            ChunkGenerator chunkGenerator = serverChunkManager.getChunkGenerator();
-            NoiseConfig noiseConfig = serverChunkManager.getNoiseConfig();
-            chunkGenerator.appendDebugHudText(list, noiseConfig, blockPos);
-            MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler = noiseConfig.getMultiNoiseSampler();
-            BiomeSource biomeSource = chunkGenerator.getBiomeSource();
-            biomeSource.addDebugInfo(list, blockPos, multiNoiseSampler);
-            SpawnHelper.Info info = serverChunkManager.getSpawnInfo();
-            if (info != null) {
-                Object2IntMap<SpawnGroup> object2IntMap = info.getGroupToCount();
-                int m = info.getSpawningChunkCount();
-                list.add(
-                    "SC: "
-                        + m
-                        + ", "
-                        + Stream.of(SpawnGroup.values())
-                            .map(group -> Character.toUpperCase(group.getName().charAt(0)) + ": " + object2IntMap.getInt(group))
-                            .collect(Collectors.joining(", "))
-                );
-            } else {
-                list.add("SC: N/A");
-            }
-        }
-
-        Identifier identifier = this.client.gameRenderer.getPostProcessorId();
-        if (identifier != null) {
-            list.add("Post: " + identifier);
-        }
-
-        list.add(
-            this.client.getSoundManager().getDebugString()
-                + String.format(Locale.ROOT, " (Mood %d%%)", Math.round(this.client.player.getMoodPercentage() * 100.0F))
-        );
-        return list;
-    }
-
-    private static String getBiomeString(RegistryEntry<Biome> biome) {
-        return biome.getKeyOrValue().map(biomeKey -> biomeKey.getValue().toString(), biome_ -> "[unregistered " + biome_ + "]");
-    }
-
     @Nullable
     private ServerWorld getServerWorld() {
+        if (this.client.world == null) {
+            return null;
+        }
+
         IntegratedServer integratedServer = this.client.getServer();
         return integratedServer != null ? integratedServer.getWorld(this.client.world.getRegistryKey()) : null;
     }
 
     @Nullable
-    private String getServerWorldDebugString() {
-        ServerWorld serverWorld = this.getServerWorld();
-        return serverWorld != null ? serverWorld.asString() : null;
-    }
-
     private World getWorld() {
-        return DataFixUtils.orElse(
-            Optional.ofNullable(this.client.getServer()).flatMap(server -> Optional.ofNullable(server.getWorld(this.client.world.getRegistryKey()))),
-            this.client.world
-        );
+        return this.client.world == null
+            ? null
+            : DataFixUtils.orElse(
+                Optional.ofNullable(this.client.getServer()).flatMap(server -> Optional.ofNullable(server.getWorld(this.client.world.getRegistryKey()))),
+                this.client.world
+            );
     }
 
     @Nullable
     private WorldChunk getChunk() {
-        if (this.chunkFuture == null) {
-            ServerWorld serverWorld = this.getServerWorld();
-            if (serverWorld == null) {
-                return null;
+        if (this.client.world != null && this.pos != null) {
+            if (this.chunkFuture == null) {
+                ServerWorld serverWorld = this.getServerWorld();
+                if (serverWorld == null) {
+                    return null;
+                }
+
+                this.chunkFuture = serverWorld.getChunkManager()
+                    .getChunkFutureSyncOnMainThread(this.pos.x, this.pos.z, ChunkStatus.FULL, false)
+                    .thenApply(chunk -> (WorldChunk)chunk.orElse(null));
             }
 
-            this.chunkFuture = serverWorld.getChunkManager()
-                .getChunkFutureSyncOnMainThread(this.pos.x, this.pos.z, ChunkStatus.FULL, false)
-                .thenApply(chunk -> (WorldChunk)chunk.orElse(null));
+            return this.chunkFuture.getNow(null);
+        } else {
+            return null;
         }
-
-        return this.chunkFuture.getNow(null);
     }
 
+    @Nullable
     private WorldChunk getClientChunk() {
-        if (this.chunk == null) {
-            this.chunk = this.client.world.getChunk(this.pos.x, this.pos.z);
-        }
-
-        return this.chunk;
-    }
-
-    protected List<String> getRightText() {
-        long l = Runtime.getRuntime().maxMemory();
-        long m = Runtime.getRuntime().totalMemory();
-        long n = Runtime.getRuntime().freeMemory();
-        long o = m - n;
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        List<String> list = Lists.newArrayList(
-            String.format(Locale.ROOT, "Java: %s", System.getProperty("java.version")),
-            String.format(Locale.ROOT, "Mem: %2d%% %03d/%03dMB", o * 100L / l, toMiB(o), toMiB(l)),
-            String.format(Locale.ROOT, "Allocation rate: %03dMB/s", toMiB(this.allocationRateCalculator.get(o))),
-            String.format(Locale.ROOT, "Allocated: %2d%% %03dMB", m * 100L / l, toMiB(m)),
-            "",
-            String.format(Locale.ROOT, "CPU: %s", GLX._getCpuInfo()),
-            "",
-            String.format(
-                Locale.ROOT,
-                "Display: %dx%d (%s)",
-                MinecraftClient.getInstance().getWindow().getFramebufferWidth(),
-                MinecraftClient.getInstance().getWindow().getFramebufferHeight(),
-                gpuDevice.getVendor()
-            ),
-            gpuDevice.getRenderer(),
-            String.format(Locale.ROOT, "%s %s", gpuDevice.getBackendName(), gpuDevice.getVersion())
-        );
-        if (this.client.hasReducedDebugInfo()) {
-            return list;
-        }
-
-        if (this.blockHit.getType() == HitResult.Type.BLOCK) {
-            BlockPos blockPos = ((BlockHitResult)this.blockHit).getBlockPos();
-            BlockState blockState = this.client.world.getBlockState(blockPos);
-            list.add("");
-            list.add(Formatting.UNDERLINE + "Targeted Block: " + blockPos.getX() + ", " + blockPos.getY() + ", " + blockPos.getZ());
-            list.add(String.valueOf(Registries.BLOCK.getId(blockState.getBlock())));
-
-            for (Entry<Property<?>, Comparable<?>> entry : blockState.getEntries().entrySet()) {
-                list.add(this.propertyToString(entry));
+        if (this.client.world != null && this.pos != null) {
+            if (this.chunk == null) {
+                this.chunk = this.client.world.getChunk(this.pos.x, this.pos.z);
             }
 
-            blockState.streamTags().map(tag -> "#" + tag.id()).forEach(list::add);
+            return this.chunk;
+        } else {
+            return null;
         }
-
-        if (this.fluidHit.getType() == HitResult.Type.BLOCK) {
-            BlockPos blockPos2 = ((BlockHitResult)this.fluidHit).getBlockPos();
-            FluidState fluidState = this.client.world.getFluidState(blockPos2);
-            list.add("");
-            list.add(Formatting.UNDERLINE + "Targeted Fluid: " + blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ());
-            list.add(String.valueOf(Registries.FLUID.getId(fluidState.getFluid())));
-
-            for (Entry<Property<?>, Comparable<?>> entry2 : fluidState.getEntries().entrySet()) {
-                list.add(this.propertyToString(entry2));
-            }
-
-            fluidState.streamTags().map(tag -> "#" + tag.id()).forEach(list::add);
-        }
-
-        Entity entity = this.client.targetedEntity;
-        if (entity != null) {
-            list.add("");
-            list.add(Formatting.UNDERLINE + "Targeted Entity");
-            list.add(String.valueOf(Registries.ENTITY_TYPE.getId(entity.getType())));
-        }
-
-        return list;
-    }
-
-    private String propertyToString(Entry<Property<?>, Comparable<?>> propEntry) {
-        Property<?> property = propEntry.getKey();
-        Comparable<?> comparable = propEntry.getValue();
-        String string = Util.getValueAsString(property, comparable);
-        if (Boolean.TRUE.equals(comparable)) {
-            string = Formatting.GREEN + string;
-        } else if (Boolean.FALSE.equals(comparable)) {
-            string = Formatting.RED + string;
-        }
-
-        return property.getName() + ": " + string;
-    }
-
-    private static long toMiB(long bytes) {
-        return bytes / 1024L / 1024L;
     }
 
     public boolean shouldShowDebugHud() {
-        return this.showDebugHud && !this.client.options.hudHidden;
+        DebugHudProfile debugHudProfile = this.client.debugHudEntryList;
+        return (debugHudProfile.isF3Enabled() || !debugHudProfile.getVisibleEntries().isEmpty()) && !this.client.options.hudHidden;
     }
 
     public boolean shouldShowRenderingChart() {
-        return this.shouldShowDebugHud() && this.renderingChartVisible;
+        return this.client.debugHudEntryList.isF3Enabled() && this.renderingChartVisible;
     }
 
     public boolean shouldShowPacketSizeAndPingCharts() {
-        return this.shouldShowDebugHud() && this.packetSizeAndPingChartsVisible;
+        return this.client.debugHudEntryList.isF3Enabled() && this.packetSizeAndPingChartsVisible;
     }
 
     public boolean shouldRenderTickCharts() {
-        return this.shouldShowDebugHud() && this.renderingAndTickChartsVisible;
-    }
-
-    public void toggleDebugHud() {
-        this.showDebugHud = !this.showDebugHud;
+        return this.client.debugHudEntryList.isF3Enabled() && this.renderingAndTickChartsVisible;
     }
 
     public void togglePacketSizeAndPingCharts() {
-        this.packetSizeAndPingChartsVisible = !this.showDebugHud || !this.packetSizeAndPingChartsVisible;
+        this.packetSizeAndPingChartsVisible = !this.client.debugHudEntryList.isF3Enabled() || !this.packetSizeAndPingChartsVisible;
         if (this.packetSizeAndPingChartsVisible) {
-            this.showDebugHud = true;
+            this.client.debugHudEntryList.setF3Enabled(true);
             this.renderingAndTickChartsVisible = false;
         }
     }
 
     public void toggleRenderingAndTickCharts() {
-        this.renderingAndTickChartsVisible = !this.showDebugHud || !this.renderingAndTickChartsVisible;
+        this.renderingAndTickChartsVisible = !this.client.debugHudEntryList.isF3Enabled() || !this.renderingAndTickChartsVisible;
         if (this.renderingAndTickChartsVisible) {
-            this.showDebugHud = true;
+            this.client.debugHudEntryList.setF3Enabled(true);
             this.packetSizeAndPingChartsVisible = false;
         }
     }
 
     public void toggleRenderingChart() {
-        this.renderingChartVisible = !this.showDebugHud || !this.renderingChartVisible;
+        this.renderingChartVisible = !this.client.debugHudEntryList.isF3Enabled() || !this.renderingChartVisible;
         if (this.renderingChartVisible) {
-            this.showDebugHud = true;
+            this.client.debugHudEntryList.setF3Enabled(true);
         }
     }
 
@@ -707,7 +417,6 @@ public class DebugHud {
     }
 
     public void clear() {
-        this.showDebugHud = false;
         this.tickNanosLog.clear();
         this.pingLog.clear();
         this.packetSizeLog.clear();
@@ -746,45 +455,6 @@ public class DebugHud {
         }
 
         matrix4fStack.popMatrix();
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class AllocationRateCalculator {
-        private static final int INTERVAL = 500;
-        private static final List<GarbageCollectorMXBean> GARBAGE_COLLECTORS = ManagementFactory.getGarbageCollectorMXBeans();
-        private long lastCalculated = 0L;
-        private long allocatedBytes = -1L;
-        private long collectionCount = -1L;
-        private long allocationRate = 0L;
-
-        long get(long allocatedBytes) {
-            long l = System.currentTimeMillis();
-            if (l - this.lastCalculated < 500L) {
-                return this.allocationRate;
-            }
-
-            long m = getCollectionCount();
-            if (this.lastCalculated != 0L && m == this.collectionCount) {
-                double d = (double)TimeUnit.SECONDS.toMillis(1L) / (l - this.lastCalculated);
-                long n = allocatedBytes - this.allocatedBytes;
-                this.allocationRate = Math.round(n * d);
-            }
-
-            this.lastCalculated = l;
-            this.allocatedBytes = allocatedBytes;
-            this.collectionCount = m;
-            return this.allocationRate;
-        }
-
-        private static long getCollectionCount() {
-            long l = 0L;
-
-            for (GarbageCollectorMXBean garbageCollectorMXBean : GARBAGE_COLLECTORS) {
-                l += garbageCollectorMXBean.getCollectionCount();
-            }
-
-            return l;
-        }
     }
 }
 

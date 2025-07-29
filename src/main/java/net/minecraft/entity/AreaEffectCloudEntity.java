@@ -77,7 +77,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     public void setRadius(float radius) {
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.getDataTracker().set(RADIUS, MathHelper.clamp(radius, 0.0F, 32.0F));
         }
     }

@@ -110,7 +110,7 @@ public class NoteBlock extends Block {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             state = state.cycle(NOTE);
             world.setBlockState(pos, state, Block.NOTIFY_ALL);
             this.playNote(player, state, world, pos);
@@ -122,7 +122,7 @@ public class NoteBlock extends Block {
 
     @Override
     protected void onBlockBreakStart(BlockState state, World world, BlockPos pos, PlayerEntity player) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             this.playNote(player, state, world, pos);
             player.incrementStat(Stats.PLAY_NOTEBLOCK);
         }

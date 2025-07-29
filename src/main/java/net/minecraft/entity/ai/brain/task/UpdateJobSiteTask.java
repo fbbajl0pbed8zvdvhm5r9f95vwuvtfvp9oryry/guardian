@@ -19,7 +19,7 @@ public class UpdateJobSiteTask {
                     context,
                     (potentialJobSite, jobSite) -> (world, entity, time) -> {
                         GlobalPos globalPos = context.getValue(potentialJobSite);
-                        if (!globalPos.pos().isWithinDistance(entity.getPos(), 2.0) && !entity.isNatural()) {
+                        if (!globalPos.pos().isWithinDistance(entity.comp_4424(), 2.0) && !entity.isNatural()) {
                             return false;
                         }
 

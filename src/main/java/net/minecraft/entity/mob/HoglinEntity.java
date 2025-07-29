@@ -342,7 +342,7 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.getWorld().isClient ? null : HoglinBrain.getSoundEvent(this).orElse(null);
+        return this.getWorld().isClient() ? null : HoglinBrain.getSoundEvent(this).orElse(null);
     }
 
     @Override

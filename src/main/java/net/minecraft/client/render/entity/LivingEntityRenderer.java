@@ -12,8 +12,7 @@ import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
@@ -76,7 +75,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
     }
 
-    public void render(S livingEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(S livingEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         if (livingEntityRenderState.isInPose(EntityPose.SLEEPING)) {
             Direction direction = livingEntityRenderState.sleepingDirection;
@@ -92,28 +91,42 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
         this.scale(livingEntityRenderState, matrixStack);
         matrixStack.translate(0.0F, -1.501F, 0.0F);
-        this.model.setAngles(livingEntityRenderState);
         boolean bl = this.isVisible(livingEntityRenderState);
         boolean bl2 = !bl && !livingEntityRenderState.invisibleToPlayer;
-        RenderLayer renderLayer = this.getRenderLayer(livingEntityRenderState, bl, bl2, livingEntityRenderState.hasOutline);
+        RenderLayer renderLayer = this.getRenderLayer(livingEntityRenderState, bl, bl2, livingEntityRenderState.hasOutline());
         if (renderLayer != null) {
-            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(renderLayer);
-            int j = getOverlay(livingEntityRenderState, this.getAnimationCounter(livingEntityRenderState));
-            int k = bl2 ? 654311423 : Colors.WHITE;
-            int l = ColorHelper.mix(k, this.getMixColor(livingEntityRenderState));
-            this.model.render(matrixStack, vertexConsumer, i, j, l);
+            int i = getOverlay(livingEntityRenderState, this.getAnimationCounter(livingEntityRenderState));
+            int j = bl2 ? 654311423 : Colors.WHITE;
+            int k = ColorHelper.mix(j, this.getMixColor(livingEntityRenderState));
+            entityRenderCommandQueue.pushModel(
+                this.model,
+                livingEntityRenderState,
+                matrixStack,
+                renderLayer,
+                livingEntityRenderState.light,
+                i,
+                k,
+                null,
+                livingEntityRenderState.outlineColor,
+                0
+            );
         }
 
         if (this.shouldRenderFeatures(livingEntityRenderState)) {
             for (FeatureRenderer<S, M> featureRenderer : this.features) {
                 featureRenderer.render(
-                    matrixStack, vertexConsumerProvider, i, livingEntityRenderState, livingEntityRenderState.relativeHeadYaw, livingEntityRenderState.pitch
+                    matrixStack,
+                    entityRenderCommandQueue,
+                    livingEntityRenderState.light,
+                    livingEntityRenderState,
+                    livingEntityRenderState.relativeHeadYaw,
+                    livingEntityRenderState.pitch
                 );
             }
         }
 
         matrixStack.pop();
-        super.render(livingEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(livingEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     protected boolean shouldRenderFeatures(S state) {
@@ -325,7 +338,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.deathTime = livingEntity.deathTime > 0 ? livingEntity.deathTime + f : 0.0F;
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         livingEntityRenderState.invisibleToPlayer = livingEntityRenderState.invisible && livingEntity.isInvisibleTo(minecraftClient.player);
-        livingEntityRenderState.hasOutline = minecraftClient.hasOutline(livingEntity);
     }
 
     protected void appendHitboxes(T livingEntity, Builder<EntityHitbox> builder, float f) {

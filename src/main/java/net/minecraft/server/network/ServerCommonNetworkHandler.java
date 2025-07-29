@@ -20,6 +20,7 @@ import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.common.KeepAliveS2CPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.Debug;
@@ -184,7 +185,7 @@ public abstract class ServerCommonNetworkHandler implements ServerCommonPacketLi
     }
 
     protected boolean isHost() {
-        return this.server.isHost(this.getProfile());
+        return this.server.isHost(new PlayerConfigEntry(this.getProfile()));
     }
 
     protected abstract GameProfile getProfile();

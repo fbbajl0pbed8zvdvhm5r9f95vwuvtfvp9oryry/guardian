@@ -165,21 +165,20 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             context.drawTextWithShadow(this.client.textRenderer, TITLE_TEXT, x + 32 + 3, y + 1, Colors.WHITE);
             context.drawTextWithShadow(this.client.textRenderer, this.server.getMotd(), x + 32 + 3, y + 12, Colors.GRAY);
             if (this.client.options.hideServerAddress) {
-                context.drawTextWithShadow(this.client.textRenderer, HIDDEN_ADDRESS_TEXT, x + 32 + 3, y + 12 + 11, -13619152);
+                context.drawTextWithShadow(this.client.textRenderer, HIDDEN_ADDRESS_TEXT, x + 32 + 3, y + 12 + 11, Colors.GRAY);
             } else {
-                context.drawTextWithShadow(this.client.textRenderer, this.server.getAddressPort(), x + 32 + 3, y + 12 + 11, -13619152);
+                context.drawTextWithShadow(this.client.textRenderer, this.server.getAddressPort(), x + 32 + 3, y + 12 + 11, Colors.GRAY);
             }
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
             this.screen.select(this);
-            if (Util.getMeasuringTimeMs() - this.time < 250L) {
+            if (bl) {
                 this.screen.connect();
             }
 
-            this.time = Util.getMeasuringTimeMs();
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(mouseX, mouseY, button, bl);
         }
 
         public LanServerInfo getLanServerEntry() {
@@ -237,7 +236,6 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         private final WorldIcon icon;
         @Nullable
         private byte[] favicon;
-        private long time;
         @Nullable
         private List<Text> playerListSummary;
         @Nullable
@@ -461,7 +459,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
             double d = mouseX - MultiplayerServerListWidget.this.getRowLeft();
             double e = mouseY - MultiplayerServerListWidget.this.getRowTop(MultiplayerServerListWidget.this.children().indexOf(this));
             if (d <= 32.0) {
@@ -484,12 +482,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             this.screen.select(this);
-            if (Util.getMeasuringTimeMs() - this.time < 250L) {
+            if (bl) {
                 this.screen.connect();
             }
 
-            this.time = Util.getMeasuringTimeMs();
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(mouseX, mouseY, button, bl);
         }
 
         public ServerInfo getServer() {

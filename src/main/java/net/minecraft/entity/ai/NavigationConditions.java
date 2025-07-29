@@ -13,7 +13,8 @@ public class NavigationConditions {
     }
 
     public static boolean isPositionTargetInRange(PathAwareEntity entity, int extraDistance) {
-        return entity.hasPositionTarget() && entity.getPositionTarget().isWithinDistance(entity.getPos(), entity.getPositionTargetRange() + extraDistance + 1);
+        return entity.hasPositionTarget()
+            && entity.getPositionTarget().isWithinDistance(entity.comp_4424(), entity.getPositionTargetRange() + extraDistance + 1);
     }
 
     public static boolean isHeightInvalid(BlockPos pos, PathAwareEntity entity) {

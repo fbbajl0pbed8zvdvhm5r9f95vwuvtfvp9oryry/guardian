@@ -156,11 +156,6 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    protected ItemStack getSkull() {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
     protected void initEquipment(Random random, LocalDifficulty localDifficulty) {
         if (random.nextFloat() > 0.9) {
             int i = random.nextInt(16);
@@ -218,7 +213,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
     @Override
     public void updateSwimming() {
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.setSwimming(this.canActVoluntarily() && this.isSubmergedInWater() && this.isTargetingUnderwater());
         }
     }

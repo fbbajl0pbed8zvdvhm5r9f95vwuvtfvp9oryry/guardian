@@ -338,7 +338,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             return ActionResult.SUCCESS;
         }
 
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             boolean bl = this.getOffers().isEmpty();
             if (hand == Hand.MAIN_HAND) {
                 if (bl) {

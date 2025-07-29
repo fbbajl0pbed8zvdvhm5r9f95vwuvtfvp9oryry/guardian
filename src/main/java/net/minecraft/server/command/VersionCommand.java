@@ -29,8 +29,8 @@ public class VersionCommand {
         sender.accept(Text.translatable("commands.version.series", gameVersion.dataVersion().series()));
         sender.accept(Text.translatable("commands.version.protocol", gameVersion.protocolVersion(), "0x" + Integer.toHexString(gameVersion.protocolVersion())));
         sender.accept(Text.translatable("commands.version.build_time", Text.of(gameVersion.buildTime())));
-        sender.accept(Text.translatable("commands.version.pack.resource", gameVersion.packVersion(ResourceType.CLIENT_RESOURCES)));
-        sender.accept(Text.translatable("commands.version.pack.data", gameVersion.packVersion(ResourceType.SERVER_DATA)));
+        sender.accept(Text.translatable("commands.version.pack.resource", gameVersion.packVersion(ResourceType.CLIENT_RESOURCES).toString()));
+        sender.accept(Text.translatable("commands.version.pack.data", gameVersion.packVersion(ResourceType.SERVER_DATA).toString()));
         sender.accept(gameVersion.stable() ? STABLE_YES_TEXT : STABLE_NO_TEXT);
     }
 }

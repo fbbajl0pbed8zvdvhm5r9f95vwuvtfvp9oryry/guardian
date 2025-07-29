@@ -4,7 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.ElytraFeatureRenderer;
 import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
@@ -12,6 +12,7 @@ import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.ArmorStandArmorEntityModel;
 import net.minecraft.client.render.entity.model.ArmorStandEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.state.ArmorStandEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -31,10 +32,8 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
         this.addFeature(
             new ArmorFeatureRenderer<>(
                 this,
-                new ArmorStandArmorEntityModel(context.getPart(EntityModelLayers.ARMOR_STAND_INNER_ARMOR)),
-                new ArmorStandArmorEntityModel(context.getPart(EntityModelLayers.ARMOR_STAND_OUTER_ARMOR)),
-                new ArmorStandArmorEntityModel(context.getPart(EntityModelLayers.ARMOR_STAND_SMALL_INNER_ARMOR)),
-                new ArmorStandArmorEntityModel(context.getPart(EntityModelLayers.ARMOR_STAND_SMALL_OUTER_ARMOR)),
+                EquipmentModelData.mapToEntityModel(EntityModelLayers.ARMOR_STAND_EQUIPMENT, context.getEntityModels(), ArmorStandArmorEntityModel::new),
+                EquipmentModelData.mapToEntityModel(EntityModelLayers.SMALL_ARMOR_STAND_EQUIPMENT, context.getEntityModels(), ArmorStandArmorEntityModel::new),
                 context.getEquipmentRenderer()
             )
         );
@@ -68,9 +67,9 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
         armorStandEntityRenderState.timeSinceLastHit = (float)(armorStandEntity.getWorld().getTime() - armorStandEntity.lastHitTime) + f;
     }
 
-    public void render(ArmorStandEntityRenderState armorStandEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(ArmorStandEntityRenderState armorStandEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         this.model = armorStandEntityRenderState.small ? this.smallModel : this.mainModel;
-        super.render(armorStandEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(armorStandEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     protected void setupTransforms(ArmorStandEntityRenderState armorStandEntityRenderState, MatrixStack matrixStack, float f, float g) {

@@ -17,7 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
-public class AllayEntityModel extends EntityModel<AllayEntityRenderState> implements ModelWithArms {
+public class AllayEntityModel extends EntityModel<AllayEntityRenderState> implements ModelWithArms<AllayEntityRenderState> {
     private final ModelPart head = this.root.getChild(EntityModelPartNames.HEAD);
     private final ModelPart body = this.root.getChild(EntityModelPartNames.BODY);
     private final ModelPart rightArm = this.body.getChild(EntityModelPartNames.RIGHT_ARM);
@@ -115,16 +115,15 @@ public class AllayEntityModel extends EntityModel<AllayEntityRenderState> implem
         this.leftArm.yaw = -0.27925268F * m;
     }
 
-    @Override
-    public void setArmAngle(Arm arm, MatrixStack matrices) {
+    public void setArmAngle(AllayEntityRenderState allayEntityRenderState, Arm arm, MatrixStack matrixStack) {
         float f = 1.0F;
         float g = 3.0F;
-        this.root.applyTransform(matrices);
-        this.body.applyTransform(matrices);
-        matrices.translate(0.0F, 0.0625F, 0.1875F);
-        matrices.multiply(RotationAxis.POSITIVE_X.rotation(this.rightArm.pitch));
-        matrices.scale(0.7F, 0.7F, 0.7F);
-        matrices.translate(0.0625F, 0.0F, 0.0F);
+        this.root.applyTransform(matrixStack);
+        this.body.applyTransform(matrixStack);
+        matrixStack.translate(0.0F, 0.0625F, 0.1875F);
+        matrixStack.multiply(RotationAxis.POSITIVE_X.rotation(this.rightArm.pitch));
+        matrixStack.scale(0.7F, 0.7F, 0.7F);
+        matrixStack.translate(0.0625F, 0.0F, 0.0F);
     }
 }
 

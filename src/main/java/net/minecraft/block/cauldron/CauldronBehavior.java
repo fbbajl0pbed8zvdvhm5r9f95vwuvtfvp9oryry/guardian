@@ -138,7 +138,7 @@ public interface CauldronBehavior {
         map.put(Items.POTION, (state, world, pos, player, hand, stack) -> {
             PotionContentsComponent potionContentsComponent = stack.get(DataComponentTypes.POTION_CONTENTS);
             if (potionContentsComponent != null && potionContentsComponent.matches(Potions.WATER)) {
-                if (!world.isClient) {
+                if (!world.isClient()) {
                     Item item = stack.getItem();
                     player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
                     player.incrementStat(Stats.USE_CAULDRON);
@@ -170,7 +170,7 @@ public interface CauldronBehavior {
             )
         );
         map2.put(Items.GLASS_BOTTLE, (state, world, pos, player, hand, stack) -> {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 Item item = stack.getItem();
                 player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, PotionContentsComponent.createStack(Items.POTION, Potions.WATER)));
                 player.incrementStat(Stats.USE_CAULDRON);
@@ -189,7 +189,7 @@ public interface CauldronBehavior {
 
             PotionContentsComponent potionContentsComponent = stack.get(DataComponentTypes.POTION_CONTENTS);
             if (potionContentsComponent != null && potionContentsComponent.matches(Potions.WATER)) {
-                if (!world.isClient) {
+                if (!world.isClient()) {
                     player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
                     player.incrementStat(Stats.USE_CAULDRON);
                     player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
@@ -306,7 +306,7 @@ public interface CauldronBehavior {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
         }
 
-        if (!world.isClient) {
+        if (!world.isClient()) {
             Item item = stack.getItem();
             player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, output));
             player.incrementStat(Stats.USE_CAULDRON);
@@ -336,7 +336,7 @@ public interface CauldronBehavior {
      * @param soundEvent the sound produced by filling
      */
     static ActionResult fillCauldron(World world, BlockPos pos, PlayerEntity player, Hand hand, ItemStack stack, BlockState state, SoundEvent soundEvent) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             Item item = stack.getItem();
             player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, new ItemStack(Items.BUCKET)));
             player.incrementStat(Stats.FILL_CAULDRON);
@@ -381,7 +381,7 @@ public interface CauldronBehavior {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
         }
 
-        if (!world.isClient) {
+        if (!world.isClient()) {
             ItemStack itemStack = stack.copyComponentsToNewStack(Blocks.SHULKER_BOX, 1);
             player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, itemStack, false));
             player.incrementStat(Stats.CLEAN_SHULKER_BOX);
@@ -397,7 +397,7 @@ public interface CauldronBehavior {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
         }
 
-        if (!world.isClient) {
+        if (!world.isClient()) {
             ItemStack itemStack = stack.copyWithCount(1);
             itemStack.set(DataComponentTypes.BANNER_PATTERNS, bannerPatternsComponent.withoutTopLayer());
             player.setStackInHand(hand, ItemUsage.exchangeStack(stack, player, itemStack, false));
@@ -417,7 +417,7 @@ public interface CauldronBehavior {
             return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
         }
 
-        if (!world.isClient) {
+        if (!world.isClient()) {
             stack.remove(DataComponentTypes.DYED_COLOR);
             player.incrementStat(Stats.CLEAN_ARMOR);
             LeveledCauldronBlock.decrementFluidLevel(state, world, pos);

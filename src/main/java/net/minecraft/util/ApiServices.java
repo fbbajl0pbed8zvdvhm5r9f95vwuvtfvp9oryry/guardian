@@ -15,7 +15,9 @@ import net.minecraft.network.encryption.SignatureVerifier;
  * @apiNote Individual services can be accessed using the getters in
  * {@link net.minecraft.server.MinecraftServer}.
  */
-public record ApiServices(MinecraftSessionService sessionService, ServicesKeySet servicesKeySet, GameProfileRepository profileRepository, UserCache userCache) {
+public record ApiServices(
+    MinecraftSessionService sessionService, ServicesKeySet servicesKeySet, GameProfileRepository profileRepository, NameToIdCache nameToIdCache
+) {
     private static final String USER_CACHE_FILE_NAME = "usercache.json";
 
     /**

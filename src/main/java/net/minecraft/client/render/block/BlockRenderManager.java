@@ -15,6 +15,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.LoadedBlockEntityModels;
 import net.minecraft.client.render.model.BlockModelPart;
 import net.minecraft.client.render.model.BlockStateModel;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.ItemDisplayContext;
@@ -30,6 +31,7 @@ import net.minecraft.world.BlockRenderView;
 @Environment(EnvType.CLIENT)
 public class BlockRenderManager implements SynchronousResourceReloader {
     private final BlockModels models;
+    private final SpriteHolder spriteHolder;
     private final BlockModelRenderer blockModelRenderer;
     private final Supplier<LoadedBlockEntityModels> blockEntityModelsGetter;
     private final FluidRenderer fluidRenderer;
@@ -37,8 +39,9 @@ public class BlockRenderManager implements SynchronousResourceReloader {
     private final List<BlockModelPart> parts = new ArrayList<>();
     private final BlockColors blockColors;
 
-    public BlockRenderManager(BlockModels models, Supplier<LoadedBlockEntityModels> blockEntityModelsGetter, BlockColors blockColors) {
+    public BlockRenderManager(BlockModels models, SpriteHolder spriteHolder, Supplier<LoadedBlockEntityModels> blockEntityModelsGetter, BlockColors blockColors) {
         this.models = models;
+        this.spriteHolder = spriteHolder;
         this.blockEntityModelsGetter = blockEntityModelsGetter;
         this.blockColors = blockColors;
         this.blockModelRenderer = new BlockModelRenderer(this.blockColors);
@@ -108,7 +111,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
 
     @Override
     public void reload(ResourceManager manager) {
-        this.fluidRenderer.onResourceReload();
+        this.fluidRenderer.onResourceReload(this.models, this.spriteHolder);
     }
 }
 

@@ -89,7 +89,7 @@ public class RespawnAnchorBlock extends Block {
         }
 
         if (!isNether(world)) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 this.explode(state, world, pos);
             }
 
@@ -202,7 +202,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     @Override
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         return getLightLevel(state, 15);
     }
 

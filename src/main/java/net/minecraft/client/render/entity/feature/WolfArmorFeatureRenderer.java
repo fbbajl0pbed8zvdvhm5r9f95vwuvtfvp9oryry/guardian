@@ -6,8 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -45,27 +44,48 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntityRenderSt
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, WolfEntityRenderState wolfEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, WolfEntityRenderState wolfEntityRenderState, float f, float g
     ) {
         ItemStack itemStack = wolfEntityRenderState.bodyArmor;
         EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
         if (equippableComponent != null && !equippableComponent.assetId().isEmpty()) {
             WolfEntityModel wolfEntityModel = wolfEntityRenderState.baby ? this.babyModel : this.model;
-            wolfEntityModel.setAngles(wolfEntityRenderState);
             this.equipmentRenderer
                 .render(
-                    EquipmentModel.LayerType.WOLF_BODY, equippableComponent.assetId().get(), wolfEntityModel, itemStack, matrixStack, vertexConsumerProvider, i
+                    EquipmentModel.LayerType.WOLF_BODY,
+                    equippableComponent.assetId().get(),
+                    wolfEntityModel,
+                    wolfEntityRenderState,
+                    itemStack,
+                    matrixStack,
+                    entityRenderCommandQueue,
+                    i,
+                    wolfEntityRenderState.outlineColor
                 );
-            this.renderCracks(matrixStack, vertexConsumerProvider, i, itemStack, wolfEntityModel);
+            this.renderCracks(matrixStack, entityRenderCommandQueue, i, itemStack, wolfEntityModel, wolfEntityRenderState);
         }
     }
 
-    private void renderCracks(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, ItemStack stack, Model model) {
+    private void renderCracks(
+        MatrixStack matrices,
+        EntityRenderCommandQueue entityRenderCommandQueue,
+        int light,
+        ItemStack stack,
+        Model<WolfEntityRenderState> model,
+        WolfEntityRenderState wolfEntityRenderState
+    ) {
         Cracks.CrackLevel crackLevel = Cracks.WOLF_ARMOR.getCrackLevel(stack);
         if (crackLevel != Cracks.CrackLevel.NONE) {
             Identifier identifier = CRACK_TEXTURES.get(crackLevel);
-            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.createArmorTranslucent(identifier));
-            model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.pushModel(
+                model,
+                wolfEntityRenderState,
+                matrices,
+                RenderLayer.createArmorTranslucent(identifier),
+                light,
+                OverlayTexture.DEFAULT_UV,
+                wolfEntityRenderState.outlineColor
+            );
         }
     }
 }

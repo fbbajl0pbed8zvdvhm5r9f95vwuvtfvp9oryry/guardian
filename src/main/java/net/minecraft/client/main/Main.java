@@ -84,24 +84,24 @@ public class Main {
         OptionSpec<String> optionSpec14 = optionParser.accepts("proxyUser").withRequiredArg();
         OptionSpec<String> optionSpec15 = optionParser.accepts("proxyPass").withRequiredArg();
         OptionSpec<String> optionSpec16 = optionParser.accepts("username").withRequiredArg().defaultsTo("Player" + System.currentTimeMillis() % 1000L);
-        OptionSpec<String> optionSpec17 = optionParser.accepts("uuid").withRequiredArg();
-        OptionSpec<String> optionSpec18 = optionParser.accepts("xuid").withOptionalArg().defaultsTo("");
-        OptionSpec<String> optionSpec19 = optionParser.accepts("clientId").withOptionalArg().defaultsTo("");
-        OptionSpec<String> optionSpec20 = optionParser.accepts("accessToken").withRequiredArg().required();
-        OptionSpec<String> optionSpec21 = optionParser.accepts("version").withRequiredArg().required();
-        OptionSpec<Integer> optionSpec22 = optionParser.accepts("width").withRequiredArg().ofType(Integer.class).defaultsTo(854);
-        OptionSpec<Integer> optionSpec23 = optionParser.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
-        OptionSpec<Integer> optionSpec24 = optionParser.accepts("fullscreenWidth").withRequiredArg().ofType(Integer.class);
-        OptionSpec<Integer> optionSpec25 = optionParser.accepts("fullscreenHeight").withRequiredArg().ofType(Integer.class);
-        OptionSpec<String> optionSpec26 = optionParser.accepts("userProperties").withRequiredArg().defaultsTo("{}");
-        OptionSpec<String> optionSpec27 = optionParser.accepts("profileProperties").withRequiredArg().defaultsTo("{}");
-        OptionSpec<String> optionSpec28 = optionParser.accepts("assetIndex").withRequiredArg();
-        OptionSpec<String> optionSpec29 = optionParser.accepts("userType").withRequiredArg().defaultsTo("legacy");
+        OptionSpec<Void> optionSpec17 = optionParser.accepts("offlineDeveloperMode");
+        OptionSpec<String> optionSpec18 = optionParser.accepts("uuid").withRequiredArg();
+        OptionSpec<String> optionSpec19 = optionParser.accepts("xuid").withOptionalArg().defaultsTo("");
+        OptionSpec<String> optionSpec20 = optionParser.accepts("clientId").withOptionalArg().defaultsTo("");
+        OptionSpec<String> optionSpec21 = optionParser.accepts("accessToken").withRequiredArg().required();
+        OptionSpec<String> optionSpec22 = optionParser.accepts("version").withRequiredArg().required();
+        OptionSpec<Integer> optionSpec23 = optionParser.accepts("width").withRequiredArg().ofType(Integer.class).defaultsTo(854);
+        OptionSpec<Integer> optionSpec24 = optionParser.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
+        OptionSpec<Integer> optionSpec25 = optionParser.accepts("fullscreenWidth").withRequiredArg().ofType(Integer.class);
+        OptionSpec<Integer> optionSpec26 = optionParser.accepts("fullscreenHeight").withRequiredArg().ofType(Integer.class);
+        OptionSpec<String> optionSpec27 = optionParser.accepts("userProperties").withRequiredArg().defaultsTo("{}");
+        OptionSpec<String> optionSpec28 = optionParser.accepts("profileProperties").withRequiredArg().defaultsTo("{}");
+        OptionSpec<String> optionSpec29 = optionParser.accepts("assetIndex").withRequiredArg();
         OptionSpec<String> optionSpec30 = optionParser.accepts("versionType").withRequiredArg().defaultsTo("release");
         OptionSpec<String> optionSpec31 = optionParser.nonOptions();
         OptionSet optionSet = optionParser.parse(args);
         File file = getOption(optionSet, optionSpec9);
-        String string = getOption(optionSet, optionSpec21);
+        String string = getOption(optionSet, optionSpec22);
         String string2 = "Pre-bootstrap";
 
         Logger logger;
@@ -135,36 +135,30 @@ public class Main {
                 logger.info("Completely ignored arguments: {}", list);
             }
 
-            String string3 = optionSpec29.value(optionSet);
-            Session.AccountType accountType = Session.AccountType.byName(string3);
-            if (accountType == null) {
-                logger.warn("Unrecognized user type: {}", string3);
-            }
-
-            String string4 = getOption(optionSet, optionSpec12);
+            String string3 = getOption(optionSet, optionSpec12);
             Proxy proxy = Proxy.NO_PROXY;
-            if (string4 != null) {
+            if (string3 != null) {
                 try {
-                    proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string4, getOption(optionSet, optionSpec13)));
-                } catch (Exception var81) {
+                    proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string3, getOption(optionSet, optionSpec13)));
+                } catch (Exception var79) {
                 }
             }
 
-            final String string5 = getOption(optionSet, optionSpec14);
-            final String string6 = getOption(optionSet, optionSpec15);
-            if (!proxy.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(string5) && isNotNullOrEmpty(string6)) {
+            final String string4 = getOption(optionSet, optionSpec14);
+            final String string5 = getOption(optionSet, optionSpec15);
+            if (!proxy.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(string4) && isNotNullOrEmpty(string5)) {
                 Authenticator.setDefault(new Authenticator() {
                     @Override
                     protected PasswordAuthentication getPasswordAuthentication() {
-                        return new PasswordAuthentication(string5, string6.toCharArray());
+                        return new PasswordAuthentication(string4, string5.toCharArray());
                     }
                 });
             }
 
-            int i = getOption(optionSet, optionSpec22);
-            int j = getOption(optionSet, optionSpec23);
-            OptionalInt optionalInt = toOptional(getOption(optionSet, optionSpec24));
-            OptionalInt optionalInt2 = toOptional(getOption(optionSet, optionSpec25));
+            int i = getOption(optionSet, optionSpec23);
+            int j = getOption(optionSet, optionSpec24);
+            OptionalInt optionalInt = toOptional(getOption(optionSet, optionSpec25));
+            OptionalInt optionalInt2 = toOptional(getOption(optionSet, optionSpec26));
             boolean bl = optionSet.has("fullscreen");
             boolean bl2 = optionSet.has("demo");
             boolean bl3 = optionSet.has("disableMultiplayer");
@@ -172,28 +166,26 @@ public class Main {
             boolean bl5 = !optionSet.has(optionSpec4);
             boolean bl6 = optionSet.has(optionSpec);
             Gson gson = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
-            PropertyMap propertyMap = JsonHelper.deserialize(gson, getOption(optionSet, optionSpec26), PropertyMap.class);
-            PropertyMap propertyMap2 = JsonHelper.deserialize(gson, getOption(optionSet, optionSpec27), PropertyMap.class);
-            String string7 = getOption(optionSet, optionSpec30);
+            PropertyMap propertyMap = JsonHelper.deserialize(gson, getOption(optionSet, optionSpec27), PropertyMap.class);
+            PropertyMap propertyMap2 = JsonHelper.deserialize(gson, getOption(optionSet, optionSpec28), PropertyMap.class);
+            String string6 = getOption(optionSet, optionSpec30);
             File file2 = optionSet.has(optionSpec10) ? getOption(optionSet, optionSpec10) : new File(file, "assets/");
             File file3 = optionSet.has(optionSpec11) ? getOption(optionSet, optionSpec11) : new File(file, "resourcepacks/");
-            UUID uUID = isUuidSetAndValid(optionSpec17, optionSet, logger)
-                ? UndashedUuid.fromStringLenient(optionSpec17.value(optionSet))
+            UUID uUID = isUuidSetAndValid(optionSpec18, optionSet, logger)
+                ? UndashedUuid.fromStringLenient(optionSpec18.value(optionSet))
                 : Uuids.getOfflinePlayerUuid(optionSpec16.value(optionSet));
-            String string8 = optionSet.has(optionSpec28) ? optionSpec28.value(optionSet) : null;
-            String string9 = optionSet.valueOf(optionSpec18);
-            String string10 = optionSet.valueOf(optionSpec19);
-            String string11 = getOption(optionSet, optionSpec5);
+            String string7 = optionSet.has(optionSpec29) ? optionSpec29.value(optionSet) : null;
+            String string8 = optionSet.valueOf(optionSpec19);
+            String string9 = optionSet.valueOf(optionSpec20);
+            String string10 = getOption(optionSet, optionSpec5);
             RunArgs.QuickPlayVariant quickPlayVariant = getQuickPlayVariant(optionSet, optionSpec6, optionSpec7, optionSpec8);
-            Session session = new Session(
-                optionSpec16.value(optionSet), uUID, optionSpec20.value(optionSet), toOptional(string9), toOptional(string10), accountType
-            );
+            Session session = new Session(optionSpec16.value(optionSet), uUID, optionSpec21.value(optionSet), toOptional(string8), toOptional(string9));
             runArgs = new RunArgs(
                 new RunArgs.Network(session, propertyMap, propertyMap2, proxy),
                 new WindowSettings(i, j, optionalInt, optionalInt2, bl),
-                new RunArgs.Directories(file, file3, file2, string8),
-                new RunArgs.Game(bl2, string, string7, bl3, bl4, bl5, bl6),
-                new RunArgs.QuickPlay(string11, quickPlayVariant)
+                new RunArgs.Directories(file, file3, file2, string7),
+                new RunArgs.Game(bl2, string, string6, bl3, bl4, bl5, bl6, optionSet.has(optionSpec17)),
+                new RunArgs.QuickPlay(string10, quickPlayVariant)
             );
             Util.startTimerHack();
             completableFuture.join();

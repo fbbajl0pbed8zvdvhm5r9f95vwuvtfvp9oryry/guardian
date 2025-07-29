@@ -182,7 +182,7 @@ public class PaleMossCarpetBlock extends Block implements Fertilizable {
 
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             Random random = world.getRandom();
             BlockState blockState = createUpperState(world, pos, random::nextBoolean);
             if (!blockState.isAir()) {

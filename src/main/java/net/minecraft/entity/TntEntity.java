@@ -100,12 +100,12 @@ public class TntEntity extends Entity implements Ownable {
         this.setFuse(i);
         if (i <= 0) {
             this.discard();
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 this.explode();
             }
         } else {
             this.updateWaterState();
-            if (this.getWorld().isClient) {
+            if (this.getWorld().isClient()) {
                 this.getWorld().addParticleClient(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
             }
         }

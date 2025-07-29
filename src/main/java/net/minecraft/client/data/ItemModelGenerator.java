@@ -431,7 +431,14 @@ public class ItemModelGenerator {
         this.register(Items.COOKED_SALMON, Models.GENERATED);
         this.register(Items.COOKIE, Models.GENERATED);
         this.register(Items.RAW_COPPER, Models.GENERATED);
+        this.register(Items.COPPER_NUGGET, Models.GENERATED);
         this.register(Items.COPPER_INGOT, Models.GENERATED);
+        this.register(Items.COPPER_AXE, Models.HANDHELD);
+        this.register(Items.COPPER_HOE, Models.HANDHELD);
+        this.register(Items.COPPER_PICKAXE, Models.HANDHELD);
+        this.register(Items.COPPER_SHOVEL, Models.HANDHELD);
+        this.register(Items.COPPER_SWORD, Models.HANDHELD);
+        this.register(Items.COPPER_HORSE_ARMOR, Models.GENERATED);
         this.register(Items.CREEPER_BANNER_PATTERN, Models.GENERATED);
         this.register(Items.CYAN_DYE, Models.GENERATED);
         this.register(Items.DARK_OAK_BOAT, Models.GENERATED);
@@ -651,6 +658,10 @@ public class ItemModelGenerator {
         this.registerArmor(Items.LEATHER_CHESTPLATE, EquipmentAssetKeys.LEATHER, CHESTPLATE_TRIM_ID_PREFIX, true);
         this.registerArmor(Items.LEATHER_LEGGINGS, EquipmentAssetKeys.LEATHER, LEGGINGS_TRIM_ID_PREFIX, true);
         this.registerArmor(Items.LEATHER_BOOTS, EquipmentAssetKeys.LEATHER, BOOTS_TRIM_ID_PREFIX, true);
+        this.registerArmor(Items.COPPER_HELMET, EquipmentAssetKeys.COPPER, HELMET_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.COPPER_CHESTPLATE, EquipmentAssetKeys.COPPER, CHESTPLATE_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.COPPER_LEGGINGS, EquipmentAssetKeys.COPPER, LEGGINGS_TRIM_ID_PREFIX, false);
+        this.registerArmor(Items.COPPER_BOOTS, EquipmentAssetKeys.COPPER, BOOTS_TRIM_ID_PREFIX, false);
         this.registerArmor(Items.CHAINMAIL_HELMET, EquipmentAssetKeys.CHAINMAIL, HELMET_TRIM_ID_PREFIX, false);
         this.registerArmor(Items.CHAINMAIL_CHESTPLATE, EquipmentAssetKeys.CHAINMAIL, CHESTPLATE_TRIM_ID_PREFIX, false);
         this.registerArmor(Items.CHAINMAIL_LEGGINGS, EquipmentAssetKeys.CHAINMAIL, LEGGINGS_TRIM_ID_PREFIX, false);
@@ -760,6 +771,7 @@ public class ItemModelGenerator {
         this.register(Items.CAVE_SPIDER_SPAWN_EGG, Models.GENERATED);
         this.register(Items.CHICKEN_SPAWN_EGG, Models.GENERATED);
         this.register(Items.COD_SPAWN_EGG, Models.GENERATED);
+        this.register(Items.COPPER_GOLEM_SPAWN_EGG, Models.GENERATED);
         this.register(Items.COW_SPAWN_EGG, Models.GENERATED);
         this.register(Items.CREEPER_SPAWN_EGG, Models.GENERATED);
         this.register(Items.DOLPHIN_SPAWN_EGG, Models.GENERATED);

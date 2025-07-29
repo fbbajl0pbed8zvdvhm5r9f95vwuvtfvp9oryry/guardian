@@ -25,7 +25,15 @@ public class VillagerEntityRenderer extends AgeableMobEntityRenderer<VillagerEnt
             0.5F
         );
         this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels(), HEAD_TRANSFORMATION));
-        this.addFeature(new VillagerClothingFeatureRenderer<>(this, context.getResourceManager(), "villager"));
+        this.addFeature(
+            new VillagerClothingFeatureRenderer<>(
+                this,
+                context.getResourceManager(),
+                "villager",
+                new VillagerResemblingModel(context.getPart(EntityModelLayers.VILLAGER_NO_HAT)),
+                new VillagerResemblingModel(context.getPart(EntityModelLayers.VILLAGER_BABY_NO_HAT))
+            )
+        );
         this.addFeature(new VillagerHeldItemFeatureRenderer<>(this));
     }
 

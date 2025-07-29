@@ -5,7 +5,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BabyModelPair;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.CowEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.CowEntityRenderState;
@@ -54,10 +54,10 @@ public class CowEntityRenderer extends MobEntityRenderer<CowEntity, CowEntityRen
         cowEntityRenderState.variant = cowEntity.getVariant().value();
     }
 
-    public void render(CowEntityRenderState cowEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(CowEntityRenderState cowEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         if (cowEntityRenderState.variant != null) {
             this.model = this.babyModelPairMap.get(cowEntityRenderState.variant.modelAndTexture().model()).get(cowEntityRenderState.baby);
-            super.render(cowEntityRenderState, matrixStack, vertexConsumerProvider, i);
+            super.render(cowEntityRenderState, matrixStack, entityRenderCommandQueue);
         }
     }
 }

@@ -156,7 +156,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     public void prime(@Nullable DamageSource source) {
         if (!(this.getWorld() instanceof ServerWorld serverWorld && !serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES))) {
             this.fuseTicks = 80;
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 if (source != null && this.damageSource == null) {
                     this.damageSource = this.getDamageSources().explosion(this, source.getAttacker());
                 }

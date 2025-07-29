@@ -411,7 +411,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
 
     @Override
     public void openInventory(PlayerEntity player) {
-        if (!this.getWorld().isClient && (!this.hasPassengers() || this.hasPassenger(player)) && this.isTame()) {
+        if (!this.getWorld().isClient() && (!this.hasPassengers() || this.hasPassenger(player)) && this.isTame()) {
             player.openHorseInventory(this, this.items);
         }
     }
@@ -422,7 +422,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
             stack.decrementUnlessCreative(1, player);
         }
 
-        return !bl && !this.getWorld().isClient ? ActionResult.PASS : ActionResult.SUCCESS_SERVER;
+        return !bl && !this.getWorld().isClient() ? ActionResult.PASS : ActionResult.SUCCESS_SERVER;
     }
 
     protected boolean receiveFood(PlayerEntity player, ItemStack item) {
@@ -453,7 +453,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
             f = 4.0F;
             i = 60;
             j = 5;
-            if (!this.getWorld().isClient && this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
+            if (!this.getWorld().isClient() && this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
                 bl = true;
                 this.lovePlayer(player);
             }
@@ -461,7 +461,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
             f = 10.0F;
             i = 240;
             j = 10;
-            if (!this.getWorld().isClient && this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
+            if (!this.getWorld().isClient() && this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
                 bl = true;
                 this.lovePlayer(player);
             }
@@ -475,13 +475,13 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         if (this.isBaby() && i > 0) {
             this.getWorld()
                 .addParticleClient(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.getWorld().isClient) {
+            if (!this.getWorld().isClient()) {
                 this.growUp(i);
                 bl = true;
             }
         }
 
-        if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper() && !this.getWorld().isClient) {
+        if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper() && !this.getWorld().isClient()) {
             this.addTemper(j);
             bl = true;
         }
@@ -497,7 +497,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     protected void putPlayerOnBack(PlayerEntity player) {
         this.setEatingGrass(false);
         this.setNotAngry();
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             player.setYaw(this.getYaw());
             player.setPitch(this.getPitch());
             player.startRiding(this);
@@ -675,7 +675,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     }
 
     private void setEating() {
-        if (!this.getWorld().isClient) {
+        if (!this.getWorld().isClient()) {
             this.eatingTicks = 1;
             this.setHorseFlag(EATING_FLAG, true);
         }
@@ -702,13 +702,13 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     }
 
     public void updateAnger() {
-        if (this.shouldAmbientStand() && (this.canActVoluntarily() || !this.getWorld().isClient)) {
+        if (this.shouldAmbientStand() && (this.canActVoluntarily() || !this.getWorld().isClient())) {
             this.setAngry(20);
         }
     }
 
     public void playAngrySound() {
-        if (!this.isAngry() && !this.getWorld().isClient) {
+        if (!this.isAngry() && !this.getWorld().isClient()) {
             this.updateAnger();
             this.playSound(this.getAngrySound());
         }
@@ -748,6 +748,12 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
 
     protected Vec2f getControlledRotation(LivingEntity controllingPassenger) {
         return new Vec2f(controllingPassenger.getPitch() * 0.5F, controllingPassenger.getYaw());
+    }
+
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        passenger.setAngles(this.getYaw(0.0F), this.getPitch(0.0F));
     }
 
     @Override
@@ -1003,7 +1009,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
 
         Vec3d vec3d3 = getPassengerDismountOffset(this.getWidth(), passenger.getWidth(), this.getYaw() + (passenger.getMainArm() == Arm.LEFT ? 90.0F : -90.0F));
         Vec3d vec3d4 = this.locateSafeDismountingPos(vec3d3, passenger);
-        return vec3d4 != null ? vec3d4 : this.getPos();
+        return vec3d4 != null ? vec3d4 : this.comp_4424();
     }
 
     protected void initAttributes(Random random) {

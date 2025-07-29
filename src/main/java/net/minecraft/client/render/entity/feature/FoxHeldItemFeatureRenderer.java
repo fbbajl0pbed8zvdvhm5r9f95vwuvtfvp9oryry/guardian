@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.FoxEntityModel;
 import net.minecraft.client.render.entity.state.FoxEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
@@ -17,7 +17,7 @@ public class FoxHeldItemFeatureRenderer extends FeatureRenderer<FoxEntityRenderS
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, FoxEntityRenderState foxEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, FoxEntityRenderState foxEntityRenderState, float f, float g
     ) {
         ItemRenderState itemRenderState = foxEntityRenderState.itemRenderState;
         if (!itemRenderState.isEmpty()) {
@@ -52,7 +52,7 @@ public class FoxHeldItemFeatureRenderer extends FeatureRenderer<FoxEntityRenderS
                 matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90.0F));
             }
 
-            itemRenderState.render(matrixStack, vertexConsumerProvider, i, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

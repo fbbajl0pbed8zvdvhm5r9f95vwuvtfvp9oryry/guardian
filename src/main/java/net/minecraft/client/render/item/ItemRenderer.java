@@ -14,12 +14,14 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumers;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EntityPos;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MatrixUtil;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -65,10 +67,6 @@ public class ItemRenderer {
         renderBakedItemQuads(matrices, vertexConsumer, quads, tints, light, overlay);
     }
 
-    public static VertexConsumer getArmorGlintConsumer(VertexConsumerProvider provider, RenderLayer layer, boolean glint) {
-        return glint ? VertexConsumers.union(provider.getBuffer(RenderLayer.getArmorEntityGlint()), provider.getBuffer(layer)) : provider.getBuffer(layer);
-    }
-
     private static VertexConsumer getSpecialItemGlintConsumer(VertexConsumerProvider consumers, RenderLayer layer, MatrixStack.Entry matrix) {
         return VertexConsumers.union(
             new OverlayVertexConsumer(
@@ -87,6 +85,16 @@ public class ItemRenderer {
                 );
         } else {
             return vertexConsumers.getBuffer(layer);
+        }
+    }
+
+    public static List<RenderLayer> method_72988(RenderLayer renderLayer, boolean bl, boolean bl2) {
+        if (bl2) {
+            return useTranslucentGlint(renderLayer)
+                ? List.of(renderLayer, RenderLayer.getGlintTranslucent())
+                : List.of(renderLayer, bl ? RenderLayer.getGlint() : RenderLayer.getEntityGlint());
+        } else {
+            return List.of(renderLayer);
         }
     }
 
@@ -137,7 +145,22 @@ public class ItemRenderer {
     }
 
     public void renderItem(
-        @Nullable LivingEntity entity,
+        ItemStack stack,
+        ItemDisplayContext displayContext,
+        int light,
+        int overlay,
+        MatrixStack matrices,
+        VertexConsumerProvider vertexConsumers,
+        World world,
+        Vec3d pos,
+        Direction facing,
+        int seed
+    ) {
+        this.renderItem(EntityPos.of(pos, facing, world), stack, displayContext, matrices, vertexConsumers, world, light, overlay, seed);
+    }
+
+    public void renderItem(
+        @Nullable EntityPos entityPos,
         ItemStack stack,
         ItemDisplayContext displayContext,
         MatrixStack matrices,
@@ -147,7 +170,7 @@ public class ItemRenderer {
         int overlay,
         int seed
     ) {
-        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, entity, seed);
+        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, entityPos, seed);
         this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
     }
 }

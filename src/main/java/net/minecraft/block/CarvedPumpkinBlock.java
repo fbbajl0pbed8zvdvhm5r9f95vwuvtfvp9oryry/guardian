@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
@@ -10,10 +11,13 @@ import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.passive.CopperGolemEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.SnowGolemEntity;
+import net.minecraft.item.HoneycombItem;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.predicate.block.BlockStatePredicate;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
@@ -34,6 +38,10 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     private BlockPattern ironGolemDispenserPattern;
     @Nullable
     private BlockPattern ironGolemPattern;
+    @Nullable
+    private BlockPattern field_61401;
+    @Nullable
+    private BlockPattern field_61402;
     private static final Predicate<BlockState> IS_GOLEM_HEAD_PREDICATE = state -> state != null
         && (state.isOf(Blocks.CARVED_PUMPKIN) || state.isOf(Blocks.JACK_O_LANTERN));
 
@@ -55,7 +63,9 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
     }
 
     public boolean canDispense(WorldView world, BlockPos pos) {
-        return this.getSnowGolemDispenserPattern().searchAround(world, pos) != null || this.getIronGolemDispenserPattern().searchAround(world, pos) != null;
+        return this.getSnowGolemDispenserPattern().searchAround(world, pos) != null
+            || this.getIronGolemDispenserPattern().searchAround(world, pos) != null
+            || this.method_72576().searchAround(world, pos) != null;
     }
 
     private void trySpawnEntity(World world, BlockPos pos) {
@@ -64,17 +74,40 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
             SnowGolemEntity snowGolemEntity = EntityType.SNOW_GOLEM.create(world, SpawnReason.TRIGGERED);
             if (snowGolemEntity != null) {
                 spawnEntity(world, result, snowGolemEntity, result.translate(0, 2, 0).getBlockPos());
-            }
-        } else {
-            BlockPattern.Result result2 = this.getIronGolemPattern().searchAround(world, pos);
-            if (result2 != null) {
-                IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.create(world, SpawnReason.TRIGGERED);
-                if (ironGolemEntity != null) {
-                    ironGolemEntity.setPlayerCreated(true);
-                    spawnEntity(world, result2, ironGolemEntity, result2.translate(1, 2, 0).getBlockPos());
-                }
+                return;
             }
         }
+
+        BlockPattern.Result result2 = this.getIronGolemPattern().searchAround(world, pos);
+        if (result2 != null) {
+            IronGolemEntity ironGolemEntity = EntityType.IRON_GOLEM.create(world, SpawnReason.TRIGGERED);
+            if (ironGolemEntity != null) {
+                ironGolemEntity.setPlayerCreated(true);
+                spawnEntity(world, result2, ironGolemEntity, result2.translate(1, 2, 0).getBlockPos());
+                return;
+            }
+        }
+
+        BlockPattern.Result result3 = this.method_72577().searchAround(world, pos);
+        if (result3 != null) {
+            CopperGolemEntity copperGolemEntity = EntityType.COPPER_GOLEM.create(world, SpawnReason.TRIGGERED);
+            if (copperGolemEntity != null) {
+                spawnEntity(world, result3, copperGolemEntity, result3.translate(0, 0, 0).getBlockPos());
+                this.method_72573(world, result3);
+                copperGolemEntity.onSpawn(world, this.method_72571(result3));
+            }
+        }
+    }
+
+    private Oxidizable.OxidationLevel method_72571(BlockPattern.Result result) {
+        BlockState blockState = result.translate(0, 1, 0).getBlockState();
+        return blockState.getBlock() instanceof Oxidizable oxidizable
+            ? oxidizable.getDegradationLevel()
+            : Optional.ofNullable(HoneycombItem.WAXED_TO_UNWAXED_BLOCKS.get().get(blockState.getBlock()))
+                .filter(block -> block instanceof Oxidizable)
+                .map(block -> (Oxidizable)block)
+                .orElse((Oxidizable)Blocks.COPPER_BLOCK)
+                .getDegradationLevel();
     }
 
     private static void spawnEntity(World world, BlockPattern.Result patternResult, Entity entity, BlockPos pos) {
@@ -164,6 +197,40 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
         }
 
         return this.ironGolemPattern;
+    }
+
+    private BlockPattern method_72576() {
+        if (this.field_61401 == null) {
+            this.field_61401 = BlockPatternBuilder.start()
+                .aisle(" ", "#")
+                .where('#', CachedBlockPosition.matchesBlockState(blockState -> blockState.isIn(BlockTags.COPPER)))
+                .build();
+        }
+
+        return this.field_61401;
+    }
+
+    private BlockPattern method_72577() {
+        if (this.field_61402 == null) {
+            this.field_61402 = BlockPatternBuilder.start()
+                .aisle("^", "#")
+                .where('^', CachedBlockPosition.matchesBlockState(IS_GOLEM_HEAD_PREDICATE))
+                .where('#', CachedBlockPosition.matchesBlockState(blockState -> blockState.isIn(BlockTags.COPPER)))
+                .build();
+        }
+
+        return this.field_61402;
+    }
+
+    public void method_72573(World world, BlockPattern.Result result) {
+        CachedBlockPosition cachedBlockPosition = result.translate(0, 1, 0);
+        CachedBlockPosition cachedBlockPosition2 = result.translate(0, 0, 0);
+        Direction direction = cachedBlockPosition2.getBlockState().get(FACING);
+        world.setBlockState(
+            cachedBlockPosition.getBlockPos(),
+            CopperChestBlock.fromCopperBlock(cachedBlockPosition.getBlockState().getBlock()).getDefaultState().with(CopperChestBlock.FACING, direction),
+            Block.NOTIFY_LISTENERS
+        );
     }
 }
 

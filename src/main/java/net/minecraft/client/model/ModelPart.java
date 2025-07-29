@@ -71,18 +71,6 @@ public final class ModelPart {
         this.zScale = transform.zScale();
     }
 
-    public void copyTransform(ModelPart part) {
-        this.xScale = part.xScale;
-        this.yScale = part.yScale;
-        this.zScale = part.zScale;
-        this.pitch = part.pitch;
-        this.yaw = part.yaw;
-        this.roll = part.roll;
-        this.originX = part.originX;
-        this.originY = part.originY;
-        this.originZ = part.originZ;
-    }
-
     public boolean hasChild(String child) {
         return this.children.containsKey(child);
     }

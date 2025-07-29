@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
  */
 @Environment(EnvType.CLIENT)
 public class VertexFormats {
-    public static final VertexFormat BLIT_SCREEN = VertexFormat.builder().add("Position", VertexFormatElement.POSITION).build();
     public static final VertexFormat EMPTY = VertexFormat.builder().build();
     public static final VertexFormat POSITION_COLOR_TEXTURE_LIGHT_NORMAL = VertexFormat.builder()
         .add("Position", VertexFormatElement.POSITION)

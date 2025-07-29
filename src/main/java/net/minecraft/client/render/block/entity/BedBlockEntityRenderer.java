@@ -23,6 +23,8 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Direction;
@@ -33,16 +35,22 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntity> {
-    private final Model bedHead;
-    private final Model bedFoot;
+    private final SpriteHolder field_61780;
+    private final Model.SinglePartModel bedHead;
+    private final Model.SinglePartModel bedFoot;
 
     public BedBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this(ctx.getLoadedEntityModels());
+        this(ctx.materials(), ctx.loadedEntityModels());
     }
 
-    public BedBlockEntityRenderer(LoadedEntityModels models) {
-        this.bedHead = new Model.SinglePartModel(models.getModelPart(EntityModelLayers.BED_HEAD), RenderLayer::getEntitySolid);
-        this.bedFoot = new Model.SinglePartModel(models.getModelPart(EntityModelLayers.BED_FOOT), RenderLayer::getEntitySolid);
+    public BedBlockEntityRenderer(SpecialModelRenderer.BakeContext bakeContext) {
+        this(bakeContext.materials(), bakeContext.entityModelSet());
+    }
+
+    public BedBlockEntityRenderer(SpriteHolder spriteHolder, LoadedEntityModels loadedEntityModels) {
+        this.field_61780 = spriteHolder;
+        this.bedHead = new Model.SinglePartModel(loadedEntityModels.getModelPart(EntityModelLayers.BED_HEAD), RenderLayer::getEntitySolid);
+        this.bedFoot = new Model.SinglePartModel(loadedEntityModels.getModelPart(EntityModelLayers.BED_FOOT), RenderLayer::getEntitySolid);
     }
 
     public static TexturedModelData getHeadTexturedModelData() {
@@ -117,8 +125,8 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
 
     private void renderPart(
         MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        Model model,
+        VertexConsumerProvider vertexConsumerProvider,
+        Model.SinglePartModel singlePartModel,
         Direction direction,
         SpriteIdentifier sprite,
         int light,
@@ -127,8 +135,8 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
     ) {
         matrices.push();
         setTransforms(matrices, isFoot, direction);
-        VertexConsumer vertexConsumer = sprite.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid);
-        model.render(matrices, vertexConsumer, light, overlay);
+        VertexConsumer vertexConsumer = sprite.getVertexConsumer(this.field_61780, vertexConsumerProvider, RenderLayer::getEntitySolid);
+        singlePartModel.render(matrices, vertexConsumer, light, overlay);
         matrices.pop();
     }
 

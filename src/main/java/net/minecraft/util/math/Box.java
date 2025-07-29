@@ -611,7 +611,7 @@ public class Box {
         Vec3d vec3d2 = vec3d.add(pos);
 
         for (Box box : boundingBoxes) {
-            Box box2 = box.expand(this.getLengthX() * 0.5, this.getLengthY() * 0.5, this.getLengthZ() * 0.5);
+            Box box2 = box.expand(this.getLengthX() * 0.5 - 1.0E-7, this.getLengthY() * 0.5 - 1.0E-7, this.getLengthZ() * 0.5 - 1.0E-7);
             if (box2.contains(vec3d2) || box2.contains(vec3d)) {
                 return true;
             }

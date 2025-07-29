@@ -150,7 +150,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     @Override
     public void tickMovement() {
         Vec3d vec3d = this.getVelocity().multiply(1.0, 0.6, 1.0);
-        if (!this.getWorld().isClient && this.getTrackedEntityId(0) > 0) {
+        if (!this.getWorld().isClient() && this.getTrackedEntityId(0) > 0) {
             Entity entity = this.getWorld().getEntityById(this.getTrackedEntityId(0));
             if (entity != null) {
                 double d = vec3d.y;
@@ -491,7 +491,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
     @Override
     public void checkDespawn() {
-        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && this.isDisallowedInPeaceful()) {
+        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
             this.discard();
         } else {
             this.despawnCounter = 0;

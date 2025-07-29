@@ -290,10 +290,6 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
         }
     }
 
-    static int getDataVersion(Dynamic<?> dynamic) {
-        return dynamic.get("DataVersion").asInt(1945);
-    }
-
     public void saveChunk(ChunkPos pos) {
         if (this.unsavedElements.remove(pos.toLong())) {
             this.save(pos);
@@ -310,19 +306,17 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
             Codec<T> sectionCodec, DynamicOps<NbtElement> ops, NbtElement nbt, ChunkPosKeyedStorage storage, HeightLimitView world
         ) {
             Dynamic<NbtElement> dynamic = new Dynamic<>(ops, nbt);
-            int i = SerializingRegionBasedStorage.getDataVersion(dynamic);
-            int j = SharedConstants.getGameVersion().dataVersion().id();
-            boolean bl = i != j;
-            Dynamic<NbtElement> dynamic2 = storage.update(dynamic, i);
+            Dynamic<NbtElement> dynamic2 = storage.update(dynamic, 1945);
+            boolean bl = dynamic != dynamic2;
             OptionalDynamic<NbtElement> optionalDynamic = dynamic2.get("Sections");
             Int2ObjectMap<T> int2ObjectMap = new Int2ObjectOpenHashMap<>();
 
-            for (int k = world.getBottomSectionCoord(); k <= world.getTopSectionCoord(); k++) {
-                Optional<T> optional = optionalDynamic.get(Integer.toString(k))
+            for (int i = world.getBottomSectionCoord(); i <= world.getTopSectionCoord(); i++) {
+                Optional<T> optional = optionalDynamic.get(Integer.toString(i))
                     .result()
                     .flatMap(section -> sectionCodec.parse((Dynamic<NbtElement>)section).resultOrPartial(SerializingRegionBasedStorage.LOGGER::error));
                 if (optional.isPresent()) {
-                    int2ObjectMap.put(k, optional.get());
+                    int2ObjectMap.put(i, optional.get());
                 }
             }
 

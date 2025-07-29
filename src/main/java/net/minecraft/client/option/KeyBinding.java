@@ -58,7 +58,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
     public static void updatePressedStates() {
         for (KeyBinding keyBinding : KEYS_BY_ID.values()) {
-            if (keyBinding.boundKey.getCategory() == InputUtil.Type.KEYSYM && keyBinding.boundKey.getCode() != InputUtil.UNKNOWN_KEY.getCode()) {
+            if (keyBinding.method_72701()) {
                 keyBinding.setPressed(InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), keyBinding.boundKey.getCode()));
             }
         }
@@ -148,6 +148,10 @@ public class KeyBinding implements Comparable<KeyBinding> {
     private void reset() {
         this.timesPressed = 0;
         this.setPressed(false);
+    }
+
+    protected boolean method_72701() {
+        return this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.boundKey.getCode() != InputUtil.UNKNOWN_KEY.getCode();
     }
 
     public String getTranslationKey() {

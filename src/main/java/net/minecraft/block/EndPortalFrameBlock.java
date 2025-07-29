@@ -60,7 +60,7 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         return state.get(EYE) ? 15 : 0;
     }
 

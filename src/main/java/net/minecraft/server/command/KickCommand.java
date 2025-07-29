@@ -50,7 +50,7 @@ public class KickCommand {
         int i = 0;
 
         for (ServerPlayerEntity serverPlayerEntity : targets) {
-            if (!source.getServer().isHost(serverPlayerEntity.getGameProfile())) {
+            if (!source.getServer().isHost(serverPlayerEntity.getPlayerConfigEntry())) {
                 serverPlayerEntity.networkHandler.disconnect(reason);
                 source.sendFeedback(() -> Text.translatable("commands.kick.success", serverPlayerEntity.getDisplayName(), reason), true);
                 i++;

@@ -36,7 +36,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.loot.condition.AllOfLootCondition;
 import net.minecraft.loot.condition.AnyOfLootCondition;
-import net.minecraft.loot.condition.BlockStatePropertyLootCondition;
 import net.minecraft.loot.condition.DamageSourcePropertiesLootCondition;
 import net.minecraft.loot.condition.EnchantmentActiveCheckLootCondition;
 import net.minecraft.loot.condition.EntityPropertiesLootCondition;
@@ -1064,8 +1063,11 @@ public class Enchantments {
                         EntityPropertiesLootCondition.builder(
                             LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().type(registryEntryLookup5, EntityType.TRIDENT)
                         ),
-                        LocationCheckLootCondition.builder(LocationPredicate.Builder.create().canSeeSky(true)),
-                        BlockStatePropertyLootCondition.builder(Blocks.LIGHTNING_ROD)
+                        LocationCheckLootCondition.builder(
+                            LocationPredicate.Builder.create()
+                                .canSeeSky(true)
+                                .block(net.minecraft.predicate.BlockPredicate.Builder.create().tag(registryEntryLookup4, BlockTags.LIGHTNING_RODS))
+                        )
                     )
                 )
         );

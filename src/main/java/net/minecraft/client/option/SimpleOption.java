@@ -254,7 +254,7 @@ public final class SimpleOption<T> {
      */
     public void setValue(T value) {
         T object = this.callbacks.validate(value).orElseGet(() -> {
-            LOGGER.error("Illegal option value " + value + " for " + this.text);
+            LOGGER.error("Illegal option value {} for {}", value, this.text.getString());
             return this.defaultValue;
         });
         if (!MinecraftClient.getInstance().isRunning()) {

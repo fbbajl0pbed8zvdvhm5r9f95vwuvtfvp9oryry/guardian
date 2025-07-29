@@ -3,8 +3,9 @@ package net.minecraft.client.texture;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,11 +22,14 @@ import org.slf4j.Logger;
 public interface SpriteOpener {
     Logger LOGGER = LogUtils.getLogger();
 
-    static SpriteOpener create(Collection<ResourceMetadataSerializer<?>> metadatas) {
+    static SpriteOpener create(Set<ResourceMetadataSerializer<?>> additionalMetadata) {
         return (id, resource) -> {
-            ResourceMetadata resourceMetadata;
+            Optional<AnimationResourceMetadata> optional;
+            List<ResourceMetadataSerializer.Value<?>> list;
             try {
-                resourceMetadata = resource.getMetadata().copy(metadatas);
+                ResourceMetadata resourceMetadata = resource.getMetadata();
+                optional = resourceMetadata.decode(AnimationResourceMetadata.SERIALIZER);
+                list = resourceMetadata.method_72364(additionalMetadata);
             } catch (Exception exception) {
                 LOGGER.error("Unable to parse metadata from {}", id, exception);
                 return null;
@@ -39,7 +43,6 @@ public interface SpriteOpener {
                 return null;
             }
 
-            Optional<AnimationResourceMetadata> optional = resourceMetadata.decode(AnimationResourceMetadata.SERIALIZER);
             SpriteDimensions spriteDimensions;
             if (optional.isPresent()) {
                 spriteDimensions = optional.get().getSize(nativeImage.getWidth(), nativeImage.getHeight());
@@ -60,7 +63,7 @@ public interface SpriteOpener {
                 spriteDimensions = new SpriteDimensions(nativeImage.getWidth(), nativeImage.getHeight());
             }
 
-            return new SpriteContents(id, spriteDimensions, nativeImage, resourceMetadata);
+            return new SpriteContents(id, spriteDimensions, nativeImage, optional, list);
         };
     }
 

@@ -1,6 +1,5 @@
 package net.minecraft.server.dedicated.command;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -10,6 +9,7 @@ import net.minecraft.command.argument.GameProfileArgumentType;
 import net.minecraft.command.argument.MessageArgumentType;
 import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.BannedPlayerList;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -39,19 +39,21 @@ public class BanCommand {
         );
     }
 
-    private static int ban(ServerCommandSource source, Collection<GameProfile> targets, @Nullable Text reason) throws CommandSyntaxException {
+    private static int ban(ServerCommandSource source, Collection<PlayerConfigEntry> targets, @Nullable Text reason) throws CommandSyntaxException {
         BannedPlayerList bannedPlayerList = source.getServer().getPlayerManager().getUserBanList();
         int i = 0;
 
-        for (GameProfile gameProfile : targets) {
-            if (!bannedPlayerList.contains(gameProfile)) {
+        for (PlayerConfigEntry playerConfigEntry : targets) {
+            if (!bannedPlayerList.contains(playerConfigEntry)) {
                 BannedPlayerEntry bannedPlayerEntry = new BannedPlayerEntry(
-                    gameProfile, null, source.getName(), null, reason == null ? null : reason.getString()
+                    playerConfigEntry, null, source.getName(), null, reason == null ? null : reason.getString()
                 );
                 bannedPlayerList.add(bannedPlayerEntry);
                 i++;
-                source.sendFeedback(() -> Text.translatable("commands.ban.success", Text.literal(gameProfile.getName()), bannedPlayerEntry.getReason()), true);
-                ServerPlayerEntity serverPlayerEntity = source.getServer().getPlayerManager().getPlayer(gameProfile.getId());
+                source.sendFeedback(
+                    () -> Text.translatable("commands.ban.success", Text.literal(playerConfigEntry.name()), bannedPlayerEntry.getReason()), true
+                );
+                ServerPlayerEntity serverPlayerEntity = source.getServer().getPlayerManager().getPlayer(playerConfigEntry.id());
                 if (serverPlayerEntity != null) {
                     serverPlayerEntity.networkHandler.disconnect(Text.translatable("multiplayer.disconnect.banned"));
                 }

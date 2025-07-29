@@ -4,10 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.block.BlockModelRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.CowEntityModel;
 import net.minecraft.client.render.entity.state.MooshroomEntityRenderState;
 import net.minecraft.client.render.model.BlockStateModel;
@@ -25,10 +24,15 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, MooshroomEntityRenderState mooshroomEntityRenderState, float f, float g
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
+        int i,
+        MooshroomEntityRenderState mooshroomEntityRenderState,
+        float f,
+        float g
     ) {
         if (!mooshroomEntityRenderState.baby) {
-            boolean bl = mooshroomEntityRenderState.hasOutline && mooshroomEntityRenderState.invisible;
+            boolean bl = mooshroomEntityRenderState.hasOutline() && mooshroomEntityRenderState.invisible;
             if (!mooshroomEntityRenderState.invisible || bl) {
                 BlockState blockState = mooshroomEntityRenderState.type.getMushroomState();
                 int j = LivingEntityRenderer.getOverlay(mooshroomEntityRenderState, 0.0F);
@@ -38,7 +42,7 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-48.0F));
                 matrixStack.scale(-1.0F, -1.0F, 1.0F);
                 matrixStack.translate(-0.5F, -0.5F, -0.5F);
-                this.renderMushroom(matrixStack, vertexConsumerProvider, i, bl, blockState, j, blockStateModel);
+                this.renderMushroom(matrixStack, entityRenderCommandQueue, i, bl, blockState, j, blockStateModel);
                 matrixStack.pop();
                 matrixStack.push();
                 matrixStack.translate(0.2F, -0.35F, 0.5F);
@@ -47,7 +51,7 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-48.0F));
                 matrixStack.scale(-1.0F, -1.0F, 1.0F);
                 matrixStack.translate(-0.5F, -0.5F, -0.5F);
-                this.renderMushroom(matrixStack, vertexConsumerProvider, i, bl, blockState, j, blockStateModel);
+                this.renderMushroom(matrixStack, entityRenderCommandQueue, i, bl, blockState, j, blockStateModel);
                 matrixStack.pop();
                 matrixStack.push();
                 this.getContextModel().getHead().applyTransform(matrixStack);
@@ -55,7 +59,7 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-78.0F));
                 matrixStack.scale(-1.0F, -1.0F, 1.0F);
                 matrixStack.translate(-0.5F, -0.5F, -0.5F);
-                this.renderMushroom(matrixStack, vertexConsumerProvider, i, bl, blockState, j, blockStateModel);
+                this.renderMushroom(matrixStack, entityRenderCommandQueue, i, bl, blockState, j, blockStateModel);
                 matrixStack.pop();
             }
         }
@@ -63,26 +67,19 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
 
     private void renderMushroom(
         MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int light,
         boolean renderAsModel,
-        BlockState mushroomState,
+        BlockState blockState,
         int overlay,
         BlockStateModel mushroomModel
     ) {
         if (renderAsModel) {
-            BlockModelRenderer.render(
-                matrices.peek(),
-                vertexConsumers.getBuffer(RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
-                mushroomModel,
-                0.0F,
-                0.0F,
-                0.0F,
-                light,
-                overlay
+            entityRenderCommandQueue.pushBlockStateModel(
+                matrices, RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE), mushroomModel, 0.0F, 0.0F, 0.0F, light, overlay
             );
         } else {
-            this.blockRenderManager.renderBlockAsEntity(mushroomState, matrices, vertexConsumers, light, overlay);
+            entityRenderCommandQueue.pushBlock(matrices, blockState, light, overlay);
         }
     }
 }

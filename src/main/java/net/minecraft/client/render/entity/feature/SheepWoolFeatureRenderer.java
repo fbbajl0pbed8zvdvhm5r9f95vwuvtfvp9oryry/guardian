@@ -3,9 +3,8 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -28,18 +27,27 @@ public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntityRenderS
     }
 
     public void render(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, SheepEntityRenderState sheepEntityRenderState, float f, float g
+        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, SheepEntityRenderState sheepEntityRenderState, float f, float g
     ) {
         if (!sheepEntityRenderState.sheared) {
             EntityModel<SheepEntityRenderState> entityModel = sheepEntityRenderState.baby ? this.babyWoolModel : this.woolModel;
             if (sheepEntityRenderState.invisible) {
-                if (sheepEntityRenderState.hasOutline) {
-                    entityModel.setAngles(sheepEntityRenderState);
-                    VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getOutline(TEXTURE));
-                    entityModel.render(matrixStack, vertexConsumer, i, LivingEntityRenderer.getOverlay(sheepEntityRenderState, 0.0F), -16777216);
+                if (sheepEntityRenderState.hasOutline()) {
+                    entityRenderCommandQueue.pushModel(
+                        entityModel,
+                        sheepEntityRenderState,
+                        matrixStack,
+                        RenderLayer.getOutline(TEXTURE),
+                        i,
+                        LivingEntityRenderer.getOverlay(sheepEntityRenderState, 0.0F),
+                        -16777216,
+                        null,
+                        sheepEntityRenderState.outlineColor,
+                        0
+                    );
                 }
             } else {
-                render(entityModel, TEXTURE, matrixStack, vertexConsumerProvider, i, sheepEntityRenderState, sheepEntityRenderState.getRgbColor());
+                render(entityModel, TEXTURE, matrixStack, entityRenderCommandQueue, i, sheepEntityRenderState, sheepEntityRenderState.getRgbColor(), 0);
             }
         }
     }

@@ -21,7 +21,7 @@ import net.minecraft.client.render.item.model.ItemModel;
 import net.minecraft.client.render.item.model.MissingItemModel;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.thread.AsyncHelper;
@@ -29,13 +29,11 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelBaker {
-    public static final SpriteIdentifier FIRE_0 = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Identifier.ofVanilla("block/fire_0"));
-    public static final SpriteIdentifier FIRE_1 = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Identifier.ofVanilla("block/fire_1"));
-    public static final SpriteIdentifier LAVA_FLOW = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Identifier.ofVanilla("block/lava_flow"));
-    public static final SpriteIdentifier WATER_FLOW = new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Identifier.ofVanilla("block/water_flow"));
-    public static final SpriteIdentifier WATER_OVERLAY = new SpriteIdentifier(
-        SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Identifier.ofVanilla("block/water_overlay")
-    );
+    public static final SpriteIdentifier FIRE_0 = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("fire_0");
+    public static final SpriteIdentifier FIRE_1 = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("fire_1");
+    public static final SpriteIdentifier LAVA_FLOW = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("lava_flow");
+    public static final SpriteIdentifier WATER_FLOW = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("water_flow");
+    public static final SpriteIdentifier WATER_OVERLAY = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("water_overlay");
     public static final SpriteIdentifier BANNER_BASE = new SpriteIdentifier(
         TexturedRenderLayers.BANNER_PATTERNS_ATLAS_TEXTURE, Identifier.ofVanilla("entity/banner_base")
     );
@@ -57,6 +55,7 @@ public class ModelBaker {
         .collect(Collectors.toList());
     static final Logger LOGGER = LogUtils.getLogger();
     private final LoadedEntityModels entityModels;
+    private final SpriteHolder field_61869;
     private final Map<BlockState, BlockStateModel.UnbakedGrouped> blockModels;
     private final Map<Identifier, ItemAsset> itemAssets;
     final Map<Identifier, BakedSimpleModel> simpleModels;
@@ -64,16 +63,18 @@ public class ModelBaker {
 
     public ModelBaker(
         LoadedEntityModels entityModels,
-        Map<BlockState, BlockStateModel.UnbakedGrouped> blockModels,
-        Map<Identifier, ItemAsset> itemModels,
-        Map<Identifier, BakedSimpleModel> simpleModels,
-        BakedSimpleModel missingModel
+        SpriteHolder spriteHolder,
+        Map<BlockState, BlockStateModel.UnbakedGrouped> map,
+        Map<Identifier, ItemAsset> map2,
+        Map<Identifier, BakedSimpleModel> map3,
+        BakedSimpleModel bakedSimpleModel
     ) {
         this.entityModels = entityModels;
-        this.blockModels = blockModels;
-        this.itemAssets = itemModels;
-        this.simpleModels = simpleModels;
-        this.missingModel = missingModel;
+        this.field_61869 = spriteHolder;
+        this.blockModels = map;
+        this.itemAssets = map2;
+        this.simpleModels = map3;
+        this.missingModel = bakedSimpleModel;
     }
 
     public CompletableFuture<ModelBaker.BakedModels> bake(ErrorCollectingSpriteGetter spriteGetter, Executor executor) {
@@ -87,14 +88,19 @@ public class ModelBaker {
                 return null;
             }
         }, executor);
-        CompletableFuture<Map<Identifier, ItemModel>> completableFuture2 = AsyncHelper.mapValues(this.itemAssets, (state, asset) -> {
-            try {
-                return asset.model().bake(new ItemModel.BakeContext(bakerImpl, this.entityModels, blockItemModels.item, asset.registrySwapper()));
-            } catch (Exception exception) {
-                LOGGER.warn("Unable to bake item model: '{}'", state, exception);
-                return null;
-            }
-        }, executor);
+        CompletableFuture<Map<Identifier, ItemModel>> completableFuture2 = AsyncHelper.mapValues(
+            this.itemAssets,
+            (state, asset) -> {
+                try {
+                    return asset.model()
+                        .bake(new ItemModel.BakeContext(bakerImpl, this.entityModels, this.field_61869, blockItemModels.item, asset.registrySwapper()));
+                } catch (Exception exception) {
+                    LOGGER.warn("Unable to bake item model: '{}'", state, exception);
+                    return null;
+                }
+            },
+            executor
+        );
         Map<Identifier, ItemAsset.Properties> map = new HashMap<>(this.itemAssets.size());
         this.itemAssets.forEach((id, asset) -> {
             ItemAsset.Properties properties = asset.properties();

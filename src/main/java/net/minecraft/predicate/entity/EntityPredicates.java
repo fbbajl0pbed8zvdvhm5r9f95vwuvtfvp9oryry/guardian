@@ -74,7 +74,7 @@ public final class EntityPredicates {
                         return false;
                     }
 
-                    if (!entity.getWorld().isClient || entityxx instanceof PlayerEntity playerEntity && playerEntity.isMainPlayer()) {
+                    if (!entity.getWorld().isClient() || entityxx instanceof PlayerEntity playerEntity && playerEntity.isMainPlayer()) {
                         AbstractTeam abstractTeam2 = entityxx.getScoreboardTeam();
                         AbstractTeam.CollisionRule collisionRule2 = abstractTeam2 == null
                             ? AbstractTeam.CollisionRule.ALWAYS

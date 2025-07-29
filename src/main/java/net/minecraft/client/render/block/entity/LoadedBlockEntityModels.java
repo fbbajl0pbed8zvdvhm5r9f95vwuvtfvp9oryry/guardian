@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.item.model.special.SpecialModelTypes;
 import net.minecraft.client.util.math.MatrixStack;
@@ -20,8 +19,8 @@ public class LoadedBlockEntityModels {
         this.renderers = renderers;
     }
 
-    public static LoadedBlockEntityModels fromModels(LoadedEntityModels models) {
-        return new LoadedBlockEntityModels(SpecialModelTypes.buildBlockToModelTypeMap(models));
+    public static LoadedBlockEntityModels fromModels(SpecialModelRenderer.BakeContext bakeContext) {
+        return new LoadedBlockEntityModels(SpecialModelTypes.buildBlockToModelTypeMap(bakeContext));
     }
 
     public void render(Block block, ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {

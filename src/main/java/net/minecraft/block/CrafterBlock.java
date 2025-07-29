@@ -66,7 +66,7 @@ public class CrafterBlock extends BlockWithEntity {
     }
 
     @Override
-    protected int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         return world.getBlockEntity(pos) instanceof CrafterBlockEntity crafterBlockEntity ? crafterBlockEntity.getComparatorOutput() : 0;
     }
 
@@ -93,7 +93,7 @@ public class CrafterBlock extends BlockWithEntity {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : validateTicker(type, BlockEntityType.CRAFTER, CrafterBlockEntity::tickCrafting);
+        return world.isClient() ? null : validateTicker(type, BlockEntityType.CRAFTER, CrafterBlockEntity::tickCrafting);
     }
 
     private void setTriggered(@Nullable BlockEntity blockEntity, boolean triggered) {
@@ -137,7 +137,7 @@ public class CrafterBlock extends BlockWithEntity {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient && world.getBlockEntity(pos) instanceof CrafterBlockEntity crafterBlockEntity) {
+        if (!world.isClient() && world.getBlockEntity(pos) instanceof CrafterBlockEntity crafterBlockEntity) {
             player.openHandledScreen(crafterBlockEntity);
         }
 

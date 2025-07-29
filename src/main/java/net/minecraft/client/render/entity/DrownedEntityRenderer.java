@@ -6,6 +6,7 @@ import net.minecraft.client.render.entity.feature.DrownedOverlayFeatureRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.DrownedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.state.ZombieEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.mob.DrownedEntity;
@@ -25,10 +26,8 @@ public class DrownedEntityRenderer extends ZombieBaseEntityRenderer<DrownedEntit
             context,
             new DrownedEntityModel(context.getPart(EntityModelLayers.DROWNED)),
             new DrownedEntityModel(context.getPart(EntityModelLayers.DROWNED_BABY)),
-            new DrownedEntityModel(context.getPart(EntityModelLayers.DROWNED_INNER_ARMOR)),
-            new DrownedEntityModel(context.getPart(EntityModelLayers.DROWNED_OUTER_ARMOR)),
-            new DrownedEntityModel(context.getPart(EntityModelLayers.DROWNED_BABY_INNER_ARMOR)),
-            new DrownedEntityModel(context.getPart(EntityModelLayers.DROWNED_BABY_OUTER_ARMOR))
+            EquipmentModelData.mapToEntityModel(EntityModelLayers.DROWNED_EQUIPMENT, context.getEntityModels(), DrownedEntityModel::new),
+            EquipmentModelData.mapToEntityModel(EntityModelLayers.DROWNED_BABY_EQUIPMENT, context.getEntityModels(), DrownedEntityModel::new)
         );
         this.addFeature(new DrownedOverlayFeatureRenderer(this, context.getEntityModels()));
     }

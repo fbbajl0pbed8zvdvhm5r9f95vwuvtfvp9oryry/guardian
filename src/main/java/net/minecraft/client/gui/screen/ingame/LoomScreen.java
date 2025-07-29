@@ -145,7 +145,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
                     }
 
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, t, u, 14, 14);
-                    Sprite sprite = TexturedRenderLayers.getBannerPatternTextureId(list.get(s)).getSprite();
+                    Sprite sprite = context.method_72741(TexturedRenderLayers.getBannerPatternTextureId(list.get(s)));
                     this.drawBanner(context, t, u, sprite);
                 }
             }
@@ -170,7 +170,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
         this.scrollbarClicked = false;
         if (this.canApplyDyePattern) {
             int i = this.x + 60;
@@ -197,7 +197,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button, bl);
     }
 
     @Override

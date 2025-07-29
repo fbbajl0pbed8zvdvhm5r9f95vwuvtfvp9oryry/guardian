@@ -117,7 +117,7 @@ public class DoorBlock extends Block {
 
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient && (player.shouldSkipBlockDrops() || !player.canHarvest(state))) {
+        if (!world.isClient() && (player.shouldSkipBlockDrops() || !player.canHarvest(state))) {
             TallPlantBlock.onBreakInCreative(world, pos, state, player);
         }
 

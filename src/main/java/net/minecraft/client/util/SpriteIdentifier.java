@@ -6,12 +6,11 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -36,10 +35,6 @@ public class SpriteIdentifier {
         return this.texture;
     }
 
-    public Sprite getSprite() {
-        return MinecraftClient.getInstance().getSpriteAtlas(this.getAtlasId()).apply(this.getTextureId());
-    }
-
     public RenderLayer getRenderLayer(Function<Identifier, RenderLayer> layerFactory) {
         if (this.layer == null) {
             this.layer = layerFactory.apply(this.atlas);
@@ -48,15 +43,17 @@ public class SpriteIdentifier {
         return this.layer;
     }
 
-    public VertexConsumer getVertexConsumer(VertexConsumerProvider vertexConsumers, Function<Identifier, RenderLayer> layerFactory) {
-        return this.getSprite().getTextureSpecificVertexConsumer(vertexConsumers.getBuffer(this.getRenderLayer(layerFactory)));
+    public VertexConsumer getVertexConsumer(
+        SpriteHolder spriteHolder, VertexConsumerProvider vertexConsumerProvider, Function<Identifier, RenderLayer> function
+    ) {
+        return spriteHolder.getSprite(this).getTextureSpecificVertexConsumer(vertexConsumerProvider.getBuffer(this.getRenderLayer(function)));
     }
 
     public VertexConsumer getVertexConsumer(
-        VertexConsumerProvider vertexConsumers, Function<Identifier, RenderLayer> layerFactory, boolean solid, boolean glint
+        SpriteHolder spriteHolder, VertexConsumerProvider vertexConsumerProvider, Function<Identifier, RenderLayer> function, boolean bl, boolean bl2
     ) {
-        return this.getSprite()
-            .getTextureSpecificVertexConsumer(ItemRenderer.getItemGlintConsumer(vertexConsumers, this.getRenderLayer(layerFactory), solid, glint));
+        return spriteHolder.getSprite(this)
+            .getTextureSpecificVertexConsumer(ItemRenderer.getItemGlintConsumer(vertexConsumerProvider, this.getRenderLayer(function), bl, bl2));
     }
 
     @Override

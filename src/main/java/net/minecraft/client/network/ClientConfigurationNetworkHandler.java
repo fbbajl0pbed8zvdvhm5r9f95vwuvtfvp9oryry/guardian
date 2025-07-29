@@ -13,6 +13,7 @@ import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.dialog.DialogNetworkAccess;
 import net.minecraft.client.resource.ClientDataPackManager;
+import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.dialog.type.Dialog;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.ClientConnection;
@@ -47,6 +48,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandler implements ClientConfigurationPacketListener, TickablePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
+    private final ClientChunkLoadProgress field_61721;
     private final GameProfile profile;
     private FeatureSet enabledFeatures;
     private final DynamicRegistryManager.Immutable registryManager;
@@ -58,6 +60,7 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
 
     public ClientConfigurationNetworkHandler(MinecraftClient minecraftClient, ClientConnection clientConnection, ClientConnectionState clientConnectionState) {
         super(minecraftClient, clientConnection, clientConnectionState);
+        this.field_61721 = clientConnectionState.chunkLoadProgress();
         this.profile = clientConnectionState.localGameProfile();
         this.registryManager = clientConnectionState.receivedRegistries();
         this.enabledFeatures = clientConnectionState.enabledFeatures();
@@ -134,6 +137,7 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
                     this.client,
                     this.connection,
                     new ClientConnectionState(
+                        this.field_61721,
                         this.profile,
                         this.worldSession,
                         immutable,

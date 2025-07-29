@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EndCrystalEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;
@@ -28,24 +28,33 @@ public class EndCrystalEntityRenderer extends EntityRenderer<EndCrystalEntity, E
         this.model = new EndCrystalEntityModel(context.getPart(EntityModelLayers.END_CRYSTAL));
     }
 
-    public void render(EndCrystalEntityRenderState endCrystalEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(EndCrystalEntityRenderState endCrystalEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.scale(2.0F, 2.0F, 2.0F);
         matrixStack.translate(0.0F, -0.5F, 0.0F);
-        this.model.setAngles(endCrystalEntityRenderState);
-        this.model.render(matrixStack, vertexConsumerProvider.getBuffer(END_CRYSTAL), i, OverlayTexture.DEFAULT_UV);
+        entityRenderCommandQueue.pushModel(
+            this.model,
+            endCrystalEntityRenderState,
+            matrixStack,
+            END_CRYSTAL,
+            endCrystalEntityRenderState.light,
+            OverlayTexture.DEFAULT_UV,
+            endCrystalEntityRenderState.outlineColor
+        );
         matrixStack.pop();
         Vec3d vec3d = endCrystalEntityRenderState.beamOffset;
         if (vec3d != null) {
             float f = getYOffset(endCrystalEntityRenderState.age);
             float g = (float)vec3d.x;
             float h = (float)vec3d.y;
-            float j = (float)vec3d.z;
+            float i = (float)vec3d.z;
             matrixStack.translate(vec3d);
-            EnderDragonEntityRenderer.renderCrystalBeam(-g, -h + f, -j, endCrystalEntityRenderState.age, matrixStack, vertexConsumerProvider, i);
+            EnderDragonEntityRenderer.renderCrystalBeam(
+                -g, -h + f, -i, endCrystalEntityRenderState.age, matrixStack, entityRenderCommandQueue, endCrystalEntityRenderState.light
+            );
         }
 
-        super.render(endCrystalEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(endCrystalEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     public static float getYOffset(float f) {

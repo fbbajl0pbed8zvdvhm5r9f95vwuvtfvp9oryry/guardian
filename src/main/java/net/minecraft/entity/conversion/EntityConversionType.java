@@ -37,7 +37,7 @@ public enum EntityConversionType {
             Entity entity3 = oldEntity.getVehicle();
             if (entity3 != null) {
                 oldEntity.stopRiding();
-                newEntity.startRiding(entity3);
+                newEntity.startRiding(entity3, false, false);
             }
 
             if (context.keepEquipment()) {

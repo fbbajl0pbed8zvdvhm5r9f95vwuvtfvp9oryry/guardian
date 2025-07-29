@@ -2,8 +2,8 @@ package net.minecraft.block.entity;
 
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.TypedEntityData;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -12,7 +12,7 @@ import net.minecraft.util.math.random.Random;
 public interface Spawner {
     void setEntityType(EntityType<?> type, Random random);
 
-    static void appendSpawnDataToTooltip(NbtComponent nbtComponent, Consumer<Text> textConsumer, String spawnDataKey) {
+    static void appendSpawnDataToTooltip(@Nullable TypedEntityData<BlockEntityType<?>> nbtComponent, Consumer<Text> textConsumer, String spawnDataKey) {
         Text text = getSpawnedEntityText(nbtComponent, spawnDataKey);
         if (text != null) {
             textConsumer.accept(text);
@@ -24,13 +24,15 @@ public interface Spawner {
     }
 
     @Nullable
-    static Text getSpawnedEntityText(NbtComponent nbtComponent, String spawnDataKey) {
-        return nbtComponent.getNbt()
-            .getCompound(spawnDataKey)
-            .flatMap(spawnDataNbt -> spawnDataNbt.getCompound("entity"))
-            .flatMap(entityNbt -> entityNbt.get("id", EntityType.CODEC))
-            .map(entityType -> Text.translatable(entityType.getTranslationKey()).formatted(Formatting.GRAY))
-            .orElse(null);
+    static Text getSpawnedEntityText(@Nullable TypedEntityData<BlockEntityType<?>> nbtComponent, String spawnDataKey) {
+        return nbtComponent == null
+            ? null
+            : nbtComponent.method_72539()
+                .getCompound(spawnDataKey)
+                .flatMap(spawnDataNbt -> spawnDataNbt.getCompound("entity"))
+                .flatMap(entityNbt -> entityNbt.get("id", EntityType.CODEC))
+                .map(entityType -> Text.translatable(entityType.getTranslationKey()).formatted(Formatting.GRAY))
+                .orElse(null);
     }
 }
 

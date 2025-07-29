@@ -2,8 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.TntEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.TntEntity;
@@ -12,15 +11,12 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class TntEntityRenderer extends EntityRenderer<TntEntity, TntEntityRenderState> {
-    private final BlockRenderManager blockRenderManager;
-
     public TntEntityRenderer(EntityRendererFactory.Context context) {
         super(context);
         this.shadowRadius = 0.5F;
-        this.blockRenderManager = context.getBlockRenderManager();
     }
 
-    public void render(TntEntityRenderState tntEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
+    public void render(TntEntityRenderState tntEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.translate(0.0F, 0.5F, 0.0F);
         float f = tntEntityRenderState.fuse;
@@ -38,12 +34,12 @@ public class TntEntityRenderer extends EntityRenderer<TntEntity, TntEntityRender
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
         if (tntEntityRenderState.blockState != null) {
             TntMinecartEntityRenderer.renderFlashingBlock(
-                this.blockRenderManager, tntEntityRenderState.blockState, matrixStack, vertexConsumerProvider, i, (int)f / 5 % 2 == 0
+                tntEntityRenderState.blockState, matrixStack, entityRenderCommandQueue, tntEntityRenderState.light, (int)f / 5 % 2 == 0
             );
         }
 
         matrixStack.pop();
-        super.render(tntEntityRenderState, matrixStack, vertexConsumerProvider, i);
+        super.render(tntEntityRenderState, matrixStack, entityRenderCommandQueue);
     }
 
     public TntEntityRenderState createRenderState() {

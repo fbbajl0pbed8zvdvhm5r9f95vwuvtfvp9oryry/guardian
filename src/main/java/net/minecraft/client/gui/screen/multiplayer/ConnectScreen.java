@@ -24,6 +24,7 @@ import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.resource.server.ServerResourcePackManager;
 import net.minecraft.client.session.report.ReporterEnvironment;
 import net.minecraft.client.util.NarratorManager;
+import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
@@ -160,6 +161,7 @@ public class ConnectScreen extends Screen {
                                 false,
                                 null,
                                 ConnectScreen.this::setStatus,
+                                new ClientChunkLoadProgress(),
                                 cookieStorage
                             ),
                             cookieStorage != null

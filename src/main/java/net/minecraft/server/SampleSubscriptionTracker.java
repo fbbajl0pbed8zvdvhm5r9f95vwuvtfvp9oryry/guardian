@@ -32,7 +32,7 @@ public class SampleSubscriptionTracker {
     }
 
     public void addPlayer(ServerPlayerEntity player, DebugSampleType type) {
-        if (this.playerManager.isOperator(player.getGameProfile())) {
+        if (this.playerManager.isOperator(player.getPlayerConfigEntry())) {
             this.pendingQueue.add(new SampleSubscriptionTracker.PlayerSubscriptionData(player, type));
         }
     }
@@ -54,7 +54,7 @@ public class SampleSubscriptionTracker {
     private void onUnsubscription(long measuringTimeMs, int tick) {
         for (Map<ServerPlayerEntity, SampleSubscriptionTracker.MeasureTimeTick> map : this.subscriptionMap.values()) {
             map.entrySet().removeIf(entry -> {
-                boolean bl = !this.playerManager.isOperator(entry.getKey().getGameProfile());
+                boolean bl = !this.playerManager.isOperator(entry.getKey().getPlayerConfigEntry());
                 SampleSubscriptionTracker.MeasureTimeTick measureTimeTick = entry.getValue();
                 return bl || tick > measureTimeTick.tick() + 200 && measuringTimeMs > measureTimeTick.millis() + 10000L;
             });

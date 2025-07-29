@@ -60,7 +60,7 @@ public class BoatItem extends Item {
                 return ActionResult.FAIL;
             }
 
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 world.spawnEntity(abstractBoatEntity);
                 world.emitGameEvent(user, GameEvent.ENTITY_PLACE, hitResult.getPos());
                 itemStack.decrementUnlessCreative(1, user);

@@ -52,7 +52,7 @@ public class ExperienceOrbEntity extends Entity {
     public ExperienceOrbEntity(World world, Vec3d pos, Vec3d velocity, int amount) {
         this(EntityType.EXPERIENCE_ORB, world);
         this.setPosition(pos);
-        if (!world.isClient) {
+        if (!world.isClient()) {
             this.setYaw(this.random.nextFloat() * 360.0F);
             Vec3d vec3d = new Vec3d(
                 (this.random.nextDouble() * 0.2 - 0.1) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2 - 0.1) * 2.0
@@ -77,7 +77,7 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     protected void tryMoveToOpenSpace(double boundingBoxLength) {
-        Vec3d vec3d = this.getPos().add(0.0, this.getHeight() / 2.0, 0.0);
+        Vec3d vec3d = this.comp_4424().add(0.0, this.getHeight() / 2.0, 0.0);
         VoxelShape voxelShape = VoxelShapes.cuboid(Box.of(vec3d, boundingBoxLength, boundingBoxLength, boundingBoxLength));
         this.getWorld()
             .findClosestCollision(this, voxelShape, vec3d, this.getWidth(), this.getHeight(), this.getWidth())
@@ -102,7 +102,7 @@ public class ExperienceOrbEntity extends Entity {
     @Override
     public void tick() {
         this.interpolator.tick();
-        if (this.firstUpdate && this.getWorld().isClient) {
+        if (this.firstUpdate && this.getWorld().isClient()) {
             this.firstUpdate = false;
         } else {
             super.tick();
@@ -122,7 +122,7 @@ public class ExperienceOrbEntity extends Entity {
             }
 
             this.moveTowardsPlayer();
-            if (this.target == null && !this.getWorld().isClient && bl) {
+            if (this.target == null && !this.getWorld().isClient() && bl) {
                 boolean bl2 = !this.getWorld().isSpaceEmpty(this.getBoundingBox().offset(this.getVelocity()));
                 if (bl2) {
                     this.pushOutOfBlocks(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());

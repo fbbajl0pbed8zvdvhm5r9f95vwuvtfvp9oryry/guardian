@@ -34,6 +34,7 @@ import net.minecraft.client.session.Session;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
+import net.minecraft.resource.PackVersion;
 import net.minecraft.resource.ResourcePackInfo;
 import net.minecraft.resource.ResourcePackPosition;
 import net.minecraft.resource.ResourcePackProfile;
@@ -240,8 +241,8 @@ public class ServerResourcePackLoader implements AutoCloseable {
             Path path = packInfo.path();
             ResourcePackInfo resourcePackInfo = new ResourcePackInfo(string, SERVER_NAME_TEXT, this.packSource, Optional.empty());
             ResourcePackProfile.PackFactory packFactory = new ZipResourcePack.ZipBackedFactory(path);
-            int i = SharedConstants.getGameVersion().packVersion(ResourceType.CLIENT_RESOURCES);
-            ResourcePackProfile.Metadata metadata = ResourcePackProfile.loadMetadata(resourcePackInfo, packFactory, i);
+            PackVersion packVersion = SharedConstants.getGameVersion().packVersion(ResourceType.CLIENT_RESOURCES);
+            ResourcePackProfile.Metadata metadata = ResourcePackProfile.loadMetadata(resourcePackInfo, packFactory, packVersion, ResourceType.CLIENT_RESOURCES);
             if (metadata == null) {
                 LOGGER.warn("Invalid pack metadata in {}, ignoring all", path);
                 return null;

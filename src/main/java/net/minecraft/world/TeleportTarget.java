@@ -55,7 +55,7 @@ public record TeleportTarget(
     }
 
     private static void addPortalChunkTicket(Entity entity) {
-        entity.addPortalChunkTicketAt(BlockPos.ofFloored(entity.getPos()));
+        entity.addPortalChunkTicketAt(BlockPos.ofFloored(entity.comp_4424()));
     }
 
     public static TeleportTarget missingSpawnBlock(ServerWorld world, Entity entity, TeleportTarget.PostDimensionTransition postDimensionTransition) {

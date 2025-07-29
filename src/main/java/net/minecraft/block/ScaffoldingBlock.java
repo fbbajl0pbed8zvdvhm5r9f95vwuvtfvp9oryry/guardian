@@ -92,7 +92,7 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
 
     @Override
     protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             world.scheduleBlockTick(pos, this, 1);
         }
     }

@@ -49,7 +49,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
     public boolean shouldContinue() {
         return this.breakProgress <= this.getMaxProgress()
             && !this.isDoorOpen()
-            && this.doorPos.isWithinDistance(this.mob.getPos(), 2.0)
+            && this.doorPos.isWithinDistance(this.mob.comp_4424(), 2.0)
             && this.isDifficultySufficient(this.mob.getWorld().getDifficulty());
     }
 

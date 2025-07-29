@@ -8,7 +8,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.jtracy.TracyClient;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
@@ -79,17 +78,13 @@ public class TracyFrameCapturer implements AutoCloseable {
 
             this.status = TracyFrameCapturer.Status.WAITING_FOR_COPY;
             CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-            RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-            GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
 
             try (RenderPass renderPass = RenderSystem.getDevice()
                     .createCommandEncoder()
                     .createRenderPass(() -> "Tracy blit", this.textureView, OptionalInt.empty())) {
                 renderPass.setPipeline(RenderPipelines.TRACY_BLIT);
-                renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
-                renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
                 renderPass.bindSampler("InSampler", framebuffer.getColorAttachmentView());
-                renderPass.drawIndexed(0, 0, 6, 1);
+                renderPass.draw(0, 3);
             }
 
             commandEncoder.copyTextureToBuffer(this.texture, this.buffer, 0, () -> this.status = TracyFrameCapturer.Status.WAITING_FOR_UPLOAD, 0);
