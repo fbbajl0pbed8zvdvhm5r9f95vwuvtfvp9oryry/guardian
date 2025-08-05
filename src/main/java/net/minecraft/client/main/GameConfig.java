@@ -1,6 +1,5 @@
 package net.minecraft.client.main;
 
-import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.blaze3d.platform.DisplayData;
 import java.io.File;
 import java.net.Proxy;
@@ -130,14 +129,10 @@ public class GameConfig {
     @Environment(EnvType.CLIENT)
     public static class UserData {
         public final User user;
-        public final PropertyMap userProperties;
-        public final PropertyMap profileProperties;
         public final Proxy proxy;
 
-        public UserData(User user, PropertyMap propertyMap, PropertyMap propertyMap2, Proxy proxy) {
+        public UserData(User user, Proxy proxy) {
             this.user = user;
-            this.userProperties = propertyMap;
-            this.profileProperties = propertyMap2;
             this.proxy = proxy;
         }
     }

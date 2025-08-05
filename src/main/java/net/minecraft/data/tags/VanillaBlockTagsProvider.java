@@ -280,7 +280,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.BEACON_BASE_BLOCKS).add(Blocks.NETHERITE_BLOCK, Blocks.EMERALD_BLOCK, Blocks.DIAMOND_BLOCK, Blocks.GOLD_BLOCK, Blocks.IRON_BLOCK);
         this.tag(BlockTags.SOUL_SPEED_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
         this.tag(BlockTags.WALL_POST_OVERRIDE)
-            .add(Blocks.TORCH, Blocks.SOUL_TORCH, Blocks.REDSTONE_TORCH, Blocks.TRIPWIRE)
+            .add(Blocks.TORCH, Blocks.SOUL_TORCH, Blocks.REDSTONE_TORCH, Blocks.COPPER_TORCH, Blocks.TRIPWIRE)
             .addTag(BlockTags.SIGNS)
             .addTag(BlockTags.BANNERS)
             .addTag(BlockTags.PRESSURE_PLATES)
@@ -546,8 +546,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.MOSSY_STONE_BRICKS,
                 Blocks.CRACKED_STONE_BRICKS,
                 Blocks.CHISELED_STONE_BRICKS,
-                Blocks.IRON_BARS,
-                Blocks.CHAIN,
                 Blocks.BRICK_STAIRS,
                 Blocks.STONE_BRICK_STAIRS,
                 Blocks.NETHER_BRICKS,
@@ -717,8 +715,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.GRINDSTONE,
                 Blocks.STONECUTTER,
                 Blocks.BELL,
-                Blocks.LANTERN,
-                Blocks.SOUL_LANTERN,
                 Blocks.WARPED_NYLIUM,
                 Blocks.CRIMSON_NYLIUM,
                 Blocks.NETHERITE_BLOCK,
@@ -895,7 +891,10 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             )
             .addTag(BlockTags.COPPER_CHESTS)
             .addTag(BlockTags.COPPER_GOLEM_STATUES)
-            .addTag(BlockTags.LIGHTNING_RODS);
+            .addTag(BlockTags.LIGHTNING_RODS)
+            .addTag(BlockTags.LANTERNS)
+            .addTag(BlockTags.CHAINS)
+            .addTag(BlockTags.BARS);
         this.tag(BlockTags.MINEABLE_WITH_SHOVEL)
             .add(
                 Blocks.CLAY,

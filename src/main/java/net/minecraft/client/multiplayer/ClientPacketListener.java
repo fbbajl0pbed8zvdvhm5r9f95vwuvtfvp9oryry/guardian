@@ -612,7 +612,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(clientboundSetEntityMotionPacket, this, this.minecraft);
         Entity entity = this.level.getEntity(clientboundSetEntityMotionPacket.getId());
         if (entity != null) {
-            entity.lerpMotion(clientboundSetEntityMotionPacket.getXa(), clientboundSetEntityMotionPacket.getYa(), clientboundSetEntityMotionPacket.getZa());
+            entity.lerpMotion(clientboundSetEntityMotionPacket.getMovement());
         }
     }
 
@@ -739,10 +739,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                     if (clientboundMoveEntityPacket.hasRotation()) {
                         entity.moveOrInterpolateTo(vec32, clientboundMoveEntityPacket.getYRot(), clientboundMoveEntityPacket.getXRot());
                     } else {
-                        entity.moveOrInterpolateTo(vec32, entity.getYRot(), entity.getXRot());
+                        entity.moveOrInterpolateTo(vec32);
                     }
                 } else if (clientboundMoveEntityPacket.hasRotation()) {
-                    entity.moveOrInterpolateTo(entity.position(), clientboundMoveEntityPacket.getYRot(), clientboundMoveEntityPacket.getXRot());
+                    entity.moveOrInterpolateTo(clientboundMoveEntityPacket.getYRot(), clientboundMoveEntityPacket.getXRot());
                 }
 
                 entity.setOnGround(clientboundMoveEntityPacket.isOnGround());
@@ -822,8 +822,16 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleRotatePlayer(ClientboundPlayerRotationPacket clientboundPlayerRotationPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundPlayerRotationPacket, this, this.minecraft);
         Player player = this.minecraft.player;
-        player.setYRot(clientboundPlayerRotationPacket.yRot());
-        player.setXRot(clientboundPlayerRotationPacket.xRot());
+        Set<Relative> set = Relative.union(
+            Relative.DELTA, Relative.rotation(clientboundPlayerRotationPacket.relativeY(), clientboundPlayerRotationPacket.relativeX())
+        );
+        PositionMoveRotation positionMoveRotation = PositionMoveRotation.of(player);
+        PositionMoveRotation positionMoveRotation2 = PositionMoveRotation.calculateAbsolute(
+            positionMoveRotation, positionMoveRotation.withRotation(clientboundPlayerRotationPacket.yRot(), clientboundPlayerRotationPacket.xRot()), set
+        );
+        player.setDeltaMovement(positionMoveRotation2.deltaMovement());
+        player.setYRot(positionMoveRotation2.yRot());
+        player.setXRot(positionMoveRotation2.xRot());
         player.setOldRot();
         this.connection.send(new ServerboundMovePlayerPacket.Rot(player.getYRot(), player.getXRot(), false, false));
     }

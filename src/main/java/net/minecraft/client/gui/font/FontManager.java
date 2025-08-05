@@ -41,7 +41,8 @@ import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.font.glyphs.BakeableGlyph;
 import net.minecraft.client.gui.font.providers.GlyphProviderDefinition;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.network.chat.Style;
+import net.minecraft.client.resources.model.AtlasManager;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -59,21 +60,24 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     public static final ResourceLocation MISSING_FONT = ResourceLocation.withDefaultNamespace("missing");
     private static final FileToIdConverter FONT_DEFINITIONS = FileToIdConverter.json("font");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private final FontSet missingFontSet;
+    final FontSet missingFontSet;
     private final List<GlyphProvider> providersToClose = new ArrayList<>();
     private final Map<ResourceLocation, FontSet> fontSets = new HashMap<>();
     private final TextureManager textureManager;
     private final FontManager.CachedFontProvider anyGlyphs = new FontManager.CachedFontProvider(false);
     private final FontManager.CachedFontProvider nonFishyGlyphs = new FontManager.CachedFontProvider(true);
+    private final AtlasManager atlasManager;
+    private final Map<ResourceLocation, AtlasGlyphProvider> atlasProviders = new HashMap<>();
 
-    public FontManager(TextureManager textureManager) {
+    public FontManager(TextureManager textureManager, AtlasManager atlasManager) {
         this.textureManager = textureManager;
+        this.atlasManager = atlasManager;
         this.missingFontSet = this.createFontSet(MISSING_FONT, List.of(createFallbackProvider()), Set.of());
     }
 
     private FontSet createFontSet(ResourceLocation resourceLocation, List<GlyphProvider.Conditional> list, Set<FontOption> set) {
         GlyphStitcher glyphStitcher = new GlyphStitcher(this.textureManager, resourceLocation);
-        FontSet fontSet = new FontSet(glyphStitcher, resourceLocation);
+        FontSet fontSet = new FontSet(glyphStitcher);
         fontSet.reload(list, set);
         return fontSet;
     }
@@ -214,6 +218,9 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         if (!this.fontSets.containsKey(Minecraft.DEFAULT_FONT)) {
             throw new IllegalStateException("Default font failed to load");
         }
+
+        this.atlasProviders.clear();
+        this.atlasManager.forEach((resourceLocation, textureAtlas) -> this.atlasProviders.put(resourceLocation, new AtlasGlyphProvider(textureAtlas)));
     }
 
     public void updateOptions(Options options) {
@@ -259,6 +266,11 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
 
     FontSet getFontSetRaw(ResourceLocation resourceLocation) {
         return this.fontSets.getOrDefault(resourceLocation, this.missingFontSet);
+    }
+
+    GlyphSource getSpriteFont(FontDescription.AtlasSprite atlasSprite) {
+        AtlasGlyphProvider atlasGlyphProvider = this.atlasProviders.get(atlasSprite.atlasId());
+        return atlasGlyphProvider == null ? this.missingFontSet.source(false) : atlasGlyphProvider.sourceForSprite(atlasSprite.spriteId());
     }
 
     @Override
@@ -310,7 +322,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     class CachedFontProvider implements Font.Provider, AutoCloseable {
         private final boolean nonFishyOnly;
         @Nullable
-        private volatile FontSet lastFontSetCache;
+        private volatile FontManager.CachedFontProvider.CachedEntry lastEntry;
         @Nullable
         private volatile BakeableGlyph whiteGlyph;
 
@@ -319,7 +331,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         }
 
         public void invalidate() {
-            this.lastFontSetCache = null;
+            this.lastEntry = null;
             this.whiteGlyph = null;
         }
 
@@ -328,29 +340,37 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
             this.invalidate();
         }
 
-        private FontSet fontSet(ResourceLocation resourceLocation) {
-            FontSet fontSet = this.lastFontSetCache;
-            if (fontSet != null && resourceLocation.equals(fontSet.name())) {
-                return fontSet;
-            }
-
-            FontSet fontSet2 = FontManager.this.getFontSetRaw(resourceLocation);
-            this.lastFontSetCache = fontSet2;
-            return fontSet2;
+        private GlyphSource getGlyphSource(FontDescription fontDescription) {
+            return switch (fontDescription) {
+                case FontDescription.Resource resource -> FontManager.this.getFontSetRaw(resource.id()).source(this.nonFishyOnly);
+                case FontDescription.AtlasSprite atlasSprite -> FontManager.this.getSpriteFont(atlasSprite);
+                default -> FontManager.this.missingFontSet.source(this.nonFishyOnly);
+            };
         }
 
         @Override
-        public GlyphSource glyphs(ResourceLocation resourceLocation) {
-            return this.fontSet(resourceLocation).source(this.nonFishyOnly);
+        public GlyphSource glyphs(FontDescription fontDescription) {
+            FontManager.CachedFontProvider.CachedEntry cachedEntry = this.lastEntry;
+            if (cachedEntry != null && fontDescription.equals(cachedEntry.description)) {
+                return cachedEntry.source;
+            }
+
+            GlyphSource glyphSource = this.getGlyphSource(fontDescription);
+            this.lastEntry = new FontManager.CachedFontProvider.CachedEntry(fontDescription, glyphSource);
+            return glyphSource;
         }
 
         @Override
         public BakeableGlyph whiteGlyph() {
             if (this.whiteGlyph == null) {
-                this.whiteGlyph = FontManager.this.getFontSetRaw(Style.DEFAULT_FONT).whiteGlyph();
+                this.whiteGlyph = FontManager.this.getFontSetRaw(FontDescription.DEFAULT.id()).whiteGlyph();
             }
 
             return Objects.requireNonNull(this.whiteGlyph);
+        }
+
+        @Environment(EnvType.CLIENT)
+        record CachedEntry(FontDescription description, GlyphSource source) {
         }
     }
 

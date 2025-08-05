@@ -103,11 +103,6 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderTransparentBackground(guiGraphics);
-    }
-
-    @Override
     public void onClose() {
         this.onDone();
     }
@@ -127,6 +122,11 @@ public abstract class AbstractSignEditScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 
     protected abstract void renderSignBackground(GuiGraphics guiGraphics);

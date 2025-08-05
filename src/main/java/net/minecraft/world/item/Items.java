@@ -465,6 +465,9 @@ public class Items {
     public static final Item SOUL_TORCH = registerBlock(
         Blocks.SOUL_TORCH, (block, properties) -> new StandingAndWallBlockItem(block, Blocks.SOUL_WALL_TORCH, Direction.DOWN, properties)
     );
+    public static final Item COPPER_TORCH = registerBlock(
+        Blocks.COPPER_TORCH, (block, properties) -> new StandingAndWallBlockItem(block, Blocks.COPPER_WALL_TORCH, Direction.DOWN, properties)
+    );
     public static final Item GLOWSTONE = registerBlock(Blocks.GLOWSTONE);
     public static final Item INFESTED_STONE = registerBlock(Blocks.INFESTED_STONE);
     public static final Item INFESTED_COBBLESTONE = registerBlock(Blocks.INFESTED_COBBLESTONE);
@@ -489,7 +492,9 @@ public class Items {
     public static final Item RED_MUSHROOM_BLOCK = registerBlock(Blocks.RED_MUSHROOM_BLOCK);
     public static final Item MUSHROOM_STEM = registerBlock(Blocks.MUSHROOM_STEM);
     public static final Item IRON_BARS = registerBlock(Blocks.IRON_BARS);
-    public static final Item CHAIN = registerBlock(Blocks.CHAIN);
+    public static final WeatheringCopperItems COPPER_BARS = WeatheringCopperItems.create(Blocks.COPPER_BARS, Items::registerBlock);
+    public static final Item CHAIN = registerBlock(Blocks.IRON_CHAIN);
+    public static final WeatheringCopperItems COPPER_CHAIN = WeatheringCopperItems.create(Blocks.COPPER_CHAIN, Items::registerBlock);
     public static final Item GLASS_PANE = registerBlock(Blocks.GLASS_PANE);
     public static final Item MELON = registerBlock(Blocks.MELON);
     public static final Item VINE = registerBlock(Blocks.VINE);
@@ -2167,6 +2172,7 @@ public class Items {
     public static final Item BELL = registerBlock(Blocks.BELL);
     public static final Item LANTERN = registerBlock(Blocks.LANTERN);
     public static final Item SOUL_LANTERN = registerBlock(Blocks.SOUL_LANTERN);
+    public static final WeatheringCopperItems COPPER_LANTERN = WeatheringCopperItems.create(Blocks.COPPER_LANTERN, Items::registerBlock);
     public static final Item SWEET_BERRIES = registerItem(
         "sweet_berries", createBlockItemWithCustomItemName(Blocks.SWEET_BERRY_BUSH), new Item.Properties().food(Foods.SWEET_BERRIES)
     );

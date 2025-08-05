@@ -7,13 +7,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.jtracy.Plot;
 import com.mojang.jtracy.TracyClient;
 import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -29,7 +26,6 @@ import org.lwjgl.system.MemoryUtil;
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public class GlStateManager {
-    private static final boolean ON_LINUX = Util.getPlatform() == Util.OS.LINUX;
     private static final Plot PLOT_TEXTURES = TracyClient.createPlot("GPU Textures");
     private static int numTextures = 0;
     private static final Plot PLOT_BUFFERS = TracyClient.createPlot("GPU Buffers");
@@ -182,44 +178,9 @@ public class GlStateManager {
         return GL20.glGetUniformLocation(i, charSequence);
     }
 
-    public static void _glUniform1(int i, IntBuffer intBuffer) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform1iv(i, intBuffer);
-    }
-
     public static void _glUniform1i(int i, int j) {
         RenderSystem.assertOnRenderThread();
         GL20.glUniform1i(i, j);
-    }
-
-    public static void _glUniform1(int i, FloatBuffer floatBuffer) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform1fv(i, floatBuffer);
-    }
-
-    public static void _glUniform2(int i, FloatBuffer floatBuffer) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform2fv(i, floatBuffer);
-    }
-
-    public static void _glUniform3(int i, IntBuffer intBuffer) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform3iv(i, intBuffer);
-    }
-
-    public static void _glUniform3(int i, FloatBuffer floatBuffer) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform3fv(i, floatBuffer);
-    }
-
-    public static void _glUniform4(int i, FloatBuffer floatBuffer) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniform4fv(i, floatBuffer);
-    }
-
-    public static void _glUniformMatrix4(int i, FloatBuffer floatBuffer) {
-        RenderSystem.assertOnRenderThread();
-        GL20.glUniformMatrix4fv(i, false, floatBuffer);
     }
 
     public static void _glBindAttribLocation(int i, int j, CharSequence charSequence) {
@@ -329,11 +290,6 @@ public class GlStateManager {
         GL30.glFramebufferTexture2D(i, j, k, l, m);
     }
 
-    public static void glActiveTexture(int i) {
-        RenderSystem.assertOnRenderThread();
-        GL13.glActiveTexture(i);
-    }
-
     public static void glBlendFuncSeparate(int i, int j, int k, int l) {
         RenderSystem.assertOnRenderThread();
         GL14.glBlendFuncSeparate(i, j, k, l);
@@ -405,7 +361,7 @@ public class GlStateManager {
         RenderSystem.assertOnRenderThread();
         if (activeTexture != i - 33984) {
             activeTexture = i - 33984;
-            glActiveTexture(i);
+            GL13.glActiveTexture(i);
         }
     }
 
@@ -447,13 +403,9 @@ public class GlStateManager {
         }
     }
 
-    public static int _getActiveTexture() {
-        return activeTexture + 33984;
-    }
-
-    public static void _texImage2D(int i, int j, int k, int l, int m, int n, int o, int p, @Nullable IntBuffer intBuffer) {
+    public static void _texImage2D(int i, int j, int k, int l, int m, int n, int o, int p, @Nullable ByteBuffer byteBuffer) {
         RenderSystem.assertOnRenderThread();
-        GL11.glTexImage2D(i, j, k, l, m, n, o, p, intBuffer);
+        GL11.glTexImage2D(i, j, k, l, m, n, o, p, byteBuffer);
     }
 
     public static void _texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, long q) {
@@ -461,9 +413,9 @@ public class GlStateManager {
         GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, q);
     }
 
-    public static void _texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, IntBuffer intBuffer) {
+    public static void _texSubImage2D(int i, int j, int k, int l, int m, int n, int o, int p, ByteBuffer byteBuffer) {
         RenderSystem.assertOnRenderThread();
-        GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, intBuffer);
+        GL11.glTexSubImage2D(i, j, k, l, m, n, o, p, byteBuffer);
     }
 
     public static void _viewport(int i, int j, int k, int l) {

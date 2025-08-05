@@ -254,7 +254,9 @@ public class BlockTypes {
         Registry.register(registry, "wall", WallBlock.CODEC);
         Registry.register(registry, "waterlily", WaterlilyBlock.CODEC);
         Registry.register(registry, "waterlogged_transparent", WaterloggedTransparentBlock.CODEC);
+        Registry.register(registry, "weathering_copper_bar", WeatheringCopperBarsBlock.CODEC);
         Registry.register(registry, "weathering_copper_bulb", WeatheringCopperBulbBlock.CODEC);
+        Registry.register(registry, "weathering_copper_chain", WeatheringCopperChainBlock.CODEC);
         Registry.register(registry, "weathering_copper_chest", WeatheringCopperChestBlock.CODEC);
         Registry.register(registry, "weathering_copper_door", WeatheringCopperDoorBlock.CODEC);
         Registry.register(registry, "weathering_copper_full", WeatheringCopperFullBlock.CODEC);
@@ -263,6 +265,7 @@ public class BlockTypes {
         Registry.register(registry, "weathering_copper_slab", WeatheringCopperSlabBlock.CODEC);
         Registry.register(registry, "weathering_copper_stair", WeatheringCopperStairBlock.CODEC);
         Registry.register(registry, "weathering_copper_trap_door", WeatheringCopperTrapDoorBlock.CODEC);
+        Registry.register(registry, "weathering_lantern", WeatheringLanternBlock.CODEC);
         Registry.register(registry, "weathering_lightning_rod", WeatheringLightningRodBlock.CODEC);
         Registry.register(registry, "web", WebBlock.CODEC);
         Registry.register(registry, "weeping_vines_plant", WeepingVinesPlantBlock.CODEC);

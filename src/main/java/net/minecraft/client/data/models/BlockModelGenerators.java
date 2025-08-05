@@ -2191,6 +2191,29 @@ public class BlockModelGenerators {
             .accept(MultiVariantGenerator.dispatch(block).with(createBooleanModelDispatch(BlockStateProperties.HANGING, multiVariant2, multiVariant)));
     }
 
+    private void createCopperLantern(Block block, Block block2) {
+        ResourceLocation resourceLocation = TexturedModel.LANTERN.create(block, this.modelOutput);
+        ResourceLocation resourceLocation2 = TexturedModel.HANGING_LANTERN.create(block, this.modelOutput);
+        this.registerSimpleFlatItemModel(block.asItem());
+        this.itemModelOutput.copy(block.asItem(), block2.asItem());
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.dispatch(block)
+                    .with(createBooleanModelDispatch(BlockStateProperties.HANGING, plainVariant(resourceLocation2), plainVariant(resourceLocation)))
+            );
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.dispatch(block2)
+                    .with(createBooleanModelDispatch(BlockStateProperties.HANGING, plainVariant(resourceLocation2), plainVariant(resourceLocation)))
+            );
+    }
+
+    private void createCopperChain(Block block, Block block2) {
+        MultiVariant multiVariant = plainVariant(TexturedModel.CHAIN.create(block, this.modelOutput));
+        this.createAxisAlignedPillarBlockCustomModel(block, multiVariant);
+        this.createAxisAlignedPillarBlockCustomModel(block2, multiVariant);
+    }
+
     private void createMuddyMangroveRoots() {
         TextureMapping textureMapping = TextureMapping.column(
             TextureMapping.getBlockTexture(Blocks.MUDDY_MANGROVE_ROOTS, "_side"), TextureMapping.getBlockTexture(Blocks.MUDDY_MANGROVE_ROOTS, "_top")
@@ -2322,16 +2345,52 @@ public class BlockModelGenerators {
         this.itemModelOutput.copy(block.asItem(), block2.asItem());
     }
 
-    private void createIronBars() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_post_ends"));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_post"));
-        MultiVariant multiVariant3 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_cap"));
-        MultiVariant multiVariant4 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_cap_alt"));
-        MultiVariant multiVariant5 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_side"));
-        MultiVariant multiVariant6 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.IRON_BARS, "_side_alt"));
+    private void createBarsAndItem(Block block) {
+        TextureMapping textureMapping = TextureMapping.bars(block);
+        this.createBars(
+            block,
+            ModelTemplates.BARS_POST_ENDS.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_POST.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_CAP.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_CAP_ALT.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_POST_SIDE.create(block, textureMapping, this.modelOutput),
+            ModelTemplates.BARS_POST_SIDE_ALT.create(block, textureMapping, this.modelOutput)
+        );
+        this.registerSimpleFlatItemModel(block);
+    }
+
+    private void createBarsAndItem(Block block, Block block2) {
+        TextureMapping textureMapping = TextureMapping.bars(block);
+        ResourceLocation resourceLocation = ModelTemplates.BARS_POST_ENDS.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation2 = ModelTemplates.BARS_POST.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation3 = ModelTemplates.BARS_CAP.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation4 = ModelTemplates.BARS_CAP_ALT.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation5 = ModelTemplates.BARS_POST_SIDE.create(block, textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation6 = ModelTemplates.BARS_POST_SIDE_ALT.create(block, textureMapping, this.modelOutput);
+        this.createBars(block, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, resourceLocation5, resourceLocation6);
+        this.createBars(block2, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, resourceLocation5, resourceLocation6);
+        this.registerSimpleFlatItemModel(block);
+        this.itemModelOutput.copy(block.asItem(), block2.asItem());
+    }
+
+    private void createBars(
+        Block block,
+        ResourceLocation resourceLocation,
+        ResourceLocation resourceLocation2,
+        ResourceLocation resourceLocation3,
+        ResourceLocation resourceLocation4,
+        ResourceLocation resourceLocation5,
+        ResourceLocation resourceLocation6
+    ) {
+        MultiVariant multiVariant = plainVariant(resourceLocation);
+        MultiVariant multiVariant2 = plainVariant(resourceLocation2);
+        MultiVariant multiVariant3 = plainVariant(resourceLocation3);
+        MultiVariant multiVariant4 = plainVariant(resourceLocation4);
+        MultiVariant multiVariant5 = plainVariant(resourceLocation5);
+        MultiVariant multiVariant6 = plainVariant(resourceLocation6);
         this.blockStateOutput
             .accept(
-                MultiPartGenerator.multiPart(Blocks.IRON_BARS)
+                MultiPartGenerator.multiPart(block)
                     .with(multiVariant)
                     .with(
                         condition()
@@ -2378,7 +2437,6 @@ public class BlockModelGenerators {
                     .with(condition().term(BlockStateProperties.SOUTH, true), multiVariant6)
                     .with(condition().term(BlockStateProperties.WEST, true), multiVariant6.with(Y_ROT_90))
             );
-        this.registerSimpleFlatItemModel(Blocks.IRON_BARS);
     }
 
     private void createNonTemplateHorizontalBlock(Block block) {
@@ -3588,6 +3646,7 @@ public class BlockModelGenerators {
         this.createNonTemplateModelBlock(Blocks.LAVA);
         this.createNonTemplateModelBlock(Blocks.SLIME_BLOCK);
         this.registerSimpleFlatItemModel(Items.CHAIN);
+        Items.COPPER_CHAIN.waxedMapping().forEach(this::createCopperChainItem);
         this.createCandleAndCandleCake(Blocks.WHITE_CANDLE, Blocks.WHITE_CANDLE_CAKE);
         this.createCandleAndCandleCake(Blocks.ORANGE_CANDLE, Blocks.ORANGE_CANDLE_CAKE);
         this.createCandleAndCandleCake(Blocks.MAGENTA_CANDLE, Blocks.MAGENTA_CANDLE_CAKE);
@@ -3773,7 +3832,8 @@ public class BlockModelGenerators {
         this.createDirtPath();
         this.createGrindstone();
         this.createHopper();
-        this.createIronBars();
+        this.createBarsAndItem(Blocks.IRON_BARS);
+        Blocks.COPPER_BARS.waxedMapping().forEach(this::createBarsAndItem);
         this.createLever();
         this.createLilyPad();
         this.createNetherPortalBlock();
@@ -3819,6 +3879,7 @@ public class BlockModelGenerators {
         this.createNonTemplateHorizontalBlock(Blocks.BIG_DRIPLEAF_STEM);
         this.createNormalTorch(Blocks.TORCH, Blocks.WALL_TORCH);
         this.createNormalTorch(Blocks.SOUL_TORCH, Blocks.SOUL_WALL_TORCH);
+        this.createNormalTorch(Blocks.COPPER_TORCH, Blocks.COPPER_WALL_TORCH);
         this.createCraftingTableLike(Blocks.CRAFTING_TABLE, Blocks.OAK_PLANKS, TextureMapping::craftingTable);
         this.createCraftingTableLike(Blocks.FLETCHING_TABLE, Blocks.BIRCH_PLANKS, TextureMapping::fletchingTable);
         this.createNyliumBlock(Blocks.CRIMSON_NYLIUM);
@@ -3828,7 +3889,9 @@ public class BlockModelGenerators {
         this.createCrafterBlock();
         this.createLantern(Blocks.LANTERN);
         this.createLantern(Blocks.SOUL_LANTERN);
-        this.createAxisAlignedPillarBlockCustomModel(Blocks.CHAIN, plainVariant(ModelLocationUtils.getModelLocation(Blocks.CHAIN)));
+        Blocks.COPPER_LANTERN.waxedMapping().forEach(this::createCopperLantern);
+        this.createAxisAlignedPillarBlockCustomModel(Blocks.IRON_CHAIN, plainVariant(TexturedModel.CHAIN.create(Blocks.IRON_CHAIN, this.modelOutput)));
+        Blocks.COPPER_CHAIN.waxedMapping().forEach(this::createCopperChain);
         this.createAxisAlignedPillarBlock(Blocks.BASALT, TexturedModel.COLUMN);
         this.createAxisAlignedPillarBlock(Blocks.POLISHED_BASALT, TexturedModel.COLUMN);
         this.createTrivialCube(Blocks.SMOOTH_BASALT);
@@ -4214,6 +4277,12 @@ public class BlockModelGenerators {
 
         this.itemModelOutput.accept(Items.LIGHT, ItemModelUtils.selectBlockItemProperty(LightBlock.LEVEL, unbaked, map));
         this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.LIGHT).with(c1));
+    }
+
+    private void createCopperChainItem(Item item, Item item2) {
+        ResourceLocation resourceLocation = this.createFlatItemModel(item);
+        this.registerSimpleItemModel(item, resourceLocation);
+        this.registerSimpleItemModel(item2, resourceLocation);
     }
 
     private void createCandleAndCandleCake(Block block, Block block2) {

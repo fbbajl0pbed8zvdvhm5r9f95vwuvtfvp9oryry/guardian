@@ -37,6 +37,7 @@ import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -102,7 +103,7 @@ public class ModelManager implements PreparableReloadListener {
         CompletableFuture<Object2IntMap<BlockState>> completableFuture7 = completableFuture4.thenApplyAsync(
             loadedModels -> buildModelGroups(this.blockColors, loadedModels), executor
         );
-        CompletableFuture<SpriteLoader.Preparations> completableFuture8 = sharedState.get(AtlasManager.PENDING_STITCH).get(TextureAtlas.LOCATION_BLOCKS);
+        CompletableFuture<SpriteLoader.Preparations> completableFuture8 = sharedState.get(AtlasManager.PENDING_STITCH).get(AtlasIds.BLOCKS);
         return CompletableFuture.allOf(
                 completableFuture8,
                 completableFuture6,

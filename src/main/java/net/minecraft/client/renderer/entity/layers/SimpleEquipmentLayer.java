@@ -21,6 +21,25 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
     private final Function<S, ItemStack> itemGetter;
     private final EM adultModel;
     private final EM babyModel;
+    private final int order;
+
+    public SimpleEquipmentLayer(
+        RenderLayerParent<S, RM> renderLayerParent,
+        EquipmentLayerRenderer equipmentLayerRenderer,
+        EquipmentClientInfo.LayerType layerType,
+        Function<S, ItemStack> function,
+        EM entityModel,
+        EM entityModel2,
+        int i
+    ) {
+        super(renderLayerParent);
+        this.equipmentRenderer = equipmentLayerRenderer;
+        this.layer = layerType;
+        this.itemGetter = function;
+        this.adultModel = entityModel;
+        this.babyModel = entityModel2;
+        this.order = i;
+    }
 
     public SimpleEquipmentLayer(
         RenderLayerParent<S, RM> renderLayerParent,
@@ -30,22 +49,7 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
         EM entityModel,
         EM entityModel2
     ) {
-        super(renderLayerParent);
-        this.equipmentRenderer = equipmentLayerRenderer;
-        this.layer = layerType;
-        this.itemGetter = function;
-        this.adultModel = entityModel;
-        this.babyModel = entityModel2;
-    }
-
-    public SimpleEquipmentLayer(
-        RenderLayerParent<S, RM> renderLayerParent,
-        EquipmentLayerRenderer equipmentLayerRenderer,
-        EM entityModel,
-        EquipmentClientInfo.LayerType layerType,
-        Function<S, ItemStack> function
-    ) {
-        this(renderLayerParent, equipmentLayerRenderer, layerType, function, entityModel, entityModel);
+        this(renderLayerParent, equipmentLayerRenderer, layerType, function, entityModel, entityModel2, 0);
     }
 
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S livingEntityRenderState, float f, float g) {
@@ -63,7 +67,9 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
                     poseStack,
                     submitNodeCollector,
                     i,
-                    livingEntityRenderState.outlineColor
+                    null,
+                    livingEntityRenderState.outlineColor,
+                    this.order
                 );
         }
     }

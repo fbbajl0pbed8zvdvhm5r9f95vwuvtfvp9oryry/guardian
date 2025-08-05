@@ -189,8 +189,6 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         playerRenderState.skin = abstractClientPlayer.getSkin();
         playerRenderState.arrowCount = abstractClientPlayer.getArrowCount();
         playerRenderState.stingerCount = abstractClientPlayer.getStingerCount();
-        playerRenderState.useItemRemainingTicks = abstractClientPlayer.getUseItemRemainingTicks();
-        playerRenderState.swinging = abstractClientPlayer.swinging;
         playerRenderState.isSpectator = abstractClientPlayer.isSpectator();
         playerRenderState.showHat = abstractClientPlayer.isModelPartShown(PlayerModelPart.HAT);
         playerRenderState.showJacket = abstractClientPlayer.isModelPartShown(PlayerModelPart.JACKET);

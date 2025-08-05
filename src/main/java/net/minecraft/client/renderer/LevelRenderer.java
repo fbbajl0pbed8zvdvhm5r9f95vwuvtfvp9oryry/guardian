@@ -28,7 +28,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
@@ -115,7 +114,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     public static final int HALF_SECTION_SIZE = 8;
     public static final int NEARBY_SECTION_DISTANCE_IN_BLOCKS = 32;
     private static final int MINIMUM_TRANSPARENT_SORT_COUNT = 15;
-    private static final Comparator<Entity> ENTITY_COMPARATOR = Comparator.comparing(entity -> entity.getType().hashCode());
     private final Minecraft minecraft;
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
@@ -436,6 +434,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         boolean bl2
     ) {
         float f = deltaTracker.getGameTimeDeltaPartialTick(false);
+        this.levelRenderState.reset();
         this.blockEntityRenderDispatcher.prepare(this.level, camera, this.minecraft.hitResult);
         this.entityRenderDispatcher.prepare(camera, this.minecraft.crosshairPickEntity);
         final ProfilerFiller profilerFiller = Profiler.get();
@@ -458,7 +457,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         profilerFiller.popPush("extractEntities");
-        this.levelRenderState.reset();
         this.extractVisibleEntities(camera, frustum, deltaTracker, this.levelRenderState);
         profilerFiller.popPush("terrain_setup");
         this.setupRender(camera, frustum, bl3, this.minecraft.player.isSpectator());
@@ -536,7 +534,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 profilerFiller.pop();
             }
         });
-        this.levelRenderState.reset();
         this.targets.clear();
         matrix4fStack.popMatrix();
         profilerFiller.pop();

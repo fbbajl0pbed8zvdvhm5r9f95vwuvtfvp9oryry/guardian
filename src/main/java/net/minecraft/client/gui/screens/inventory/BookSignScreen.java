@@ -73,6 +73,11 @@ public class BookSignScreen extends Screen {
     }
 
     @Override
+    public boolean isInGameUi() {
+        return true;
+    }
+
+    @Override
     public boolean keyPressed(int i, int j, int k) {
         if (!this.titleBox.isFocused() || this.titleBox.getValue().isEmpty() || i != 257 && i != 335) {
             return super.keyPressed(i, j, k);
@@ -97,7 +102,7 @@ public class BookSignScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderTransparentBackground(guiGraphics);
+        super.renderBackground(guiGraphics, i, j, f);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
     }
 }

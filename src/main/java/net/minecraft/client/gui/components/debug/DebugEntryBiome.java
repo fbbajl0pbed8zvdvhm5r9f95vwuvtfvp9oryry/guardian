@@ -23,7 +23,7 @@ public class DebugEntryBiome implements DebugScreenEntry {
         if (entity != null && minecraft.level != null) {
             BlockPos blockPos = entity.blockPosition();
             if (minecraft.level.isInsideBuildHeight(blockPos.getY())) {
-                debugScreenDisplayer.addLine("Biome:" + printBiome(minecraft.level.getBiome(blockPos)));
+                debugScreenDisplayer.addLine("Biome: " + printBiome(minecraft.level.getBiome(blockPos)));
             }
         }
     }

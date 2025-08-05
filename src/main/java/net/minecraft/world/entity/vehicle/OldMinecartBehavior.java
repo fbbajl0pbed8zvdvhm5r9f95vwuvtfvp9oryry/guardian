@@ -47,8 +47,8 @@ public class OldMinecartBehavior extends MinecartBehavior {
     }
 
     @Override
-    public void lerpMotion(double d, double e, double f) {
-        this.targetDeltaMovement = new Vec3(d, e, f);
+    public void lerpMotion(Vec3 vec3) {
+        this.targetDeltaMovement = vec3;
         this.setDeltaMovement(this.targetDeltaMovement);
     }
 

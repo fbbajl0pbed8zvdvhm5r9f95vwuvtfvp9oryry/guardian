@@ -16,14 +16,13 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer {
@@ -146,21 +145,6 @@ public class ItemRenderer {
     }
 
     public void renderStatic(
-        ItemStack itemStack,
-        ItemDisplayContext itemDisplayContext,
-        int i,
-        int j,
-        PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        Level level,
-        Vec3 vec3,
-        Direction direction,
-        int k
-    ) {
-        this.renderStatic(ItemOwner.custom(vec3, direction, level), itemStack, itemDisplayContext, poseStack, multiBufferSource, level, i, j, k);
-    }
-
-    public void renderStatic(
         @Nullable ItemOwner itemOwner,
         ItemStack itemStack,
         ItemDisplayContext itemDisplayContext,
@@ -172,6 +156,24 @@ public class ItemRenderer {
         int k
     ) {
         this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, k);
+        this.scratchItemStackRenderState.render(poseStack, multiBufferSource, i, j);
+    }
+
+    public void renderUpwardsFrom(
+        @Nullable ItemOwner itemOwner,
+        ItemStack itemStack,
+        ItemDisplayContext itemDisplayContext,
+        PoseStack poseStack,
+        MultiBufferSource multiBufferSource,
+        @Nullable Level level,
+        int i,
+        int j,
+        int k
+    ) {
+        this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, k);
+        AABB aABB = this.scratchItemStackRenderState.getModelBoundingBox();
+        double d = -aABB.minY;
+        poseStack.translate(0.0, d, 0.0);
         this.scratchItemStackRenderState.render(poseStack, multiBufferSource, i, j);
     }
 }

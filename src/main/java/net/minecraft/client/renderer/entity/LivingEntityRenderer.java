@@ -110,7 +110,9 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             );
         }
 
-        if (this.shouldRenderLayers(livingEntityRenderState)) {
+        if (this.shouldRenderLayers(livingEntityRenderState) && !this.layers.isEmpty()) {
+            this.model.setupAnim(livingEntityRenderState);
+
             for (RenderLayer<S, M> renderLayer : this.layers) {
                 renderLayer.submit(
                     poseStack,

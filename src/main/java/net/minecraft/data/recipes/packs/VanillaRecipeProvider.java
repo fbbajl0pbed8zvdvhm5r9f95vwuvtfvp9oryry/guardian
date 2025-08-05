@@ -1131,6 +1131,12 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("###")
             .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT))
             .save(this.output);
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_BARS.unaffected(), 16)
+            .define('#', Items.COPPER_INGOT)
+            .pattern("###")
+            .pattern("###")
+            .unlockedBy("has_copper_ingot", this.has(Items.COPPER_INGOT))
+            .save(this.output);
         this.shaped(RecipeCategory.COMBAT, Items.IRON_BOOTS)
             .define('X', Items.IRON_INGOT)
             .pattern("X X")
@@ -1917,6 +1923,15 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("S")
             .unlockedBy("has_soul_sand", this.has(ItemTags.SOUL_FIRE_BASE_BLOCKS))
             .save(this.output);
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_TORCH, 4)
+            .define('X', Ingredient.of(Items.COAL, Items.CHARCOAL))
+            .define('#', Items.STICK)
+            .define('C', Items.COPPER_NUGGET)
+            .pattern("C")
+            .pattern("X")
+            .pattern("#")
+            .unlockedBy("has_copper_nugget", this.has(Items.COPPER_NUGGET))
+            .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Blocks.LANTERN)
             .define('#', Items.TORCH)
             .define('X', Items.IRON_NUGGET)
@@ -1933,6 +1948,14 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("X#X")
             .pattern("XXX")
             .unlockedBy("has_soul_torch", this.has(Items.SOUL_TORCH))
+            .save(this.output);
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_LANTERN.unaffected())
+            .define('#', Items.COPPER_TORCH)
+            .define('X', Items.COPPER_NUGGET)
+            .pattern("XXX")
+            .pattern("X#X")
+            .pattern("XXX")
+            .unlockedBy("has_copper_torch", this.has(Items.COPPER_TORCH))
             .save(this.output);
         this.shapeless(RecipeCategory.REDSTONE, Blocks.TRAPPED_CHEST)
             .requires(Blocks.CHEST)
@@ -2158,7 +2181,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("OOO")
             .unlockedBy("has_obsidian", this.has(Blocks.CRYING_OBSIDIAN))
             .save(this.output);
-        this.shaped(RecipeCategory.DECORATIONS, Blocks.CHAIN)
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.IRON_CHAIN)
             .define('I', Items.IRON_INGOT)
             .define('N', Items.IRON_NUGGET)
             .pattern("N")
@@ -2166,6 +2189,15 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("N")
             .unlockedBy("has_iron_nugget", this.has(Items.IRON_NUGGET))
             .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT))
+            .save(this.output);
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_CHAIN.unaffected())
+            .define('I', Items.COPPER_INGOT)
+            .define('N', Items.COPPER_NUGGET)
+            .pattern("N")
+            .pattern("I")
+            .pattern("N")
+            .unlockedBy("has_copper_nugget", this.has(Items.COPPER_NUGGET))
+            .unlockedBy("has_copper_ingot", this.has(Items.COPPER_INGOT))
             .save(this.output);
         this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.TINTED_GLASS, 2)
             .define('G', Blocks.GLASS)
@@ -2988,9 +3020,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.doorBuilder(Blocks.COPPER_DOOR, Ingredient.of(Items.COPPER_INGOT))
             .unlockedBy(getHasName(Items.COPPER_INGOT), this.has(Items.COPPER_INGOT))
             .save(this.output);
-        this.trapdoorBuilder(Blocks.COPPER_TRAPDOOR, Ingredient.of(Items.COPPER_INGOT))
-            .unlockedBy(getHasName(Items.COPPER_INGOT), this.has(Items.COPPER_INGOT))
-            .save(this.output);
+        this.twoByTwoPacker(RecipeCategory.REDSTONE, Blocks.COPPER_TRAPDOOR, Items.COPPER_INGOT);
         this.shaped(RecipeCategory.TOOLS, Items.BUNDLE)
             .define('-', Items.STRING)
             .define('#', Items.LEATHER)

@@ -105,7 +105,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.renderBackground(guiGraphics, i, j, f);
         guiGraphics.nextStratum();
         this.render(guiGraphics, i, j, f);
-        this.minecraft.gui.renderDeferredSubtitles();
         guiGraphics.renderDeferredTooltip();
     }
 
@@ -389,12 +388,18 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        if (this.minecraft.level == null) {
-            this.renderPanorama(guiGraphics, f);
+        if (this.isInGameUi()) {
+            this.renderTransparentBackground(guiGraphics);
+        } else {
+            if (this.minecraft.level == null) {
+                this.renderPanorama(guiGraphics, f);
+            }
+
+            this.renderBlurredBackground(guiGraphics);
+            this.renderMenuBackground(guiGraphics);
         }
 
-        this.renderBlurredBackground(guiGraphics);
-        this.renderMenuBackground(guiGraphics);
+        this.minecraft.gui.renderDeferredSubtitles();
     }
 
     protected void renderBlurredBackground(GuiGraphics guiGraphics) {
@@ -427,6 +432,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     public boolean isPauseScreen() {
         return true;
+    }
+
+    public boolean isInGameUi() {
+        return false;
     }
 
     protected boolean panoramaShouldSpin() {

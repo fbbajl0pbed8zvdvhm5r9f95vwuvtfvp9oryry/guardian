@@ -165,7 +165,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderTransparentBackground(guiGraphics);
+        super.renderBackground(guiGraphics, i, j, f);
         this.renderBg(guiGraphics, f, i, j);
     }
 
@@ -655,6 +655,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 
     @Override

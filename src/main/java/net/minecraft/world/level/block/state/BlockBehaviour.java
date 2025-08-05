@@ -1100,7 +1100,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this;
         }
 
-        public BlockBehaviour.Properties noCollission() {
+        public BlockBehaviour.Properties noCollision() {
             this.hasCollision = false;
             this.canOcclude = false;
             return this;

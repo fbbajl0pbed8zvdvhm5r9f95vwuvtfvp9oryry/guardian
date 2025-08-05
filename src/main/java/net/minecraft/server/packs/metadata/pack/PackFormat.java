@@ -100,13 +100,13 @@ public record PackFormat(int major, int minor) implements Comparable<PackFormat>
             : String.format(Locale.ROOT, "%d.%d", this.major(), this.minor());
     }
 
-    public record IntermediaryFormat(Optional<PackFormat> min, Optional<PackFormat> max, Optional<Integer> format, Optional<List<Integer>> supported) {
+    public record IntermediaryFormat(Optional<PackFormat> min, Optional<PackFormat> max, Optional<Integer> format, Optional<InclusiveRange<Integer>> supported) {
         static final MapCodec<PackFormat.IntermediaryFormat> PACK_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     PackFormat.BOTTOM_CODEC.optionalFieldOf("min_format").forGetter(PackFormat.IntermediaryFormat::min),
                     PackFormat.TOP_CODEC.optionalFieldOf("max_format").forGetter(PackFormat.IntermediaryFormat::max),
                     Codec.INT.optionalFieldOf("pack_format").forGetter(PackFormat.IntermediaryFormat::format),
-                    Codec.INT.listOf().optionalFieldOf("supported_formats").forGetter(PackFormat.IntermediaryFormat::supported)
+                    InclusiveRange.codec(Codec.INT).optionalFieldOf("supported_formats").forGetter(PackFormat.IntermediaryFormat::supported)
                 )
                 .apply(instance, PackFormat.IntermediaryFormat::new)
         );
@@ -114,7 +114,7 @@ public record PackFormat(int major, int minor) implements Comparable<PackFormat>
             instance -> instance.group(
                     PackFormat.BOTTOM_CODEC.optionalFieldOf("min_format").forGetter(PackFormat.IntermediaryFormat::min),
                     PackFormat.TOP_CODEC.optionalFieldOf("max_format").forGetter(PackFormat.IntermediaryFormat::max),
-                    Codec.INT.listOf().optionalFieldOf("formats").forGetter(PackFormat.IntermediaryFormat::supported)
+                    InclusiveRange.codec(Codec.INT).optionalFieldOf("formats").forGetter(PackFormat.IntermediaryFormat::supported)
                 )
                 .apply(
                     instance,
@@ -128,15 +128,17 @@ public record PackFormat(int major, int minor) implements Comparable<PackFormat>
                 Optional.of(inclusiveRange.minInclusive()),
                 Optional.of(inclusiveRange.maxInclusive()),
                 inclusiveRange2.isValueInRange(i) ? Optional.of(inclusiveRange2.minInclusive()) : Optional.empty(),
-                inclusiveRange2.isValueInRange(i) ? Optional.of(List.of(inclusiveRange2.minInclusive(), inclusiveRange2.maxInclusive())) : Optional.empty()
+                inclusiveRange2.isValueInRange(i)
+                    ? Optional.of(new InclusiveRange<>(inclusiveRange2.minInclusive(), inclusiveRange2.maxInclusive()))
+                    : Optional.empty()
             );
         }
 
         public int effectiveMinMajorVersion() {
             if (this.min.isPresent()) {
-                return this.supported.isPresent() ? Math.min(this.min.get().major(), this.supported.get().getFirst()) : this.min.get().major();
+                return this.supported.isPresent() ? Math.min(this.min.get().major(), this.supported.get().minInclusive()) : this.min.get().major();
             } else {
-                return this.supported.isPresent() ? this.supported.get().getFirst() : Integer.MAX_VALUE;
+                return this.supported.isPresent() ? this.supported.get().minInclusive() : Integer.MAX_VALUE;
             }
         }
 
@@ -212,31 +214,27 @@ public record PackFormat(int major, int minor) implements Comparable<PackFormat>
                     );
                 }
 
-                List<Integer> list = this.supported.get();
-                if (list.size() != 2) {
-                    return DataResult.error(() -> string + " has invalid " + string2 + ", should be a list of two versions");
-                }
-
-                if (list.getFirst() != j) {
+                InclusiveRange<Integer> inclusiveRange = this.supported.get();
+                if (inclusiveRange.minInclusive() != j) {
                     return DataResult.error(
                         () -> string
                             + " version declaration mismatch between "
                             + string2
                             + " (from "
-                            + list.getFirst()
+                            + inclusiveRange.minInclusive()
                             + ") and min_format ("
                             + this.min.get()
                             + ")"
                     );
                 }
 
-                if (list.getLast() != k && list.getLast() != i) {
+                if (inclusiveRange.maxInclusive() != k && inclusiveRange.maxInclusive() != i) {
                     return DataResult.error(
                         () -> string
                             + " version declaration mismatch between "
                             + string2
                             + " (up to "
-                            + list.getLast()
+                            + inclusiveRange.maxInclusive()
                             + ") and max_format ("
                             + this.max.get()
                             + ")"
@@ -270,13 +268,9 @@ public record PackFormat(int major, int minor) implements Comparable<PackFormat>
         }
 
         private DataResult<InclusiveRange<PackFormat>> validateOldFormat(int i, boolean bl, String string, String string2) {
-            List<Integer> list = this.supported.get();
-            if (list.size() != 2) {
-                return DataResult.error(() -> string + " has invalid " + string2 + ", should be a list of two versions");
-            }
-
-            int j = list.getFirst();
-            int k = list.getLast();
+            InclusiveRange<Integer> inclusiveRange = this.supported.get();
+            int j = inclusiveRange.minInclusive();
+            int k = inclusiveRange.maxInclusive();
             if (k > i) {
                 return DataResult.error(
                     () -> string + " declares support for version newer than " + i + ", but is missing mandatory fields min_format and max_format"

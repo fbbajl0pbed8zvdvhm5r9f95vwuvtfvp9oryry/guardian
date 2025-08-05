@@ -405,10 +405,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         super.baseTick();
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("livingEntityBaseTick");
-        if (this.fireImmune() || this.level().isClientSide()) {
-            this.clearFire();
-        }
-
         if (this.isAlive() && this.level() instanceof ServerLevel serverLevel2) {
             boolean bl = this instanceof Player;
             if (this.isInWall()) {
@@ -1175,6 +1171,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
 
         float g = f;
+        ItemStack itemStack = this.getUseItem();
         float h = this.applyItemBlocking(serverLevel, damageSource, f);
         f -= h;
         boolean bl = h > 0.0F;
@@ -1211,7 +1208,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.resolveMobResponsibleForDamage(damageSource);
         this.resolvePlayerResponsibleForDamage(damageSource);
         if (bl2) {
-            BlocksAttacks blocksAttacks = this.getUseItem().get(DataComponents.BLOCKS_ATTACKS);
+            BlocksAttacks blocksAttacks = itemStack.get(DataComponents.BLOCKS_ATTACKS);
             if (bl && blocksAttacks != null) {
                 blocksAttacks.onBlocked(serverLevel, this);
             } else {
@@ -3700,7 +3697,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.setId(clientboundAddEntityPacket.getId());
         this.setUUID(clientboundAddEntityPacket.getUUID());
         this.absSnapTo(d, e, f, g, h);
-        this.setDeltaMovement(clientboundAddEntityPacket.getXa(), clientboundAddEntityPacket.getYa(), clientboundAddEntityPacket.getZa());
+        this.setDeltaMovement(clientboundAddEntityPacket.getMovement());
     }
 
     public float getSecondsToDisableBlocking() {

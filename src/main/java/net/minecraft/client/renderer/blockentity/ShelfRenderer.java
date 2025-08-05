@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ShelfBlock;
@@ -53,17 +54,16 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
         int l
     ) {
         float g = (1 - k) * 0.3125F;
-        Vec3 vec3 = new Vec3(g, 0.0, 0.3125);
+        Vec3 vec3 = new Vec3(g, -0.25, 0.25);
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(f));
         poseStack.translate(vec3);
         poseStack.scale(0.25F, 0.25F, 0.25F);
         Vec3 vec32 = blockPos.getCenter().add(vec3.yRot(f * (float) (Math.PI / 180.0)));
+        ItemOwner itemOwner = ItemOwner.custom(vec32, direction.getOpposite(), shelfBlockEntity.getLevel());
         this.itemRenderer
-            .renderStatic(
-                itemStack, ItemDisplayContext.FIXED, i, j, poseStack, multiBufferSource, shelfBlockEntity.getLevel(), vec32, direction.getOpposite(), l + k
-            );
+            .renderUpwardsFrom(itemOwner, itemStack, ItemDisplayContext.FIXED, poseStack, multiBufferSource, shelfBlockEntity.getLevel(), i, j, l + k);
         poseStack.popPose();
     }
 }

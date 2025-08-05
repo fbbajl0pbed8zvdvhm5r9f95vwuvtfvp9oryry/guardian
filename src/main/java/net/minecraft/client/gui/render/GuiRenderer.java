@@ -279,7 +279,7 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void addElementToMesh(GuiElementRenderState guiElementRenderState, int i) {
+    private void addElementToMesh(GuiElementRenderState guiElementRenderState) {
         RenderPipeline renderPipeline = guiElementRenderState.pipeline();
         TextureSetup textureSetup = guiElementRenderState.textureSetup();
         ScreenRectangle screenRectangle = guiElementRenderState.scissorArea();

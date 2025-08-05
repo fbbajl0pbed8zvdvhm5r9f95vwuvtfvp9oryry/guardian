@@ -228,37 +228,10 @@ public class TeleportCommand {
     }
 
     private static Set<Relative> getRelatives(Coordinates coordinates, @Nullable Coordinates coordinates2, boolean bl) {
-        Set<Relative> set = EnumSet.noneOf(Relative.class);
-        if (coordinates.isXRelative()) {
-            set.add(Relative.DELTA_X);
-            if (bl) {
-                set.add(Relative.X);
-            }
-        }
-
-        if (coordinates.isYRelative()) {
-            set.add(Relative.DELTA_Y);
-            if (bl) {
-                set.add(Relative.Y);
-            }
-        }
-
-        if (coordinates.isZRelative()) {
-            set.add(Relative.DELTA_Z);
-            if (bl) {
-                set.add(Relative.Z);
-            }
-        }
-
-        if (coordinates2 == null || coordinates2.isXRelative()) {
-            set.add(Relative.X_ROT);
-        }
-
-        if (coordinates2 == null || coordinates2.isYRelative()) {
-            set.add(Relative.Y_ROT);
-        }
-
-        return set;
+        Set<Relative> set = Relative.direction(coordinates.isXRelative(), coordinates.isYRelative(), coordinates.isZRelative());
+        Set<Relative> set2 = !bl ? Relative.position(coordinates.isXRelative(), coordinates.isYRelative(), coordinates.isZRelative()) : Set.of();
+        Set<Relative> set3 = coordinates2 == null ? Relative.ROTATION : Relative.rotation(coordinates2.isYRelative(), coordinates2.isXRelative());
+        return Relative.union(set, set2, set3);
     }
 
     private static String formatDouble(double d) {

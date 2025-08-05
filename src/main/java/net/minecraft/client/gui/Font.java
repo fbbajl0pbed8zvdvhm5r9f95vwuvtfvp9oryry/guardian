@@ -18,10 +18,10 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.FormattedCharSink;
@@ -47,8 +47,8 @@ public class Font {
         this.splitter = new StringSplitter((i, style) -> this.getGlyphSource(style.getFont()).getGlyph(i).info().getAdvance(style.isBold()));
     }
 
-    private GlyphSource getGlyphSource(ResourceLocation resourceLocation) {
-        return this.provider.glyphs(resourceLocation);
+    private GlyphSource getGlyphSource(FontDescription fontDescription) {
+        return this.provider.glyphs(fontDescription);
     }
 
     public String bidirectionalShaping(String string) {
@@ -406,7 +406,7 @@ public class Font {
 
     @Environment(EnvType.CLIENT)
     public interface Provider {
-        GlyphSource glyphs(ResourceLocation resourceLocation);
+        GlyphSource glyphs(FontDescription fontDescription);
 
         BakeableGlyph whiteGlyph();
     }

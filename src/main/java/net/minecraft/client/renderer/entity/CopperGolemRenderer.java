@@ -48,8 +48,6 @@ public class CopperGolemRenderer extends MobRenderer<CopperGolem, CopperGolemRen
         ArmedEntityRenderState.extractArmedEntityRenderState(copperGolem, copperGolemRenderState, this.itemModelResolver);
         copperGolemRenderState.weathering = copperGolem.getWeatherState();
         copperGolemRenderState.copperGolemState = copperGolem.getState();
-        copperGolemRenderState.walkAnimationState.copyFrom(copperGolem.getWalkAnimationState());
-        copperGolemRenderState.walkWithItemAnimationState.copyFrom(copperGolem.getWalkWithItemAnimationState());
         copperGolemRenderState.idleAnimationState.copyFrom(copperGolem.getIdleAnimationState());
         copperGolemRenderState.interactionGetItem.copyFrom(copperGolem.getInteractionGetItemAnimationState());
         copperGolemRenderState.interactionGetNoItem.copyFrom(copperGolem.getInteractionGetNoItemAnimationState());

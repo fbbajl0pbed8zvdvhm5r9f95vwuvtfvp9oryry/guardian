@@ -164,7 +164,7 @@ public class ChatListener {
                 }
             }
 
-            this.logPlayerMessage(playerChatMessage, bound, gameProfile, chatTrustLevel);
+            this.logPlayerMessage(playerChatMessage, gameProfile, chatTrustLevel);
             this.previousMessageTime = Util.getMillis();
             return true;
         } else {
@@ -180,7 +180,7 @@ public class ChatListener {
         return this.isSenderLocalPlayer(playerChatMessage.sender()) ? ChatTrustLevel.SECURE : ChatTrustLevel.evaluate(playerChatMessage, component, instant);
     }
 
-    private void logPlayerMessage(PlayerChatMessage playerChatMessage, ChatType.Bound bound, GameProfile gameProfile, ChatTrustLevel chatTrustLevel) {
+    private void logPlayerMessage(PlayerChatMessage playerChatMessage, GameProfile gameProfile, ChatTrustLevel chatTrustLevel) {
         ChatLog chatLog = this.minecraft.getReportingContext().chatLog();
         chatLog.push(LoggedChatMessage.player(gameProfile, playerChatMessage, chatTrustLevel));
     }

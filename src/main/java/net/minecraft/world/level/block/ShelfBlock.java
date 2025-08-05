@@ -206,8 +206,10 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
                 if (shelfBlockEntity != null) {
                     for (int j = 0; j < shelfBlockEntity.getContainerSize(); j++) {
                         int k = 9 - (list.size() - i) * shelfBlockEntity.getContainerSize() + j;
-                        ItemStack itemStack = shelfBlockEntity.swapItemNoUpdate(j, inventory.removeItemNoUpdate(k));
-                        inventory.setItem(k, itemStack);
+                        if (k >= 0 && k <= inventory.getContainerSize()) {
+                            ItemStack itemStack = shelfBlockEntity.swapItemNoUpdate(j, inventory.removeItemNoUpdate(k));
+                            inventory.setItem(k, itemStack);
+                        }
                     }
 
                     inventory.setChanged();

@@ -515,7 +515,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.soundManager);
         this.splashManager = new SplashManager(this.user);
         this.resourceManager.registerReloadListener(this.splashManager);
-        this.fontManager = new FontManager(this.textureManager);
+        this.atlasManager = new AtlasManager(this.textureManager, this.options.mipmapLevels().get());
+        this.resourceManager.registerReloadListener(this.atlasManager);
+        this.fontManager = new FontManager(this.textureManager, this.atlasManager);
         this.font = this.fontManager.createFont();
         this.fontFilterFishy = this.fontManager.createFontFilterFishy();
         this.resourceManager.registerReloadListener(this.fontManager);
@@ -527,8 +529,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         RenderSystem.setupDefaultState();
         this.window.setErrorSection("Post startup");
         this.blockColors = BlockColors.createDefault();
-        this.atlasManager = new AtlasManager(this.textureManager, this.options.mipmapLevels().get());
-        this.resourceManager.registerReloadListener(this.atlasManager);
         this.modelManager = new ModelManager(this.blockColors, this.atlasManager);
         this.resourceManager.registerReloadListener(this.modelManager);
         EquipmentAssetManager equipmentAssetManager = new EquipmentAssetManager();
@@ -1961,7 +1961,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public void doWorldLoad(LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, boolean bl) {
         this.disconnectWithProgressScreen();
         Instant instant = Instant.now();
-        LevelLoadTracker levelLoadTracker = new LevelLoadTracker();
+        LevelLoadTracker levelLoadTracker = new LevelLoadTracker(bl ? 500L : 0L);
         LevelLoadingScreen levelLoadingScreen = new LevelLoadingScreen(levelLoadTracker, LevelLoadingScreen.Reason.OTHER);
         this.setScreen(levelLoadingScreen);
         int i = Math.max(5, 3) + ChunkLevel.RADIUS_AROUND_FULL_CHUNK + 1;

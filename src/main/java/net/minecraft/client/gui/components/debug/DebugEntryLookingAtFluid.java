@@ -27,12 +27,13 @@ public class DebugEntryLookingAtFluid implements DebugScreenEntry {
     @Override
     public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
         Entity entity = Minecraft.getInstance().getCameraEntity();
-        if (entity != null && level != null) {
+        Level level2 = Minecraft.getInstance().level;
+        if (entity != null && level2 != null) {
             HitResult hitResult = entity.pick(20.0, 0.0F, true);
             List<String> list = new ArrayList<>();
             if (hitResult.getType() == HitResult.Type.BLOCK) {
                 BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
-                FluidState fluidState = level.getFluidState(blockPos);
+                FluidState fluidState = level2.getFluidState(blockPos);
                 list.add(ChatFormatting.UNDERLINE + "Targeted Fluid: " + blockPos.getX() + ", " + blockPos.getY() + ", " + blockPos.getZ());
                 list.add(String.valueOf(BuiltInRegistries.FLUID.getKey(fluidState.getType())));
 

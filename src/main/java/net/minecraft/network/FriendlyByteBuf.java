@@ -492,6 +492,14 @@ public class FriendlyByteBuf extends ByteBuf {
         writeVec3(this, vec3);
     }
 
+    public Vec3 readLpVec3() {
+        return LpVec3.read(this);
+    }
+
+    public void writeLpVec3(Vec3 vec3) {
+        LpVec3.write(this, vec3);
+    }
+
     public <T extends Enum<T>> T readEnum(Class<T> class_) {
         return class_.getEnumConstants()[this.readVarInt()];
     }

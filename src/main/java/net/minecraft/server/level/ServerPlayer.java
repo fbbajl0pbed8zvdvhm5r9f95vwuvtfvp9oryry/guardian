@@ -1020,8 +1020,9 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void forceSetRotation(float f, float g) {
-        this.connection.send(new ClientboundPlayerRotationPacket(f, g));
+    public void forceSetRotation(float f, boolean bl, float g, boolean bl2) {
+        super.forceSetRotation(f, bl, g, bl2);
+        this.connection.send(new ClientboundPlayerRotationPacket(f, bl, g, bl2));
     }
 
     private void triggerDimensionChangeTriggers(ServerLevel serverLevel) {

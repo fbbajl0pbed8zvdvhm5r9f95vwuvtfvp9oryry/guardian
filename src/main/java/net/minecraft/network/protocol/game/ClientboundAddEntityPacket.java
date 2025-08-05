@@ -18,17 +18,13 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundAddEntityPacket> STREAM_CODEC = Packet.codec(
         ClientboundAddEntityPacket::write, ClientboundAddEntityPacket::new
     );
-    private static final double MAGICAL_QUANTIZATION = 8000.0;
-    private static final double LIMIT = 3.9;
     private final int id;
     private final UUID uuid;
     private final EntityType<?> type;
     private final double x;
     private final double y;
     private final double z;
-    private final int xa;
-    private final int ya;
-    private final int za;
+    private final Vec3 movement;
     private final byte xRot;
     private final byte yRot;
     private final byte yHeadRot;
@@ -76,14 +72,12 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
         this.x = d;
         this.y = e;
         this.z = f;
+        this.movement = vec3;
         this.xRot = Mth.packDegrees(g);
         this.yRot = Mth.packDegrees(h);
         this.yHeadRot = Mth.packDegrees((float)k);
         this.type = entityType;
         this.data = j;
-        this.xa = (int)(Mth.clamp(vec3.x, -3.9, 3.9) * 8000.0);
-        this.ya = (int)(Mth.clamp(vec3.y, -3.9, 3.9) * 8000.0);
-        this.za = (int)(Mth.clamp(vec3.z, -3.9, 3.9) * 8000.0);
     }
 
     private ClientboundAddEntityPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
@@ -93,13 +87,11 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
         this.x = registryFriendlyByteBuf.readDouble();
         this.y = registryFriendlyByteBuf.readDouble();
         this.z = registryFriendlyByteBuf.readDouble();
+        this.movement = registryFriendlyByteBuf.readLpVec3();
         this.xRot = registryFriendlyByteBuf.readByte();
         this.yRot = registryFriendlyByteBuf.readByte();
         this.yHeadRot = registryFriendlyByteBuf.readByte();
         this.data = registryFriendlyByteBuf.readVarInt();
-        this.xa = registryFriendlyByteBuf.readShort();
-        this.ya = registryFriendlyByteBuf.readShort();
-        this.za = registryFriendlyByteBuf.readShort();
     }
 
     private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
@@ -109,13 +101,11 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
         registryFriendlyByteBuf.writeDouble(this.x);
         registryFriendlyByteBuf.writeDouble(this.y);
         registryFriendlyByteBuf.writeDouble(this.z);
+        registryFriendlyByteBuf.writeLpVec3(this.movement);
         registryFriendlyByteBuf.writeByte(this.xRot);
         registryFriendlyByteBuf.writeByte(this.yRot);
         registryFriendlyByteBuf.writeByte(this.yHeadRot);
         registryFriendlyByteBuf.writeVarInt(this.data);
-        registryFriendlyByteBuf.writeShort(this.xa);
-        registryFriendlyByteBuf.writeShort(this.ya);
-        registryFriendlyByteBuf.writeShort(this.za);
     }
 
     @Override
@@ -151,16 +141,8 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
         return this.z;
     }
 
-    public double getXa() {
-        return this.xa / 8000.0;
-    }
-
-    public double getYa() {
-        return this.ya / 8000.0;
-    }
-
-    public double getZa() {
-        return this.za / 8000.0;
+    public Vec3 getMovement() {
+        return this.movement;
     }
 
     public float getXRot() {

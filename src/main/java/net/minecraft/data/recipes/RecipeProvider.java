@@ -290,7 +290,7 @@ public abstract class RecipeProvider {
         this.shaped(RecipeCategory.DECORATIONS, itemLike, 6)
             .group("hanging_sign")
             .define('#', itemLike2)
-            .define('X', Items.CHAIN)
+            .define('X', ItemTags.CHAINS)
             .pattern("X X")
             .pattern("###")
             .pattern("###")

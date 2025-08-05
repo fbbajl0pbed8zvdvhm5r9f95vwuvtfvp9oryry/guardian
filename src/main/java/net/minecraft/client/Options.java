@@ -1275,6 +1275,7 @@ public class Options {
         fieldAccess.process("toggleSprint", this.toggleSprint);
         fieldAccess.process("toggleAttack", this.toggleAttack);
         fieldAccess.process("toggleUse", this.toggleUse);
+        fieldAccess.process("sprintWindow", this.sprintWindow);
         fieldAccess.process("darkMojangStudiosBackground", this.darkMojangStudiosBackground);
         fieldAccess.process("hideLightningFlashes", this.hideLightningFlash);
         fieldAccess.process("hideSplashTexts", this.hideSplashTexts);

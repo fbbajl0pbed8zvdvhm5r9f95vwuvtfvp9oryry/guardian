@@ -5,11 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -40,7 +40,7 @@ public class BreakingItemParticle extends TextureSheetParticle {
         if (textureAtlasSprite != null) {
             this.setSprite(textureAtlasSprite);
         } else {
-            this.setSprite(Minecraft.getInstance().getAtlasManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).missingSprite());
+            this.setSprite(Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).missingSprite());
         }
 
         this.gravity = 1.0F;

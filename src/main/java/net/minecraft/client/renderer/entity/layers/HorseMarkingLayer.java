@@ -46,7 +46,10 @@ public class HorseMarkingLayer extends RenderLayer<HorseRenderState, HorseModel>
                 RenderType.entityTranslucent(resourceLocation),
                 i,
                 LivingEntityRenderer.getOverlayCoords(horseRenderState, 0.0F),
-                horseRenderState.outlineColor
+                -1,
+                null,
+                horseRenderState.outlineColor,
+                1
             );
         }
     }

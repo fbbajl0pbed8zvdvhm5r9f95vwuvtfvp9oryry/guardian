@@ -19,8 +19,8 @@ public abstract class MinecartBehavior {
         return null;
     }
 
-    public void lerpMotion(double d, double e, double f) {
-        this.setDeltaMovement(d, e, f);
+    public void lerpMotion(Vec3 vec3) {
+        this.setDeltaMovement(vec3);
     }
 
     public abstract void tick();

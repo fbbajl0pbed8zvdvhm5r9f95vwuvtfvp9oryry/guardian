@@ -7,6 +7,7 @@ import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayDeque;
+import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.function.BiConsumer;
@@ -495,6 +496,90 @@ public class BlockPos extends Vec3i {
         }
 
         return k;
+    }
+
+    public static Iterable<BlockPos> betweenCornersInDirection(AABB aABB, Vec3 vec3) {
+        Vec3 vec32 = aABB.getMinPosition();
+        int i = Mth.floor(vec32.x());
+        int j = Mth.floor(vec32.y());
+        int k = Mth.floor(vec32.z());
+        Vec3 vec33 = aABB.getMaxPosition();
+        int l = Mth.floor(vec33.x());
+        int m = Mth.floor(vec33.y());
+        int n = Mth.floor(vec33.z());
+        return betweenCornersInDirection(i, j, k, l, m, n, vec3);
+    }
+
+    public static Iterable<BlockPos> betweenCornersInDirection(BlockPos blockPos, BlockPos blockPos2, Vec3 vec3) {
+        return betweenCornersInDirection(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), vec3);
+    }
+
+    public static Iterable<BlockPos> betweenCornersInDirection(int i, int j, int k, int l, int m, int n, Vec3 vec3) {
+        int o = Math.min(i, l);
+        int p = Math.min(j, m);
+        int q = Math.min(k, n);
+        int r = Math.max(i, l);
+        int s = Math.max(j, m);
+        int t = Math.max(k, n);
+        int u = r - o;
+        int v = s - p;
+        int w = t - q;
+        int x = vec3.x >= 0.0 ? o : r;
+        int y = vec3.y >= 0.0 ? p : s;
+        int z = vec3.z >= 0.0 ? q : t;
+        List<Direction.Axis> list = Direction.axisStepOrder(vec3);
+        Direction.Axis axis = list.get(0);
+        Direction.Axis axis2 = list.get(1);
+        Direction.Axis axis3 = list.get(2);
+        Direction direction = vec3.get(axis) >= 0.0 ? axis.getPositive() : axis.getNegative();
+        Direction direction2 = vec3.get(axis2) >= 0.0 ? axis2.getPositive() : axis2.getNegative();
+        Direction direction3 = vec3.get(axis3) >= 0.0 ? axis3.getPositive() : axis3.getNegative();
+        int ab = axis.choose(u, v, w);
+        int bb = axis2.choose(u, v, w);
+        int cb = axis3.choose(u, v, w);
+        return () -> new AbstractIterator<BlockPos>() {
+            private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+            private int firstIndex;
+            private int secondIndex;
+            private int thirdIndex;
+            private boolean end;
+            private final int firstDirX = direction.getStepX();
+            private final int firstDirY = direction.getStepY();
+            private final int firstDirZ = direction.getStepZ();
+            private final int secondDirX = direction2.getStepX();
+            private final int secondDirY = direction2.getStepY();
+            private final int secondDirZ = direction2.getStepZ();
+            private final int thirdDirX = direction3.getStepX();
+            private final int thirdDirY = direction3.getStepY();
+            private final int thirdDirZ = direction3.getStepZ();
+
+            protected BlockPos computeNext() {
+                if (this.end) {
+                    return this.endOfData();
+                }
+
+                this.cursor
+                    .set(
+                        x + this.firstDirX * this.firstIndex + this.secondDirX * this.secondIndex + this.thirdDirX * this.thirdIndex,
+                        y + this.firstDirY * this.firstIndex + this.secondDirY * this.secondIndex + this.thirdDirY * this.thirdIndex,
+                        z + this.firstDirZ * this.firstIndex + this.secondDirZ * this.secondIndex + this.thirdDirZ * this.thirdIndex
+                    );
+                if (this.thirdIndex < cb) {
+                    this.thirdIndex++;
+                } else if (this.secondIndex < bb) {
+                    this.secondIndex++;
+                    this.thirdIndex = 0;
+                } else if (this.firstIndex < ab) {
+                    this.firstIndex++;
+                    this.thirdIndex = 0;
+                    this.secondIndex = 0;
+                } else {
+                    this.end = true;
+                }
+
+                return this.cursor;
+            }
+        };
     }
 
     public static class MutableBlockPos extends BlockPos {

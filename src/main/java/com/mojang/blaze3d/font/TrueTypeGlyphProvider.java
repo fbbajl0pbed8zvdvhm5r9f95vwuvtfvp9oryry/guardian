@@ -68,28 +68,28 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
     @Nullable
     @Override
-    public GlyphInfo getGlyph(int i) {
+    public GlyphInfo.Stitched getGlyph(int i) {
         TrueTypeGlyphProvider.GlyphEntry glyphEntry = this.glyphs.get(i);
         return glyphEntry != null ? this.getOrLoadGlyphInfo(i, glyphEntry) : null;
     }
 
-    private GlyphInfo getOrLoadGlyphInfo(int i, TrueTypeGlyphProvider.GlyphEntry glyphEntry) {
-        GlyphInfo glyphInfo = glyphEntry.glyph;
-        if (glyphInfo == null) {
+    private GlyphInfo.Stitched getOrLoadGlyphInfo(int i, TrueTypeGlyphProvider.GlyphEntry glyphEntry) {
+        GlyphInfo.Stitched stitched = glyphEntry.glyph;
+        if (stitched == null) {
             FT_Face fT_Face = this.validateFontOpen();
             synchronized (fT_Face) {
-                glyphInfo = glyphEntry.glyph;
-                if (glyphInfo == null) {
-                    glyphInfo = this.loadGlyph(i, fT_Face, glyphEntry.index);
-                    glyphEntry.glyph = glyphInfo;
+                stitched = glyphEntry.glyph;
+                if (stitched == null) {
+                    stitched = this.loadGlyph(i, fT_Face, glyphEntry.index);
+                    glyphEntry.glyph = stitched;
                 }
             }
         }
 
-        return glyphInfo;
+        return stitched;
     }
 
-    private GlyphInfo loadGlyph(int i, FT_Face fT_Face, int j) {
+    private GlyphInfo.Stitched loadGlyph(int i, FT_Face fT_Face, int j) {
         int k = FreeType.FT_Load_Glyph(fT_Face, j, 4194312);
         if (k != 0) {
             FreeTypeUtil.assertError(k, String.format(Locale.ROOT, "Loading glyph U+%06X", i));
@@ -137,7 +137,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    class Glyph implements GlyphInfo {
+    class Glyph implements GlyphInfo.Stitched {
         final int width;
         final int height;
         final float bearingX;
@@ -214,7 +214,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
     static class GlyphEntry {
         final int index;
         @Nullable
-        volatile GlyphInfo glyph;
+        volatile GlyphInfo.Stitched glyph;
 
         GlyphEntry(int i) {
             this.index = i;

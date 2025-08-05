@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
-import org.apache.commons.lang3.mutable.MutableInt;
 
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
@@ -46,14 +45,6 @@ public class GuiRenderState {
         }
 
         this.current = this.current.up;
-    }
-
-    public void down() {
-        if (this.current.down == null) {
-            this.current.down = new GuiRenderState.Node(this.current);
-        }
-
-        this.current = this.current.down;
     }
 
     public void submitItem(GuiItemRenderState guiItemRenderState) {
@@ -158,20 +149,18 @@ public class GuiRenderState {
         return this.itemModelIdentities;
     }
 
-    public void forEachElement(GuiRenderState.LayeredElementConsumer layeredElementConsumer, GuiRenderState.TraverseRange traverseRange) {
-        MutableInt mutableInt = new MutableInt(0);
+    public void forEachElement(Consumer<GuiElementRenderState> consumer, GuiRenderState.TraverseRange traverseRange) {
         this.traverse(node -> {
             if (node.elementStates != null || node.glyphStates != null) {
-                int i = mutableInt.incrementAndGet();
                 if (node.elementStates != null) {
                     for (GuiElementRenderState guiElementRenderState : node.elementStates) {
-                        layeredElementConsumer.accept(guiElementRenderState, i);
+                        consumer.accept(guiElementRenderState);
                     }
                 }
 
                 if (node.glyphStates != null) {
                     for (GuiElementRenderState guiElementRenderState2 : node.glyphStates) {
-                        layeredElementConsumer.accept(guiElementRenderState2, i);
+                        consumer.accept(guiElementRenderState2);
                     }
                 }
             }
@@ -243,10 +232,6 @@ public class GuiRenderState {
     }
 
     private void traverse(GuiRenderState.Node node, Consumer<GuiRenderState.Node> consumer) {
-        if (node.down != null) {
-            this.traverse(node.down, consumer);
-        }
-
         consumer.accept(node);
         if (node.up != null) {
             this.traverse(node.up, consumer);
@@ -261,18 +246,11 @@ public class GuiRenderState {
     }
 
     @Environment(EnvType.CLIENT)
-    public interface LayeredElementConsumer {
-        void accept(GuiElementRenderState guiElementRenderState, int i);
-    }
-
-    @Environment(EnvType.CLIENT)
     static class Node {
         @Nullable
         public final GuiRenderState.Node parent;
         @Nullable
         public GuiRenderState.Node up;
-        @Nullable
-        public GuiRenderState.Node down;
         @Nullable
         public List<GuiElementRenderState> elementStates;
         @Nullable

@@ -539,7 +539,7 @@ public class MineshaftPieces {
                         boolean bl4 = this.isReplaceableByStructures(blockState3);
                         if (!bl4 && this.canHangChainBelow(worldGenLevel, mutableBlockPos, blockState3)) {
                             worldGenLevel.setBlock(mutableBlockPos.setY(l + 1), this.type.getFenceState(), 2);
-                            fillColumnBetween(worldGenLevel, Blocks.CHAIN.defaultBlockState(), mutableBlockPos, l + 2, l + m);
+                            fillColumnBetween(worldGenLevel, Blocks.IRON_CHAIN.defaultBlockState(), mutableBlockPos, l + 2, l + m);
                             return;
                         }
 
@@ -1012,7 +1012,7 @@ public class MineshaftPieces {
             return !blockState.is(this.type.getPlanksState().getBlock())
                 && !blockState.is(this.type.getWoodState().getBlock())
                 && !blockState.is(this.type.getFenceState().getBlock())
-                && !blockState.is(Blocks.CHAIN);
+                && !blockState.is(Blocks.IRON_CHAIN);
         }
 
         @Override

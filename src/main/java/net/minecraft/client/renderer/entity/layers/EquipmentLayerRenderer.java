@@ -50,7 +50,7 @@ public class EquipmentLayerRenderer {
         int i,
         int j
     ) {
-        this.renderLayers(layerType, resourceKey, model, object, itemStack, poseStack, submitNodeCollector, i, null, j);
+        this.renderLayers(layerType, resourceKey, model, object, itemStack, poseStack, submitNodeCollector, i, null, j, 1);
     }
 
     public <S> void renderLayers(
@@ -63,25 +63,26 @@ public class EquipmentLayerRenderer {
         SubmitNodeCollector submitNodeCollector,
         int i,
         @Nullable ResourceLocation resourceLocation,
-        int j
+        int j,
+        int k
     ) {
         List<EquipmentClientInfo.Layer> list = this.equipmentAssets.get(resourceKey).getLayers(layerType);
         if (!list.isEmpty()) {
-            int k = DyedItemColor.getOrDefault(itemStack, 0);
+            int l = DyedItemColor.getOrDefault(itemStack, 0);
             boolean bl = itemStack.hasFoil();
-            int l = 1;
+            int m = k;
 
             for (EquipmentClientInfo.Layer layer : list) {
-                int m = getColorForLayer(layer, k);
-                if (m != 0) {
+                int n = getColorForLayer(layer, l);
+                if (n != 0) {
                     ResourceLocation resourceLocation2 = layer.usePlayerTexture() && resourceLocation != null
                         ? resourceLocation
                         : this.layerTextureLookup.apply(new EquipmentLayerRenderer.LayerTextureKey(layerType, layer));
                     submitNodeCollector.submitModel(
-                        model, object, poseStack, RenderType.armorCutoutNoCull(resourceLocation2), i, OverlayTexture.NO_OVERLAY, m, null, j, l++
+                        model, object, poseStack, RenderType.armorCutoutNoCull(resourceLocation2), i, OverlayTexture.NO_OVERLAY, n, null, j, m++
                     );
                     if (bl) {
-                        submitNodeCollector.submitModel(model, object, poseStack, RenderType.armorEntityGlint(), i, OverlayTexture.NO_OVERLAY, m, null, j, l++);
+                        submitNodeCollector.submitModel(model, object, poseStack, RenderType.armorEntityGlint(), i, OverlayTexture.NO_OVERLAY, n, null, j, m++);
                     }
 
                     bl = false;
@@ -93,7 +94,7 @@ public class EquipmentLayerRenderer {
                 TextureAtlasSprite textureAtlasSprite = this.trimSpriteLookup
                     .apply(new EquipmentLayerRenderer.TrimSpriteKey(armorTrim, layerType, resourceKey));
                 RenderType renderType = Sheets.armorTrimsSheet(armorTrim.pattern().value().decal());
-                submitNodeCollector.submitModel(model, object, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, -1, textureAtlasSprite, j, l++);
+                submitNodeCollector.submitModel(model, object, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, -1, textureAtlasSprite, j, m++);
             }
         }
     }

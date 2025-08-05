@@ -430,9 +430,11 @@ public class CreativeModeTabs {
                     output.accept(Items.CUT_COPPER);
                     output.accept(Items.CUT_COPPER_STAIRS);
                     output.accept(Items.CUT_COPPER_SLAB);
+                    Items.COPPER_BARS.forEach(output::accept);
                     output.accept(Items.COPPER_DOOR);
                     output.accept(Items.COPPER_TRAPDOOR);
                     output.accept(Items.COPPER_BULB);
+                    Items.COPPER_CHAIN.forEach(output::accept);
                     output.accept(Items.EXPOSED_COPPER);
                     output.accept(Items.EXPOSED_CHISELED_COPPER);
                     output.accept(Items.EXPOSED_COPPER_GRATE);
@@ -970,10 +972,13 @@ public class CreativeModeTabs {
                     (itemDisplayParameters, output) -> {
                         output.accept(Items.TORCH);
                         output.accept(Items.SOUL_TORCH);
+                        output.accept(Items.COPPER_TORCH);
                         output.accept(Items.REDSTONE_TORCH);
                         output.accept(Items.LANTERN);
                         output.accept(Items.SOUL_LANTERN);
+                        Items.COPPER_LANTERN.forEach(output::accept);
                         output.accept(Items.CHAIN);
+                        Items.COPPER_CHAIN.forEach(output::accept);
                         output.accept(Items.END_ROD);
                         output.accept(Items.SEA_LANTERN);
                         output.accept(Items.REDSTONE_LAMP);
@@ -1252,17 +1257,6 @@ public class CreativeModeTabs {
                     output.accept(Items.BARREL);
                     output.accept(Items.CHISELED_BOOKSHELF);
                     output.accept(Items.OAK_SHELF);
-                    output.accept(Items.SPRUCE_SHELF);
-                    output.accept(Items.BIRCH_SHELF);
-                    output.accept(Items.JUNGLE_SHELF);
-                    output.accept(Items.ACACIA_SHELF);
-                    output.accept(Items.DARK_OAK_SHELF);
-                    output.accept(Items.MANGROVE_SHELF);
-                    output.accept(Items.CHERRY_SHELF);
-                    output.accept(Items.PALE_OAK_SHELF);
-                    output.accept(Items.BAMBOO_SHELF);
-                    output.accept(Items.CRIMSON_SHELF);
-                    output.accept(Items.WARPED_SHELF);
                     output.accept(Items.FURNACE);
                     output.accept(Items.TRAPPED_CHEST);
                     output.accept(Items.JUKEBOX);
