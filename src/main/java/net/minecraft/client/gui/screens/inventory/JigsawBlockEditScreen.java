@@ -177,11 +177,6 @@ public class JigsawBlockEditScreen extends Screen {
         this.setInitialFocus(this.poolEdit);
     }
 
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderTransparentBackground(guiGraphics);
-    }
-
     public static boolean isValidResourceLocation(String string) {
         return ResourceLocation.tryParse(string) != null;
     }
@@ -192,6 +187,11 @@ public class JigsawBlockEditScreen extends Screen {
             && isValidResourceLocation(this.poolEdit.getValue());
         this.doneButton.active = bl;
         this.generateButton.active = bl;
+    }
+
+    @Override
+    public boolean isInGameUi() {
+        return true;
     }
 
     @Override

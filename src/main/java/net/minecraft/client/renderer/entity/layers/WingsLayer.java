@@ -51,7 +51,8 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
                     submitNodeCollector,
                     i,
                     resourceLocation,
-                    humanoidRenderState.outlineColor
+                    humanoidRenderState.outlineColor,
+                    0
                 );
             poseStack.popPose();
         }

@@ -109,7 +109,7 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         MeshDefinition meshDefinition2 = function.apply(cubeDeformation2);
         meshDefinition2.getRoot().retainExactParts(Set.of("body", "left_arm", "right_arm"));
         MeshDefinition meshDefinition3 = function.apply(cubeDeformation);
-        meshDefinition3.getRoot().retainExactParts(Set.of("left_leg", "right_leg"));
+        meshDefinition3.getRoot().retainExactParts(Set.of("left_leg", "right_leg", "body"));
         MeshDefinition meshDefinition4 = function.apply(cubeDeformation2);
         meshDefinition4.getRoot().retainExactParts(Set.of("left_leg", "right_leg"));
         return new ArmorModelSet<>(meshDefinition, meshDefinition2, meshDefinition3, meshDefinition4);

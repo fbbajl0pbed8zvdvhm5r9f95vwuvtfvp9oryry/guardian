@@ -21,7 +21,7 @@ import org.slf4j.Logger;
 public class LevelLoadTracker implements LevelLoadListener {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final long CLIENT_WAIT_TIMEOUT_MS = TimeUnit.SECONDS.toMillis(30L);
-    private static final long CLOSE_DELAY_MS = 500L;
+    public static final long LEVEL_LOAD_CLOSE_DELAY_MS = 500L;
     private final LevelLoadProgressTracker serverProgressTracker = new LevelLoadProgressTracker(true);
     @Nullable
     private ChunkLoadStatusView serverChunkStatusView;
@@ -29,6 +29,15 @@ public class LevelLoadTracker implements LevelLoadListener {
     private volatile LevelLoadListener.Stage serverStage;
     @Nullable
     private LevelLoadTracker.ClientState clientState;
+    private final long closeDelayMs;
+
+    public LevelLoadTracker() {
+        this(0L);
+    }
+
+    public LevelLoadTracker(long l) {
+        this.closeDelayMs = l;
+    }
 
     public void setServerChunkStatusView(ChunkLoadStatusView chunkLoadStatusView) {
         this.serverChunkStatusView = chunkLoadStatusView;
@@ -45,7 +54,7 @@ public class LevelLoadTracker implements LevelLoadListener {
     }
 
     public boolean isLevelReady() {
-        return this.clientState instanceof LevelLoadTracker.ClientLevelReady(long l) && Util.getMillis() >= l + 500L;
+        return this.clientState instanceof LevelLoadTracker.ClientLevelReady(long l) && Util.getMillis() >= l + this.closeDelayMs;
     }
 
     public void loadingPacketsReceived() {

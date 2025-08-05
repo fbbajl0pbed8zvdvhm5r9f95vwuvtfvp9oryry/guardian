@@ -31,6 +31,9 @@ public class Vec3 implements Position {
         }
     };
     public static final Vec3 ZERO = new Vec3(0.0, 0.0, 0.0);
+    public static final Vec3 X_AXIS = new Vec3(1.0, 0.0, 0.0);
+    public static final Vec3 Y_AXIS = new Vec3(0.0, 1.0, 0.0);
+    public static final Vec3 Z_AXIS = new Vec3(0.0, 0.0, 1.0);
     public final double x;
     public final double y;
     public final double z;

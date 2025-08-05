@@ -120,6 +120,11 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     @Override
+    public boolean isInGameUi() {
+        return true;
+    }
+
+    @Override
     public boolean keyPressed(int i, int j, int k) {
         if (this.commandSuggestions.keyPressed(i, j, k)) {
             return true;
@@ -161,11 +166,6 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         }
 
         this.commandSuggestions.render(guiGraphics, i, j);
-    }
-
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderTransparentBackground(guiGraphics);
     }
 }
 

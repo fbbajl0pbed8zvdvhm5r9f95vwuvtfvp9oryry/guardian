@@ -10,12 +10,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
 public final class Style {
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
-    public static final ResourceLocation DEFAULT_FONT = ResourceLocation.withDefaultNamespace("default");
     @Nullable
     final TextColor color;
     @Nullable
@@ -37,7 +35,7 @@ public final class Style {
     @Nullable
     final String insertion;
     @Nullable
-    final ResourceLocation font;
+    final FontDescription font;
 
     private static Style create(
         Optional<TextColor> optional,
@@ -50,7 +48,7 @@ public final class Style {
         Optional<ClickEvent> optional8,
         Optional<HoverEvent> optional9,
         Optional<String> optional10,
-        Optional<ResourceLocation> optional11
+        Optional<FontDescription> optional11
     ) {
         Style style = new Style(
             optional.orElse(null),
@@ -79,7 +77,7 @@ public final class Style {
         @Nullable ClickEvent clickEvent,
         @Nullable HoverEvent hoverEvent,
         @Nullable String string,
-        @Nullable ResourceLocation resourceLocation
+        @Nullable FontDescription fontDescription
     ) {
         this.color = textColor;
         this.shadowColor = integer;
@@ -91,7 +89,7 @@ public final class Style {
         this.clickEvent = clickEvent;
         this.hoverEvent = hoverEvent;
         this.insertion = string;
-        this.font = resourceLocation;
+        this.font = fontDescription;
     }
 
     @Nullable
@@ -143,8 +141,8 @@ public final class Style {
         return this.insertion;
     }
 
-    public ResourceLocation getFont() {
-        return this.font != null ? this.font : DEFAULT_FONT;
+    public FontDescription getFont() {
+        return this.font != null ? this.font : FontDescription.DEFAULT;
     }
 
     private static <T> Style checkEmptyAfterChange(Style style, @Nullable T object, @Nullable T object2) {
@@ -379,8 +377,8 @@ public final class Style {
             );
     }
 
-    public Style withFont(@Nullable ResourceLocation resourceLocation) {
-        return Objects.equals(this.font, resourceLocation)
+    public Style withFont(@Nullable FontDescription fontDescription) {
+        return Objects.equals(this.font, fontDescription)
             ? this
             : checkEmptyAfterChange(
                 new Style(
@@ -394,10 +392,10 @@ public final class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    resourceLocation
+                    fontDescription
                 ),
                 this.font,
-                resourceLocation
+                fontDescription
             );
     }
 
@@ -635,7 +633,7 @@ public final class Style {
                     ClickEvent.CODEC.optionalFieldOf("click_event").forGetter(style -> Optional.ofNullable(style.clickEvent)),
                     HoverEvent.CODEC.optionalFieldOf("hover_event").forGetter(style -> Optional.ofNullable(style.hoverEvent)),
                     Codec.STRING.optionalFieldOf("insertion").forGetter(style -> Optional.ofNullable(style.insertion)),
-                    ResourceLocation.CODEC.optionalFieldOf("font").forGetter(style -> Optional.ofNullable(style.font))
+                    FontDescription.CODEC.optionalFieldOf("font").forGetter(style -> Optional.ofNullable(style.font))
                 )
                 .apply(instance, Style::create)
         );

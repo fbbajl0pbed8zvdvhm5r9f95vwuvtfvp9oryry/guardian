@@ -84,6 +84,7 @@ import net.minecraft.util.datafix.fixes.ChunkTicketUnpackPosFix;
 import net.minecraft.util.datafix.fixes.ChunkToProtochunkFix;
 import net.minecraft.util.datafix.fixes.ColorlessShulkerEntityFix;
 import net.minecraft.util.datafix.fixes.ContainerBlockEntityLockPredicateFix;
+import net.minecraft.util.datafix.fixes.CopperGolemWeatherStateFix;
 import net.minecraft.util.datafix.fixes.CriteriaRenameFix;
 import net.minecraft.util.datafix.fixes.CustomModelDataExpandFix;
 import net.minecraft.util.datafix.fixes.DecoratedPotFieldRenameFix;
@@ -1564,6 +1565,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new AddNewChoices(schema271, "Added Copper Golem Statue Block Entity", References.BLOCK_ENTITY));
         Schema schema272 = dataFixerBuilder.addSchema(4533, V4533::new);
         dataFixerBuilder.addFixer(new AddNewChoices(schema272, "Added Shelf", References.BLOCK_ENTITY));
+        Schema schema273 = dataFixerBuilder.addSchema(4535, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new CopperGolemWeatherStateFix(schema273));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

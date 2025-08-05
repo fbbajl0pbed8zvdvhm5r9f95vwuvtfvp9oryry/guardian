@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -21,8 +22,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public interface BlockGetter extends LevelHeightAccessor {
-    int MAX_BLOCK_ITERATIONS_ALONG_TRAVEL = 16;
-
     @Nullable
     BlockEntity getBlockEntity(BlockPos blockPos);
 
@@ -188,7 +187,7 @@ public interface BlockGetter extends LevelHeightAccessor {
 
     static boolean forEachBlockIntersectedBetween(Vec3 vec3, Vec3 vec32, AABB aABB, BlockGetter.BlockStepVisitor blockStepVisitor) {
         Vec3 vec33 = vec32.subtract(vec3);
-        if (vec33.lengthSqr() < Mth.square(0.99999F)) {
+        if (vec33.lengthSqr() < Mth.square(1.0E-5F)) {
             for (BlockPos blockPos : BlockPos.betweenClosed(aABB)) {
                 if (!blockStepVisitor.visit(blockPos, 0)) {
                     return false;
@@ -198,15 +197,22 @@ public interface BlockGetter extends LevelHeightAccessor {
             return true;
         } else {
             LongSet longSet = new LongOpenHashSet();
-            Vec3 vec34 = aABB.getMinPosition();
-            Vec3 vec35 = vec34.subtract(vec33);
-            int i = addCollisionsAlongTravel(longSet, vec35, vec34, aABB, blockStepVisitor);
+
+            for (BlockPos blockPos2 : BlockPos.betweenCornersInDirection(aABB.move(vec33.scale(-1.0)), vec33)) {
+                if (!blockStepVisitor.visit(blockPos2, 0)) {
+                    return false;
+                }
+
+                longSet.add(blockPos2.asLong());
+            }
+
+            int i = addCollisionsAlongTravel(longSet, vec33, aABB, blockStepVisitor);
             if (i < 0) {
                 return false;
             }
 
-            for (BlockPos blockPos2 : BlockPos.betweenClosed(aABB)) {
-                if (!longSet.contains(blockPos2.asLong()) && !blockStepVisitor.visit(blockPos2, i + 1)) {
+            for (BlockPos blockPos3 : BlockPos.betweenCornersInDirection(aABB, vec33)) {
+                if (longSet.add(blockPos3.asLong()) && !blockStepVisitor.visit(blockPos3, i + 1)) {
                     return false;
                 }
             }
@@ -215,67 +221,80 @@ public interface BlockGetter extends LevelHeightAccessor {
         }
     }
 
-    private static int addCollisionsAlongTravel(LongSet longSet, Vec3 vec3, Vec3 vec32, AABB aABB, BlockGetter.BlockStepVisitor blockStepVisitor) {
-        Vec3 vec33 = vec32.subtract(vec3);
-        int i = Mth.floor(vec3.x);
-        int j = Mth.floor(vec3.y);
-        int k = Mth.floor(vec3.z);
-        int l = Mth.sign(vec33.x);
-        int m = Mth.sign(vec33.y);
-        int n = Mth.sign(vec33.z);
-        double d = l == 0 ? Double.MAX_VALUE : l / vec33.x;
-        double e = m == 0 ? Double.MAX_VALUE : m / vec33.y;
-        double f = n == 0 ? Double.MAX_VALUE : n / vec33.z;
-        double g = d * (l > 0 ? 1.0 - Mth.frac(vec3.x) : Mth.frac(vec3.x));
-        double h = e * (m > 0 ? 1.0 - Mth.frac(vec3.y) : Mth.frac(vec3.y));
-        double o = f * (n > 0 ? 1.0 - Mth.frac(vec3.z) : Mth.frac(vec3.z));
-        int p = 0;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    private static int addCollisionsAlongTravel(LongSet longSet, Vec3 vec3, AABB aABB, BlockGetter.BlockStepVisitor blockStepVisitor) {
+        double d = aABB.getXsize();
+        double e = aABB.getYsize();
+        double f = aABB.getZsize();
+        Vec3i vec3i = getFurthestCorner(vec3);
+        Vec3 vec32 = aABB.getCenter();
+        Vec3 vec33 = new Vec3(vec32.x() + d * 0.5 * vec3i.getX(), vec32.y() + e * 0.5 * vec3i.getY(), vec32.z() + f * 0.5 * vec3i.getZ());
+        Vec3 vec34 = vec33.subtract(vec3);
+        int i = Mth.floor(vec34.x);
+        int j = Mth.floor(vec34.y);
+        int k = Mth.floor(vec34.z);
+        int l = Mth.sign(vec3.x);
+        int m = Mth.sign(vec3.y);
+        int n = Mth.sign(vec3.z);
+        double g = l == 0 ? Double.MAX_VALUE : l / vec3.x;
+        double h = m == 0 ? Double.MAX_VALUE : m / vec3.y;
+        double o = n == 0 ? Double.MAX_VALUE : n / vec3.z;
+        double p = g * (l > 0 ? 1.0 - Mth.frac(vec34.x) : Mth.frac(vec34.x));
+        double q = h * (m > 0 ? 1.0 - Mth.frac(vec34.y) : Mth.frac(vec34.y));
+        double r = o * (n > 0 ? 1.0 - Mth.frac(vec34.z) : Mth.frac(vec34.z));
+        int s = 0;
 
-        while (g <= 1.0 || h <= 1.0 || o <= 1.0) {
-            if (g < h) {
-                if (g < o) {
+        while (p <= 1.0 || q <= 1.0 || r <= 1.0) {
+            if (p < q) {
+                if (p < r) {
                     i += l;
-                    g += d;
+                    p += g;
                 } else {
                     k += n;
-                    o += f;
+                    r += o;
                 }
-            } else if (h < o) {
+            } else if (q < r) {
                 j += m;
-                h += e;
+                q += h;
             } else {
                 k += n;
-                o += f;
+                r += o;
             }
 
-            if (p++ > 16) {
-                break;
-            }
-
-            Optional<Vec3> optional = AABB.clip(i, j, k, i + 1, j + 1, k + 1, vec3, vec32);
+            Optional<Vec3> optional = AABB.clip(i, j, k, i + 1, j + 1, k + 1, vec34, vec33);
             if (!optional.isEmpty()) {
-                Vec3 vec34 = optional.get();
-                double q = Mth.clamp(vec34.x, i + 1.0E-5F, i + 1.0 - 1.0E-5F);
-                double r = Mth.clamp(vec34.y, j + 1.0E-5F, j + 1.0 - 1.0E-5F);
-                double s = Mth.clamp(vec34.z, k + 1.0E-5F, k + 1.0 - 1.0E-5F);
-                int t = Mth.floor(q + aABB.getXsize());
-                int u = Mth.floor(r + aABB.getYsize());
-                int v = Mth.floor(s + aABB.getZsize());
+                s++;
+                Vec3 vec35 = optional.get();
+                double t = Mth.clamp(vec35.x, i + 1.0E-5F, i + 1.0 - 1.0E-5F);
+                double u = Mth.clamp(vec35.y, j + 1.0E-5F, j + 1.0 - 1.0E-5F);
+                double v = Mth.clamp(vec35.z, k + 1.0E-5F, k + 1.0 - 1.0E-5F);
+                int w = Mth.floor(t - d * vec3i.getX());
+                int x = Mth.floor(u - e * vec3i.getY());
+                int y = Mth.floor(v - f * vec3i.getZ());
+                int z = s;
 
-                for (int w = i; w <= t; w++) {
-                    for (int x = j; x <= u; x++) {
-                        for (int y = k; y <= v; y++) {
-                            if (longSet.add(BlockPos.asLong(w, x, y)) && !blockStepVisitor.visit(mutableBlockPos.set(w, x, y), p)) {
-                                return -1;
-                            }
-                        }
+                for (BlockPos blockPos : BlockPos.betweenCornersInDirection(i, j, k, w, x, y, vec3)) {
+                    if (longSet.add(blockPos.asLong()) && !blockStepVisitor.visit(blockPos, z)) {
+                        return -1;
                     }
                 }
             }
         }
 
-        return p;
+        return s;
+    }
+
+    private static Vec3i getFurthestCorner(Vec3 vec3) {
+        double d = Math.abs(Vec3.X_AXIS.dot(vec3));
+        double e = Math.abs(Vec3.Y_AXIS.dot(vec3));
+        double f = Math.abs(Vec3.Z_AXIS.dot(vec3));
+        int i = vec3.x >= 0.0 ? 1 : -1;
+        int j = vec3.y >= 0.0 ? 1 : -1;
+        int k = vec3.z >= 0.0 ? 1 : -1;
+        if (d <= e && d <= f) {
+            return new Vec3i(-i, -k, j);
+        } else {
+            return e <= f ? new Vec3i(k, -j, -i) : new Vec3i(-j, i, -k);
+        }
     }
 
     @FunctionalInterface

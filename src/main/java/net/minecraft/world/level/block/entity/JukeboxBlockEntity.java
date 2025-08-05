@@ -122,6 +122,13 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     }
 
     @Override
+    public void setRemoved() {
+        super.setRemoved();
+        this.level.gameEvent(GameEvent.JUKEBOX_STOP_PLAY, this.getBlockPos(), GameEvent.Context.of(this.getBlockState()));
+        this.level.levelEvent(1011, this.getBlockPos(), 0);
+    }
+
+    @Override
     public int getMaxStackSize() {
         return 1;
     }

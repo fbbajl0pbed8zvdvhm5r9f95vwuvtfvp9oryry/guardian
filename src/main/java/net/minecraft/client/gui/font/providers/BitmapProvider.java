@@ -46,7 +46,7 @@ public class BitmapProvider implements GlyphProvider {
 
     @Nullable
     @Override
-    public GlyphInfo getGlyph(int i) {
+    public GlyphInfo.Stitched getGlyph(int i) {
         return this.glyphs.get(i);
     }
 
@@ -180,7 +180,7 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements GlyphInfo {
+    record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements GlyphInfo.Stitched {
         @Override
         public float getAdvance() {
             return this.advance;

@@ -176,7 +176,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         private final JoinMultiplayerScreen screen;
         protected final Minecraft minecraft;
         protected final LanServer serverData;
-        private long lastClickTime;
 
         protected NetworkServerEntry(JoinMultiplayerScreen joinMultiplayerScreen, LanServer lanServer) {
             this.screen = joinMultiplayerScreen;

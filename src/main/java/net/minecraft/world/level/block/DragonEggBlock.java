@@ -54,7 +54,7 @@ public class DragonEggBlock extends FallingBlock {
                 level.random.nextInt(8) - level.random.nextInt(8),
                 level.random.nextInt(16) - level.random.nextInt(16)
             );
-            if (level.getBlockState(blockPos2).isAir() && worldBorder.isWithinBounds(blockPos2)) {
+            if (level.getBlockState(blockPos2).isAir() && worldBorder.isWithinBounds(blockPos2) && !level.isOutsideBuildHeight(blockPos2)) {
                 if (level.isClientSide()) {
                     for (int j = 0; j < 128; j++) {
                         double d = level.random.nextDouble();

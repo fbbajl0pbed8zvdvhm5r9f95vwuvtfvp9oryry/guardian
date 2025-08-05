@@ -1,10 +1,7 @@
-package net.minecraft.client.resources.model;
+package net.minecraft.data;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 
-@Environment(EnvType.CLIENT)
 public class AtlasIds {
     public static final ResourceLocation ARMOR_TRIMS = ResourceLocation.withDefaultNamespace("armor_trims");
     public static final ResourceLocation BANNER_PATTERNS = ResourceLocation.withDefaultNamespace("banner_patterns");

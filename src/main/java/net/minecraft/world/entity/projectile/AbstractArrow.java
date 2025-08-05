@@ -142,10 +142,10 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     @Override
-    public void lerpMotion(double d, double e, double f) {
-        super.lerpMotion(d, e, f);
+    public void lerpMotion(Vec3 vec3) {
+        super.lerpMotion(vec3);
         this.life = 0;
-        if (this.isInGround() && Mth.lengthSquared(d, e, f) > 0.0) {
+        if (this.isInGround() && vec3.lengthSqr() > 0.0) {
             this.setInGround(false);
         }
     }

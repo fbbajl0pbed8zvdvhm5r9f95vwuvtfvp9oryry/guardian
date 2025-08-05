@@ -125,7 +125,7 @@ public class DebugScreenOverlay {
     }
 
     public void render(GuiGraphics guiGraphics) {
-        if (this.minecraft.isGameLoadFinished()) {
+        if (this.minecraft.isGameLoadFinished() && (!this.minecraft.options.hideGui || this.minecraft.screen != null)) {
             Collection<ResourceLocation> collection = this.minecraft.debugEntries.getCurrentlyEnabled();
             if (!collection.isEmpty()) {
                 guiGraphics.nextStratum();
@@ -351,7 +351,8 @@ public class DebugScreenOverlay {
 
     public boolean showDebugScreen() {
         DebugScreenEntryList debugScreenEntryList = this.minecraft.debugEntries;
-        return (debugScreenEntryList.isF3Visible() || !debugScreenEntryList.getCurrentlyEnabled().isEmpty()) && !this.minecraft.options.hideGui;
+        return (debugScreenEntryList.isF3Visible() || !debugScreenEntryList.getCurrentlyEnabled().isEmpty())
+            && (!this.minecraft.options.hideGui || this.minecraft.screen != null);
     }
 
     public boolean showProfilerChart() {

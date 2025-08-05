@@ -340,13 +340,12 @@ public abstract class AbstractMinecart extends VehicleEntity {
     @Override
     public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
         super.recreateFromPacket(clientboundAddEntityPacket);
-        Vec3 vec3 = this.getDeltaMovement();
-        this.behavior.lerpMotion(vec3.x, vec3.y, vec3.z);
+        this.behavior.lerpMotion(this.getDeltaMovement());
     }
 
     @Override
-    public void lerpMotion(double d, double e, double f) {
-        this.behavior.lerpMotion(d, e, f);
+    public void lerpMotion(Vec3 vec3) {
+        this.behavior.lerpMotion(vec3);
     }
 
     protected void moveAlongTrack(ServerLevel serverLevel) {

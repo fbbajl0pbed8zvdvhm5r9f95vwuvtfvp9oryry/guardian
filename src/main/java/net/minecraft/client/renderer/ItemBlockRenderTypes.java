@@ -24,10 +24,12 @@ public class ItemBlockRenderTypes {
         ChunkSectionLayer chunkSectionLayer2 = ChunkSectionLayer.CUTOUT_MIPPED;
         hashMap.put(Blocks.GRASS_BLOCK, chunkSectionLayer2);
         hashMap.put(Blocks.IRON_BARS, chunkSectionLayer2);
+        Blocks.COPPER_BARS.forEach(block -> hashMap.put(block, chunkSectionLayer2));
         hashMap.put(Blocks.GLASS_PANE, chunkSectionLayer2);
         hashMap.put(Blocks.TRIPWIRE_HOOK, chunkSectionLayer2);
         hashMap.put(Blocks.HOPPER, chunkSectionLayer2);
-        hashMap.put(Blocks.CHAIN, chunkSectionLayer2);
+        hashMap.put(Blocks.IRON_CHAIN, chunkSectionLayer2);
+        Blocks.COPPER_CHAIN.forEach(block -> hashMap.put(block, chunkSectionLayer2));
         hashMap.put(Blocks.JUNGLE_LEAVES, chunkSectionLayer2);
         hashMap.put(Blocks.OAK_LEAVES, chunkSectionLayer2);
         hashMap.put(Blocks.SPRUCE_LEAVES, chunkSectionLayer2);
@@ -98,6 +100,8 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.WALL_TORCH, chunkSectionLayer3);
         hashMap.put(Blocks.SOUL_TORCH, chunkSectionLayer3);
         hashMap.put(Blocks.SOUL_WALL_TORCH, chunkSectionLayer3);
+        hashMap.put(Blocks.COPPER_TORCH, chunkSectionLayer3);
+        hashMap.put(Blocks.COPPER_WALL_TORCH, chunkSectionLayer3);
         hashMap.put(Blocks.FIRE, chunkSectionLayer3);
         hashMap.put(Blocks.SOUL_FIRE, chunkSectionLayer3);
         hashMap.put(Blocks.SPAWNER, chunkSectionLayer3);
@@ -259,6 +263,7 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.STONECUTTER, chunkSectionLayer3);
         hashMap.put(Blocks.LANTERN, chunkSectionLayer3);
         hashMap.put(Blocks.SOUL_LANTERN, chunkSectionLayer3);
+        Blocks.COPPER_LANTERN.forEach(block -> hashMap.put(block, chunkSectionLayer3));
         hashMap.put(Blocks.CAMPFIRE, chunkSectionLayer3);
         hashMap.put(Blocks.SOUL_CAMPFIRE, chunkSectionLayer3);
         hashMap.put(Blocks.SWEET_BERRY_BUSH, chunkSectionLayer3);

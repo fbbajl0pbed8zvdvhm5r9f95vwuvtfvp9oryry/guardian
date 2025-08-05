@@ -1,5 +1,6 @@
 package net.minecraft.core;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterators;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -44,6 +45,8 @@ public enum Direction implements StringRepresentable {
     public static final Codec<Direction> LEGACY_ID_CODEC = Codec.BYTE.xmap(Direction::from3DDataValue, direction -> (byte)direction.get3DDataValue());
     @Deprecated
     public static final Codec<Direction> LEGACY_ID_CODEC_2D = Codec.BYTE.xmap(Direction::from2DDataValue, direction -> (byte)direction.get2DDataValue());
+    private static final ImmutableList<Direction.Axis> YXZ_AXIS_ORDER = ImmutableList.of(Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z);
+    private static final ImmutableList<Direction.Axis> YZX_AXIS_ORDER = ImmutableList.of(Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X);
     private final int data3d;
     private final int oppositeIndex;
     private final int data2d;
@@ -370,6 +373,10 @@ public enum Direction implements StringRepresentable {
         }
 
         throw new IllegalArgumentException("No such direction: " + axisDirection + " " + axis);
+    }
+
+    public static ImmutableList<Direction.Axis> axisStepOrder(Vec3 vec3) {
+        return Math.abs(vec3.x) < Math.abs(vec3.z) ? YZX_AXIS_ORDER : YXZ_AXIS_ORDER;
     }
 
     public Vec3i getUnitVec3i() {

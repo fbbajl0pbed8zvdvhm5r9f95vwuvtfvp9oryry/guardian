@@ -10,8 +10,6 @@ import net.minecraft.world.level.block.WeatheringCopper;
 public class CopperGolemRenderState extends ArmedEntityRenderState {
     public WeatheringCopper.WeatherState weathering = WeatheringCopper.WeatherState.UNAFFECTED;
     public CopperGolemState copperGolemState = CopperGolemState.IDLE;
-    public final AnimationState walkAnimationState = new AnimationState();
-    public final AnimationState walkWithItemAnimationState = new AnimationState();
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState interactionGetItem = new AnimationState();
     public final AnimationState interactionGetNoItem = new AnimationState();

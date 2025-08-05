@@ -153,6 +153,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     public final S createRenderState(T entity, float f) {
         S entityRenderState = this.createRenderState();
         this.extractRenderState(entity, entityRenderState, f);
+        this.finalizeRenderState(entity, entityRenderState);
         return entityRenderState;
     }
 
@@ -254,6 +255,11 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         }
 
         entityRenderState.lightCoords = this.getPackedLightCoords(entity, f);
+    }
+
+    protected void finalizeRenderState(T entity, S entityRenderState) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Level level = entity.level();
         this.extractShadow(entityRenderState, minecraft, level);
     }
 

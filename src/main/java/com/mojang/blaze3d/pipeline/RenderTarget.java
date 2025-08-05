@@ -19,8 +19,6 @@ public abstract class RenderTarget {
     private static int UNNAMED_RENDER_TARGETS = 0;
     public int width;
     public int height;
-    public int viewWidth;
-    public int viewHeight;
     protected final String label;
     public final boolean useDepth;
     @Nullable
@@ -87,8 +85,6 @@ public abstract class RenderTarget {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         int k = gpuDevice.getMaxTextureSize();
         if (i > 0 && i <= k && j > 0 && j <= k) {
-            this.viewWidth = i;
-            this.viewHeight = j;
             this.width = i;
             this.height = j;
             if (this.useDepth) {

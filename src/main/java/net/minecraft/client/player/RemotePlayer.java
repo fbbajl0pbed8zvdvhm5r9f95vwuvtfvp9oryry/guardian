@@ -81,8 +81,8 @@ public class RemotePlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void lerpMotion(double d, double e, double f) {
-        this.lerpDeltaMovement = new Vec3(d, e, f);
+    public void lerpMotion(Vec3 vec3) {
+        this.lerpDeltaMovement = vec3;
         this.lerpDeltaMovementSteps = this.getType().updateInterval() + 1;
     }
 

@@ -117,6 +117,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     protected void entityInside(Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
+        insideBlockEffectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
         insideBlockEffectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
         insideBlockEffectApplier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
     }

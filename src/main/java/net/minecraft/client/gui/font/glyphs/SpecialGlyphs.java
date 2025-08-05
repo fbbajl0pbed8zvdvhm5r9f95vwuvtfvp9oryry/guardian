@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.GlyphStitcher;
 
 @Environment(EnvType.CLIENT)
-public enum SpecialGlyphs implements GlyphInfo {
+public enum SpecialGlyphs implements GlyphInfo.Stitched {
     WHITE(() -> generate(5, 8, (i, j) -> -1)),
     MISSING(() -> {
         int i = 5;

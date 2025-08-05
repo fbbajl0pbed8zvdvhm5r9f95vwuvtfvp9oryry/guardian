@@ -29,7 +29,7 @@ public class LanternBlock extends Block implements SimpleWaterloggedBlock {
     private static final VoxelShape SHAPE_HANGING = SHAPE_STANDING.move(0.0, 0.0625, 0.0).optimize();
 
     @Override
-    public MapCodec<LanternBlock> codec() {
+    public MapCodec<? extends LanternBlock> codec() {
         return CODEC;
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.MapTextureManager;
 import net.minecraft.client.resources.model.AtlasManager;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapId;
@@ -26,7 +27,7 @@ public class MapRenderer {
     private final MapTextureManager mapTextureManager;
 
     public MapRenderer(AtlasManager atlasManager, MapTextureManager mapTextureManager) {
-        this.decorationSprites = atlasManager.getAtlas(Sheets.MAP_DECORATIONS_SHEET);
+        this.decorationSprites = atlasManager.getAtlasOrThrow(AtlasIds.MAP_DECORATIONS);
         this.mapTextureManager = mapTextureManager;
     }
 

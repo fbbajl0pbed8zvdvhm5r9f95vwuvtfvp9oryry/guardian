@@ -37,7 +37,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.SpriteLoader;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.core.BlockPos;
@@ -47,6 +46,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -97,6 +97,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, CampfireSmokeParticle.SignalProvider::new);
         this.register(ParticleTypes.CLOUD, PlayerCloudParticle.Provider::new);
         this.register(ParticleTypes.COMPOSTER, SuspendedTownParticle.ComposterFillProvider::new);
+        this.register(ParticleTypes.COPPER_FIRE_FLAME, FlameParticle.Provider::new);
         this.register(ParticleTypes.CRIT, CritParticle.Provider::new);
         this.register(ParticleTypes.CURRENT_DOWN, WaterCurrentDownParticle.Provider::new);
         this.register(ParticleTypes.DAMAGE_INDICATOR, CritParticle.DamageIndicatorProvider::new);
@@ -253,7 +254,7 @@ public class ParticleEngine implements PreparableReloadListener {
                     return Util.sequence(list);
                 }
             );
-        CompletableFuture<SpriteLoader.Preparations> completableFuture2 = sharedState.get(AtlasManager.PENDING_STITCH).get(TextureAtlas.LOCATION_PARTICLES);
+        CompletableFuture<SpriteLoader.Preparations> completableFuture2 = sharedState.get(AtlasManager.PENDING_STITCH).get(AtlasIds.PARTICLES);
         return CompletableFuture.allOf(completableFuture, completableFuture2).thenCompose(preparationBarrier::wait).thenAcceptAsync(void_ -> {
             this.clearParticles();
             ProfilerFiller profilerFiller = Profiler.get();
@@ -345,7 +346,7 @@ public class ParticleEngine implements PreparableReloadListener {
 
     public void tick() {
         this.particles.forEach((particleRenderType, queue) -> {
-            Profiler.get().push(particleRenderType.toString());
+            Profiler.get().push(particleRenderType.name());
             this.tickParticleList(queue);
             Profiler.get().pop();
         });

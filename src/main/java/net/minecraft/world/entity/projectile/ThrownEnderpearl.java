@@ -87,7 +87,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
             }
         }
 
-        return null;
+        return serverLevel.getServer().getPlayerList().getPlayer(uUID);
     }
 
     @Override
@@ -172,23 +172,31 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
-        int i = SectionPos.blockToSectionCoord(this.position().x());
-        int j = SectionPos.blockToSectionCoord(this.position().z());
-        Entity entity = this.getOwner();
-        if (entity instanceof ServerPlayer serverPlayer
-            && !entity.isAlive()
-            && serverPlayer.level().getGameRules().getBoolean(GameRules.RULE_ENDER_PEARLS_VANISH_ON_DEATH)) {
-            this.discard();
+        if (this.level() instanceof ServerLevel serverLevel) {
+            int var7 = SectionPos.blockToSectionCoord(this.position().x());
+            int j = SectionPos.blockToSectionCoord(this.position().z());
+            Entity entity = this.owner != null ? findOwnerInAnyDimension(serverLevel, this.owner.getUUID()) : null;
+            if (entity instanceof ServerPlayer serverPlayer
+                && !entity.isAlive()
+                && serverPlayer.level().getGameRules().getBoolean(GameRules.RULE_ENDER_PEARLS_VANISH_ON_DEATH)) {
+                this.discard();
+            } else {
+                super.tick();
+            }
+
+            if (this.isAlive()) {
+                BlockPos blockPos = BlockPos.containing(this.position());
+                if ((
+                        --this.ticketTimer <= 0L
+                            || var7 != SectionPos.blockToSectionCoord(blockPos.getX())
+                            || j != SectionPos.blockToSectionCoord(blockPos.getZ())
+                    )
+                    && entity instanceof ServerPlayer serverPlayer2) {
+                    this.ticketTimer = serverPlayer2.registerAndUpdateEnderPearlTicket(this);
+                }
+            }
         } else {
             super.tick();
-        }
-
-        if (this.isAlive()) {
-            BlockPos blockPos = BlockPos.containing(this.position());
-            if ((--this.ticketTimer <= 0L || i != SectionPos.blockToSectionCoord(blockPos.getX()) || j != SectionPos.blockToSectionCoord(blockPos.getZ()))
-                && entity instanceof ServerPlayer serverPlayer2) {
-                this.ticketTimer = serverPlayer2.registerAndUpdateEnderPearlTicket(this);
-            }
         }
     }
 

@@ -52,7 +52,7 @@ public class UnihexProvider implements GlyphProvider {
 
     @Nullable
     @Override
-    public GlyphInfo getGlyph(int i) {
+    public GlyphInfo.Stitched getGlyph(int i) {
         return this.glyphs.get(i);
     }
 
@@ -300,7 +300,7 @@ public class UnihexProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    record Glyph(UnihexProvider.LineData contents, int left, int right) implements GlyphInfo {
+    record Glyph(UnihexProvider.LineData contents, int left, int right) implements GlyphInfo.Stitched {
         public int width() {
             return this.right - this.left + 1;
         }
@@ -346,7 +346,7 @@ public class UnihexProvider implements GlyphProvider {
                         intBuffer.rewind();
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(gpuTexture, intBuffer, NativeImage.Format.RGBA, 0, 0, i, j, Glyph.this.width(), 16);
+                            .writeToTexture(gpuTexture, MemoryUtil.memByteBuffer(intBuffer), NativeImage.Format.RGBA, 0, 0, i, j, Glyph.this.width(), 16);
                         MemoryUtil.memFree(intBuffer);
                     }
 

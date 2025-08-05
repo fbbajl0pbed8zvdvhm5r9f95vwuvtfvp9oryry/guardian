@@ -47,11 +47,14 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
         float f = (float)fishingHookRenderState.lineOriginOffset.x;
         float g = (float)fishingHookRenderState.lineOriginOffset.y;
         float h = (float)fishingHookRenderState.lineOriginOffset.z;
-        submitNodeCollector.submitCustomGeometry(poseStack, RenderType.lineStrip(), (pose, vertexConsumer) -> {
+        submitNodeCollector.submitCustomGeometry(poseStack, RenderType.lines(), (pose, vertexConsumer) -> {
             int i = 16;
 
-            for (int j = 0; j <= 16; j++) {
-                stringVertex(f, g, h, vertexConsumer, pose, fraction(j, 16), fraction(j + 1, 16));
+            for (int j = 0; j < 16; j++) {
+                float k = fraction(j, 16);
+                float l = fraction(j + 1, 16);
+                stringVertex(f, g, h, vertexConsumer, pose, k, l);
+                stringVertex(f, g, h, vertexConsumer, pose, l, k);
             }
         });
         poseStack.popPose();

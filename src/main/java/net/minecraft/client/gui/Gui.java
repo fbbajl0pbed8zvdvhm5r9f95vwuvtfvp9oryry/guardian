@@ -29,7 +29,6 @@ import net.minecraft.client.gui.contextualbar.ExperienceBarRenderer;
 import net.minecraft.client.gui.contextualbar.JumpableVehicleBarRenderer;
 import net.minecraft.client.gui.contextualbar.LocatorBarRenderer;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -225,7 +224,6 @@ public class Gui {
             }
 
             this.renderSleepOverlay(guiGraphics, deltaTracker);
-            boolean bl = this.minecraft.screen instanceof AbstractContainerScreen;
             if (!this.minecraft.options.hideGui) {
                 this.renderDemoOverlay(guiGraphics, deltaTracker);
                 this.renderScoreboardSidebar(guiGraphics, deltaTracker);
@@ -233,8 +231,8 @@ public class Gui {
                 this.renderTitle(guiGraphics, deltaTracker);
                 this.renderChat(guiGraphics, deltaTracker);
                 this.renderTabList(guiGraphics, deltaTracker);
-                this.renderSubtitleOverlay(guiGraphics, bl || this.minecraft.screen == null);
-            } else if (bl) {
+                this.renderSubtitleOverlay(guiGraphics, this.minecraft.screen == null || this.minecraft.screen.isInGameUi());
+            } else if (this.minecraft.screen != null && this.minecraft.screen.isInGameUi()) {
                 this.renderSubtitleOverlay(guiGraphics, true);
             }
         }

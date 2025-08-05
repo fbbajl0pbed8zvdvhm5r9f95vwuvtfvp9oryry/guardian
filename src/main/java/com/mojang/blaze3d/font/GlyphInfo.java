@@ -23,15 +23,18 @@ public interface GlyphInfo {
         return 1.0F;
     }
 
-    @Nullable
-    BakedGlyph bake(GlyphStitcher glyphStitcher);
-
     @Environment(EnvType.CLIENT)
-    interface SpaceGlyphInfo extends GlyphInfo {
+    interface EmptyStitched extends GlyphInfo.Stitched {
         @Override
         default BakedGlyph bake(GlyphStitcher glyphStitcher) {
             return EmptyGlyph.INSTANCE;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    interface Stitched extends GlyphInfo {
+        @Nullable
+        BakedGlyph bake(GlyphStitcher glyphStitcher);
     }
 }
 

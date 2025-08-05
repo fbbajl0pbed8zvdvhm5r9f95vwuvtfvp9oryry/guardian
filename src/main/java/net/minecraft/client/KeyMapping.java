@@ -116,7 +116,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
         return true;
     }
 
-    private void release() {
+    protected void release() {
         this.clickCount = 0;
         this.setDown(false);
     }

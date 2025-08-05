@@ -311,7 +311,7 @@ public class RealmsMainScreen extends RealmsScreen {
         LinearLayout linearLayout = LinearLayout.vertical().spacing(8);
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
         linearLayout.addChild(ImageWidget.texture(130, 64, NO_REALMS_LOCATION, 130, 64));
-        FocusableTextWidget focusableTextWidget = new FocusableTextWidget(308, NO_REALMS_TEXT, this.font, false, true, 4);
+        FocusableTextWidget focusableTextWidget = new FocusableTextWidget(308, NO_REALMS_TEXT, this.font, false, false, 4);
         linearLayout.addChild(focusableTextWidget);
         return linearLayout;
     }

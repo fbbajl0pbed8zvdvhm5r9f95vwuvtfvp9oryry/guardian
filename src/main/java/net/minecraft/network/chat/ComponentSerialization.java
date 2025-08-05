@@ -22,6 +22,7 @@ import java.util.stream.Stream;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.contents.KeybindContents;
 import net.minecraft.network.chat.contents.NbtContents;
+import net.minecraft.network.chat.contents.ObjectContents;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.ScoreContents;
 import net.minecraft.network.chat.contents.SelectorContents;
@@ -95,7 +96,13 @@ public class ComponentSerialization {
 
     private static Codec<Component> createCodec(Codec<Component> codec) {
         ComponentContents.Type<?>[] types = new ComponentContents.Type[]{
-            PlainTextContents.TYPE, TranslatableContents.TYPE, KeybindContents.TYPE, ScoreContents.TYPE, SelectorContents.TYPE, NbtContents.TYPE
+            PlainTextContents.TYPE,
+            TranslatableContents.TYPE,
+            KeybindContents.TYPE,
+            ScoreContents.TYPE,
+            SelectorContents.TYPE,
+            NbtContents.TYPE,
+            ObjectContents.TYPE
         };
         MapCodec<ComponentContents> mapCodec = createLegacyComponentMatcher(types, ComponentContents.Type::codec, ComponentContents::type, "type");
         Codec<Component> codec2 = RecordCodecBuilder.create(

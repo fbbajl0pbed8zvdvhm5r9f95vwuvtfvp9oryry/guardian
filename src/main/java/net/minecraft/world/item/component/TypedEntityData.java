@@ -1,9 +1,10 @@
 package net.minecraft.world.item.component;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import io.netty.buffer.ByteBuf;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -13,9 +14,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -29,17 +33,34 @@ import org.slf4j.Logger;
 public final class TypedEntityData<IdType> implements TooltipProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TYPE_TAG = "id";
-    private final IdType type;
-    private final CompoundTag tag;
+    final IdType type;
+    final CompoundTag tag;
 
-    public static <T> Codec<TypedEntityData<T>> codec(Codec<T> codec) {
-        return RecordCodecBuilder.create(
-            instance -> instance.group(
-                    codec.fieldOf("id").forGetter((Function<TypedEntityData<T>, T>)(TypedEntityData::type)),
-                    MapCodec.assumeMapUnsafe(CustomData.COMPOUND_TAG_CODEC).forGetter(TypedEntityData::tag)
-                )
-                .apply(instance, (BiFunction<T, CompoundTag, TypedEntityData<T>>)(TypedEntityData::new))
-        );
+    public static <T> Codec<TypedEntityData<T>> codec(final Codec<T> codec) {
+        return new Codec<TypedEntityData<T>>() {
+            @Override
+            public <V> DataResult<Pair<TypedEntityData<T>, V>> decode(DynamicOps<V> dynamicOps, V object) {
+                DataResult<T> dataResult = dynamicOps.get(object, "id")
+                    .flatMap(objectx -> codec.parse(dynamicOps, (V)objectx).mapError(string -> "Failed to parse 'id': " + string));
+                DataResult<Pair<CompoundTag, V>> dataResult2 = CustomData.COMPOUND_TAG_CODEC.decode(dynamicOps, dynamicOps.remove(object, "id"));
+                return dataResult.apply2stable(
+                    (objectx, pair) -> new Pair<>((TypedEntityData<T>)(new TypedEntityData<>(objectx, (CompoundTag)pair.getFirst())), (V)pair.getSecond()),
+                    dataResult2
+                );
+            }
+
+            public <V> DataResult<V> encode(TypedEntityData<T> typedEntityData, DynamicOps<V> dynamicOps, V object) {
+                return codec.encodeStart(asNbtOps((DynamicOps<T>)dynamicOps), typedEntityData.type).flatMap(tag -> {
+                    CompoundTag compoundTag = typedEntityData.tag.copy();
+                    compoundTag.put("id", tag);
+                    return CustomData.COMPOUND_TAG_CODEC.encode(compoundTag, dynamicOps, object);
+                });
+            }
+
+            private static <T> DynamicOps<Tag> asNbtOps(DynamicOps<T> dynamicOps) {
+                return dynamicOps instanceof RegistryOps<T> registryOps ? registryOps.withParent(NbtOps.INSTANCE) : NbtOps.INSTANCE;
+            }
+        };
     }
 
     public static <B extends ByteBuf, T> StreamCodec<B, TypedEntityData<T>> streamCodec(StreamCodec<B, T> streamCodec) {
@@ -52,7 +73,7 @@ public final class TypedEntityData<IdType> implements TooltipProvider {
         );
     }
 
-    private TypedEntityData(IdType object, CompoundTag compoundTag) {
+    TypedEntityData(IdType object, CompoundTag compoundTag) {
         this.type = object;
         this.tag = stripId(compoundTag);
     }

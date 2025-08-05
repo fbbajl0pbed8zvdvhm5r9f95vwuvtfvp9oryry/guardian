@@ -228,8 +228,8 @@ public class TestInstanceBlockEditScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderTransparentBackground(guiGraphics);
+    public boolean isInGameUi() {
+        return true;
     }
 }
 

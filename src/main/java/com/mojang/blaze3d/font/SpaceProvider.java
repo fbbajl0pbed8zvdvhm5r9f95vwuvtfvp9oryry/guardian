@@ -18,7 +18,7 @@ import net.minecraft.util.ExtraCodecs;
 
 @Environment(EnvType.CLIENT)
 public class SpaceProvider implements GlyphProvider {
-    private final Int2ObjectMap<GlyphInfo.SpaceGlyphInfo> glyphs;
+    private final Int2ObjectMap<GlyphInfo.EmptyStitched> glyphs;
 
     public SpaceProvider(Map<Integer, Float> map) {
         this.glyphs = new Int2ObjectOpenHashMap<>(map.size());
@@ -27,7 +27,7 @@ public class SpaceProvider implements GlyphProvider {
 
     @Nullable
     @Override
-    public GlyphInfo getGlyph(int i) {
+    public GlyphInfo.Stitched getGlyph(int i) {
         return this.glyphs.get(i);
     }
 

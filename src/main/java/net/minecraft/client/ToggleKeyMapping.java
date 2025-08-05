@@ -34,6 +34,11 @@ public class ToggleKeyMapping extends KeyMapping {
         }
     }
 
+    @Override
+    protected void release() {
+        this.reset();
+    }
+
     protected void reset() {
         super.setDown(false);
     }

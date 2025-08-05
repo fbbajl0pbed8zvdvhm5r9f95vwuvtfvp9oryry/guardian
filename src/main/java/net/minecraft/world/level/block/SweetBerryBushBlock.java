@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -113,15 +114,25 @@ public class SweetBerryBushBlock extends VegetationBlock implements Bonemealable
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        int i = blockState.getValue(AGE);
-        boolean bl = i == 3;
-        if (i > 1) {
-            int j = 1 + level.random.nextInt(2);
-            popResource(level, blockPos, new ItemStack(Items.SWEET_BERRIES, j + (bl ? 1 : 0)));
-            level.playSound(null, blockPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
-            BlockState blockState2 = blockState.setValue(AGE, 1);
-            level.setBlock(blockPos, blockState2, 2);
-            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState2));
+        if (blockState.getValue(AGE) > 1) {
+            if (level instanceof ServerLevel serverLevel) {
+                Block.dropFromBlockInteractLootTable(
+                    serverLevel,
+                    BuiltInLootTables.HARVEST_SWEET_BERRY_BUSH,
+                    blockState,
+                    level.getBlockEntity(blockPos),
+                    null,
+                    player,
+                    (serverLevelx, itemStack) -> Block.popResource(serverLevelx, blockPos, itemStack)
+                );
+                serverLevel.playSound(
+                    null, blockPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + serverLevel.random.nextFloat() * 0.4F
+                );
+                BlockState blockState2 = blockState.setValue(AGE, 1);
+                serverLevel.setBlock(blockPos, blockState2, 2);
+                serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState2));
+            }
+
             return InteractionResult.SUCCESS;
         } else {
             return super.useWithoutItem(blockState, level, blockPos, player, blockHitResult);

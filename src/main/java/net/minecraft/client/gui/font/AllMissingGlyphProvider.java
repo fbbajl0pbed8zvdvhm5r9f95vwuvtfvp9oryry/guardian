@@ -13,7 +13,7 @@ import net.minecraft.client.gui.font.glyphs.SpecialGlyphs;
 public class AllMissingGlyphProvider implements GlyphProvider {
     @Nullable
     @Override
-    public GlyphInfo getGlyph(int i) {
+    public GlyphInfo.Stitched getGlyph(int i) {
         return SpecialGlyphs.MISSING;
     }
 

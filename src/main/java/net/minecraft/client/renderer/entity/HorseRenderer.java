@@ -46,7 +46,8 @@ public final class HorseRenderer extends AbstractHorseRenderer<Horse, HorseRende
                 EquipmentClientInfo.LayerType.HORSE_BODY,
                 horseRenderState -> horseRenderState.bodyArmorItem,
                 new HorseModel(context.bakeLayer(ModelLayers.HORSE_ARMOR)),
-                new HorseModel(context.bakeLayer(ModelLayers.HORSE_BABY_ARMOR))
+                new HorseModel(context.bakeLayer(ModelLayers.HORSE_BABY_ARMOR)),
+                2
             )
         );
         this.addLayer(
@@ -56,7 +57,8 @@ public final class HorseRenderer extends AbstractHorseRenderer<Horse, HorseRende
                 EquipmentClientInfo.LayerType.HORSE_SADDLE,
                 horseRenderState -> horseRenderState.saddle,
                 new EquineSaddleModel(context.bakeLayer(ModelLayers.HORSE_SADDLE)),
-                new EquineSaddleModel(context.bakeLayer(ModelLayers.HORSE_BABY_SADDLE))
+                new EquineSaddleModel(context.bakeLayer(ModelLayers.HORSE_BABY_SADDLE)),
+                2
             )
         );
     }

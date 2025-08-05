@@ -64,15 +64,15 @@ public class VillagerProfessionLayer<S extends LivingEntityRenderState & Village
                 ResourceLocation resourceLocation = this.getResourceLocation("type", holder);
                 boolean bl = hat2 == VillagerMetadataSection.Hat.NONE || hat2 == VillagerMetadataSection.Hat.PARTIAL && hat != VillagerMetadataSection.Hat.FULL;
                 M entityModel2 = livingEntityRenderState.isBaby ? this.noHatBabyModel : this.noHatModel;
-                renderColoredCutoutModel(bl ? entityModel : entityModel2, resourceLocation, poseStack, submitNodeCollector, i, livingEntityRenderState, -1, 0);
+                renderColoredCutoutModel(bl ? entityModel : entityModel2, resourceLocation, poseStack, submitNodeCollector, i, livingEntityRenderState, -1, 1);
                 if (!holder2.is(VillagerProfession.NONE) && !livingEntityRenderState.isBaby) {
                     ResourceLocation resourceLocation2 = this.getResourceLocation("profession", holder2);
-                    renderColoredCutoutModel(entityModel, resourceLocation2, poseStack, submitNodeCollector, i, livingEntityRenderState, -1, 1);
+                    renderColoredCutoutModel(entityModel, resourceLocation2, poseStack, submitNodeCollector, i, livingEntityRenderState, -1, 2);
                     if (!holder2.is(VillagerProfession.NITWIT)) {
                         ResourceLocation resourceLocation3 = this.getResourceLocation(
                             "profession_level", LEVEL_LOCATIONS.get(Mth.clamp(villagerData.level(), 1, LEVEL_LOCATIONS.size()))
                         );
-                        renderColoredCutoutModel(entityModel, resourceLocation3, poseStack, submitNodeCollector, i, livingEntityRenderState, -1, 2);
+                        renderColoredCutoutModel(entityModel, resourceLocation3, poseStack, submitNodeCollector, i, livingEntityRenderState, -1, 3);
                     }
                 }
             }

@@ -11,10 +11,6 @@ import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
@@ -36,7 +32,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.TimeSource;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
-import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.lwjgl.system.MemoryUtil;
@@ -84,13 +79,10 @@ public class RenderSystem {
     private static GpuBufferSlice projectionMatrixBuffer;
     @Nullable
     private static GpuBufferSlice savedProjectionMatrixBuffer;
-    private static final Vector3f modelOffset = new Vector3f();
     private static float shaderLineWidth = 1.0F;
     private static String apiDescription = "Unknown";
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
-    @Nullable
-    private static GpuBuffer QUAD_VERTEX_BUFFER;
     private static final ArrayListDeque<RenderSystem.GpuAsyncTask> PENDING_FENCES = new ArrayListDeque<>();
     @Nullable
     public static GpuTextureView outputColorTextureOverride;
@@ -215,18 +207,6 @@ public class RenderSystem {
         DEVICE = new GlDevice(l, i, bl, biFunction, bl2);
         apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
-
-        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
-            BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-            bufferBuilder.addVertex(0.0F, 0.0F, 0.0F);
-            bufferBuilder.addVertex(1.0F, 0.0F, 0.0F);
-            bufferBuilder.addVertex(1.0F, 1.0F, 0.0F);
-            bufferBuilder.addVertex(0.0F, 1.0F, 0.0F);
-
-            try (MeshData meshData = bufferBuilder.buildOrThrow()) {
-                QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", 32, meshData.vertexBuffer());
-            }
-        }
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI gLFWErrorCallbackI) {
@@ -332,29 +312,6 @@ public class RenderSystem {
     public static ProjectionType getProjectionType() {
         assertOnRenderThread();
         return projectionType;
-    }
-
-    public static GpuBuffer getQuadVertexBuffer() {
-        if (QUAD_VERTEX_BUFFER == null) {
-            throw new IllegalStateException("Can't getQuadVertexBuffer() before renderer was initialized");
-        } else {
-            return QUAD_VERTEX_BUFFER;
-        }
-    }
-
-    public static void setModelOffset(float f, float g, float h) {
-        assertOnRenderThread();
-        modelOffset.set(f, g, h);
-    }
-
-    public static void resetModelOffset() {
-        assertOnRenderThread();
-        modelOffset.set(0.0F, 0.0F, 0.0F);
-    }
-
-    public static Vector3f getModelOffset() {
-        assertOnRenderThread();
-        return modelOffset;
     }
 
     public static void queueFencedTask(Runnable runnable) {

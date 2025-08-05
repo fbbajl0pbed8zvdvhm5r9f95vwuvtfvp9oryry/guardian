@@ -67,8 +67,6 @@ public class CopperGolem extends AbstractGolem implements ContainerUser {
     private BlockPos openedChestPos;
     private long nextWeatheringTick = -1L;
     private int idleAnimationStartTick = 0;
-    private final AnimationState walkAnimationState = new AnimationState();
-    private final AnimationState walkWithItemAnimationState = new AnimationState();
     private final AnimationState idleAnimationState = new AnimationState();
     private final AnimationState interactionGetItemAnimationState = new AnimationState();
     private final AnimationState interactionGetNoItemAnimationState = new AnimationState();
@@ -112,14 +110,6 @@ public class CopperGolem extends AbstractGolem implements ContainerUser {
 
     public AnimationState getIdleAnimationState() {
         return this.idleAnimationState;
-    }
-
-    public AnimationState getWalkAnimationState() {
-        return this.walkAnimationState;
-    }
-
-    public AnimationState getWalkWithItemAnimationState() {
-        return this.walkWithItemAnimationState;
     }
 
     public AnimationState getInteractionGetItemAnimationState() {
@@ -170,18 +160,14 @@ public class CopperGolem extends AbstractGolem implements ContainerUser {
     public void addAdditionalSaveData(ValueOutput valueOutput) {
         super.addAdditionalSaveData(valueOutput);
         valueOutput.putLong("next_weather_age", this.nextWeatheringTick);
-        valueOutput.putInt("weather_state", this.getWeatherState().ordinal());
+        valueOutput.store("weather_state", WeatheringCopper.WeatherState.CODEC, this.getWeatherState());
     }
 
     @Override
     public void readAdditionalSaveData(ValueInput valueInput) {
         super.readAdditionalSaveData(valueInput);
         this.nextWeatheringTick = valueInput.getLongOr("next_weather_age", -1L);
-        this.entityData
-            .set(
-                DATA_WEATHER_STATE,
-                valueInput.getInt("weather_state").map(WeatheringCopper.WeatherState.BY_ID::apply).orElse(WeatheringCopper.WeatherState.UNAFFECTED)
-            );
+        this.setWeatherState(valueInput.read("weather_state", WeatheringCopper.WeatherState.CODEC).orElse(WeatheringCopper.WeatherState.UNAFFECTED));
     }
 
     @Override

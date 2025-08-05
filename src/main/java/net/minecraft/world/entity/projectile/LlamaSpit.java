@@ -87,16 +87,14 @@ public class LlamaSpit extends Projectile {
     @Override
     public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
         super.recreateFromPacket(clientboundAddEntityPacket);
-        double d = clientboundAddEntityPacket.getXa();
-        double e = clientboundAddEntityPacket.getYa();
-        double f = clientboundAddEntityPacket.getZa();
+        Vec3 vec3 = clientboundAddEntityPacket.getMovement();
 
         for (int i = 0; i < 7; i++) {
-            double g = 0.4 + 0.1 * i;
-            this.level().addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), d * g, e, f * g);
+            double d = 0.4 + 0.1 * i;
+            this.level().addParticle(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), vec3.x * d, vec3.y, vec3.z * d);
         }
 
-        this.setDeltaMovement(d, e, f);
+        this.setDeltaMovement(vec3);
     }
 }
 

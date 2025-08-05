@@ -45,10 +45,6 @@ public interface VertexConsumer {
         return this.setColor(ARGB.red(i), ARGB.green(i), ARGB.blue(i), ARGB.alpha(i));
     }
 
-    default VertexConsumer setWhiteAlpha(int i) {
-        return this.setColor(ARGB.color(i, -1));
-    }
-
     default VertexConsumer setLight(int i) {
         return this.setUv2(i & 65535, i >> 16 & 65535);
     }
