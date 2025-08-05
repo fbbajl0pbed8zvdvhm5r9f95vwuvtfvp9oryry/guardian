@@ -26,7 +26,7 @@ public class LanternBlock extends Block implements Waterloggable {
     private static final VoxelShape HANGING_SHAPE = STANDING_SHAPE.offset(0.0, 0.0625, 0.0).simplify();
 
     @Override
-    public MapCodec<LanternBlock> getCodec() {
+    public MapCodec<? extends LanternBlock> getCodec() {
         return CODEC;
     }
 

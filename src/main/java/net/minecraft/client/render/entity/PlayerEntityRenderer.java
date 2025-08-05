@@ -190,8 +190,6 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         playerEntityRenderState.skinTextures = abstractClientPlayerEntity.getSkinTextures();
         playerEntityRenderState.stuckArrowCount = abstractClientPlayerEntity.getStuckArrowCount();
         playerEntityRenderState.stingerCount = abstractClientPlayerEntity.getStingerCount();
-        playerEntityRenderState.itemUseTimeLeft = abstractClientPlayerEntity.getItemUseTimeLeft();
-        playerEntityRenderState.handSwinging = abstractClientPlayerEntity.handSwinging;
         playerEntityRenderState.spectator = abstractClientPlayerEntity.isSpectator();
         playerEntityRenderState.hatVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.HAT);
         playerEntityRenderState.jacketVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.JACKET);

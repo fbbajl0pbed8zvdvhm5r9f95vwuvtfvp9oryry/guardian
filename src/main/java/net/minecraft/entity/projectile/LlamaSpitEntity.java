@@ -87,16 +87,14 @@ public class LlamaSpitEntity extends ProjectileEntity {
     @Override
     public void onSpawnPacket(EntitySpawnS2CPacket packet) {
         super.onSpawnPacket(packet);
-        double d = packet.getVelocityX();
-        double e = packet.getVelocityY();
-        double f = packet.getVelocityZ();
+        Vec3d vec3d = packet.getVelocity();
 
         for (int i = 0; i < 7; i++) {
-            double g = 0.4 + 0.1 * i;
-            this.getWorld().addParticleClient(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), d * g, e, f * g);
+            double d = 0.4 + 0.1 * i;
+            this.getWorld().addParticleClient(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), vec3d.x * d, vec3d.y, vec3d.z * d);
         }
 
-        this.setVelocity(d, e, f);
+        this.setVelocity(vec3d);
     }
 }
 

@@ -74,7 +74,9 @@ public class RotateCommand {
 
     private static int rotateToPos(ServerCommandSource source, Entity entity, PosArgument pos) {
         Vec2f vec2f = pos.getRotation(source);
-        entity.rotate(vec2f.y, vec2f.x);
+        float f = pos.isYRelative() ? vec2f.y - entity.getYaw() : vec2f.y;
+        float g = pos.isXRelative() ? vec2f.x - entity.getPitch() : vec2f.x;
+        entity.rotate(f, pos.isYRelative(), g, pos.isXRelative());
         source.sendFeedback(() -> Text.translatable("commands.rotate.success", entity.getDisplayName()), true);
         return 1;
     }

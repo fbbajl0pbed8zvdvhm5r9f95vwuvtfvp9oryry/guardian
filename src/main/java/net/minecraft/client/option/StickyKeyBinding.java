@@ -34,6 +34,11 @@ public class StickyKeyBinding extends KeyBinding {
         }
     }
 
+    @Override
+    protected void reset() {
+        this.untoggle();
+    }
+
     protected void untoggle() {
         super.setPressed(false);
     }

@@ -51,7 +51,7 @@ public class FogRenderer implements AutoCloseable {
             this.applyFog(
                 byteBuffer, 0, new Vector4f(0.0F), Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE
             );
-            this.emptyBuffer = gpuDevice.createBuffer(() -> "Empty fog", 128, byteBuffer.flip());
+            this.emptyBuffer = gpuDevice.createBuffer(() -> "Empty fog", GpuBuffer.USAGE_UNIFORM, byteBuffer.flip());
         }
 
         RenderSystem.setShaderFog(this.getFogBuffer(FogRenderer.FogType.NONE));

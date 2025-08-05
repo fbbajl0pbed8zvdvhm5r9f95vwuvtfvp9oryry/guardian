@@ -225,37 +225,10 @@ public class TeleportCommand {
     }
 
     private static Set<PositionFlag> getFlags(PosArgument pos, @Nullable PosArgument rotation, boolean sameDimension) {
-        Set<PositionFlag> set = EnumSet.noneOf(PositionFlag.class);
-        if (pos.isXRelative()) {
-            set.add(PositionFlag.DELTA_X);
-            if (sameDimension) {
-                set.add(PositionFlag.X);
-            }
-        }
-
-        if (pos.isYRelative()) {
-            set.add(PositionFlag.DELTA_Y);
-            if (sameDimension) {
-                set.add(PositionFlag.Y);
-            }
-        }
-
-        if (pos.isZRelative()) {
-            set.add(PositionFlag.DELTA_Z);
-            if (sameDimension) {
-                set.add(PositionFlag.Z);
-            }
-        }
-
-        if (rotation == null || rotation.isXRelative()) {
-            set.add(PositionFlag.X_ROT);
-        }
-
-        if (rotation == null || rotation.isYRelative()) {
-            set.add(PositionFlag.Y_ROT);
-        }
-
-        return set;
+        Set<PositionFlag> set = PositionFlag.method_73099(pos.isXRelative(), pos.isYRelative(), pos.isZRelative());
+        Set<PositionFlag> set2 = !sameDimension ? PositionFlag.method_73098(pos.isXRelative(), pos.isYRelative(), pos.isZRelative()) : Set.of();
+        Set<PositionFlag> set3 = rotation == null ? PositionFlag.ROT : PositionFlag.method_73097(rotation.isYRelative(), rotation.isXRelative());
+        return PositionFlag.combine(set, set2, set3);
     }
 
     private static String formatFloat(double d) {

@@ -1,5 +1,6 @@
 package net.minecraft.client.gl;
 
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.opengl.GlConst;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import java.nio.ByteBuffer;
@@ -8,6 +9,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryUtil;
 
@@ -50,11 +52,11 @@ public abstract class GpuBufferManager {
         @Nullable
         private ByteBuffer mapBufferRange(BufferManager bufferManager, int usage, int buffer, int length) {
             int i = 0;
-            if ((usage & 1) != 0) {
-                i |= 1;
+            if ((usage & GpuBuffer.USAGE_MAP_READ) != 0) {
+                i |= GL30.GL_MAP_READ_BIT;
             }
 
-            if ((usage & 2) != 0) {
+            if ((usage & GpuBuffer.USAGE_MAP_WRITE) != 0) {
                 i |= 18;
             }
 

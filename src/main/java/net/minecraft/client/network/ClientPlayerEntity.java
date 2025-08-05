@@ -177,8 +177,8 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force, boolean bl) {
-        if (!super.startRiding(entity, force, bl)) {
+    public boolean startRiding(Entity entity, boolean force, boolean emitEvent) {
+        if (!super.startRiding(entity, force, emitEvent)) {
             return false;
         }
 

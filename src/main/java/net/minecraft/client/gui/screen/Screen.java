@@ -106,7 +106,6 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.renderBackground(context, mouseX, mouseY, deltaTicks);
         context.createNewRootLayer();
         this.render(context, mouseX, mouseY, deltaTicks);
-        this.client.inGameHud.renderDeferredSubtitles();
         context.renderTooltip();
     }
 
@@ -419,12 +418,18 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
      * Otherwise {@linkplain #renderBackgroundTexture renders the background texture}.
      */
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        if (this.client.world == null) {
-            this.renderPanoramaBackground(context, deltaTicks);
+        if (this.method_73150()) {
+            this.renderInGameBackground(context);
+        } else {
+            if (this.client.world == null) {
+                this.renderPanoramaBackground(context, deltaTicks);
+            }
+
+            this.applyBlur(context);
+            this.renderDarkening(context);
         }
 
-        this.applyBlur(context);
-        this.renderDarkening(context);
+        this.client.inGameHud.renderDeferredSubtitles();
     }
 
     protected void applyBlur(DrawContext context) {
@@ -460,6 +465,10 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
     public boolean shouldPause() {
         return true;
+    }
+
+    public boolean method_73150() {
+        return false;
     }
 
     protected boolean method_72798() {

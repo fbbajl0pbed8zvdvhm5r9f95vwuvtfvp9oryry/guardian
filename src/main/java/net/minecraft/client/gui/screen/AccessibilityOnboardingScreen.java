@@ -101,7 +101,9 @@ public class AccessibilityOnboardingScreen extends Screen {
 
     @Override
     public void close() {
-        this.closeTime = (float)Util.getMeasuringTimeMs();
+        if (this.closeTime == 0.0F) {
+            this.closeTime = (float)Util.getMeasuringTimeMs();
+        }
     }
 
     private void setScreen(Screen screen) {

@@ -283,7 +283,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.NETHERITE_BLOCK, Blocks.EMERALD_BLOCK, Blocks.DIAMOND_BLOCK, Blocks.GOLD_BLOCK, Blocks.IRON_BLOCK);
         this.builder(BlockTags.SOUL_SPEED_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
         this.builder(BlockTags.WALL_POST_OVERRIDE)
-            .add(Blocks.TORCH, Blocks.SOUL_TORCH, Blocks.REDSTONE_TORCH, Blocks.TRIPWIRE)
+            .add(Blocks.TORCH, Blocks.SOUL_TORCH, Blocks.REDSTONE_TORCH, Blocks.COPPER_TORCH, Blocks.TRIPWIRE)
             .addTag(BlockTags.SIGNS)
             .addTag(BlockTags.BANNERS)
             .addTag(BlockTags.PRESSURE_PLATES)
@@ -553,8 +553,6 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.MOSSY_STONE_BRICKS,
                 Blocks.CRACKED_STONE_BRICKS,
                 Blocks.CHISELED_STONE_BRICKS,
-                Blocks.IRON_BARS,
-                Blocks.CHAIN,
                 Blocks.BRICK_STAIRS,
                 Blocks.STONE_BRICK_STAIRS,
                 Blocks.NETHER_BRICKS,
@@ -724,8 +722,6 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.GRINDSTONE,
                 Blocks.STONECUTTER,
                 Blocks.BELL,
-                Blocks.LANTERN,
-                Blocks.SOUL_LANTERN,
                 Blocks.WARPED_NYLIUM,
                 Blocks.CRIMSON_NYLIUM,
                 Blocks.NETHERITE_BLOCK,
@@ -902,7 +898,10 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             )
             .addTag(BlockTags.COPPER_CHESTS)
             .addTag(BlockTags.COPPER_GOLEM_STATUES)
-            .addTag(BlockTags.LIGHTNING_RODS);
+            .addTag(BlockTags.LIGHTNING_RODS)
+            .addTag(BlockTags.LANTERNS)
+            .addTag(BlockTags.CHAINS)
+            .addTag(BlockTags.BARS);
         this.builder(BlockTags.SHOVEL_MINEABLE)
             .add(
                 Blocks.CLAY,

@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.hud.MessageIndicator;
 import net.minecraft.network.message.SignedMessage;
 import net.minecraft.text.Style;
+import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
 
@@ -47,7 +48,7 @@ public enum MessageTrustStatus implements StringIdentifiable {
     }
 
     private static boolean isNotInDefaultFont(Style style) {
-        return !style.getFont().equals(Style.DEFAULT_FONT_ID);
+        return !style.getFont().equals(StyleSpriteSource.DEFAULT);
     }
 
     public boolean isInsecure() {

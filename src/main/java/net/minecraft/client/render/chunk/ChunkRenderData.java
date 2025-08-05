@@ -98,7 +98,7 @@ public class ChunkRenderData implements AbstractChunkRenderData {
                                 + ChunkSectionPos.unpackY(sectionPos)
                                 + ", "
                                 + ChunkSectionPos.unpackZ(sectionPos),
-                            40,
+                            GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST,
                             builtBuffer.getBuffer()
                         )
                 );
@@ -128,7 +128,7 @@ public class ChunkRenderData implements AbstractChunkRenderData {
                                     + ChunkSectionPos.unpackY(sectionPos)
                                     + ", "
                                     + ChunkSectionPos.unpackZ(sectionPos),
-                                72,
+                                GpuBuffer.USAGE_INDEX | GpuBuffer.USAGE_COPY_DST,
                                 byteBuffer
                             )
                     );
@@ -151,7 +151,7 @@ public class ChunkRenderData implements AbstractChunkRenderData {
                         + ChunkSectionPos.unpackY(sectionPos)
                         + ", "
                         + ChunkSectionPos.unpackZ(sectionPos),
-                    40,
+                    GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST,
                     builtBuffer.getBuffer()
                 );
             ByteBuffer byteBuffer2 = builtBuffer.getSortedBuffer();
@@ -166,7 +166,7 @@ public class ChunkRenderData implements AbstractChunkRenderData {
                             + ChunkSectionPos.unpackY(sectionPos)
                             + ", "
                             + ChunkSectionPos.unpackZ(sectionPos),
-                        72,
+                        GpuBuffer.USAGE_INDEX | GpuBuffer.USAGE_COPY_DST,
                         byteBuffer2
                     )
                 : null;
@@ -190,7 +190,7 @@ public class ChunkRenderData implements AbstractChunkRenderData {
                                 + ChunkSectionPos.unpackY(sectionPos)
                                 + ", "
                                 + ChunkSectionPos.unpackZ(sectionPos),
-                            72,
+                            GpuBuffer.USAGE_INDEX | GpuBuffer.USAGE_COPY_DST,
                             buffer.getBuffer()
                         )
                 );

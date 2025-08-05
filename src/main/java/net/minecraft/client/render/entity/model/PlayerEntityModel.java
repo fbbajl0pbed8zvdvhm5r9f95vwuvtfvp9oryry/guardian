@@ -99,8 +99,8 @@ public class PlayerEntityModel extends BipedEntityModel<PlayerEntityRenderState>
     public final ModelPart jacket;
     private final boolean thinArms;
 
-    public PlayerEntityModel(ModelPart modelPart, boolean thinArms) {
-        super(modelPart, RenderLayer::getEntityTranslucent);
+    public PlayerEntityModel(ModelPart root, boolean thinArms) {
+        super(root, RenderLayer::getEntityTranslucent);
         this.thinArms = thinArms;
         this.leftSleeve = this.leftArm.getChild("left_sleeve");
         this.rightSleeve = this.rightArm.getChild("right_sleeve");

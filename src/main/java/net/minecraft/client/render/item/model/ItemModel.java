@@ -15,7 +15,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.ContextSwapper;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 
 @Environment(EnvType.CLIENT)
 public interface ItemModel {
@@ -25,7 +25,7 @@ public interface ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable EntityPos pos,
+        @Nullable HeldItemContext heldItemContext,
         int seed
     );
 

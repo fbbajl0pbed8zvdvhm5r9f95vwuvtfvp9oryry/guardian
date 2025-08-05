@@ -382,6 +382,10 @@ public class TextureMap {
             .put(TextureKey.BOTTOM, getSubId(Blocks.SCULK_SHRIEKER, "_bottom"));
     }
 
+    public static TextureMap bars(Block block) {
+        return new TextureMap().put(TextureKey.BARS, getId(block)).put(TextureKey.EDGE, getId(block));
+    }
+
     public static TextureMap layer0(Item item) {
         return new TextureMap().put(TextureKey.LAYER0, getId(item));
     }

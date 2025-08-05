@@ -32,15 +32,15 @@ public class ShearsDispenserBehavior extends FallibleItemDispenserBehavior {
         return stack;
     }
 
-    private static boolean tryShearBlock(ServerWorld world, ItemStack itemStack, BlockPos blockPos) {
-        BlockState blockState = world.getBlockState(blockPos);
+    private static boolean tryShearBlock(ServerWorld world, ItemStack tool, BlockPos pos) {
+        BlockState blockState = world.getBlockState(pos);
         if (blockState.isIn(BlockTags.BEEHIVES, state -> state.contains(BeehiveBlock.HONEY_LEVEL) && state.getBlock() instanceof BeehiveBlock)) {
             int i = blockState.get(BeehiveBlock.HONEY_LEVEL);
             if (i >= 5) {
-                world.playSound(null, blockPos, SoundEvents.BLOCK_BEEHIVE_SHEAR, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                BeehiveBlock.dropHoneycomb(world, itemStack, blockState, world.getBlockEntity(blockPos), null, blockPos);
-                ((BeehiveBlock)blockState.getBlock()).takeHoney(world, blockState, blockPos, null, BeehiveBlockEntity.BeeState.BEE_RELEASED);
-                world.emitGameEvent(null, GameEvent.SHEAR, blockPos);
+                world.playSound(null, pos, SoundEvents.BLOCK_BEEHIVE_SHEAR, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                BeehiveBlock.dropHoneycomb(world, tool, blockState, world.getBlockEntity(pos), null, pos);
+                ((BeehiveBlock)blockState.getBlock()).takeHoney(world, blockState, pos, null, BeehiveBlockEntity.BeeState.BEE_RELEASED);
+                world.emitGameEvent(null, GameEvent.SHEAR, pos);
                 return true;
             }
         }

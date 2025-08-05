@@ -445,7 +445,7 @@ public class ChatInputSuggestor {
                 if (bl) {
                     for (int k = 0; k < this.area.getWidth(); k++) {
                         if (k % 2 == 0) {
-                            context.fill(this.area.getX() + k, this.area.getY() - 1, this.area.getX() + k + 1, this.area.getY(), -1);
+                            context.fill(this.area.getX() + k, this.area.getY() - 1, this.area.getX() + k + 1, this.area.getY(), Colors.WHITE);
                         }
                     }
                 }
@@ -458,7 +458,7 @@ public class ChatInputSuggestor {
                                 this.area.getY() + this.area.getHeight(),
                                 this.area.getX() + l + 1,
                                 this.area.getY() + this.area.getHeight() + 1,
-                                -1
+                                Colors.WHITE
                             );
                         }
                     }

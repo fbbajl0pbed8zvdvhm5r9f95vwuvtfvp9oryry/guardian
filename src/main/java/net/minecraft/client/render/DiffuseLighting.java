@@ -28,7 +28,9 @@ public class DiffuseLighting implements AutoCloseable {
     public DiffuseLighting() {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.roundedUboSize = MathHelper.roundUpToMultiple(UBO_SIZE, gpuDevice.getUniformOffsetAlignment());
-        this.buffer = gpuDevice.createBuffer(() -> "Lighting UBO", 136, this.roundedUboSize * DiffuseLighting.Type.values().length);
+        this.buffer = gpuDevice.createBuffer(
+            () -> "Lighting UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, this.roundedUboSize * DiffuseLighting.Type.values().length
+        );
         Matrix4f matrix4f = new Matrix4f().rotationY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
         this.updateBuffer(
             DiffuseLighting.Type.ITEMS_FLAT,

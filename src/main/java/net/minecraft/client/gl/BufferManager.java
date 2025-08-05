@@ -32,16 +32,16 @@ public abstract class BufferManager {
 
     abstract void setBufferData(int buffer, ByteBuffer data, int usage);
 
-    abstract void setBufferSubData(int buffer, int offset, ByteBuffer data, int i);
+    abstract void setBufferSubData(int buffer, int offset, ByteBuffer data, int usage);
 
-    abstract void setBufferStorage(int buffer, long size, int flags);
+    abstract void setBufferStorage(int buffer, long size, int usage);
 
-    abstract void setBufferStorage(int buffer, ByteBuffer data, int flags);
+    abstract void setBufferStorage(int buffer, ByteBuffer data, int usage);
 
     @Nullable
-    abstract ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, int i);
+    abstract ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, int usage);
 
-    abstract void unmapBuffer(int buffer, int i);
+    abstract void unmapBuffer(int buffer, int usage);
 
     abstract int createFramebuffer();
 
@@ -51,9 +51,9 @@ public abstract class BufferManager {
         int readFramebuffer, int writeFramebuffer, int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter
     );
 
-    abstract void flushMappedBufferRange(int buffer, int offset, int length, int i);
+    abstract void flushMappedBufferRange(int buffer, int offset, int length, int usage);
 
-    abstract void method_72237(int i, int j, int k, int l, int m);
+    abstract void copyBufferSubData(int fromBuffer, int toBuffer, int readOffset, int writeOffset, int size);
 
     @Environment(EnvType.CLIENT)
     static class ARBBufferManager extends BufferManager {
@@ -73,28 +73,28 @@ public abstract class BufferManager {
         }
 
         @Override
-        void setBufferSubData(int buffer, int offset, ByteBuffer data, int i) {
+        void setBufferSubData(int buffer, int offset, ByteBuffer data, int usage) {
             ARBDirectStateAccess.glNamedBufferSubData(buffer, offset, data);
         }
 
         @Override
-        void setBufferStorage(int buffer, long size, int flags) {
-            ARBDirectStateAccess.glNamedBufferStorage(buffer, size, GlConst.bufferUsageToGlFlag(flags));
+        void setBufferStorage(int buffer, long size, int usage) {
+            ARBDirectStateAccess.glNamedBufferStorage(buffer, size, GlConst.bufferUsageToGlFlag(usage));
         }
 
         @Override
-        void setBufferStorage(int buffer, ByteBuffer data, int flags) {
-            ARBDirectStateAccess.glNamedBufferStorage(buffer, data, GlConst.bufferUsageToGlFlag(flags));
+        void setBufferStorage(int buffer, ByteBuffer data, int usage) {
+            ARBDirectStateAccess.glNamedBufferStorage(buffer, data, GlConst.bufferUsageToGlFlag(usage));
         }
 
         @Nullable
         @Override
-        ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, int i) {
+        ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, int usage) {
             return ARBDirectStateAccess.glMapNamedBufferRange(buffer, offset, length, access);
         }
 
         @Override
-        void unmapBuffer(int buffer, int i) {
+        void unmapBuffer(int buffer, int usage) {
             ARBDirectStateAccess.glUnmapNamedBuffer(buffer);
         }
 
@@ -131,13 +131,13 @@ public abstract class BufferManager {
         }
 
         @Override
-        void flushMappedBufferRange(int buffer, int offset, int length, int i) {
+        void flushMappedBufferRange(int buffer, int offset, int length, int usage) {
             ARBDirectStateAccess.glFlushMappedNamedBufferRange(buffer, offset, length);
         }
 
         @Override
-        void method_72237(int i, int j, int k, int l, int m) {
-            ARBDirectStateAccess.glCopyNamedBufferSubData(i, j, k, l, m);
+        void copyBufferSubData(int fromBuffer, int toBuffer, int readOffset, int writeOffset, int size) {
+            ARBDirectStateAccess.glCopyNamedBufferSubData(fromBuffer, toBuffer, readOffset, writeOffset, size);
         }
     }
 
@@ -175,60 +175,60 @@ public abstract class BufferManager {
         }
 
         @Override
-        void setBufferSubData(int buffer, int offset, ByteBuffer data, int i) {
-            int j = this.method_72698(i);
-            GlStateManager._glBindBuffer(j, buffer);
-            GlStateManager._glBufferSubData(j, offset, data);
-            GlStateManager._glBindBuffer(j, 0);
-        }
-
-        @Override
-        void setBufferStorage(int buffer, long size, int flags) {
-            int i = this.method_72698(flags);
+        void setBufferSubData(int buffer, int offset, ByteBuffer data, int usage) {
+            int i = this.method_72698(usage);
             GlStateManager._glBindBuffer(i, buffer);
-            ARBBufferStorage.glBufferStorage(i, size, GlConst.bufferUsageToGlFlag(flags));
+            GlStateManager._glBufferSubData(i, offset, data);
             GlStateManager._glBindBuffer(i, 0);
         }
 
         @Override
-        void setBufferStorage(int buffer, ByteBuffer data, int flags) {
-            int i = this.method_72698(flags);
+        void setBufferStorage(int buffer, long size, int usage) {
+            int i = this.method_72698(usage);
             GlStateManager._glBindBuffer(i, buffer);
-            ARBBufferStorage.glBufferStorage(i, data, GlConst.bufferUsageToGlFlag(flags));
+            ARBBufferStorage.glBufferStorage(i, size, GlConst.bufferUsageToGlFlag(usage));
+            GlStateManager._glBindBuffer(i, 0);
+        }
+
+        @Override
+        void setBufferStorage(int buffer, ByteBuffer data, int usage) {
+            int i = this.method_72698(usage);
+            GlStateManager._glBindBuffer(i, buffer);
+            ARBBufferStorage.glBufferStorage(i, data, GlConst.bufferUsageToGlFlag(usage));
             GlStateManager._glBindBuffer(i, 0);
         }
 
         @Nullable
         @Override
-        ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, int i) {
-            int j = this.method_72698(i);
-            GlStateManager._glBindBuffer(j, buffer);
-            ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(j, offset, length, access);
-            GlStateManager._glBindBuffer(j, 0);
+        ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, int usage) {
+            int i = this.method_72698(usage);
+            GlStateManager._glBindBuffer(i, buffer);
+            ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(i, offset, length, access);
+            GlStateManager._glBindBuffer(i, 0);
             return byteBuffer;
         }
 
         @Override
-        void unmapBuffer(int buffer, int i) {
-            int j = this.method_72698(i);
-            GlStateManager._glBindBuffer(j, buffer);
-            GlStateManager._glUnmapBuffer(j);
-            GlStateManager._glBindBuffer(j, 0);
+        void unmapBuffer(int buffer, int usage) {
+            int i = this.method_72698(usage);
+            GlStateManager._glBindBuffer(i, buffer);
+            GlStateManager._glUnmapBuffer(i);
+            GlStateManager._glBindBuffer(i, 0);
         }
 
         @Override
-        void flushMappedBufferRange(int buffer, int offset, int length, int i) {
-            int j = this.method_72698(i);
-            GlStateManager._glBindBuffer(j, buffer);
-            GL30.glFlushMappedBufferRange(j, offset, length);
-            GlStateManager._glBindBuffer(j, 0);
+        void flushMappedBufferRange(int buffer, int offset, int length, int usage) {
+            int i = this.method_72698(usage);
+            GlStateManager._glBindBuffer(i, buffer);
+            GL30.glFlushMappedBufferRange(i, offset, length);
+            GlStateManager._glBindBuffer(i, 0);
         }
 
         @Override
-        void method_72237(int i, int j, int k, int l, int m) {
-            GlStateManager._glBindBuffer(GlConst.GL_COPY_READ_BUFFER, i);
-            GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, j);
-            GL31.glCopyBufferSubData(36662, 36663, k, l, m);
+        void copyBufferSubData(int fromBuffer, int toBuffer, int readOffset, int writeOffset, int size) {
+            GlStateManager._glBindBuffer(GlConst.GL_COPY_READ_BUFFER, fromBuffer);
+            GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, toBuffer);
+            GL31.glCopyBufferSubData(36662, 36663, readOffset, writeOffset, size);
             GlStateManager._glBindBuffer(GlConst.GL_COPY_READ_BUFFER, 0);
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, 0);
         }

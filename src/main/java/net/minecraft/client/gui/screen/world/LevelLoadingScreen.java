@@ -119,8 +119,8 @@ public class LevelLoadingScreen extends Screen {
     }
 
     private void drawLoadingBar(DrawContext context, int x1, int y1, int width, int height, float delta) {
-        context.fill(x1, y1, x1 + width, y1 + height, -16777216);
-        context.fill(x1, y1, x1 + Math.round(delta * width), y1 + height, -16711936);
+        context.fill(x1, y1, x1 + width, y1 + height, Colors.BLACK);
+        context.fill(x1, y1, x1 + Math.round(delta * width), y1 + height, Colors.GREEN);
     }
 
     public static void drawChunkMap(DrawContext context, int centerX, int centerY, int chunkLength, int chunkGap, ChunkLoadMap map) {

@@ -25,17 +25,17 @@ import org.slf4j.Logger;
 public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
     static final Logger LOGGER = LogUtils.getLogger();
     public static final ServerPlayerConfigurationTask.Key KEY = new ServerPlayerConfigurationTask.Key("prepare_spawn");
-    public static final int field_61129 = 3;
+    public static final int CHUNK_LOAD_RADIUS = 3;
     final MinecraftServer server;
     final PlayerConfigEntry player;
-    final ChunkLoadProgress field_61133;
+    final ChunkLoadProgress chunkLoadProgress;
     @Nullable
-    private PrepareSpawnTask.Stage field_61134;
+    private PrepareSpawnTask.Stage stage;
 
     public PrepareSpawnTask(MinecraftServer server, PlayerConfigEntry player) {
         this.server = server;
         this.player = player;
-        this.field_61133 = server.method_73046();
+        this.chunkLoadProgress = server.getChunkLoadProgress();
     }
 
     @Override
@@ -52,18 +52,18 @@ public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
                 .map(CompletableFuture::completedFuture)
                 .orElseGet(() -> SpawnLocating.locateSpawnPos(serverWorld, serverWorld.getSpawnPos()));
             Vec2f vec2f = savePos.rotation().orElse(new Vec2f(serverWorld.getSpawnAngle(), 0.0F));
-            this.field_61134 = new PrepareSpawnTask.LoadPlayerChunks(serverWorld, completableFuture, vec2f);
+            this.stage = new PrepareSpawnTask.LoadPlayerChunks(serverWorld, completableFuture, vec2f);
         }
     }
 
     @Override
-    public boolean method_72292() {
-        return switch (this.field_61134) {
+    public boolean hasFinished() {
+        return switch (this.stage) {
             case null -> false;
             case PrepareSpawnTask.LoadPlayerChunks loadPlayerChunks -> {
-                PrepareSpawnTask.PlayerSpawn playerSpawn = loadPlayerChunks.method_72301();
+                PrepareSpawnTask.PlayerSpawn playerSpawn = loadPlayerChunks.tryFinish();
                 if (playerSpawn != null) {
-                    this.field_61134 = playerSpawn;
+                    this.stage = playerSpawn;
                     yield true;
                 } else {
                     yield false;
@@ -74,26 +74,26 @@ public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
         };
     }
 
-    public ServerPlayerEntity method_72296(ClientConnection connection, ConnectedClientData clientData) {
-        if (this.field_61134 instanceof PrepareSpawnTask.PlayerSpawn playerSpawn) {
-            return playerSpawn.method_72305(connection, clientData);
+    public ServerPlayerEntity onReady(ClientConnection connection, ConnectedClientData clientData) {
+        if (this.stage instanceof PrepareSpawnTask.PlayerSpawn playerSpawn) {
+            return playerSpawn.onReady(connection, clientData);
         } else {
             throw new IllegalStateException("Player spawn was not ready");
         }
     }
 
-    public void method_72297() {
-        if (this.field_61134 instanceof PrepareSpawnTask.PlayerSpawn playerSpawn) {
-            playerSpawn.method_72302();
+    public void tick() {
+        if (this.stage instanceof PrepareSpawnTask.PlayerSpawn playerSpawn) {
+            playerSpawn.tick();
         }
     }
 
-    public void method_72298() {
-        if (this.field_61134 instanceof PrepareSpawnTask.LoadPlayerChunks loadPlayerChunks) {
+    public void onDisconnected() {
+        if (this.stage instanceof PrepareSpawnTask.LoadPlayerChunks loadPlayerChunks) {
             loadPlayerChunks.cancel();
         }
 
-        this.field_61134 = null;
+        this.stage = null;
     }
 
     @Override
@@ -106,7 +106,7 @@ public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
         private final CompletableFuture<Vec3d> spawnPos;
         private final Vec2f rotation;
         @Nullable
-        private CompletableFuture<?> field_61139;
+        private CompletableFuture<?> chunkLoadingFuture;
         private final ChunkLoadingCounter chunkCounter = new ChunkLoadingCounter();
 
         LoadPlayerChunks(final ServerWorld world, final CompletableFuture<Vec3d> spawnPos, final Vec2f rotation) {
@@ -120,49 +120,52 @@ public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
         }
 
         @Nullable
-        public PrepareSpawnTask.PlayerSpawn method_72301() {
+        public PrepareSpawnTask.PlayerSpawn tryFinish() {
             if (!this.spawnPos.isDone()) {
                 return null;
             }
 
             Vec3d vec3d = this.spawnPos.join();
-            if (this.field_61139 == null) {
+            if (this.chunkLoadingFuture == null) {
                 ChunkPos chunkPos = new ChunkPos(BlockPos.ofFloored(vec3d));
                 this.chunkCounter
-                    .load(this.world, () -> this.field_61139 = this.world.getChunkManager().method_72267(ChunkTicketType.PLAYER_SPAWN, chunkPos, 3));
-                PrepareSpawnTask.this.field_61133.init(ChunkLoadProgress.Stage.LOAD_PLAYER_CHUNKS, this.chunkCounter.getTotalChunks());
-                PrepareSpawnTask.this.field_61133.initSpawnPos(this.world.getRegistryKey(), chunkPos);
+                    .load(
+                        this.world,
+                        () -> this.chunkLoadingFuture = this.world.getChunkManager().addChunkLoadingTicket(ChunkTicketType.PLAYER_SPAWN, chunkPos, 3)
+                    );
+                PrepareSpawnTask.this.chunkLoadProgress.init(ChunkLoadProgress.Stage.LOAD_PLAYER_CHUNKS, this.chunkCounter.getTotalChunks());
+                PrepareSpawnTask.this.chunkLoadProgress.initSpawnPos(this.world.getRegistryKey(), chunkPos);
             }
 
-            PrepareSpawnTask.this.field_61133
+            PrepareSpawnTask.this.chunkLoadProgress
                 .progress(ChunkLoadProgress.Stage.LOAD_PLAYER_CHUNKS, this.chunkCounter.getFullChunks(), this.chunkCounter.getTotalChunks());
-            if (!this.field_61139.isDone()) {
+            if (!this.chunkLoadingFuture.isDone()) {
                 return null;
             }
 
-            PrepareSpawnTask.this.field_61133.finish(ChunkLoadProgress.Stage.LOAD_PLAYER_CHUNKS);
+            PrepareSpawnTask.this.chunkLoadProgress.finish(ChunkLoadProgress.Stage.LOAD_PLAYER_CHUNKS);
             return PrepareSpawnTask.this.new PlayerSpawn(this.world, vec3d, this.rotation);
         }
     }
 
     final class PlayerSpawn implements PrepareSpawnTask.Stage {
         private final ServerWorld world;
-        private final Vec3d field_61143;
-        private final Vec2f field_61144;
+        private final Vec3d spawnPos;
+        private final Vec2f rotation;
 
-        PlayerSpawn(final ServerWorld world, final Vec3d vec3d, final Vec2f vec2f) {
+        PlayerSpawn(final ServerWorld world, final Vec3d spawnPos, final Vec2f rotation) {
             this.world = world;
-            this.field_61143 = vec3d;
-            this.field_61144 = vec2f;
+            this.spawnPos = spawnPos;
+            this.rotation = rotation;
         }
 
-        public void method_72302() {
-            this.world.getChunkManager().addTicket(ChunkTicketType.PLAYER_SPAWN, new ChunkPos(BlockPos.ofFloored(this.field_61143)), 3);
+        public void tick() {
+            this.world.getChunkManager().addTicket(ChunkTicketType.PLAYER_SPAWN, new ChunkPos(BlockPos.ofFloored(this.spawnPos)), 3);
         }
 
-        public ServerPlayerEntity method_72305(ClientConnection connection, ConnectedClientData clientData) {
-            ChunkPos chunkPos = new ChunkPos(BlockPos.ofFloored(this.field_61143));
-            this.world.method_72270(chunkPos, 3);
+        public ServerPlayerEntity onReady(ClientConnection connection, ConnectedClientData clientData) {
+            ChunkPos chunkPos = new ChunkPos(BlockPos.ofFloored(this.spawnPos));
+            this.world.loadChunks(chunkPos, 3);
             ServerPlayerEntity serverPlayerEntity = new ServerPlayerEntity(
                 PrepareSpawnTask.this.server, this.world, clientData.gameProfile(), clientData.syncedOptions()
             );
@@ -171,13 +174,13 @@ public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
                 Optional<ReadView> optional = PrepareSpawnTask.this.server
                     .getPlayerManager()
                     .loadPlayerData(PrepareSpawnTask.this.player)
-                    .map(nbtCompound -> NbtReadView.create(logging, PrepareSpawnTask.this.server.getRegistryManager(), nbtCompound));
+                    .map(playerData -> NbtReadView.create(logging, PrepareSpawnTask.this.server.getRegistryManager(), playerData));
                 optional.ifPresent(serverPlayerEntity::readData);
-                serverPlayerEntity.refreshPositionAndAngles(this.field_61143, this.field_61144.x, this.field_61144.y);
+                serverPlayerEntity.refreshPositionAndAngles(this.spawnPos, this.rotation.x, this.rotation.y);
                 PrepareSpawnTask.this.server.getPlayerManager().onPlayerConnect(connection, serverPlayerEntity, clientData);
-                optional.ifPresent(readView -> {
-                    serverPlayerEntity.readEnderPearls(readView);
-                    serverPlayerEntity.readRootVehicle(readView);
+                optional.ifPresent(playerData -> {
+                    serverPlayerEntity.readEnderPearls(playerData);
+                    serverPlayerEntity.readRootVehicle(playerData);
                 });
                 return serverPlayerEntity;
             }

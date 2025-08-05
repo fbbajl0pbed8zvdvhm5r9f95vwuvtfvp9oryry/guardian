@@ -20,13 +20,16 @@ public interface Glyph {
         return 1.0F;
     }
 
-    @Nullable
-    BakedGlyph bake(GlyphBaker glyphBaker);
+    @Environment(EnvType.CLIENT)
+    interface BakeableGlyph extends Glyph {
+        @Nullable
+        BakedGlyph bake(GlyphBaker baker);
+    }
 
     @Environment(EnvType.CLIENT)
-    interface EmptyGlyph extends Glyph {
+    interface EmptyGlyph extends Glyph.BakeableGlyph {
         @Override
-        default BakedGlyph bake(GlyphBaker glyphBaker) {
+        default BakedGlyph bake(GlyphBaker baker) {
             return EmptyBakedGlyph.INSTANCE;
         }
     }

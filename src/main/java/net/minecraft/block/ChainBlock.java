@@ -25,7 +25,7 @@ public class ChainBlock extends PillarBlock implements Waterloggable {
     private static final Map<Direction.Axis, VoxelShape> SHAPES_BY_AXIS = VoxelShapes.createAxisShapeMap(Block.createCuboidShape(3.0, 3.0, 16.0));
 
     @Override
-    public MapCodec<ChainBlock> getCodec() {
+    public MapCodec<? extends ChainBlock> getCodec() {
         return CODEC;
     }
 

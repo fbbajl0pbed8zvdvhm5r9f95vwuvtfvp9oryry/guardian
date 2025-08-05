@@ -25,44 +25,43 @@ public class DecoderHandler<T extends PacketListener> extends ByteToMessageDecod
     @Override
     protected void decode(ChannelHandlerContext context, ByteBuf buf, List<Object> objects) throws Exception {
         int i = buf.readableBytes();
-        if (i != 0) {
-            Packet<? super T> packet;
-            try {
-                packet = this.state.codec().decode(buf);
-            } catch (Exception exception) {
-                if (exception instanceof PacketException) {
-                    buf.skipBytes(buf.readableBytes());
-                }
 
-                throw exception;
+        Packet<? super T> packet;
+        try {
+            packet = this.state.codec().decode(buf);
+        } catch (Exception exception) {
+            if (exception instanceof PacketException) {
+                buf.skipBytes(buf.readableBytes());
             }
 
-            PacketType<? extends Packet<? super T>> packetType = packet.getPacketType();
-            FlightProfiler.INSTANCE.onPacketReceived(this.state.id(), packetType, context.channel().remoteAddress(), i);
-            if (buf.readableBytes() > 0) {
-                throw new IOException(
-                    "Packet "
-                        + this.state.id().getId()
-                        + "/"
-                        + packetType
-                        + " ("
-                        + packet.getClass().getSimpleName()
-                        + ") was larger than I expected, found "
-                        + buf.readableBytes()
-                        + " bytes extra whilst reading packet "
-                        + packetType
-                );
-            }
-
-            objects.add(packet);
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(
-                    ClientConnection.PACKET_RECEIVED_MARKER, " IN: [{}:{}] {} -> {} bytes", this.state.id().getId(), packetType, packet.getClass().getName(), i
-                );
-            }
-
-            NetworkStateTransitionHandler.onDecoded(context, packet);
+            throw exception;
         }
+
+        PacketType<? extends Packet<? super T>> packetType = packet.getPacketType();
+        FlightProfiler.INSTANCE.onPacketReceived(this.state.id(), packetType, context.channel().remoteAddress(), i);
+        if (buf.readableBytes() > 0) {
+            throw new IOException(
+                "Packet "
+                    + this.state.id().getId()
+                    + "/"
+                    + packetType
+                    + " ("
+                    + packet.getClass().getSimpleName()
+                    + ") was larger than I expected, found "
+                    + buf.readableBytes()
+                    + " bytes extra whilst reading packet "
+                    + packetType
+            );
+        }
+
+        objects.add(packet);
+        if (LOGGER.isDebugEnabled()) {
+            LOGGER.debug(
+                ClientConnection.PACKET_RECEIVED_MARKER, " IN: [{}:{}] {} -> {} bytes", this.state.id().getId(), packetType, packet.getClass().getName(), i
+            );
+        }
+
+        NetworkStateTransitionHandler.onDecoded(context, packet);
     }
 }
 

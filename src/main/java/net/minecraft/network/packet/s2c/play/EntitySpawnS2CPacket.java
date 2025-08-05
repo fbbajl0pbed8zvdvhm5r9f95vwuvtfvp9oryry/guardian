@@ -18,21 +18,13 @@ import net.minecraft.util.math.Vec3d;
 
 public class EntitySpawnS2CPacket implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<RegistryByteBuf, EntitySpawnS2CPacket> CODEC = Packet.createCodec(EntitySpawnS2CPacket::write, EntitySpawnS2CPacket::new);
-    private static final double VELOCITY_SCALE = 8000.0;
-    /**
-     * The maximum absolute value allowed for each scalar value (velocity x, y, z)
-     * in the velocity vector sent by this packet.
-     */
-    private static final double MAX_ABSOLUTE_VELOCITY = 3.9;
     private final int entityId;
     private final UUID uuid;
     private final EntityType<?> entityType;
     private final double x;
     private final double y;
     private final double z;
-    private final int velocityX;
-    private final int velocityY;
-    private final int velocityZ;
+    private final Vec3d velocity;
     private final byte pitch;
     private final byte yaw;
     private final byte headYaw;
@@ -82,14 +74,12 @@ public class EntitySpawnS2CPacket implements Packet<ClientPlayPacketListener> {
         this.x = x;
         this.y = y;
         this.z = z;
+        this.velocity = velocity;
         this.pitch = MathHelper.packDegrees(pitch);
         this.yaw = MathHelper.packDegrees(yaw);
         this.headYaw = MathHelper.packDegrees((float)headYaw);
         this.entityType = entityType;
         this.entityData = entityData;
-        this.velocityX = (int)(MathHelper.clamp(velocity.x, -3.9, 3.9) * 8000.0);
-        this.velocityY = (int)(MathHelper.clamp(velocity.y, -3.9, 3.9) * 8000.0);
-        this.velocityZ = (int)(MathHelper.clamp(velocity.z, -3.9, 3.9) * 8000.0);
     }
 
     private EntitySpawnS2CPacket(RegistryByteBuf buf) {
@@ -99,13 +89,11 @@ public class EntitySpawnS2CPacket implements Packet<ClientPlayPacketListener> {
         this.x = buf.readDouble();
         this.y = buf.readDouble();
         this.z = buf.readDouble();
+        this.velocity = buf.readVelocity();
         this.pitch = buf.readByte();
         this.yaw = buf.readByte();
         this.headYaw = buf.readByte();
         this.entityData = buf.readVarInt();
-        this.velocityX = buf.readShort();
-        this.velocityY = buf.readShort();
-        this.velocityZ = buf.readShort();
     }
 
     private void write(RegistryByteBuf buf) {
@@ -115,13 +103,11 @@ public class EntitySpawnS2CPacket implements Packet<ClientPlayPacketListener> {
         buf.writeDouble(this.x);
         buf.writeDouble(this.y);
         buf.writeDouble(this.z);
+        buf.writeVelocity(this.velocity);
         buf.writeByte(this.pitch);
         buf.writeByte(this.yaw);
         buf.writeByte(this.headYaw);
         buf.writeVarInt(this.entityData);
-        buf.writeShort(this.velocityX);
-        buf.writeShort(this.velocityY);
-        buf.writeShort(this.velocityZ);
     }
 
     @Override
@@ -157,16 +143,8 @@ public class EntitySpawnS2CPacket implements Packet<ClientPlayPacketListener> {
         return this.z;
     }
 
-    public double getVelocityX() {
-        return this.velocityX / 8000.0;
-    }
-
-    public double getVelocityY() {
-        return this.velocityY / 8000.0;
-    }
-
-    public double getVelocityZ() {
-        return this.velocityZ / 8000.0;
+    public Vec3d getVelocity() {
+        return this.velocity;
     }
 
     public float getPitch() {

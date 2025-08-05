@@ -68,7 +68,10 @@ public final class BlockTags {
     public static final TagKey<Block> COPPER_CHESTS = of("copper_chests");
     public static final TagKey<Block> LIGHTNING_RODS = of("lightning_rods");
     public static final TagKey<Block> COPPER = of("copper");
+    public static final TagKey<Block> CHAINS = of("chains");
     public static final TagKey<Block> COPPER_GOLEM_STATUES = of("copper_golem_statues");
+    public static final TagKey<Block> LANTERNS = of("lanterns");
+    public static final TagKey<Block> BARS = of("bars");
     public static final TagKey<Block> CEILING_HANGING_SIGNS = of("ceiling_hanging_signs");
     public static final TagKey<Block> STANDING_SIGNS = of("standing_signs");
     public static final TagKey<Block> BEE_ATTRACTIVE = of("bee_attractive");

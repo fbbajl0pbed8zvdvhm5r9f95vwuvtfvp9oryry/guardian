@@ -48,11 +48,14 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         float f = (float)fishingBobberEntityState.pos.x;
         float g = (float)fishingBobberEntityState.pos.y;
         float h = (float)fishingBobberEntityState.pos.z;
-        entityRenderCommandQueue.pushCustom(matrixStack, RenderLayer.getLineStrip(), (entry, vertexConsumer) -> {
+        entityRenderCommandQueue.pushCustom(matrixStack, RenderLayer.getLines(), (entry, vertexConsumer) -> {
             int i = 16;
 
-            for (int j = 0; j <= 16; j++) {
-                renderFishingLine(f, g, h, vertexConsumer, entry, percentage(j, 16), percentage(j + 1, 16));
+            for (int j = 0; j < 16; j++) {
+                float k = percentage(j, 16);
+                float l = percentage(j + 1, 16);
+                renderFishingLine(f, g, h, vertexConsumer, entry, k, l);
+                renderFishingLine(f, g, h, vertexConsumer, entry, l, k);
             }
         });
         matrixStack.pop();

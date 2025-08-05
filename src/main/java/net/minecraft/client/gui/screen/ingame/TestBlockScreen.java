@@ -71,6 +71,11 @@ public class TestBlockScreen extends Screen {
         return false;
     }
 
+    @Override
+    public boolean method_73150() {
+        return true;
+    }
+
     private void onDone() {
         this.message = this.textField.getText();
         this.client.getNetworkHandler().sendPacket(new SetTestBlockC2SPacket(this.pos, this.mode, this.message));
@@ -89,11 +94,6 @@ public class TestBlockScreen extends Screen {
     private void setMode(TestBlockMode mode) {
         this.mode = mode;
         this.textField.visible = mode != TestBlockMode.START;
-    }
-
-    @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.renderInGameBackground(context);
     }
 }
 

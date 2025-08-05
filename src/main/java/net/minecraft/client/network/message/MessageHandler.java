@@ -217,7 +217,7 @@ public class MessageHandler {
                 }
             }
 
-            this.addToChatLog(message, params, sender, messageTrustStatus);
+            this.addToChatLog(message, sender, messageTrustStatus);
             this.lastProcessTime = Util.getMeasuringTimeMs();
             return true;
         } else {
@@ -247,9 +247,9 @@ public class MessageHandler {
         return this.isAlwaysTrusted(message.getSender()) ? MessageTrustStatus.SECURE : MessageTrustStatus.getStatus(message, decorated, receptionTimestamp);
     }
 
-    private void addToChatLog(SignedMessage message, MessageType.Parameters params, GameProfile sender, MessageTrustStatus trustStatus) {
+    private void addToChatLog(SignedMessage message, GameProfile gameProfile, MessageTrustStatus messageTrustStatus) {
         ChatLog chatLog = this.client.getAbuseReportContext().getChatLog();
-        chatLog.add(ReceivedMessage.of(sender, message, trustStatus));
+        chatLog.add(ReceivedMessage.of(gameProfile, message, messageTrustStatus));
     }
 
     private void addToChatLog(Text message, Instant timestamp) {

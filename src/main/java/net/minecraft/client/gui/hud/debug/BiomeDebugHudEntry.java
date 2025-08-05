@@ -23,7 +23,7 @@ public class BiomeDebugHudEntry implements DebugHudEntry {
         if (entity != null && minecraftClient.world != null) {
             BlockPos blockPos = entity.getBlockPos();
             if (minecraftClient.world.isInHeightLimit(blockPos.getY())) {
-                lines.addLine("Biome:" + getBiomeAsString(minecraftClient.world.getBiome(blockPos)));
+                lines.addLine("Biome: " + getBiomeAsString(minecraftClient.world.getBiome(blockPos)));
             }
         }
     }

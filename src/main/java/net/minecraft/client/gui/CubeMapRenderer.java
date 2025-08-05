@@ -102,7 +102,7 @@ public class CubeMapRenderer implements AutoCloseable {
             bufferBuilder.vertex(1.0F, 1.0F, 1.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                return RenderSystem.getDevice().createBuffer(() -> "Cube map vertex buffer", 32, builtBuffer.getBuffer());
+                return RenderSystem.getDevice().createBuffer(() -> "Cube map vertex buffer", GpuBuffer.USAGE_VERTEX, builtBuffer.getBuffer());
             }
         }
     }

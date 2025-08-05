@@ -731,7 +731,9 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         immediate.draw();
         profiler.pop();
         RenderSystem.setShaderFog(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
-        if (this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.THREE_DIMENSIONAL_CROSSHAIR)) {
+        if (this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.THREE_DIMENSIONAL_CROSSHAIR)
+            && this.client.options.getPerspective().isFirstPerson()
+            && !this.client.options.hudHidden) {
             this.client.getDebugHud().renderDebugCrosshair(camera);
         }
     }

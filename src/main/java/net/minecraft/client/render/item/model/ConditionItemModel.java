@@ -16,7 +16,7 @@ import net.minecraft.client.world.DataCache;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.ContextSwapper;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 
 @Environment(EnvType.CLIENT)
 public class ConditionItemModel implements ItemModel {
@@ -37,12 +37,12 @@ public class ConditionItemModel implements ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable EntityPos pos,
+        @Nullable HeldItemContext heldItemContext,
         int seed
     ) {
         state.addModelKey(this);
-        (this.property.test(stack, world, pos == null ? null : pos.getEntity(), seed, displayContext) ? this.onTrue : this.onFalse)
-            .update(state, stack, resolver, displayContext, world, pos, seed);
+        (this.property.test(stack, world, heldItemContext == null ? null : heldItemContext.getEntity(), seed, displayContext) ? this.onTrue : this.onFalse)
+            .update(state, stack, resolver, displayContext, world, heldItemContext, seed);
     }
 
     @Environment(EnvType.CLIENT)

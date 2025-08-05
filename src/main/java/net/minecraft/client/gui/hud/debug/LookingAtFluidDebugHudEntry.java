@@ -27,12 +27,13 @@ public class LookingAtFluidDebugHudEntry implements DebugHudEntry {
     @Override
     public void render(DebugHudLines lines, @Nullable World world, @Nullable WorldChunk clientChunk, @Nullable WorldChunk chunk) {
         Entity entity = MinecraftClient.getInstance().getCameraEntity();
-        if (entity != null && world != null) {
+        World world2 = MinecraftClient.getInstance().world;
+        if (entity != null && world2 != null) {
             HitResult hitResult = entity.raycast(20.0, 0.0F, true);
             List<String> list = new ArrayList<>();
             if (hitResult.getType() == HitResult.Type.BLOCK) {
                 BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
-                FluidState fluidState = world.getFluidState(blockPos);
+                FluidState fluidState = world2.getFluidState(blockPos);
                 list.add(Formatting.UNDERLINE + "Targeted Fluid: " + blockPos.getX() + ", " + blockPos.getY() + ", " + blockPos.getZ());
                 list.add(String.valueOf(Registries.FLUID.getId(fluidState.getFluid())));
 

@@ -53,14 +53,15 @@ public class SkyRendering implements AutoCloseable {
             this.createSky(bufferBuilder, 16.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                this.topSkyVertexBuffer = RenderSystem.getDevice().createBuffer(() -> "Top sky vertex buffer", 32, builtBuffer.getBuffer());
+                this.topSkyVertexBuffer = RenderSystem.getDevice().createBuffer(() -> "Top sky vertex buffer", GpuBuffer.USAGE_VERTEX, builtBuffer.getBuffer());
             }
 
             bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
             this.createSky(bufferBuilder, -16.0F);
 
             try (BuiltBuffer builtBuffer2 = bufferBuilder.end()) {
-                this.bottomSkyVertexBuffer = RenderSystem.getDevice().createBuffer(() -> "Bottom sky vertex buffer", 32, builtBuffer2.getBuffer());
+                this.bottomSkyVertexBuffer = RenderSystem.getDevice()
+                    .createBuffer(() -> "Bottom sky vertex buffer", GpuBuffer.USAGE_VERTEX, builtBuffer2.getBuffer());
             }
         }
     }
@@ -91,7 +92,8 @@ public class SkyRendering implements AutoCloseable {
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 this.starIndexCount = builtBuffer.getDrawParameters().indexCount();
-                return RenderSystem.getDevice().createBuffer(() -> "Stars vertex buffer", 40, builtBuffer.getBuffer());
+                return RenderSystem.getDevice()
+                    .createBuffer(() -> "Stars vertex buffer", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, builtBuffer.getBuffer());
             }
         }
     }
@@ -268,7 +270,8 @@ public class SkyRendering implements AutoCloseable {
             }
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                return RenderSystem.getDevice().createBuffer(() -> "End sky vertex buffer", 40, builtBuffer.getBuffer());
+                return RenderSystem.getDevice()
+                    .createBuffer(() -> "End sky vertex buffer", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, builtBuffer.getBuffer());
             }
         }
     }

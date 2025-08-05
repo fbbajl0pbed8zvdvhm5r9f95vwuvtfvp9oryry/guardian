@@ -19,8 +19,8 @@ public abstract class MinecartController {
         return null;
     }
 
-    public void setLerpTargetVelocity(double x, double y, double z) {
-        this.setVelocity(x, y, z);
+    public void setLerpTargetVelocity(Vec3d vec3d) {
+        this.setVelocity(vec3d);
     }
 
     public abstract void tick();

@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -18,7 +18,7 @@ public record CountProperty(boolean normalize) implements NumericProperty {
     );
 
     @Override
-    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable EntityPos pos, int seed) {
+    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable HeldItemContext context, int seed) {
         float f = stack.getCount();
         float g = stack.getMaxCount();
         return this.normalize ? MathHelper.clamp(f / g, 0.0F, 1.0F) : MathHelper.clamp(f, 0.0F, g);

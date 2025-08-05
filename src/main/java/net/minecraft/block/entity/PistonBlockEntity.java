@@ -314,7 +314,7 @@ public class PistonBlockEntity extends BlockEntity {
                     BlockState blockState = Block.postProcessState(blockEntity.pushedBlockState, world, pos);
                     if (blockState.isAir()) {
                         world.setBlockState(
-                            pos, blockEntity.pushedBlockState, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK | Block.FORCE_STATE | Block.MOVED
+                            pos, blockEntity.pushedBlockState, Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK | Block.MOVED | Block.FORCE_STATE
                         );
                         Block.replace(blockEntity.pushedBlockState, blockState, world, pos, Block.NOTIFY_ALL);
                     } else {

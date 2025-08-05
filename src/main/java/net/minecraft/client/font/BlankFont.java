@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 public class BlankFont implements Font {
     @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public Glyph.BakeableGlyph getGlyph(int codePoint) {
         return BuiltinEmptyGlyph.MISSING;
     }
 

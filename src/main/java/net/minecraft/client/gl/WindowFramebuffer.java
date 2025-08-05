@@ -31,8 +31,6 @@ public class WindowFramebuffer extends Framebuffer {
             this.colorAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             this.colorAttachment.setTextureFilter(FilterMode.NEAREST, false);
             this.colorAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            this.viewportWidth = size.width;
-            this.viewportHeight = size.height;
             this.textureWidth = size.width;
             this.textureHeight = size.height;
         } else {

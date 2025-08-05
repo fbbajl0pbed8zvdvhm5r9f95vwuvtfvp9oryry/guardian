@@ -38,6 +38,7 @@ import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteLoader;
+import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.Registries;
@@ -105,8 +106,7 @@ public class BakedModelManager implements ResourceReloader {
         CompletableFuture<Object2IntMap<BlockState>> completableFuture7 = completableFuture4.thenApplyAsync(
             definition -> group(this.colorMap, definition), prepareExecutor
         );
-        CompletableFuture<SpriteLoader.StitchResult> completableFuture8 = store.getOrThrow(AtlasManager.stitchKey)
-            .getPreparations(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
+        CompletableFuture<SpriteLoader.StitchResult> completableFuture8 = store.getOrThrow(AtlasManager.stitchKey).getPreparations(Atlases.BLOCKS);
         return CompletableFuture.allOf(
                 completableFuture8,
                 completableFuture6,

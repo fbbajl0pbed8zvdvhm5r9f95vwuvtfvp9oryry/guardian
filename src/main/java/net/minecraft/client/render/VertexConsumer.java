@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Colors;
 import net.minecraft.util.math.ColorHelper;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
@@ -141,20 +140,6 @@ public interface VertexConsumer {
      */
     default VertexConsumer color(int argb) {
         return this.color(ColorHelper.getRed(argb), ColorHelper.getGreen(argb), ColorHelper.getBlue(argb), ColorHelper.getAlpha(argb));
-    }
-
-    /**
-     * Specifies the {@linkplain VertexFormats#COLOR_ELEMENT
-     * color element} of the current vertex in rgb format.
-     * 
-     * @throws IllegalStateException if this consumer is not currently
-     * accepting a color element or if a color has been set in {@link
-     * #fixedColor}.
-     * 
-     * @return this consumer, for chaining
-     */
-    default VertexConsumer colorRgb(int rgb) {
-        return this.color(ColorHelper.withAlpha(rgb, Colors.WHITE));
     }
 
     /**

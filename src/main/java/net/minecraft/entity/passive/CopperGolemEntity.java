@@ -65,11 +65,9 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
         CopperGolemEntity.class, TrackedDataHandlerRegistry.COPPER_GOLEM_STATE
     );
     @Nullable
-    private BlockPos field_61263;
+    private BlockPos targetContainer;
     private long nextOxidationAge = -1L;
     private int spinHeadTimer = 0;
-    private final AnimationState field_61266 = new AnimationState();
-    private final AnimationState field_61267 = new AnimationState();
     private final AnimationState spinHeadAnimationState = new AnimationState();
     private final AnimationState gettingItemAnimationState = new AnimationState();
     private final AnimationState gettingNoItemAnimationState = new AnimationState();
@@ -106,24 +104,16 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
         this.dataTracker.set(OXIDATION_LEVEL, oxidationLevel);
     }
 
-    public void method_72474(BlockPos blockPos) {
-        this.field_61263 = blockPos;
+    public void setTargetContainerPos(BlockPos pos) {
+        this.targetContainer = pos;
     }
 
-    public void method_72478() {
-        this.field_61263 = null;
+    public void resetTargetContainerPos() {
+        this.targetContainer = null;
     }
 
     public AnimationState getSpinHeadAnimationState() {
         return this.spinHeadAnimationState;
-    }
-
-    public AnimationState method_72464() {
-        return this.field_61266;
-    }
-
-    public AnimationState method_72465() {
-        return this.field_61267;
     }
 
     public AnimationState getGettingItemAnimationState() {
@@ -174,18 +164,14 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
     public void writeCustomData(WriteView view) {
         super.writeCustomData(view);
         view.putLong("next_weather_age", this.nextOxidationAge);
-        view.putInt("weather_state", this.getOxidationLevel().ordinal());
+        view.put("weather_state", Oxidizable.OxidationLevel.CODEC, this.getOxidationLevel());
     }
 
     @Override
     public void readCustomData(ReadView view) {
         super.readCustomData(view);
         this.nextOxidationAge = view.getLong("next_weather_age", -1L);
-        this.dataTracker
-            .set(
-                OXIDATION_LEVEL,
-                view.getOptionalInt("weather_state").map(Oxidizable.OxidationLevel.indexMapper::apply).orElse(Oxidizable.OxidationLevel.UNAFFECTED)
-            );
+        this.setOxidationLevel(view.read("weather_state", Oxidizable.OxidationLevel.CODEC).orElse(Oxidizable.OxidationLevel.UNAFFECTED));
     }
 
     @Override
@@ -195,7 +181,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
         this.getBrain().tick(world, this);
         profiler.pop();
         profiler.push("copperGolemActivityUpdate");
-        CopperGolemBrain.method_72483(this);
+        CopperGolemBrain.updateActivity(this);
         profiler.pop();
         super.mobTick(world);
     }
@@ -403,7 +389,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
 
     @Override
     public boolean isViewingContainerAt(ViewerCountManager viewerCountManager, BlockPos pos) {
-        return this.field_61263 != null && this.field_61263.equals(pos);
+        return this.targetContainer != null && this.targetContainer.equals(pos);
     }
 
     @Override

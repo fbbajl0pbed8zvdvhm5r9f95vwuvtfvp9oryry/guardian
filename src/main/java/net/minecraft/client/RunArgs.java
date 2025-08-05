@@ -1,6 +1,5 @@
 package net.minecraft.client;
 
-import com.mojang.authlib.properties.PropertyMap;
 import java.io.File;
 import java.net.Proxy;
 import java.nio.file.Path;
@@ -98,14 +97,10 @@ public class RunArgs {
     @Environment(EnvType.CLIENT)
     public static class Network {
         public final Session session;
-        public final PropertyMap userProperties;
-        public final PropertyMap profileProperties;
         public final Proxy netProxy;
 
-        public Network(Session session, PropertyMap userProperties, PropertyMap profileProperties, Proxy proxy) {
+        public Network(Session session, Proxy proxy) {
             this.session = session;
-            this.userProperties = userProperties;
-            this.profileProperties = profileProperties;
             this.netProxy = proxy;
         }
     }

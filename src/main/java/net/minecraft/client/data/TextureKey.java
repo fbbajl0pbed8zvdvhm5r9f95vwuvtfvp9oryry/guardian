@@ -50,6 +50,7 @@ public final class TextureKey {
     public static final TextureKey INNER_TOP = of("inner_top");
     public static final TextureKey FLOWERBED = of("flowerbed");
     public static final TextureKey TENTACLES = of("tentacles");
+    public static final TextureKey BARS = of("bars");
     private final String name;
     @Nullable
     private final TextureKey parent;

@@ -38,20 +38,16 @@ public class PumpkinBlock extends Block {
         } else if (world instanceof ServerWorld serverWorld) {
             Direction direction = hit.getSide();
             Direction direction2 = direction.getAxis() == Direction.Axis.Y ? player.getHorizontalFacing().getOpposite() : direction;
-            method_72546(
+            generateBlockInteractLoot(
                 serverWorld,
                 LootTables.PUMPKIN_CARVE,
                 state,
                 world.getBlockEntity(pos),
                 stack,
                 player,
-                (serverWorldx, itemStack) -> {
+                (worldxx, stackx) -> {
                     ItemEntity itemEntity = new ItemEntity(
-                        world,
-                        pos.getX() + 0.5 + direction2.getOffsetX() * 0.65,
-                        pos.getY() + 0.1,
-                        pos.getZ() + 0.5 + direction2.getOffsetZ() * 0.65,
-                        itemStack
+                        world, pos.getX() + 0.5 + direction2.getOffsetX() * 0.65, pos.getY() + 0.1, pos.getZ() + 0.5 + direction2.getOffsetZ() * 0.65, stackx
                     );
                     itemEntity.setVelocity(
                         0.05 * direction2.getOffsetX() + world.random.nextDouble() * 0.02,

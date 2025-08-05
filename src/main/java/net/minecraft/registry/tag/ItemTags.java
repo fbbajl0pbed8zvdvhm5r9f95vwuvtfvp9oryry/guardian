@@ -69,6 +69,9 @@ public final class ItemTags {
     public static final TagKey<Item> LIGHTNING_RODS = of("lightning_rods");
     public static final TagKey<Item> COPPER_GOLEM_STATUES = of("copper_golem_statues");
     public static final TagKey<Item> COPPER = of("copper");
+    public static final TagKey<Item> CHAINS = of("chains");
+    public static final TagKey<Item> LANTERNS = of("lanterns");
+    public static final TagKey<Item> BARS = of("bars");
     public static final TagKey<Item> SIGNS = of("signs");
     public static final TagKey<Item> HANGING_SIGNS = of("hanging_signs");
     public static final TagKey<Item> BEE_FOOD = of("bee_food");

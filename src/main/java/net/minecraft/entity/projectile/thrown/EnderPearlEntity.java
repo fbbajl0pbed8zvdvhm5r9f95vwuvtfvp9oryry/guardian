@@ -87,7 +87,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
             }
         }
 
-        return null;
+        return world.getServer().getPlayerManager().getPlayer(uuid);
     }
 
     @Override
@@ -172,27 +172,31 @@ public class EnderPearlEntity extends ThrownItemEntity {
 
     @Override
     public void tick() {
-        int i = ChunkSectionPos.getSectionCoordFloored(this.comp_4424().getX());
-        int j = ChunkSectionPos.getSectionCoordFloored(this.comp_4424().getZ());
-        Entity entity = this.getOwner();
-        if (entity instanceof ServerPlayerEntity serverPlayerEntity
-            && !entity.isAlive()
-            && serverPlayerEntity.getWorld().getGameRules().getBoolean(GameRules.ENDER_PEARLS_VANISH_ON_DEATH)) {
-            this.discard();
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            int i = ChunkSectionPos.getSectionCoordFloored(this.comp_4424().getX());
+            int j = ChunkSectionPos.getSectionCoordFloored(this.comp_4424().getZ());
+            Entity entity = this.owner != null ? resolveOwner(serverWorld, this.owner.getUuid()) : null;
+            if (entity instanceof ServerPlayerEntity serverPlayerEntity
+                && !entity.isAlive()
+                && serverPlayerEntity.getWorld().getGameRules().getBoolean(GameRules.ENDER_PEARLS_VANISH_ON_DEATH)) {
+                this.discard();
+            } else {
+                super.tick();
+            }
+
+            if (this.isAlive()) {
+                BlockPos blockPos = BlockPos.ofFloored(this.comp_4424());
+                if ((
+                        --this.chunkTicketExpiryTicks <= 0L
+                            || i != ChunkSectionPos.getSectionCoord(blockPos.getX())
+                            || j != ChunkSectionPos.getSectionCoord(blockPos.getZ())
+                    )
+                    && entity instanceof ServerPlayerEntity serverPlayerEntity2) {
+                    this.chunkTicketExpiryTicks = serverPlayerEntity2.handleThrownEnderPearl(this);
+                }
+            }
         } else {
             super.tick();
-        }
-
-        if (this.isAlive()) {
-            BlockPos blockPos = BlockPos.ofFloored(this.comp_4424());
-            if ((
-                    --this.chunkTicketExpiryTicks <= 0L
-                        || i != ChunkSectionPos.getSectionCoord(blockPos.getX())
-                        || j != ChunkSectionPos.getSectionCoord(blockPos.getZ())
-                )
-                && entity instanceof ServerPlayerEntity serverPlayerEntity2) {
-                this.chunkTicketExpiryTicks = serverPlayerEntity2.handleThrownEnderPearl(this);
-            }
         }
     }
 

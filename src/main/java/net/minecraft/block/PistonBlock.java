@@ -328,7 +328,7 @@ public class PistonBlock extends FacingBlock {
         BlockState blockState7 = Blocks.AIR.getDefaultState();
 
         for (BlockPos blockPos5 : map.keySet()) {
-            world.setBlockState(blockPos5, blockState7, Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.MOVED);
+            world.setBlockState(blockPos5, blockState7, Block.MOVED | Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
         }
 
         for (Entry<BlockPos, BlockState> entry : map.entrySet()) {

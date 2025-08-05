@@ -34,8 +34,8 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteLoader;
+import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
@@ -97,6 +97,7 @@ public class ParticleManager implements ResourceReloader {
         this.registerFactory(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, CampfireSmokeParticle.SignalSmokeFactory::new);
         this.registerFactory(ParticleTypes.CLOUD, CloudParticle.CloudFactory::new);
         this.registerFactory(ParticleTypes.COMPOSTER, SuspendParticle.Factory::new);
+        this.registerFactory(ParticleTypes.COPPER_FIRE_FLAME, FlameParticle.Factory::new);
         this.registerFactory(ParticleTypes.CRIT, DamageParticle.Factory::new);
         this.registerFactory(ParticleTypes.CURRENT_DOWN, CurrentDownParticle.Factory::new);
         this.registerFactory(ParticleTypes.DAMAGE_INDICATOR, DamageParticle.DefaultFactory::new);
@@ -245,8 +246,7 @@ public class ParticleManager implements ResourceReloader {
                 });
                 return Util.combineSafe(list);
             });
-        CompletableFuture<SpriteLoader.StitchResult> completableFuture2 = store.getOrThrow(AtlasManager.stitchKey)
-            .getPreparations(SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE);
+        CompletableFuture<SpriteLoader.StitchResult> completableFuture2 = store.getOrThrow(AtlasManager.stitchKey).getPreparations(Atlases.PARTICLES);
         return CompletableFuture.allOf(completableFuture, completableFuture2).thenCompose(reloadSynchronizer::whenPrepared).thenAcceptAsync(void_ -> {
             this.clearParticles();
             Profiler profiler = Profilers.get();
@@ -338,7 +338,7 @@ public class ParticleManager implements ResourceReloader {
 
     public void tick() {
         this.particles.forEach((sheet, queue) -> {
-            Profilers.get().push(sheet.toString());
+            Profilers.get().push(sheet.name());
             this.tickParticles(queue);
             Profilers.get().pop();
         });

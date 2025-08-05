@@ -96,7 +96,7 @@ public class TutorialToast implements Toast {
 
         if (this.hasProgressBar) {
             int m = i - 4;
-            context.fill(3, m, 157, m + 1, -1);
+            context.fill(3, m, 157, m + 1, Colors.WHITE);
             int n;
             if (this.progress >= this.lastProgress) {
                 n = -16755456;

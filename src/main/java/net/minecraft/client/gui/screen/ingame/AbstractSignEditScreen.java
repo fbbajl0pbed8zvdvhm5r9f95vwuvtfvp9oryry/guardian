@@ -105,11 +105,6 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.renderInGameBackground(context);
-    }
-
-    @Override
     public void close() {
         this.finishEditing();
     }
@@ -127,6 +122,11 @@ public abstract class AbstractSignEditScreen extends Screen {
     @Override
     public boolean shouldPause() {
         return false;
+    }
+
+    @Override
+    public boolean method_73150() {
+        return true;
     }
 
     protected abstract void renderSignBackground(DrawContext context);

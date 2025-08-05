@@ -18,8 +18,6 @@ public abstract class Framebuffer {
     private static int index = 0;
     public int textureWidth;
     public int textureHeight;
-    public int viewportWidth;
-    public int viewportHeight;
     protected final String name;
     public final boolean useDepthAttachment;
     @Nullable
@@ -86,8 +84,6 @@ public abstract class Framebuffer {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         int i = gpuDevice.getMaxTextureSize();
         if (width > 0 && width <= i && height > 0 && height <= i) {
-            this.viewportWidth = width;
-            this.viewportHeight = height;
             this.textureWidth = width;
             this.textureHeight = height;
             if (this.useDepthAttachment) {

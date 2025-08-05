@@ -338,13 +338,12 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     @Override
     public void onSpawnPacket(EntitySpawnS2CPacket packet) {
         super.onSpawnPacket(packet);
-        Vec3d vec3d = this.getVelocity();
-        this.controller.setLerpTargetVelocity(vec3d.x, vec3d.y, vec3d.z);
+        this.controller.setLerpTargetVelocity(this.getVelocity());
     }
 
     @Override
-    public void setVelocityClient(double x, double y, double z) {
-        this.controller.setLerpTargetVelocity(x, y, z);
+    public void setVelocityClient(Vec3d vec3d) {
+        this.controller.setLerpTargetVelocity(vec3d);
     }
 
     protected void moveOnRail(ServerWorld world) {

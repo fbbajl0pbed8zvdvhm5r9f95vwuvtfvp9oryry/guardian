@@ -1887,7 +1887,7 @@ public record VanillaChestLootTableGenerator(RegistryWrapper.WrapperLookup regis
                     .with(
                         ItemEntry.builder(Blocks.GILDED_BLACKSTONE).weight(2).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 5.0F)))
                     )
-                    .with(ItemEntry.builder(Blocks.CHAIN).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 10.0F))))
+                    .with(ItemEntry.builder(Blocks.IRON_CHAIN).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 10.0F))))
                     .with(ItemEntry.builder(Items.MAGMA_CREAM).weight(2).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 6.0F))))
                     .with(ItemEntry.builder(Blocks.BONE_BLOCK).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(3.0F, 6.0F))))
                     .with(ItemEntry.builder(Items.IRON_NUGGET).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 8.0F))))

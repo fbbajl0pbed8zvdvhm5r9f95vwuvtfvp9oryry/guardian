@@ -65,15 +65,15 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
                 boolean bl = hatType2 == VillagerResourceMetadata.HatType.NONE
                     || hatType2 == VillagerResourceMetadata.HatType.PARTIAL && hatType != VillagerResourceMetadata.HatType.FULL;
                 M entityModel2 = livingEntityRenderState.baby ? this.field_61810 : this.field_61809;
-                renderModel(bl ? entityModel : entityModel2, identifier, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 0);
+                renderModel(bl ? entityModel : entityModel2, identifier, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 1);
                 if (!registryEntry2.matchesKey(VillagerProfession.NONE) && !livingEntityRenderState.baby) {
                     Identifier identifier2 = this.getTexture("profession", registryEntry2);
-                    renderModel(entityModel, identifier2, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 1);
+                    renderModel(entityModel, identifier2, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 2);
                     if (!registryEntry2.matchesKey(VillagerProfession.NITWIT)) {
                         Identifier identifier3 = this.getTexture(
                             "profession_level", LEVEL_TO_ID.get(MathHelper.clamp(villagerData.level(), 1, LEVEL_TO_ID.size()))
                         );
-                        renderModel(entityModel, identifier3, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 2);
+                        renderModel(entityModel, identifier3, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 3);
                     }
                 }
             }

@@ -79,7 +79,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(CONVERTING, false);
-        builder.add(VILLAGER_DATA, this.method_72497());
+        builder.add(VILLAGER_DATA, this.createVillagerData());
     }
 
     @Override
@@ -96,7 +96,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        this.dataTracker.set(VILLAGER_DATA, view.read("VillagerData", VillagerData.CODEC).orElseGet(this::method_72497));
+        this.dataTracker.set(VILLAGER_DATA, view.read("VillagerData", VillagerData.CODEC).orElseGet(this::createVillagerData));
         this.offerData = view.read("Offers", TradeOfferList.CODEC).orElse(null);
         this.gossip = view.read("Gossips", VillagerGossips.CODEC).orElse(null);
         int i = view.getInt("ConversionTime", -1);
@@ -111,7 +111,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         this.experience = view.getInt("Xp", 0);
     }
 
-    private VillagerData method_72497() {
+    private VillagerData createVillagerData() {
         World world = this.getWorld();
         Optional<RegistryEntry.Reference<VillagerProfession>> optional = Registries.VILLAGER_PROFESSION.getRandom(this.random);
         VillagerData villagerData = VillagerEntity.createVillagerData()

@@ -1,10 +1,7 @@
 package net.minecraft.client.texture.atlas;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
 
-@Environment(EnvType.CLIENT)
 public class Atlases {
     public static final Identifier ARMOR_TRIMS = Identifier.ofVanilla("armor_trims");
     public static final Identifier BANNER_PATTERNS = Identifier.ofVanilla("banner_patterns");

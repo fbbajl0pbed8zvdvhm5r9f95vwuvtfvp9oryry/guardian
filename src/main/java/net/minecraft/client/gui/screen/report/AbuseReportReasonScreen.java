@@ -85,7 +85,7 @@ public class AbuseReportReasonScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.fill(this.getLeft(), this.getTop(), this.getRight(), this.getBottom(), -16777216);
+        context.fill(this.getLeft(), this.getTop(), this.getRight(), this.getBottom(), Colors.BLACK);
         context.drawBorder(this.getLeft(), this.getTop(), this.getWidth(), this.getHeight(), Colors.WHITE);
         context.drawTextWithShadow(this.textRenderer, DESCRIPTION_TEXT, this.getLeft() + 4, this.getTop() + 4, Colors.WHITE);
         AbuseReportReasonScreen.ReasonListWidget.ReasonEntry reasonEntry = this.reasonList.getSelectedOrNull();

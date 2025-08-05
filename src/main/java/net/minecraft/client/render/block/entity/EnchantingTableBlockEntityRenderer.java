@@ -2,7 +2,6 @@ package net.minecraft.client.render.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_557$class_11650;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -20,12 +19,12 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class EnchantingTableBlockEntityRenderer implements BlockEntityRenderer<EnchantingTableBlockEntity> {
     public static final SpriteIdentifier BOOK_TEXTURE = TexturedRenderLayers.ENTITY_SPRITE_MAPPER.mapVanilla("enchanting_table_book");
-    private final SpriteHolder field_61788;
+    private final SpriteHolder spriteHolder;
     private final BookModel book;
-    private final class_557$class_11650 field_61789 = new class_557$class_11650();
+    private final BookModel.BookModelState bookModelState = new BookModel.BookModelState();
 
     public EnchantingTableBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.field_61788 = ctx.materials();
+        this.spriteHolder = ctx.materials();
         this.book = new BookModel(ctx.getLayerModelPart(EntityModelLayers.BOOK));
     }
 
@@ -59,12 +58,12 @@ public class EnchantingTableBlockEntityRenderer implements BlockEntityRenderer<E
         float m = MathHelper.fractionalPart(l + 0.25F) * 1.6F - 0.3F;
         float n = MathHelper.fractionalPart(l + 0.75F) * 1.6F - 0.3F;
         float o = MathHelper.lerp(f, enchantingTableBlockEntity.pageTurningSpeed, enchantingTableBlockEntity.nextPageTurningSpeed);
-        this.field_61789.field_61664 = g;
-        this.field_61789.field_61665 = MathHelper.clamp(m, 0.0F, 1.0F);
-        this.field_61789.field_61666 = MathHelper.clamp(n, 0.0F, 1.0F);
-        this.field_61789.field_61667 = o;
-        this.book.setAngles(this.field_61789);
-        VertexConsumer vertexConsumer = BOOK_TEXTURE.getVertexConsumer(this.field_61788, vertexConsumerProvider, RenderLayer::getEntitySolid);
+        this.bookModelState.pageTurnAmount = g;
+        this.bookModelState.leftFlipAmount = MathHelper.clamp(m, 0.0F, 1.0F);
+        this.bookModelState.rightFlipAmount = MathHelper.clamp(n, 0.0F, 1.0F);
+        this.bookModelState.pageTurnSpeed = o;
+        this.book.setAngles(this.bookModelState);
+        VertexConsumer vertexConsumer = BOOK_TEXTURE.getVertexConsumer(this.spriteHolder, vertexConsumerProvider, RenderLayer::getEntitySolid);
         this.book.render(matrixStack, vertexConsumer, i, j);
         matrixStack.pop();
     }

@@ -229,8 +229,8 @@ public class TestInstanceBlockScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.renderInGameBackground(context);
+    public boolean method_73150() {
+        return true;
     }
 }
 

@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.stream.Collectors;
+import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -38,30 +38,34 @@ public class AtlasManager implements ResourceReloader, SpriteHolder, AutoCloseab
         new AtlasManager.Metadata(TexturedRenderLayers.SIGNS_ATLAS_TEXTURE, Atlases.SIGNS, false)
     );
     public static final ResourceReloader.Key<AtlasManager.Stitch> stitchKey = new ResourceReloader.Key<>();
-    private final Map<Identifier, AtlasManager.Entry> entries;
+    private final Map<Identifier, AtlasManager.Entry> entriesByTextureId = new HashMap<>();
+    private final Map<Identifier, AtlasManager.Entry> entriesByDefinitionId = new HashMap<>();
     private Map<SpriteIdentifier, Sprite> sprites = Map.of();
     private int mipmapLevels;
 
     public AtlasManager(TextureManager textureManager, int mipmapLevels) {
-        this.entries = ATLAS_METADATA.stream().collect(Collectors.toMap(AtlasManager.Metadata::textureId, metadata -> {
+        for (AtlasManager.Metadata metadata : ATLAS_METADATA) {
             SpriteAtlasTexture spriteAtlasTexture = new SpriteAtlasTexture(metadata.textureId);
             textureManager.registerTexture(metadata.textureId, spriteAtlasTexture);
-            return new AtlasManager.Entry(spriteAtlasTexture, metadata);
-        }));
+            AtlasManager.Entry entry = new AtlasManager.Entry(spriteAtlasTexture, metadata);
+            this.entriesByTextureId.put(metadata.textureId, entry);
+            this.entriesByDefinitionId.put(metadata.definitionId, entry);
+        }
+
         this.mipmapLevels = mipmapLevels;
     }
 
-    private AtlasManager.Entry getEntry(Identifier id) {
-        AtlasManager.Entry entry = this.entries.get(id);
+    public SpriteAtlasTexture getAtlasTexture(Identifier id) {
+        AtlasManager.Entry entry = this.entriesByDefinitionId.get(id);
         if (entry == null) {
             throw new IllegalArgumentException("Invalid atlas id: " + id);
         } else {
-            return entry;
+            return entry.atlas();
         }
     }
 
-    public SpriteAtlasTexture getAtlasTexture(Identifier id) {
-        return this.getEntry(id).atlas();
+    public void acceptAtlasTextures(BiConsumer<Identifier, SpriteAtlasTexture> consumer) {
+        this.entriesByDefinitionId.forEach((definitionId, entry) -> consumer.accept(definitionId, entry.atlas));
     }
 
     public void setMipmapLevels(int mipmapLevels) {
@@ -71,23 +75,34 @@ public class AtlasManager implements ResourceReloader, SpriteHolder, AutoCloseab
     @Override
     public void close() {
         this.sprites = Map.of();
-        this.entries.values().forEach(AtlasManager.Entry::close);
-        this.entries.clear();
+        this.entriesByDefinitionId.values().forEach(AtlasManager.Entry::close);
+        this.entriesByDefinitionId.clear();
+        this.entriesByTextureId.clear();
     }
 
     @Override
     public Sprite getSprite(SpriteIdentifier id) {
         Sprite sprite = this.sprites.get(id);
-        return sprite != null ? sprite : this.getEntry(id.getAtlasId()).atlas().getMissingSprite();
+        if (sprite != null) {
+            return sprite;
+        } else {
+            Identifier identifier = id.getAtlasId();
+            AtlasManager.Entry entry = this.entriesByTextureId.get(identifier);
+            if (entry == null) {
+                throw new IllegalArgumentException("Invalid atlas texture id: " + identifier);
+            } else {
+                return entry.atlas().getMissingSprite();
+            }
+        }
     }
 
     @Override
     public void prepareSharedState(ResourceReloader.Store store) {
-        int i = this.entries.size();
+        int i = this.entriesByDefinitionId.size();
         List<AtlasManager.CompletableEntry> list = new ArrayList<>(i);
         Map<Identifier, CompletableFuture<SpriteLoader.StitchResult>> map = new HashMap<>(i);
         List<CompletableFuture<?>> list2 = new ArrayList<>(i);
-        this.entries.forEach((textureId, metadata) -> {
+        this.entriesByDefinitionId.forEach((textureId, metadata) -> {
             CompletableFuture<SpriteLoader.StitchResult> completableFuturex = new CompletableFuture<>();
             map.put(textureId, completableFuturex);
             list.add(new AtlasManager.CompletableEntry(metadata, completableFuturex));

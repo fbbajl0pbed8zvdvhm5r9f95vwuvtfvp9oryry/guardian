@@ -7,6 +7,7 @@ import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayDeque;
+import java.util.List;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.function.BiConsumer;
@@ -608,6 +609,90 @@ public class BlockPos extends Vec3i {
         }
 
         return i;
+    }
+
+    public static Iterable<BlockPos> method_73159(Box box, Vec3d vec3d) {
+        Vec3d vec3d2 = box.getMinPos();
+        int i = MathHelper.floor(vec3d2.getX());
+        int j = MathHelper.floor(vec3d2.getY());
+        int k = MathHelper.floor(vec3d2.getZ());
+        Vec3d vec3d3 = box.getMaxPos();
+        int l = MathHelper.floor(vec3d3.getX());
+        int m = MathHelper.floor(vec3d3.getY());
+        int n = MathHelper.floor(vec3d3.getZ());
+        return method_73158(i, j, k, l, m, n, vec3d);
+    }
+
+    public static Iterable<BlockPos> method_73160(BlockPos blockPos, BlockPos blockPos2, Vec3d vec3d) {
+        return method_73158(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), vec3d);
+    }
+
+    public static Iterable<BlockPos> method_73158(int i, int j, int k, int l, int m, int n, Vec3d vec3d) {
+        int o = Math.min(i, l);
+        int p = Math.min(j, m);
+        int q = Math.min(k, n);
+        int r = Math.max(i, l);
+        int s = Math.max(j, m);
+        int t = Math.max(k, n);
+        int u = r - o;
+        int v = s - p;
+        int w = t - q;
+        int x = vec3d.x >= 0.0 ? o : r;
+        int y = vec3d.y >= 0.0 ? p : s;
+        int z = vec3d.z >= 0.0 ? q : t;
+        List<Direction.Axis> list = Direction.method_73163(vec3d);
+        Direction.Axis axis = list.get(0);
+        Direction.Axis axis2 = list.get(1);
+        Direction.Axis axis3 = list.get(2);
+        Direction direction = vec3d.getComponentAlongAxis(axis) >= 0.0 ? axis.getPositiveDirection() : axis.getNegativeDirection();
+        Direction direction2 = vec3d.getComponentAlongAxis(axis2) >= 0.0 ? axis2.getPositiveDirection() : axis2.getNegativeDirection();
+        Direction direction3 = vec3d.getComponentAlongAxis(axis3) >= 0.0 ? axis3.getPositiveDirection() : axis3.getNegativeDirection();
+        int ab = axis.choose(u, v, w);
+        int bb = axis2.choose(u, v, w);
+        int cb = axis3.choose(u, v, w);
+        return () -> new AbstractIterator<BlockPos>() {
+            private final BlockPos.Mutable field_61950 = new BlockPos.Mutable();
+            private int field_61951;
+            private int field_61952;
+            private int field_61953;
+            private boolean field_61954;
+            private final int field_61955 = direction.getOffsetX();
+            private final int field_61956 = direction.getOffsetY();
+            private final int field_61957 = direction.getOffsetZ();
+            private final int field_61958 = direction2.getOffsetX();
+            private final int field_61959 = direction2.getOffsetY();
+            private final int field_61960 = direction2.getOffsetZ();
+            private final int field_61961 = direction3.getOffsetX();
+            private final int field_61962 = direction3.getOffsetY();
+            private final int field_61963 = direction3.getOffsetZ();
+
+            protected BlockPos computeNext() {
+                if (this.field_61954) {
+                    return this.endOfData();
+                }
+
+                this.field_61950
+                    .set(
+                        x + this.field_61955 * this.field_61951 + this.field_61958 * this.field_61952 + this.field_61961 * this.field_61953,
+                        y + this.field_61956 * this.field_61951 + this.field_61959 * this.field_61952 + this.field_61962 * this.field_61953,
+                        z + this.field_61957 * this.field_61951 + this.field_61960 * this.field_61952 + this.field_61963 * this.field_61953
+                    );
+                if (this.field_61953 < cb) {
+                    this.field_61953++;
+                } else if (this.field_61952 < bb) {
+                    this.field_61952++;
+                    this.field_61953 = 0;
+                } else if (this.field_61951 < ab) {
+                    this.field_61951++;
+                    this.field_61953 = 0;
+                    this.field_61952 = 0;
+                } else {
+                    this.field_61954 = true;
+                }
+
+                return this.field_61950;
+            }
+        };
     }
 
     public enum IterationState {

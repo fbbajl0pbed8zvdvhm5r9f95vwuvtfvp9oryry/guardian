@@ -280,7 +280,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
             }
 
             if ((flags & Block.FORCE_STATE) == 0 && maxUpdateDepth > 0) {
-                int i = flags & ~(Block.NOTIFY_NEIGHBORS | Block.SKIP_DROPS);
+                int i = flags & ~(Block.SKIP_DROPS | Block.NOTIFY_NEIGHBORS);
                 blockState.prepare(this, pos, i, maxUpdateDepth - 1);
                 state.updateNeighbors(this, pos, i, maxUpdateDepth - 1);
                 state.prepare(this, pos, i, maxUpdateDepth - 1);
@@ -318,7 +318,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
             Block.dropStacks(blockState, this, pos, blockEntity, breakingEntity, ItemStack.EMPTY);
         }
 
-        boolean bl = this.setBlockState(pos, fluidState.getBlockState(), 3, maxUpdateDepth);
+        boolean bl = this.setBlockState(pos, fluidState.getBlockState(), Block.NOTIFY_ALL, maxUpdateDepth);
         if (bl) {
             this.emitGameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Emitter.of(breakingEntity, blockState));
         }

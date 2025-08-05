@@ -37,12 +37,14 @@ public interface Oxidizable extends Degradable<Oxidizable.OxidationLevel> {
             .put(Blocks.COPPER_TRAPDOOR, Blocks.EXPOSED_COPPER_TRAPDOOR)
             .put(Blocks.EXPOSED_COPPER_TRAPDOOR, Blocks.WEATHERED_COPPER_TRAPDOOR)
             .put(Blocks.WEATHERED_COPPER_TRAPDOOR, Blocks.OXIDIZED_COPPER_TRAPDOOR)
+            .putAll(Blocks.COPPER_BARS.getOxidizingMap())
             .put(Blocks.COPPER_GRATE, Blocks.EXPOSED_COPPER_GRATE)
             .put(Blocks.EXPOSED_COPPER_GRATE, Blocks.WEATHERED_COPPER_GRATE)
             .put(Blocks.WEATHERED_COPPER_GRATE, Blocks.OXIDIZED_COPPER_GRATE)
             .put(Blocks.COPPER_BULB, Blocks.EXPOSED_COPPER_BULB)
             .put(Blocks.EXPOSED_COPPER_BULB, Blocks.WEATHERED_COPPER_BULB)
             .put(Blocks.WEATHERED_COPPER_BULB, Blocks.OXIDIZED_COPPER_BULB)
+            .putAll(Blocks.COPPER_LANTERNS.getOxidizingMap())
             .put(Blocks.COPPER_CHEST, Blocks.EXPOSED_COPPER_CHEST)
             .put(Blocks.EXPOSED_COPPER_CHEST, Blocks.WEATHERED_COPPER_CHEST)
             .put(Blocks.WEATHERED_COPPER_CHEST, Blocks.OXIDIZED_COPPER_CHEST)
@@ -52,6 +54,7 @@ public interface Oxidizable extends Degradable<Oxidizable.OxidationLevel> {
             .put(Blocks.LIGHTNING_ROD, Blocks.EXPOSED_LIGHTNING_ROD)
             .put(Blocks.EXPOSED_LIGHTNING_ROD, Blocks.WEATHERED_LIGHTNING_ROD)
             .put(Blocks.WEATHERED_LIGHTNING_ROD, Blocks.OXIDIZED_LIGHTNING_ROD)
+            .putAll(Blocks.COPPER_CHAINS.getOxidizingMap())
             .build()
     );
     Supplier<BiMap<Block, Block>> OXIDATION_LEVEL_DECREASES = Suppliers.memoize(() -> OXIDATION_LEVEL_INCREASES.get().inverse());

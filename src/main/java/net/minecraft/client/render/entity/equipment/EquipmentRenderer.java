@@ -48,7 +48,7 @@ public class EquipmentRenderer {
         int i,
         int j
     ) {
-        this.render(layerType, assetKey, model, object, itemStack, matrixStack, entityRenderCommandQueue, i, null, j);
+        this.render(layerType, assetKey, model, object, itemStack, matrixStack, entityRenderCommandQueue, i, null, j, 1);
     }
 
     public <S> void render(
@@ -61,26 +61,27 @@ public class EquipmentRenderer {
         EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         @Nullable Identifier identifier,
-        int j
+        int j,
+        int k
     ) {
         List<EquipmentModel.Layer> list = this.equipmentModelLoader.get(assetKey).getLayers(layerType);
         if (!list.isEmpty()) {
-            int k = DyedColorComponent.getColor(itemStack, 0);
+            int l = DyedColorComponent.getColor(itemStack, 0);
             boolean bl = itemStack.hasGlint();
-            int l = 1;
+            int m = k;
 
             for (EquipmentModel.Layer layer : list) {
-                int m = getDyeColor(layer, k);
-                if (m != 0) {
+                int n = getDyeColor(layer, l);
+                if (n != 0) {
                     Identifier identifier2 = layer.usePlayerTexture() && identifier != null
                         ? identifier
                         : this.layerTextures.apply(new EquipmentRenderer.LayerTextureKey(layerType, layer));
                     entityRenderCommandQueue.pushModel(
-                        model, object, matrixStack, RenderLayer.getArmorCutoutNoCull(identifier2), i, OverlayTexture.DEFAULT_UV, m, null, j, l++
+                        model, object, matrixStack, RenderLayer.getArmorCutoutNoCull(identifier2), i, OverlayTexture.DEFAULT_UV, n, null, j, m++
                     );
                     if (bl) {
                         entityRenderCommandQueue.pushModel(
-                            model, object, matrixStack, RenderLayer.getArmorEntityGlint(), i, OverlayTexture.DEFAULT_UV, m, null, j, l++
+                            model, object, matrixStack, RenderLayer.getArmorEntityGlint(), i, OverlayTexture.DEFAULT_UV, n, null, j, m++
                         );
                     }
 
@@ -92,7 +93,7 @@ public class EquipmentRenderer {
             if (armorTrim != null) {
                 Sprite sprite = this.trimSprites.apply(new EquipmentRenderer.TrimSpriteKey(armorTrim, layerType, assetKey));
                 RenderLayer renderLayer = TexturedRenderLayers.getArmorTrims(armorTrim.pattern().value().decal());
-                entityRenderCommandQueue.pushModel(model, object, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, -1, sprite, j, l++);
+                entityRenderCommandQueue.pushModel(model, object, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, -1, sprite, j, m++);
             }
         }
     }

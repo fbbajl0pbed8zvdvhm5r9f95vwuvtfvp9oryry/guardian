@@ -1,5 +1,6 @@
 package net.minecraft.util.math;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterators;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -52,6 +53,8 @@ public enum Direction implements StringIdentifiable {
     @Deprecated
     public static final Codec<Direction> HORIZONTAL_QUARTER_TURNS_CODEC = Codec.BYTE
         .xmap(Direction::fromHorizontalQuarterTurns, direction -> (byte)direction.getHorizontalQuarterTurns());
+    private static final ImmutableList<Direction.Axis> field_61964 = ImmutableList.of(Direction.Axis.Y, Direction.Axis.X, Direction.Axis.Z);
+    private static final ImmutableList<Direction.Axis> field_61965 = ImmutableList.of(Direction.Axis.Y, Direction.Axis.Z, Direction.Axis.X);
     private final int index;
     private final int oppositeIndex;
     private final int horizontalQuarterTurns;
@@ -395,6 +398,10 @@ public enum Direction implements StringIdentifiable {
         }
 
         throw new IllegalArgumentException("No such direction: " + direction + " " + axis);
+    }
+
+    public static ImmutableList<Direction.Axis> method_73163(Vec3d vec3d) {
+        return Math.abs(vec3d.x) < Math.abs(vec3d.z) ? field_61965 : field_61964;
     }
 
     public Vec3i getVector() {

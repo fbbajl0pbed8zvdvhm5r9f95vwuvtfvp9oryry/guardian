@@ -142,7 +142,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         ModelData modelData2 = toModelData.apply(armorDilation);
         modelData2.getRoot().resetChildrenExceptExact(Set.of("body", "left_arm", "right_arm"));
         ModelData modelData3 = toModelData.apply(hatDilation);
-        modelData3.getRoot().resetChildrenExceptExact(Set.of("left_leg", "right_leg"));
+        modelData3.getRoot().resetChildrenExceptExact(Set.of("left_leg", "right_leg", "body"));
         ModelData modelData4 = toModelData.apply(armorDilation);
         modelData4.getRoot().resetChildrenExceptExact(Set.of("left_leg", "right_leg"));
         return new EquipmentModelData<>(modelData, modelData2, modelData3, modelData4);

@@ -406,7 +406,7 @@ public class ItemGroups {
                     entries.add(Items.IRON_DOOR);
                     entries.add(Items.IRON_TRAPDOOR);
                     entries.add(Items.HEAVY_WEIGHTED_PRESSURE_PLATE);
-                    entries.add(Items.CHAIN);
+                    entries.add(Items.IRON_CHAIN);
                     entries.add(Items.GOLD_BLOCK);
                     entries.add(Items.LIGHT_WEIGHTED_PRESSURE_PLATE);
                     entries.add(Items.REDSTONE_BLOCK);
@@ -430,9 +430,11 @@ public class ItemGroups {
                     entries.add(Items.CUT_COPPER);
                     entries.add(Items.CUT_COPPER_STAIRS);
                     entries.add(Items.CUT_COPPER_SLAB);
+                    Items.COPPER_BARS.forEach(entries::add);
                     entries.add(Items.COPPER_DOOR);
                     entries.add(Items.COPPER_TRAPDOOR);
                     entries.add(Items.COPPER_BULB);
+                    Items.COPPER_CHAINS.forEach(entries::add);
                     entries.add(Items.EXPOSED_COPPER);
                     entries.add(Items.EXPOSED_CHISELED_COPPER);
                     entries.add(Items.EXPOSED_COPPER_GRATE);
@@ -970,10 +972,13 @@ public class ItemGroups {
                     (displayContext, entries) -> {
                         entries.add(Items.TORCH);
                         entries.add(Items.SOUL_TORCH);
+                        entries.add(Items.COPPER_TORCH);
                         entries.add(Items.REDSTONE_TORCH);
                         entries.add(Items.LANTERN);
                         entries.add(Items.SOUL_LANTERN);
-                        entries.add(Items.CHAIN);
+                        Items.COPPER_LANTERNS.forEach(entries::add);
+                        entries.add(Items.IRON_CHAIN);
+                        Items.COPPER_CHAINS.forEach(entries::add);
                         entries.add(Items.END_ROD);
                         entries.add(Items.SEA_LANTERN);
                         entries.add(Items.REDSTONE_LAMP);
@@ -1252,17 +1257,6 @@ public class ItemGroups {
                     entries.add(Items.BARREL);
                     entries.add(Items.CHISELED_BOOKSHELF);
                     entries.add(Items.OAK_SHELF);
-                    entries.add(Items.SPRUCE_SHELF);
-                    entries.add(Items.BIRCH_SHELF);
-                    entries.add(Items.JUNGLE_SHELF);
-                    entries.add(Items.ACACIA_SHELF);
-                    entries.add(Items.DARK_OAK_SHELF);
-                    entries.add(Items.MANGROVE_SHELF);
-                    entries.add(Items.CHERRY_SHELF);
-                    entries.add(Items.PALE_OAK_SHELF);
-                    entries.add(Items.BAMBOO_SHELF);
-                    entries.add(Items.CRIMSON_SHELF);
-                    entries.add(Items.WARPED_SHELF);
                     entries.add(Items.FURNACE);
                     entries.add(Items.TRAPPED_CHEST);
                     entries.add(Items.JUKEBOX);

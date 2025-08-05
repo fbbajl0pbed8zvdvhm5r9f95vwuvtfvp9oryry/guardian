@@ -151,6 +151,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     public final S getAndUpdateRenderState(T entity, float tickProgress) {
         S entityRenderState = this.createRenderState();
         this.updateRenderState(entity, entityRenderState, tickProgress);
+        this.method_73154(entity, entityRenderState);
         return entityRenderState;
     }
 
@@ -250,7 +251,12 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         }
 
         state.light = this.getLight(entity, tickProgress);
-        this.method_72979(state, minecraftClient, world);
+    }
+
+    protected void method_73154(T entity, S entityRenderState) {
+        MinecraftClient minecraftClient = MinecraftClient.getInstance();
+        World world = entity.getWorld();
+        this.method_72979(entityRenderState, minecraftClient, world);
     }
 
     private void method_72979(S renderState, MinecraftClient client, World world) {

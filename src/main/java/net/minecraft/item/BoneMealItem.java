@@ -101,7 +101,7 @@ public class BoneMealItem extends Item {
                 if (registryEntry.isIn(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL)) {
                     if (i == 0 && facing != null && facing.getAxis().isHorizontal()) {
                         blockState = Registries.BLOCK
-                            .method_73042(BlockTags.WALL_CORALS, world.random)
+                            .getRandomEntry(BlockTags.WALL_CORALS, world.random)
                             .map(blockEntry -> blockEntry.value().getDefaultState())
                             .orElse(blockState);
                         if (blockState.contains(DeadCoralWallFanBlock.FACING)) {
@@ -109,7 +109,7 @@ public class BoneMealItem extends Item {
                         }
                     } else if (random.nextInt(4) == 0) {
                         blockState = Registries.BLOCK
-                            .method_73042(BlockTags.UNDERWATER_BONEMEALS, world.random)
+                            .getRandomEntry(BlockTags.UNDERWATER_BONEMEALS, world.random)
                             .map(blockEntry -> blockEntry.value().getDefaultState())
                             .orElse(blockState);
                     }

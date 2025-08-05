@@ -6,7 +6,6 @@ import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
@@ -54,7 +53,7 @@ public interface CommandEncoder {
     );
 
     void writeToTexture(
-        GpuTexture target, IntBuffer source, NativeImage.Format format, int mipLevel, int depth, int offsetX, int offsetY, int width, int height
+        GpuTexture target, ByteBuffer byteBuffer, NativeImage.Format format, int mipLevel, int depth, int offsetX, int offsetY, int width, int height
     );
 
     void copyTextureToBuffer(GpuTexture source, GpuBuffer target, int offset, Runnable dataUploadedCallback, int mipLevel);

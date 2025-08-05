@@ -34,13 +34,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.texture.AtlasManager;
+import net.minecraft.client.texture.SpriteAtlasGlyphs;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.resource.DependencyTracker;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloader;
-import net.minecraft.text.Style;
+import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiler.Profiler;
@@ -54,21 +56,24 @@ public class FontManager implements ResourceReloader, AutoCloseable {
     public static final Identifier MISSING_STORAGE_ID = Identifier.ofVanilla("missing");
     private static final ResourceFinder FINDER = ResourceFinder.json("font");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private final FontStorage missingStorage;
+    final FontStorage missingStorage;
     private final List<Font> fonts = new ArrayList<>();
     private final Map<Identifier, FontStorage> fontStorages = new HashMap<>();
     private final TextureManager textureManager;
     private final FontManager.Fonts anyFonts = new FontManager.Fonts(false);
     private final FontManager.Fonts advanceValidatedFonts = new FontManager.Fonts(true);
+    private final AtlasManager atlasManager;
+    private final Map<Identifier, SpriteAtlasGlyphs> spriteGlyphs = new HashMap<>();
 
-    public FontManager(TextureManager textureManager) {
+    public FontManager(TextureManager textureManager, AtlasManager atlasManager) {
         this.textureManager = textureManager;
+        this.atlasManager = atlasManager;
         this.missingStorage = this.createFontStorage(MISSING_STORAGE_ID, List.of(createEmptyFont()), Set.of());
     }
 
     private FontStorage createFontStorage(Identifier fontId, List<Font.FontFilterPair> allFonts, Set<FontFilterType> filters) {
         GlyphBaker glyphBaker = new GlyphBaker(this.textureManager, fontId);
-        FontStorage fontStorage = new FontStorage(glyphBaker, fontId);
+        FontStorage fontStorage = new FontStorage(glyphBaker);
         fontStorage.setFonts(allFonts, filters);
         return fontStorage;
     }
@@ -203,6 +208,9 @@ public class FontManager implements ResourceReloader, AutoCloseable {
         if (!this.fontStorages.containsKey(MinecraftClient.DEFAULT_FONT_ID)) {
             throw new IllegalStateException("Default font failed to load");
         }
+
+        this.spriteGlyphs.clear();
+        this.atlasManager.acceptAtlasTextures((definitionId, atlasTexture) -> this.spriteGlyphs.put(definitionId, new SpriteAtlasGlyphs(atlasTexture)));
     }
 
     public void setActiveFilters(GameOptions options) {
@@ -244,6 +252,11 @@ public class FontManager implements ResourceReloader, AutoCloseable {
 
     FontStorage getStorageInternal(Identifier id) {
         return this.fontStorages.getOrDefault(id, this.missingStorage);
+    }
+
+    GlyphProvider getSpriteGlyphs(StyleSpriteSource.Sprite description) {
+        SpriteAtlasGlyphs spriteAtlasGlyphs = this.spriteGlyphs.get(description.atlasId());
+        return spriteAtlasGlyphs == null ? this.missingStorage.getGlyphs(false) : spriteAtlasGlyphs.getGlyphProvider(description.spriteId());
     }
 
     @Override
@@ -339,7 +352,7 @@ public class FontManager implements ResourceReloader, AutoCloseable {
     class Fonts implements TextRenderer.GlyphsProvider, AutoCloseable {
         private final boolean advanceValidating;
         @Nullable
-        private volatile FontStorage storage;
+        private volatile FontManager.Fonts.Cached cached;
         @Nullable
         private volatile OnceBakedGlyph glyph;
 
@@ -348,7 +361,7 @@ public class FontManager implements ResourceReloader, AutoCloseable {
         }
 
         public void clear() {
-            this.storage = null;
+            this.cached = null;
             this.glyph = null;
         }
 
@@ -357,29 +370,37 @@ public class FontManager implements ResourceReloader, AutoCloseable {
             this.clear();
         }
 
-        private FontStorage getStorage(Identifier fontId) {
-            FontStorage fontStorage = this.storage;
-            if (fontStorage != null && fontId.equals(fontStorage.getId())) {
-                return fontStorage;
-            }
-
-            FontStorage fontStorage2 = FontManager.this.getStorageInternal(fontId);
-            this.storage = fontStorage2;
-            return fontStorage2;
+        private GlyphProvider getGlyphsImpl(StyleSpriteSource source) {
+            return switch (source) {
+                case StyleSpriteSource.Font font -> FontManager.this.getStorageInternal(font.id()).getGlyphs(this.advanceValidating);
+                case StyleSpriteSource.Sprite sprite -> FontManager.this.getSpriteGlyphs(sprite);
+                default -> FontManager.this.missingStorage.getGlyphs(this.advanceValidating);
+            };
         }
 
         @Override
-        public GlyphProvider getGlyphs(Identifier fontId) {
-            return this.getStorage(fontId).getGlyphs(this.advanceValidating);
+        public GlyphProvider getGlyphs(StyleSpriteSource source) {
+            FontManager.Fonts.Cached cached = this.cached;
+            if (cached != null && source.equals(cached.source)) {
+                return cached.glyphs;
+            }
+
+            GlyphProvider glyphProvider = this.getGlyphsImpl(source);
+            this.cached = new FontManager.Fonts.Cached(source, glyphProvider);
+            return glyphProvider;
         }
 
         @Override
         public OnceBakedGlyph defaultGlyph() {
             if (this.glyph == null) {
-                this.glyph = FontManager.this.getStorageInternal(Style.DEFAULT_FONT_ID).getRectangleBakedGlyph();
+                this.glyph = FontManager.this.getStorageInternal(StyleSpriteSource.DEFAULT.id()).getRectangleBakedGlyph();
             }
 
             return Objects.requireNonNull(this.glyph);
+        }
+
+        @Environment(EnvType.CLIENT)
+        record Cached(StyleSpriteSource source, GlyphProvider glyphs) {
         }
     }
 

@@ -62,7 +62,10 @@ public class PostEffectPass implements AutoCloseable {
                     }
 
                     this.uniformBuffers
-                        .put(entry.getKey(), RenderSystem.getDevice().createBuffer(() -> this.id + " / " + entry.getKey(), 128, std140Builder.get()));
+                        .put(
+                            entry.getKey(),
+                            RenderSystem.getDevice().createBuffer(() -> this.id + " / " + entry.getKey(), GpuBuffer.USAGE_UNIFORM, std140Builder.get())
+                        );
                 }
             }
         }

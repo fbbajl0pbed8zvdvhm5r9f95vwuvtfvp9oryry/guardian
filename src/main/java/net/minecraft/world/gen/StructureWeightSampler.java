@@ -95,7 +95,7 @@ public class StructureWeightSampler implements DensityFunctionTypes.Beardifying 
     }
 
     private static BlockBox method_72681(@Nullable BlockBox blockBox, BlockBox blockBox2) {
-        return blockBox == null ? blockBox2 : BlockBox.method_72690(blockBox, blockBox2);
+        return blockBox == null ? blockBox2 : BlockBox.createEncompassing(blockBox, blockBox2);
     }
 
     @VisibleForTesting

@@ -2155,7 +2155,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         LOGGER.debug("Received custom click action {} with payload {}", id, payload.orElse(null));
     }
 
-    public ChunkLoadProgress method_73046() {
+    public ChunkLoadProgress getChunkLoadProgress() {
         return this.chunkLoadProgress;
     }
 

@@ -83,6 +83,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.dialog.type.Dialog;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityPosition;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
@@ -102,7 +103,6 @@ import net.minecraft.entity.passive.BeeEntity;
 import net.minecraft.entity.passive.SnifferEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
@@ -617,7 +617,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         Entity entity = this.world.getEntityById(packet.getEntityId());
         if (entity != null) {
-            entity.setVelocityClient(packet.getVelocityX(), packet.getVelocityY(), packet.getVelocityZ());
+            entity.setVelocityClient(packet.method_73085());
         }
     }
 
@@ -739,10 +739,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     if (packet.hasRotation()) {
                         entity.updateTrackedPositionAndAngles(vec3d2, packet.getYaw(), packet.getPitch());
                     } else {
-                        entity.updateTrackedPositionAndAngles(vec3d2, entity.getYaw(), entity.getPitch());
+                        entity.method_73095(vec3d2);
                     }
                 } else if (packet.hasRotation()) {
-                    entity.updateTrackedPositionAndAngles(entity.comp_4424(), packet.getYaw(), packet.getPitch());
+                    entity.method_73094(packet.getYaw(), packet.getPitch());
                 }
 
                 entity.setOnGround(packet.isOnGround());
@@ -802,22 +802,22 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             );
     }
 
-    private static boolean setPosition(PlayerPosition pos, Set<PositionFlag> flags, Entity entity, boolean bl) {
-        PlayerPosition playerPosition = PlayerPosition.fromEntity(entity);
-        PlayerPosition playerPosition2 = PlayerPosition.apply(playerPosition, pos, flags);
-        boolean bl2 = playerPosition.position().squaredDistanceTo(playerPosition2.position()) > 4096.0;
+    private static boolean setPosition(EntityPosition pos, Set<PositionFlag> flags, Entity entity, boolean bl) {
+        EntityPosition entityPosition = EntityPosition.fromEntity(entity);
+        EntityPosition entityPosition2 = EntityPosition.apply(entityPosition, pos, flags);
+        boolean bl2 = entityPosition.position().squaredDistanceTo(entityPosition2.position()) > 4096.0;
         if (bl && !bl2) {
-            entity.updateTrackedPositionAndAngles(playerPosition2.position(), playerPosition2.yaw(), playerPosition2.pitch());
-            entity.setVelocity(playerPosition2.deltaMovement());
+            entity.updateTrackedPositionAndAngles(entityPosition2.position(), entityPosition2.yaw(), entityPosition2.pitch());
+            entity.setVelocity(entityPosition2.deltaMovement());
             return true;
         } else {
-            entity.setPosition(playerPosition2.position());
-            entity.setVelocity(playerPosition2.deltaMovement());
-            entity.setYaw(playerPosition2.yaw());
-            entity.setPitch(playerPosition2.pitch());
-            PlayerPosition playerPosition3 = new PlayerPosition(entity.getLastRenderPos(), Vec3d.ZERO, entity.lastYaw, entity.lastPitch);
-            PlayerPosition playerPosition4 = PlayerPosition.apply(playerPosition3, pos, flags);
-            entity.setLastPositionAndAngles(playerPosition4.position(), playerPosition4.yaw(), playerPosition4.pitch());
+            entity.setPosition(entityPosition2.position());
+            entity.setVelocity(entityPosition2.deltaMovement());
+            entity.setYaw(entityPosition2.yaw());
+            entity.setPitch(entityPosition2.pitch());
+            EntityPosition entityPosition3 = new EntityPosition(entity.getLastRenderPos(), Vec3d.ZERO, entity.lastYaw, entity.lastPitch);
+            EntityPosition entityPosition4 = EntityPosition.apply(entityPosition3, pos, flags);
+            entity.setLastPositionAndAngles(entityPosition4.position(), entityPosition4.yaw(), entityPosition4.pitch());
             return false;
         }
     }
@@ -826,8 +826,12 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     public void onPlayerRotation(PlayerRotationS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         PlayerEntity playerEntity = this.client.player;
-        playerEntity.setYaw(packet.yRot());
-        playerEntity.setPitch(packet.xRot());
+        Set<PositionFlag> set = PositionFlag.combine(PositionFlag.DELTA, PositionFlag.method_73097(packet.relativeY(), packet.relativeX()));
+        EntityPosition entityPosition = EntityPosition.fromEntity(playerEntity);
+        EntityPosition entityPosition2 = EntityPosition.apply(entityPosition, entityPosition.withRotation(packet.yRot(), packet.xRot()), set);
+        playerEntity.setVelocity(entityPosition2.deltaMovement());
+        playerEntity.setYaw(entityPosition2.yaw());
+        playerEntity.setPitch(entityPosition2.pitch());
         playerEntity.updateLastAngles();
         this.connection.send(new PlayerMoveC2SPacket.LookAndOnGround(playerEntity.getYaw(), playerEntity.getPitch(), false, false));
     }

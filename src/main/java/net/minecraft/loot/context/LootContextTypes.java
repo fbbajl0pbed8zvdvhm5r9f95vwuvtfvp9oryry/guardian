@@ -93,13 +93,13 @@ public class LootContextTypes {
     );
     public static final ContextType ENTITY_INTERACT = register(
         "entity_interact",
-        builder -> builder.require(LootContextParameters.field_61500).allow(LootContextParameters.field_61499).require(LootContextParameters.TOOL)
+        builder -> builder.require(LootContextParameters.TARGET_ENTITY).allow(LootContextParameters.INTERACTING_ENTITY).require(LootContextParameters.TOOL)
     );
     public static final ContextType BLOCK_INTERACT = register(
         "block_interact",
         builder -> builder.require(LootContextParameters.BLOCK_STATE)
             .allow(LootContextParameters.BLOCK_ENTITY)
-            .allow(LootContextParameters.field_61499)
+            .allow(LootContextParameters.INTERACTING_ENTITY)
             .allow(LootContextParameters.TOOL)
     );
     public static final ContextType ENCHANTED_DAMAGE = register(

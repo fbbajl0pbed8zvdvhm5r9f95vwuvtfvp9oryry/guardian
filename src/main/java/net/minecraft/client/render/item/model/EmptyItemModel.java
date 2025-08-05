@@ -10,7 +10,7 @@ import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 
 @Environment(EnvType.CLIENT)
 public class EmptyItemModel implements ItemModel {
@@ -23,7 +23,7 @@ public class EmptyItemModel implements ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable EntityPos pos,
+        @Nullable HeldItemContext heldItemContext,
         int seed
     ) {
         state.addModelKey(this);

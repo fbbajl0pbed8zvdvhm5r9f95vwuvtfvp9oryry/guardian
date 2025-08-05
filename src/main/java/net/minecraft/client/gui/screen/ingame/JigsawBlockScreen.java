@@ -174,11 +174,6 @@ public class JigsawBlockScreen extends Screen {
         this.setInitialFocus(this.poolField);
     }
 
-    @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.renderInGameBackground(context);
-    }
-
     public static boolean isValidId(String id) {
         return Identifier.tryParse(id) != null;
     }
@@ -187,6 +182,11 @@ public class JigsawBlockScreen extends Screen {
         boolean bl = isValidId(this.nameField.getText()) && isValidId(this.targetField.getText()) && isValidId(this.poolField.getText());
         this.doneButton.active = bl;
         this.generateButton.active = bl;
+    }
+
+    @Override
+    public boolean method_73150() {
+        return true;
     }
 
     @Override

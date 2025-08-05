@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.dynamic.Codecs;
 
 @Environment(EnvType.CLIENT)
@@ -19,8 +19,8 @@ public record UseCycleProperty(float period) implements NumericProperty {
     );
 
     @Override
-    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable EntityPos pos, int seed) {
-        LivingEntity livingEntity = pos == null ? null : pos.getEntity();
+    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable HeldItemContext context, int seed) {
+        LivingEntity livingEntity = context == null ? null : context.getEntity();
         return livingEntity != null && livingEntity.getActiveItem() == stack ? livingEntity.getItemUseTimeLeft() % this.period : 0.0F;
     }
 

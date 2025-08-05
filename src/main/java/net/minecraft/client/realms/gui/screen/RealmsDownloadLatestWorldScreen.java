@@ -168,8 +168,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         this.progress = String.format(Locale.ROOT, "%.1f", d * 100.0);
         int i = (this.width - 200) / 2;
         int j = i + (int)Math.round(200.0 * d);
-        context.fill(i - 1, 79, j + 1, 96, -1);
-        context.fill(i, 80, j, 95, -8355712);
+        context.fill(i - 1, 79, j + 1, 96, Colors.WHITE);
+        context.fill(i, 80, j, 95, Colors.GRAY);
         context.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("mco.download.percent", this.progress), this.width / 2, 84, Colors.WHITE);
     }
 

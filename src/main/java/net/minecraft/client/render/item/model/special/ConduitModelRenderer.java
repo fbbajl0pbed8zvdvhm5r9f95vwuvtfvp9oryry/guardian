@@ -17,18 +17,18 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
-    private final SpriteHolder field_61853;
+    private final SpriteHolder spriteHolder;
     private final ModelPart shell;
 
-    public ConduitModelRenderer(SpriteHolder spriteHolder, ModelPart modelPart) {
-        this.field_61853 = spriteHolder;
-        this.shell = modelPart;
+    public ConduitModelRenderer(SpriteHolder spriteHolder, ModelPart shell) {
+        this.spriteHolder = spriteHolder;
+        this.shell = shell;
     }
 
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
         VertexConsumer vertexConsumer = ConduitBlockEntityRenderer.BASE_TEXTURE
-            .getVertexConsumer(this.field_61853, vertexConsumers, RenderLayer::getEntitySolid);
+            .getVertexConsumer(this.spriteHolder, vertexConsumers, RenderLayer::getEntitySolid);
         matrices.push();
         matrices.translate(0.5F, 0.5F, 0.5F);
         this.shell.render(matrices, vertexConsumer, light, overlay);

@@ -109,7 +109,7 @@ public class GoatEntity extends AnimalEntity {
         return this.getWorld()
             .getRegistryManager()
             .getOrThrow(RegistryKeys.INSTRUMENT)
-            .method_73042(tagKey, random)
+            .getRandomEntry(tagKey, random)
             .map(instrument -> GoatHornItem.getStackForInstrument(Items.GOAT_HORN, (RegistryEntry<Instrument>)instrument))
             .orElseGet(() -> new ItemStack(Items.GOAT_HORN));
     }

@@ -261,14 +261,14 @@ public abstract class RecipeGenerator {
         this.createSlabRecipe(category, output, Ingredient.ofItem(input)).criterion(hasItem(input), this.conditionsFromItem(input)).offerTo(this.exporter);
     }
 
-    protected void method_73067(ItemConvertible itemConvertible, ItemConvertible itemConvertible2) {
-        this.createShaped(RecipeCategory.DECORATIONS, itemConvertible, 6)
-            .input('#', itemConvertible2)
+    protected void offerShelfRecipe(ItemConvertible output, ItemConvertible input) {
+        this.createShaped(RecipeCategory.DECORATIONS, output, 6)
+            .input('#', input)
             .pattern("###")
             .pattern("   ")
             .pattern("###")
             .group("shelf")
-            .criterion(hasItem(itemConvertible2), this.conditionsFromItem(itemConvertible2))
+            .criterion(hasItem(input), this.conditionsFromItem(input))
             .offerTo(this.exporter);
     }
 
@@ -298,7 +298,7 @@ public abstract class RecipeGenerator {
         this.createShaped(RecipeCategory.DECORATIONS, output, 6)
             .group("hanging_sign")
             .input('#', input)
-            .input('X', Items.CHAIN)
+            .input('X', ItemTags.CHAINS)
             .pattern("X X")
             .pattern("###")
             .pattern("###")

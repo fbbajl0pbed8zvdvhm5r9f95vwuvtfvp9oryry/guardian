@@ -30,7 +30,7 @@ public record ChunkTicketType(long expiryTicks, int flags) {
     /**
      * Represents a type of ticket that has an unknown cause for loading chunks.
      */
-    public static final ChunkTicketType UNKNOWN = register("unknown", 1L, FOR_LOADING | CAN_EXPIRE_BEFORE_LOAD);
+    public static final ChunkTicketType UNKNOWN = register("unknown", 1L, CAN_EXPIRE_BEFORE_LOAD | FOR_LOADING);
 
     private static ChunkTicketType register(String id, long expiryTicks, int flags) {
         return Registry.register(Registries.TICKET_TYPE, id, new ChunkTicketType(expiryTicks, flags));

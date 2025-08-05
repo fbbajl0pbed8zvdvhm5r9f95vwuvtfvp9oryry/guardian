@@ -52,6 +52,7 @@ import net.minecraft.network.codec.PacketEncoder;
 import net.minecraft.network.encoding.StringEncoding;
 import net.minecraft.network.encoding.VarInts;
 import net.minecraft.network.encoding.VarLongs;
+import net.minecraft.network.encoding.VelocityEncoding;
 import net.minecraft.network.encryption.NetworkEncryptionException;
 import net.minecraft.network.encryption.NetworkEncryptionUtils;
 import net.minecraft.registry.Registry;
@@ -1013,6 +1014,24 @@ public class PacketByteBuf extends ByteBuf {
      */
     public void writeVec3d(Vec3d vec) {
         writeVec3d(this, vec);
+    }
+
+    /**
+     * Reads a {@link Vec3d} representing a velocity from this buf.
+     * 
+     * @see #writeVelocity(Vec3d)
+     */
+    public Vec3d readVelocity() {
+        return VelocityEncoding.readVelocity(this);
+    }
+
+    /**
+     * Writes a {@link Vec3d} representing a velocity to this buf.
+     * 
+     * @see #readVelocity()
+     */
+    public void writeVelocity(Vec3d velocity) {
+        VelocityEncoding.writeVelocity(this, velocity);
     }
 
     /**

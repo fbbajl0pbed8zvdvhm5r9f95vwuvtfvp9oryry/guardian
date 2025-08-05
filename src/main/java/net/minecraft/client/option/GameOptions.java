@@ -1384,6 +1384,7 @@ public class GameOptions {
         visitor.accept("toggleSprint", this.sprintToggled);
         visitor.accept("toggleAttack", this.field_61509);
         visitor.accept("toggleUse", this.field_61510);
+        visitor.accept("sprintWindow", this.field_61512);
         visitor.accept("darkMojangStudiosBackground", this.monochromeLogo);
         visitor.accept("hideLightningFlashes", this.hideLightningFlashes);
         visitor.accept("hideSplashTexts", this.hideSplashTexts);

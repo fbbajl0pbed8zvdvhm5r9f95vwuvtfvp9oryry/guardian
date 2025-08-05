@@ -19,8 +19,8 @@ public interface RegistryEntryLookup<T> {
         return this.getOptional(tag).orElseThrow(() -> new IllegalStateException("Missing tag " + tag));
     }
 
-    default Optional<RegistryEntry<T>> method_73042(TagKey<T> tagKey, Random random) {
-        return this.getOptional(tagKey).flatMap(named -> named.getRandom(random));
+    default Optional<RegistryEntry<T>> getRandomEntry(TagKey<T> tag, Random random) {
+        return this.getOptional(tag).flatMap(entryList -> entryList.getRandom(random));
     }
 
     interface RegistryLookup {

@@ -2,7 +2,6 @@ package net.minecraft.client.gui.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_557$class_11650;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.render.state.special.BookModelGuiElementRenderState;
 import net.minecraft.client.render.DiffuseLighting;
@@ -17,7 +16,7 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class BookModelGuiElementRenderer extends SpecialGuiElementRenderer<BookModelGuiElementRenderState> {
-    private final class_557$class_11650 field_61625 = new class_557$class_11650();
+    private final BookModel.BookModelState state = new BookModel.BookModelState();
 
     public BookModelGuiElementRenderer(VertexConsumerProvider.Immediate immediate) {
         super(immediate);
@@ -40,11 +39,11 @@ public class BookModelGuiElementRenderer extends SpecialGuiElementRenderer<BookM
         float h = MathHelper.clamp(MathHelper.fractionalPart(g + 0.25F) * 1.6F - 0.3F, 0.0F, 1.0F);
         float i = MathHelper.clamp(MathHelper.fractionalPart(g + 0.75F) * 1.6F - 0.3F, 0.0F, 1.0F);
         BookModel bookModel = bookModelGuiElementRenderState.bookModel();
-        this.field_61625.field_61664 = 0.0F;
-        this.field_61625.field_61665 = h;
-        this.field_61625.field_61666 = i;
-        this.field_61625.field_61667 = f;
-        bookModel.setAngles(this.field_61625);
+        this.state.pageTurnAmount = 0.0F;
+        this.state.leftFlipAmount = h;
+        this.state.rightFlipAmount = i;
+        this.state.pageTurnSpeed = f;
+        bookModel.setAngles(this.state);
         Identifier identifier = bookModelGuiElementRenderState.texture();
         VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(bookModel.getLayer(identifier));
         bookModel.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);

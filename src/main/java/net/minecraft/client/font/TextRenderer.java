@@ -15,10 +15,10 @@ import net.minecraft.text.CharacterVisitor;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Style;
+import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 import net.minecraft.text.TextVisitFactory;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -53,8 +53,8 @@ public class TextRenderer {
         this.handler = new TextHandler((codePoint, style) -> this.getGlyphs(style.getFont()).get(codePoint).glyph().getAdvance(style.isBold()));
     }
 
-    private GlyphProvider getGlyphs(Identifier fontId) {
-        return this.fonts.getGlyphs(fontId);
+    private GlyphProvider getGlyphs(StyleSpriteSource source) {
+        return this.fonts.getGlyphs(source);
     }
 
     public String mirror(String text) {
@@ -477,7 +477,7 @@ public class TextRenderer {
 
     @Environment(EnvType.CLIENT)
     public interface GlyphsProvider {
-        GlyphProvider getGlyphs(Identifier fontId);
+        GlyphProvider getGlyphs(StyleSpriteSource source);
 
         OnceBakedGlyph defaultGlyph();
     }

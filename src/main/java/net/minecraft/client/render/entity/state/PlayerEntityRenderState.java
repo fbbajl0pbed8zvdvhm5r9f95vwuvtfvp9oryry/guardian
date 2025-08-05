@@ -18,7 +18,6 @@ public class PlayerEntityRenderState extends BipedEntityRenderState {
     public float field_53538;
     public int stuckArrowCount;
     public int stingerCount;
-    public int itemUseTimeLeft;
     public boolean spectator;
     public boolean hatVisible = true;
     public boolean jacketVisible = true;
@@ -30,7 +29,6 @@ public class PlayerEntityRenderState extends BipedEntityRenderState {
     public float glidingTicks;
     public boolean applyFlyingRotation;
     public float flyingRotation;
-    public boolean handSwinging;
     @Nullable
     public Text playerName;
     @Nullable

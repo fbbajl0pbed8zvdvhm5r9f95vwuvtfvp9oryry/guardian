@@ -26,12 +26,12 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
-    private final SpriteHolder field_61858;
+    private final SpriteHolder spriteHolder;
     private final ShieldEntityModel model;
 
-    public ShieldModelRenderer(SpriteHolder spriteHolder, ShieldEntityModel shieldEntityModel) {
-        this.field_61858 = spriteHolder;
-        this.model = shieldEntityModel;
+    public ShieldModelRenderer(SpriteHolder spriteHolder, ShieldEntityModel model) {
+        this.spriteHolder = spriteHolder;
+        this.model = model;
     }
 
     @Nullable
@@ -56,7 +56,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         matrixStack.push();
         matrixStack.scale(1.0F, -1.0F, -1.0F);
         SpriteIdentifier spriteIdentifier = bl2 ? ModelBaker.SHIELD_BASE : ModelBaker.SHIELD_BASE_NO_PATTERN;
-        VertexConsumer vertexConsumer = this.field_61858
+        VertexConsumer vertexConsumer = this.spriteHolder
             .getSprite(spriteIdentifier)
             .getTextureSpecificVertexConsumer(
                 ItemRenderer.getItemGlintConsumer(
@@ -66,7 +66,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         this.model.getHandle().render(matrixStack, vertexConsumer, i, j);
         if (bl2) {
             BannerBlockEntityRenderer.renderCanvas(
-                this.field_61858,
+                this.spriteHolder,
                 matrixStack,
                 vertexConsumerProvider,
                 i,

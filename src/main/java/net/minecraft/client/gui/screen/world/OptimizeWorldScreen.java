@@ -111,7 +111,7 @@ public class OptimizeWorldScreen extends Screen {
         int l = k + 10;
         context.drawCenteredTextWithShadow(this.textRenderer, this.updater.getStatus(), this.width / 2, k - 9 - 2, Colors.LIGHT_GRAY);
         if (this.updater.getTotalChunkCount() > 0) {
-            context.fill(i - 1, k - 1, j + 1, l + 1, -16777216);
+            context.fill(i - 1, k - 1, j + 1, l + 1, Colors.BLACK);
             context.drawTextWithShadow(
                 this.textRenderer, Text.translatable("optimizeWorld.info.converted", this.updater.getUpgradedChunkCount()), i, 40, Colors.LIGHT_GRAY
             );

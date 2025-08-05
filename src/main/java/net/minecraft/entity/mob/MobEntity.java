@@ -405,7 +405,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
 
         view.putBoolean("LeftHanded", this.isLeftHanded());
-        this.lootTable.ifPresent(registryKey -> view.put("DeathLootTable", LootTable.TABLE_KEY, (RegistryKey<LootTable>)registryKey));
+        this.lootTable.ifPresent(lootTableKey -> view.put("DeathLootTable", LootTable.TABLE_KEY, (RegistryKey<LootTable>)lootTableKey));
         if (this.lootTableSeed != 0L) {
             view.putLong("DeathLootTableSeed", this.lootTableSeed);
         }
@@ -434,8 +434,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    protected void dropLoot(ServerWorld serverWorld, DamageSource damageSource, boolean causedByPlayer) {
-        super.dropLoot(serverWorld, damageSource, causedByPlayer);
+    protected void dropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer) {
+        super.dropLoot(world, damageSource, causedByPlayer);
         this.lootTable = Optional.empty();
     }
 
@@ -1196,13 +1196,13 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return ActionResult.PASS;
     }
 
-    protected void eat(PlayerEntity playerEntity, Hand hand, ItemStack itemStack) {
-        int i = itemStack.getCount();
-        UseRemainderComponent useRemainderComponent = itemStack.get(DataComponentTypes.USE_REMAINDER);
-        itemStack.decrementUnlessCreative(1, playerEntity);
+    protected void eat(PlayerEntity player, Hand hand, ItemStack stack) {
+        int i = stack.getCount();
+        UseRemainderComponent useRemainderComponent = stack.get(DataComponentTypes.USE_REMAINDER);
+        stack.decrementUnlessCreative(1, player);
         if (useRemainderComponent != null) {
-            ItemStack itemStack2 = useRemainderComponent.convert(itemStack, i, playerEntity.isInCreativeMode(), playerEntity::giveOrDropStack);
-            playerEntity.setStackInHand(hand, itemStack2);
+            ItemStack itemStack = useRemainderComponent.convert(stack, i, player.isInCreativeMode(), player::giveOrDropStack);
+            player.setStackInHand(hand, itemStack);
         }
     }
 
@@ -1314,13 +1314,13 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force, boolean bl) {
-        boolean bl2 = super.startRiding(entity, force, bl);
-        if (bl2 && this.isLeashed()) {
+    public boolean startRiding(Entity entity, boolean force, boolean emitEvent) {
+        boolean bl = super.startRiding(entity, force, emitEvent);
+        if (bl && this.isLeashed()) {
             this.detachLeash();
         }
 
-        return bl2;
+        return bl;
     }
 
     @Override

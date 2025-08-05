@@ -21,7 +21,7 @@ import org.slf4j.Logger;
 public class ClientChunkLoadProgress implements ChunkLoadProgress {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final long THIRTY_SECONDS = TimeUnit.SECONDS.toMillis(30L);
-    private static final long WAIT_UNTIL_READY_MILLIS = 500L;
+    public static final long WAIT_UNTIL_READY_MILLIS = 500L;
     private final DeltaChunkLoadProgress delegate = new DeltaChunkLoadProgress(true);
     @Nullable
     private ChunkLoadMap chunkLoadMap;
@@ -29,6 +29,15 @@ public class ClientChunkLoadProgress implements ChunkLoadProgress {
     private volatile ChunkLoadProgress.Stage stage;
     @Nullable
     private ClientChunkLoadProgress.State state;
+    private final long field_61937;
+
+    public ClientChunkLoadProgress() {
+        this(0L);
+    }
+
+    public ClientChunkLoadProgress(long l) {
+        this.field_61937 = l;
+    }
 
     public void setChunkLoadMap(ChunkLoadMap map) {
         this.chunkLoadMap = map;
@@ -45,7 +54,7 @@ public class ClientChunkLoadProgress implements ChunkLoadProgress {
     }
 
     public boolean isDone() {
-        return this.state instanceof ClientChunkLoadProgress.Wait(long l) && Util.getMeasuringTimeMs() >= l + 500L;
+        return this.state instanceof ClientChunkLoadProgress.Wait(long l) && Util.getMeasuringTimeMs() >= l + this.field_61937;
     }
 
     public void initialChunksComing() {

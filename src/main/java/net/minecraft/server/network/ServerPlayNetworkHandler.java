@@ -48,6 +48,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityPosition;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.JumpingMount;
@@ -58,7 +59,6 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.entity.player.PlayerModelPart;
-import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.item.BlockItem;
@@ -282,6 +282,20 @@ public class ServerPlayNetworkHandler
             this.sequence = -1;
         }
 
+        if (this.server.isPaused() || !this.method_73086()) {
+            this.baseTick();
+            this.messageCooldown.tick();
+            this.creativeItemDropCooldown.tick();
+            if (this.player.getLastActionTime() > 0L
+                && this.server.getPlayerIdleTimeout() > 0
+                && Util.getMeasuringTimeMs() - this.player.getLastActionTime() > TimeUnit.MINUTES.toMillis(this.server.getPlayerIdleTimeout())
+                && !this.player.notInAnyWorld) {
+                this.disconnect(Text.translatable("multiplayer.disconnect.idling"));
+            }
+        }
+    }
+
+    private boolean method_73086() {
         this.syncWithPlayerPosition();
         this.player.lastX = this.player.getX();
         this.player.lastY = this.player.getY();
@@ -294,7 +308,7 @@ public class ServerPlayNetworkHandler
             if (++this.floatingTicks > this.getMaxAllowedFloatingTicks(this.player)) {
                 LOGGER.warn("{} was kicked for floating too long!", this.player.getName().getString());
                 this.disconnect(Text.translatable("multiplayer.disconnect.flying"));
-                return;
+                return true;
             }
         } else {
             this.floating = false;
@@ -313,7 +327,7 @@ public class ServerPlayNetworkHandler
                 if (++this.vehicleFloatingTicks > this.getMaxAllowedFloatingTicks(this.topmostRiddenEntity)) {
                     LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getName().getString());
                     this.disconnect(Text.translatable("multiplayer.disconnect.flying"));
-                    return;
+                    return true;
                 }
             } else {
                 this.vehicleFloating = false;
@@ -325,15 +339,7 @@ public class ServerPlayNetworkHandler
             this.vehicleFloatingTicks = 0;
         }
 
-        this.baseTick();
-        this.messageCooldown.tick();
-        this.creativeItemDropCooldown.tick();
-        if (this.player.getLastActionTime() > 0L
-            && this.server.getPlayerIdleTimeout() > 0
-            && Util.getMeasuringTimeMs() - this.player.getLastActionTime() > TimeUnit.MINUTES.toMillis(this.server.getPlayerIdleTimeout())
-            && !this.player.notInAnyWorld) {
-            this.disconnect(Text.translatable("multiplayer.disconnect.idling"));
-        }
+        return false;
     }
 
     private int getMaxAllowedFloatingTicks(Entity vehicle) {
@@ -1181,10 +1187,10 @@ public class ServerPlayNetworkHandler
     }
 
     public void requestTeleport(double x, double y, double z, float yaw, float pitch) {
-        this.requestTeleport(new PlayerPosition(new Vec3d(x, y, z), Vec3d.ZERO, yaw, pitch), Collections.emptySet());
+        this.requestTeleport(new EntityPosition(new Vec3d(x, y, z), Vec3d.ZERO, yaw, pitch), Collections.emptySet());
     }
 
-    public void requestTeleport(PlayerPosition pos, Set<PositionFlag> flags) {
+    public void requestTeleport(EntityPosition pos, Set<PositionFlag> flags) {
         this.lastTeleportCheckTicks = this.ticks;
         if (++this.requestedTeleportId == Integer.MAX_VALUE) {
             this.requestedTeleportId = 0;

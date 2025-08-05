@@ -80,6 +80,7 @@ import net.minecraft.datafixer.fix.ChunkTicketUnpackPosFix;
 import net.minecraft.datafixer.fix.ChunkToProtoChunkFix;
 import net.minecraft.datafixer.fix.ColorlessShulkerEntityFix;
 import net.minecraft.datafixer.fix.ContainerBlockEntityLockPredicateFix;
+import net.minecraft.datafixer.fix.CopperGolemWeatherStateFix;
 import net.minecraft.datafixer.fix.CustomModelDataExpansionFix;
 import net.minecraft.datafixer.fix.DecoratedPotFieldRenameFix;
 import net.minecraft.datafixer.fix.DisplayNameFix;
@@ -1554,6 +1555,8 @@ public class Schemas {
         builder.addFixer(new ChoiceTypesFix(schema271, "Added Copper Golem Statue Block Entity", TypeReferences.BLOCK_ENTITY));
         Schema schema272 = builder.addSchema(4533, Schema4533::new);
         builder.addFixer(new ChoiceTypesFix(schema272, "Added Shelf", TypeReferences.BLOCK_ENTITY));
+        Schema schema273 = builder.addSchema(4535, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new CopperGolemWeatherStateFix(schema273));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

@@ -46,7 +46,7 @@ public class UnihexFont implements Font {
 
     @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public Glyph.BakeableGlyph getGlyph(int codePoint) {
         return this.glyphs.get(codePoint);
     }
 
@@ -426,7 +426,7 @@ public class UnihexFont implements Font {
     }
 
     @Environment(EnvType.CLIENT)
-    record UnicodeTextureGlyph(UnihexFont.BitmapGlyph contents, int left, int right) implements Glyph {
+    record UnicodeTextureGlyph(UnihexFont.BitmapGlyph contents, int left, int right) implements Glyph.BakeableGlyph {
         public int width() {
             return this.right - this.left + 1;
         }
@@ -447,8 +447,8 @@ public class UnihexFont implements Font {
         }
 
         @Override
-        public BakedGlyph bake(GlyphBaker glyphBaker) {
-            return glyphBaker.bake(
+        public BakedGlyph bake(GlyphBaker baker) {
+            return baker.bake(
                 new RenderableGlyph() {
                     @Override
                     public float getOversample() {
@@ -472,7 +472,9 @@ public class UnihexFont implements Font {
                         intBuffer.rewind();
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(texture, intBuffer, NativeImage.Format.RGBA, 0, 0, x, y, UnicodeTextureGlyph.this.width(), 16);
+                            .writeToTexture(
+                                texture, MemoryUtil.memByteBuffer(intBuffer), NativeImage.Format.RGBA, 0, 0, x, y, UnicodeTextureGlyph.this.width(), 16
+                            );
                         MemoryUtil.memFree(intBuffer);
                     }
 

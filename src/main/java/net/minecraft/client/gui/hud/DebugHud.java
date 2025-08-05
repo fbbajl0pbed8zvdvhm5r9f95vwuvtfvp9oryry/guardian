@@ -115,7 +115,8 @@ public class DebugHud {
             bufferBuilder.vertex(0.0F, 0.0F, 1.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                this.debugCrosshairBuffer = RenderSystem.getDevice().createBuffer(() -> "Crosshair vertex buffer", 32, builtBuffer.getBuffer());
+                this.debugCrosshairBuffer = RenderSystem.getDevice()
+                    .createBuffer(() -> "Crosshair vertex buffer", GpuBuffer.USAGE_VERTEX, builtBuffer.getBuffer());
             }
         }
     }
@@ -126,7 +127,7 @@ public class DebugHud {
     }
 
     public void render(DrawContext context) {
-        if (this.client.isFinishedLoading()) {
+        if (this.client.isFinishedLoading() && (!this.client.options.hudHidden || this.client.currentScreen != null)) {
             Collection<Identifier> collection = this.client.debugHudEntryList.getVisibleEntries();
             if (!collection.isEmpty()) {
                 context.createNewRootLayer();
@@ -351,7 +352,8 @@ public class DebugHud {
 
     public boolean shouldShowDebugHud() {
         DebugHudProfile debugHudProfile = this.client.debugHudEntryList;
-        return (debugHudProfile.isF3Enabled() || !debugHudProfile.getVisibleEntries().isEmpty()) && !this.client.options.hudHidden;
+        return (debugHudProfile.isF3Enabled() || !debugHudProfile.getVisibleEntries().isEmpty())
+            && (!this.client.options.hudHidden || this.client.currentScreen != null);
     }
 
     public boolean shouldShowRenderingChart() {

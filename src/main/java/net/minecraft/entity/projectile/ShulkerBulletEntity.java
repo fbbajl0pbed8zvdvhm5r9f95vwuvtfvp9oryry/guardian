@@ -334,10 +334,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
     @Override
     public void onSpawnPacket(EntitySpawnS2CPacket packet) {
         super.onSpawnPacket(packet);
-        double d = packet.getVelocityX();
-        double e = packet.getVelocityY();
-        double f = packet.getVelocityZ();
-        this.setVelocity(d, e, f);
+        this.setVelocity(packet.getVelocity());
     }
 }
 

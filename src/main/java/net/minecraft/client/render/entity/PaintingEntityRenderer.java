@@ -4,13 +4,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.PaintingEntityRenderState;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
@@ -29,7 +29,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
 
     public PaintingEntityRenderer(EntityRendererFactory.Context context) {
         super(context);
-        this.field_61801 = context.method_72980(TexturedRenderLayers.PAINTINGS_ATLAS_TEXTURE);
+        this.field_61801 = context.method_72980(Atlases.PAINTINGS);
     }
 
     public void render(PaintingEntityRenderState paintingEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {

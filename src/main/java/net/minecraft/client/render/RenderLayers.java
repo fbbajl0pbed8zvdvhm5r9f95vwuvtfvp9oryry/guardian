@@ -23,10 +23,12 @@ public class RenderLayers {
         BlockRenderLayer blockRenderLayer2 = BlockRenderLayer.CUTOUT_MIPPED;
         map.put(Blocks.GRASS_BLOCK, blockRenderLayer2);
         map.put(Blocks.IRON_BARS, blockRenderLayer2);
+        Blocks.COPPER_BARS.forEach(block -> map.put(block, blockRenderLayer2));
         map.put(Blocks.GLASS_PANE, blockRenderLayer2);
         map.put(Blocks.TRIPWIRE_HOOK, blockRenderLayer2);
         map.put(Blocks.HOPPER, blockRenderLayer2);
-        map.put(Blocks.CHAIN, blockRenderLayer2);
+        map.put(Blocks.IRON_CHAIN, blockRenderLayer2);
+        Blocks.COPPER_CHAINS.forEach(block -> map.put(block, blockRenderLayer2));
         map.put(Blocks.JUNGLE_LEAVES, blockRenderLayer2);
         map.put(Blocks.OAK_LEAVES, blockRenderLayer2);
         map.put(Blocks.SPRUCE_LEAVES, blockRenderLayer2);
@@ -97,6 +99,8 @@ public class RenderLayers {
         map.put(Blocks.WALL_TORCH, blockRenderLayer3);
         map.put(Blocks.SOUL_TORCH, blockRenderLayer3);
         map.put(Blocks.SOUL_WALL_TORCH, blockRenderLayer3);
+        map.put(Blocks.COPPER_TORCH, blockRenderLayer3);
+        map.put(Blocks.COPPER_WALL_TORCH, blockRenderLayer3);
         map.put(Blocks.FIRE, blockRenderLayer3);
         map.put(Blocks.SOUL_FIRE, blockRenderLayer3);
         map.put(Blocks.SPAWNER, blockRenderLayer3);
@@ -258,6 +262,7 @@ public class RenderLayers {
         map.put(Blocks.STONECUTTER, blockRenderLayer3);
         map.put(Blocks.LANTERN, blockRenderLayer3);
         map.put(Blocks.SOUL_LANTERN, blockRenderLayer3);
+        Blocks.COPPER_LANTERNS.forEach(block -> map.put(block, blockRenderLayer3));
         map.put(Blocks.CAMPFIRE, blockRenderLayer3);
         map.put(Blocks.SOUL_CAMPFIRE, blockRenderLayer3);
         map.put(Blocks.SWEET_BERRY_BUSH, blockRenderLayer3);

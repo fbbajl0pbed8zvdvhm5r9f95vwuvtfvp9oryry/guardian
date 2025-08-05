@@ -129,7 +129,7 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
 
     @Nullable
     public BlockState setBlockState(BlockPos pos, BlockState state) {
-        return this.setBlockState(pos, state, 3);
+        return this.setBlockState(pos, state, Block.NOTIFY_ALL);
     }
 
     @Nullable

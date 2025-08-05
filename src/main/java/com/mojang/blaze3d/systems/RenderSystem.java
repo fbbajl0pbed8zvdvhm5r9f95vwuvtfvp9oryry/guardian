@@ -22,11 +22,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.DynamicUniforms;
 import net.minecraft.client.gl.GlBackend;
 import net.minecraft.client.gl.ScissorState;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.tracy.TracyFrameCapturer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TimeSupplier;
@@ -36,7 +32,6 @@ import net.minecraft.util.collection.ArrayListDeque;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
-import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.lwjgl.system.MemoryUtil;
@@ -84,13 +79,10 @@ public class RenderSystem {
     private static GpuBufferSlice projectionMatrixBuffer;
     @Nullable
     private static GpuBufferSlice savedProjectionMatrixBuffer;
-    private static final Vector3f modelOffset = new Vector3f();
     private static float shaderLineWidth = 1.0F;
     private static String apiDescription = "Unknown";
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
-    @Nullable
-    private static GpuBuffer QUAD_VERTEX_BUFFER;
     private static final ArrayListDeque<RenderSystem.Task> PENDING_FENCES = new ArrayListDeque<>();
     @Nullable
     public static GpuTextureView outputColorTextureOverride;
@@ -217,18 +209,6 @@ public class RenderSystem {
         DEVICE = new GlBackend(windowHandle, debugVerbosity, sync, shaderSourceGetter, renderDebugLabels);
         apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
-
-        try (BufferAllocator bufferAllocator = BufferAllocator.method_72201(VertexFormats.POSITION.getVertexSize() * 4)) {
-            BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
-            bufferBuilder.vertex(0.0F, 0.0F, 0.0F);
-            bufferBuilder.vertex(1.0F, 0.0F, 0.0F);
-            bufferBuilder.vertex(1.0F, 1.0F, 0.0F);
-            bufferBuilder.vertex(0.0F, 1.0F, 0.0F);
-
-            try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
-                QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", 32, builtBuffer.getBuffer());
-            }
-        }
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI callback) {
@@ -334,29 +314,6 @@ public class RenderSystem {
     public static ProjectionType getProjectionType() {
         assertOnRenderThread();
         return projectionType;
-    }
-
-    public static GpuBuffer getQuadVertexBuffer() {
-        if (QUAD_VERTEX_BUFFER == null) {
-            throw new IllegalStateException("Can't getQuadVertexBuffer() before renderer was initialized");
-        } else {
-            return QUAD_VERTEX_BUFFER;
-        }
-    }
-
-    public static void setModelOffset(float offsetX, float offsetY, float offsetZ) {
-        assertOnRenderThread();
-        modelOffset.set(offsetX, offsetY, offsetZ);
-    }
-
-    public static void resetModelOffset() {
-        assertOnRenderThread();
-        modelOffset.set(0.0F, 0.0F, 0.0F);
-    }
-
-    public static Vector3f getModelOffset() {
-        assertOnRenderThread();
-        return modelOffset;
     }
 
     public static void queueFencedTask(Runnable task) {
@@ -481,7 +438,7 @@ public class RenderSystem {
                         this.indexBuffer.close();
                     }
 
-                    this.indexBuffer = RenderSystem.getDevice().createBuffer(() -> "Auto Storage index buffer", 64, byteBuffer);
+                    this.indexBuffer = RenderSystem.getDevice().createBuffer(() -> "Auto Storage index buffer", GpuBuffer.USAGE_INDEX, byteBuffer);
                 } finally {
                     MemoryUtil.memFree(byteBuffer);
                 }

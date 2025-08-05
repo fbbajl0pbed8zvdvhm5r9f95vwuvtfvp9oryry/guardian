@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.render.state.special.SpecialGuiElementRenderState;
-import org.apache.commons.lang3.mutable.MutableInt;
 
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
@@ -46,14 +45,6 @@ public class GuiRenderState {
         }
 
         this.currentLayer = this.currentLayer.up;
-    }
-
-    public void goDownLayer() {
-        if (this.currentLayer.down == null) {
-            this.currentLayer.down = new GuiRenderState.Layer(this.currentLayer);
-        }
-
-        this.currentLayer = this.currentLayer.down;
     }
 
     public void addItem(ItemGuiElementRenderState state) {
@@ -158,20 +149,18 @@ public class GuiRenderState {
         return this.itemModelKeys;
     }
 
-    public void forEachSimpleElement(GuiRenderState.SimpleElementStateConsumer simpleElementStateConsumer, GuiRenderState.LayerFilter filter) {
-        MutableInt mutableInt = new MutableInt(0);
+    public void forEachSimpleElement(Consumer<SimpleGuiElementRenderState> consumer, GuiRenderState.LayerFilter filter) {
         this.forEachLayer(layer -> {
             if (layer.simpleElementRenderStates != null || layer.preparedTextElementRenderStates != null) {
-                int i = mutableInt.incrementAndGet();
                 if (layer.simpleElementRenderStates != null) {
                     for (SimpleGuiElementRenderState simpleGuiElementRenderState : layer.simpleElementRenderStates) {
-                        simpleElementStateConsumer.accept(simpleGuiElementRenderState, i);
+                        consumer.accept(simpleGuiElementRenderState);
                     }
                 }
 
                 if (layer.preparedTextElementRenderStates != null) {
                     for (SimpleGuiElementRenderState simpleGuiElementRenderState2 : layer.preparedTextElementRenderStates) {
-                        simpleElementStateConsumer.accept(simpleGuiElementRenderState2, i);
+                        consumer.accept(simpleGuiElementRenderState2);
                     }
                 }
             }
@@ -243,10 +232,6 @@ public class GuiRenderState {
     }
 
     private void traverseLayers(GuiRenderState.Layer layer, Consumer<GuiRenderState.Layer> layerConsumer) {
-        if (layer.down != null) {
-            this.traverseLayers(layer.down, layerConsumer);
-        }
-
         layerConsumer.accept(layer);
         if (layer.up != null) {
             this.traverseLayers(layer.up, layerConsumer);
@@ -266,8 +251,6 @@ public class GuiRenderState {
         public final GuiRenderState.Layer parent;
         @Nullable
         public GuiRenderState.Layer up;
-        @Nullable
-        public GuiRenderState.Layer down;
         @Nullable
         public List<SimpleGuiElementRenderState> simpleElementRenderStates;
         @Nullable
@@ -329,11 +312,6 @@ public class GuiRenderState {
         ALL,
         BEFORE_BLUR,
         AFTER_BLUR;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public interface SimpleElementStateConsumer {
-        void accept(SimpleGuiElementRenderState simpleElementState, int depth);
     }
 }
 

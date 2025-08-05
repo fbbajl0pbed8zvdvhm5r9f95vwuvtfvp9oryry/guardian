@@ -40,7 +40,9 @@ public class WorldBorderRendering {
     private double lastZMin;
     private double lastZMax;
     private final GpuBuffer vertexBuffer = RenderSystem.getDevice()
-        .createBuffer(() -> "World border vertex buffer", 40, 16 * VertexFormats.POSITION_TEXTURE.getVertexSize());
+        .createBuffer(
+            () -> "World border vertex buffer", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, 16 * VertexFormats.POSITION_TEXTURE.getVertexSize()
+        );
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
 
     private void refreshDirectionBuffer(WorldBorder border, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float vMin, float vMax) {

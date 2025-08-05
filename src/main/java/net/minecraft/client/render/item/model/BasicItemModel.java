@@ -28,7 +28,7 @@ import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.Identifier;
 import org.joml.Vector3f;
 
@@ -74,7 +74,7 @@ public class BasicItemModel implements ItemModel {
         ItemModelManager resolver,
         ItemDisplayContext displayContext,
         @Nullable ClientWorld world,
-        @Nullable EntityPos pos,
+        @Nullable HeldItemContext heldItemContext,
         int seed
     ) {
         state.addModelKey(this);
@@ -90,7 +90,7 @@ public class BasicItemModel implements ItemModel {
         int[] is = layerRenderState.initTints(i);
 
         for (int j = 0; j < i; j++) {
-            int k = this.tints.get(j).getTint(stack, world, pos == null ? null : pos.getEntity());
+            int k = this.tints.get(j).getTint(stack, world, heldItemContext == null ? null : heldItemContext.getEntity());
             is[j] = k;
             state.addModelKey(k);
         }

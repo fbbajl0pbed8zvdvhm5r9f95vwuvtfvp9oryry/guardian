@@ -1,9 +1,10 @@
 package net.minecraft.entity;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import io.netty.buffer.ByteBuf;
 import java.util.UUID;
 import java.util.function.BiFunction;
@@ -16,8 +17,11 @@ import net.minecraft.item.Item;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.storage.NbtReadView;
 import net.minecraft.storage.NbtWriteView;
@@ -29,17 +33,34 @@ import org.slf4j.Logger;
 public final class TypedEntityData<IdType> implements TooltipAppender {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String ID_KEY = "id";
-    private final IdType type;
-    private final NbtCompound nbt;
+    final IdType type;
+    final NbtCompound nbt;
 
-    public static <T> Codec<TypedEntityData<T>> createCodec(Codec<T> typeCodec) {
-        return RecordCodecBuilder.create(
-            instance -> instance.group(
-                    typeCodec.fieldOf("id").forGetter((Function<TypedEntityData<T>, T>)(TypedEntityData::getType)),
-                    MapCodec.assumeMapUnsafe(NbtComponent.COMPOUND_CODEC).forGetter(TypedEntityData::getNbtWithoutId)
-                )
-                .apply(instance, (BiFunction<T, NbtCompound, TypedEntityData<T>>)(TypedEntityData::new))
-        );
+    public static <T> Codec<TypedEntityData<T>> createCodec(final Codec<T> typeCodec) {
+        return new Codec<TypedEntityData<T>>() {
+            @Override
+            public <V> DataResult<Pair<TypedEntityData<T>, V>> decode(DynamicOps<V> dynamicOps, V object) {
+                DataResult<T> dataResult = dynamicOps.get(object, "id")
+                    .flatMap(objectx -> typeCodec.parse(dynamicOps, (V)objectx).mapError(string -> "Failed to parse 'id': " + string));
+                DataResult<Pair<NbtCompound, V>> dataResult2 = NbtComponent.COMPOUND_CODEC.decode(dynamicOps, dynamicOps.remove(object, "id"));
+                return dataResult.apply2stable(
+                    (objectx, pair) -> new Pair<>((TypedEntityData<T>)(new TypedEntityData<>(objectx, (NbtCompound)pair.getFirst())), (V)pair.getSecond()),
+                    dataResult2
+                );
+            }
+
+            public <V> DataResult<V> encode(TypedEntityData<T> typedEntityData, DynamicOps<V> dynamicOps, V object) {
+                return typeCodec.encodeStart(method_73105((DynamicOps<T>)dynamicOps), typedEntityData.type).flatMap(nbtElement -> {
+                    NbtCompound nbtCompound = typedEntityData.nbt.copy();
+                    nbtCompound.put("id", nbtElement);
+                    return NbtComponent.COMPOUND_CODEC.encode(nbtCompound, dynamicOps, object);
+                });
+            }
+
+            private static <T> DynamicOps<NbtElement> method_73105(DynamicOps<T> dynamicOps) {
+                return dynamicOps instanceof RegistryOps<T> registryOps ? registryOps.withDelegate(NbtOps.INSTANCE) : NbtOps.INSTANCE;
+            }
+        };
     }
 
     public static <B extends ByteBuf, T> PacketCodec<B, TypedEntityData<T>> createPacketCodec(PacketCodec<B, T> typePacketCodec) {
@@ -52,7 +73,7 @@ public final class TypedEntityData<IdType> implements TooltipAppender {
         );
     }
 
-    private TypedEntityData(IdType type, NbtCompound nbt) {
+    TypedEntityData(IdType type, NbtCompound nbt) {
         this.type = type;
         this.nbt = stripId(nbt);
     }

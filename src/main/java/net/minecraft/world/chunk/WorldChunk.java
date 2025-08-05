@@ -295,8 +295,8 @@ public class WorldChunk extends Chunk {
         }
 
         boolean bl3 = !blockState.isOf(block);
-        boolean bl4 = (flags & 64) != 0;
-        boolean bl5 = (flags & 256) == 0;
+        boolean bl4 = (flags & Block.MOVED) != 0;
+        boolean bl5 = (flags & Block.SKIP_BLOCK_ENTITY_REPLACED_CALLBACK) == 0;
         if (bl3 && blockState.hasBlockEntity() && !state.keepBlockEntityWhenReplacedWith(blockState)) {
             if (!this.world.isClient() && bl5) {
                 BlockEntity blockEntity = this.world.getBlockEntity(pos);
@@ -308,7 +308,7 @@ public class WorldChunk extends Chunk {
             this.removeBlockEntity(pos);
         }
 
-        if ((bl3 || block instanceof AbstractRailBlock) && this.world instanceof ServerWorld serverWorld && ((flags & 1) != 0 || bl4)) {
+        if ((bl3 || block instanceof AbstractRailBlock) && this.world instanceof ServerWorld serverWorld && ((flags & Block.NOTIFY_NEIGHBORS) != 0 || bl4)) {
             blockState.onStateReplaced(serverWorld, pos, bl4);
         }
 
@@ -316,7 +316,7 @@ public class WorldChunk extends Chunk {
             return null;
         }
 
-        if (!this.world.isClient() && (flags & 512) == 0) {
+        if (!this.world.isClient() && (flags & Block.SKIP_BLOCK_ADDED_CALLBACK) == 0) {
             state.onBlockAdded(this.world, pos, blockState, bl4);
         }
 

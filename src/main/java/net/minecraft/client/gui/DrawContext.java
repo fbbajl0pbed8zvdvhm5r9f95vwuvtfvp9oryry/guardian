@@ -35,7 +35,6 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.MapRenderState;
-import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -48,6 +47,7 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.texture.TextureSetup;
+import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
@@ -95,7 +95,7 @@ public class DrawContext {
         this.matrices = matrices;
         AtlasManager atlasManager = minecraftClient.getAtlasManager();
         this.field_61531 = atlasManager;
-        this.field_61532 = atlasManager.getAtlasTexture(TexturedRenderLayers.GUI_ATLAS_TEXTURE);
+        this.field_61532 = atlasManager.getAtlasTexture(Atlases.GUI);
         this.state = guiRenderState;
     }
 

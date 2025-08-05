@@ -27,12 +27,13 @@ public class LookingAtBlockDebugHudEntry implements DebugHudEntry {
     @Override
     public void render(DebugHudLines lines, @Nullable World world, @Nullable WorldChunk clientChunk, @Nullable WorldChunk chunk) {
         Entity entity = MinecraftClient.getInstance().getCameraEntity();
-        if (entity != null && world != null) {
+        World world2 = MinecraftClient.getInstance().world;
+        if (entity != null && world2 != null) {
             HitResult hitResult = entity.raycast(20.0, 0.0F, false);
             List<String> list = new ArrayList<>();
             if (hitResult.getType() == HitResult.Type.BLOCK) {
                 BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
-                BlockState blockState = world.getBlockState(blockPos);
+                BlockState blockState = world2.getBlockState(blockPos);
                 list.add(Formatting.UNDERLINE + "Targeted Block: " + blockPos.getX() + ", " + blockPos.getY() + ", " + blockPos.getZ());
                 list.add(String.valueOf(Registries.BLOCK.getId(blockState.getBlock())));
 

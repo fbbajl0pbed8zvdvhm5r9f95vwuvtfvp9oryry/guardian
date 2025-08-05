@@ -6,7 +6,6 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.MapRenderer;
-import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.equipment.EquipmentModelLoader;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
@@ -15,6 +14,7 @@ import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteHolder;
+import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
@@ -57,7 +57,7 @@ public interface EntityRendererFactory<T extends Entity> {
             this.equipmentModelLoader = equipmentModelLoader;
             this.textRenderer = textRenderer;
             this.field_61799 = atlasManager;
-            this.equipmentRenderer = new EquipmentRenderer(equipmentModelLoader, atlasManager.getAtlasTexture(TexturedRenderLayers.ARMOR_TRIMS_ATLAS_TEXTURE));
+            this.equipmentRenderer = new EquipmentRenderer(equipmentModelLoader, atlasManager.getAtlasTexture(Atlases.ARMOR_TRIMS));
         }
 
         public EntityRenderManager getRenderDispatcher() {

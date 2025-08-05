@@ -170,8 +170,8 @@ public class CreeperEntity extends HostileEntity {
     @Override
     public boolean onKilledOther(ServerWorld world, LivingEntity other, DamageSource damageSource) {
         if (this.shouldDropLoot(world) && this.isCharged() && !this.headsDropped) {
-            other.method_72396(world, damageSource, false, LootTables.ROOT_CHARGED_CREEPER, itemStack -> {
-                other.dropStack(world, itemStack);
+            other.generateLoot(world, damageSource, false, LootTables.ROOT_CHARGED_CREEPER, stack -> {
+                other.dropStack(world, stack);
                 this.headsDropped = true;
             });
         }

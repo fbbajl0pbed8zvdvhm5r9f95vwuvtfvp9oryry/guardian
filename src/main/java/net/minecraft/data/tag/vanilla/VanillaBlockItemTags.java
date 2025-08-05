@@ -589,6 +589,7 @@ public abstract class VanillaBlockItemTags {
             .add(Blocks.WAXED_EXPOSED_COPPER)
             .add(Blocks.WAXED_WEATHERED_COPPER)
             .add(Blocks.WAXED_OXIDIZED_COPPER);
+        this.builder(BlockTags.CHAINS, ItemTags.CHAINS).add(Blocks.IRON_CHAIN).add(Blocks.COPPER_CHAINS.getAll());
         this.builder(BlockTags.WOODEN_SHELVES, ItemTags.WOODEN_SHELVES)
             .add(
                 Blocks.ACACIA_SHELF,
@@ -604,6 +605,8 @@ public abstract class VanillaBlockItemTags {
                 Blocks.SPRUCE_SHELF,
                 Blocks.WARPED_SHELF
             );
+        this.builder(BlockTags.LANTERNS, ItemTags.LANTERNS).add(Blocks.LANTERN, Blocks.SOUL_LANTERN).add(Blocks.COPPER_LANTERNS.getAll());
+        this.builder(BlockTags.BARS, ItemTags.BARS).add(Blocks.IRON_BARS).add(Blocks.COPPER_BARS.getAll());
         this.builder(BlockTags.STANDING_SIGNS, ItemTags.SIGNS)
             .add(
                 Blocks.OAK_SIGN,

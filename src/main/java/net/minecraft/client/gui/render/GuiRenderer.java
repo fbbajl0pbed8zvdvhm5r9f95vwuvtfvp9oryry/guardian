@@ -258,7 +258,7 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void prepareSimpleElement(SimpleGuiElementRenderState state, int depth) {
+    private void prepareSimpleElement(SimpleGuiElementRenderState state) {
         RenderPipeline renderPipeline = state.pipeline();
         TextureSetup textureSetup = state.textureSetup();
         ScreenRect screenRect = state.scissorArea();

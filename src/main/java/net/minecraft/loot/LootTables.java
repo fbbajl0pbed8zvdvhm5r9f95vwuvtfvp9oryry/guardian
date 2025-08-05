@@ -103,6 +103,7 @@ public class LootTables {
     public static final RegistryKey<LootTable> ARMADILLO_SHED_GAMEPLAY = register("gameplay/armadillo_shed");
     public static final RegistryKey<LootTable> TURTLE_GROW_GAMEPLAY = register("gameplay/turtle_grow");
     public static final RegistryKey<LootTable> CAVE_VINE_HARVEST = register("harvest/cave_vine");
+    public static final RegistryKey<LootTable> SWEET_BERRY_BUSH_HARVEST = register("harvest/sweet_berry_bush");
     public static final RegistryKey<LootTable> BEEHIVE_HARVEST = register("harvest/beehive");
     public static final RegistryKey<LootTable> PUMPKIN_CARVE = register("carve/pumpkin");
     public static final RegistryKey<LootTable> PIGLIN_BARTERING_GAMEPLAY = register("gameplay/piglin_bartering");

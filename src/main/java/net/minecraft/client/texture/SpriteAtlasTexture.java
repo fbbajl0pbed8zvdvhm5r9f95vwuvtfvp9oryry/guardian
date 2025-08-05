@@ -47,19 +47,19 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         this.maxTextureSize = RenderSystem.getDevice().getMaxTextureSize();
     }
 
-    private void method_72240(int i, int j, int k) {
-        LOGGER.info("Created: {}x{}x{} {}-atlas", i, j, k, this.id);
+    private void createTexture(int width, int height, int mipLevel) {
+        LOGGER.info("Created: {}x{}x{} {}-atlas", width, height, mipLevel, this.id);
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.close();
-        this.glTexture = gpuDevice.createTexture(this.id::toString, 7, TextureFormat.RGBA8, i, j, 1, k + 1);
+        this.glTexture = gpuDevice.createTexture(this.id::toString, 7, TextureFormat.RGBA8, width, height, 1, mipLevel + 1);
         this.glTextureView = gpuDevice.createTextureView(this.glTexture);
-        this.width = i;
-        this.height = j;
-        this.mipLevel = k;
+        this.width = width;
+        this.height = height;
+        this.mipLevel = mipLevel;
     }
 
     public void upload(SpriteLoader.StitchResult stitchResult) {
-        this.method_72240(stitchResult.width(), stitchResult.height(), stitchResult.mipLevel());
+        this.createTexture(stitchResult.width(), stitchResult.height(), stitchResult.mipLevel());
         this.clear();
         this.setFilter(false, this.mipLevel > 1);
         this.sprites = Map.copyOf(stitchResult.sprites());

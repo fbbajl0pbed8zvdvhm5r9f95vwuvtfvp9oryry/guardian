@@ -259,14 +259,14 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force, boolean bl) {
+    public boolean startRiding(Entity entity, boolean force, boolean emitEvent) {
         if (this.getWorld().isClient()) {
             this.lastAttachedBlock = null;
             this.teleportLerpTimer = 0;
         }
 
         this.setAttachedFace(Direction.DOWN);
-        return super.startRiding(entity, force, bl);
+        return super.startRiding(entity, force, emitEvent);
     }
 
     @Override

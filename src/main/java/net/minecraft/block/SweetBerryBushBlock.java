@@ -8,6 +8,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.loot.LootTables;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -100,15 +101,25 @@ public class SweetBerryBushBlock extends PlantBlock implements Fertilizable {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        int i = state.get(AGE);
-        boolean bl = i == 3;
-        if (i > 1) {
-            int j = 1 + world.random.nextInt(2);
-            dropStack(world, pos, new ItemStack(Items.SWEET_BERRIES, j + (bl ? 1 : 0)));
-            world.playSound(null, pos, SoundEvents.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, SoundCategory.BLOCKS, 1.0F, 0.8F + world.random.nextFloat() * 0.4F);
-            BlockState blockState = state.with(AGE, 1);
-            world.setBlockState(pos, blockState, Block.NOTIFY_LISTENERS);
-            world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(player, blockState));
+        if (state.get(AGE) > 1) {
+            if (world instanceof ServerWorld serverWorld) {
+                Block.generateBlockInteractLoot(
+                    serverWorld,
+                    LootTables.SWEET_BERRY_BUSH_HARVEST,
+                    state,
+                    world.getBlockEntity(pos),
+                    null,
+                    player,
+                    (worldx, stack) -> Block.dropStack(worldx, pos, stack)
+                );
+                serverWorld.playSound(
+                    null, pos, SoundEvents.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, SoundCategory.BLOCKS, 1.0F, 0.8F + serverWorld.random.nextFloat() * 0.4F
+                );
+                BlockState blockState = state.with(AGE, 1);
+                serverWorld.setBlockState(pos, blockState, Block.NOTIFY_LISTENERS);
+                serverWorld.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(player, blockState));
+            }
+
             return ActionResult.SUCCESS;
         } else {
             return super.onUse(state, world, pos, player, hit);

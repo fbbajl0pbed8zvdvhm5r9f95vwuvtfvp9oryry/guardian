@@ -20,19 +20,19 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class HangingSignModelRenderer implements SimpleSpecialModelRenderer {
-    private final SpriteHolder field_61857;
+    private final SpriteHolder spriteHolder;
     private final Model.SinglePartModel model;
     private final SpriteIdentifier texture;
 
-    public HangingSignModelRenderer(SpriteHolder spriteHolder, Model.SinglePartModel singlePartModel, SpriteIdentifier spriteIdentifier) {
-        this.field_61857 = spriteHolder;
-        this.model = singlePartModel;
-        this.texture = spriteIdentifier;
+    public HangingSignModelRenderer(SpriteHolder spriteHolder, Model.SinglePartModel model, SpriteIdentifier texture) {
+        this.spriteHolder = spriteHolder;
+        this.model = model;
+        this.texture = texture;
     }
 
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        HangingSignBlockEntityRenderer.renderAsItem(this.field_61857, matrices, vertexConsumers, light, overlay, this.model, this.texture);
+        HangingSignBlockEntityRenderer.renderAsItem(this.spriteHolder, matrices, vertexConsumers, light, overlay, this.model, this.texture);
     }
 
     @Override

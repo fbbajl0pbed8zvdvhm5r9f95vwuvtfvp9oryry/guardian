@@ -171,14 +171,14 @@ public class BlockBox {
         return this;
     }
 
-    public static BlockBox method_72690(BlockBox blockBox, BlockBox blockBox2) {
+    public static BlockBox createEncompassing(BlockBox box1, BlockBox box2) {
         return new BlockBox(
-            Math.min(blockBox.minX, blockBox2.minX),
-            Math.min(blockBox.minY, blockBox2.minY),
-            Math.min(blockBox.minZ, blockBox2.minZ),
-            Math.max(blockBox.maxX, blockBox2.maxX),
-            Math.max(blockBox.maxY, blockBox2.maxY),
-            Math.max(blockBox.maxZ, blockBox2.maxZ)
+            Math.min(box1.minX, box2.minX),
+            Math.min(box1.minY, box2.minY),
+            Math.min(box1.minZ, box2.minZ),
+            Math.max(box1.maxX, box2.maxX),
+            Math.max(box1.maxY, box2.maxY),
+            Math.max(box1.maxZ, box2.maxZ)
         );
     }
 

@@ -130,6 +130,11 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     @Override
+    public boolean method_73150() {
+        return true;
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.commandSuggestor.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
@@ -171,11 +176,6 @@ public abstract class AbstractCommandBlockScreen extends Screen {
         }
 
         this.commandSuggestor.render(context, mouseX, mouseY);
-    }
-
-    @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.renderInGameBackground(context);
     }
 }
 

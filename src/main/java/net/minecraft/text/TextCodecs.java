@@ -89,7 +89,13 @@ public class TextCodecs {
 
     private static Codec<Text> createCodec(Codec<Text> selfCodec) {
         TextContent.Type<?>[] types = new TextContent.Type[]{
-            PlainTextContent.TYPE, TranslatableTextContent.TYPE, KeybindTextContent.TYPE, ScoreTextContent.TYPE, SelectorTextContent.TYPE, NbtTextContent.TYPE
+            PlainTextContent.TYPE,
+            TranslatableTextContent.TYPE,
+            KeybindTextContent.TYPE,
+            ScoreTextContent.TYPE,
+            SelectorTextContent.TYPE,
+            NbtTextContent.TYPE,
+            ObjectTextContent.TYPE
         };
         MapCodec<TextContent> mapCodec = dispatchingCodec(types, TextContent.Type::codec, TextContent::getType, "type");
         Codec<Text> codec = RecordCodecBuilder.create(

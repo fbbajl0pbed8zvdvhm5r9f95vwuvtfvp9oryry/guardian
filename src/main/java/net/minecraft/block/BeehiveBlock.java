@@ -126,16 +126,10 @@ public class BeehiveBlock extends BlockWithEntity {
     }
 
     public static void dropHoneycomb(
-        ServerWorld serverWorld, ItemStack itemStack, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable Entity entity, BlockPos blockPos
+        ServerWorld world, ItemStack tool, BlockState state, @Nullable BlockEntity blockEntity, @Nullable Entity interactingEntity, BlockPos pos
     ) {
-        method_72546(
-            serverWorld,
-            LootTables.BEEHIVE_HARVEST,
-            blockState,
-            blockEntity,
-            itemStack,
-            entity,
-            (serverWorldx, itemStackx) -> dropStack(serverWorldx, blockPos, itemStackx)
+        generateBlockInteractLoot(
+            world, LootTables.BEEHIVE_HARVEST, state, blockEntity, tool, interactingEntity, (worldx, stack) -> dropStack(worldx, pos, stack)
         );
     }
 

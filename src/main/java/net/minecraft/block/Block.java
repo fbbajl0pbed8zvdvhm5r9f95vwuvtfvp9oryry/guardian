@@ -355,38 +355,38 @@ public class Block extends AbstractBlock implements ItemConvertible {
             || state.isIn(BlockTags.SHULKER_BOXES);
     }
 
-    protected static boolean method_72546(
-        ServerWorld serverWorld,
-        RegistryKey<LootTable> registryKey,
-        BlockState blockState,
+    protected static boolean generateBlockInteractLoot(
+        ServerWorld world,
+        RegistryKey<LootTable> lootTable,
+        BlockState state,
         @Nullable BlockEntity blockEntity,
-        @Nullable ItemStack itemStack,
-        @Nullable Entity entity,
-        BiConsumer<ServerWorld, ItemStack> biConsumer
+        @Nullable ItemStack tool,
+        @Nullable Entity interactingEntity,
+        BiConsumer<ServerWorld, ItemStack> lootConsumer
     ) {
-        return method_72547(
-            serverWorld,
-            registryKey,
-            builder -> builder.add(LootContextParameters.BLOCK_STATE, blockState)
+        return generateLoot(
+            world,
+            lootTable,
+            context -> context.add(LootContextParameters.BLOCK_STATE, state)
                 .addOptional(LootContextParameters.BLOCK_ENTITY, blockEntity)
-                .addOptional(LootContextParameters.field_61499, entity)
-                .addOptional(LootContextParameters.TOOL, itemStack)
+                .addOptional(LootContextParameters.INTERACTING_ENTITY, interactingEntity)
+                .addOptional(LootContextParameters.TOOL, tool)
                 .build(LootContextTypes.BLOCK_INTERACT),
-            biConsumer
+            lootConsumer
         );
     }
 
-    protected static boolean method_72547(
-        ServerWorld serverWorld,
-        RegistryKey<LootTable> registryKey,
-        Function<LootWorldContext.Builder, LootWorldContext> function,
-        BiConsumer<ServerWorld, ItemStack> biConsumer
+    protected static boolean generateLoot(
+        ServerWorld world,
+        RegistryKey<LootTable> lootTable,
+        Function<LootWorldContext.Builder, LootWorldContext> contextFactory,
+        BiConsumer<ServerWorld, ItemStack> lootConsumer
     ) {
-        LootTable lootTable = serverWorld.getServer().getReloadableRegistries().getLootTable(registryKey);
-        LootWorldContext lootWorldContext = function.apply(new LootWorldContext.Builder(serverWorld));
-        List<ItemStack> list = lootTable.generateLoot(lootWorldContext);
+        LootTable lootTable2 = world.getServer().getReloadableRegistries().getLootTable(lootTable);
+        LootWorldContext lootWorldContext = contextFactory.apply(new LootWorldContext.Builder(world));
+        List<ItemStack> list = lootTable2.generateLoot(lootWorldContext);
         if (!list.isEmpty()) {
-            list.forEach(itemStack -> biConsumer.accept(serverWorld, itemStack));
+            list.forEach(stack -> lootConsumer.accept(world, stack));
             return true;
         } else {
             return false;

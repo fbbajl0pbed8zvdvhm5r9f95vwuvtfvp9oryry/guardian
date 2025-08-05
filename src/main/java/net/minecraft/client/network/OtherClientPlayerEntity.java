@@ -84,8 +84,8 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void setVelocityClient(double x, double y, double z) {
-        this.clientVelocity = new Vec3d(x, y, z);
+    public void setVelocityClient(Vec3d vec3d) {
+        this.clientVelocity = vec3d;
         this.velocityLerpDivisor = this.getType().getTrackTickInterval() + 1;
     }
 

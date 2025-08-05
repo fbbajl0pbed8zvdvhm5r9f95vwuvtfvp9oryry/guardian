@@ -115,7 +115,7 @@ public class SpawnLocating {
         if (!this.field_61093.isDone()) {
             int l = ChunkSectionPos.getSectionCoord(i);
             int m = ChunkSectionPos.getSectionCoord(j);
-            this.world.getChunkManager().method_72267(ChunkTicketType.SPAWN_SEARCH, new ChunkPos(l, m), 0).whenCompleteAsync((object, throwable) -> {
+            this.world.getChunkManager().addChunkLoadingTicket(ChunkTicketType.SPAWN_SEARCH, new ChunkPos(l, m), 0).whenCompleteAsync((object, throwable) -> {
                 if (throwable == null) {
                     try {
                         Optional<Vec3d> optional = supplier.get();

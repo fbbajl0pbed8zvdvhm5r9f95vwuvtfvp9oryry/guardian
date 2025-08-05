@@ -11,7 +11,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.LodestoneTrackerComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
@@ -41,10 +41,10 @@ public class CompassState extends NeedleAngleState {
     }
 
     @Override
-    protected float getAngle(ItemStack stack, ClientWorld world, int seed, @Nullable EntityPos pos) {
-        GlobalPos globalPos = this.target.getPosition(world, stack, pos);
+    protected float getAngle(ItemStack stack, ClientWorld world, int seed, @Nullable HeldItemContext context) {
+        GlobalPos globalPos = this.target.getPosition(world, stack, context);
         long l = world.getTime();
-        return !canPointTo(pos, globalPos) ? this.getAimlessAngle(seed, l) : this.getAngleTo(pos, l, globalPos.pos());
+        return !canPointTo(context, globalPos) ? this.getAimlessAngle(seed, l) : this.getAngleTo(context, l, globalPos.pos());
     }
 
     private float getAimlessAngle(int seed, long time) {
@@ -56,7 +56,7 @@ public class CompassState extends NeedleAngleState {
         return MathHelper.floorMod(f, 1.0F);
     }
 
-    private float getAngleTo(EntityPos from, long time, BlockPos to) {
+    private float getAngleTo(HeldItemContext from, long time, BlockPos to) {
         float f = (float)getAngleTo(from, to);
         float g = getBodyYaw(from);
         float h;
@@ -73,18 +73,18 @@ public class CompassState extends NeedleAngleState {
         return MathHelper.floorMod(h, 1.0F);
     }
 
-    private static boolean canPointTo(@Nullable EntityPos from, @Nullable GlobalPos to) {
+    private static boolean canPointTo(@Nullable HeldItemContext from, @Nullable GlobalPos to) {
         return to != null && from != null && to.dimension() == from.getWorld().getRegistryKey() && !(to.pos().getSquaredDistance(from.getPos()) < 1.0E-5F);
     }
 
-    private static double getAngleTo(EntityPos from, BlockPos to) {
+    private static double getAngleTo(HeldItemContext from, BlockPos to) {
         Vec3d vec3d = Vec3d.ofCenter(to);
         Vec3d vec3d2 = from.getPos();
         return Math.atan2(vec3d.getZ() - vec3d2.getZ(), vec3d.getX() - vec3d2.getX()) / (float) (Math.PI * 2);
     }
 
-    private static float getBodyYaw(EntityPos pos) {
-        return MathHelper.floorMod(pos.getBodyYaw() / 360.0F, 1.0F);
+    private static float getBodyYaw(HeldItemContext context) {
+        return MathHelper.floorMod(context.getBodyYaw() / 360.0F, 1.0F);
     }
 
     /**
@@ -104,14 +104,14 @@ public class CompassState extends NeedleAngleState {
         NONE("none") {
             @Nullable
             @Override
-            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable EntityPos pos) {
+            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
                 return null;
             }
         },
         LODESTONE("lodestone") {
             @Nullable
             @Override
-            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable EntityPos pos) {
+            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
                 LodestoneTrackerComponent lodestoneTrackerComponent = stack.get(DataComponentTypes.LODESTONE_TRACKER);
                 return lodestoneTrackerComponent != null ? lodestoneTrackerComponent.target().orElse(null) : null;
             }
@@ -119,15 +119,15 @@ public class CompassState extends NeedleAngleState {
         SPAWN("spawn") {
             @Nullable
             @Override
-            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable EntityPos pos) {
+            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
                 return GlobalPos.create(world.getRegistryKey(), world.getSpawnPos());
             }
         },
         RECOVERY("recovery") {
             @Nullable
             @Override
-            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable EntityPos pos) {
-                return (pos == null ? null : pos.getEntity()) instanceof PlayerEntity playerEntity ? playerEntity.getLastDeathPos().orElse(null) : null;
+            public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
+                return (context == null ? null : context.getEntity()) instanceof PlayerEntity playerEntity ? playerEntity.getLastDeathPos().orElse(null) : null;
             }
         };
 
@@ -144,7 +144,7 @@ public class CompassState extends NeedleAngleState {
         }
 
         @Nullable
-        abstract GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable EntityPos pos);
+        abstract GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context);
     }
 }
 

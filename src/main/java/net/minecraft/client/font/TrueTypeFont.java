@@ -62,28 +62,28 @@ public class TrueTypeFont implements Font {
 
     @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public Glyph.BakeableGlyph getGlyph(int codePoint) {
         TrueTypeFont.LazyGlyph lazyGlyph = this.container.get(codePoint);
         return lazyGlyph != null ? this.getOrLoadGlyph(codePoint, lazyGlyph) : null;
     }
 
-    private Glyph getOrLoadGlyph(int codePoint, TrueTypeFont.LazyGlyph glyph) {
-        Glyph glyph2 = glyph.glyph;
-        if (glyph2 == null) {
+    private Glyph.BakeableGlyph getOrLoadGlyph(int codePoint, TrueTypeFont.LazyGlyph glyph) {
+        Glyph.BakeableGlyph bakeableGlyph = glyph.glyph;
+        if (bakeableGlyph == null) {
             FT_Face fT_Face = this.getInfo();
             synchronized (fT_Face) {
-                glyph2 = glyph.glyph;
-                if (glyph2 == null) {
-                    glyph2 = this.loadGlyph(codePoint, fT_Face, glyph.index);
-                    glyph.glyph = glyph2;
+                bakeableGlyph = glyph.glyph;
+                if (bakeableGlyph == null) {
+                    bakeableGlyph = this.loadGlyph(codePoint, fT_Face, glyph.index);
+                    glyph.glyph = bakeableGlyph;
                 }
             }
         }
 
-        return glyph2;
+        return bakeableGlyph;
     }
 
-    private Glyph loadGlyph(int codePoint, FT_Face face, int index) {
+    private Glyph.BakeableGlyph loadGlyph(int codePoint, FT_Face face, int index) {
         int i = FreeType.FT_Load_Glyph(face, index, 4194312);
         if (i != 0) {
             FreeTypeUtil.checkFatalError(i, String.format(Locale.ROOT, "Loading glyph U+%06X", codePoint));
@@ -134,7 +134,7 @@ public class TrueTypeFont implements Font {
     static class LazyGlyph {
         final int index;
         @Nullable
-        volatile Glyph glyph;
+        volatile Glyph.BakeableGlyph glyph;
 
         LazyGlyph(int index) {
             this.index = index;
@@ -142,7 +142,7 @@ public class TrueTypeFont implements Font {
     }
 
     @Environment(EnvType.CLIENT)
-    class TtfGlyph implements Glyph {
+    class TtfGlyph implements Glyph.BakeableGlyph {
         final int width;
         final int height;
         final float bearingX;
@@ -165,8 +165,8 @@ public class TrueTypeFont implements Font {
         }
 
         @Override
-        public BakedGlyph bake(GlyphBaker glyphBaker) {
-            return glyphBaker.bake(
+        public BakedGlyph bake(GlyphBaker baker) {
+            return baker.bake(
                 new RenderableGlyph() {
                     @Override
                     public int getWidth() {

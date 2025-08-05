@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
@@ -40,7 +40,7 @@ public class CrackParticle extends SpriteBillboardParticle {
         if (sprite != null) {
             this.setSprite(sprite);
         } else {
-            this.setSprite(MinecraftClient.getInstance().getAtlasManager().getAtlasTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE).getMissingSprite());
+            this.setSprite(MinecraftClient.getInstance().getAtlasManager().getAtlasTexture(Atlases.BLOCKS).getMissingSprite());
         }
 
         this.gravityStrength = 1.0F;

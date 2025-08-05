@@ -15,7 +15,6 @@ import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 
@@ -23,7 +22,6 @@ import net.minecraft.util.math.random.Random;
 public class FontStorage implements AutoCloseable {
     private static final float MAX_ADVANCE = 32.0F;
     final GlyphBaker glyphBaker;
-    private final Identifier id;
     private List<Font.FontFilterPair> allFonts = List.of();
     private List<Font> availableFonts = List.of();
     private final Int2ObjectMap<IntList> charactersByWidth = new Int2ObjectOpenHashMap<>();
@@ -35,9 +33,8 @@ public class FontStorage implements AutoCloseable {
     private final GlyphProvider anyGlyphs = new FontStorage.Glyphs(false);
     private final GlyphProvider advanceValidatingGlyphs = new FontStorage.Glyphs(true);
 
-    public FontStorage(GlyphBaker baker, Identifier id) {
+    public FontStorage(GlyphBaker baker) {
         this.glyphBaker = baker;
-        this.id = id;
         this.blankBakedGlyph = new FontStorage.CachedGlyph(BuiltinEmptyGlyph.MISSING);
         this.blankBakedGlyphPair = new FontStorage.GlyphPair(this.blankBakedGlyph, this.blankBakedGlyph);
         this.whiteRectangleBakedGlyph = new FontStorage.CachedGlyph(BuiltinEmptyGlyph.WHITE);
@@ -113,18 +110,18 @@ public class FontStorage implements AutoCloseable {
         FontStorage.CachedGlyph cachedGlyph = null;
 
         for (Font font : this.availableFonts) {
-            Glyph glyph = font.getGlyph(codePoint);
-            if (glyph != null) {
+            Glyph.BakeableGlyph bakeableGlyph = font.getGlyph(codePoint);
+            if (bakeableGlyph != null) {
                 if (cachedGlyph == null) {
-                    cachedGlyph = new FontStorage.CachedGlyph(glyph);
+                    cachedGlyph = new FontStorage.CachedGlyph(bakeableGlyph);
                 }
 
-                if (!isAdvanceInvalid(glyph)) {
-                    if (cachedGlyph.glyph == glyph) {
+                if (!isAdvanceInvalid(bakeableGlyph)) {
+                    if (cachedGlyph.glyph == bakeableGlyph) {
                         return new FontStorage.GlyphPair(cachedGlyph, cachedGlyph);
                     }
 
-                    return new FontStorage.GlyphPair(cachedGlyph, new FontStorage.CachedGlyph(glyph));
+                    return new FontStorage.GlyphPair(cachedGlyph, new FontStorage.CachedGlyph(bakeableGlyph));
                 }
             }
         }
@@ -141,10 +138,6 @@ public class FontStorage implements AutoCloseable {
         return intList != null && !intList.isEmpty() ? this.getBaked(intList.getInt(random.nextInt(intList.size()))).advanceValidating() : this.blankBakedGlyph;
     }
 
-    public Identifier getId() {
-        return this.id;
-    }
-
     public OnceBakedGlyph getRectangleBakedGlyph() {
         return this.whiteRectangleBakedGlyph;
     }
@@ -155,12 +148,12 @@ public class FontStorage implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     class CachedGlyph implements OnceBakedGlyph {
-        final Glyph glyph;
+        final Glyph.BakeableGlyph glyph;
         @Nullable
         private BakedGlyph bakedGlyph;
 
-        CachedGlyph(final Glyph glyph) {
-            this.glyph = glyph;
+        CachedGlyph(final Glyph.BakeableGlyph bakeableGlyph) {
+            this.glyph = bakeableGlyph;
         }
 
         @Override

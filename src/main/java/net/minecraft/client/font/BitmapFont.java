@@ -40,7 +40,7 @@ public class BitmapFont implements Font {
 
     @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public Glyph.BakeableGlyph getGlyph(int codePoint) {
         return this.glyphs.get(codePoint);
     }
 
@@ -50,15 +50,15 @@ public class BitmapFont implements Font {
     }
 
     @Environment(EnvType.CLIENT)
-    record BitmapFontGlyph(float scaleFactor, NativeImage image, int x, int y, int width, int height, int advance, int ascent) implements Glyph {
+    record BitmapFontGlyph(float scaleFactor, NativeImage image, int x, int y, int width, int height, int advance, int ascent) implements Glyph.BakeableGlyph {
         @Override
         public float getAdvance() {
             return this.advance;
         }
 
         @Override
-        public BakedGlyph bake(GlyphBaker glyphBaker) {
-            return glyphBaker.bake(
+        public BakedGlyph bake(GlyphBaker baker) {
+            return baker.bake(
                 new RenderableGlyph() {
                     @Override
                     public float getOversample() {

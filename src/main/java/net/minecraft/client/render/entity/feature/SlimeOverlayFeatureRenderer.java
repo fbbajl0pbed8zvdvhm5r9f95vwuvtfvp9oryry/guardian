@@ -35,7 +35,10 @@ public class SlimeOverlayFeatureRenderer extends FeatureRenderer<SlimeEntityRend
                     RenderLayer.getOutline(SlimeEntityRenderer.TEXTURE),
                     i,
                     j,
-                    slimeEntityRenderState.outlineColor
+                    -1,
+                    null,
+                    slimeEntityRenderState.outlineColor,
+                    1
                 );
             } else {
                 entityRenderCommandQueue.pushModel(
@@ -45,7 +48,10 @@ public class SlimeOverlayFeatureRenderer extends FeatureRenderer<SlimeEntityRend
                     RenderLayer.getEntityTranslucent(SlimeEntityRenderer.TEXTURE),
                     i,
                     j,
-                    slimeEntityRenderState.outlineColor
+                    -1,
+                    null,
+                    slimeEntityRenderState.outlineColor,
+                    1
                 );
             }
         }

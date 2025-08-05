@@ -46,7 +46,8 @@ public final class HorseEntityRenderer extends AbstractHorseEntityRenderer<Horse
                 EquipmentModel.LayerType.HORSE_BODY,
                 horseEntityRenderState -> horseEntityRenderState.armor,
                 new HorseEntityModel(context.getPart(EntityModelLayers.HORSE_ARMOR)),
-                new HorseEntityModel(context.getPart(EntityModelLayers.HORSE_ARMOR_BABY))
+                new HorseEntityModel(context.getPart(EntityModelLayers.HORSE_ARMOR_BABY)),
+                2
             )
         );
         this.addFeature(
@@ -56,7 +57,8 @@ public final class HorseEntityRenderer extends AbstractHorseEntityRenderer<Horse
                 EquipmentModel.LayerType.HORSE_SADDLE,
                 horseEntityRenderState -> horseEntityRenderState.saddleStack,
                 new HorseSaddleEntityModel(context.getPart(EntityModelLayers.HORSE_SADDLE)),
-                new HorseSaddleEntityModel(context.getPart(EntityModelLayers.HORSE_BABY_SADDLE))
+                new HorseSaddleEntityModel(context.getPart(EntityModelLayers.HORSE_BABY_SADDLE)),
+                2
             )
         );
     }

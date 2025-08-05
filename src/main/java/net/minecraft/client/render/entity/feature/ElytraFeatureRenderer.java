@@ -51,7 +51,8 @@ public class ElytraFeatureRenderer<S extends BipedEntityRenderState, M extends E
                     entityRenderCommandQueue,
                     i,
                     identifier,
-                    bipedEntityRenderState.outlineColor
+                    bipedEntityRenderState.outlineColor,
+                    0
                 );
             matrixStack.pop();
         }

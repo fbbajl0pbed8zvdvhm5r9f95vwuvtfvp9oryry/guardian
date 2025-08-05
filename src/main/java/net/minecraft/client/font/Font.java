@@ -14,7 +14,7 @@ public interface Font extends AutoCloseable {
     }
 
     @Nullable
-    default Glyph getGlyph(int codePoint) {
+    default Glyph.BakeableGlyph getGlyph(int codePoint) {
         return null;
     }
 

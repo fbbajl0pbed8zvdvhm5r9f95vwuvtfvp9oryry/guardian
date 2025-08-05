@@ -288,6 +288,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.POLISHED_BASALT);
         this.addDrop(Blocks.SMOOTH_BASALT);
         this.addDrop(Blocks.SOUL_TORCH);
+        this.addDrop(Blocks.COPPER_TORCH);
         this.addDrop(Blocks.CARVED_PUMPKIN);
         this.addDrop(Blocks.JACK_O_LANTERN);
         this.addDrop(Blocks.REPEATER);
@@ -314,6 +315,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.CRACKED_STONE_BRICKS);
         this.addDrop(Blocks.CHISELED_STONE_BRICKS);
         this.addDrop(Blocks.IRON_BARS);
+        Blocks.COPPER_BARS.forEach(block -> this.addDrop(block));
         this.addDrop(Blocks.OAK_FENCE_GATE);
         this.addDrop(Blocks.MANGROVE_FENCE_GATE);
         this.addDrop(Blocks.BAMBOO_FENCE_GATE);
@@ -575,7 +577,8 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.CHISELED_NETHER_BRICKS);
         this.addDrop(Blocks.CRACKED_NETHER_BRICKS);
         this.addDrop(Blocks.QUARTZ_BRICKS);
-        this.addDrop(Blocks.CHAIN);
+        this.addDrop(Blocks.IRON_CHAIN);
+        Blocks.COPPER_CHAINS.forEach(block -> this.addDrop(block));
         this.addDrop(Blocks.WARPED_ROOTS);
         this.addDrop(Blocks.CRIMSON_ROOTS);
         this.addDrop(Blocks.MUD_BRICKS);
@@ -1009,6 +1012,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         this.addDrop(Blocks.BELL, this::drops);
         this.addDrop(Blocks.LANTERN, this::drops);
         this.addDrop(Blocks.SOUL_LANTERN, this::drops);
+        Blocks.COPPER_LANTERNS.forEach(block -> this.addDrop(block, this::drops));
         this.addDrop(Blocks.SHULKER_BOX, block -> this.shulkerBoxDrops(block));
         this.addDrop(Blocks.BLACK_SHULKER_BOX, block -> this.shulkerBoxDrops(block));
         this.addDrop(Blocks.BLUE_SHULKER_BOX, block -> this.shulkerBoxDrops(block));

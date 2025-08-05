@@ -46,7 +46,6 @@ public class Camera implements TrackedWaypoint.YawProvider {
     private float cameraY;
     private float lastCameraY;
     private float lastTickProgress;
-    public static final float field_32133 = 0.083333336F;
 
     public void update(BlockView area, Entity focusedEntity, boolean thirdPerson, boolean inverseView, float tickProgress) {
         this.ready = true;

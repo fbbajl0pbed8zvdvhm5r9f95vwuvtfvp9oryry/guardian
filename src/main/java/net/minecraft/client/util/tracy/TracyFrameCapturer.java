@@ -37,7 +37,9 @@ public class TracyFrameCapturer implements AutoCloseable {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.texture = gpuDevice.createTexture("Tracy Frame Capture", 10, TextureFormat.RGBA8, this.width, this.height, 1, 1);
         this.textureView = gpuDevice.createTextureView(this.texture);
-        this.buffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, this.width * this.height * 4);
+        this.buffer = gpuDevice.createBuffer(
+            () -> "Tracy Frame Capture buffer", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, this.width * this.height * 4
+        );
     }
 
     private void resize(int framebufferWidth, int framebufferHeight) {
@@ -63,7 +65,9 @@ public class TracyFrameCapturer implements AutoCloseable {
             this.textureView.close();
             this.textureView = gpuDevice.createTextureView(this.texture);
             this.buffer.close();
-            this.buffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, framebufferWidth * framebufferHeight * 4);
+            this.buffer = gpuDevice.createBuffer(
+                () -> "Tracy Frame Capture buffer", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, framebufferWidth * framebufferHeight * 4
+            );
         }
     }
 

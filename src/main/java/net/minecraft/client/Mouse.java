@@ -75,28 +75,24 @@ public class Mouse {
                 if (bl) {
                     if ((mods & 2) == 2) {
                         button = 1;
-                        this.controlLeftClicks = this.controlLeftClicks + GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                        this.controlLeftClicks++;
                     }
                 } else if (this.controlLeftClicks > 0) {
-                    button = GLFW.GLFW_MOUSE_BUTTON_RIGHT;
-                    this.controlLeftClicks = this.controlLeftClicks - GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+                    button = 1;
+                    this.controlLeftClicks--;
                 }
             }
 
             int i = button;
             if (bl) {
-                if (this.client.options.getTouchscreen().getValue()) {
-                    int var10000 = this.field_1796;
-                    this.field_1796 = this.field_1796 + GLFW.GLFW_MOUSE_BUTTON_RIGHT;
-                    if (var10000 > 0) {
-                        return;
-                    }
+                if (this.client.options.getTouchscreen().getValue() && this.field_1796++ > 0) {
+                    return;
                 }
 
                 this.activeButton = i;
                 this.glfwTime = GlfwUtil.getTime();
-            } else if (this.activeButton != GLFW.GLFW_KEY_UNKNOWN) {
-                if (this.client.options.getTouchscreen().getValue() && (this.field_1796 = this.field_1796 - GLFW.GLFW_MOUSE_BUTTON_RIGHT) > 0) {
+            } else if (this.activeButton != -1) {
+                if (this.client.options.getTouchscreen().getValue() && --this.field_1796 > 0) {
                     return;
                 }
 

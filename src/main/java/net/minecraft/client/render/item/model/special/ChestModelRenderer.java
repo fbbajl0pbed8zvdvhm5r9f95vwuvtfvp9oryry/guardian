@@ -29,13 +29,13 @@ public class ChestModelRenderer implements SimpleSpecialModelRenderer {
     public static final Identifier EXPOSED_COPPER_ID = Identifier.ofVanilla("copper_exposed");
     public static final Identifier WEATHERED_COPPER_ID = Identifier.ofVanilla("copper_weathered");
     public static final Identifier OXIDIZED_COPPER_ID = Identifier.ofVanilla("copper_oxidized");
-    private final SpriteHolder field_61852;
+    private final SpriteHolder spriteHolder;
     private final ChestBlockModel model;
     private final SpriteIdentifier textureId;
     private final float openness;
 
     public ChestModelRenderer(SpriteHolder spriteHolder, ChestBlockModel model, SpriteIdentifier textureId, float openness) {
-        this.field_61852 = spriteHolder;
+        this.spriteHolder = spriteHolder;
         this.model = model;
         this.textureId = textureId;
         this.openness = openness;
@@ -43,7 +43,7 @@ public class ChestModelRenderer implements SimpleSpecialModelRenderer {
 
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        VertexConsumer vertexConsumer = this.textureId.getVertexConsumer(this.field_61852, vertexConsumers, RenderLayer::getEntitySolid);
+        VertexConsumer vertexConsumer = this.textureId.getVertexConsumer(this.spriteHolder, vertexConsumers, RenderLayer::getEntitySolid);
         this.model.setAngles(this.openness);
         this.model.render(matrices, vertexConsumer, light, overlay);
     }

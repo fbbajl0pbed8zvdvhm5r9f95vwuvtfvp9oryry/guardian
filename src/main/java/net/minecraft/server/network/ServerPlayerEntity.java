@@ -43,6 +43,7 @@ import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.dialog.type.Dialog;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityPosition;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -67,7 +68,6 @@ import net.minecraft.entity.passive.StriderEntity;
 import net.minecraft.entity.player.ItemCooldownManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.thrown.EnderPearlEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
@@ -979,7 +979,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
 
         if (serverWorld.getRegistryKey() == registryKey) {
-            this.networkHandler.requestTeleport(PlayerPosition.fromTeleportTarget(teleportTarget), teleportTarget.relatives());
+            this.networkHandler.requestTeleport(EntityPosition.fromTeleportTarget(teleportTarget), teleportTarget.relatives());
             this.networkHandler.syncWithPlayerPosition();
             teleportTarget.postTeleportTransition().onTransition(this);
             return this;
@@ -1002,7 +1002,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         profiler.pop();
         profiler.push("placing");
         this.setServerWorld(serverWorld);
-        this.networkHandler.requestTeleport(PlayerPosition.fromTeleportTarget(teleportTarget), teleportTarget.relatives());
+        this.networkHandler.requestTeleport(EntityPosition.fromTeleportTarget(teleportTarget), teleportTarget.relatives());
         this.networkHandler.syncWithPlayerPosition();
         serverWorld.onDimensionChanged(this);
         profiler.pop();
@@ -1021,8 +1021,9 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void rotate(float yaw, float pitch) {
-        this.networkHandler.sendPacket(new PlayerRotationS2CPacket(yaw, pitch));
+    public void rotate(float yaw, boolean bl, float pitch, boolean bl2) {
+        super.rotate(yaw, bl, pitch, bl2);
+        this.networkHandler.sendPacket(new PlayerRotationS2CPacket(yaw, bl, pitch, bl2));
     }
 
     private void worldChanged(ServerWorld origin) {
@@ -1524,13 +1525,13 @@ public class ServerPlayerEntity extends PlayerEntity {
     public void requestTeleport(double destX, double destY, double destZ) {
         this.networkHandler
             .requestTeleport(
-                new PlayerPosition(new Vec3d(destX, destY, destZ), Vec3d.ZERO, 0.0F, 0.0F), PositionFlag.combine(PositionFlag.DELTA, PositionFlag.ROT)
+                new EntityPosition(new Vec3d(destX, destY, destZ), Vec3d.ZERO, 0.0F, 0.0F), PositionFlag.combine(PositionFlag.DELTA, PositionFlag.ROT)
             );
     }
 
     @Override
     public void requestTeleportOffset(double offsetX, double offsetY, double offsetZ) {
-        this.networkHandler.requestTeleport(new PlayerPosition(new Vec3d(offsetX, offsetY, offsetZ), Vec3d.ZERO, 0.0F, 0.0F), PositionFlag.VALUES);
+        this.networkHandler.requestTeleport(new EntityPosition(new Vec3d(offsetX, offsetY, offsetZ), Vec3d.ZERO, 0.0F, 0.0F), PositionFlag.VALUES);
     }
 
     @Override
@@ -2008,10 +2009,10 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force, boolean bl) {
-        if (super.startRiding(entity, force, bl)) {
+    public boolean startRiding(Entity entity, boolean force, boolean emitEvent) {
+        if (super.startRiding(entity, force, emitEvent)) {
             entity.updatePassengerPosition(this);
-            this.networkHandler.requestTeleport(new PlayerPosition(this.comp_4424(), Vec3d.ZERO, 0.0F, 0.0F), PositionFlag.ROT);
+            this.networkHandler.requestTeleport(new EntityPosition(this.comp_4424(), Vec3d.ZERO, 0.0F, 0.0F), PositionFlag.ROT);
             if (entity instanceof LivingEntity livingEntity) {
                 this.server.getPlayerManager().sendStatusEffects(livingEntity, this.networkHandler);
             }

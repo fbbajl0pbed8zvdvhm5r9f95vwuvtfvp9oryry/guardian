@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.util.Set;
-import net.minecraft.entity.player.PlayerPosition;
+import net.minecraft.entity.EntityPosition;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -10,12 +10,12 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 
-public record EntityPositionS2CPacket(int entityId, PlayerPosition change, Set<PositionFlag> relatives, boolean onGround)
+public record EntityPositionS2CPacket(int entityId, EntityPosition change, Set<PositionFlag> relatives, boolean onGround)
     implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, EntityPositionS2CPacket> CODEC = PacketCodec.tuple(
         PacketCodecs.VAR_INT,
         EntityPositionS2CPacket::entityId,
-        PlayerPosition.PACKET_CODEC,
+        EntityPosition.PACKET_CODEC,
         EntityPositionS2CPacket::change,
         PositionFlag.PACKET_CODEC,
         EntityPositionS2CPacket::relatives,
@@ -24,7 +24,7 @@ public record EntityPositionS2CPacket(int entityId, PlayerPosition change, Set<P
         EntityPositionS2CPacket::new
     );
 
-    public static EntityPositionS2CPacket create(int entityId, PlayerPosition change, Set<PositionFlag> relatives, boolean onGround) {
+    public static EntityPositionS2CPacket create(int entityId, EntityPosition change, Set<PositionFlag> relatives, boolean onGround) {
         return new EntityPositionS2CPacket(entityId, change, relatives, onGround);
     }
 

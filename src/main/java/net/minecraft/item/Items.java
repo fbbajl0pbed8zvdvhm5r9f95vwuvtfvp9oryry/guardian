@@ -467,6 +467,9 @@ public class Items {
     public static final Item SOUL_TORCH = register(
         Blocks.SOUL_TORCH, (block, settings) -> new VerticallyAttachableBlockItem(block, Blocks.SOUL_WALL_TORCH, Direction.DOWN, settings)
     );
+    public static final Item COPPER_TORCH = register(
+        Blocks.COPPER_TORCH, (block, settings) -> new VerticallyAttachableBlockItem(block, Blocks.COPPER_WALL_TORCH, Direction.DOWN, settings)
+    );
     public static final Item GLOWSTONE = register(Blocks.GLOWSTONE);
     public static final Item INFESTED_STONE = register(Blocks.INFESTED_STONE);
     public static final Item INFESTED_COBBLESTONE = register(Blocks.INFESTED_COBBLESTONE);
@@ -491,7 +494,9 @@ public class Items {
     public static final Item RED_MUSHROOM_BLOCK = register(Blocks.RED_MUSHROOM_BLOCK);
     public static final Item MUSHROOM_STEM = register(Blocks.MUSHROOM_STEM);
     public static final Item IRON_BARS = register(Blocks.IRON_BARS);
-    public static final Item CHAIN = register(Blocks.CHAIN);
+    public static final CopperBlockItemSet COPPER_BARS = CopperBlockItemSet.create(Blocks.COPPER_BARS, Items::register);
+    public static final Item IRON_CHAIN = register(Blocks.IRON_CHAIN);
+    public static final CopperBlockItemSet COPPER_CHAINS = CopperBlockItemSet.create(Blocks.COPPER_CHAINS, Items::register);
     public static final Item GLASS_PANE = register(Blocks.GLASS_PANE);
     public static final Item MELON = register(Blocks.MELON);
     public static final Item VINE = register(Blocks.VINE);
@@ -2122,6 +2127,7 @@ public class Items {
     public static final Item BELL = register(Blocks.BELL);
     public static final Item LANTERN = register(Blocks.LANTERN);
     public static final Item SOUL_LANTERN = register(Blocks.SOUL_LANTERN);
+    public static final CopperBlockItemSet COPPER_LANTERNS = CopperBlockItemSet.create(Blocks.COPPER_LANTERNS, Items::register);
     public static final Item SWEET_BERRIES = register(
         "sweet_berries", createBlockItemWithUniqueName(Blocks.SWEET_BERRY_BUSH), new Item.Settings().food(FoodComponents.SWEET_BERRIES)
     );

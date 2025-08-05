@@ -19,7 +19,6 @@ import net.minecraft.client.gui.hud.bar.ExperienceBar;
 import net.minecraft.client.gui.hud.bar.JumpBar;
 import net.minecraft.client.gui.hud.bar.LocatorBar;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.AttackIndicator;
@@ -220,7 +219,6 @@ public class InGameHud {
             }
 
             this.renderSleepOverlay(context, tickCounter);
-            boolean bl = this.client.currentScreen instanceof HandledScreen;
             if (!this.client.options.hudHidden) {
                 this.renderDemoTimer(context, tickCounter);
                 this.renderScoreboardSidebar(context, tickCounter);
@@ -228,8 +226,8 @@ public class InGameHud {
                 this.renderTitleAndSubtitle(context, tickCounter);
                 this.renderChat(context, tickCounter);
                 this.renderPlayerList(context, tickCounter);
-                this.renderSubtitlesHud(context, bl || this.client.currentScreen == null);
-            } else if (bl) {
+                this.renderSubtitlesHud(context, this.client.currentScreen == null || this.client.currentScreen.method_73150());
+            } else if (this.client.currentScreen != null && this.client.currentScreen.method_73150()) {
                 this.renderSubtitlesHud(context, true);
             }
         }

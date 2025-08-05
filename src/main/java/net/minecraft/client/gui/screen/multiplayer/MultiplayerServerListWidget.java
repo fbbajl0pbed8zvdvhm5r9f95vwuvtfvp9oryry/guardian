@@ -150,7 +150,6 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         private final MultiplayerScreen screen;
         protected final MinecraftClient client;
         protected final LanServerInfo server;
-        private long time;
 
         protected LanServerEntry(MultiplayerScreen screen, LanServerInfo server) {
             this.screen = screen;

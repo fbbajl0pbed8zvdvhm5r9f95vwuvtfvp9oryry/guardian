@@ -2277,6 +2277,29 @@ public class BlockStateModelGenerator {
             .accept(VariantsBlockModelDefinitionCreator.of(lantern).with(createBooleanModelMap(Properties.HANGING, weightedVariant2, weightedVariant)));
     }
 
+    private void registerCopperLantern(Block unwaxed, Block waxed) {
+        Identifier identifier = TexturedModel.TEMPLATE_LANTERN.upload(unwaxed, this.modelCollector);
+        Identifier identifier2 = TexturedModel.TEMPLATE_HANGING_LANTERN.upload(unwaxed, this.modelCollector);
+        this.registerItemModel(unwaxed.asItem());
+        this.itemModelOutput.acceptAlias(unwaxed.asItem(), waxed.asItem());
+        this.blockStateCollector
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(unwaxed)
+                    .with(createBooleanModelMap(Properties.HANGING, createWeightedVariant(identifier2), createWeightedVariant(identifier)))
+            );
+        this.blockStateCollector
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(waxed)
+                    .with(createBooleanModelMap(Properties.HANGING, createWeightedVariant(identifier2), createWeightedVariant(identifier)))
+            );
+    }
+
+    private void registerCopperChain(Block unwaxed, Block waxed) {
+        WeightedVariant weightedVariant = createWeightedVariant(TexturedModel.TEMPLATE_CHAIN.upload(unwaxed, this.modelCollector));
+        this.registerAxisRotated(unwaxed, weightedVariant);
+        this.registerAxisRotated(waxed, weightedVariant);
+    }
+
     private void registerMuddyMangroveRoots() {
         TextureMap textureMap = TextureMap.sideEnd(
             TextureMap.getSubId(Blocks.MUDDY_MANGROVE_ROOTS, "_side"), TextureMap.getSubId(Blocks.MUDDY_MANGROVE_ROOTS, "_top")
@@ -2412,16 +2435,52 @@ public class BlockStateModelGenerator {
         this.itemModelOutput.acceptAlias(modelSource.asItem(), child.asItem());
     }
 
-    private void registerIronBars() {
-        WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post_ends"));
-        WeightedVariant weightedVariant2 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_post"));
-        WeightedVariant weightedVariant3 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap"));
-        WeightedVariant weightedVariant4 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_cap_alt"));
-        WeightedVariant weightedVariant5 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side"));
-        WeightedVariant weightedVariant6 = createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.IRON_BARS, "_side_alt"));
+    private void registerBars(Block block) {
+        TextureMap textureMap = TextureMap.bars(block);
+        this.registerBars(
+            block,
+            Models.TEMPLATE_BARS_POST_ENDS.upload(block, textureMap, this.modelCollector),
+            Models.TEMPLATE_BARS_POST.upload(block, textureMap, this.modelCollector),
+            Models.TEMPLATE_BARS_CAP.upload(block, textureMap, this.modelCollector),
+            Models.TEMPLATE_BARS_CAP_ALT.upload(block, textureMap, this.modelCollector),
+            Models.TEMPLATE_BARS_SIDE.upload(block, textureMap, this.modelCollector),
+            Models.TEMPLATE_BARS_SIDE_ALT.upload(block, textureMap, this.modelCollector)
+        );
+        this.registerItemModel(block);
+    }
+
+    private void registerCopperBars(Block unwaxedBlock, Block waxedBlock) {
+        TextureMap textureMap = TextureMap.bars(unwaxedBlock);
+        Identifier identifier = Models.TEMPLATE_BARS_POST_ENDS.upload(unwaxedBlock, textureMap, this.modelCollector);
+        Identifier identifier2 = Models.TEMPLATE_BARS_POST.upload(unwaxedBlock, textureMap, this.modelCollector);
+        Identifier identifier3 = Models.TEMPLATE_BARS_CAP.upload(unwaxedBlock, textureMap, this.modelCollector);
+        Identifier identifier4 = Models.TEMPLATE_BARS_CAP_ALT.upload(unwaxedBlock, textureMap, this.modelCollector);
+        Identifier identifier5 = Models.TEMPLATE_BARS_SIDE.upload(unwaxedBlock, textureMap, this.modelCollector);
+        Identifier identifier6 = Models.TEMPLATE_BARS_SIDE_ALT.upload(unwaxedBlock, textureMap, this.modelCollector);
+        this.registerBars(unwaxedBlock, identifier, identifier2, identifier3, identifier4, identifier5, identifier6);
+        this.registerBars(waxedBlock, identifier, identifier2, identifier3, identifier4, identifier5, identifier6);
+        this.registerItemModel(unwaxedBlock);
+        this.itemModelOutput.acceptAlias(unwaxedBlock.asItem(), waxedBlock.asItem());
+    }
+
+    private void registerBars(
+        Block block,
+        Identifier postEndsModelId,
+        Identifier postModelId,
+        Identifier capModelId,
+        Identifier capAltModelId,
+        Identifier sideModelId,
+        Identifier sideAltModelId
+    ) {
+        WeightedVariant weightedVariant = createWeightedVariant(postEndsModelId);
+        WeightedVariant weightedVariant2 = createWeightedVariant(postModelId);
+        WeightedVariant weightedVariant3 = createWeightedVariant(capModelId);
+        WeightedVariant weightedVariant4 = createWeightedVariant(capAltModelId);
+        WeightedVariant weightedVariant5 = createWeightedVariant(sideModelId);
+        WeightedVariant weightedVariant6 = createWeightedVariant(sideAltModelId);
         this.blockStateCollector
             .accept(
-                MultipartBlockModelDefinitionCreator.create(Blocks.IRON_BARS)
+                MultipartBlockModelDefinitionCreator.create(block)
                     .with(weightedVariant)
                     .with(
                         createMultipartConditionBuilder()
@@ -2468,7 +2527,6 @@ public class BlockStateModelGenerator {
                     .with(createMultipartConditionBuilder().put(Properties.SOUTH, true), weightedVariant6)
                     .with(createMultipartConditionBuilder().put(Properties.WEST, true), weightedVariant6.apply(ROTATE_Y_90))
             );
-        this.registerItemModel(Blocks.IRON_BARS);
     }
 
     private void registerNorthDefaultHorizontalRotation(Block block) {
@@ -3701,7 +3759,8 @@ public class BlockStateModelGenerator {
         this.registerSimpleState(Blocks.WATER);
         this.registerSimpleState(Blocks.LAVA);
         this.registerSimpleState(Blocks.SLIME_BLOCK);
-        this.registerItemModel(Items.CHAIN);
+        this.registerItemModel(Items.IRON_CHAIN);
+        Items.COPPER_CHAINS.getWaxingMap().forEach(this::registerWaxable);
         this.registerCandle(Blocks.WHITE_CANDLE, Blocks.WHITE_CANDLE_CAKE);
         this.registerCandle(Blocks.ORANGE_CANDLE, Blocks.ORANGE_CANDLE_CAKE);
         this.registerCandle(Blocks.MAGENTA_CANDLE, Blocks.MAGENTA_CANDLE_CAKE);
@@ -3887,7 +3946,8 @@ public class BlockStateModelGenerator {
         this.registerDirtPath();
         this.registerGrindstone();
         this.registerHopper();
-        this.registerIronBars();
+        this.registerBars(Blocks.IRON_BARS);
+        Blocks.COPPER_BARS.getWaxingMap().forEach(this::registerCopperBars);
         this.registerLever();
         this.registerLilyPad();
         this.registerNetherPortal();
@@ -3933,6 +3993,7 @@ public class BlockStateModelGenerator {
         this.registerNorthDefaultHorizontalRotation(Blocks.BIG_DRIPLEAF_STEM);
         this.registerTorch(Blocks.TORCH, Blocks.WALL_TORCH);
         this.registerTorch(Blocks.SOUL_TORCH, Blocks.SOUL_WALL_TORCH);
+        this.registerTorch(Blocks.COPPER_TORCH, Blocks.COPPER_WALL_TORCH);
         this.registerCubeWithCustomTextures(Blocks.CRAFTING_TABLE, Blocks.OAK_PLANKS, TextureMap::frontSideWithCustomBottom);
         this.registerCubeWithCustomTextures(Blocks.FLETCHING_TABLE, Blocks.BIRCH_PLANKS, TextureMap::frontTopSide);
         this.registerNetherrackBottomCustomTop(Blocks.CRIMSON_NYLIUM);
@@ -3942,7 +4003,9 @@ public class BlockStateModelGenerator {
         this.registerCrafter();
         this.registerLantern(Blocks.LANTERN);
         this.registerLantern(Blocks.SOUL_LANTERN);
-        this.registerAxisRotated(Blocks.CHAIN, createWeightedVariant(ModelIds.getBlockModelId(Blocks.CHAIN)));
+        Blocks.COPPER_LANTERNS.getWaxingMap().forEach(this::registerCopperLantern);
+        this.registerAxisRotated(Blocks.IRON_CHAIN, createWeightedVariant(TexturedModel.TEMPLATE_CHAIN.upload(Blocks.IRON_CHAIN, this.modelCollector)));
+        Blocks.COPPER_CHAINS.getWaxingMap().forEach(this::registerCopperChain);
         this.registerAxisRotated(Blocks.BASALT, TexturedModel.CUBE_COLUMN);
         this.registerAxisRotated(Blocks.POLISHED_BASALT, TexturedModel.CUBE_COLUMN);
         this.registerSimpleCubeAll(Blocks.SMOOTH_BASALT);
@@ -4326,6 +4389,12 @@ public class BlockStateModelGenerator {
 
         this.itemModelOutput.accept(Items.LIGHT, ItemModels.select(LightBlock.LEVEL_15, unbaked, map));
         this.blockStateCollector.accept(VariantsBlockModelDefinitionCreator.of(Blocks.LIGHT).with(singleProperty));
+    }
+
+    private void registerWaxable(Item unwaxed, Item waxed) {
+        Identifier identifier = this.uploadItemModel(unwaxed);
+        this.registerItemModel(unwaxed, identifier);
+        this.registerItemModel(waxed, identifier);
     }
 
     private void registerCandle(Block candle, Block cake) {

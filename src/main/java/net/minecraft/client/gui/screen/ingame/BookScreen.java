@@ -186,7 +186,7 @@ public class BookScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.renderInGameBackground(context);
+        super.renderBackground(context, mouseX, mouseY, deltaTicks);
         context.drawTexture(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
     }
 
@@ -219,6 +219,11 @@ public class BookScreen extends Screen {
     }
 
     protected void method_72151() {
+    }
+
+    @Override
+    public boolean method_73150() {
+        return true;
     }
 
     @Nullable

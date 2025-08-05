@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11541;
+import net.minecraft.client.gl.GpuDeviceInfo;
 import net.minecraft.util.annotation.DeobfuscateClass;
 
 @Environment(EnvType.CLIENT)
@@ -107,24 +107,24 @@ public class VertexFormat {
         return this.elementsMask * 31 + Arrays.hashCode(this.offsetsByElement);
     }
 
-    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer gpuBuffer, ByteBuffer byteBuffer, int i, Supplier<String> supplier) {
+    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer gpuBuffer, ByteBuffer data, int usage, Supplier<String> labelGetter) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        if (class_11541.method_72243(gpuDevice).method_72242()) {
+        if (GpuDeviceInfo.get(gpuDevice).requiresRecreateOnUploadToBuffer()) {
             if (gpuBuffer != null) {
                 gpuBuffer.close();
             }
 
-            return gpuDevice.createBuffer(supplier, i, byteBuffer);
+            return gpuDevice.createBuffer(labelGetter, usage, data);
         } else {
             if (gpuBuffer == null) {
-                gpuBuffer = gpuDevice.createBuffer(supplier, i, byteBuffer);
+                gpuBuffer = gpuDevice.createBuffer(labelGetter, usage, data);
             } else {
                 CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
-                if (gpuBuffer.size() < byteBuffer.remaining()) {
+                if (gpuBuffer.size() < data.remaining()) {
                     gpuBuffer.close();
-                    gpuBuffer = gpuDevice.createBuffer(supplier, i, byteBuffer);
+                    gpuBuffer = gpuDevice.createBuffer(labelGetter, usage, data);
                 } else {
-                    commandEncoder.writeToBuffer(gpuBuffer.slice(), byteBuffer);
+                    commandEncoder.writeToBuffer(gpuBuffer.slice(), data);
                 }
             }
 
@@ -132,13 +132,17 @@ public class VertexFormat {
         }
     }
 
-    public GpuBuffer uploadImmediateVertexBuffer(ByteBuffer byteBuffer) {
-        this.immediateDrawVertexBuffer = uploadToBuffer(this.immediateDrawVertexBuffer, byteBuffer, 40, () -> "Immediate vertex buffer for " + this);
+    public GpuBuffer uploadImmediateVertexBuffer(ByteBuffer data) {
+        this.immediateDrawVertexBuffer = uploadToBuffer(
+            this.immediateDrawVertexBuffer, data, GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, () -> "Immediate vertex buffer for " + this
+        );
         return this.immediateDrawVertexBuffer;
     }
 
-    public GpuBuffer uploadImmediateIndexBuffer(ByteBuffer byteBuffer) {
-        this.immediateDrawIndexBuffer = uploadToBuffer(this.immediateDrawIndexBuffer, byteBuffer, 72, () -> "Immediate index buffer for " + this);
+    public GpuBuffer uploadImmediateIndexBuffer(ByteBuffer data) {
+        this.immediateDrawIndexBuffer = uploadToBuffer(
+            this.immediateDrawIndexBuffer, data, GpuBuffer.USAGE_INDEX | GpuBuffer.USAGE_COPY_DST, () -> "Immediate index buffer for " + this
+        );
         return this.immediateDrawIndexBuffer;
     }
 

@@ -157,7 +157,7 @@ public class VexEntity extends HostileEntity implements Ownable {
             i &= ~mask;
         }
 
-        this.dataTracker.set(VEX_FLAGS, (byte)(i & 0xFF));
+        this.dataTracker.set(VEX_FLAGS, (byte)(i & (CHARGING_FLAG | 254)));
     }
 
     public boolean isCharging() {

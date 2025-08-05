@@ -112,7 +112,9 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             );
         }
 
-        if (this.shouldRenderFeatures(livingEntityRenderState)) {
+        if (this.shouldRenderFeatures(livingEntityRenderState) && !this.features.isEmpty()) {
+            this.model.setAngles(livingEntityRenderState);
+
             for (FeatureRenderer<S, M> featureRenderer : this.features) {
                 featureRenderer.render(
                     matrixStack,

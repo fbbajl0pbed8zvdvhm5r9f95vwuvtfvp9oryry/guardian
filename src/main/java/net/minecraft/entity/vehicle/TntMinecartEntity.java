@@ -63,7 +63,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
         if (this.horizontalCollision) {
             double d = this.getVelocity().horizontalLengthSquared();
             if (d >= 0.01F) {
-                this.explode(d);
+                this.explode(this.damageSource, d);
             }
         }
     }
@@ -101,10 +101,6 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
         return new ItemStack(Items.TNT_MINECART);
     }
 
-    protected void explode(double power) {
-        this.explode(null, power);
-    }
-
     protected void explode(@Nullable DamageSource damageSource, double power) {
         if (this.getWorld() instanceof ServerWorld serverWorld) {
             if (serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
@@ -131,7 +127,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     public boolean handleFallDamage(double fallDistance, float damagePerDistance, DamageSource damageSource) {
         if (fallDistance >= 3.0) {
             double d = fallDistance / 10.0;
-            this.explode(d * d);
+            this.explode(this.damageSource, d * d);
         }
 
         return super.handleFallDamage(fallDistance, damagePerDistance, damageSource);

@@ -46,7 +46,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     @Nullable
     private SynchronizeRegistriesTask synchronizedRegistriesTask;
     @Nullable
-    private PrepareSpawnTask field_61127;
+    private PrepareSpawnTask prepareSpawnTask;
 
     public ServerConfigurationNetworkHandler(MinecraftServer minecraftServer, ClientConnection clientConnection, ConnectedClientData connectedClientData) {
         super(minecraftServer, clientConnection, connectedClientData);
@@ -62,9 +62,9 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     @Override
     public void onDisconnected(DisconnectionInfo info) {
         LOGGER.info("{} lost connection: {}", this.profile, info.reason().getString());
-        if (this.field_61127 != null) {
-            this.field_61127.method_72298();
-            this.field_61127 = null;
+        if (this.prepareSpawnTask != null) {
+            this.prepareSpawnTask.onDisconnected();
+            this.prepareSpawnTask = null;
         }
 
         super.onDisconnected(info);
@@ -96,8 +96,8 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     }
 
     public void endConfiguration() {
-        this.field_61127 = new PrepareSpawnTask(this.server, new PlayerConfigEntry(this.profile));
-        this.tasks.add(this.field_61127);
+        this.prepareSpawnTask = new PrepareSpawnTask(this.server, new PlayerConfigEntry(this.profile));
+        this.tasks.add(this.prepareSpawnTask);
         this.tasks.add(new JoinWorldTask());
         this.pollTask();
     }
@@ -149,7 +149,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
                 return;
             }
 
-            Objects.requireNonNull(this.field_61127).method_72296(this.connection, this.createClientData(this.syncedOptions));
+            Objects.requireNonNull(this.prepareSpawnTask).onReady(this.connection, this.createClientData(this.syncedOptions));
         } catch (Exception exception) {
             LOGGER.error("Couldn't place player in world", exception);
             this.disconnect(INVALID_PLAYER_DATA_TEXT);
@@ -162,7 +162,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
         ServerPlayerConfigurationTask serverPlayerConfigurationTask = this.currentTask;
         if (serverPlayerConfigurationTask != null) {
             try {
-                if (serverPlayerConfigurationTask.method_72292()) {
+                if (serverPlayerConfigurationTask.hasFinished()) {
                     this.onTaskFinished(serverPlayerConfigurationTask.getKey());
                 }
             } catch (Exception exception) {
@@ -171,8 +171,8 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
             }
         }
 
-        if (this.field_61127 != null) {
-            this.field_61127.method_72297();
+        if (this.prepareSpawnTask != null) {
+            this.prepareSpawnTask.tick();
         }
     }
 

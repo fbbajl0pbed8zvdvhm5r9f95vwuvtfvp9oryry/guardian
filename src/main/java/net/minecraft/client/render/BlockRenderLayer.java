@@ -6,7 +6,6 @@ import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.SpriteAtlasTexture;
@@ -55,20 +54,6 @@ public enum BlockRenderLayer {
         AbstractTexture abstractTexture = textureManager.getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
         abstractTexture.setUseMipmaps(this.mipmap);
         return abstractTexture.getGlTextureView();
-    }
-
-    public Framebuffer getFramebuffer() {
-        MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        switch (this) {
-            case TRANSLUCENT:
-                Framebuffer framebuffer2 = minecraftClient.worldRenderer.getTranslucentFramebuffer();
-                return framebuffer2 != null ? framebuffer2 : minecraftClient.getFramebuffer();
-            case TRIPWIRE:
-                Framebuffer framebuffer = minecraftClient.worldRenderer.getWeatherFramebuffer();
-                return framebuffer != null ? framebuffer : minecraftClient.getFramebuffer();
-            default:
-                return minecraftClient.getFramebuffer();
-        }
     }
 }
 

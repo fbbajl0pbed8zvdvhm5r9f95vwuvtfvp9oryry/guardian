@@ -203,8 +203,10 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
                 if (shelfBlockEntity != null) {
                     for (int j = 0; j < shelfBlockEntity.size(); j++) {
                         int k = 9 - (list.size() - i) * shelfBlockEntity.size() + j;
-                        ItemStack itemStack = shelfBlockEntity.swapStackNoMarkDirty(j, playerInventory.removeStack(k));
-                        playerInventory.setStack(k, itemStack);
+                        if (k >= 0 && k <= playerInventory.size()) {
+                            ItemStack itemStack = shelfBlockEntity.swapStackNoMarkDirty(j, playerInventory.removeStack(k));
+                            playerInventory.setStack(k, itemStack);
+                        }
                     }
 
                     playerInventory.markDirty();

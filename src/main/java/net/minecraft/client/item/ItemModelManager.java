@@ -13,7 +13,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 
@@ -36,24 +36,34 @@ public class ItemModelManager {
     }
 
     public void clearAndUpdate(
-        ItemRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable World world, @Nullable EntityPos entityPos, int seed
+        ItemRenderState renderState,
+        ItemStack stack,
+        ItemDisplayContext displayContext,
+        @Nullable World world,
+        @Nullable HeldItemContext heldItemContext,
+        int seed
     ) {
         renderState.clear();
         if (!stack.isEmpty()) {
             renderState.displayContext = displayContext;
-            this.update(renderState, stack, displayContext, world, entityPos, seed);
+            this.update(renderState, stack, displayContext, world, heldItemContext, seed);
         }
     }
 
     public void update(
-        ItemRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable World world, @Nullable EntityPos entityPos, int seed
+        ItemRenderState renderState,
+        ItemStack stack,
+        ItemDisplayContext displayContext,
+        @Nullable World world,
+        @Nullable HeldItemContext heldItemContext,
+        int seed
     ) {
         Identifier identifier = stack.get(DataComponentTypes.ITEM_MODEL);
         if (identifier != null) {
             renderState.setOversizedInGui(this.propertiesGetter.apply(identifier).oversizedInGui());
             this.modelGetter
                 .apply(identifier)
-                .update(renderState, stack, this, displayContext, world instanceof ClientWorld clientWorld ? clientWorld : null, entityPos, seed);
+                .update(renderState, stack, this, displayContext, world instanceof ClientWorld clientWorld ? clientWorld : null, heldItemContext, seed);
         }
     }
 

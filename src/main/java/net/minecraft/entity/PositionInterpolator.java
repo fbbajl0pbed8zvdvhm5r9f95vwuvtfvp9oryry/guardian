@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.MathHelper;
@@ -52,7 +53,10 @@ public class PositionInterpolator {
         if (this.lerpDuration == 0) {
             this.entity.refreshPositionAndAngles(pow, yaw, pitch);
             this.clear();
-        } else {
+        } else if (!this.isInterpolating()
+            || !Objects.equals(this.getLerpedYaw(), yaw)
+            || !Objects.equals(this.getLerpedPitch(), pitch)
+            || !Objects.equals(this.getLerpedPos(), pow)) {
             this.data.step = this.lerpDuration;
             this.data.pos = pow;
             this.data.yaw = yaw;

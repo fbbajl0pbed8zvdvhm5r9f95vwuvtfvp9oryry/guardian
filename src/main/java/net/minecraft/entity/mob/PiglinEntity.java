@@ -429,12 +429,12 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean force, boolean bl) {
+    public boolean startRiding(Entity entity, boolean force, boolean emitEvent) {
         if (this.isBaby() && entity.getType() == EntityType.HOGLIN) {
             entity = this.getTopMostPassenger(entity, 3);
         }
 
-        return super.startRiding(entity, force, bl);
+        return super.startRiding(entity, force, emitEvent);
     }
 
     /**

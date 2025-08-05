@@ -143,10 +143,10 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     @Override
-    public void setVelocityClient(double x, double y, double z) {
-        super.setVelocityClient(x, y, z);
+    public void setVelocityClient(Vec3d vec3d) {
+        super.setVelocityClient(vec3d);
         this.life = 0;
-        if (this.isInGround() && MathHelper.squaredMagnitude(x, y, z) > 0.0) {
+        if (this.isInGround() && vec3d.lengthSquared() > 0.0) {
             this.setInGround(false);
         }
     }

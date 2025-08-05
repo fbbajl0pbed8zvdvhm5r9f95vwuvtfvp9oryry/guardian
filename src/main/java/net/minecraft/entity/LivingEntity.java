@@ -411,10 +411,6 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         super.baseTick();
         Profiler profiler = Profilers.get();
         profiler.push("livingEntityBaseTick");
-        if (this.isFireImmune() || this.getWorld().isClient()) {
-            this.extinguish();
-        }
-
         if (this.isAlive() && this.getWorld() instanceof ServerWorld serverWorld2) {
             boolean bl = this instanceof PlayerEntity;
             if (this.isInsideWall()) {
@@ -582,8 +578,8 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         return !this.isBaby();
     }
 
-    protected boolean shouldDropLoot(ServerWorld serverWorld) {
-        return !this.isBaby() && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT);
+    protected boolean shouldDropLoot(ServerWorld world) {
+        return !this.isBaby() && world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT);
     }
 
     protected int getNextAirUnderwater(int air) {
@@ -1275,6 +1271,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         }
 
         float f = amount;
+        ItemStack itemStack = this.getActiveItem();
         float g = this.getDamageBlockedAmount(world, source, amount);
         amount -= g;
         boolean bl = g > 0.0F;
@@ -1311,7 +1308,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.becomeAngry(source);
         this.setAttackingPlayer(source);
         if (bl2) {
-            BlocksAttacksComponent blocksAttacksComponent = this.getActiveItem().get(DataComponentTypes.BLOCKS_ATTACKS);
+            BlocksAttacksComponent blocksAttacksComponent = itemStack.get(DataComponentTypes.BLOCKS_ATTACKS);
             if (bl && blocksAttacksComponent != null) {
                 blocksAttacksComponent.playBlockSound(world, this);
             } else {
@@ -1636,49 +1633,51 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             : f;
     }
 
-    protected void dropLoot(ServerWorld serverWorld, DamageSource damageSource, boolean causedByPlayer) {
+    protected void dropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer) {
         Optional<RegistryKey<LootTable>> optional = this.getLootTableKey();
         if (!optional.isEmpty()) {
-            this.method_72395(serverWorld, damageSource, causedByPlayer, optional.get());
+            this.dropLoot(world, damageSource, causedByPlayer, optional.get());
         }
     }
 
-    public void method_72395(ServerWorld serverWorld, DamageSource damageSource, boolean bl, RegistryKey<LootTable> registryKey) {
-        this.method_72396(serverWorld, damageSource, bl, registryKey, stack -> this.dropStack(serverWorld, stack));
+    public void dropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer, RegistryKey<LootTable> lootTableKey) {
+        this.generateLoot(world, damageSource, causedByPlayer, lootTableKey, stack -> this.dropStack(world, stack));
     }
 
-    public void method_72396(ServerWorld serverWorld, DamageSource damageSource, boolean bl, RegistryKey<LootTable> registryKey, Consumer<ItemStack> consumer) {
-        LootTable lootTable = serverWorld.getServer().getReloadableRegistries().getLootTable(registryKey);
-        LootWorldContext.Builder builder = new LootWorldContext.Builder(serverWorld)
+    public void generateLoot(
+        ServerWorld world, DamageSource damageSource, boolean causedByPlayer, RegistryKey<LootTable> lootTableKey, Consumer<ItemStack> lootConsumer
+    ) {
+        LootTable lootTable = world.getServer().getReloadableRegistries().getLootTable(lootTableKey);
+        LootWorldContext.Builder builder = new LootWorldContext.Builder(world)
             .add(LootContextParameters.THIS_ENTITY, this)
             .add(LootContextParameters.ORIGIN, this.comp_4424())
             .add(LootContextParameters.DAMAGE_SOURCE, damageSource)
             .addOptional(LootContextParameters.ATTACKING_ENTITY, damageSource.getAttacker())
             .addOptional(LootContextParameters.DIRECT_ATTACKING_ENTITY, damageSource.getSource());
         PlayerEntity playerEntity = this.getAttackingPlayer();
-        if (bl && playerEntity != null) {
+        if (causedByPlayer && playerEntity != null) {
             builder = builder.add(LootContextParameters.LAST_DAMAGE_PLAYER, playerEntity).luck(playerEntity.getLuck());
         }
 
         LootWorldContext lootWorldContext = builder.build(LootContextTypes.ENTITY);
-        lootTable.generateLoot(lootWorldContext, this.getLootTableSeed(), consumer);
+        lootTable.generateLoot(lootWorldContext, this.getLootTableSeed(), lootConsumer);
     }
 
-    public boolean method_72394(
-        ServerWorld serverWorld,
-        RegistryKey<LootTable> registryKey,
-        @Nullable Entity entity,
-        ItemStack itemStack,
-        BiConsumer<ServerWorld, ItemStack> biConsumer
+    public boolean forEachBrushedItem(
+        ServerWorld world,
+        RegistryKey<LootTable> lootTableKey,
+        @Nullable Entity interactingEntity,
+        ItemStack tool,
+        BiConsumer<ServerWorld, ItemStack> lootConsumer
     ) {
         return this.forEachGeneratedItem(
-            serverWorld,
-            registryKey,
-            builder -> builder.add(LootContextParameters.field_61500, this)
-                .addOptional(LootContextParameters.field_61499, entity)
-                .add(LootContextParameters.TOOL, itemStack)
+            world,
+            lootTableKey,
+            parameterSetBuilder -> parameterSetBuilder.add(LootContextParameters.TARGET_ENTITY, this)
+                .addOptional(LootContextParameters.INTERACTING_ENTITY, interactingEntity)
+                .add(LootContextParameters.TOOL, tool)
                 .build(LootContextTypes.ENTITY_INTERACT),
-            biConsumer
+            lootConsumer
         );
     }
 
@@ -3884,7 +3883,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.setId(packet.getEntityId());
         this.setUuid(packet.getUuid());
         this.updatePositionAndAngles(d, e, f, g, h);
-        this.setVelocity(packet.getVelocityX(), packet.getVelocityY(), packet.getVelocityZ());
+        this.setVelocity(packet.getVelocity());
     }
 
     public float getWeaponDisableBlockingForSeconds() {

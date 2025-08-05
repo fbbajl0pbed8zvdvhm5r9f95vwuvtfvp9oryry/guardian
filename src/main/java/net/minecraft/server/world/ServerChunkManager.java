@@ -490,7 +490,7 @@ public class ServerChunkManager extends ChunkManager {
         this.ticketManager.addTicket(ticket, pos);
     }
 
-    public CompletableFuture<?> method_72267(ChunkTicketType ticketType, ChunkPos pos, int radius) {
+    public CompletableFuture<?> addChunkLoadingTicket(ChunkTicketType ticketType, ChunkPos pos, int radius) {
         if (!ticketType.isForLoading()) {
             throw new IllegalStateException("Ticket type " + ticketType + " does not trigger chunk loading");
         }

@@ -10,6 +10,7 @@ import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -55,16 +56,17 @@ public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockE
         int seed
     ) {
         float f = (1 - itemIndex) * 0.3125F;
-        Vec3d vec3d = new Vec3d(f, 0.0, 0.3125);
+        Vec3d vec3d = new Vec3d(f, -0.25, 0.25);
         matrices.push();
         matrices.translate(0.5F, 0.5F, 0.5F);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(horizontalRotationDegrees));
         matrices.translate(vec3d);
         matrices.scale(0.25F, 0.25F, 0.25F);
         Vec3d vec3d2 = pos.toCenterPos().add(vec3d.rotateY(horizontalRotationDegrees * (float) (Math.PI / 180.0)));
+        HeldItemContext heldItemContext = HeldItemContext.of(vec3d2, facing.getOpposite(), entity.getWorld());
         this.itemRenderer
-            .renderItem(
-                stack, ItemDisplayContext.FIXED, light, overlay, matrices, vertexConsumers, entity.getWorld(), vec3d2, facing.getOpposite(), seed + itemIndex
+            .renderItemOffsetUpward(
+                heldItemContext, stack, ItemDisplayContext.FIXED, matrices, vertexConsumers, entity.getWorld(), light, overlay, seed + itemIndex
             );
         matrices.pop();
     }

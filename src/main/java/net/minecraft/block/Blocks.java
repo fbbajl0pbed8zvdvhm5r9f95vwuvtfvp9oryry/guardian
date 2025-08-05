@@ -2165,6 +2165,26 @@ public class Blocks {
             .sounds(BlockSoundGroup.WOOD)
             .pistonBehavior(PistonBehavior.DESTROY)
     );
+    public static final Block COPPER_TORCH = register(
+        "copper_torch",
+        settings -> new TorchBlock(ParticleTypes.COPPER_FIRE_FLAME, settings),
+        AbstractBlock.Settings.create()
+            .noCollision()
+            .breakInstantly()
+            .luminance(state -> 14)
+            .sounds(BlockSoundGroup.WOOD)
+            .pistonBehavior(PistonBehavior.DESTROY)
+    );
+    public static final Block COPPER_WALL_TORCH = register(
+        "copper_wall_torch",
+        settings -> new WallTorchBlock(ParticleTypes.COPPER_FIRE_FLAME, settings),
+        copyLootTable(COPPER_TORCH, true)
+            .noCollision()
+            .breakInstantly()
+            .luminance(state -> 14)
+            .sounds(BlockSoundGroup.WOOD)
+            .pistonBehavior(PistonBehavior.DESTROY)
+    );
     public static final Block GLOWSTONE = register(
         "glowstone",
         AbstractBlock.Settings.create()
@@ -2419,8 +2439,22 @@ public class Blocks {
     public static final Block IRON_BARS = register(
         "iron_bars", PaneBlock::new, AbstractBlock.Settings.create().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.IRON).nonOpaque()
     );
-    public static final Block CHAIN = register(
+    public static final CopperBlockSet COPPER_BARS = CopperBlockSet.create(
+        "copper_bars",
+        Blocks::register,
+        PaneBlock::new,
+        OxidizablePaneBlock::new,
+        oxidationLevel -> AbstractBlock.Settings.create().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.COPPER).nonOpaque()
+    );
+    public static final Block IRON_CHAIN = register(
         "chain", ChainBlock::new, AbstractBlock.Settings.create().solid().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.CHAIN).nonOpaque()
+    );
+    public static final CopperBlockSet COPPER_CHAINS = CopperBlockSet.create(
+        "copper_chain",
+        Blocks::register,
+        ChainBlock::new,
+        OxidizableChainBlock::new,
+        oxidationLevel -> AbstractBlock.Settings.create().solid().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.CHAIN).nonOpaque()
     );
     public static final Block GLASS_PANE = register(
         "glass_pane",
@@ -5420,6 +5454,20 @@ public class Blocks {
             .nonOpaque()
             .pistonBehavior(PistonBehavior.DESTROY)
     );
+    public static final CopperBlockSet COPPER_LANTERNS = CopperBlockSet.create(
+        "copper_lantern",
+        Blocks::register,
+        LanternBlock::new,
+        OxidizableLanternBlock::new,
+        oxidationLevel -> AbstractBlock.Settings.create()
+            .mapColor(MapColor.IRON_GRAY)
+            .solid()
+            .strength(3.5F)
+            .sounds(BlockSoundGroup.LANTERN)
+            .luminance(state -> 15)
+            .nonOpaque()
+            .pistonBehavior(PistonBehavior.DESTROY)
+    );
     public static final Block CAMPFIRE = register(
         "campfire",
         settings -> new CampfireBlock(true, 1, settings),
@@ -6465,22 +6513,26 @@ public class Blocks {
     public static final Block COPPER_GOLEM_STATUE = register(
         "copper_golem_statue",
         settings -> new OxidizableCopperGolemStatueBlock(Oxidizable.OxidationLevel.UNAFFECTED, settings),
-        AbstractBlock.Settings.create().mapColor(COPPER_BLOCK.getDefaultMapColor()).strength(3.0F, 6.0F).sounds(BlockSoundGroup.COPPER_GOLEM_STATUE)
+        AbstractBlock.Settings.create()
+            .mapColor(COPPER_BLOCK.getDefaultMapColor())
+            .strength(3.0F, 6.0F)
+            .sounds(BlockSoundGroup.COPPER_GOLEM_STATUE)
+            .pistonBehavior(PistonBehavior.DESTROY)
     );
     public static final Block EXPOSED_COPPER_GOLEM_STATUE = register(
         "exposed_copper_golem_statue",
         settings -> new OxidizableCopperGolemStatueBlock(Oxidizable.OxidationLevel.EXPOSED, settings),
-        AbstractBlock.Settings.copy(COPPER_CHEST).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+        AbstractBlock.Settings.copy(COPPER_GOLEM_STATUE).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
     );
     public static final Block WEATHERED_COPPER_GOLEM_STATUE = register(
         "weathered_copper_golem_statue",
         settings -> new OxidizableCopperGolemStatueBlock(Oxidizable.OxidationLevel.WEATHERED, settings),
-        AbstractBlock.Settings.copy(COPPER_CHEST).mapColor(MapColor.DARK_AQUA)
+        AbstractBlock.Settings.copy(COPPER_GOLEM_STATUE).mapColor(MapColor.DARK_AQUA)
     );
     public static final Block OXIDIZED_COPPER_GOLEM_STATUE = register(
         "oxidized_copper_golem_statue",
         settings -> new OxidizableCopperGolemStatueBlock(Oxidizable.OxidationLevel.OXIDIZED, settings),
-        AbstractBlock.Settings.copy(COPPER_CHEST).mapColor(MapColor.TEAL)
+        AbstractBlock.Settings.copy(COPPER_GOLEM_STATUE).mapColor(MapColor.TEAL)
     );
     public static final Block WAXED_COPPER_GOLEM_STATUE = register(
         "waxed_copper_golem_statue",

@@ -18,14 +18,13 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.shape.VoxelShape;
 
 /**
  * Represents a scoped, read-only view of block states, fluid states and block entities.
  */
 public interface BlockView extends HeightLimitView {
-    int field_54147 = 16;
-
     /**
      * {@return the block entity at {@code pos}, or {@code null} if there is none}
      */
@@ -201,7 +200,7 @@ public interface BlockView extends HeightLimitView {
 
     static boolean collectCollisionsBetween(Vec3d from, Vec3d to, Box box, BlockView.CollisionVisitor visitor) {
         Vec3d vec3d = to.subtract(from);
-        if (vec3d.lengthSquared() < MathHelper.square(0.99999F)) {
+        if (vec3d.lengthSquared() < MathHelper.square(1.0E-5F)) {
             for (BlockPos blockPos : BlockPos.iterate(box)) {
                 if (!visitor.visit(blockPos, 0)) {
                     return false;
@@ -211,15 +210,22 @@ public interface BlockView extends HeightLimitView {
             return true;
         } else {
             LongSet longSet = new LongOpenHashSet();
-            Vec3d vec3d2 = box.getMinPos();
-            Vec3d vec3d3 = vec3d2.subtract(vec3d);
-            int i = collectCollisionsBetween(longSet, vec3d3, vec3d2, box, visitor);
+
+            for (BlockPos blockPos2 : BlockPos.method_73159(box.offset(vec3d.multiply(-1.0)), vec3d)) {
+                if (!visitor.visit(blockPos2, 0)) {
+                    return false;
+                }
+
+                longSet.add(blockPos2.asLong());
+            }
+
+            int i = collectCollisionsBetween(longSet, vec3d, box, visitor);
             if (i < 0) {
                 return false;
             }
 
-            for (BlockPos blockPos2 : BlockPos.iterate(box)) {
-                if (!longSet.contains(blockPos2.asLong()) && !visitor.visit(blockPos2, i + 1)) {
+            for (BlockPos blockPos3 : BlockPos.method_73159(box, vec3d)) {
+                if (longSet.add(blockPos3.asLong()) && !visitor.visit(blockPos3, i + 1)) {
                     return false;
                 }
             }
@@ -228,67 +234,80 @@ public interface BlockView extends HeightLimitView {
         }
     }
 
-    private static int collectCollisionsBetween(LongSet visited, Vec3d oldPos, Vec3d newPos, Box boundingBox, BlockView.CollisionVisitor visitor) {
-        Vec3d vec3d = newPos.subtract(oldPos);
-        int i = MathHelper.floor(oldPos.x);
-        int j = MathHelper.floor(oldPos.y);
-        int k = MathHelper.floor(oldPos.z);
+    private static int collectCollisionsBetween(LongSet visited, Vec3d vec3d, Box box, BlockView.CollisionVisitor collisionVisitor) {
+        double d = box.getLengthX();
+        double e = box.getLengthY();
+        double f = box.getLengthZ();
+        Vec3i vec3i = method_73110(vec3d);
+        Vec3d vec3d2 = box.getCenter();
+        Vec3d vec3d3 = new Vec3d(vec3d2.getX() + d * 0.5 * vec3i.getX(), vec3d2.getY() + e * 0.5 * vec3i.getY(), vec3d2.getZ() + f * 0.5 * vec3i.getZ());
+        Vec3d vec3d4 = vec3d3.subtract(vec3d);
+        int i = MathHelper.floor(vec3d4.x);
+        int j = MathHelper.floor(vec3d4.y);
+        int k = MathHelper.floor(vec3d4.z);
         int l = MathHelper.sign(vec3d.x);
         int m = MathHelper.sign(vec3d.y);
         int n = MathHelper.sign(vec3d.z);
-        double d = l == 0 ? Double.MAX_VALUE : l / vec3d.x;
-        double e = m == 0 ? Double.MAX_VALUE : m / vec3d.y;
-        double f = n == 0 ? Double.MAX_VALUE : n / vec3d.z;
-        double g = d * (l > 0 ? 1.0 - MathHelper.fractionalPart(oldPos.x) : MathHelper.fractionalPart(oldPos.x));
-        double h = e * (m > 0 ? 1.0 - MathHelper.fractionalPart(oldPos.y) : MathHelper.fractionalPart(oldPos.y));
-        double o = f * (n > 0 ? 1.0 - MathHelper.fractionalPart(oldPos.z) : MathHelper.fractionalPart(oldPos.z));
-        int p = 0;
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        double g = l == 0 ? Double.MAX_VALUE : l / vec3d.x;
+        double h = m == 0 ? Double.MAX_VALUE : m / vec3d.y;
+        double o = n == 0 ? Double.MAX_VALUE : n / vec3d.z;
+        double p = g * (l > 0 ? 1.0 - MathHelper.fractionalPart(vec3d4.x) : MathHelper.fractionalPart(vec3d4.x));
+        double q = h * (m > 0 ? 1.0 - MathHelper.fractionalPart(vec3d4.y) : MathHelper.fractionalPart(vec3d4.y));
+        double r = o * (n > 0 ? 1.0 - MathHelper.fractionalPart(vec3d4.z) : MathHelper.fractionalPart(vec3d4.z));
+        int s = 0;
 
-        while (g <= 1.0 || h <= 1.0 || o <= 1.0) {
-            if (g < h) {
-                if (g < o) {
+        while (p <= 1.0 || q <= 1.0 || r <= 1.0) {
+            if (p < q) {
+                if (p < r) {
                     i += l;
-                    g += d;
+                    p += g;
                 } else {
                     k += n;
-                    o += f;
+                    r += o;
                 }
-            } else if (h < o) {
+            } else if (q < r) {
                 j += m;
-                h += e;
+                q += h;
             } else {
                 k += n;
-                o += f;
+                r += o;
             }
 
-            if (p++ > 16) {
-                break;
-            }
-
-            Optional<Vec3d> optional = Box.raycast(i, j, k, i + 1, j + 1, k + 1, oldPos, newPos);
+            Optional<Vec3d> optional = Box.raycast(i, j, k, i + 1, j + 1, k + 1, vec3d4, vec3d3);
             if (!optional.isEmpty()) {
-                Vec3d vec3d2 = optional.get();
-                double q = MathHelper.clamp(vec3d2.x, i + 1.0E-5F, i + 1.0 - 1.0E-5F);
-                double r = MathHelper.clamp(vec3d2.y, j + 1.0E-5F, j + 1.0 - 1.0E-5F);
-                double s = MathHelper.clamp(vec3d2.z, k + 1.0E-5F, k + 1.0 - 1.0E-5F);
-                int t = MathHelper.floor(q + boundingBox.getLengthX());
-                int u = MathHelper.floor(r + boundingBox.getLengthY());
-                int v = MathHelper.floor(s + boundingBox.getLengthZ());
+                s++;
+                Vec3d vec3d5 = optional.get();
+                double t = MathHelper.clamp(vec3d5.x, i + 1.0E-5F, i + 1.0 - 1.0E-5F);
+                double u = MathHelper.clamp(vec3d5.y, j + 1.0E-5F, j + 1.0 - 1.0E-5F);
+                double v = MathHelper.clamp(vec3d5.z, k + 1.0E-5F, k + 1.0 - 1.0E-5F);
+                int w = MathHelper.floor(t - d * vec3i.getX());
+                int x = MathHelper.floor(u - e * vec3i.getY());
+                int y = MathHelper.floor(v - f * vec3i.getZ());
+                int z = s;
 
-                for (int w = i; w <= t; w++) {
-                    for (int x = j; x <= u; x++) {
-                        for (int y = k; y <= v; y++) {
-                            if (visited.add(BlockPos.asLong(w, x, y)) && !visitor.visit(mutable.set(w, x, y), p)) {
-                                return -1;
-                            }
-                        }
+                for (BlockPos blockPos : BlockPos.method_73158(i, j, k, w, x, y, vec3d)) {
+                    if (visited.add(blockPos.asLong()) && !collisionVisitor.visit(blockPos, z)) {
+                        return -1;
                     }
                 }
             }
         }
 
-        return p;
+        return s;
+    }
+
+    private static Vec3i method_73110(Vec3d vec3d) {
+        double d = Math.abs(Vec3d.field_61914.dotProduct(vec3d));
+        double e = Math.abs(Vec3d.field_61915.dotProduct(vec3d));
+        double f = Math.abs(Vec3d.field_61916.dotProduct(vec3d));
+        int i = vec3d.x >= 0.0 ? 1 : -1;
+        int j = vec3d.y >= 0.0 ? 1 : -1;
+        int k = vec3d.z >= 0.0 ? 1 : -1;
+        if (d <= e && d <= f) {
+            return new Vec3i(-i, -k, j);
+        } else {
+            return e <= f ? new Vec3i(k, -j, -i) : new Vec3i(-j, i, -k);
+        }
     }
 
     @FunctionalInterface

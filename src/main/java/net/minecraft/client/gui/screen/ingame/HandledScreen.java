@@ -167,7 +167,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.renderInGameBackground(context);
+        super.renderBackground(context, mouseX, mouseY, deltaTicks);
         this.drawBackground(context, deltaTicks, mouseX, mouseY);
     }
 
@@ -460,7 +460,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         int i = this.x;
         int j = this.y;
         boolean bl = this.isClickOutsideBounds(mouseX, mouseY, i, j, button);
-        int k = GLFW.GLFW_KEY_UNKNOWN;
+        int k = -1;
         if (slot != null) {
             k = slot.id;
         }
@@ -507,7 +507,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                     }
 
                     boolean bl2 = ScreenHandler.canInsertItemIntoSlot(slot, this.touchDragStack, false);
-                    if (k != GLFW.GLFW_KEY_UNKNOWN && !this.touchDragStack.isEmpty() && bl2) {
+                    if (k != -1 && !this.touchDragStack.isEmpty() && bl2) {
                         this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, button, SlotActionType.PICKUP);
                         this.onMouseClick(slot, k, 0, SlotActionType.PICKUP);
                         if (this.handler.getCursorStack().isEmpty()) {
@@ -666,6 +666,11 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     @Override
     public boolean shouldPause() {
         return false;
+    }
+
+    @Override
+    public boolean method_73150() {
+        return true;
     }
 
     @Override

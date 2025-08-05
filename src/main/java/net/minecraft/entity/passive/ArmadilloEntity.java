@@ -310,13 +310,13 @@ public class ArmadilloEntity extends AnimalEntity {
         }
     }
 
-    public boolean brushScute(@Nullable Entity entity, ItemStack itemStack) {
+    public boolean brushScute(@Nullable Entity interactingEntity, ItemStack tool) {
         if (this.isBaby()) {
             return false;
         }
 
         if (this.getWorld() instanceof ServerWorld serverWorld) {
-            this.method_72394(serverWorld, LootTables.ARMADILLO_BRUSH, entity, itemStack, this::dropStack);
+            this.forEachBrushedItem(serverWorld, LootTables.ARMADILLO_BRUSH, interactingEntity, tool, this::dropStack);
             this.playSoundIfNotSilent(SoundEvents.ENTITY_ARMADILLO_BRUSH);
             this.emitGameEvent(GameEvent.ENTITY_INTERACT);
         }

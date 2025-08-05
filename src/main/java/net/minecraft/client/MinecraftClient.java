@@ -602,7 +602,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.soundManager);
         this.splashTextLoader = new SplashTextResourceSupplier(this.session);
         this.resourceManager.registerReloader(this.splashTextLoader);
-        this.fontManager = new FontManager(this.textureManager);
+        this.atlasManager = new AtlasManager(this.textureManager, this.options.getMipmapLevels().getValue());
+        this.resourceManager.registerReloader(this.atlasManager);
+        this.fontManager = new FontManager(this.textureManager, this.atlasManager);
         this.textRenderer = this.fontManager.createTextRenderer();
         this.advanceValidatingTextRenderer = this.fontManager.createAdvanceValidatingTextRenderer();
         this.resourceManager.registerReloader(this.fontManager);
@@ -614,8 +616,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         RenderSystem.setupDefaultState();
         this.window.setPhase("Post startup");
         this.blockColors = BlockColors.create();
-        this.atlasManager = new AtlasManager(this.textureManager, this.options.getMipmapLevels().getValue());
-        this.resourceManager.registerReloader(this.atlasManager);
         this.bakedModelManager = new BakedModelManager(this.blockColors, this.atlasManager);
         this.resourceManager.registerReloader(this.bakedModelManager);
         EquipmentModelLoader equipmentModelLoader = new EquipmentModelLoader();
@@ -2068,7 +2068,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     public void startIntegratedServer(LevelStorage.Session session, ResourcePackManager dataPackManager, SaveLoader saveLoader, boolean newWorld) {
         this.disconnectWithProgressScreen();
         Instant instant = Instant.now();
-        ClientChunkLoadProgress clientChunkLoadProgress = new ClientChunkLoadProgress();
+        ClientChunkLoadProgress clientChunkLoadProgress = new ClientChunkLoadProgress(newWorld ? 500L : 0L);
         LevelLoadingScreen levelLoadingScreen = new LevelLoadingScreen(clientChunkLoadProgress, LevelLoadingScreen.WorldEntryReason.OTHER);
         this.setScreen(levelLoadingScreen);
         int i = Math.max(5, 3) + ChunkLevels.FULL_GENERATION_REQUIRED_LEVEL + 1;

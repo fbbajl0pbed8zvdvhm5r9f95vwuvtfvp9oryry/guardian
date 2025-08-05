@@ -18,6 +18,7 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
 
 public class JukeboxBlockEntity extends BlockEntity implements SingleStackInventory.SingleStackBlockEntityInventory {
@@ -123,6 +124,13 @@ public class JukeboxBlockEntity extends BlockEntity implements SingleStackInvent
         } else {
             this.manager.stopPlaying(this.world, this.getCachedState());
         }
+    }
+
+    @Override
+    public void markRemoved() {
+        super.markRemoved();
+        this.world.emitGameEvent(GameEvent.JUKEBOX_STOP_PLAY, this.getPos(), GameEvent.Emitter.of(this.getCachedState()));
+        this.world.syncWorldEvent(WorldEvents.JUKEBOX_STOPS_PLAYING, this.getPos(), 0);
     }
 
     @Override

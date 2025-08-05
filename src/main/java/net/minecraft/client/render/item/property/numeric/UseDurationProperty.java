@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 
 @Environment(EnvType.CLIENT)
 public record UseDurationProperty(boolean remaining) implements NumericProperty {
@@ -19,8 +19,8 @@ public record UseDurationProperty(boolean remaining) implements NumericProperty 
     );
 
     @Override
-    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable EntityPos pos, int seed) {
-        LivingEntity livingEntity = pos == null ? null : pos.getEntity();
+    public float getValue(ItemStack stack, @Nullable ClientWorld world, @Nullable HeldItemContext context, int seed) {
+        LivingEntity livingEntity = context == null ? null : context.getEntity();
         if (livingEntity != null && livingEntity.getActiveItem() == stack) {
             return this.remaining ? livingEntity.getItemUseTimeLeft() : getTicksUsedSoFar(stack, livingEntity);
         } else {

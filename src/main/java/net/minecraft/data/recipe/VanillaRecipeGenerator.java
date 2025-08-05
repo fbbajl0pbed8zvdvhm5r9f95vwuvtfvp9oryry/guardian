@@ -107,18 +107,18 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerBoatRecipe(Items.OAK_BOAT, Blocks.OAK_PLANKS);
         this.offerBoatRecipe(Items.SPRUCE_BOAT, Blocks.SPRUCE_PLANKS);
         this.offerBoatRecipe(Items.MANGROVE_BOAT, Blocks.MANGROVE_PLANKS);
-        this.method_73067(Blocks.ACACIA_SHELF, Items.STRIPPED_ACACIA_LOG);
-        this.method_73067(Blocks.BAMBOO_SHELF, Items.STRIPPED_BAMBOO_BLOCK);
-        this.method_73067(Blocks.BIRCH_SHELF, Items.STRIPPED_BIRCH_LOG);
-        this.method_73067(Blocks.CHERRY_SHELF, Items.STRIPPED_CHERRY_LOG);
-        this.method_73067(Blocks.CRIMSON_SHELF, Items.STRIPPED_CRIMSON_STEM);
-        this.method_73067(Blocks.DARK_OAK_SHELF, Items.STRIPPED_DARK_OAK_LOG);
-        this.method_73067(Blocks.JUNGLE_SHELF, Items.STRIPPED_JUNGLE_LOG);
-        this.method_73067(Blocks.MANGROVE_SHELF, Items.STRIPPED_MANGROVE_LOG);
-        this.method_73067(Blocks.OAK_SHELF, Items.STRIPPED_OAK_LOG);
-        this.method_73067(Blocks.PALE_OAK_SHELF, Items.STRIPPED_PALE_OAK_LOG);
-        this.method_73067(Blocks.SPRUCE_SHELF, Items.STRIPPED_SPRUCE_LOG);
-        this.method_73067(Blocks.WARPED_SHELF, Items.STRIPPED_WARPED_STEM);
+        this.offerShelfRecipe(Blocks.ACACIA_SHELF, Items.STRIPPED_ACACIA_LOG);
+        this.offerShelfRecipe(Blocks.BAMBOO_SHELF, Items.STRIPPED_BAMBOO_BLOCK);
+        this.offerShelfRecipe(Blocks.BIRCH_SHELF, Items.STRIPPED_BIRCH_LOG);
+        this.offerShelfRecipe(Blocks.CHERRY_SHELF, Items.STRIPPED_CHERRY_LOG);
+        this.offerShelfRecipe(Blocks.CRIMSON_SHELF, Items.STRIPPED_CRIMSON_STEM);
+        this.offerShelfRecipe(Blocks.DARK_OAK_SHELF, Items.STRIPPED_DARK_OAK_LOG);
+        this.offerShelfRecipe(Blocks.JUNGLE_SHELF, Items.STRIPPED_JUNGLE_LOG);
+        this.offerShelfRecipe(Blocks.MANGROVE_SHELF, Items.STRIPPED_MANGROVE_LOG);
+        this.offerShelfRecipe(Blocks.OAK_SHELF, Items.STRIPPED_OAK_LOG);
+        this.offerShelfRecipe(Blocks.PALE_OAK_SHELF, Items.STRIPPED_PALE_OAK_LOG);
+        this.offerShelfRecipe(Blocks.SPRUCE_SHELF, Items.STRIPPED_SPRUCE_LOG);
+        this.offerShelfRecipe(Blocks.WARPED_SHELF, Items.STRIPPED_WARPED_STEM);
         List<Item> list = List.of(
             Items.BLACK_DYE,
             Items.BLUE_DYE,
@@ -1129,6 +1129,12 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("###")
             .criterion("has_iron_ingot", this.conditionsFromItem(Items.IRON_INGOT))
             .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.DECORATIONS, Blocks.COPPER_BARS.unaffected(), 16)
+            .input('#', Items.COPPER_INGOT)
+            .pattern("###")
+            .pattern("###")
+            .criterion("has_copper_ingot", this.conditionsFromItem(Items.COPPER_INGOT))
+            .offerTo(this.exporter);
         this.createShaped(RecipeCategory.COMBAT, Items.IRON_BOOTS)
             .input('X', Items.IRON_INGOT)
             .pattern("X X")
@@ -1917,6 +1923,15 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("S")
             .criterion("has_soul_sand", this.conditionsFromTag(ItemTags.SOUL_FIRE_BASE_BLOCKS))
             .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.DECORATIONS, Blocks.COPPER_TORCH, 4)
+            .input('X', Ingredient.ofItems(Items.COAL, Items.CHARCOAL))
+            .input('#', Items.STICK)
+            .input('C', Items.COPPER_NUGGET)
+            .pattern("C")
+            .pattern("X")
+            .pattern("#")
+            .criterion("has_copper_nugget", this.conditionsFromItem(Items.COPPER_NUGGET))
+            .offerTo(this.exporter);
         this.createShaped(RecipeCategory.DECORATIONS, Blocks.LANTERN)
             .input('#', Items.TORCH)
             .input('X', Items.IRON_NUGGET)
@@ -1933,6 +1948,14 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("X#X")
             .pattern("XXX")
             .criterion("has_soul_torch", this.conditionsFromItem(Items.SOUL_TORCH))
+            .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.DECORATIONS, Blocks.COPPER_LANTERNS.unaffected())
+            .input('#', Items.COPPER_TORCH)
+            .input('X', Items.COPPER_NUGGET)
+            .pattern("XXX")
+            .pattern("X#X")
+            .pattern("XXX")
+            .criterion("has_copper_torch", this.conditionsFromItem(Items.COPPER_TORCH))
             .offerTo(this.exporter);
         this.createShapeless(RecipeCategory.REDSTONE, Blocks.TRAPPED_CHEST)
             .input(Blocks.CHEST)
@@ -2158,7 +2181,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("OOO")
             .criterion("has_obsidian", this.conditionsFromItem(Blocks.CRYING_OBSIDIAN))
             .offerTo(this.exporter);
-        this.createShaped(RecipeCategory.DECORATIONS, Blocks.CHAIN)
+        this.createShaped(RecipeCategory.DECORATIONS, Blocks.IRON_CHAIN)
             .input('I', Items.IRON_INGOT)
             .input('N', Items.IRON_NUGGET)
             .pattern("N")
@@ -2166,6 +2189,15 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("N")
             .criterion("has_iron_nugget", this.conditionsFromItem(Items.IRON_NUGGET))
             .criterion("has_iron_ingot", this.conditionsFromItem(Items.IRON_INGOT))
+            .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.DECORATIONS, Blocks.COPPER_CHAINS.unaffected())
+            .input('I', Items.COPPER_INGOT)
+            .input('N', Items.COPPER_NUGGET)
+            .pattern("N")
+            .pattern("I")
+            .pattern("N")
+            .criterion("has_copper_nugget", this.conditionsFromItem(Items.COPPER_NUGGET))
+            .criterion("has_copper_ingot", this.conditionsFromItem(Items.COPPER_INGOT))
             .offerTo(this.exporter);
         this.createShaped(RecipeCategory.BUILDING_BLOCKS, Blocks.TINTED_GLASS, 2)
             .input('G', Blocks.GLASS)
@@ -3012,9 +3044,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.createDoorRecipe(Blocks.COPPER_DOOR, Ingredient.ofItem(Items.COPPER_INGOT))
             .criterion(hasItem(Items.COPPER_INGOT), this.conditionsFromItem(Items.COPPER_INGOT))
             .offerTo(this.exporter);
-        this.createTrapdoorRecipe(Blocks.COPPER_TRAPDOOR, Ingredient.ofItem(Items.COPPER_INGOT))
-            .criterion(hasItem(Items.COPPER_INGOT), this.conditionsFromItem(Items.COPPER_INGOT))
-            .offerTo(this.exporter);
+        this.offer2x2CompactingRecipe(RecipeCategory.REDSTONE, Blocks.COPPER_TRAPDOOR, Items.COPPER_INGOT);
         this.createShaped(RecipeCategory.TOOLS, Items.BUNDLE)
             .input('-', Items.STRING)
             .input('#', Items.LEATHER)

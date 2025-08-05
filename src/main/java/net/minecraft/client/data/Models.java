@@ -149,6 +149,13 @@ public class Models {
     public static final Model TEMPLATE_CAMPFIRE = block("template_campfire", TextureKey.FIRE, TextureKey.LIT_LOG);
     public static final Model TEMPLATE_LANTERN = block("template_lantern", TextureKey.LANTERN);
     public static final Model TEMPLATE_HANGING_LANTERN = block("template_hanging_lantern", "_hanging", TextureKey.LANTERN);
+    public static final Model TEMPLATE_CHAIN = block("template_chain", TextureKey.TEXTURE);
+    public static final Model TEMPLATE_BARS_CAP = block("template_bars_cap", "_cap", TextureKey.BARS, TextureKey.EDGE);
+    public static final Model TEMPLATE_BARS_CAP_ALT = block("template_bars_cap_alt", "_cap_alt", TextureKey.BARS, TextureKey.EDGE);
+    public static final Model TEMPLATE_BARS_POST = block("template_bars_post", "_post", TextureKey.BARS, TextureKey.EDGE);
+    public static final Model TEMPLATE_BARS_POST_ENDS = block("template_bars_post_ends", "_post_ends", TextureKey.BARS, TextureKey.EDGE);
+    public static final Model TEMPLATE_BARS_SIDE = block("template_bars_side", "_side", TextureKey.BARS, TextureKey.EDGE);
+    public static final Model TEMPLATE_BARS_SIDE_ALT = block("template_bars_side_alt", "_side_alt", TextureKey.BARS, TextureKey.EDGE);
     public static final Model TEMPLATE_TORCH = block("template_torch", TextureKey.TORCH);
     public static final Model TEMPLATE_TORCH_UNLIT = block("template_torch_unlit", TextureKey.TORCH);
     public static final Model TEMPLATE_TORCH_WALL = block("template_torch_wall", TextureKey.TORCH);

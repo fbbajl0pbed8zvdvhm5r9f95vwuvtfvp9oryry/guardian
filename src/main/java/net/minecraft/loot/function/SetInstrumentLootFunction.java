@@ -36,7 +36,7 @@ public class SetInstrumentLootFunction extends ConditionalLootFunction {
     @Override
     public ItemStack process(ItemStack stack, LootContext context) {
         Registry<Instrument> registry = context.getWorld().getRegistryManager().getOrThrow(RegistryKeys.INSTRUMENT);
-        Optional<RegistryEntry<Instrument>> optional = registry.method_73042(this.options, context.getRandom());
+        Optional<RegistryEntry<Instrument>> optional = registry.getRandomEntry(this.options, context.getRandom());
         if (optional.isPresent()) {
             stack.set(DataComponentTypes.INSTRUMENT, new InstrumentComponent(optional.get()));
         }

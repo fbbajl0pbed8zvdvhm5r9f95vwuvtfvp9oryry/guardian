@@ -138,8 +138,8 @@ public class SpawnEggItem extends Item {
         }
     }
 
-    public boolean isOfSameEntityType(ItemStack itemStack, EntityType<?> entityType) {
-        return Objects.equals(this.getEntityType(itemStack), entityType);
+    public boolean isOfSameEntityType(ItemStack stack, EntityType<?> entityType) {
+        return Objects.equals(this.getEntityType(stack), entityType);
     }
 
     @Nullable
@@ -152,8 +152,8 @@ public class SpawnEggItem extends Item {
     }
 
     @Nullable
-    public EntityType<?> getEntityType(ItemStack itemStack) {
-        TypedEntityData<EntityType<?>> typedEntityData = itemStack.get(DataComponentTypes.ENTITY_DATA);
+    public EntityType<?> getEntityType(ItemStack stack) {
+        TypedEntityData<EntityType<?>> typedEntityData = stack.get(DataComponentTypes.ENTITY_DATA);
         return typedEntityData != null ? typedEntityData.getType() : null;
     }
 

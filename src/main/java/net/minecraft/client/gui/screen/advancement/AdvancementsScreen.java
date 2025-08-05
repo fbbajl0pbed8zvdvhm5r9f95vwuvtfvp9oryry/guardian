@@ -170,7 +170,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
     private void drawAdvancementTree(DrawContext context, int x, int y) {
         AdvancementTab advancementTab = this.selectedTab;
         if (advancementTab == null) {
-            context.fill(x + 9, y + 18, x + 9 + 234, y + 18 + 113, -16777216);
+            context.fill(x + 9, y + 18, x + 9 + 234, y + 18 + 113, Colors.BLACK);
             int i = x + 9 + 117;
             context.drawCenteredTextWithShadow(this.textRenderer, EMPTY_TEXT, i, y + 18 + 56 - 9 / 2, Colors.WHITE);
             context.drawCenteredTextWithShadow(this.textRenderer, SAD_LABEL_TEXT, i, y + 18 + 113 - 9, Colors.WHITE);

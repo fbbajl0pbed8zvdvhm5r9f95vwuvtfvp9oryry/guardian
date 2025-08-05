@@ -35,6 +35,53 @@ public enum PositionFlag {
         return hashSet;
     }
 
+    public static Set<PositionFlag> method_73097(boolean bl, boolean bl2) {
+        Set<PositionFlag> set = EnumSet.noneOf(PositionFlag.class);
+        if (bl) {
+            set.add(Y_ROT);
+        }
+
+        if (bl2) {
+            set.add(X_ROT);
+        }
+
+        return set;
+    }
+
+    public static Set<PositionFlag> method_73098(boolean bl, boolean bl2, boolean bl3) {
+        Set<PositionFlag> set = EnumSet.noneOf(PositionFlag.class);
+        if (bl) {
+            set.add(X);
+        }
+
+        if (bl2) {
+            set.add(Y);
+        }
+
+        if (bl3) {
+            set.add(Z);
+        }
+
+        return set;
+    }
+
+    public static Set<PositionFlag> method_73099(boolean bl, boolean bl2, boolean bl3) {
+        Set<PositionFlag> set = EnumSet.noneOf(PositionFlag.class);
+        if (bl) {
+            set.add(DELTA_X);
+        }
+
+        if (bl2) {
+            set.add(DELTA_Y);
+        }
+
+        if (bl3) {
+            set.add(DELTA_Z);
+        }
+
+        return set;
+    }
+
     PositionFlag(final int shift) {
         this.shift = shift;
     }

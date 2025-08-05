@@ -174,7 +174,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             if (this.duplicate) {
                 int l = 3;
                 int m = this.editButton.getX() - 6;
-                context.fill(m, y - 1, m + 3, y + entryHeight, -65536);
+                context.fill(m, y - 1, m + 3, y + entryHeight, Colors.RED);
             }
         }
 

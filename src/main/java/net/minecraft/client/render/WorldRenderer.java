@@ -16,7 +16,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
@@ -108,7 +107,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     public static final int field_34812 = 8;
     public static final int field_54162 = 32;
     private static final int field_54163 = 15;
-    private static final Comparator<Entity> ENTITY_COMPARATOR = Comparator.comparing(entity -> entity.getType().hashCode());
     private final MinecraftClient client;
     private final EntityRenderManager entityRenderManager;
     private final BlockEntityRenderManager blockEntityRenderManager;
@@ -432,6 +430,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         boolean shouldRenderSky
     ) {
         float f = tickCounter.getTickProgress(false);
+        this.entityRenderStates.clear();
         this.blockEntityRenderManager.configure(this.world, camera, this.client.crosshairTarget);
         this.entityRenderManager.configure(camera, this.client.targetedEntity);
         final Profiler profiler = Profilers.get();
@@ -454,7 +453,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         profiler.swap("extractEntities");
-        this.entityRenderStates.clear();
         this.fillEntityRenderStates(camera, frustum, tickCounter, this.entityRenderStates);
         profiler.swap("terrain_setup");
         this.setupTerrain(camera, frustum, bl, this.client.player.isSpectator());
@@ -535,7 +533,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 profiler.pop();
             }
         });
-        this.entityRenderStates.clear();
         this.framebufferSet.clear();
         matrix4fStack.popMatrix();
         profiler.pop();

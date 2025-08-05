@@ -22,14 +22,14 @@ public interface CaveVines {
     static ActionResult pickBerries(Entity picker, BlockState state, World world, BlockPos pos) {
         if (state.get(BERRIES)) {
             if (world instanceof ServerWorld serverWorld) {
-                Block.method_72546(
+                Block.generateBlockInteractLoot(
                     serverWorld,
                     LootTables.CAVE_VINE_HARVEST,
                     state,
                     world.getBlockEntity(pos),
                     null,
                     picker,
-                    (serverWorldx, itemStack) -> Block.dropStack(serverWorldx, pos, itemStack)
+                    (worldx, stack) -> Block.dropStack(worldx, pos, stack)
                 );
                 float f = MathHelper.nextBetween(serverWorld.random, 0.8F, 1.2F);
                 serverWorld.playSound(null, pos, SoundEvents.BLOCK_CAVE_VINES_PICK_BERRIES, SoundCategory.BLOCKS, 1.0F, f);

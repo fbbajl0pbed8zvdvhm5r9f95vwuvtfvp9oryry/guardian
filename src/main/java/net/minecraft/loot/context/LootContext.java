@@ -127,8 +127,8 @@ public class LootContext {
         ATTACKER("attacker", LootContextParameters.ATTACKING_ENTITY),
         DIRECT_ATTACKER("direct_attacker", LootContextParameters.DIRECT_ATTACKING_ENTITY),
         ATTACKING_PLAYER("attacking_player", LootContextParameters.LAST_DAMAGE_PLAYER),
-        TARGET_ENTITY("target_entity", LootContextParameters.field_61500),
-        INTERACTING_ENTITY("interacting_entity", LootContextParameters.field_61499);
+        TARGET_ENTITY("target_entity", LootContextParameters.TARGET_ENTITY),
+        INTERACTING_ENTITY("interacting_entity", LootContextParameters.INTERACTING_ENTITY);
 
         public static final StringIdentifiable.EnumCodec<LootContext.EntityTarget> CODEC = StringIdentifiable.createCodec(LootContext.EntityTarget::values);
         private final String type;

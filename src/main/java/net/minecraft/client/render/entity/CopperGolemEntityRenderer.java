@@ -48,8 +48,6 @@ public class CopperGolemEntityRenderer extends MobEntityRenderer<CopperGolemEnti
         ArmedEntityRenderState.updateRenderState(copperGolemEntity, copperGolemEntityRenderState, this.itemModelResolver);
         copperGolemEntityRenderState.oxidationLevel = copperGolemEntity.getOxidationLevel();
         copperGolemEntityRenderState.copperGolemState = copperGolemEntity.getState();
-        copperGolemEntityRenderState.field_61813.copyFrom(copperGolemEntity.method_72464());
-        copperGolemEntityRenderState.field_61814.copyFrom(copperGolemEntity.method_72465());
         copperGolemEntityRenderState.spinHeadAnimationState.copyFrom(copperGolemEntity.getSpinHeadAnimationState());
         copperGolemEntityRenderState.gettingItemAnimationState.copyFrom(copperGolemEntity.getGettingItemAnimationState());
         copperGolemEntityRenderState.gettingNoItemAnimationState.copyFrom(copperGolemEntity.getGettingNoItemAnimationState());

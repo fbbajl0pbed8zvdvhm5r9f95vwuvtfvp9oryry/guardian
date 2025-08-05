@@ -145,7 +145,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
         return true;
     }
 
-    private void reset() {
+    protected void reset() {
         this.timesPressed = 0;
         this.setPressed(false);
     }

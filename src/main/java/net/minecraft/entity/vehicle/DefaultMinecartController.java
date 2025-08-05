@@ -47,8 +47,8 @@ public class DefaultMinecartController extends MinecartController {
     }
 
     @Override
-    public void setLerpTargetVelocity(double x, double y, double z) {
-        this.velocity = new Vec3d(x, y, z);
+    public void setLerpTargetVelocity(Vec3d vec3d) {
+        this.velocity = vec3d;
         this.setVelocity(this.velocity);
     }
 

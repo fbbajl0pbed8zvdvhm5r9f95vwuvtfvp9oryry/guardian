@@ -95,13 +95,13 @@ public record PackVersion(int major, int minor) implements Comparable<PackVersio
             : String.format(Locale.ROOT, "%d.%d", this.major(), this.minor());
     }
 
-    public record Format(Optional<PackVersion> min, Optional<PackVersion> max, Optional<Integer> format, Optional<List<Integer>> supported) {
+    public record Format(Optional<PackVersion> min, Optional<PackVersion> max, Optional<Integer> format, Optional<Range<Integer>> supported) {
         static final MapCodec<PackVersion.Format> PACK_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     PackVersion.CODEC.optionalFieldOf("min_format").forGetter(PackVersion.Format::min),
                     PackVersion.ANY_CODEC.optionalFieldOf("max_format").forGetter(PackVersion.Format::max),
                     Codec.INT.optionalFieldOf("pack_format").forGetter(PackVersion.Format::format),
-                    Codec.INT.listOf().optionalFieldOf("supported_formats").forGetter(PackVersion.Format::supported)
+                    Range.createCodec(Codec.INT).optionalFieldOf("supported_formats").forGetter(PackVersion.Format::supported)
                 )
                 .apply(instance, PackVersion.Format::new)
         );
@@ -109,7 +109,7 @@ public record PackVersion(int major, int minor) implements Comparable<PackVersio
             instance -> instance.group(
                     PackVersion.CODEC.optionalFieldOf("min_format").forGetter(PackVersion.Format::min),
                     PackVersion.ANY_CODEC.optionalFieldOf("max_format").forGetter(PackVersion.Format::max),
-                    Codec.INT.listOf().optionalFieldOf("formats").forGetter(PackVersion.Format::supported)
+                    Range.createCodec(Codec.INT).optionalFieldOf("formats").forGetter(PackVersion.Format::supported)
                 )
                 .apply(instance, (min, max, supported) -> new PackVersion.Format(min, max, min.map(PackVersion::major), supported))
         );
@@ -120,15 +120,15 @@ public record PackVersion(int major, int minor) implements Comparable<PackVersio
                 Optional.of(range.minInclusive()),
                 Optional.of(range.maxInclusive()),
                 range2.contains(lastOldPackVersion) ? Optional.of(range2.minInclusive()) : Optional.empty(),
-                range2.contains(lastOldPackVersion) ? Optional.of(List.of(range2.minInclusive(), range2.maxInclusive())) : Optional.empty()
+                range2.contains(lastOldPackVersion) ? Optional.of(new Range<>(range2.minInclusive(), range2.maxInclusive())) : Optional.empty()
             );
         }
 
         public int minMajor() {
             if (this.min.isPresent()) {
-                return this.supported.isPresent() ? Math.min(this.min.get().major(), this.supported.get().getFirst()) : this.min.get().major();
+                return this.supported.isPresent() ? Math.min(this.min.get().major(), this.supported.get().minInclusive()) : this.min.get().major();
             } else {
-                return this.supported.isPresent() ? this.supported.get().getFirst() : Integer.MAX_VALUE;
+                return this.supported.isPresent() ? this.supported.get().minInclusive() : Integer.MAX_VALUE;
             }
         }
 
@@ -214,31 +214,27 @@ public record PackVersion(int major, int minor) implements Comparable<PackVersio
                     );
                 }
 
-                List<Integer> list = this.supported.get();
-                if (list.size() != 2) {
-                    return DataResult.error(() -> packDescriptor + " has invalid " + supportedFormatsKey + ", should be a list of two versions");
-                }
-
-                if (list.getFirst() != i) {
+                Range<Integer> range = this.supported.get();
+                if (range.minInclusive() != i) {
                     return DataResult.error(
                         () -> packDescriptor
                             + " version declaration mismatch between "
                             + supportedFormatsKey
                             + " (from "
-                            + list.getFirst()
+                            + range.minInclusive()
                             + ") and min_format ("
                             + this.min.get()
                             + ")"
                     );
                 }
 
-                if (list.getLast() != j && list.getLast() != lastOldPackVersion) {
+                if (range.maxInclusive() != j && range.maxInclusive() != lastOldPackVersion) {
                     return DataResult.error(
                         () -> packDescriptor
                             + " version declaration mismatch between "
                             + supportedFormatsKey
                             + " (up to "
-                            + list.getLast()
+                            + range.maxInclusive()
                             + ") and max_format ("
                             + this.max.get()
                             + ")"
@@ -272,13 +268,9 @@ public record PackVersion(int major, int minor) implements Comparable<PackVersio
         }
 
         private DataResult<Range<PackVersion>> validateSupportedFormats(int lastOldPackVersion, boolean pack, String packDescriptor, String supportedFormatsKey) {
-            List<Integer> list = this.supported.get();
-            if (list.size() != 2) {
-                return DataResult.error(() -> packDescriptor + " has invalid " + supportedFormatsKey + ", should be a list of two versions");
-            }
-
-            int i = list.getFirst();
-            int j = list.getLast();
+            Range<Integer> range = this.supported.get();
+            int i = range.minInclusive();
+            int j = range.maxInclusive();
             if (j > lastOldPackVersion) {
                 return DataResult.error(
                     () -> packDescriptor

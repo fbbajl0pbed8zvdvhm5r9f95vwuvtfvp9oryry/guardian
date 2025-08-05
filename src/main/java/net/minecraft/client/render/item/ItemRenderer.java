@@ -16,12 +16,11 @@ import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EntityPos;
+import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ColorHelper;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MatrixUtil;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -145,22 +144,7 @@ public class ItemRenderer {
     }
 
     public void renderItem(
-        ItemStack stack,
-        ItemDisplayContext displayContext,
-        int light,
-        int overlay,
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        World world,
-        Vec3d pos,
-        Direction facing,
-        int seed
-    ) {
-        this.renderItem(EntityPos.of(pos, facing, world), stack, displayContext, matrices, vertexConsumers, world, light, overlay, seed);
-    }
-
-    public void renderItem(
-        @Nullable EntityPos entityPos,
+        @Nullable HeldItemContext heldItemContext,
         ItemStack stack,
         ItemDisplayContext displayContext,
         MatrixStack matrices,
@@ -170,7 +154,25 @@ public class ItemRenderer {
         int overlay,
         int seed
     ) {
-        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, entityPos, seed);
+        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, heldItemContext, seed);
+        this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
+    }
+
+    public void renderItemOffsetUpward(
+        @Nullable HeldItemContext heldItemContext,
+        ItemStack stack,
+        ItemDisplayContext displayContext,
+        MatrixStack matrices,
+        VertexConsumerProvider vertexConsumers,
+        @Nullable World world,
+        int light,
+        int overlay,
+        int seed
+    ) {
+        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, heldItemContext, seed);
+        Box box = this.itemRenderState.getModelBoundingBox();
+        double d = -box.minY;
+        matrices.translate(0.0, d, 0.0);
         this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
     }
 }

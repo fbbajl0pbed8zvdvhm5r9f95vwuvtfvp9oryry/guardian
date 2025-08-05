@@ -120,8 +120,8 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     }
 
     @Override
-    protected boolean shouldDropLoot(ServerWorld serverWorld) {
-        return serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT);
+    protected boolean shouldDropLoot(ServerWorld world) {
+        return world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT);
     }
 
     public boolean isAngryAt(ServerWorld world, PlayerEntity player) {

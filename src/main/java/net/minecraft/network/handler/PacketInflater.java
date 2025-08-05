@@ -28,26 +28,24 @@ public class PacketInflater extends ByteToMessageDecoder {
 
     @Override
     protected void decode(ChannelHandlerContext ctx, ByteBuf buf, List<Object> objects) throws Exception {
-        if (buf.readableBytes() != 0) {
-            int i = VarInts.read(buf);
-            if (i == 0) {
-                objects.add(buf.readBytes(buf.readableBytes()));
-            } else {
-                if (this.rejectsBadPackets) {
-                    if (i < this.compressionThreshold) {
-                        throw new DecoderException("Badly compressed packet - size of " + i + " is below server threshold of " + this.compressionThreshold);
-                    }
-
-                    if (i > 8388608) {
-                        throw new DecoderException("Badly compressed packet - size of " + i + " is larger than protocol maximum of 8388608");
-                    }
+        int i = VarInts.read(buf);
+        if (i == 0) {
+            objects.add(buf.readBytes(buf.readableBytes()));
+        } else {
+            if (this.rejectsBadPackets) {
+                if (i < this.compressionThreshold) {
+                    throw new DecoderException("Badly compressed packet - size of " + i + " is below server threshold of " + this.compressionThreshold);
                 }
 
-                this.setInputBuf(buf);
-                ByteBuf byteBuf = this.inflate(ctx, i);
-                this.inflater.reset();
-                objects.add(byteBuf);
+                if (i > 8388608) {
+                    throw new DecoderException("Badly compressed packet - size of " + i + " is larger than protocol maximum of 8388608");
+                }
             }
+
+            this.setInputBuf(buf);
+            ByteBuf byteBuf = this.inflate(ctx, i);
+            this.inflater.reset();
+            objects.add(byteBuf);
         }
     }
 

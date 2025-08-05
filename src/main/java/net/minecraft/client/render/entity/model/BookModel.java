@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_557$class_11650;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -47,7 +46,7 @@ import net.minecraft.util.math.MathHelper;
  * </div>
  */
 @Environment(EnvType.CLIENT)
-public class BookModel extends Model<class_557$class_11650> {
+public class BookModel extends Model<BookModel.BookModelState> {
     /**
      * The key of the left pages model part, whose value is {@value}.
      */
@@ -107,19 +106,27 @@ public class BookModel extends Model<class_557$class_11650> {
         return TexturedModelData.of(modelData, 64, 32);
     }
 
-    public void setAngles(class_557$class_11650 lvt1) {
-        super.setAngles(lvt1);
-        float f = (MathHelper.sin(lvt1.field_61664 * 0.02F) * 0.1F + 1.25F) * lvt1.field_61667;
+    public void setAngles(BookModel.BookModelState bookModelState) {
+        super.setAngles(bookModelState);
+        float f = (MathHelper.sin(bookModelState.pageTurnAmount * 0.02F) * 0.1F + 1.25F) * bookModelState.pageTurnSpeed;
         this.leftCover.yaw = (float) Math.PI + f;
         this.rightCover.yaw = -f;
         this.leftPages.yaw = f;
         this.rightPages.yaw = -f;
-        this.leftFlippingPage.yaw = f - f * 2.0F * lvt1.field_61665;
-        this.rightFlippingPage.yaw = f - f * 2.0F * lvt1.field_61666;
+        this.leftFlippingPage.yaw = f - f * 2.0F * bookModelState.leftFlipAmount;
+        this.rightFlippingPage.yaw = f - f * 2.0F * bookModelState.rightFlipAmount;
         this.leftPages.originX = MathHelper.sin(f);
         this.rightPages.originX = MathHelper.sin(f);
         this.leftFlippingPage.originX = MathHelper.sin(f);
         this.rightFlippingPage.originX = MathHelper.sin(f);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class BookModelState {
+        public float pageTurnAmount;
+        public float leftFlipAmount;
+        public float rightFlipAmount;
+        public float pageTurnSpeed;
     }
 }
 

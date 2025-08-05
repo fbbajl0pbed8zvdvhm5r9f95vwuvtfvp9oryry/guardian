@@ -10,7 +10,6 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 
 /**
  * The style of a {@link Text}, representing cosmetic attributes. It includes
@@ -25,10 +24,6 @@ public final class Style {
      * An empty style.
      */
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
-    /**
-     * The identifier for the default font of a style.
-     */
-    public static final Identifier DEFAULT_FONT_ID = Identifier.ofVanilla("default");
     @Nullable
     final TextColor color;
     @Nullable
@@ -50,7 +45,7 @@ public final class Style {
     @Nullable
     final String insertion;
     @Nullable
-    final Identifier font;
+    final StyleSpriteSource font;
 
     private static Style of(
         Optional<TextColor> color,
@@ -63,7 +58,7 @@ public final class Style {
         Optional<ClickEvent> clickEvent,
         Optional<HoverEvent> hoverEvent,
         Optional<String> insertion,
-        Optional<Identifier> font
+        Optional<StyleSpriteSource> font
     ) {
         Style style = new Style(
             color.orElse(null),
@@ -92,7 +87,7 @@ public final class Style {
         @Nullable ClickEvent clickEvent,
         @Nullable HoverEvent hoverEvent,
         @Nullable String insertion,
-        @Nullable Identifier font
+        @Nullable StyleSpriteSource font
     ) {
         this.color = color;
         this.shadowColor = shadowColor;
@@ -204,8 +199,8 @@ public final class Style {
     /**
      * Returns the font of this style.
      */
-    public Identifier getFont() {
-        return this.font != null ? this.font : DEFAULT_FONT_ID;
+    public StyleSpriteSource getFont() {
+        return this.font != null ? this.font : StyleSpriteSource.DEFAULT;
     }
 
     private static <T> Style with(Style newStyle, @Nullable T oldAttribute, @Nullable T newAttribute) {
@@ -487,10 +482,8 @@ public final class Style {
     /**
      * Returns a new style with the font provided and all other
      * attributes of this style.
-     * 
-     * @param font the new font
      */
-    public Style withFont(@Nullable Identifier font) {
+    public Style withFont(@Nullable StyleSpriteSource font) {
         return Objects.equals(this.font, font)
             ? this
             : with(
@@ -777,7 +770,7 @@ public final class Style {
                     ClickEvent.CODEC.optionalFieldOf("click_event").forGetter(style -> Optional.ofNullable(style.clickEvent)),
                     HoverEvent.CODEC.optionalFieldOf("hover_event").forGetter(style -> Optional.ofNullable(style.hoverEvent)),
                     Codec.STRING.optionalFieldOf("insertion").forGetter(style -> Optional.ofNullable(style.insertion)),
-                    Identifier.CODEC.optionalFieldOf("font").forGetter(style -> Optional.ofNullable(style.font))
+                    StyleSpriteSource.FONT_CODEC.optionalFieldOf("font").forGetter(style -> Optional.ofNullable(style.font))
                 )
                 .apply(instance, Style::of)
         );

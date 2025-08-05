@@ -10,8 +10,6 @@ import net.minecraft.entity.passive.CopperGolemState;
 public class CopperGolemEntityRenderState extends ArmedEntityRenderState {
     public Oxidizable.OxidationLevel oxidationLevel = Oxidizable.OxidationLevel.UNAFFECTED;
     public CopperGolemState copperGolemState = CopperGolemState.IDLE;
-    public final AnimationState field_61813 = new AnimationState();
-    public final AnimationState field_61814 = new AnimationState();
     public final AnimationState spinHeadAnimationState = new AnimationState();
     public final AnimationState gettingItemAnimationState = new AnimationState();
     public final AnimationState gettingNoItemAnimationState = new AnimationState();

@@ -47,7 +47,10 @@ public class HorseMarkingFeatureRenderer extends FeatureRenderer<HorseEntityRend
                 RenderLayer.getEntityTranslucent(identifier),
                 i,
                 LivingEntityRenderer.getOverlay(horseEntityRenderState, 0.0F),
-                horseEntityRenderState.outlineColor
+                -1,
+                null,
+                horseEntityRenderState.outlineColor,
+                1
             );
         }
     }

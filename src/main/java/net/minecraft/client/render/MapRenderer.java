@@ -9,6 +9,7 @@ import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.MapTextureManager;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.item.map.MapDecoration;
@@ -27,7 +28,7 @@ public class MapRenderer {
     private final MapTextureManager textureManager;
 
     public MapRenderer(AtlasManager decorationsAtlasManager, MapTextureManager textureManager) {
-        this.decorationsAtlasManager = decorationsAtlasManager.getAtlasTexture(TexturedRenderLayers.MAP_DECORATIONS_ATLAS_TEXTURE);
+        this.decorationsAtlasManager = decorationsAtlasManager.getAtlasTexture(Atlases.MAP_DECORATIONS);
         this.textureManager = textureManager;
     }
 

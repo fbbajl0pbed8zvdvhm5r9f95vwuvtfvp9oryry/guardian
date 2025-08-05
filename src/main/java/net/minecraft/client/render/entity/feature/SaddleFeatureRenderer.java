@@ -21,6 +21,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
     private final Function<S, ItemStack> saddleStackGetter;
     private final EM adultModel;
     private final EM babyModel;
+    private final int field_61938;
 
     public SaddleFeatureRenderer(
         FeatureRendererContext<S, RM> context,
@@ -28,7 +29,8 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
         EquipmentModel.LayerType layerType,
         Function<S, ItemStack> saddleStackGetter,
         EM adultModel,
-        EM babyModel
+        EM babyModel,
+        int i
     ) {
         super(context);
         this.equipmentRenderer = equipmentRenderer;
@@ -36,16 +38,18 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
         this.saddleStackGetter = saddleStackGetter;
         this.adultModel = adultModel;
         this.babyModel = babyModel;
+        this.field_61938 = i;
     }
 
     public SaddleFeatureRenderer(
         FeatureRendererContext<S, RM> context,
         EquipmentRenderer equipmentRenderer,
-        EM model,
         EquipmentModel.LayerType layerType,
-        Function<S, ItemStack> saddleStackGetter
+        Function<S, ItemStack> function,
+        EM entityModel,
+        EM entityModel2
     ) {
-        this(context, equipmentRenderer, layerType, saddleStackGetter, model, model);
+        this(context, equipmentRenderer, layerType, function, entityModel, entityModel2, 0);
     }
 
     public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
@@ -63,7 +67,9 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
                     matrixStack,
                     entityRenderCommandQueue,
                     i,
-                    livingEntityRenderState.outlineColor
+                    null,
+                    livingEntityRenderState.outlineColor,
+                    this.field_61938
                 );
         }
     }

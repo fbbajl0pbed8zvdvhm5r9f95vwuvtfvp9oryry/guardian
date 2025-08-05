@@ -25,7 +25,7 @@ public class SpaceFont implements Font {
 
     @Nullable
     @Override
-    public Glyph getGlyph(int codePoint) {
+    public Glyph.BakeableGlyph getGlyph(int codePoint) {
         return this.codePointsToGlyphs.get(codePoint);
     }
 
