@@ -75,7 +75,7 @@ public class BookSigningScreen extends Screen {
     }
 
     @Override
-    public boolean method_73150() {
+    public boolean deferSubtitles() {
         return true;
     }
 
@@ -101,7 +101,7 @@ public class BookSigningScreen extends Screen {
         context.drawText(this.textRenderer, EDIT_TITLE_TEXT, i + 36 + (114 - k) / 2, 34, Colors.BLACK, false);
         int l = this.textRenderer.getWidth(this.bylineText);
         context.drawText(this.textRenderer, this.bylineText, i + 36 + (114 - l) / 2, 60, Colors.BLACK, false);
-        context.drawWrappedText(this.textRenderer, FINALIZE_WARNING_TEXT, i + 36, 82, 114, -16777216, false);
+        context.drawWrappedText(this.textRenderer, FINALIZE_WARNING_TEXT, i + 36, 82, 114, Colors.BLACK, false);
     }
 
     @Override

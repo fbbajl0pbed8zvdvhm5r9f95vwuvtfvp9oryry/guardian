@@ -193,7 +193,7 @@ public class BreezeJumpTask extends MultiTickTask<BreezeEntity> {
         RaycastContext raycastContext = new RaycastContext(
             pos, pos.offset(Direction.DOWN, 10.0), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, breeze
         );
-        HitResult hitResult = breeze.getWorld().raycast(raycastContext);
+        HitResult hitResult = breeze.getEntityWorld().raycast(raycastContext);
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             return BlockPos.ofFloored(hitResult.getPos()).up();
         }
@@ -201,7 +201,7 @@ public class BreezeJumpTask extends MultiTickTask<BreezeEntity> {
         RaycastContext raycastContext2 = new RaycastContext(
             pos, pos.offset(Direction.UP, 10.0), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, breeze
         );
-        HitResult hitResult2 = breeze.getWorld().raycast(raycastContext2);
+        HitResult hitResult2 = breeze.getEntityWorld().raycast(raycastContext2);
         return hitResult2.getType() == HitResult.Type.BLOCK ? BlockPos.ofFloored(hitResult2.getPos()).up() : null;
     }
 

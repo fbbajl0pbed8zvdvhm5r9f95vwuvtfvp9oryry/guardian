@@ -16,7 +16,7 @@ public class PathContext {
 
     public PathContext(CollisionView world, MobEntity entity) {
         this.world = world;
-        if (entity.getWorld() instanceof ServerWorld serverWorld) {
+        if (entity.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.nodeTypeCache = serverWorld.getPathNodeTypeCache();
         } else {
             this.nodeTypeCache = null;

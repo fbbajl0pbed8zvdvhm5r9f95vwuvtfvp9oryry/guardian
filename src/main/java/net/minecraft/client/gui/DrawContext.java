@@ -3,6 +3,7 @@ package net.minecraft.client.gui;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
@@ -89,6 +90,7 @@ public class DrawContext {
     private final GuiRenderState state;
     @Nullable
     private Runnable tooltipDrawer;
+    private final List<DrawContext.class_11731> field_62001 = new ArrayList<>();
 
     private DrawContext(MinecraftClient minecraftClient, Matrix3x2fStack matrices, GuiRenderState guiRenderState) {
         this.client = minecraftClient;
@@ -194,8 +196,8 @@ public class DrawContext {
     }
 
     public void drawSelection(int x1, int y1, int x2, int y2) {
-        this.fill(RenderPipelines.GUI_INVERT, x1, y1, x2, y2, -1);
-        this.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, x1, y1, x2, y2, -16776961);
+        this.fill(RenderPipelines.GUI_INVERT, x1, y1, x2, y2, Colors.WHITE);
+        this.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, x1, y1, x2, y2, Colors.BLUE);
     }
 
     public void drawCenteredTextWithShadow(TextRenderer textRenderer, String text, int centerX, int y, int color) {
@@ -261,11 +263,8 @@ public class DrawContext {
         this.drawText(textRenderer, text, x, y, color, true);
     }
 
-    public void drawBorder(int x, int y, int width, int height, int color) {
-        this.fill(x, y, x + width, y + 1, color);
-        this.fill(x, y + height - 1, x + width, y + height, color);
-        this.fill(x, y + 1, x + 1, y + height - 1, color);
-        this.fill(x + width - 1, y + 1, x + width, y + height - 1, color);
+    public void method_73198(int i, int j, int k, int l, int m) {
+        this.field_62001.add(new DrawContext.class_11731(i, j, k, l, m));
     }
 
     public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
@@ -680,7 +679,7 @@ public class DrawContext {
     }
 
     public void drawItem(LivingEntity entity, ItemStack stack, int x, int y, int seed) {
-        this.drawItem(entity, entity.getWorld(), stack, x, y, seed);
+        this.drawItem(entity, entity.getEntityWorld(), stack, x, y, seed);
     }
 
     private void drawItem(@Nullable LivingEntity entity, @Nullable World world, ItemStack stack, int x, int y, int seed) {
@@ -825,7 +824,17 @@ public class DrawContext {
         this.matrices.popMatrix();
     }
 
-    public void renderTooltip() {
+    public void method_73199() {
+        if (!this.field_62001.isEmpty()) {
+            this.createNewRootLayer();
+
+            for (DrawContext.class_11731 record : this.field_62001) {
+                record.method_73200(this);
+            }
+
+            this.field_62001.clear();
+        }
+
         if (this.tooltipDrawer != null) {
             this.createNewRootLayer();
             this.tooltipDrawer.run();
@@ -837,7 +846,7 @@ public class DrawContext {
         if (stack.isItemBarVisible()) {
             int i = x + 2;
             int j = y + 13;
-            this.fill(RenderPipelines.GUI, i, j, i + 13, j + 2, -16777216);
+            this.fill(RenderPipelines.GUI, i, j, i + 13, j + 2, Colors.BLACK);
             this.fill(RenderPipelines.GUI, i, j, i + stack.getItemBarStep(), j + 1, ColorHelper.fullAlpha(stack.getItemBarColor()));
         }
     }
@@ -1009,6 +1018,16 @@ public class DrawContext {
 
         public boolean contains(int x, int y) {
             return this.stack.isEmpty() ? true : this.stack.peek().contains(x, y);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record class_11731(int x, int y, int width, int height, int color) {
+        public void method_73200(DrawContext drawContext) {
+            drawContext.fill(this.x, this.y, this.x + this.width, this.y + 1, this.color);
+            drawContext.fill(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.color);
+            drawContext.fill(this.x, this.y + 1, this.x + 1, this.y + this.height - 1, this.color);
+            drawContext.fill(this.x + this.width - 1, this.y + 1, this.x + this.width, this.y + this.height - 1, this.color);
         }
     }
 }

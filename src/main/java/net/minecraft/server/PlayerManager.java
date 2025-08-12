@@ -139,7 +139,7 @@ public abstract class PlayerManager {
         Optional<PlayerConfigEntry> optional = nameToIdCache.getByUuid(playerConfigEntry.id());
         String string = optional.map(PlayerConfigEntry::name).orElse(playerConfigEntry.name());
         nameToIdCache.add(playerConfigEntry);
-        ServerWorld serverWorld = player.getWorld();
+        ServerWorld serverWorld = player.getEntityWorld();
         String string2 = connection.getAddressAsString(this.server.shouldLogIps());
         LOGGER.info(
             "{}[{}] logged in with entity id {} at ({}, {}, {})",
@@ -291,7 +291,7 @@ public abstract class PlayerManager {
     }
 
     public void remove(ServerPlayerEntity player) {
-        ServerWorld serverWorld = player.getWorld();
+        ServerWorld serverWorld = player.getEntityWorld();
         player.incrementStat(Stats.LEAVE_GAME);
         this.savePlayerData(player);
         if (player.hasVehicle()) {
@@ -378,7 +378,7 @@ public abstract class PlayerManager {
 
     public ServerPlayerEntity respawnPlayer(ServerPlayerEntity player, boolean alive, Entity.RemovalReason removalReason) {
         this.players.remove(player);
-        player.getWorld().removePlayer(player, removalReason);
+        player.getEntityWorld().removePlayer(player, removalReason);
         TeleportTarget teleportTarget = player.getRespawnTarget(!alive, TeleportTarget.NO_OP);
         ServerWorld serverWorld = teleportTarget.world();
         ServerPlayerEntity serverPlayerEntity = new ServerPlayerEntity(this.server, serverWorld, player.getGameProfile(), player.getClientOptions());
@@ -402,7 +402,7 @@ public abstract class PlayerManager {
         }
 
         byte b = alive ? PlayerRespawnS2CPacket.KEEP_ATTRIBUTES : 0;
-        ServerWorld serverWorld2 = serverPlayerEntity.getWorld();
+        ServerWorld serverWorld2 = serverPlayerEntity.getEntityWorld();
         WorldProperties worldProperties = serverWorld2.getLevelProperties();
         serverPlayerEntity.networkHandler.sendPacket(new PlayerRespawnS2CPacket(serverPlayerEntity.createCommonPlayerSpawnInfo(serverWorld2), b));
         serverPlayerEntity.networkHandler
@@ -480,7 +480,7 @@ public abstract class PlayerManager {
 
     public void sendToDimension(Packet<?> packet, RegistryKey<World> dimension) {
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
-            if (serverPlayerEntity.getWorld().getRegistryKey() == dimension) {
+            if (serverPlayerEntity.getEntityWorld().getRegistryKey() == dimension) {
                 serverPlayerEntity.networkHandler.sendPacket(packet);
             }
         }
@@ -590,7 +590,7 @@ public abstract class PlayerManager {
     public void sendToAround(@Nullable PlayerEntity player, double x, double y, double z, double distance, RegistryKey<World> worldKey, Packet<?> packet) {
         for (int i = 0; i < this.players.size(); i++) {
             ServerPlayerEntity serverPlayerEntity = this.players.get(i);
-            if (serverPlayerEntity != player && serverPlayerEntity.getWorld().getRegistryKey() == worldKey) {
+            if (serverPlayerEntity != player && serverPlayerEntity.getEntityWorld().getRegistryKey() == worldKey) {
                 double d = x - serverPlayerEntity.getX();
                 double e = y - serverPlayerEntity.getY();
                 double f = z - serverPlayerEntity.getZ();

@@ -231,13 +231,13 @@ public class FrogBrain {
     }
 
     private static <E extends MobEntity> boolean shouldJumpTo(E frog, BlockPos pos) {
-        World world = frog.getWorld();
+        World world = frog.getEntityWorld();
         BlockPos blockPos = pos.down();
         if (world.getFluidState(pos).isEmpty() && world.getFluidState(blockPos).isEmpty() && world.getFluidState(pos.up()).isEmpty()) {
             BlockState blockState = world.getBlockState(pos);
             BlockState blockState2 = world.getBlockState(blockPos);
             if (!blockState.isIn(BlockTags.FROG_PREFER_JUMP_TO) && !blockState2.isIn(BlockTags.FROG_PREFER_JUMP_TO)) {
-                PathContext pathContext = new PathContext(frog.getWorld(), frog);
+                PathContext pathContext = new PathContext(frog.getEntityWorld(), frog);
                 PathNodeType pathNodeType = LandPathNodeMaker.getLandNodeType(pathContext, pos.mutableCopy());
                 PathNodeType pathNodeType2 = LandPathNodeMaker.getLandNodeType(pathContext, blockPos.mutableCopy());
                 return pathNodeType != PathNodeType.TRAPDOOR && (!blockState.isAir() || pathNodeType2 != PathNodeType.TRAPDOOR)

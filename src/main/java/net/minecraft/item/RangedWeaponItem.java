@@ -68,7 +68,7 @@ public abstract class RangedWeaponItem extends Item {
                     itemStack,
                     projectile -> this.shoot(shooter, projectile, l, speed, divergence, k, target)
                 );
-                stack.damage(this.getWeaponStackDamage(itemStack), shooter, LivingEntity.getSlotForHand(hand));
+                stack.damage(this.getWeaponStackDamage(itemStack), shooter, hand.method_73186());
                 if (stack.isEmpty()) {
                     break;
                 }
@@ -99,7 +99,7 @@ public abstract class RangedWeaponItem extends Item {
             return List.of();
         }
 
-        int i = shooter.getWorld() instanceof ServerWorld serverWorld ? EnchantmentHelper.getProjectileCount(serverWorld, stack, shooter, 1) : 1;
+        int i = shooter.getEntityWorld() instanceof ServerWorld serverWorld ? EnchantmentHelper.getProjectileCount(serverWorld, stack, shooter, 1) : 1;
         List<ItemStack> list = new ArrayList<>(i);
         ItemStack itemStack = projectileStack.copy();
 
@@ -114,7 +114,7 @@ public abstract class RangedWeaponItem extends Item {
     }
 
     protected static ItemStack getProjectile(ItemStack stack, ItemStack projectileStack, LivingEntity shooter, boolean multishot) {
-        int i = !multishot && !shooter.isInCreativeMode() && shooter.getWorld() instanceof ServerWorld serverWorld
+        int i = !multishot && !shooter.isInCreativeMode() && shooter.getEntityWorld() instanceof ServerWorld serverWorld
             ? EnchantmentHelper.getAmmoUse(serverWorld, stack, projectileStack, 1)
             : 0;
         if (i > projectileStack.getCount()) {

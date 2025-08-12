@@ -95,9 +95,9 @@ public class BlazeEntity extends HostileEntity {
             this.setVelocity(this.getVelocity().multiply(1.0, 0.6, 1.0));
         }
 
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             if (this.random.nextInt(24) == 0 && !this.isSilent()) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSoundClient(
                         this.getX() + 0.5,
                         this.getY() + 0.5,
@@ -111,7 +111,7 @@ public class BlazeEntity extends HostileEntity {
             }
 
             for (int i = 0; i < 2; i++) {
-                this.getWorld()
+                this.getEntityWorld()
                     .addParticleClient(ParticleTypes.LARGE_SMOKE, this.getParticleX(0.5), this.getRandomBodyY(), this.getParticleZ(0.5), 0.0, 0.0, 0.0);
             }
         }
@@ -239,16 +239,16 @@ public class BlazeEntity extends HostileEntity {
                         if (this.fireballsFired > 1) {
                             double h = Math.sqrt(Math.sqrt(d)) * 0.5;
                             if (!this.blaze.isSilent()) {
-                                this.blaze.getWorld().syncWorldEvent(null, WorldEvents.BLAZE_SHOOTS, this.blaze.getBlockPos(), 0);
+                                this.blaze.getEntityWorld().syncWorldEvent(null, WorldEvents.BLAZE_SHOOTS, this.blaze.getBlockPos(), 0);
                             }
 
                             for (int i = 0; i < 1; i++) {
                                 Vec3d vec3d = new Vec3d(
                                     this.blaze.getRandom().nextTriangular(e, 2.297 * h), f, this.blaze.getRandom().nextTriangular(g, 2.297 * h)
                                 );
-                                SmallFireballEntity smallFireballEntity = new SmallFireballEntity(this.blaze.getWorld(), this.blaze, vec3d.normalize());
+                                SmallFireballEntity smallFireballEntity = new SmallFireballEntity(this.blaze.getEntityWorld(), this.blaze, vec3d.normalize());
                                 smallFireballEntity.setPosition(smallFireballEntity.getX(), this.blaze.getBodyY(0.5) + 0.5, smallFireballEntity.getZ());
-                                this.blaze.getWorld().spawnEntity(smallFireballEntity);
+                                this.blaze.getEntityWorld().spawnEntity(smallFireballEntity);
                             }
                         }
                     }

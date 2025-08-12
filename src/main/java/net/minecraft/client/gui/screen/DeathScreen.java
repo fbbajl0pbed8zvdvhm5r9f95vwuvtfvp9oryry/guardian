@@ -147,7 +147,7 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         if (this.message != null && mouseY > 85.0 && mouseY < 85 + 9) {
             Style style = this.getTextComponentUnderMouse((int)mouseX);
             if (style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl) {
@@ -155,12 +155,17 @@ public class DeathScreen extends Screen {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, bl);
+        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
     }
 
     @Override
     public boolean shouldPause() {
         return false;
+    }
+
+    @Override
+    public boolean keepOpenThroughPortal() {
+        return true;
     }
 
     @Override

@@ -2,12 +2,11 @@ package net.minecraft.util;
 
 import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public interface HeldItemContext {
-    World getWorld();
+    World getEntityWorld();
 
     Vec3d getPos();
 
@@ -18,11 +17,31 @@ public interface HeldItemContext {
         return null;
     }
 
-    static HeldItemContext of(Vec3d pos, Direction facing, World world) {
-        return new HeldItemContext.Simple(pos, Direction.getHorizontalDegreesOrThrow(facing), world);
+    static HeldItemContext method_73190(HeldItemContext heldItemContext, Vec3d vec3d) {
+        return new HeldItemContext.class_11726(heldItemContext, vec3d);
     }
 
-    record Simple(Vec3d getPos, float getBodyYaw, World getWorld) implements HeldItemContext {
+    record class_11726(HeldItemContext owner, Vec3d offset) implements HeldItemContext {
+        @Override
+        public World getEntityWorld() {
+            return this.owner.getEntityWorld();
+        }
+
+        @Override
+        public Vec3d getPos() {
+            return this.owner.getPos().add(this.offset);
+        }
+
+        @Override
+        public float getBodyYaw() {
+            return this.owner.getBodyYaw();
+        }
+
+        @Nullable
+        @Override
+        public LivingEntity getEntity() {
+            return this.owner.getEntity();
+        }
     }
 }
 

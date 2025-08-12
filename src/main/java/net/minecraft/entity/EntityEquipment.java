@@ -50,7 +50,7 @@ public class EntityEquipment {
         for (Entry<EquipmentSlot, ItemStack> entry : this.map.entrySet()) {
             ItemStack itemStack = entry.getValue();
             if (!itemStack.isEmpty()) {
-                itemStack.inventoryTick(entity.getWorld(), entity, entry.getKey());
+                itemStack.inventoryTick(entity.getEntityWorld(), entity, entry.getKey());
             }
         }
     }

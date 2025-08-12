@@ -325,7 +325,7 @@ public class ItemModelGenerator {
         return ItemModels.select(
             new DisplayContextProperty(),
             inHandModel,
-            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), model)
+            ItemModels.switchCase(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), model)
         );
     }
 

@@ -61,7 +61,7 @@ public class NoPenaltyTargeting {
      */
     @Nullable
     public static Vec3d findFrom(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d start) {
-        Vec3d vec3d = entity.comp_4424().subtract(start);
+        Vec3d vec3d = entity.getPos().subtract(start);
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
         return FuzzyPositions.guessBestPathTarget(entity, () -> {
             BlockPos blockPos = FuzzyPositions.localFuzz(entity.getRandom(), horizontalRange, verticalRange, 0, vec3d.x, vec3d.z, (float) (Math.PI / 2));

@@ -72,7 +72,8 @@ public abstract class AnimalEntity extends PassiveEntity {
                 double d = this.random.nextGaussian() * 0.02;
                 double e = this.random.nextGaussian() * 0.02;
                 double f = this.random.nextGaussian() * 0.02;
-                this.getWorld().addParticleClient(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+                this.getEntityWorld()
+                    .addParticleClient(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
             }
         }
     }
@@ -147,7 +148,7 @@ public abstract class AnimalEntity extends PassiveEntity {
                 return ActionResult.SUCCESS;
             }
 
-            if (this.getWorld().isClient()) {
+            if (this.getEntityWorld().isClient()) {
                 return ActionResult.CONSUME;
             }
         }
@@ -168,7 +169,7 @@ public abstract class AnimalEntity extends PassiveEntity {
             this.lovingPlayer = new LazyEntityReference<>(serverPlayerEntity);
         }
 
-        this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_BREEDING_PARTICLES);
+        this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_BREEDING_PARTICLES);
     }
 
     public void setLoveTicks(int loveTicks) {
@@ -181,7 +182,7 @@ public abstract class AnimalEntity extends PassiveEntity {
 
     @Nullable
     public ServerPlayerEntity getLovingPlayer() {
-        return LazyEntityReference.resolve(this.lovingPlayer, this.getWorld()::getPlayerByUuid, ServerPlayerEntity.class);
+        return LazyEntityReference.resolve(this.lovingPlayer, this.getEntityWorld()::getPlayerByUuid, ServerPlayerEntity.class);
     }
 
     public boolean isInLove() {
@@ -232,7 +233,8 @@ public abstract class AnimalEntity extends PassiveEntity {
                 double d = this.random.nextGaussian() * 0.02;
                 double e = this.random.nextGaussian() * 0.02;
                 double f = this.random.nextGaussian() * 0.02;
-                this.getWorld().addParticleClient(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+                this.getEntityWorld()
+                    .addParticleClient(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
             }
         } else {
             super.handleStatus(status);

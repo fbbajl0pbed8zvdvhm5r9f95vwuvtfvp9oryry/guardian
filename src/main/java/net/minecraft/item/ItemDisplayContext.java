@@ -14,7 +14,8 @@ public enum ItemDisplayContext implements StringIdentifiable {
     HEAD(5, "head"),
     GUI(6, "gui"),
     GROUND(7, "ground"),
-    FIXED(8, "fixed");
+    FIXED(8, "fixed"),
+    ON_SHELF(9, "on_shelf");
 
     public static final Codec<ItemDisplayContext> CODEC = StringIdentifiable.createCodec(ItemDisplayContext::values);
     public static final IntFunction<ItemDisplayContext> FROM_INDEX = ValueLists.createIndexToValueFunction(

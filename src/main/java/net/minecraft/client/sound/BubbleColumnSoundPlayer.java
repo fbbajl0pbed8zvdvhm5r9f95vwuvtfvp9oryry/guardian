@@ -22,7 +22,7 @@ public class BubbleColumnSoundPlayer implements ClientPlayerTickable {
 
     @Override
     public void tick() {
-        World world = this.player.getWorld();
+        World world = this.player.getEntityWorld();
         BlockState blockState = world.getStatesInBoxIfLoaded(this.player.getBoundingBox().expand(0.0, -0.4F, 0.0).contract(1.0E-6))
             .filter(state -> state.isOf(Blocks.BUBBLE_COLUMN))
             .findFirst()

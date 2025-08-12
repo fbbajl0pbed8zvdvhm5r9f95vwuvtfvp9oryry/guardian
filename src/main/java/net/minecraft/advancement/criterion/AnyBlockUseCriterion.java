@@ -23,7 +23,7 @@ public class AnyBlockUseCriterion extends AbstractCriterion<AnyBlockUseCriterion
     }
 
     public void trigger(ServerPlayerEntity player, BlockPos pos, ItemStack stack) {
-        ServerWorld serverWorld = player.getWorld();
+        ServerWorld serverWorld = player.getEntityWorld();
         BlockState blockState = serverWorld.getBlockState(pos);
         LootWorldContext lootWorldContext = new LootWorldContext.Builder(serverWorld)
             .add(LootContextParameters.ORIGIN, pos.toCenterPos())

@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity.command;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -44,7 +45,9 @@ public class ShadowPiecesCommandRenderer {
 
     private static void vertex(Matrix4f matrix, VertexConsumer vertexConsumer, int color, float x, float y, float z, float u, float v) {
         Vector3f vector3f = matrix.transformPosition(x, y, z, new Vector3f());
-        vertexConsumer.vertex(vector3f.x(), vector3f.y(), vector3f.z(), color, u, v, OverlayTexture.DEFAULT_UV, 15728880, 0.0F, 1.0F, 0.0F);
+        vertexConsumer.vertex(
+            vector3f.x(), vector3f.y(), vector3f.z(), color, u, v, OverlayTexture.DEFAULT_UV, LightmapTextureManager.MAX_LIGHT_COORDINATE, 0.0F, 1.0F, 0.0F
+        );
     }
 }
 

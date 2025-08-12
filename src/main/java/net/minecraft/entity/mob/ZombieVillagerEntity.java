@@ -112,7 +112,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     }
 
     private VillagerData createVillagerData() {
-        World world = this.getWorld();
+        World world = this.getEntityWorld();
         Optional<RegistryEntry.Reference<VillagerProfession>> optional = Registries.VILLAGER_PROFESSION.getRandom(this.random);
         VillagerData villagerData = VillagerEntity.createVillagerData()
             .withType(world.getRegistryManager(), VillagerType.forBiome(world.getBiome(this.getBlockPos())));
@@ -125,11 +125,11 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient() && this.isAlive() && this.isConverting()) {
+        if (!this.getEntityWorld().isClient() && this.isAlive() && this.isConverting()) {
             int i = this.getConversionRate();
             this.conversionTimer -= i;
             if (this.conversionTimer <= 0) {
-                this.finishConversion((ServerWorld)this.getWorld());
+                this.finishConversion((ServerWorld)this.getEntityWorld());
             }
         }
 
@@ -142,7 +142,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         if (itemStack.isOf(Items.GOLDEN_APPLE)) {
             if (this.hasStatusEffect(StatusEffects.WEAKNESS)) {
                 itemStack.decrementUnlessCreative(1, player);
-                if (!this.getWorld().isClient()) {
+                if (!this.getEntityWorld().isClient()) {
                     this.setConverting(player.getUuid(), this.random.nextInt(2401) + 3600);
                 }
 
@@ -174,15 +174,15 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         this.conversionTimer = delay;
         this.getDataTracker().set(CONVERTING, true);
         this.removeStatusEffect(StatusEffects.WEAKNESS);
-        this.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, delay, Math.min(this.getWorld().getDifficulty().getId() - 1, 0)));
-        this.getWorld().sendEntityStatus(this, EntityStatuses.PLAY_CURE_ZOMBIE_VILLAGER_SOUND);
+        this.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, delay, Math.min(this.getEntityWorld().getDifficulty().getId() - 1, 0)));
+        this.getEntityWorld().sendEntityStatus(this, EntityStatuses.PLAY_CURE_ZOMBIE_VILLAGER_SOUND);
     }
 
     @Override
     public void handleStatus(byte status) {
         if (status == EntityStatuses.PLAY_CURE_ZOMBIE_VILLAGER_SOUND) {
             if (!this.isSilent()) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSoundClient(
                         this.getX(),
                         this.getEyeY(),
@@ -253,7 +253,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
             for (int k = (int)this.getX() - 4; k < (int)this.getX() + 4 && j < 14; k++) {
                 for (int l = (int)this.getY() - 4; l < (int)this.getY() + 4 && j < 14; l++) {
                     for (int m = (int)this.getZ() - 4; m < (int)this.getZ() + 4 && j < 14; m++) {
-                        BlockState blockState = this.getWorld().getBlockState(mutable.set(k, l, m));
+                        BlockState blockState = this.getEntityWorld().getBlockState(mutable.set(k, l, m));
                         if (blockState.isOf(Blocks.IRON_BARS) || blockState.getBlock() instanceof BedBlock) {
                             if (this.random.nextFloat() < 0.3F) {
                                 i++;

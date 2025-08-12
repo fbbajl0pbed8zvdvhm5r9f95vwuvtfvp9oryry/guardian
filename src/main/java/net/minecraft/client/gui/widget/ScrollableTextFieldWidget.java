@@ -31,9 +31,9 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
-        boolean bl2 = this.checkScrollbarDragged(mouseX, mouseY, button);
-        return super.mouseClicked(mouseX, mouseY, button, bl) || bl2;
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+        boolean bl = this.checkScrollbarDragged(mouseX, mouseY, button);
+        return super.mouseClicked(mouseX, mouseY, button, doubleClick) || bl;
     }
 
     @Override

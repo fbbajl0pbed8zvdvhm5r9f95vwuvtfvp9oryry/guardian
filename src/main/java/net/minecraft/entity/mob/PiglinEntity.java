@@ -251,7 +251,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
         ActionResult actionResult = super.interactMob(player, hand);
         if (actionResult.isAccepted()) {
             return actionResult;
-        } else if (this.getWorld() instanceof ServerWorld serverWorld) {
+        } else if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             return PiglinBrain.playerInteract(serverWorld, this, player, hand);
         } else {
             boolean bl = PiglinBrain.isWillingToTrade(this, player.getStackInHand(hand)) && this.getActivity() != PiglinActivity.ADMIRING_ITEM;
@@ -267,7 +267,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     @Override
     public void setBaby(boolean baby) {
         this.getDataTracker().set(BABY, baby);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             EntityAttributeInstance entityAttributeInstance = this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
             entityAttributeInstance.removeModifier(BABY_SPEED_BOOST.id());
             if (baby) {
@@ -452,7 +452,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.getWorld().isClient() ? null : PiglinBrain.getCurrentActivitySound(this).orElse(null);
+        return this.getEntityWorld().isClient() ? null : PiglinBrain.getCurrentActivitySound(this).orElse(null);
     }
 
     @Override

@@ -117,13 +117,13 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             return true;
         }
 
-        if (!this.getWorld().isSpaceEmpty(this)) {
+        if (!this.getEntityWorld().isSpaceEmpty(this)) {
             return false;
         }
 
-        BlockState blockState = this.getWorld().getBlockState(this.attachedBlockPos.offset(this.getHorizontalFacing().getOpposite()));
+        BlockState blockState = this.getEntityWorld().getBlockState(this.attachedBlockPos.offset(this.getHorizontalFacing().getOpposite()));
         return blockState.isSolid() || this.getHorizontalFacing().getAxis().isHorizontal() && AbstractRedstoneGateBlock.isRedstoneGate(blockState)
-            ? this.getWorld().getOtherEntities(this, this.getBoundingBox(), PREDICATE).isEmpty()
+            ? this.getEntityWorld().getOtherEntities(this, this.getBoundingBox(), PREDICATE).isEmpty()
             : false;
     }
 
@@ -238,7 +238,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     private void removeFromFrame(ItemStack stack) {
         MapIdComponent mapIdComponent = this.getMapId(stack);
         if (mapIdComponent != null) {
-            MapState mapState = FilledMapItem.getMapState(mapIdComponent, this.getWorld());
+            MapState mapState = FilledMapItem.getMapState(mapIdComponent, this.getEntityWorld());
             if (mapState != null) {
                 mapState.removeFrame(this.attachedBlockPos, this.getId());
             }
@@ -276,7 +276,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         }
 
         if (update && this.attachedBlockPos != null) {
-            this.getWorld().updateComparators(this.attachedBlockPos, Blocks.AIR);
+            this.getEntityWorld().updateComparators(this.attachedBlockPos, Blocks.AIR);
         }
     }
 
@@ -316,7 +316,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     private void setRotation(int value, boolean updateComparators) {
         this.getDataTracker().set(ROTATION, value % 8);
         if (updateComparators && this.attachedBlockPos != null) {
-            this.getWorld().updateComparators(this.attachedBlockPos, Blocks.AIR);
+            this.getEntityWorld().updateComparators(this.attachedBlockPos, Blocks.AIR);
         }
     }
 
@@ -361,10 +361,10 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             return ActionResult.PASS;
         }
 
-        if (!player.getWorld().isClient()) {
+        if (!player.getEntityWorld().isClient()) {
             if (!bl) {
                 if (bl2 && !this.isRemoved()) {
-                    MapState mapState = FilledMapItem.getMapState(itemStack, this.getWorld());
+                    MapState mapState = FilledMapItem.getMapState(itemStack, this.getEntityWorld());
                     if (mapState != null && mapState.decorationCountNotLessThan(256)) {
                         return ActionResult.FAIL;
                     }
@@ -417,7 +417,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public float comp_4425() {
+    public float getBodyYaw() {
         Direction direction = this.getHorizontalFacing();
         int i = direction.getAxis().isVertical() ? 90 * direction.getDirection().offset() : 0;
         return MathHelper.wrapDegrees(180 + direction.getHorizontalQuarterTurns() * 90 + this.getRotation() * 45 + i);

@@ -30,7 +30,7 @@ public record EntityPosition(Vec3d position, Vec3d deltaMovement, float yaw, flo
                 entity.getInterpolator().getLerpedYaw(),
                 entity.getInterpolator().getLerpedPitch()
             )
-            : new EntityPosition(entity.comp_4424(), entity.getMovement(), entity.getYaw(), entity.getPitch());
+            : new EntityPosition(entity.getPos(), entity.getMovement(), entity.getYaw(), entity.getPitch());
     }
 
     public EntityPosition withRotation(float yaw, float pitch) {

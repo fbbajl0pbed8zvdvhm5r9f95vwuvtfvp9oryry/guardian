@@ -158,7 +158,7 @@ public class NetherPortalBlock extends Block implements Portal {
             );
             postDimensionTransition = TeleportTarget.SEND_TRAVEL_THROUGH_PORTAL_PACKET.then(entityx -> entityx.addPortalChunkTicketAt(blockPos));
         } else {
-            Direction.Axis axis = entity.getWorld().getBlockState(pos).getOrEmpty(AXIS).orElse(Direction.Axis.X);
+            Direction.Axis axis = entity.getEntityWorld().getBlockState(pos).getOrEmpty(AXIS).orElse(Direction.Axis.X);
             Optional<BlockLocating.Rectangle> optional2 = world.getPortalForcer().createPortal(scaledPos, axis);
             if (optional2.isEmpty()) {
                 LOGGER.error("Unable to create a portal, likely target out of worldborder");
@@ -179,13 +179,13 @@ public class NetherPortalBlock extends Block implements Portal {
         ServerWorld world,
         TeleportTarget.PostDimensionTransition postDimensionTransition
     ) {
-        BlockState blockState = entity.getWorld().getBlockState(pos);
+        BlockState blockState = entity.getEntityWorld().getBlockState(pos);
         Direction.Axis axis;
         Vec3d vec3d;
         if (blockState.contains(Properties.HORIZONTAL_AXIS)) {
             axis = blockState.get(Properties.HORIZONTAL_AXIS);
             BlockLocating.Rectangle rectangle = BlockLocating.getLargestRectangle(
-                pos, axis, 21, Direction.Axis.Y, 21, posx -> entity.getWorld().getBlockState(posx) == blockState
+                pos, axis, 21, Direction.Axis.Y, 21, posx -> entity.getEntityWorld().getBlockState(posx) == blockState
             );
             vec3d = entity.positionInPortal(axis, rectangle);
         } else {

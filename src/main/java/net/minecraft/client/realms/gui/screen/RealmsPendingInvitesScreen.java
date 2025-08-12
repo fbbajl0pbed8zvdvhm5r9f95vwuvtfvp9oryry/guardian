@@ -191,9 +191,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             RealmsAcceptRejectButton.handleClick(RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, this, this.buttons, button, mouseX, mouseY);
-            return super.mouseClicked(mouseX, mouseY, button, bl);
+            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
 
         private void renderPendingInvitationItem(DrawContext context, PendingInvite invite, int x, int y, int mouseX, int mouseY) {

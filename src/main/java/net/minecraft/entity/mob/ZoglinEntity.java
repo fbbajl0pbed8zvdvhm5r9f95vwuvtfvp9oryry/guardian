@@ -256,7 +256,7 @@ public class ZoglinEntity extends HostileEntity implements Hoglin {
     @Override
     public void setBaby(boolean baby) {
         this.getDataTracker().set(BABY, baby);
-        if (!this.getWorld().isClient() && baby) {
+        if (!this.getEntityWorld().isClient() && baby) {
             this.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE).setBaseValue(0.5);
         }
     }
@@ -292,7 +292,7 @@ public class ZoglinEntity extends HostileEntity implements Hoglin {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             return null;
         } else {
             return this.brain.hasMemoryModule(MemoryModuleType.ATTACK_TARGET) ? SoundEvents.ENTITY_ZOGLIN_ANGRY : SoundEvents.ENTITY_ZOGLIN_AMBIENT;

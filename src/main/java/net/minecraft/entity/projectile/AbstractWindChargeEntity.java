@@ -71,7 +71,7 @@ public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity
     @Override
     protected void onEntityHit(EntityHitResult entityHitResult) {
         super.onEntityHit(entityHitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             LivingEntity livingEntity2 = this.getOwner() instanceof LivingEntity livingEntity ? livingEntity : null;
             Entity entity = entityHitResult.getEntity();
             if (livingEntity2 != null) {
@@ -83,7 +83,7 @@ public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity
                 EnchantmentHelper.onTargetDamaged(serverWorld, livingEntity3, damageSource);
             }
 
-            this.createExplosion(this.comp_4424());
+            this.createExplosion(this.getPos());
         }
     }
 
@@ -96,7 +96,7 @@ public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
         super.onBlockHit(blockHitResult);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             Vec3i vec3i = blockHitResult.getSide().getVector();
             Vec3d vec3d = Vec3d.of(vec3i).multiply(0.25, 0.25, 0.25);
             Vec3d vec3d2 = blockHitResult.getPos().add(vec3d);
@@ -108,7 +108,7 @@ public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.discard();
         }
     }
@@ -141,8 +141,8 @@ public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient() && this.getBlockY() > this.getWorld().getTopYInclusive() + 30) {
-            this.createExplosion(this.comp_4424());
+        if (!this.getEntityWorld().isClient() && this.getBlockY() > this.getEntityWorld().getTopYInclusive() + 30) {
+            this.createExplosion(this.getPos());
             this.discard();
         } else {
             super.tick();

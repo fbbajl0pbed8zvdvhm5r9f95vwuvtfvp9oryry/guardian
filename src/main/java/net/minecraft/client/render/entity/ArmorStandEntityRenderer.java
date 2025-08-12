@@ -64,7 +64,7 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
         armorStandEntityRenderState.rightArmRotation = armorStandEntity.getRightArmRotation();
         armorStandEntityRenderState.leftLegRotation = armorStandEntity.getLeftLegRotation();
         armorStandEntityRenderState.rightLegRotation = armorStandEntity.getRightLegRotation();
-        armorStandEntityRenderState.timeSinceLastHit = (float)(armorStandEntity.getWorld().getTime() - armorStandEntity.lastHitTime) + f;
+        armorStandEntityRenderState.timeSinceLastHit = (float)(armorStandEntity.getEntityWorld().getTime() - armorStandEntity.lastHitTime) + f;
     }
 
     public void render(ArmorStandEntityRenderState armorStandEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {

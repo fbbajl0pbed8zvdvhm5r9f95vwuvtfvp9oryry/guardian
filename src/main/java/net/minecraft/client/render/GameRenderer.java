@@ -217,6 +217,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
 
     public void clearPostProcessor() {
         this.postProcessorId = null;
+        this.postProcessorEnabled = false;
     }
 
     public void togglePostProcessorEnabled() {
@@ -224,13 +225,19 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     }
 
     public void onCameraEntitySet(@Nullable Entity entity) {
-        this.postProcessorId = null;
-        if (entity instanceof CreeperEntity) {
-            this.setPostProcessor(Identifier.ofVanilla("creeper"));
-        } else if (entity instanceof SpiderEntity) {
-            this.setPostProcessor(Identifier.ofVanilla("spider"));
-        } else if (entity instanceof EndermanEntity) {
-            this.setPostProcessor(Identifier.ofVanilla("invert"));
+        switch (entity) {
+            case CreeperEntity creeperEntity:
+                this.setPostProcessor(Identifier.ofVanilla("creeper"));
+                break;
+            case SpiderEntity spiderEntity:
+                this.setPostProcessor(Identifier.ofVanilla("spider"));
+                break;
+            case EndermanEntity endermanEntity:
+                this.setPostProcessor(Identifier.ofVanilla("invert"));
+                break;
+            case null:
+            default:
+                this.clearPostProcessor();
         }
     }
 

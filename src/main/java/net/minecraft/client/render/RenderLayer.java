@@ -900,6 +900,8 @@ public abstract class RenderLayer extends RenderPhase {
         return false;
     }
 
+    public abstract RenderPipeline method_73243();
+
     public boolean hasCrumbling() {
         return this.hasCrumbling;
     }
@@ -965,6 +967,11 @@ public abstract class RenderLayer extends RenderPhase {
         @Override
         public VertexFormat.DrawMode getDrawMode() {
             return this.pipeline.getVertexFormatMode();
+        }
+
+        @Override
+        public RenderPipeline method_73243() {
+            return this.pipeline;
         }
 
         @Override

@@ -30,9 +30,9 @@ public class FireballEntity extends AbstractFireballEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             boolean bl = serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
-            this.getWorld().createExplosion(this, this.getX(), this.getY(), this.getZ(), this.explosionPower, bl, World.ExplosionSourceType.MOB);
+            this.getEntityWorld().createExplosion(this, this.getX(), this.getY(), this.getZ(), this.explosionPower, bl, World.ExplosionSourceType.MOB);
             this.discard();
         }
     }
@@ -40,7 +40,7 @@ public class FireballEntity extends AbstractFireballEntity {
     @Override
     protected void onEntityHit(EntityHitResult entityHitResult) {
         super.onEntityHit(entityHitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             Entity entity = entityHitResult.getEntity();
             Entity entity2 = this.getOwner();
             DamageSource damageSource = this.getDamageSources().fireball(this, entity2);

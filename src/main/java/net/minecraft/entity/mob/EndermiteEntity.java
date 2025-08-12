@@ -39,7 +39,7 @@ public class EndermiteEntity extends HostileEntity {
     @Override
     protected void initGoals() {
         this.goalSelector.add(1, new SwimGoal(this));
-        this.goalSelector.add(1, new PowderSnowJumpGoal(this, this.getWorld()));
+        this.goalSelector.add(1, new PowderSnowJumpGoal(this, this.getEntityWorld()));
         this.goalSelector.add(2, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.add(3, new WanderAroundFarGoal(this, 1.0));
         this.goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -107,9 +107,9 @@ public class EndermiteEntity extends HostileEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             for (int i = 0; i < 2; i++) {
-                this.getWorld()
+                this.getEntityWorld()
                     .addParticleClient(
                         ParticleTypes.PORTAL,
                         this.getParticleX(0.5),

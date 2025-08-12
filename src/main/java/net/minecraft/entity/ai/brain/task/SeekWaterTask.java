@@ -35,15 +35,15 @@ public class SeekWaterTask {
 
                     for (BlockPos blockPos4 : BlockPos.iterateOutwards(blockPos3, range, range, range)) {
                         if (blockPos4.getX() != blockPos3.getX() || blockPos4.getZ() != blockPos3.getZ()) {
-                            BlockState blockState = entity.getWorld().getBlockState(blockPos4.up());
-                            BlockState blockState2 = entity.getWorld().getBlockState(blockPos4);
+                            BlockState blockState = entity.getEntityWorld().getBlockState(blockPos4.up());
+                            BlockState blockState2 = entity.getEntityWorld().getBlockState(blockPos4);
                             if (blockState2.isOf(Blocks.WATER)) {
                                 if (blockState.isAir()) {
                                     blockPos = blockPos4.toImmutable();
                                     break;
                                 }
 
-                                if (blockPos2 == null && !blockPos4.isWithinDistance(entity.comp_4424(), 1.5)) {
+                                if (blockPos2 == null && !blockPos4.isWithinDistance(entity.getPos(), 1.5)) {
                                     blockPos2 = blockPos4.toImmutable();
                                 }
                             }

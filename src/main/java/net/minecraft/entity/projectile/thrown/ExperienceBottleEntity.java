@@ -39,7 +39,7 @@ public class ExperienceBottleEntity extends ThrownItemEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             serverWorld.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, this.getBlockPos(), -13083194);
             int i = 3 + serverWorld.random.nextInt(5) + serverWorld.random.nextInt(5);
             if (hitResult instanceof BlockHitResult blockHitResult) {

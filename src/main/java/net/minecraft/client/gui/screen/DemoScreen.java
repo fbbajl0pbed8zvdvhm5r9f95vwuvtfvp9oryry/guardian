@@ -66,8 +66,8 @@ public class DemoScreen extends Screen {
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;
         context.drawText(this.textRenderer, this.title, i, j, -14737633, false);
-        j = this.movementText.draw(context, i, j + 12, 12, -11579569);
-        this.fullWrappedText.draw(context, i, j + 20, 9, -14737633);
+        j = this.movementText.method_73212(context, MultilineText.class_11735.LEFT, i, j + 12, 12, false, -11579569);
+        this.fullWrappedText.method_73212(context, MultilineText.class_11735.LEFT, i, j + 20, 9, false, -14737633);
     }
 }
 

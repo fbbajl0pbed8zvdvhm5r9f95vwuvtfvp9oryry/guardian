@@ -215,11 +215,11 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     public void baseTick() {
         int i = this.getAir();
         super.baseTick();
-        if (!this.isAiDisabled() && this.getWorld() instanceof ServerWorld serverWorld) {
+        if (!this.isAiDisabled() && this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.tickAir(serverWorld, i);
         }
 
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.tickClient();
         }
     }
@@ -393,8 +393,8 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
         float f = this.getHealth();
         if (!this.isAiDisabled()
-            && this.getWorld().random.nextInt(3) == 0
-            && (this.getWorld().random.nextInt(3) < amount || f / this.getMaxHealth() < 0.5F)
+            && this.getEntityWorld().random.nextInt(3) == 0
+            && (this.getEntityWorld().random.nextInt(3) < amount || f / this.getMaxHealth() < 0.5F)
             && amount < f
             && this.isTouchingWater()
             && (source.getAttacker() != null || source.getSource() != null)

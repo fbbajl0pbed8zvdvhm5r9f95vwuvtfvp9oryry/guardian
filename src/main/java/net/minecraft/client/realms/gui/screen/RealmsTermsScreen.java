@@ -71,13 +71,13 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         if (this.onLink) {
             this.client.keyboard.setClipboard(Urls.REALMS_TERMS.toString());
             Util.getOperatingSystem().open(Urls.REALMS_TERMS);
             return true;
         } else {
-            return super.mouseClicked(mouseX, mouseY, button, bl);
+            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
     }
 

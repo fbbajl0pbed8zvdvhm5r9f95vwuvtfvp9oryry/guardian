@@ -54,13 +54,14 @@ public class LightmapTextureManager implements AutoCloseable {
         .putFloat()
         .putFloat()
         .putFloat()
-        .putInt()
         .putFloat()
         .putFloat()
         .putFloat()
         .putFloat()
         .putVec3()
+        .putVec3()
         .get();
+    private static final Vector3f ALTERNATE_SKY_LIGHT_COLOR = new Vector3f(0.9F, 0.2F, 1.0F);
     private final GpuTexture glTexture;
     private final GpuTextureView glTextureView;
     private boolean dirty;
@@ -119,42 +120,59 @@ public class LightmapTextureManager implements AutoCloseable {
             if (clientWorld != null) {
                 float f = clientWorld.getSkyBrightness(1.0F);
                 float g;
-                if (clientWorld.getLightningTicksLeft() > 0) {
-                    g = 1.0F;
+                Vector3f vector3f;
+                if (clientWorld.getDimensionEffects().hasAlternateSkyColor()) {
+                    vector3f = new Vector3f(0.99F, 1.12F, 1.0F);
+                    EndLightFlashManager endLightFlashManager = clientWorld.getEndLightFlashManager();
+                    if (endLightFlashManager != null) {
+                        g = endLightFlashManager.getSkyFactor(tickProgress);
+                    } else {
+                        g = 0.0F;
+                    }
                 } else {
-                    g = f * 0.95F + 0.05F;
+                    vector3f = new Vector3f(1.0F, 1.0F, 1.0F);
+                    if (clientWorld.getLightningTicksLeft() > 0) {
+                        g = 1.0F;
+                    } else {
+                        g = f * 0.95F + 0.05F;
+                    }
                 }
 
-                float i = this.client.options.getDarknessEffectScale().getValue().floatValue();
-                float j = this.client.player.getEffectFadeFactor(StatusEffects.DARKNESS, tickProgress) * i;
-                float k = this.getDarkness(this.client.player, j, tickProgress) * i;
-                float l = this.client.player.getUnderwaterVisibility();
-                float m;
+                float k = this.client.options.getDarknessEffectScale().getValue().floatValue();
+                float l = this.client.player.getEffectFadeFactor(StatusEffects.DARKNESS, tickProgress) * k;
+                float m = this.getDarkness(this.client.player, l, tickProgress) * k;
+                float n = this.client.player.getUnderwaterVisibility();
+                float o;
                 if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-                    m = GameRenderer.getNightVisionStrength(this.client.player, tickProgress);
-                } else if (l > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
-                    m = l;
+                    o = GameRenderer.getNightVisionStrength(this.client.player, tickProgress);
+                } else if (n > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
+                    o = n;
                 } else {
-                    m = 0.0F;
+                    o = 0.0F;
                 }
 
-                Vector3f vector3f = new Vector3f(f, f, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
-                float p = this.flickerIntensity + 1.5F;
-                float q = clientWorld.getDimension().ambientLight();
-                boolean bl = clientWorld.getDimensionEffects().shouldBrightenLighting();
-                float r = this.client.options.getGamma().getValue().floatValue();
+                Vector3f vector3f3;
+                if (clientWorld.getDimensionEffects().hasAlternateSkyColor()) {
+                    vector3f3 = ALTERNATE_SKY_LIGHT_COLOR;
+                } else {
+                    vector3f3 = new Vector3f(f, f, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
+                }
+
+                float r = this.flickerIntensity + 1.5F;
+                float s = clientWorld.getDimension().ambientLight();
+                float t = this.client.options.getGamma().getValue().floatValue();
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.buffer.getBlocking(), false, true)) {
                     Std140Builder.intoBuffer(mappedView.data())
-                        .putFloat(q)
+                        .putFloat(s)
                         .putFloat(g)
-                        .putFloat(p)
-                        .putInt(bl ? 1 : 0)
+                        .putFloat(r)
+                        .putFloat(o)
                         .putFloat(m)
-                        .putFloat(k)
                         .putFloat(this.renderer.getSkyDarkness(tickProgress))
-                        .putFloat(Math.max(0.0F, r - j))
+                        .putFloat(Math.max(0.0F, t - l))
+                        .putVec3(vector3f3)
                         .putVec3(vector3f);
                 }
 

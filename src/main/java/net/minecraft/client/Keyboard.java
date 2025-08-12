@@ -203,7 +203,7 @@ public class Keyboard {
                         String.format(
                             Locale.ROOT,
                             "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
-                            this.client.player.getWorld().getRegistryKey().getValue(),
+                            this.client.player.getEntityWorld().getRegistryKey().getValue(),
                             this.client.player.getX(),
                             this.client.player.getY(),
                             this.client.player.getZ(),
@@ -300,7 +300,7 @@ public class Keyboard {
                 VersionCommand.acceptInfo(this::sendMessage);
                 return true;
             case 293:
-                if (this.client.player != null && this.client.player.hasPermissionLevel(2)) {
+                if (this.client.method_73196() && this.client.player.hasPermissionLevel(2)) {
                     this.client.setScreen(new GameModeSwitcherScreen());
                 } else {
                     this.debugLog("debug.gamemodes.error");
@@ -326,7 +326,7 @@ public class Keyboard {
             switch (hitResult.getType()) {
                 case BLOCK:
                     BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
-                    World world = this.client.player.getWorld();
+                    World world = this.client.player.getEntityWorld();
                     BlockState blockState = world.getBlockState(blockPos);
                     if (hasQueryPermission) {
                         if (queryServer) {
@@ -351,20 +351,20 @@ public class Keyboard {
                     if (hasQueryPermission) {
                         if (queryServer) {
                             this.client.player.networkHandler.getDataQueryHandler().queryEntityNbt(entity.getId(), nbt -> {
-                                this.copyEntity(identifier, entity.comp_4424(), nbt);
+                                this.copyEntity(identifier, entity.getPos(), nbt);
                                 this.debugLog("debug.inspect.server.entity");
                             });
                         } else {
                             try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), LOGGER)) {
                                 NbtWriteView nbtWriteView = NbtWriteView.create(logging, entity.getRegistryManager());
                                 entity.writeData(nbtWriteView);
-                                this.copyEntity(identifier, entity.comp_4424(), nbtWriteView.getNbt());
+                                this.copyEntity(identifier, entity.getPos(), nbtWriteView.getNbt());
                             }
 
                             this.debugLog("debug.inspect.client.entity");
                         }
                     } else {
-                        this.copyEntity(identifier, entity.comp_4424(), null);
+                        this.copyEntity(identifier, entity.getPos(), null);
                         this.debugLog("debug.inspect.client.entity");
                     }
             }

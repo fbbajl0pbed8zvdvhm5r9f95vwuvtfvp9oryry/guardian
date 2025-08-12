@@ -191,14 +191,15 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
             for (int i : DISMOUNT_FREE_Y_SPACES_NEEDED.get(entityPose)) {
                 for (int[] js : is) {
                     mutable.set(blockPos.getX() + js[0], blockPos.getY() + i, blockPos.getZ() + js[1]);
-                    double d = this.getWorld()
+                    double d = this.getEntityWorld()
                         .getDismountHeight(
-                            Dismounting.getCollisionShape(this.getWorld(), mutable), () -> Dismounting.getCollisionShape(this.getWorld(), mutable.down())
+                            Dismounting.getCollisionShape(this.getEntityWorld(), mutable),
+                            () -> Dismounting.getCollisionShape(this.getEntityWorld(), mutable.down())
                         );
                     if (Dismounting.canDismountInBlock(d)) {
                         Box box = new Box(-f, 0.0, -f, f, entityDimensions.height(), f);
                         Vec3d vec3d = Vec3d.ofCenter(mutable, d);
-                        if (Dismounting.canPlaceEntityAt(this.getWorld(), passenger, box.offset(vec3d))) {
+                        if (Dismounting.canPlaceEntityAt(this.getEntityWorld(), passenger, box.offset(vec3d))) {
                             passenger.setPose(entityPose);
                             return vec3d;
                         }
@@ -213,7 +214,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         for (EntityPose entityPose2 : immutableList) {
             double g = passenger.getDimensions(entityPose2).height();
             int j = MathHelper.ceil(e - mutable.getY() + g);
-            double h = Dismounting.getCeilingHeight(mutable, j, pos -> this.getWorld().getBlockState(pos).getCollisionShape(this.getWorld(), pos));
+            double h = Dismounting.getCeilingHeight(mutable, j, pos -> this.getEntityWorld().getBlockState(pos).getCollisionShape(this.getEntityWorld(), pos));
             if (e + g <= h) {
                 passenger.setPose(entityPose2);
                 break;
@@ -225,7 +226,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
 
     @Override
     protected float getVelocityMultiplier() {
-        BlockState blockState = this.getWorld().getBlockState(this.getBlockPos());
+        BlockState blockState = this.getEntityWorld().getBlockState(this.getBlockPos());
         return blockState.isIn(BlockTags.RAILS) ? 1.0F : super.getVelocityMultiplier();
     }
 
@@ -286,12 +287,12 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         int i = MathHelper.floor(this.getX());
         int j = MathHelper.floor(this.getY());
         int k = MathHelper.floor(this.getZ());
-        if (areMinecartImprovementsEnabled(this.getWorld())) {
+        if (areMinecartImprovementsEnabled(this.getEntityWorld())) {
             double d = this.getY() - 0.1 - 1.0E-5F;
-            if (this.getWorld().getBlockState(BlockPos.ofFloored(i, d, k)).isIn(BlockTags.RAILS)) {
+            if (this.getEntityWorld().getBlockState(BlockPos.ofFloored(i, d, k)).isIn(BlockTags.RAILS)) {
                 j = MathHelper.floor(d);
             }
-        } else if (this.getWorld().getBlockState(new BlockPos(i, j - 1, k)).isIn(BlockTags.RAILS)) {
+        } else if (this.getEntityWorld().getBlockState(new BlockPos(i, j - 1, k)).isIn(BlockTags.RAILS)) {
             j--;
         }
 
@@ -370,12 +371,12 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
 
     @Override
     public void move(MovementType type, Vec3d movement) {
-        if (areMinecartImprovementsEnabled(this.getWorld())) {
-            Vec3d vec3d = this.comp_4424().add(movement);
+        if (areMinecartImprovementsEnabled(this.getEntityWorld())) {
+            Vec3d vec3d = this.getPos().add(movement);
             super.move(type, movement);
             boolean bl = this.controller.handleCollision();
             if (bl) {
-                super.move(type, vec3d.subtract(this.comp_4424()));
+                super.move(type, vec3d.subtract(this.getPos()));
             }
 
             if (type.equals(MovementType.PISTON)) {
@@ -389,10 +390,10 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
 
     @Override
     public void tickBlockCollision() {
-        if (areMinecartImprovementsEnabled(this.getWorld())) {
+        if (areMinecartImprovementsEnabled(this.getEntityWorld())) {
             super.tickBlockCollision();
         } else {
-            this.tickBlockCollision(this.comp_4424(), this.comp_4424());
+            this.tickBlockCollision(this.getPos(), this.getPos());
             this.clearQueuedCollisionChecks();
         }
     }
@@ -415,7 +416,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     }
 
     public Vec3d getLaunchDirection(BlockPos railPos) {
-        BlockState blockState = this.getWorld().getBlockState(railPos);
+        BlockState blockState = this.getEntityWorld().getBlockState(railPos);
         if (blockState.isOf(Blocks.POWERED_RAIL) && blockState.get(PoweredRailBlock.POWERED)) {
             RailShape railShape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
             if (railShape == RailShape.EAST_WEST) {
@@ -443,7 +444,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     }
 
     public boolean willHitBlockAt(BlockPos pos) {
-        return this.getWorld().getBlockState(pos).isSolidBlock(this.getWorld(), pos);
+        return this.getEntityWorld().getBlockState(pos).isSolidBlock(this.getEntityWorld(), pos);
     }
 
     protected Vec3d applySlowdown(Vec3d velocity) {
@@ -478,7 +479,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
 
     @Override
     public void pushAwayFrom(Entity entity) {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             if (!entity.noClip && !this.noClip) {
                 if (!this.hasPassenger(entity)) {
                     double d = entity.getX() - this.getX();
@@ -514,7 +515,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     private void pushAwayFromMinecart(AbstractMinecartEntity entity, double xDiff, double zDiff) {
         double d;
         double e;
-        if (areMinecartImprovementsEnabled(this.getWorld())) {
+        if (areMinecartImprovementsEnabled(this.getEntityWorld())) {
             d = this.getVelocity().x;
             e = this.getVelocity().z;
         } else {
@@ -526,7 +527,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
         Vec3d vec3d2 = new Vec3d(MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0)), 0.0, MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)))
             .normalize();
         double h = Math.abs(vec3d.dotProduct(vec3d2));
-        if (!(h < 0.8F) || areMinecartImprovementsEnabled(this.getWorld())) {
+        if (!(h < 0.8F) || areMinecartImprovementsEnabled(this.getEntityWorld())) {
             Vec3d vec3d3 = this.getVelocity();
             Vec3d vec3d4 = entity.getVelocity();
             if (entity.isSelfPropelling() && !this.isSelfPropelling()) {

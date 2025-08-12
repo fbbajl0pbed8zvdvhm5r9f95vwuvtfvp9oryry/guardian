@@ -57,7 +57,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     }
 
     public boolean isSpellcasting() {
-        return this.getWorld().isClient() ? this.dataTracker.get(SPELL) > 0 : this.spellTicks > 0;
+        return this.getEntityWorld().isClient() ? this.dataTracker.get(SPELL) > 0 : this.spellTicks > 0;
     }
 
     public void setSpell(SpellcastingIllagerEntity.Spell spell) {
@@ -66,7 +66,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     }
 
     protected SpellcastingIllagerEntity.Spell getSpell() {
-        return !this.getWorld().isClient() ? this.spell : SpellcastingIllagerEntity.Spell.byId(this.dataTracker.get(SPELL));
+        return !this.getEntityWorld().isClient() ? this.spell : SpellcastingIllagerEntity.Spell.byId(this.dataTracker.get(SPELL));
     }
 
     @Override
@@ -80,7 +80,7 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient() && this.isSpellcasting()) {
+        if (this.getEntityWorld().isClient() && this.isSpellcasting()) {
             SpellcastingIllagerEntity.Spell spell = this.getSpell();
             float f = (float)spell.particleVelocity[0];
             float g = (float)spell.particleVelocity[1];
@@ -90,11 +90,11 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
             float k = MathHelper.sin(i);
             double d = 0.6 * this.getScale();
             double e = 1.8 * this.getScale();
-            this.getWorld()
+            this.getEntityWorld()
                 .addParticleClient(
                     TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h), this.getX() + j * d, this.getY() + e, this.getZ() + k * d, 0.0, 0.0, 0.0
                 );
-            this.getWorld()
+            this.getEntityWorld()
                 .addParticleClient(
                     TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h), this.getX() - j * d, this.getY() + e, this.getZ() - k * d, 0.0, 0.0, 0.0
                 );

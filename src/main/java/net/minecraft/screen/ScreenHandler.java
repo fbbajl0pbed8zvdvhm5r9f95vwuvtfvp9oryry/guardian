@@ -825,7 +825,7 @@ public abstract class ScreenHandler {
     }
 
     private boolean handleSlotClick(PlayerEntity player, ClickType clickType, Slot slot, ItemStack stack, ItemStack cursorStack) {
-        FeatureSet featureSet = player.getWorld().getEnabledFeatures();
+        FeatureSet featureSet = player.getEntityWorld().getEnabledFeatures();
         return cursorStack.isItemEnabled(featureSet) && cursorStack.onStackClicked(slot, clickType, player)
             ? true
             : stack.isItemEnabled(featureSet) && stack.onClicked(cursorStack, slot, clickType, player, this.getCursorStackReference());

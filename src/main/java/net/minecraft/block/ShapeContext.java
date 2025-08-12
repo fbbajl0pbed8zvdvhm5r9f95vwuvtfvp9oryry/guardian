@@ -19,7 +19,7 @@ public interface ShapeContext {
 
     static ShapeContext of(Entity entity) {
         return switch (entity) {
-            case AbstractMinecartEntity abstractMinecartEntity -> AbstractMinecartEntity.areMinecartImprovementsEnabled(abstractMinecartEntity.getWorld())
+            case AbstractMinecartEntity abstractMinecartEntity -> AbstractMinecartEntity.areMinecartImprovementsEnabled(abstractMinecartEntity.getEntityWorld())
                 ? new ExperimentalMinecartShapeContext(abstractMinecartEntity, false)
                 : new EntityShapeContext(entity, false, false);
             default -> new EntityShapeContext(entity, false, false);

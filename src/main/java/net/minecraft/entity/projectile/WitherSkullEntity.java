@@ -55,7 +55,7 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
     @Override
     protected void onEntityHit(EntityHitResult entityHitResult) {
         super.onEntityHit(entityHitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             Entity entity = entityHitResult.getEntity();
             boolean bl;
             if (this.getOwner() instanceof LivingEntity livingEntity) {
@@ -74,9 +74,9 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
 
             if (bl && entity instanceof LivingEntity livingEntity2) {
                 int i = 0;
-                if (this.getWorld().getDifficulty() == Difficulty.NORMAL) {
+                if (this.getEntityWorld().getDifficulty() == Difficulty.NORMAL) {
                     i = 10;
-                } else if (this.getWorld().getDifficulty() == Difficulty.HARD) {
+                } else if (this.getEntityWorld().getDifficulty() == Difficulty.HARD) {
                     i = 40;
                 }
 
@@ -90,8 +90,8 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (!this.getWorld().isClient()) {
-            this.getWorld().createExplosion(this, this.getX(), this.getY(), this.getZ(), 1.0F, false, World.ExplosionSourceType.MOB);
+        if (!this.getEntityWorld().isClient()) {
+            this.getEntityWorld().createExplosion(this, this.getX(), this.getY(), this.getZ(), 1.0F, false, World.ExplosionSourceType.MOB);
             this.discard();
         }
     }

@@ -18,8 +18,6 @@ import net.minecraft.entity.PositionInterpolator;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.mob.CreakingEntity;
-import net.minecraft.entity.mob.WaterCreatureEntity;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
@@ -157,7 +155,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
     @Override
     public void onBubbleColumnSurfaceCollision(boolean drag, BlockPos pos) {
-        if (this.getWorld() instanceof ServerWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld) {
             this.onBubbleColumnSurface = true;
             this.bubbleColumnIsDrag = drag;
             if (this.getBubbleWobbleTicks() == 0) {
@@ -166,11 +164,11 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         }
 
         if (!this.isSubmergedInWater() && this.random.nextInt(100) == 0) {
-            this.getWorld()
+            this.getEntityWorld()
                 .playSoundClient(
                     this.getX(), this.getY(), this.getZ(), this.getSplashSound(), this.getSoundCategory(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false
                 );
-            this.getWorld()
+            this.getEntityWorld()
                 .addParticleClient(
                     ParticleTypes.SPLASH, this.getX() + this.random.nextFloat(), this.getY() + 0.7, this.getZ() + this.random.nextFloat(), 0.0, 0.0, 0.0
                 );
@@ -221,7 +219,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             this.ticksUnderwater++;
         }
 
-        if (!this.getWorld().isClient() && this.ticksUnderwater >= 60.0F) {
+        if (!this.getEntityWorld().isClient() && this.ticksUnderwater >= 60.0F) {
             this.removeAllPassengers();
         }
 
@@ -241,9 +239,9 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             }
 
             this.updateVelocity();
-            if (this.getWorld().isClient()) {
+            if (this.getEntityWorld().isClient()) {
                 this.updatePaddles();
-                this.getWorld().sendPacket(new BoatPaddleStateC2SPacket(this.isPaddleMoving(0), this.isPaddleMoving(1)));
+                this.getEntityWorld().sendPacket(new BoatPaddleStateC2SPacket(this.isPaddleMoving(0), this.isPaddleMoving(1)));
             }
 
             this.move(MovementType.SELF, this.getVelocity());
@@ -265,7 +263,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
                         Vec3d vec3d = this.getRotationVec(1.0F);
                         double d = i == 1 ? -vec3d.z : vec3d.z;
                         double e = i == 1 ? vec3d.x : -vec3d.x;
-                        this.getWorld()
+                        this.getEntityWorld()
                             .playSound(
                                 null,
                                 this.getX() + d,
@@ -285,9 +283,10 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             }
         }
 
-        List<Entity> list = this.getWorld().getOtherEntities(this, this.getBoundingBox().expand(0.2F, -0.01F, 0.2F), EntityPredicates.canBePushedBy(this));
+        List<Entity> list = this.getEntityWorld()
+            .getOtherEntities(this, this.getBoundingBox().expand(0.2F, -0.01F, 0.2F), EntityPredicates.canBePushedBy(this));
         if (!list.isEmpty()) {
-            boolean bl = !this.getWorld().isClient() && !(this.getControllingPassenger() instanceof PlayerEntity);
+            boolean bl = !this.getEntityWorld().isClient() && !(this.getControllingPassenger() instanceof PlayerEntity);
 
             for (Entity entity : list) {
                 if (!entity.hasPassenger(this)) {
@@ -296,9 +295,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
                         && !entity.hasVehicle()
                         && this.isSmallerThanBoat(entity)
                         && entity instanceof LivingEntity
-                        && !(entity instanceof WaterCreatureEntity)
-                        && !(entity instanceof PlayerEntity)
-                        && !(entity instanceof CreakingEntity)) {
+                        && !entity.getType().isIn(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)) {
                         entity.startRiding(this);
                     } else {
                         this.pushAwayFrom(entity);
@@ -309,7 +306,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     }
 
     private void handleBubbleColumn() {
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             int i = this.getBubbleWobbleTicks();
             if (i > 0) {
                 this.bubbleWobbleStrength += 0.05F;
@@ -426,9 +423,9 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             for (int p = i; p < j; p++) {
                 for (int q = m; q < n; q++) {
                     mutable.set(p, o, q);
-                    FluidState fluidState = this.getWorld().getFluidState(mutable);
+                    FluidState fluidState = this.getEntityWorld().getFluidState(mutable);
                     if (fluidState.isIn(FluidTags.WATER)) {
-                        f = Math.max(f, fluidState.getHeight(this.getWorld(), mutable));
+                        f = Math.max(f, fluidState.getHeight(this.getEntityWorld(), mutable));
                     }
 
                     if (f >= 1.0F) {
@@ -466,10 +463,10 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
                     for (int s = k; s < l; s++) {
                         if (r <= 0 || s != k && s != l - 1) {
                             mutable.set(p, s, q);
-                            BlockState blockState = this.getWorld().getBlockState(mutable);
+                            BlockState blockState = this.getEntityWorld().getBlockState(mutable);
                             if (!(blockState.getBlock() instanceof LilyPadBlock)
                                 && VoxelShapes.matchesAnywhere(
-                                    blockState.getCollisionShape(this.getWorld(), mutable).offset(mutable), voxelShape, BooleanBiFunction.AND
+                                    blockState.getCollisionShape(this.getEntityWorld(), mutable).offset(mutable), voxelShape, BooleanBiFunction.AND
                                 )) {
                                 f += blockState.getBlock().getSlipperiness();
                                 o++;
@@ -499,9 +496,9 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
                     mutable.set(o, p, q);
-                    FluidState fluidState = this.getWorld().getFluidState(mutable);
+                    FluidState fluidState = this.getEntityWorld().getFluidState(mutable);
                     if (fluidState.isIn(FluidTags.WATER)) {
-                        float f = p + fluidState.getHeight(this.getWorld(), mutable);
+                        float f = p + fluidState.getHeight(this.getEntityWorld(), mutable);
                         this.waterLevel = Math.max(f, this.waterLevel);
                         bl |= box.minY < f;
                     }
@@ -529,8 +526,8 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
                     mutable.set(o, p, q);
-                    FluidState fluidState = this.getWorld().getFluidState(mutable);
-                    if (fluidState.isIn(FluidTags.WATER) && d < mutable.getY() + fluidState.getHeight(this.getWorld(), mutable)) {
+                    FluidState fluidState = this.getEntityWorld().getFluidState(mutable);
+                    if (fluidState.isIn(FluidTags.WATER) && d < mutable.getY() + fluidState.getHeight(this.getEntityWorld(), mutable)) {
                         if (!fluidState.isStill()) {
                             return AbstractBoatEntity.Location.UNDER_FLOWING_WATER;
                         }
@@ -558,7 +555,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
             && this.location != AbstractBoatEntity.Location.ON_LAND) {
             this.waterLevel = this.getBodyY(1.0);
             double g = this.getWaterHeightBelow() - this.getHeight() + 0.101;
-            if (this.getWorld().isSpaceEmpty(this, this.getBoundingBox().offset(0.0, g - this.getY(), 0.0))) {
+            if (this.getEntityWorld().isSpaceEmpty(this, this.getBoundingBox().offset(0.0, g - this.getY(), 0.0))) {
                 this.setPosition(this.getX(), g, this.getZ());
                 this.setVelocity(this.getVelocity().multiply(1.0, 0.0, 1.0));
                 this.fallVelocity = 0.0;
@@ -658,21 +655,21 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         double e = this.getZ() + vec3d.z;
         BlockPos blockPos = BlockPos.ofFloored(d, this.getBoundingBox().maxY, e);
         BlockPos blockPos2 = blockPos.down();
-        if (!this.getWorld().isWater(blockPos2)) {
+        if (!this.getEntityWorld().isWater(blockPos2)) {
             List<Vec3d> list = Lists.newArrayList();
-            double f = this.getWorld().getDismountHeight(blockPos);
+            double f = this.getEntityWorld().getDismountHeight(blockPos);
             if (Dismounting.canDismountInBlock(f)) {
                 list.add(new Vec3d(d, blockPos.getY() + f, e));
             }
 
-            double g = this.getWorld().getDismountHeight(blockPos2);
+            double g = this.getEntityWorld().getDismountHeight(blockPos2);
             if (Dismounting.canDismountInBlock(g)) {
                 list.add(new Vec3d(d, blockPos2.getY() + g, e));
             }
 
             for (EntityPose entityPose : passenger.getPoses()) {
                 for (Vec3d vec3d2 : list) {
-                    if (Dismounting.canPlaceEntityAt(this.getWorld(), vec3d2, passenger, entityPose)) {
+                    if (Dismounting.canPlaceEntityAt(this.getEntityWorld(), vec3d2, passenger, entityPose)) {
                         passenger.setPose(entityPose);
                         return vec3d2;
                     }
@@ -713,7 +710,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         if (actionResult != ActionResult.PASS) {
             return actionResult;
         } else {
-            return player.shouldCancelInteraction() || !(this.ticksUnderwater < 60.0F) || !this.getWorld().isClient() && !player.startRiding(this)
+            return player.shouldCancelInteraction() || !(this.ticksUnderwater < 60.0F) || !this.getEntityWorld().isClient() && !player.startRiding(this)
                 ? ActionResult.PASS
                 : ActionResult.SUCCESS;
         }
@@ -721,7 +718,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        if (!this.getWorld().isClient() && reason.shouldDestroy() && this.isLeashed()) {
+        if (!this.getEntityWorld().isClient() && reason.shouldDestroy() && this.isLeashed()) {
             this.detachLeash();
         }
 
@@ -734,7 +731,7 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
         if (!this.hasVehicle()) {
             if (onGround) {
                 this.onLanding();
-            } else if (!this.getWorld().getFluidState(this.getBlockPos().down()).isIn(FluidTags.WATER) && heightDifference < 0.0) {
+            } else if (!this.getEntityWorld().getFluidState(this.getBlockPos().down()).isIn(FluidTags.WATER) && heightDifference < 0.0) {
                 this.fallDistance -= (float)heightDifference;
             }
         }

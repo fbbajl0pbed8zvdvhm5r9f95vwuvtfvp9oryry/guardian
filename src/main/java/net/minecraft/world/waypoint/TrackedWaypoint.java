@@ -19,7 +19,7 @@ import org.slf4j.Logger;
 
 public abstract class TrackedWaypoint implements Waypoint {
     static final Logger LOGGER = LogUtils.getLogger();
-    public static PacketCodec<ByteBuf, TrackedWaypoint> PACKET_CODEC = PacketCodec.of(TrackedWaypoint::writeBuf, TrackedWaypoint::fromBuf);
+    public static final PacketCodec<ByteBuf, TrackedWaypoint> PACKET_CODEC = PacketCodec.of(TrackedWaypoint::writeBuf, TrackedWaypoint::fromBuf);
     protected final Either<UUID, String> source;
     private final Waypoint.Config config;
     private final TrackedWaypoint.Type type;
@@ -70,9 +70,9 @@ public abstract class TrackedWaypoint implements Waypoint {
         return new TrackedWaypoint.Empty(uuid);
     }
 
-    public abstract double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider);
+    public abstract double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider, EntityTickProgress tickProgress);
 
-    public abstract TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider);
+    public abstract TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider, EntityTickProgress tickProgress);
 
     public abstract double squaredDistanceTo(Entity receiver);
 
@@ -108,12 +108,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider) {
+        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider, EntityTickProgress tickProgress) {
             return MathHelper.subtractAngles(yawProvider.getCameraYaw(), this.azimuth * (180.0F / (float)Math.PI));
         }
 
         @Override
-        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider, EntityTickProgress tickProgress) {
             double d = cameraProvider.getPitch();
             if (d < -1.0) {
                 return TrackedWaypoint.Pitch.DOWN;
@@ -161,7 +161,7 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider) {
+        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider, EntityTickProgress tickProgress) {
             Vec3d vec3d = yawProvider.getCameraPos();
             Vec3d vec3d2 = vec3d.subtract(this.getChunkCenterPos(vec3d.getY())).rotateYClockwise();
             float f = (float)MathHelper.atan2(vec3d2.getZ(), vec3d2.getX()) * (180.0F / (float)Math.PI);
@@ -169,7 +169,7 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider, EntityTickProgress tickProgress) {
             double d = cameraProvider.getPitch();
             if (d < -1.0) {
                 return TrackedWaypoint.Pitch.DOWN;
@@ -202,12 +202,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider) {
+        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider, EntityTickProgress tickProgress) {
             return Double.NaN;
         }
 
         @Override
-        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider, EntityTickProgress tickProgress) {
             return TrackedWaypoint.Pitch.NONE;
         }
 
@@ -258,24 +258,24 @@ public abstract class TrackedWaypoint implements Waypoint {
             VarInts.write(buf, this.pos.getZ());
         }
 
-        private Vec3d getSourcePos(World world) {
+        private Vec3d getSourcePos(World world, EntityTickProgress tickProgress) {
             return this.source
                 .left()
                 .map(world::getEntity)
-                .map(entity -> entity.getBlockPos().getManhattanDistance(this.pos) > 3 ? null : entity.getEyePos())
+                .map(entity -> entity.getBlockPos().getManhattanDistance(this.pos) > 3 ? null : entity.getCameraPosVec(tickProgress.getTickProgress(entity)))
                 .orElseGet(() -> Vec3d.ofCenter(this.pos));
         }
 
         @Override
-        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider) {
-            Vec3d vec3d = yawProvider.getCameraPos().subtract(this.getSourcePos(world)).rotateYClockwise();
+        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider, EntityTickProgress tickProgress) {
+            Vec3d vec3d = yawProvider.getCameraPos().subtract(this.getSourcePos(world, tickProgress)).rotateYClockwise();
             float f = (float)MathHelper.atan2(vec3d.getZ(), vec3d.getX()) * (180.0F / (float)Math.PI);
             return MathHelper.subtractAngles(yawProvider.getCameraYaw(), f);
         }
 
         @Override
-        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
-            Vec3d vec3d = cameraProvider.project(this.getSourcePos(world));
+        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider, EntityTickProgress tickProgress) {
+            Vec3d vec3d = cameraProvider.project(this.getSourcePos(world, tickProgress));
             boolean bl = vec3d.z > 1.0;
             double d = bl ? -vec3d.y : vec3d.y;
             if (d < -1.0) {

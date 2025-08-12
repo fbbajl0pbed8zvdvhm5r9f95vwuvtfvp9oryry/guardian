@@ -428,14 +428,14 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             if (!this.level.isSelectable()) {
                 return true;
             }
 
             WorldListWidget.this.setSelected(this);
-            if (!(mouseX - WorldListWidget.this.getRowLeft() <= 32.0) && !bl) {
-                return super.mouseClicked(mouseX, mouseY, button, bl);
+            if (!(mouseX - WorldListWidget.this.getRowLeft() <= 32.0) && !doubleClick) {
+                return super.mouseClicked(mouseX, mouseY, button, doubleClick);
             }
 
             if (this.isLevelSelectable()) {

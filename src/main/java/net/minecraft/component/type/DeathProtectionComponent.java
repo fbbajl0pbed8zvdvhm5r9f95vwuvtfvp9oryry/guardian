@@ -37,7 +37,7 @@ public record DeathProtectionComponent(List<ConsumeEffect> deathEffects) {
 
     public void applyDeathEffects(ItemStack stack, LivingEntity entity) {
         for (ConsumeEffect consumeEffect : this.deathEffects) {
-            consumeEffect.onConsume(entity.getWorld(), stack, entity);
+            consumeEffect.onConsume(entity.getEntityWorld(), stack, entity);
         }
     }
 }

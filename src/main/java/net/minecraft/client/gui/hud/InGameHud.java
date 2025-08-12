@@ -226,8 +226,8 @@ public class InGameHud {
                 this.renderTitleAndSubtitle(context, tickCounter);
                 this.renderChat(context, tickCounter);
                 this.renderPlayerList(context, tickCounter);
-                this.renderSubtitlesHud(context, this.client.currentScreen == null || this.client.currentScreen.method_73150());
-            } else if (this.client.currentScreen != null && this.client.currentScreen.method_73150()) {
+                this.renderSubtitlesHud(context, this.client.currentScreen == null || this.client.currentScreen.deferSubtitles());
+            } else if (this.client.currentScreen != null && this.client.currentScreen.deferSubtitles()) {
                 this.renderSubtitlesHud(context, true);
             }
         }
@@ -855,7 +855,7 @@ public class InGameHud {
         boolean blinking
     ) {
         InGameHud.HeartType heartType = InGameHud.HeartType.fromPlayerState(player);
-        boolean bl = player.getWorld().getLevelProperties().isHardcore();
+        boolean bl = player.getEntityWorld().getLevelProperties().isHardcore();
         int i = MathHelper.ceil(maxHealth / 2.0);
         int j = MathHelper.ceil(absorption / 2.0);
         int k = i * 2;
@@ -1047,15 +1047,15 @@ public class InGameHud {
         int m = k + i;
         int n = l + j;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, SPYGLASS_SCOPE, k, l, 0.0F, 0.0F, i, j, i, j);
-        context.fill(RenderPipelines.GUI, 0, n, context.getScaledWindowWidth(), context.getScaledWindowHeight(), -16777216);
-        context.fill(RenderPipelines.GUI, 0, 0, context.getScaledWindowWidth(), l, -16777216);
-        context.fill(RenderPipelines.GUI, 0, l, k, n, -16777216);
-        context.fill(RenderPipelines.GUI, m, l, context.getScaledWindowWidth(), n, -16777216);
+        context.fill(RenderPipelines.GUI, 0, n, context.getScaledWindowWidth(), context.getScaledWindowHeight(), Colors.BLACK);
+        context.fill(RenderPipelines.GUI, 0, 0, context.getScaledWindowWidth(), l, Colors.BLACK);
+        context.fill(RenderPipelines.GUI, 0, l, k, n, Colors.BLACK);
+        context.fill(RenderPipelines.GUI, m, l, context.getScaledWindowWidth(), n, Colors.BLACK);
     }
 
     private void updateVignetteDarkness(Entity entity) {
         BlockPos blockPos = BlockPos.ofFloored(entity.getX(), entity.getEyeY(), entity.getZ());
-        float f = LightmapTextureManager.getBrightness(entity.getWorld().getDimension(), entity.getWorld().getLightLevel(blockPos));
+        float f = LightmapTextureManager.getBrightness(entity.getEntityWorld().getDimension(), entity.getEntityWorld().getLightLevel(blockPos));
         float g = MathHelper.clamp(1.0F - f, 0.0F, 1.0F);
         this.vignetteDarkness = this.vignetteDarkness + (g - this.vignetteDarkness) * 0.01F;
     }

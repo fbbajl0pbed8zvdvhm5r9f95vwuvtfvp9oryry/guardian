@@ -135,9 +135,9 @@ public class CustomizeBuffetLevelScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
                 BuffetBiomesListWidget.this.setSelected(this);
-                return super.mouseClicked(mouseX, mouseY, button, bl);
+                return super.mouseClicked(mouseX, mouseY, button, doubleClick);
             }
         }
     }

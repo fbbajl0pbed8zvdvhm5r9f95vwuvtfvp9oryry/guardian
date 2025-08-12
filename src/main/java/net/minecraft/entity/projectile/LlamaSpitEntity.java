@@ -49,7 +49,7 @@ public class LlamaSpitEntity extends ProjectileEntity {
         double f = this.getZ() + vec3d.z;
         this.updateRotation();
         float g = 0.99F;
-        if (this.getWorld().getStatesInBox(this.getBoundingBox()).noneMatch(AbstractBlock.AbstractBlockState::isAir)) {
+        if (this.getEntityWorld().getStatesInBox(this.getBoundingBox()).noneMatch(AbstractBlock.AbstractBlockState::isAir)) {
             this.discard();
         } else if (this.isTouchingWater()) {
             this.discard();
@@ -66,7 +66,7 @@ public class LlamaSpitEntity extends ProjectileEntity {
         if (this.getOwner() instanceof LivingEntity livingEntity) {
             Entity entity = entityHitResult.getEntity();
             DamageSource damageSource = this.getDamageSources().spit(this, livingEntity);
-            if (this.getWorld() instanceof ServerWorld serverWorld && entity.damage(serverWorld, damageSource, 1.0F)) {
+            if (this.getEntityWorld() instanceof ServerWorld serverWorld && entity.damage(serverWorld, damageSource, 1.0F)) {
                 EnchantmentHelper.onTargetDamaged(serverWorld, entity, damageSource);
             }
         }
@@ -75,7 +75,7 @@ public class LlamaSpitEntity extends ProjectileEntity {
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
         super.onBlockHit(blockHitResult);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.discard();
         }
     }
@@ -91,7 +91,7 @@ public class LlamaSpitEntity extends ProjectileEntity {
 
         for (int i = 0; i < 7; i++) {
             double d = 0.4 + 0.1 * i;
-            this.getWorld().addParticleClient(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), vec3d.x * d, vec3d.y, vec3d.z * d);
+            this.getEntityWorld().addParticleClient(ParticleTypes.SPIT, this.getX(), this.getY(), this.getZ(), vec3d.x * d, vec3d.y, vec3d.z * d);
         }
 
         this.setVelocity(vec3d);

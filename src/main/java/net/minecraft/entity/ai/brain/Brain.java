@@ -439,7 +439,7 @@ public class Brain<E extends LivingEntity> {
     }
 
     public void stopAllTasks(ServerWorld world, E entity) {
-        long l = entity.getWorld().getTime();
+        long l = entity.getEntityWorld().getTime();
 
         for (Task<? super E> task : this.getRunningTasks()) {
             task.stop(world, entity, l);

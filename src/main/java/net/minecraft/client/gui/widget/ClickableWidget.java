@@ -129,16 +129,16 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         if (!this.isNarratable()) {
             return false;
         }
 
         if (this.isValidClickButton(button)) {
-            boolean bl2 = this.isMouseOver(mouseX, mouseY);
-            if (bl2) {
+            boolean bl = this.isMouseOver(mouseX, mouseY);
+            if (bl) {
                 this.playDownSound(MinecraftClient.getInstance().getSoundManager());
-                this.onClick(mouseX, mouseY, bl);
+                this.onClick(mouseX, mouseY, doubleClick);
                 return true;
             }
         }

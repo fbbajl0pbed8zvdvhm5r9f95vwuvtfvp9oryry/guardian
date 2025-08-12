@@ -11,7 +11,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.block.PillarBlock;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
@@ -76,7 +75,7 @@ public class AxeItem extends Item {
         world.setBlockState(blockPos, optional.get(), Block.NOTIFY_ALL_AND_REDRAW);
         world.emitGameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Emitter.of(playerEntity, optional.get()));
         if (playerEntity != null) {
-            itemStack.damage(1, playerEntity, LivingEntity.getSlotForHand(context.getHand()));
+            itemStack.damage(1, playerEntity, context.getHand().method_73186());
         }
 
         return ActionResult.SUCCESS;

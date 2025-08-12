@@ -75,7 +75,7 @@ public class HappyGhastEntity extends AnimalEntity {
     }
 
     private void setStillTimeout(int stillTimeout) {
-        if (this.stillTimeout <= 0 && stillTimeout > 0 && this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.stillTimeout <= 0 && stillTimeout > 0 && this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.updateTrackedPosition(this.getX(), this.getY(), this.getZ());
             serverWorld.getChunkManager().chunkLoadingManager.sendToOtherNearbyPlayers(this, EntityPositionSyncS2CPacket.create(this));
         }
@@ -108,8 +108,8 @@ public class HappyGhastEntity extends AnimalEntity {
     private void initAdultHappyGhast() {
         this.moveControl = new GhastEntity.GhastMoveControl(this, true, this::method_72227);
         this.lookControl = new HappyGhastEntity.HappyGhastLookControl();
-        this.navigation = this.createNavigation(this.getWorld());
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        this.navigation = this.createNavigation(this.getEntityWorld());
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.clearGoals(goal -> true);
             this.initGoals();
             ((Brain<HappyGhastEntity>)this.brain).stopAllTasks(serverWorld, this);
@@ -120,7 +120,7 @@ public class HappyGhastEntity extends AnimalEntity {
     private void initGhastling() {
         this.moveControl = new FlightMoveControl(this, 180, true);
         this.lookControl = new LookControl(this);
-        this.navigation = this.createGhastlingNavigation(this.getWorld());
+        this.navigation = this.createGhastlingNavigation(this.getEntityWorld());
         this.setStillTimeout(0);
         this.clearGoals(goal -> true);
     }
@@ -284,7 +284,7 @@ public class HappyGhastEntity extends AnimalEntity {
     }
 
     private void addPassenger(PlayerEntity player) {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             player.startRiding(this);
         }
     }
@@ -292,14 +292,14 @@ public class HappyGhastEntity extends AnimalEntity {
     @Override
     protected void addPassenger(Entity passenger) {
         if (!this.hasPassengers()) {
-            this.getWorld()
+            this.getEntityWorld()
                 .playSound(
                     null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_HAPPY_GHAST_HARNESS_GOGGLES_DOWN, this.getSoundCategory(), 1.0F, 1.0F
                 );
         }
 
         super.addPassenger(passenger);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             if (!this.hasPlayerOnTop()) {
                 this.setStillTimeout(0);
             } else if (this.stillTimeout > 10) {
@@ -311,13 +311,13 @@ public class HappyGhastEntity extends AnimalEntity {
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.setStillTimeout(10);
         }
 
         if (!this.hasPassengers()) {
             this.clearPositionTarget();
-            this.getWorld()
+            this.getEntityWorld()
                 .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_HAPPY_GHAST_HARNESS_GOGGLES_UP, this.getSoundCategory(), 1.0F, 1.0F);
         }
     }
@@ -404,7 +404,7 @@ public class HappyGhastEntity extends AnimalEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             if (this.ropeRemovalTimer > 0) {
                 this.ropeRemovalTimer--;
             }
@@ -426,7 +426,7 @@ public class HappyGhastEntity extends AnimalEntity {
 
     @Override
     public void tickMovement() {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.setAlwaysSyncAbsolute(this.method_72227());
         }
 
@@ -448,7 +448,7 @@ public class HappyGhastEntity extends AnimalEntity {
     }
 
     private void tickRegeneration() {
-        if (this.getWorld() instanceof ServerWorld serverWorld && this.isAlive() && this.deathTime == 0 && this.getMaxHealth() != this.getHealth()) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && this.isAlive() && this.deathTime == 0 && this.getMaxHealth() != this.getHealth()) {
             boolean bl = serverWorld.getDimension().natural()
                 && (this.isAtCloudHeight() || serverWorld.getPrecipitation(this.getBlockPos()) != Biome.Precipitation.NONE);
             if (this.age % (bl ? 20 : 600) == 0) {
@@ -544,10 +544,10 @@ public class HappyGhastEntity extends AnimalEntity {
         Box box = this.getBoundingBox();
         Box box2 = new Box(box.minX - 1.0, box.maxY - 1.0E-5F, box.minZ - 1.0, box.maxX + 1.0, box.maxY + box.getLengthY() / 2.0, box.maxZ + 1.0);
 
-        for (PlayerEntity playerEntity : this.getWorld().getPlayers()) {
+        for (PlayerEntity playerEntity : this.getEntityWorld().getPlayers()) {
             if (!playerEntity.isSpectator()) {
                 Entity entity = playerEntity.getRootVehicle();
-                if (!(entity instanceof HappyGhastEntity) && box2.contains(entity.comp_4424())) {
+                if (!(entity instanceof HappyGhastEntity) && box2.contains(entity.getPos())) {
                     return true;
                 }
             }
@@ -564,7 +564,7 @@ public class HappyGhastEntity extends AnimalEntity {
     @Override
     public boolean isCollidable(@Nullable Entity entity) {
         if (!this.isBaby() && this.isAlive()) {
-            if (this.getWorld().isClient() && entity instanceof PlayerEntity && entity.comp_4424().y >= this.getBoundingBox().maxY) {
+            if (this.getEntityWorld().isClient() && entity instanceof PlayerEntity && entity.getPos().y >= this.getBoundingBox().maxY) {
                 return true;
             } else {
                 return this.hasPassengers() && entity instanceof HappyGhastEntity ? true : this.method_72227();

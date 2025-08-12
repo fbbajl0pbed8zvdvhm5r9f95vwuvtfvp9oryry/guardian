@@ -85,7 +85,7 @@ public class PlayerScreenHandler extends AbstractCraftingScreenHandler {
 
     @Override
     public void onContentChanged(Inventory inventory) {
-        if (this.owner.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.owner.getEntityWorld() instanceof ServerWorld serverWorld) {
             CraftingScreenHandler.updateResult(this, serverWorld, this.owner, this.craftingInventory, this.craftingResultInventory, null);
         }
     }
@@ -94,7 +94,7 @@ public class PlayerScreenHandler extends AbstractCraftingScreenHandler {
     public void onClosed(PlayerEntity player) {
         super.onClosed(player);
         this.craftingResultInventory.clear();
-        if (!player.getWorld().isClient()) {
+        if (!player.getEntityWorld().isClient()) {
             this.dropInventory(player, this.craftingInventory);
         }
     }

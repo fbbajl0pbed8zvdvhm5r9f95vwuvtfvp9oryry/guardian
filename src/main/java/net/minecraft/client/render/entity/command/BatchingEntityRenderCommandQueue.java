@@ -29,6 +29,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueue {
@@ -44,6 +45,7 @@ public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueu
     private final List<BatchingEntityRenderCommandQueue.BlockStateModelCommand> blockStateModelCommands = new ArrayList<>();
     private final List<BatchingEntityRenderCommandQueue.ItemCommand> itemCommands = new ArrayList<>();
     private final Int2ObjectAVLTreeMap<Map<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>>> modelCommands = new Int2ObjectAVLTreeMap<>();
+    private final List<BatchingEntityRenderCommandQueue.class_11744<?>> field_62045 = new ArrayList<>();
     private final Set<BatchingEntityRenderCommandQueue.RenderLayerAndOrder> renderLayerOrders = new ObjectOpenHashSet<>();
     private final Map<RenderLayer, List<BatchingEntityRenderCommandQueue.CustomCommand>> customCommands = new HashMap<>();
     private final Set<RenderLayer> renderLayers = new ObjectOpenHashSet<>();
@@ -133,10 +135,15 @@ public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueu
         int outlineColor,
         int order
     ) {
-        this.modelCommands
-            .computeIfAbsent(order, orderx -> new HashMap<>())
-            .computeIfAbsent(renderLayer, layer -> new ArrayList<>())
-            .add(new BatchingEntityRenderCommandQueue.ModelCommand<>(matrices.peek().copy(), model, state, light, overlay, tintedColor, sprite, outlineColor));
+        BatchingEntityRenderCommandQueue.ModelCommand<S> modelCommand = new BatchingEntityRenderCommandQueue.ModelCommand<>(
+            matrices.peek().copy(), model, state, light, overlay, tintedColor, sprite, outlineColor
+        );
+        if (renderLayer.method_73243().getBlendFunction().isEmpty()) {
+            this.modelCommands.computeIfAbsent(order, orderx -> new HashMap<>()).computeIfAbsent(renderLayer, layer -> new ArrayList<>()).add(modelCommand);
+        } else {
+            Vector3f vector3f = matrices.peek().getPositionMatrix().transformPosition(new Vector3f());
+            this.field_62045.add(new BatchingEntityRenderCommandQueue.class_11744<>(modelCommand, renderLayer, order, vector3f));
+        }
     }
 
     @Override
@@ -214,6 +221,10 @@ public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueu
         return this.modelCommands;
     }
 
+    public List<BatchingEntityRenderCommandQueue.class_11744<?>> method_73245() {
+        return this.field_62045;
+    }
+
     public Map<RenderLayer, List<BatchingEntityRenderCommandQueue.CustomCommand>> customCommands() {
         return this.customCommands;
     }
@@ -230,6 +241,7 @@ public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueu
         this.fallingBlockCommands.clear();
         this.blockStateModelCommands.clear();
         this.itemCommands.clear();
+        this.field_62045.clear();
 
         for (it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry<Map<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>>> entry : this.modelCommands
             .int2ObjectEntrySet()) {
@@ -328,6 +340,10 @@ public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueu
         int color,
         int backgroundColor
     ) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record class_11744<S>(BatchingEntityRenderCommandQueue.ModelCommand<S> modelSubmit, RenderLayer renderType, int order, Vector3f position) {
     }
 }
 

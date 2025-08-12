@@ -32,7 +32,7 @@ public class SmallFireballEntity extends AbstractFireballEntity {
     @Override
     protected void onEntityHit(EntityHitResult entityHitResult) {
         super.onEntityHit(entityHitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             Entity entity = entityHitResult.getEntity();
             Entity entity2 = this.getOwner();
             int i = entity.getFireTicks();
@@ -49,12 +49,12 @@ public class SmallFireballEntity extends AbstractFireballEntity {
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
         super.onBlockHit(blockHitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             Entity entity = this.getOwner();
             if (!(entity instanceof MobEntity) || serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
                 BlockPos blockPos = blockHitResult.getBlockPos().offset(blockHitResult.getSide());
-                if (this.getWorld().isAir(blockPos)) {
-                    this.getWorld().setBlockState(blockPos, AbstractFireBlock.getState(this.getWorld(), blockPos));
+                if (this.getEntityWorld().isAir(blockPos)) {
+                    this.getEntityWorld().setBlockState(blockPos, AbstractFireBlock.getState(this.getEntityWorld(), blockPos));
                 }
             }
         }
@@ -63,7 +63,7 @@ public class SmallFireballEntity extends AbstractFireballEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.discard();
         }
     }

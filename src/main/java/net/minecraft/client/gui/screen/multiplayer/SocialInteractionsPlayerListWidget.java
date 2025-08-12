@@ -51,6 +51,10 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
     public void update(Collection<UUID> uuids, double scrollAmount, boolean includeOffline) {
         Map<UUID, SocialInteractionsPlayerListEntry> map = new HashMap<>();
         this.setPlayers(uuids, map);
+        if (includeOffline) {
+            this.method_73221(map);
+        }
+
         this.markOfflineMembers(map, includeOffline);
         this.refresh(map.values(), scrollAmount);
     }
@@ -61,15 +65,28 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
         for (UUID uUID : playerUuids) {
             PlayerListEntry playerListEntry = clientPlayNetworkHandler.getPlayerListEntry(uUID);
             if (playerListEntry != null) {
-                boolean bl = playerListEntry.hasPublicKey();
-                entriesByUuids.put(
-                    uUID,
-                    new SocialInteractionsPlayerListEntry(
-                        this.client, this.parent, uUID, playerListEntry.getProfile().getName(), playerListEntry::getSkinTextures, bl
-                    )
-                );
+                SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntry = this.method_73222(uUID, playerListEntry);
+                entriesByUuids.put(uUID, socialInteractionsPlayerListEntry);
             }
         }
+    }
+
+    private void method_73221(Map<UUID, SocialInteractionsPlayerListEntry> map) {
+        Map<UUID, PlayerListEntry> map2 = this.client.player.networkHandler.getSeenPlayers();
+
+        for (Map.Entry<UUID, PlayerListEntry> entry : map2.entrySet()) {
+            map.computeIfAbsent(entry.getKey(), uUID -> {
+                SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntry = this.method_73222(uUID, entry.getValue());
+                socialInteractionsPlayerListEntry.setOffline(true);
+                return socialInteractionsPlayerListEntry;
+            });
+        }
+    }
+
+    private SocialInteractionsPlayerListEntry method_73222(UUID uUID, PlayerListEntry playerListEntry) {
+        return new SocialInteractionsPlayerListEntry(
+            this.client, this.parent, uUID, playerListEntry.getProfile().getName(), playerListEntry::getSkinTextures, playerListEntry.hasPublicKey()
+        );
     }
 
     private void markOfflineMembers(Map<UUID, SocialInteractionsPlayerListEntry> entries, boolean includeOffline) {

@@ -9,7 +9,6 @@ import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -62,7 +61,7 @@ public class HoeItem extends Item {
             if (!world.isClient()) {
                 consumer.accept(context);
                 if (playerEntity != null) {
-                    context.getStack().damage(1, playerEntity, LivingEntity.getSlotForHand(context.getHand()));
+                    context.getStack().damage(1, playerEntity, context.getHand().method_73186());
                 }
             }
 

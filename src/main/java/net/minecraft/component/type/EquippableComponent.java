@@ -131,7 +131,7 @@ public record EquippableComponent(
             ItemStack itemStack = player.getEquippedStack(this.slot);
             if ((!EnchantmentHelper.hasAnyEnchantmentsWith(itemStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE) || player.isCreative())
                 && !ItemStack.areItemsAndComponentsEqual(stack, itemStack)) {
-                if (!player.getWorld().isClient()) {
+                if (!player.getEntityWorld().isClient()) {
                     player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
                 }
 
@@ -160,7 +160,7 @@ public record EquippableComponent(
 
     public ActionResult equipOnInteract(PlayerEntity player, LivingEntity entity, ItemStack stack) {
         if (entity.canEquip(stack, this.slot) && !entity.hasStackEquipped(this.slot) && entity.isAlive()) {
-            if (!player.getWorld().isClient()) {
+            if (!player.getEntityWorld().isClient()) {
                 entity.equipStack(this.slot, stack.split(1));
                 if (entity instanceof MobEntity mobEntity) {
                     mobEntity.setDropGuaranteed(this.slot);

@@ -33,7 +33,7 @@ public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
         if (d - this.lastEntityCheckTime > 1.0E8) {
             this.lastEntityCheckTime = d;
             Entity entity = this.client.gameRenderer.getCamera().getFocusedEntity();
-            this.entities = ImmutableList.copyOf(entity.getWorld().getOtherEntities(entity, entity.getBoundingBox().expand(16.0)));
+            this.entities = ImmutableList.copyOf(entity.getEntityWorld().getOtherEntities(entity, entity.getBoundingBox().expand(16.0)));
         }
 
         PlayerEntity playerEntity = this.client.player;

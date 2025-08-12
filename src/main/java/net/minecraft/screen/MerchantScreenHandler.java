@@ -145,7 +145,7 @@ public class MerchantScreenHandler extends ScreenHandler {
     private void playYesSound() {
         if (!this.merchant.isClient()) {
             Entity entity = (Entity)this.merchant;
-            entity.getWorld()
+            entity.getEntityWorld()
                 .playSoundClient(entity.getX(), entity.getY(), entity.getZ(), this.merchant.getYesSound(), SoundCategory.NEUTRAL, 1.0F, 1.0F, false);
         }
     }

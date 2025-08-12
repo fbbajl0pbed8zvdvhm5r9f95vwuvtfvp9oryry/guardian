@@ -150,8 +150,8 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
     @Override
     public void tickMovement() {
         Vec3d vec3d = this.getVelocity().multiply(1.0, 0.6, 1.0);
-        if (!this.getWorld().isClient() && this.getTrackedEntityId(0) > 0) {
-            Entity entity = this.getWorld().getEntityById(this.getTrackedEntityId(0));
+        if (!this.getEntityWorld().isClient() && this.getTrackedEntityId(0) > 0) {
+            Entity entity = this.getEntityWorld().getEntityById(this.getTrackedEntityId(0));
             if (entity != null) {
                 double d = vec3d.y;
                 if (this.getY() < entity.getY() || !this.shouldRenderOverlay() && this.getY() < entity.getY() + 5.0) {
@@ -184,7 +184,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             int k = this.getTrackedEntityId(j + 1);
             Entity entity2 = null;
             if (k > 0) {
-                entity2 = this.getWorld().getEntityById(k);
+                entity2 = this.getEntityWorld().getEntityById(k);
             }
 
             if (entity2 != null) {
@@ -211,7 +211,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             double s = this.getHeadY(q);
             double t = this.getHeadZ(q);
             float u = 0.3F * this.getScale();
-            this.getWorld()
+            this.getEntityWorld()
                 .addParticleClient(
                     ParticleTypes.SMOKE,
                     r + this.random.nextGaussian() * u,
@@ -221,8 +221,8 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
                     0.0,
                     0.0
                 );
-            if (bl && this.getWorld().random.nextInt(4) == 0) {
-                this.getWorld()
+            if (bl && this.getEntityWorld().random.nextInt(4) == 0) {
+                this.getEntityWorld()
                     .addParticleClient(
                         TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.5F),
                         r + this.random.nextGaussian() * u,
@@ -239,7 +239,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             float v = 3.3F * this.getScale();
 
             for (int w = 0; w < 3; w++) {
-                this.getWorld()
+                this.getEntityWorld()
                     .addParticleClient(
                         TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.9F),
                         this.getX() + this.random.nextGaussian(),
@@ -418,7 +418,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
     private void shootSkullAt(int headIndex, double targetX, double targetY, double targetZ, boolean charged) {
         if (!this.isSilent()) {
-            this.getWorld().syncWorldEvent(null, WorldEvents.WITHER_SHOOTS, this.getBlockPos(), 0);
+            this.getEntityWorld().syncWorldEvent(null, WorldEvents.WITHER_SHOOTS, this.getBlockPos(), 0);
         }
 
         double d = this.getHeadX(headIndex);
@@ -428,14 +428,14 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
         double h = targetY - e;
         double i = targetZ - f;
         Vec3d vec3d = new Vec3d(g, h, i);
-        WitherSkullEntity witherSkullEntity = new WitherSkullEntity(this.getWorld(), this, vec3d.normalize());
+        WitherSkullEntity witherSkullEntity = new WitherSkullEntity(this.getEntityWorld(), this, vec3d.normalize());
         witherSkullEntity.setOwner(this);
         if (charged) {
             witherSkullEntity.setCharged(true);
         }
 
         witherSkullEntity.setPosition(d, e, f);
-        this.getWorld().spawnEntity(witherSkullEntity);
+        this.getEntityWorld().spawnEntity(witherSkullEntity);
     }
 
     @Override
@@ -491,7 +491,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
 
     @Override
     public void checkDespawn() {
-        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
+        if (this.getEntityWorld().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
             this.discard();
         } else {
             this.despawnCounter = 0;

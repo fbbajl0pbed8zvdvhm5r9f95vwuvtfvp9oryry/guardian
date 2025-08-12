@@ -1016,7 +1016,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             return false;
         }
 
-        double d = getSquaredDistance(pos, player.comp_4424());
+        double d = getSquaredDistance(pos, player.getPos());
         return d < 16384.0;
     }
 
@@ -1117,7 +1117,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
     }
 
     private void sendWatchPackets(ServerPlayerEntity player, ChunkFilter chunkFilter) {
-        if (player.getWorld() == this.world) {
+        if (player.getEntityWorld() == this.world) {
             ChunkFilter chunkFilter2 = player.getChunkFilter();
             if (chunkFilter instanceof ChunkFilter.Cylindrical cylindrical
                 && !(chunkFilter2 instanceof ChunkFilter.Cylindrical cylindrical2 && cylindrical2.center().equals(cylindrical.center()))) {
@@ -1374,7 +1374,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
          */
         public void updateTrackedStatus(ServerPlayerEntity player) {
             if (player != this.entity) {
-                Vec3d vec3d = player.comp_4424().subtract(this.entity.comp_4424());
+                Vec3d vec3d = player.getPos().subtract(this.entity.getPos());
                 int i = ServerChunkLoadingManager.this.getViewDistance(player);
                 double d = Math.min(this.getMaxTrackDistance(), i * 16);
                 double e = vec3d.x * vec3d.x + vec3d.z * vec3d.z;

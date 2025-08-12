@@ -55,7 +55,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
         super.tick();
         if (this.fuseTicks > 0) {
             this.fuseTicks--;
-            this.getWorld().addParticleClient(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
+            this.getEntityWorld().addParticleClient(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
         } else if (this.fuseTicks == 0) {
             this.explode(this.damageSource, this.getVelocity().horizontalLengthSquared());
         }
@@ -102,7 +102,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     protected void explode(@Nullable DamageSource damageSource, double power) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             if (serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
                 double d = Math.min(Math.sqrt(power), 5.0);
                 serverWorld.createExplosion(
@@ -150,16 +150,17 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     public void prime(@Nullable DamageSource source) {
-        if (!(this.getWorld() instanceof ServerWorld serverWorld && !serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES))) {
+        if (!(this.getEntityWorld() instanceof ServerWorld serverWorld && !serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES))) {
             this.fuseTicks = 80;
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 if (source != null && this.damageSource == null) {
                     this.damageSource = this.getDamageSources().explosion(this, source.getAttacker());
                 }
 
-                this.getWorld().sendEntityStatus(this, EntityStatuses.SET_SHEEP_EAT_GRASS_TIMER_OR_PRIME_TNT_MINECART);
+                this.getEntityWorld().sendEntityStatus(this, EntityStatuses.SET_SHEEP_EAT_GRASS_TIMER_OR_PRIME_TNT_MINECART);
                 if (!this.isSilent()) {
-                    this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                    this.getEntityWorld()
+                        .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
                 }
             }
         }

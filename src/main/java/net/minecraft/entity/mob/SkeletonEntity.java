@@ -50,7 +50,7 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient() && this.isAlive() && !this.isAiDisabled()) {
+        if (!this.getEntityWorld().isClient() && this.isAlive() && !this.isAiDisabled()) {
             if (this.inPowderSnow) {
                 if (this.isConverting()) {
                     this.conversionTime--;
@@ -101,7 +101,7 @@ public class SkeletonEntity extends AbstractSkeletonEntity {
     protected void convertToStray() {
         this.convertTo(EntityType.STRAY, EntityConversionContext.create(this, true, true), stray -> {
             if (!this.isSilent()) {
-                this.getWorld().syncWorldEvent(null, WorldEvents.SKELETON_CONVERTS_TO_STRAY, this.getBlockPos(), 0);
+                this.getEntityWorld().syncWorldEvent(null, WorldEvents.SKELETON_CONVERTS_TO_STRAY, this.getBlockPos(), 0);
             }
         });
     }

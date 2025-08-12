@@ -153,7 +153,7 @@ public class VaultBlockEntity extends BlockEntity {
 
         private static void spawnConnectedParticlesFor(World world, Vec3d pos, PlayerEntity player) {
             Random random = world.random;
-            Vec3d vec3d = pos.relativize(player.comp_4424().add(0.0, player.getHeight() / 2.0F, 0.0));
+            Vec3d vec3d = pos.relativize(player.getPos().add(0.0, player.getHeight() / 2.0F, 0.0));
             int i = MathHelper.nextInt(random, 2, 5);
 
             for (int j = 0; j < i; j++) {

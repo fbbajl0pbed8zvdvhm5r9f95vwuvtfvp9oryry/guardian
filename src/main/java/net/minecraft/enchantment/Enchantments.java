@@ -68,6 +68,7 @@ import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.floatprovider.ConstantFloatProvider;
@@ -1200,6 +1201,7 @@ public class Enchantments {
                         World.ExplosionSourceType.TRIGGER,
                         ParticleTypes.GUST_EMITTER_SMALL,
                         ParticleTypes.GUST_EMITTER_LARGE,
+                        Pool.empty(),
                         SoundEvents.ENTITY_WIND_CHARGE_WIND_BURST
                     ),
                     EntityPropertiesLootCondition.builder(

@@ -315,31 +315,31 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
-        if (super.mouseClicked(mouseX, mouseY, button, bl)) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+        if (super.mouseClicked(mouseX, mouseY, button, doubleClick)) {
             return true;
         }
 
-        boolean bl2 = this.client.options.pickItemKey.matchesMouse(button) && this.client.player.isInCreativeMode();
+        boolean bl = this.client.options.pickItemKey.matchesMouse(button) && this.client.player.isInCreativeMode();
         Slot slot = this.getSlotAt(mouseX, mouseY);
-        this.doubleClicking = this.lastClickedSlot == slot && bl;
+        this.doubleClicking = this.lastClickedSlot == slot && doubleClick;
         this.cancelNextRelease = false;
-        if (button != 0 && button != GLFW.GLFW_MOUSE_BUTTON_RIGHT && !bl2) {
+        if (button != 0 && button != GLFW.GLFW_MOUSE_BUTTON_RIGHT && !bl) {
             this.onMouseClick(button);
         } else {
             int i = this.x;
             int j = this.y;
-            boolean bl3 = this.isClickOutsideBounds(mouseX, mouseY, i, j, button);
+            boolean bl2 = this.isClickOutsideBounds(mouseX, mouseY, i, j, button);
             int k = -1;
             if (slot != null) {
                 k = slot.id;
             }
 
-            if (bl3) {
+            if (bl2) {
                 k = -999;
             }
 
-            if (this.client.options.getTouchscreen().getValue() && bl3 && this.handler.getCursorStack().isEmpty()) {
+            if (this.client.options.getTouchscreen().getValue() && bl2 && this.handler.getCursorStack().isEmpty()) {
                 this.close();
                 return true;
             }
@@ -355,16 +355,16 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                     }
                 } else if (!this.cursorDragging) {
                     if (this.handler.getCursorStack().isEmpty()) {
-                        if (bl2) {
+                        if (bl) {
                             this.onMouseClick(slot, k, button, SlotActionType.CLONE);
                         } else {
-                            boolean bl4 = k != -999
+                            boolean bl3 = k != -999
                                 && (
                                     InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_SHIFT)
                                         || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT)
                                 );
                             SlotActionType slotActionType = SlotActionType.PICKUP;
-                            if (bl4) {
+                            if (bl3) {
                                 this.quickMovingStack = slot != null && slot.hasStack() ? slot.getStack().copy() : ItemStack.EMPTY;
                                 slotActionType = SlotActionType.QUICK_MOVE;
                             } else if (k == -999) {
@@ -383,7 +383,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                             this.heldButtonType = 0;
                         } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
                             this.heldButtonType = 1;
-                        } else if (bl2) {
+                        } else if (bl) {
                             this.heldButtonType = 2;
                         }
                     }
@@ -669,7 +669,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     @Override
-    public boolean method_73150() {
+    public boolean deferSubtitles() {
         return true;
     }
 

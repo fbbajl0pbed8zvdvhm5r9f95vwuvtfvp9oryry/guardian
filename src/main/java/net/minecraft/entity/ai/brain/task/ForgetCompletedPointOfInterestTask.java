@@ -23,7 +23,7 @@ public class ForgetCompletedPointOfInterestTask {
         return TaskTriggerer.task(context -> context.group(context.queryMemoryValue(poiPosModule)).apply(context, poiPos -> (world, entity, time) -> {
             GlobalPos globalPos = context.getValue(poiPos);
             BlockPos blockPos = globalPos.pos();
-            if (world.getRegistryKey() == globalPos.dimension() && blockPos.isWithinDistance(entity.comp_4424(), 16.0)) {
+            if (world.getRegistryKey() == globalPos.dimension() && blockPos.isWithinDistance(entity.getPos(), 16.0)) {
                 ServerWorld serverWorld = world.getServer().getWorld(globalPos.dimension());
                 if (serverWorld == null || !serverWorld.getPointOfInterestStorage().test(blockPos, poiTypePredicate)) {
                     poiPos.forget();

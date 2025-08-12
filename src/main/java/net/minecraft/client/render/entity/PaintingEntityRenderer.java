@@ -72,7 +72,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
 
         float g = -i / 2.0F;
         float h = -j / 2.0F;
-        World world = paintingEntity.getWorld();
+        World world = paintingEntity.getEntityWorld();
 
         for (int k = 0; k < j; k++) {
             for (int l = 0; l < i; l++) {

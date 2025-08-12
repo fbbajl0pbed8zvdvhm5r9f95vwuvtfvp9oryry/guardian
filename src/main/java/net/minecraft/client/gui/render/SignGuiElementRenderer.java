@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.render.state.special.SignGuiElementRenderState;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
@@ -34,7 +35,7 @@ public class SignGuiElementRenderer extends SpecialGuiElementRenderer<SignGuiEle
         SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getSignTextureId(signGuiElementRenderState.woodType());
         Model.SinglePartModel singlePartModel = signGuiElementRenderState.signModel();
         VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(this.field_61627, this.vertexConsumers, singlePartModel::getLayer);
-        singlePartModel.render(matrixStack, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);
+        singlePartModel.render(matrixStack, vertexConsumer, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);
     }
 
     @Override

@@ -35,7 +35,7 @@ public class ForgetAttackTargetTask {
                         if (entity.canTarget(livingEntity)
                             && (!shouldForgetIfTargetUnreachable || !cannotReachTarget(entity, context.getOptionalValue(cantReachWalkTargetSince)))
                             && livingEntity.isAlive()
-                            && livingEntity.getWorld() == entity.getWorld()
+                            && livingEntity.getEntityWorld() == entity.getEntityWorld()
                             && !condition.test(world, livingEntity)) {
                             return true;
                         }
@@ -49,7 +49,7 @@ public class ForgetAttackTargetTask {
     }
 
     private static boolean cannotReachTarget(LivingEntity target, Optional<Long> lastReachTime) {
-        return lastReachTime.isPresent() && target.getWorld().getTime() - lastReachTime.get() > 200L;
+        return lastReachTime.isPresent() && target.getEntityWorld().getTime() - lastReachTime.get() > 200L;
     }
 
     @FunctionalInterface

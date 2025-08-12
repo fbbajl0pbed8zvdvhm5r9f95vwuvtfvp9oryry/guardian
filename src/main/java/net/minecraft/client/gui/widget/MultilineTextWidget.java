@@ -81,9 +81,10 @@ public class MultilineTextWidget extends AbstractTextWidget {
         int k = 9;
         int l = this.getTextColor();
         if (this.centered) {
-            multilineText.drawCenterWithShadow(context, i + this.getWidth() / 2, j, k, l);
+            int m = i + this.getWidth() / 2;
+            multilineText.method_73212(context, MultilineText.class_11735.CENTER, m, j, k, true, l);
         } else {
-            multilineText.drawWithShadow(context, i, j, k, l);
+            multilineText.method_73212(context, MultilineText.class_11735.LEFT, i, j, k, true, l);
         }
 
         if (this.allowHoverEvents) {
@@ -100,9 +101,12 @@ public class MultilineTextWidget extends AbstractTextWidget {
         int i = this.getX();
         int j = this.getY();
         int k = 9;
-        return this.centered
-            ? multilineText.getStyleAtCentered(i + this.getWidth() / 2, j, k, mouseX, mouseY)
-            : multilineText.getStyleAtLeftAligned(i, j, k, mouseX, mouseY);
+        if (this.centered) {
+            int l = i + this.getWidth() / 2;
+            return multilineText.getStyleAtCentered(MultilineText.class_11735.CENTER, l, j, k, mouseX, mouseY);
+        } else {
+            return multilineText.getStyleAtCentered(MultilineText.class_11735.LEFT, i, j, k, mouseX, mouseY);
+        }
     }
 
     @Override

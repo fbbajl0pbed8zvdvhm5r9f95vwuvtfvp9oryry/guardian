@@ -95,7 +95,7 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
     }
 
     public boolean shouldZombify() {
-        return !this.getWorld().getDimension().piglinSafe() && !this.isImmuneToZombification() && !this.isAiDisabled();
+        return !this.getEntityWorld().getDimension().piglinSafe() && !this.isImmuneToZombification() && !this.isAiDisabled();
     }
 
     protected void zombify(ServerWorld world) {

@@ -1557,6 +1557,8 @@ public class Schemas {
         builder.addFixer(new ChoiceTypesFix(schema272, "Added Shelf", TypeReferences.BLOCK_ENTITY));
         Schema schema273 = builder.addSchema(4535, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new CopperGolemWeatherStateFix(schema273));
+        Schema schema274 = builder.addSchema(4537, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new ChunkDeleteLightFix(schema274));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

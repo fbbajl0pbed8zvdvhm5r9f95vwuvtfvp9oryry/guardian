@@ -41,7 +41,7 @@ public class SmithingScreenHandler extends ForgingScreenHandler {
     }
 
     public SmithingScreenHandler(int syncId, PlayerInventory playerInventory, ScreenHandlerContext context) {
-        this(syncId, playerInventory, context, playerInventory.player.getWorld());
+        this(syncId, playerInventory, context, playerInventory.player.getEntityWorld());
     }
 
     private SmithingScreenHandler(int syncId, PlayerInventory playerInventory, ScreenHandlerContext context, World world) {

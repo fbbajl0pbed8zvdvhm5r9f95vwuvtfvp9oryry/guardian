@@ -8,10 +8,10 @@ import java.util.ListIterator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_338$class_11511;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.message.MessageHandler;
 import net.minecraft.client.util.ChatMessages;
 import net.minecraft.network.message.ChatVisibility;
@@ -51,6 +51,10 @@ public class ChatHud {
     private final List<ChatHudLine.Visible> visibleMessages = Lists.newArrayList();
     private int scrolledLines;
     private boolean hasUnreadNewMessages;
+    @Nullable
+    private ChatHud.Draft draft;
+    @Nullable
+    private ChatScreen screen;
     private final List<ChatHud.RemovalQueuedMessage> removalQueue = new ArrayList<>();
 
     public ChatHud(MinecraftClient client) {
@@ -64,26 +68,26 @@ public class ChatHud {
         }
     }
 
-    private int method_71990(int i, int j, boolean bl, int k, class_338$class_11511 lvt5) {
-        int l = this.getLineHeight();
-        int m = 0;
+    private int forEachVisibleLine(int visibleLineCount, int currentTick, boolean focused, int windowHeight, ChatHud.LineConsumer consumer) {
+        int i = this.getLineHeight();
+        int j = 0;
 
-        for (int n = Math.min(this.visibleMessages.size() - this.scrolledLines, i) - 1; n >= 0; n--) {
-            int o = n + this.scrolledLines;
-            ChatHudLine.Visible visible = this.visibleMessages.get(o);
+        for (int k = Math.min(this.visibleMessages.size() - this.scrolledLines, visibleLineCount) - 1; k >= 0; k--) {
+            int l = k + this.scrolledLines;
+            ChatHudLine.Visible visible = this.visibleMessages.get(l);
             if (visible != null) {
-                int p = j - visible.addedTime();
-                float f = bl ? 1.0F : (float)getMessageOpacityMultiplier(p);
+                int m = currentTick - visible.addedTime();
+                float f = focused ? 1.0F : (float)getMessageOpacityMultiplier(m);
                 if (f > 1.0E-5F) {
-                    m++;
-                    int q = k - n * l;
-                    int r = q - l;
-                    lvt5.accept(0, r, q, visible, n, f);
+                    j++;
+                    int n = windowHeight - k * i;
+                    int o = n - i;
+                    consumer.accept(0, o, n, visible, k, f);
                 }
             }
         }
 
-        return m;
+        return j;
     }
 
     public void render(DrawContext context, int currentTick, int mouseX, int mouseY, boolean focused) {
@@ -105,22 +109,22 @@ public class ChatHud {
                 float h = this.client.options.getTextBackgroundOpacity().getValue().floatValue();
                 double d = this.client.options.getChatLineSpacing().getValue();
                 int o = (int)Math.round(-8.0 * (d + 1.0) + 4.0 * d);
-                this.method_71990(i, currentTick, focused, m, (lx, mx, nx, visible, ox, hx) -> {
-                    context.fill(lx - 4, mx, lx + k + 4 + 4, nx, ColorHelper.withAlpha(hx * h, Colors.BLACK));
-                    MessageIndicator messageIndicator = visible.indicator();
+                this.forEachVisibleLine(i, currentTick, focused, m, (x1, y1, y2, line, messageIndex, backgroundOpacity) -> {
+                    context.fill(x1 - 4, y1, x1 + k + 4 + 4, y2, ColorHelper.withAlpha(backgroundOpacity * h, Colors.BLACK));
+                    MessageIndicator messageIndicator = line.indicator();
                     if (messageIndicator != null) {
-                        int px = ColorHelper.withAlpha(hx * g, messageIndicator.indicatorColor());
-                        context.fill(lx - 4, mx, lx - 2, nx, px);
-                        if (ox == n && messageIndicator.icon() != null) {
-                            int qx = this.getIndicatorX(visible);
-                            int r = nx + o + 9;
-                            this.drawIndicatorIcon(context, qx, r, messageIndicator.icon());
+                        int lx = ColorHelper.withAlpha(backgroundOpacity * g, messageIndicator.indicatorColor());
+                        context.fill(x1 - 4, y1, x1 - 2, y2, lx);
+                        if (messageIndex == n && messageIndicator.icon() != null) {
+                            int mx = this.getIndicatorX(line);
+                            int nx = y2 + o + 9;
+                            this.drawIndicatorIcon(context, mx, nx, messageIndicator.icon());
                         }
                     }
                 });
-                int p = this.method_71990(i, currentTick, focused, m, (jx, kx, lx, visible, mx, gx) -> {
-                    int nx = lx + o;
-                    context.drawTextWithShadow(this.client.textRenderer, visible.content(), jx, nx, ColorHelper.withAlpha(gx * g, Colors.WHITE));
+                int p = this.forEachVisibleLine(i, currentTick, focused, m, (x1, y1, y2, line, messageIndex, backgroundOpacity) -> {
+                    int jx = y2 + o;
+                    context.drawTextWithShadow(this.client.textRenderer, line.content(), x1, jx, ColorHelper.withAlpha(backgroundOpacity * g, Colors.WHITE));
                 });
                 long q = this.client.getMessageHandler().getUnprocessedMessageCount();
                 if (q > 0L) {
@@ -490,6 +494,41 @@ public class ChatHud {
         return (int)(9.0 * (this.client.options.getChatLineSpacing().getValue() + 1.0));
     }
 
+    public void saveDraft(String text) {
+        boolean bl = text.startsWith("/");
+        this.draft = new ChatHud.Draft(text, bl ? ChatHud.ChatMethod.COMMAND : ChatHud.ChatMethod.MESSAGE);
+    }
+
+    public void discardDraft() {
+        this.draft = null;
+    }
+
+    public <T extends ChatScreen> T createScreen(ChatHud.ChatMethod method, ChatScreen.Factory<T> factory) {
+        return this.draft != null && method.shouldKeepDraft(this.draft)
+            ? factory.create(this.draft.text(), true)
+            : factory.create(method.getReplacement(), false);
+    }
+
+    public void setClientScreen(ChatHud.ChatMethod method, ChatScreen.Factory<?> factory) {
+        this.client.setScreen(this.createScreen(method, (ChatScreen.Factory<Screen>)factory));
+    }
+
+    public void setScreen() {
+        if (this.client.currentScreen instanceof ChatScreen chatScreen) {
+            this.screen = chatScreen;
+        }
+    }
+
+    /**
+     * @return the previous screen
+     */
+    @Nullable
+    public ChatScreen removeScreen() {
+        ChatScreen chatScreen = this.screen;
+        this.screen = null;
+        return chatScreen;
+    }
+
     public ChatHud.ChatState toChatState() {
         return new ChatHud.ChatState(List.copyOf(this.messages), List.copyOf(this.messageHistory), List.copyOf(this.removalQueue));
     }
@@ -505,6 +544,44 @@ public class ChatHud {
     }
 
     @Environment(EnvType.CLIENT)
+    public enum ChatMethod {
+        MESSAGE("") {
+            @Override
+            public boolean shouldKeepDraft(ChatHud.Draft draft) {
+                return true;
+            }
+        },
+        COMMAND("/") {
+            @Override
+            public boolean shouldKeepDraft(ChatHud.Draft draft) {
+                return this == draft.chatMethod;
+            }
+        };
+
+        private final String replacement;
+
+        ChatMethod(final String replacement) {
+            this.replacement = replacement;
+        }
+
+        public String getReplacement() {
+            return this.replacement;
+        }
+
+        /**
+         * {@return whether the saved draft should be shown} when opening the chat screen.
+         * 
+         * <p>This depends on the method used to open it (represented by {@code this}).
+         * Using the normal chat key, all drafts can still be used. When opening the chat screen
+         * using the command key instead, only a saved command can be retained, not a
+         * chat message.
+         * 
+         * @param draft the saved draft
+         */
+        public abstract boolean shouldKeepDraft(ChatHud.Draft draft);
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class ChatState {
         final List<ChatHudLine> messages;
         final List<String> messageHistory;
@@ -515,6 +592,16 @@ public class ChatHud {
             this.messageHistory = messageHistory;
             this.removalQueue = removalQueue;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record Draft(String text, ChatHud.ChatMethod chatMethod) {
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    interface LineConsumer {
+        void accept(int x1, int y1, int y2, ChatHudLine.Visible line, int messageIndex, float backgroundOpacity);
     }
 
     @Environment(EnvType.CLIENT)

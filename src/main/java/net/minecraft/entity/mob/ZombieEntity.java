@@ -184,7 +184,7 @@ public class ZombieEntity extends HostileEntity {
     @Override
     public void setBaby(boolean baby) {
         this.getDataTracker().set(BABY, baby);
-        if (this.getWorld() != null && !this.getWorld().isClient()) {
+        if (this.getEntityWorld() != null && !this.getEntityWorld().isClient()) {
             EntityAttributeInstance entityAttributeInstance = this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
             entityAttributeInstance.removeModifier(BABY_SPEED_MODIFIER_ID);
             if (baby) {
@@ -208,7 +208,7 @@ public class ZombieEntity extends HostileEntity {
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient() && this.isAlive() && !this.isAiDisabled()) {
+        if (!this.getEntityWorld().isClient() && this.isAlive() && !this.isAiDisabled()) {
             if (this.isConvertingInWater()) {
                 this.ticksUntilWaterConversion--;
                 if (this.ticksUntilWaterConversion < 0) {
@@ -265,7 +265,7 @@ public class ZombieEntity extends HostileEntity {
     protected void convertInWater() {
         this.convertTo(EntityType.DROWNED);
         if (!this.isSilent()) {
-            this.getWorld().syncWorldEvent(null, WorldEvents.ZOMBIE_CONVERTS_TO_DROWNED, this.getBlockPos(), 0);
+            this.getEntityWorld().syncWorldEvent(null, WorldEvents.ZOMBIE_CONVERTS_TO_DROWNED, this.getBlockPos(), 0);
         }
     }
 
@@ -273,7 +273,7 @@ public class ZombieEntity extends HostileEntity {
         this.convertTo(
             entityType,
             EntityConversionContext.create(this, true, true),
-            newZombie -> newZombie.applyAttributeModifiers(newZombie.getWorld().getLocalDifficulty(newZombie.getBlockPos()).getClampedLocalDifficulty())
+            newZombie -> newZombie.applyAttributeModifiers(newZombie.getEntityWorld().getLocalDifficulty(newZombie.getBlockPos()).getClampedLocalDifficulty())
         );
     }
 
@@ -363,7 +363,7 @@ public class ZombieEntity extends HostileEntity {
     public boolean tryAttack(ServerWorld world, Entity target) {
         boolean bl = super.tryAttack(world, target);
         if (bl) {
-            float f = this.getWorld().getLocalDifficulty(this.getBlockPos()).getLocalDifficulty();
+            float f = this.getEntityWorld().getLocalDifficulty(this.getBlockPos()).getLocalDifficulty();
             if (this.getMainHandStack().isEmpty() && this.isOnFire() && this.random.nextFloat() < f * 0.3F) {
                 target.setOnFireFor(2 * (int)f);
             }
@@ -408,7 +408,7 @@ public class ZombieEntity extends HostileEntity {
     @Override
     protected void initEquipment(Random random, LocalDifficulty localDifficulty) {
         super.initEquipment(random, localDifficulty);
-        if (random.nextFloat() < (this.getWorld().getDifficulty() == Difficulty.HARD ? 0.05F : 0.01F)) {
+        if (random.nextFloat() < (this.getEntityWorld().getDifficulty() == Difficulty.HARD ? 0.05F : 0.01F)) {
             int i = random.nextInt(3);
             if (i == 0) {
                 this.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
@@ -500,7 +500,7 @@ public class ZombieEntity extends HostileEntity {
                             this.startRiding(chickenEntity, false, false);
                         }
                     } else if (random.nextFloat() < 0.05) {
-                        ChickenEntity chickenEntity2 = EntityType.CHICKEN.create(this.getWorld(), SpawnReason.JOCKEY);
+                        ChickenEntity chickenEntity2 = EntityType.CHICKEN.create(this.getEntityWorld(), SpawnReason.JOCKEY);
                         if (chickenEntity2 != null) {
                             chickenEntity2.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
                             chickenEntity2.initialize(world, difficulty, SpawnReason.JOCKEY, null);

@@ -188,7 +188,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
     }
 
     public double getSquaredDistanceToCamera(Entity entity) {
-        return this.camera.getPos().squaredDistanceTo(entity.comp_4424());
+        return this.camera.getPos().squaredDistanceTo(entity.getPos());
     }
 
     public double getSquaredDistanceToCamera(double x, double y, double z) {

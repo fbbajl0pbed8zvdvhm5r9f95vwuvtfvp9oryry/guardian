@@ -141,7 +141,7 @@ public enum EntityConversionType {
         }
 
         if (context.team() != null) {
-            Scoreboard scoreboard = newEntity.getWorld().getScoreboard();
+            Scoreboard scoreboard = newEntity.getEntityWorld().getScoreboard();
             scoreboard.addScoreHolderToTeam(newEntity.getUuidAsString(), context.team());
             if (oldEntity.getScoreboardTeam() != null && oldEntity.getScoreboardTeam() == context.team()) {
                 scoreboard.removeScoreHolderFromTeam(oldEntity.getUuidAsString(), oldEntity.getScoreboardTeam());

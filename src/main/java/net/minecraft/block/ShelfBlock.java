@@ -50,6 +50,7 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final EnumProperty<SideChainPart> SIDE_CHAIN = Properties.SIDE_CHAIN;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
+    public static final BooleanProperty field_61997 = Properties.field_61998;
     private static final Map<Direction, VoxelShape> SHAPES = VoxelShapes.createHorizontalFacingShapeMap(
         VoxelShapes.union(
             Block.createCuboidShape(0.0, 12.0, 11.0, 16.0, 16.0, 13.0),
@@ -72,6 +73,7 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
                 .with(POWERED, false)
                 .with(SIDE_CHAIN, SideChainPart.UNCONNECTED)
                 .with(WATERLOGGED, false)
+                .with(field_61997, false)
         );
     }
 
@@ -98,7 +100,7 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED, SIDE_CHAIN, WATERLOGGED);
+        builder.add(FACING, POWERED, SIDE_CHAIN, WATERLOGGED, field_61997);
     }
 
     @Override

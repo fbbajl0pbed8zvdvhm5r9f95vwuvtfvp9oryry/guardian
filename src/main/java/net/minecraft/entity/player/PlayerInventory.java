@@ -269,7 +269,7 @@ public class PlayerInventory implements Inventory, Nameable {
         for (int i = 0; i < this.main.size(); i++) {
             ItemStack itemStack = this.getStack(i);
             if (!itemStack.isEmpty()) {
-                itemStack.inventoryTick(this.player.getWorld(), this.player, i == this.selectedSlot ? EquipmentSlot.MAINHAND : null);
+                itemStack.inventoryTick(this.player.getEntityWorld(), this.player, i == this.selectedSlot ? EquipmentSlot.MAINHAND : null);
             }
         }
     }

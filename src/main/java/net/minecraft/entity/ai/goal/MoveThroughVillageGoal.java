@@ -51,11 +51,11 @@ public class MoveThroughVillageGoal extends Goal {
         }
 
         this.forgetOldTarget();
-        if (this.requiresNighttime && this.mob.getWorld().isDay()) {
+        if (this.requiresNighttime && this.mob.getEntityWorld().isDay()) {
             return false;
         }
 
-        ServerWorld serverWorld = (ServerWorld)this.mob.getWorld();
+        ServerWorld serverWorld = (ServerWorld)this.mob.getEntityWorld();
         BlockPos blockPos = this.mob.getBlockPos();
         if (!serverWorld.isNearOccupiedPointOfInterest(blockPos, 6)) {
             return false;
@@ -119,7 +119,7 @@ public class MoveThroughVillageGoal extends Goal {
         for (int i = 0; i < this.targetPath.getLength(); i++) {
             PathNode pathNode = this.targetPath.getNode(i);
             BlockPos blockPos2 = new BlockPos(pathNode.x, pathNode.y + 1, pathNode.z);
-            if (DoorBlock.canOpenByHand(this.mob.getWorld(), blockPos2)) {
+            if (DoorBlock.canOpenByHand(this.mob.getEntityWorld(), blockPos2)) {
                 this.targetPath = this.mob.getNavigation().findPathTo(pathNode.x, pathNode.y, pathNode.z, 0);
                 break;
             }
@@ -130,7 +130,7 @@ public class MoveThroughVillageGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return this.mob.getNavigation().isIdle() ? false : !this.target.isWithinDistance(this.mob.comp_4424(), this.mob.getWidth() + this.distance);
+        return this.mob.getNavigation().isIdle() ? false : !this.target.isWithinDistance(this.mob.getPos(), this.mob.getWidth() + this.distance);
     }
 
     @Override
@@ -140,7 +140,7 @@ public class MoveThroughVillageGoal extends Goal {
 
     @Override
     public void stop() {
-        if (this.mob.getNavigation().isIdle() || this.target.isWithinDistance(this.mob.comp_4424(), this.distance)) {
+        if (this.mob.getNavigation().isIdle() || this.target.isWithinDistance(this.mob.getPos(), this.distance)) {
             this.visitedTargets.add(this.target);
         }
     }

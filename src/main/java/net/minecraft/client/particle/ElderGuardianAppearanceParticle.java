@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -49,7 +50,7 @@ public class ElderGuardianAppearanceParticle extends Particle {
         matrices.scale(0.42553192F, -0.42553192F, -0.42553192F);
         matrices.translate(0.0F, -0.56F, 3.5F);
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(this.layer);
-        this.model.render(matrices, vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV, i);
+        this.model.render(matrices, vertexConsumer, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, i);
         matrices.pop();
     }
 

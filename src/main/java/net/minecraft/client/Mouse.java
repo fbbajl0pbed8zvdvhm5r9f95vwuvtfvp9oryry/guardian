@@ -42,8 +42,8 @@ public class Mouse {
     private boolean rightButtonClicked;
     private double x;
     private double y;
-    protected long field_61506;
-    protected int field_61507;
+    protected long lastMouseButtonClickTimeMs;
+    protected int lastMouseButton;
     private int controlLeftClicks;
     private int activeButton = -1;
     private boolean hasResolutionChanged = true;
@@ -113,10 +113,10 @@ public class Mouse {
 
                         try {
                             long l = Util.getMeasuringTimeMs();
-                            boolean bl2 = l - this.field_61506 < 250L && this.field_61507 == i;
+                            boolean bl2 = l - this.lastMouseButtonClickTimeMs < 250L && this.lastMouseButton == i;
                             if (screen.mouseClicked(d, e, i, bl2)) {
-                                this.field_61506 = l;
-                                this.field_61507 = i;
+                                this.lastMouseButtonClickTimeMs = l;
+                                this.lastMouseButton = i;
                                 return;
                             }
                         } catch (Throwable throwable) {

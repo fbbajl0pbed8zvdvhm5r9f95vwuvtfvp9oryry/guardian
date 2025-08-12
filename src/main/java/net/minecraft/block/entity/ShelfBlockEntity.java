@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import com.mojang.logging.LogUtils;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.ShelfBlock;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -20,12 +21,15 @@ import net.minecraft.storage.NbtWriteView;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.ErrorReporter;
+import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import org.slf4j.Logger;
 
-public class ShelfBlockEntity extends BlockEntity implements ListInventory {
+public class ShelfBlockEntity extends BlockEntity implements HeldItemContext, ListInventory {
     public static final int SLOT_COUNT = 3;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final DefaultedList<ItemStack> heldStacks = DefaultedList.ofSize(3, ItemStack.EMPTY);
@@ -76,10 +80,12 @@ public class ShelfBlockEntity extends BlockEntity implements ListInventory {
         return itemStack;
     }
 
-    public void markDirty(RegistryEntry.Reference<GameEvent> event) {
+    public void markDirty(RegistryEntry.Reference<GameEvent> reference) {
         super.markDirty();
-        this.world.emitGameEvent(event, this.pos, GameEvent.Emitter.of(this.getCachedState()));
-        this.getWorld().updateListeners(this.getPos(), this.getCachedState(), this.getCachedState(), Block.NOTIFY_ALL);
+        if (this.world != null) {
+            this.world.emitGameEvent(reference, this.pos, GameEvent.Emitter.of(this.getCachedState()));
+            this.getWorld().updateListeners(this.getPos(), this.getCachedState(), this.getCachedState(), Block.NOTIFY_ALL);
+        }
     }
 
     @Override
@@ -102,6 +108,21 @@ public class ShelfBlockEntity extends BlockEntity implements ListInventory {
     @Override
     public void removeFromCopiedStackData(WriteView view) {
         view.remove("Items");
+    }
+
+    @Override
+    public World getEntityWorld() {
+        return this.world;
+    }
+
+    @Override
+    public Vec3d getPos() {
+        return this.getPos().toCenterPos();
+    }
+
+    @Override
+    public float getBodyYaw() {
+        return this.getCachedState().get(ShelfBlock.FACING).getOpposite().getPositiveHorizontalDegrees();
     }
 }
 

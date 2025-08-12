@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.render.state.special.BannerResultGuiElementRenderState;
 import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
@@ -33,7 +34,7 @@ public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<Ba
             this.field_61624,
             matrixStack,
             this.vertexConsumers,
-            15728880,
+            LightmapTextureManager.MAX_LIGHT_COORDINATE,
             OverlayTexture.DEFAULT_UV,
             bannerResultGuiElementRenderState.flag(),
             ModelBaker.BANNER_BASE,

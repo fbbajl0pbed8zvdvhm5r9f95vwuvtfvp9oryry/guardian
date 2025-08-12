@@ -22,9 +22,9 @@ public class MinecartEntity extends AbstractMinecartEntity {
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (!player.shouldCancelInteraction() && !this.hasPassengers() && (this.getWorld().isClient() || player.startRiding(this))) {
+        if (!player.shouldCancelInteraction() && !this.hasPassengers() && (this.getEntityWorld().isClient() || player.startRiding(this))) {
             this.field_52519 = this.field_52518;
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 return player.startRiding(this) ? ActionResult.CONSUME : ActionResult.PASS;
             } else {
                 return ActionResult.SUCCESS;
@@ -68,10 +68,10 @@ public class MinecartEntity extends AbstractMinecartEntity {
     @Override
     public void tick() {
         double d = this.getYaw();
-        Vec3d vec3d = this.comp_4424();
+        Vec3d vec3d = this.getPos();
         super.tick();
         double e = (this.getYaw() - d) % 360.0;
-        if (this.getWorld().isClient() && vec3d.distanceTo(this.comp_4424()) > 0.01) {
+        if (this.getEntityWorld().isClient() && vec3d.distanceTo(this.getPos()) > 0.01) {
             this.field_52518 += (float)e;
             this.field_52518 %= 360.0F;
         }
@@ -80,10 +80,10 @@ public class MinecartEntity extends AbstractMinecartEntity {
     @Override
     protected void updatePassengerPosition(Entity passenger, Entity.PositionUpdater positionUpdater) {
         super.updatePassengerPosition(passenger, positionUpdater);
-        if (this.getWorld().isClient()
+        if (this.getEntityWorld().isClient()
             && passenger instanceof PlayerEntity playerEntity
             && playerEntity.shouldRotateWithMinecart()
-            && areMinecartImprovementsEnabled(this.getWorld())) {
+            && areMinecartImprovementsEnabled(this.getEntityWorld())) {
             float f = (float)MathHelper.lerpAngleDegrees(0.5, this.field_52519, this.field_52518);
             playerEntity.setYaw(playerEntity.getYaw() - (f - this.field_52519));
             this.field_52519 = f;

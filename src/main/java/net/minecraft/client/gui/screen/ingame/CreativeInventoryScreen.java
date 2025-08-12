@@ -123,7 +123,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         this.backgroundWidth = 195;
         this.operatorTabEnabled = operatorTabEnabled;
         this.populateDisplay(
-            player.networkHandler.getSearchManager(), enabledFeatures, this.shouldShowOperatorTab(player), player.getWorld().getRegistryManager()
+            player.networkHandler.getSearchManager(), enabledFeatures, this.shouldShowOperatorTab(player), player.getEntityWorld().getRegistryManager()
         );
         this.statusEffectsDisplay = new StatusEffectsDisplay(this);
     }
@@ -188,7 +188,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
                 this.updateDisplayParameters(
                     clientPlayerEntity.networkHandler.getEnabledFeatures(),
                     this.shouldShowOperatorTab(clientPlayerEntity),
-                    clientPlayerEntity.getWorld().getRegistryManager()
+                    clientPlayerEntity.getEntityWorld().getRegistryManager()
                 );
                 if (!clientPlayerEntity.isInCreativeMode()) {
                     this.client.setScreen(new InventoryScreen(clientPlayerEntity));
@@ -489,7 +489,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         if (button == 0) {
             double d = mouseX - this.x;
             double e = mouseY - this.y;
@@ -506,7 +506,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, bl);
+        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
     }
 
     @Override
@@ -828,7 +828,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
 
     public static void onHotbarKeyPress(MinecraftClient client, int index, boolean restore, boolean save) {
         ClientPlayerEntity clientPlayerEntity = client.player;
-        DynamicRegistryManager dynamicRegistryManager = clientPlayerEntity.getWorld().getRegistryManager();
+        DynamicRegistryManager dynamicRegistryManager = clientPlayerEntity.getEntityWorld().getRegistryManager();
         HotbarStorage hotbarStorage = client.getCreativeHotbarStorage();
         HotbarStorageEntry hotbarStorageEntry = hotbarStorage.getSavedHotbar(index);
         if (restore) {
@@ -1031,7 +1031,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         public boolean canTakeItems(PlayerEntity playerEntity) {
             ItemStack itemStack = this.getStack();
             return super.canTakeItems(playerEntity) && !itemStack.isEmpty()
-                ? itemStack.isItemEnabled(playerEntity.getWorld().getEnabledFeatures()) && !itemStack.contains(DataComponentTypes.CREATIVE_SLOT_LOCK)
+                ? itemStack.isItemEnabled(playerEntity.getEntityWorld().getEnabledFeatures()) && !itemStack.contains(DataComponentTypes.CREATIVE_SLOT_LOCK)
                 : itemStack.isEmpty();
         }
     }

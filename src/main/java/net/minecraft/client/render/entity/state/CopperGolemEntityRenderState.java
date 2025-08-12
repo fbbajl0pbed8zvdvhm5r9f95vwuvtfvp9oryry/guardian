@@ -1,7 +1,9 @@
 package net.minecraft.client.render.entity.state;
 
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.passive.CopperGolemState;
@@ -15,5 +17,6 @@ public class CopperGolemEntityRenderState extends ArmedEntityRenderState {
     public final AnimationState gettingNoItemAnimationState = new AnimationState();
     public final AnimationState droppingItemAnimationState = new AnimationState();
     public final AnimationState droppingNoItemAnimationState = new AnimationState();
+    public Optional<BlockState> headBlockItemStack = Optional.empty();
 }
 

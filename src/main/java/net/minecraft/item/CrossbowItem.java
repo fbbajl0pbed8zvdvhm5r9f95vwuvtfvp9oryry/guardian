@@ -126,7 +126,7 @@ public class CrossbowItem extends RangedWeaponItem {
 
         projectile.setVelocity(vector3f.x(), vector3f.y(), vector3f.z(), speed, divergence);
         float h = getSoundPitch(shooter.getRandom(), index);
-        shooter.getWorld()
+        shooter.getEntityWorld()
             .playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.ITEM_CROSSBOW_SHOOT, shooter.getSoundCategory(), 1.0F, h);
     }
 

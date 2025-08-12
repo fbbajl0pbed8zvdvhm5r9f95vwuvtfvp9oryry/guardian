@@ -128,8 +128,8 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
-            return ParentElement.super.mouseClicked(mouseX, mouseY, button, bl);
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+            return ParentElement.super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
 
         @Override

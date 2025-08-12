@@ -13,8 +13,8 @@ import org.lwjgl.glfw.GLFW;
 public class SleepingChatScreen extends ChatScreen {
     private ButtonWidget stopSleepingButton;
 
-    public SleepingChatScreen() {
-        super("");
+    public SleepingChatScreen(String string, boolean bl) {
+        super(string, bl);
     }
 
     @Override
@@ -71,10 +71,13 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     public void closeChatIfEmpty() {
-        if (this.chatField.getText().isEmpty()) {
-            this.client.setScreen(null);
+        String string = this.chatField.getText();
+        if (!this.draft && !string.isEmpty()) {
+            this.closeReason = ChatScreen.CloseReason.DONE;
+            this.client.setScreen(new ChatScreen(string, false));
         } else {
-            this.client.setScreen(new ChatScreen(this.chatField.getText()));
+            this.closeReason = ChatScreen.CloseReason.INTERRUPTED;
+            this.client.setScreen(null);
         }
     }
 }

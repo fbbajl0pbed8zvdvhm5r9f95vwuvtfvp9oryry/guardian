@@ -69,7 +69,7 @@ public class RideCommand {
             throw RIDE_LOOP_EXCEPTION.create();
         }
 
-        if (rider.getWorld() != vehicle.getWorld()) {
+        if (rider.getEntityWorld() != vehicle.getEntityWorld()) {
             throw WRONG_DIMENSION_EXCEPTION.create();
         }
 

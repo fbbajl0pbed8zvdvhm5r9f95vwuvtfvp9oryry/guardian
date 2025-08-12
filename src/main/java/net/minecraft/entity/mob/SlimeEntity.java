@@ -142,7 +142,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 float j = this.random.nextFloat() * 0.5F + 0.5F;
                 float k = MathHelper.sin(h) * g * j;
                 float l = MathHelper.cos(h) * g * j;
-                this.getWorld().addParticleClient(this.getParticles(), this.getX() + k, this.getY(), this.getZ() + l, 0.0, 0.0, 0.0);
+                this.getEntityWorld().addParticleClient(this.getParticles(), this.getX() + k, this.getY(), this.getZ() + l, 0.0, 0.0, 0.0);
             }
 
             this.playSound(this.getSquishSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
@@ -194,7 +194,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     @Override
     public void remove(Entity.RemovalReason reason) {
         int i = this.getSize();
-        if (!this.getWorld().isClient() && i > 1 && this.isDead()) {
+        if (!this.getEntityWorld().isClient() && i > 1 && this.isDead()) {
             float f = this.getDimensions(this.getPose()).width();
             float g = f / 2.0F;
             int j = i / 2;
@@ -232,7 +232,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     protected void damage(LivingEntity target) {
-        if (this.getWorld() instanceof ServerWorld serverWorld && this.isAlive() && this.isInAttackRange(target) && this.canSee(target)) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && this.isAlive() && this.isInAttackRange(target) && this.canSee(target)) {
             DamageSource damageSource = this.getDamageSources().mobAttack(this);
             if (target.damage(serverWorld, damageSource, this.getDamageAmount())) {
                 this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);

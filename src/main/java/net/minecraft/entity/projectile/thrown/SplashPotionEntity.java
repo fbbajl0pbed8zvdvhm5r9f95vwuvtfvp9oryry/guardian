@@ -41,9 +41,9 @@ public class SplashPotionEntity extends PotionEntity {
         PotionContentsComponent potionContentsComponent = stack.getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT);
         float f = stack.getOrDefault(DataComponentTypes.POTION_DURATION_SCALE, 1.0F);
         Iterable<StatusEffectInstance> iterable = potionContentsComponent.getEffects();
-        Box box = this.getBoundingBox().offset(hitResult.getPos().subtract(this.comp_4424()));
+        Box box = this.getBoundingBox().offset(hitResult.getPos().subtract(this.getPos()));
         Box box2 = box.expand(4.0, 2.0, 4.0);
-        List<LivingEntity> list = this.getWorld().getNonSpectatingEntities(LivingEntity.class, box2);
+        List<LivingEntity> list = this.getEntityWorld().getNonSpectatingEntities(LivingEntity.class, box2);
         float g = ProjectileUtil.getToleranceMargin(this);
         if (!list.isEmpty()) {
             Entity entity = this.getEffectCause();

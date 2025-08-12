@@ -48,7 +48,7 @@ public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
 
     void resetInventory();
 
-    World getWorld();
+    World getEntityWorld();
 
     boolean isRemoved();
 
@@ -94,7 +94,7 @@ public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
     }
 
     default void generateInventoryLoot(@Nullable PlayerEntity player) {
-        MinecraftServer minecraftServer = this.getWorld().getServer();
+        MinecraftServer minecraftServer = this.getEntityWorld().getServer();
         if (this.getLootTable() != null && minecraftServer != null) {
             LootTable lootTable = minecraftServer.getReloadableRegistries().getLootTable(this.getLootTable());
             if (player != null) {
@@ -102,7 +102,8 @@ public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
             }
 
             this.setLootTable(null);
-            LootWorldContext.Builder builder = new LootWorldContext.Builder((ServerWorld)this.getWorld()).add(LootContextParameters.ORIGIN, this.getPos());
+            LootWorldContext.Builder builder = new LootWorldContext.Builder((ServerWorld)this.getEntityWorld())
+                .add(LootContextParameters.ORIGIN, this.getPos());
             if (player != null) {
                 builder.luck(player.getLuck()).add(LootContextParameters.THIS_ENTITY, player);
             }

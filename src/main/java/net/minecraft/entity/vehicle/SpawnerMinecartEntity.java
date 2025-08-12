@@ -51,7 +51,7 @@ public class SpawnerMinecartEntity extends AbstractMinecartEntity {
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        this.logic.readData(this.getWorld(), this.getBlockPos(), view);
+        this.logic.readData(this.getEntityWorld(), this.getBlockPos(), view);
     }
 
     @Override
@@ -62,7 +62,7 @@ public class SpawnerMinecartEntity extends AbstractMinecartEntity {
 
     @Override
     public void handleStatus(byte status) {
-        this.logic.handleStatus(this.getWorld(), status);
+        this.logic.handleStatus(this.getEntityWorld(), status);
     }
 
     @Override

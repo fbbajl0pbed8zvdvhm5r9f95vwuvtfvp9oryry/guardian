@@ -112,12 +112,12 @@ public class GlCommandEncoder implements CommandEncoder {
         if (clearColor.isPresent()) {
             int k = clearColor.getAsInt();
             GL11.glClearColor(ColorHelper.getRedFloat(k), ColorHelper.getGreenFloat(k), ColorHelper.getBlueFloat(k), ColorHelper.getAlphaFloat(k));
-            j |= GlConst.GL_COLOR_BUFFER_BIT;
+            j |= 16384;
         }
 
         if (depthAttachment != null && clearDepth.isPresent()) {
             GL11.glClearDepth(clearDepth.getAsDouble());
-            j |= GlConst.GL_DEPTH_BUFFER_BIT;
+            j |= 256;
         }
 
         if (j != 0) {
@@ -143,7 +143,7 @@ public class GlCommandEncoder implements CommandEncoder {
         GL11.glClearColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), ColorHelper.getAlphaFloat(color));
         GlStateManager._disableScissorTest();
         GlStateManager._colorMask(true, true, true, true);
-        GlStateManager._clear(GlConst.GL_COLOR_BUFFER_BIT);
+        GlStateManager._clear(16384);
         GlStateManager._glFramebufferTexture2D(GlConst.GL_FRAMEBUFFER, GlConst.GL_COLOR_ATTACHMENT0, GlConst.GL_TEXTURE_2D, 0, 0);
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
     }
@@ -163,7 +163,7 @@ public class GlCommandEncoder implements CommandEncoder {
         GL11.glClearColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), ColorHelper.getAlphaFloat(color));
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(true, true, true, true);
-        GlStateManager._clear(GlConst.GL_DEPTH_BUFFER_BIT | GlConst.GL_COLOR_BUFFER_BIT);
+        GlStateManager._clear(16640);
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
     }
 
@@ -186,7 +186,7 @@ public class GlCommandEncoder implements CommandEncoder {
         GL11.glClearColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), ColorHelper.getAlphaFloat(color));
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(true, true, true, true);
-        GlStateManager._clear(GlConst.GL_DEPTH_BUFFER_BIT | GlConst.GL_COLOR_BUFFER_BIT);
+        GlStateManager._clear(16640);
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
     }
 
@@ -228,7 +228,7 @@ public class GlCommandEncoder implements CommandEncoder {
         GL11.glClearDepth(depth);
         GlStateManager._depthMask(true);
         GlStateManager._disableScissorTest();
-        GlStateManager._clear(GlConst.GL_DEPTH_BUFFER_BIT);
+        GlStateManager._clear(256);
         GL11.glDrawBuffer(GlConst.GL_COLOR_ATTACHMENT0);
         GlStateManager._glFramebufferTexture2D(GlConst.GL_FRAMEBUFFER, GlConst.GL_DEPTH_ATTACHMENT, GlConst.GL_TEXTURE_2D, 0, 0);
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
@@ -575,7 +575,7 @@ public class GlCommandEncoder implements CommandEncoder {
                 i = GlConst.CUBEMAP_TARGETS[depth % 6];
                 GL11.glBindTexture(34067, ((GlTexture)target).glId);
             } else {
-                i = 3553;
+                i = GlConst.GL_TEXTURE_2D;
                 GlStateManager._bindTexture(((GlTexture)target).glId);
             }
 
@@ -583,7 +583,7 @@ public class GlCommandEncoder implements CommandEncoder {
             GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, 0);
             GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, 0);
             GlStateManager._pixelStore(GlConst.GL_UNPACK_ALIGNMENT, format.getChannelCount());
-            GlStateManager._texSubImage2D(i, mipLevel, offsetX, offsetY, width, height, GlConst.toGl(format), 5121, byteBuffer);
+            GlStateManager._texSubImage2D(i, mipLevel, offsetX, offsetY, width, height, GlConst.toGl(format), GlConst.GL_UNSIGNED_BYTE, byteBuffer);
         } else {
             throw new IllegalArgumentException("Invalid mipLevel, must be >= 0 and < " + target.getMipLevels());
         }
@@ -1054,7 +1054,7 @@ public class GlCommandEncoder implements CommandEncoder {
                         GlStateManager._glUniform1i(j, k);
                     }
 
-                    GlStateManager._activeTexture(GlConst.GL_TEXTURE0 + k);
+                    GlStateManager._activeTexture(33984 + k);
                     GL11C.glBindTexture(35882, l);
                     if (bl2) {
                         GpuBufferSlice gpuBufferSlice3 = pass.simpleUniforms.get(string2);
@@ -1071,7 +1071,7 @@ public class GlCommandEncoder implements CommandEncoder {
                         GlStateManager._glUniform1i(m, n);
                     }
 
-                    GlStateManager._activeTexture(GlConst.GL_TEXTURE0 + n);
+                    GlStateManager._activeTexture(33984 + n);
                     GlTexture glTexture = glTextureView2.texture();
                     int o;
                     if ((glTexture.usage() & 16) != 0) {

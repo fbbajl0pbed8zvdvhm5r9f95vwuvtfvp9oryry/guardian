@@ -428,7 +428,7 @@ public class PiglinBrain {
     }
 
     private static void dropBarteredItem(PiglinEntity piglin, PlayerEntity player, List<ItemStack> items) {
-        drop(piglin, items, player.comp_4424());
+        drop(piglin, items, player.getPos());
     }
 
     private static void drop(PiglinEntity piglin, List<ItemStack> items, Vec3d pos) {
@@ -442,14 +442,14 @@ public class PiglinBrain {
     }
 
     private static List<ItemStack> getBarteredItem(PiglinEntity piglin) {
-        LootTable lootTable = piglin.getWorld().getServer().getReloadableRegistries().getLootTable(LootTables.PIGLIN_BARTERING_GAMEPLAY);
+        LootTable lootTable = piglin.getEntityWorld().getServer().getReloadableRegistries().getLootTable(LootTables.PIGLIN_BARTERING_GAMEPLAY);
         return lootTable.generateLoot(
-            new LootWorldContext.Builder((ServerWorld)piglin.getWorld()).add(LootContextParameters.THIS_ENTITY, piglin).build(LootContextTypes.BARTER)
+            new LootWorldContext.Builder((ServerWorld)piglin.getEntityWorld()).add(LootContextParameters.THIS_ENTITY, piglin).build(LootContextTypes.BARTER)
         );
     }
 
     private static boolean isHuntingTarget(LivingEntity piglin, LivingEntity target) {
-        return target.getType() != EntityType.HOGLIN ? false : Random.create(piglin.getWorld().getTime()).nextFloat() < 0.1F;
+        return target.getType() != EntityType.HOGLIN ? false : Random.create(piglin.getEntityWorld().getTime()).nextFloat() < 0.1F;
     }
 
     protected static boolean canGather(PiglinEntity piglin, ItemStack stack) {
@@ -529,7 +529,7 @@ public class PiglinBrain {
     }
 
     public static void onGuardedBlockInteracted(ServerWorld world, PlayerEntity player, boolean blockOpen) {
-        List<PiglinEntity> list = player.getWorld().getNonSpectatingEntities(PiglinEntity.class, player.getBoundingBox().expand(16.0));
+        List<PiglinEntity> list = player.getEntityWorld().getNonSpectatingEntities(PiglinEntity.class, player.getBoundingBox().expand(16.0));
         list.stream()
             .filter(PiglinBrain::hasIdleActivity)
             .filter(piglin -> !blockOpen || TargetUtil.isVisibleInMemory(piglin, player))
@@ -663,7 +663,7 @@ public class PiglinBrain {
     private static Task<LivingEntity> makeRememberRideableHoglinTask() {
         LookAtMobWithIntervalTask.Interval interval = new LookAtMobWithIntervalTask.Interval(MEMORY_TRANSFER_TASK_DURATION);
         return MemoryTransferTask.create(
-            entity -> entity.isBaby() && interval.shouldRun(entity.getWorld().random),
+            entity -> entity.isBaby() && interval.shouldRun(entity.getEntityWorld().random),
             MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN,
             MemoryModuleType.RIDE_TARGET,
             RIDE_TARGET_MEMORY_DURATION
@@ -774,12 +774,12 @@ public class PiglinBrain {
         piglin.getBrain().forget(MemoryModuleType.ANGRY_AT);
         piglin.getBrain().forget(MemoryModuleType.ATTACK_TARGET);
         piglin.getBrain().forget(MemoryModuleType.WALK_TARGET);
-        piglin.getBrain().remember(MemoryModuleType.AVOID_TARGET, target, AVOID_MEMORY_DURATION.get(piglin.getWorld().random));
+        piglin.getBrain().remember(MemoryModuleType.AVOID_TARGET, target, AVOID_MEMORY_DURATION.get(piglin.getEntityWorld().random));
         rememberHunting(piglin);
     }
 
     protected static void rememberHunting(AbstractPiglinEntity piglin) {
-        piglin.getBrain().remember(MemoryModuleType.HUNTED_RECENTLY, true, HUNT_MEMORY_DURATION.get(piglin.getWorld().random));
+        piglin.getBrain().remember(MemoryModuleType.HUNTED_RECENTLY, true, HUNT_MEMORY_DURATION.get(piglin.getEntityWorld().random));
     }
 
     private static void setEatenRecently(PiglinEntity piglin) {
@@ -788,7 +788,7 @@ public class PiglinBrain {
 
     private static Vec3d findGround(PiglinEntity piglin) {
         Vec3d vec3d = FuzzyTargeting.find(piglin, 4, 2);
-        return vec3d == null ? piglin.comp_4424() : vec3d;
+        return vec3d == null ? piglin.getPos() : vec3d;
     }
 
     private static boolean hasAteRecently(PiglinEntity piglin) {

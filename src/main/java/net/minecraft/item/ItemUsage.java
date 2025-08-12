@@ -77,7 +77,7 @@ public class ItemUsage {
      * @see Item#onItemEntityDestroyed
      */
     public static void spawnItemContents(ItemEntity itemEntity, Iterable<ItemStack> contents) {
-        World world = itemEntity.getWorld();
+        World world = itemEntity.getEntityWorld();
         if (!world.isClient()) {
             contents.forEach(stack -> world.spawnEntity(new ItemEntity(world, itemEntity.getX(), itemEntity.getY(), itemEntity.getZ(), stack)));
         }

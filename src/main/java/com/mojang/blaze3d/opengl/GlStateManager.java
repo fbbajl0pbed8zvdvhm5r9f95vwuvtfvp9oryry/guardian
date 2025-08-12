@@ -362,8 +362,8 @@ public class GlStateManager {
 
     public static void _activeTexture(int texture) {
         RenderSystem.assertOnRenderThread();
-        if (activeTexture != texture - GlConst.GL_TEXTURE0) {
-            activeTexture = texture - GlConst.GL_TEXTURE0;
+        if (activeTexture != texture - 33984) {
+            activeTexture = texture - 33984;
             GL13.glActiveTexture(texture);
         }
     }

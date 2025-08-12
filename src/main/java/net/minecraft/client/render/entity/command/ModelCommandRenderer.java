@@ -1,5 +1,7 @@
 package net.minecraft.client.render.entity.command;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -17,14 +19,40 @@ public class ModelCommandRenderer {
     private final MatrixStack matrices = new MatrixStack();
 
     public void render(
-        BatchingEntityRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers, OutlineVertexConsumerProvider outlineVertexConsumers
+        BatchingEntityRenderCommandQueue batchingEntityRenderCommandQueue,
+        VertexConsumerProvider.Immediate vertexConsumers,
+        OutlineVertexConsumerProvider outlineVertexConsumers
     ) {
-        for (Map<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>> map : queue.modelCommands().values()) {
+        this.method_73249(vertexConsumers, outlineVertexConsumers, batchingEntityRenderCommandQueue.modelCommands());
+        batchingEntityRenderCommandQueue.method_73245()
+            .sort(
+                Comparator.<BatchingEntityRenderCommandQueue.class_11744<?>>comparingDouble(record -> -record.position().lengthSquared())
+                    .thenComparingInt(BatchingEntityRenderCommandQueue.class_11744::order)
+            );
+        this.method_73250(vertexConsumers, outlineVertexConsumers, batchingEntityRenderCommandQueue.method_73245());
+    }
+
+    private void method_73250(
+        VertexConsumerProvider.Immediate immediate,
+        OutlineVertexConsumerProvider outlineVertexConsumerProvider,
+        List<BatchingEntityRenderCommandQueue.class_11744<?>> list
+    ) {
+        for (BatchingEntityRenderCommandQueue.class_11744<?> record : list) {
+            this.render(record.modelSubmit(), record.renderType(), immediate.getBuffer(record.renderType()), outlineVertexConsumerProvider);
+        }
+    }
+
+    private void method_73249(
+        VertexConsumerProvider.Immediate immediate,
+        OutlineVertexConsumerProvider outlineVertexConsumerProvider,
+        Int2ObjectAVLTreeMap<Map<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>>> int2ObjectAVLTreeMap
+    ) {
+        for (Map<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>> map : int2ObjectAVLTreeMap.values()) {
             for (Entry<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>> entry : map.entrySet()) {
-                VertexConsumer vertexConsumer = vertexConsumers.getBuffer(entry.getKey());
+                VertexConsumer vertexConsumer = immediate.getBuffer(entry.getKey());
 
                 for (BatchingEntityRenderCommandQueue.ModelCommand<?> modelCommand : entry.getValue()) {
-                    this.render(modelCommand, entry.getKey(), vertexConsumer, outlineVertexConsumers);
+                    this.render(modelCommand, entry.getKey(), vertexConsumer, outlineVertexConsumerProvider);
                 }
             }
         }

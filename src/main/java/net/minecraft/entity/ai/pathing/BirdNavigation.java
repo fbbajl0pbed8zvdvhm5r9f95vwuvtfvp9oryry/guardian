@@ -31,7 +31,7 @@ public class BirdNavigation extends EntityNavigation {
 
     @Override
     protected Vec3d getPos() {
-        return this.entity.comp_4424();
+        return this.entity.getPos();
     }
 
     @Override

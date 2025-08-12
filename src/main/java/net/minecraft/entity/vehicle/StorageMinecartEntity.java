@@ -73,8 +73,8 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        if (!this.getWorld().isClient() && reason.shouldDestroy()) {
-            ItemScatterer.spawn(this.getWorld(), this, this);
+        if (!this.getEntityWorld().isClient() && reason.shouldDestroy()) {
+            ItemScatterer.spawn(this.getEntityWorld(), this, this);
         }
 
         super.remove(reason);

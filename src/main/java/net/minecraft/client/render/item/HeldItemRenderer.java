@@ -141,7 +141,7 @@ public class HeldItemRenderer {
                     renderMode,
                     matrices,
                     vertexConsumer,
-                    entity.getWorld(),
+                    entity.getEntityWorld(),
                     light,
                     OverlayTexture.DEFAULT_UV,
                     entity.getId() + renderMode.ordinal()

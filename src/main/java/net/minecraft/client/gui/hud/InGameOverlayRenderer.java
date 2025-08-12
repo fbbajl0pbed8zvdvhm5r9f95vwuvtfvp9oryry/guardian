@@ -106,7 +106,14 @@ public class InGameOverlayRenderer {
             this.client
                 .getItemRenderer()
                 .renderItem(
-                    this.floatingItem, ItemDisplayContext.FIXED, 15728880, OverlayTexture.DEFAULT_UV, matrices, this.vertexConsumers, this.client.world, 0
+                    this.floatingItem,
+                    ItemDisplayContext.FIXED,
+                    LightmapTextureManager.MAX_LIGHT_COORDINATE,
+                    OverlayTexture.DEFAULT_UV,
+                    matrices,
+                    this.vertexConsumers,
+                    this.client.world,
+                    0
                 );
             matrices.pop();
         }
@@ -132,8 +139,8 @@ public class InGameOverlayRenderer {
             double e = player.getEyeY() + ((i >> 1) % 2 - 0.5F) * 0.1F * player.getScale();
             double f = player.getZ() + ((i >> 2) % 2 - 0.5F) * player.getWidth() * 0.8F;
             mutable.set(d, e, f);
-            BlockState blockState = player.getWorld().getBlockState(mutable);
-            if (blockState.getRenderType() != BlockRenderType.INVISIBLE && blockState.shouldBlockVision(player.getWorld(), mutable)) {
+            BlockState blockState = player.getEntityWorld().getBlockState(mutable);
+            if (blockState.getRenderType() != BlockRenderType.INVISIBLE && blockState.shouldBlockVision(player.getEntityWorld(), mutable)) {
                 return blockState;
             }
         }
@@ -163,7 +170,7 @@ public class InGameOverlayRenderer {
 
     private static void renderUnderwaterOverlay(MinecraftClient client, MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
         BlockPos blockPos = BlockPos.ofFloored(client.player.getX(), client.player.getEyeY(), client.player.getZ());
-        float f = LightmapTextureManager.getBrightness(client.player.getWorld().getDimension(), client.player.getWorld().getLightLevel(blockPos));
+        float f = LightmapTextureManager.getBrightness(client.player.getEntityWorld().getDimension(), client.player.getEntityWorld().getLightLevel(blockPos));
         int i = ColorHelper.fromFloats(0.1F, f, f, f);
         float g = 4.0F;
         float h = -1.0F;

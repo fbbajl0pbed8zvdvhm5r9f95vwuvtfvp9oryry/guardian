@@ -16,10 +16,10 @@ public class ControlsOptionsScreen extends GameOptionsScreen {
         return new SimpleOption[]{
             gameOptions.getSneakToggled(),
             gameOptions.getSprintToggled(),
-            gameOptions.method_72707(),
-            gameOptions.method_72708(),
+            gameOptions.getAttackToggled(),
+            gameOptions.getUseToggled(),
             gameOptions.getAutoJump(),
-            gameOptions.method_72709(),
+            gameOptions.getSprintWindow(),
             gameOptions.getOperatorItemsTab()
         };
     }

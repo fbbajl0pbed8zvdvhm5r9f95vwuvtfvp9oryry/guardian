@@ -32,16 +32,6 @@ public interface ListInventory extends Inventory {
     }
 
     @Override
-    default boolean canTransferTo(Inventory hopperInventory, int slot, ItemStack stack) {
-        return hopperInventory.containsAny(
-            hopperStack -> hopperStack.isEmpty()
-                ? true
-                : ItemStack.areItemsAndComponentsEqual(stack, hopperStack)
-                    && hopperStack.getCount() + stack.getCount() <= hopperInventory.getMaxCount(hopperStack)
-        );
-    }
-
-    @Override
     default ItemStack removeStack(int slot, int amount) {
         ItemStack itemStack = Inventories.splitStack(this.getHeldStacks(), slot, amount);
         if (!itemStack.isEmpty()) {

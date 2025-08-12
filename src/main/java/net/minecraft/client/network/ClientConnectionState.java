@@ -2,6 +2,7 @@ package net.minecraft.client.network;
 
 import com.mojang.authlib.GameProfile;
 import java.util.Map;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,7 +28,9 @@ public record ClientConnectionState(
     Map<Identifier, byte[]> serverCookies,
     @Nullable ChatHud.ChatState chatState,
     Map<String, String> customReportDetails,
-    ServerLinks serverLinks
+    ServerLinks serverLinks,
+    Map<UUID, PlayerListEntry> seenPlayers,
+    boolean seenInsecureChatWarning
 ) {
 }
 

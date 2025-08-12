@@ -70,7 +70,7 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
     }
 
     @Override
-    protected boolean method_72798() {
+    protected boolean allowRotatingPanorama() {
         return !(this.parent instanceof AccessibilityOnboardingScreen);
     }
 
@@ -137,13 +137,13 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
                 this.onPressed();
-                if (bl) {
+                if (doubleClick) {
                     LanguageOptionsScreen.this.onDone();
                 }
 
-                return super.mouseClicked(mouseX, mouseY, button, bl);
+                return super.mouseClicked(mouseX, mouseY, button, doubleClick);
             }
 
             private void onPressed() {

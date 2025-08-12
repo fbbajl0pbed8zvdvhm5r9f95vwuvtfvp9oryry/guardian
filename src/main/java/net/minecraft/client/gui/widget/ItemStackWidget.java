@@ -37,7 +37,7 @@ public class ItemStackWidget extends ClickableWidget {
         }
 
         if (this.isFocused()) {
-            context.drawBorder(this.getX(), this.getY(), this.getWidth(), this.getHeight(), Colors.WHITE);
+            context.method_73198(this.getX(), this.getY(), this.getWidth(), this.getHeight(), Colors.WHITE);
         }
 
         if (this.hasTooltip && this.isSelected()) {

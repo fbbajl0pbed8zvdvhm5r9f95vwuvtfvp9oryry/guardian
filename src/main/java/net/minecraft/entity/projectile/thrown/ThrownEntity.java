@@ -54,7 +54,7 @@ public abstract class ThrownEntity extends ProjectileEntity {
         if (hitResult.getType() != HitResult.Type.MISS) {
             vec3d = hitResult.getPos();
         } else {
-            vec3d = this.comp_4424().add(this.getVelocity());
+            vec3d = this.getPos().add(this.getVelocity());
         }
 
         this.setPosition(vec3d);
@@ -68,12 +68,12 @@ public abstract class ThrownEntity extends ProjectileEntity {
 
     private void applyDrag() {
         Vec3d vec3d = this.getVelocity();
-        Vec3d vec3d2 = this.comp_4424();
+        Vec3d vec3d2 = this.getPos();
         float g;
         if (this.isTouchingWater()) {
             for (int i = 0; i < 4; i++) {
                 float f = 0.25F;
-                this.getWorld()
+                this.getEntityWorld()
                     .addParticleClient(
                         ParticleTypes.BUBBLE, vec3d2.x - vec3d.x * 0.25, vec3d2.y - vec3d.y * 0.25, vec3d2.z - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z
                     );
@@ -90,9 +90,9 @@ public abstract class ThrownEntity extends ProjectileEntity {
     private void tickInitialBubbleColumnCollision() {
         if (this.firstUpdate) {
             for (BlockPos blockPos : BlockPos.iterate(this.getBoundingBox())) {
-                BlockState blockState = this.getWorld().getBlockState(blockPos);
+                BlockState blockState = this.getEntityWorld().getBlockState(blockPos);
                 if (blockState.isOf(Blocks.BUBBLE_COLUMN)) {
-                    blockState.onEntityCollision(this.getWorld(), blockPos, this, EntityCollisionHandler.DUMMY);
+                    blockState.onEntityCollision(this.getEntityWorld(), blockPos, this, EntityCollisionHandler.DUMMY);
                 }
             }
         }

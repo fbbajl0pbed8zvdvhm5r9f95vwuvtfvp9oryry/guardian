@@ -1,17 +1,23 @@
 package net.minecraft.client.render.entity;
 
+import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.entity.feature.CopperGolemHeadBlockFeatureRenderer;
 import net.minecraft.client.render.entity.feature.EmissiveFeatureRenderer;
 import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.CopperGolemEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.render.entity.state.CopperGolemEntityRenderState;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.BlockStateComponent;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.passive.CopperGolemEntity;
 import net.minecraft.entity.passive.CopperGolemOxidationLevels;
+import net.minecraft.item.BlockItem;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -29,6 +35,7 @@ public class CopperGolemEntityRenderer extends MobEntityRenderer<CopperGolemEnti
             )
         );
         this.addFeature(new HeldItemFeatureRenderer<>(this));
+        this.addFeature(new CopperGolemHeadBlockFeatureRenderer<>(this, state -> state.headBlockItemStack, this.model::transformMatricesForBlock));
     }
 
     public Identifier getTexture(CopperGolemEntityRenderState copperGolemEntityRenderState) {
@@ -53,6 +60,14 @@ public class CopperGolemEntityRenderer extends MobEntityRenderer<CopperGolemEnti
         copperGolemEntityRenderState.gettingNoItemAnimationState.copyFrom(copperGolemEntity.getGettingNoItemAnimationState());
         copperGolemEntityRenderState.droppingItemAnimationState.copyFrom(copperGolemEntity.getDroppingItemAnimationState());
         copperGolemEntityRenderState.droppingNoItemAnimationState.copyFrom(copperGolemEntity.getDroppingNoItemAnimationState());
+        copperGolemEntityRenderState.headBlockItemStack = Optional.of(copperGolemEntity.getEquippedStack(EquipmentSlot.HEAD)).flatMap(stack -> {
+            if (stack.getItem() instanceof BlockItem blockItem) {
+                BlockStateComponent blockStateComponent = stack.getOrDefault(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT);
+                return Optional.of(blockStateComponent.applyToState(blockItem.getBlock().getDefaultState()));
+            } else {
+                return Optional.empty();
+            }
+        });
     }
 }
 

@@ -132,7 +132,7 @@ public class VexEntity extends HostileEntity implements Ownable {
 
     @Nullable
     public MobEntity getOwner() {
-        return LazyEntityReference.resolve(this.owner, this.getWorld(), MobEntity.class);
+        return LazyEntityReference.resolve(this.owner, this.getEntityWorld(), MobEntity.class);
     }
 
     @Nullable
@@ -263,7 +263,7 @@ public class VexEntity extends HostileEntity implements Ownable {
             LivingEntity livingEntity = VexEntity.this.getTarget();
             if (livingEntity != null) {
                 if (VexEntity.this.getBoundingBox().intersects(livingEntity.getBoundingBox())) {
-                    VexEntity.this.tryAttack(castToServerWorld(VexEntity.this.getWorld()), livingEntity);
+                    VexEntity.this.tryAttack(castToServerWorld(VexEntity.this.getEntityWorld()), livingEntity);
                     VexEntity.this.setCharging(false);
                 } else {
                     double d = VexEntity.this.squaredDistanceTo(livingEntity);
@@ -302,7 +302,7 @@ public class VexEntity extends HostileEntity implements Ownable {
                 BlockPos blockPos2 = blockPos.add(
                     VexEntity.this.random.nextInt(15) - 7, VexEntity.this.random.nextInt(11) - 5, VexEntity.this.random.nextInt(15) - 7
                 );
-                if (VexEntity.this.getWorld().isAir(blockPos2)) {
+                if (VexEntity.this.getEntityWorld().isAir(blockPos2)) {
                     VexEntity.this.moveControl.moveTo(blockPos2.getX() + 0.5, blockPos2.getY() + 0.5, blockPos2.getZ() + 0.5, 0.25);
                     if (VexEntity.this.getTarget() == null) {
                         VexEntity.this.getLookControl().lookAt(blockPos2.getX() + 0.5, blockPos2.getY() + 0.5, blockPos2.getZ() + 0.5, 180.0F, 20.0F);

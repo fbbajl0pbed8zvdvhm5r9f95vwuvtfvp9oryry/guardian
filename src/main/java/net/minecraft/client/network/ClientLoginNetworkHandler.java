@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -74,6 +75,8 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     private final ClientChunkLoadProgress field_61722;
     private final Map<Identifier, byte[]> serverCookies;
     private final boolean hasCookies;
+    private final Map<UUID, PlayerListEntry> field_62024;
+    private final boolean field_62025;
     private final AtomicReference<ClientLoginNetworkHandler.State> state = new AtomicReference<>(ClientLoginNetworkHandler.State.CONNECTING);
 
     public ClientLoginNetworkHandler(
@@ -96,6 +99,8 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
         this.worldLoadTime = worldLoadTime;
         this.field_61722 = clientChunkLoadProgress;
         this.serverCookies = cookieStorage != null ? new HashMap<>(cookieStorage.cookies()) : new HashMap<>();
+        this.field_62024 = cookieStorage != null ? cookieStorage.seenPlayers() : Map.of();
+        this.field_62025 = cookieStorage != null ? cookieStorage.seenInsecureChatWarning() : false;
         this.hasCookies = cookieStorage != null;
     }
 
@@ -198,7 +203,9 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
                         this.serverCookies,
                         null,
                         Map.of(),
-                        ServerLinks.EMPTY
+                        ServerLinks.EMPTY,
+                        this.field_62024,
+                        false
                     )
                 )
             );

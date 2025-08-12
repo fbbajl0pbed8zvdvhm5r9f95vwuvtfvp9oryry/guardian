@@ -122,8 +122,17 @@ public interface BakedSimpleModel extends SimpleModel {
         Transformation transformation6 = extractTransformation(model, ItemDisplayContext.GUI);
         Transformation transformation7 = extractTransformation(model, ItemDisplayContext.GROUND);
         Transformation transformation8 = extractTransformation(model, ItemDisplayContext.FIXED);
+        Transformation transformation9 = extractTransformation(model, ItemDisplayContext.ON_SHELF);
         return new ModelTransformation(
-            transformation, transformation2, transformation3, transformation4, transformation5, transformation6, transformation7, transformation8
+            transformation,
+            transformation2,
+            transformation3,
+            transformation4,
+            transformation5,
+            transformation6,
+            transformation7,
+            transformation8,
+            transformation9
         );
     }
 

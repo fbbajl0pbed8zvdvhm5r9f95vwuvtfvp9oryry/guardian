@@ -21,7 +21,7 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
     public boolean shouldRender(FallingBlockEntity fallingBlockEntity, Frustum frustum, double d, double e, double f) {
         return !super.shouldRender(fallingBlockEntity, frustum, d, e, f)
             ? false
-            : fallingBlockEntity.getBlockState() != fallingBlockEntity.getWorld().getBlockState(fallingBlockEntity.getBlockPos());
+            : fallingBlockEntity.getBlockState() != fallingBlockEntity.getEntityWorld().getBlockState(fallingBlockEntity.getBlockPos());
     }
 
     public void render(FallingBlockEntityRenderState fallingBlockEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
@@ -45,8 +45,8 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
         fallingBlockEntityRenderState.fallingBlockPos = fallingBlockEntity.getFallingBlockPos();
         fallingBlockEntityRenderState.currentPos = blockPos;
         fallingBlockEntityRenderState.blockState = fallingBlockEntity.getBlockState();
-        fallingBlockEntityRenderState.biome = fallingBlockEntity.getWorld().getBiome(blockPos);
-        fallingBlockEntityRenderState.world = fallingBlockEntity.getWorld();
+        fallingBlockEntityRenderState.biome = fallingBlockEntity.getEntityWorld().getBiome(blockPos);
+        fallingBlockEntityRenderState.world = fallingBlockEntity.getEntityWorld();
     }
 }
 

@@ -201,8 +201,8 @@ public class TestContext {
 
         Vec3d vec3d = this.getAbsolute(new Vec3d(x, y, z));
         list.sort((a, b) -> {
-            double d = a.comp_4424().distanceTo(vec3d);
-            double e = b.comp_4424().distanceTo(vec3d);
+            double d = a.getPos().distanceTo(vec3d);
+            double e = b.getPos().distanceTo(vec3d);
             return Double.compare(d, e);
         });
         return list.get(0);
@@ -784,7 +784,7 @@ public class TestContext {
     }
 
     public void expectEntityIn(Entity entity, Box box, Text message) {
-        if (!box.contains(this.getRelative(entity.comp_4424()))) {
+        if (!box.contains(this.getRelative(entity.getPos()))) {
             throw this.createError(message);
         }
     }

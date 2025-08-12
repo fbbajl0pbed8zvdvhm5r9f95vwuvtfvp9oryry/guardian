@@ -103,7 +103,7 @@ public class TaskScreen extends Screen {
             String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
             context.drawCenteredTextWithShadow(this.textRenderer, string, this.width / 2, 120, Colors.LIGHT_GRAY);
         } else {
-            this.description.drawCenterWithShadow(context, this.width / 2, 120);
+            this.description.method_73212(context, MultilineText.class_11735.CENTER, this.width / 2, 120, 9, true, -1);
         }
     }
 

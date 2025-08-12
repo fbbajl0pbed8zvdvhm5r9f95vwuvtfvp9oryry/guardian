@@ -19,8 +19,8 @@ public class TravelCriterion extends AbstractCriterion<TravelCriterion.Condition
     }
 
     public void trigger(ServerPlayerEntity player, Vec3d startPos) {
-        Vec3d vec3d = player.comp_4424();
-        this.trigger(player, conditions -> conditions.matches(player.getWorld(), startPos, vec3d));
+        Vec3d vec3d = player.getPos();
+        this.trigger(player, conditions -> conditions.matches(player.getEntityWorld(), startPos, vec3d));
     }
 
     public record Conditions(Optional<LootContextPredicate> player, Optional<LocationPredicate> startPosition, Optional<DistancePredicate> distance)

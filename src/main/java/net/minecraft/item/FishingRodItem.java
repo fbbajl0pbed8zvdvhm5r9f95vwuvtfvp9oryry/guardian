@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -25,7 +24,7 @@ public class FishingRodItem extends Item {
         if (user.fishHook != null) {
             if (!world.isClient()) {
                 int i = user.fishHook.use(itemStack);
-                itemStack.damage(i, user, LivingEntity.getSlotForHand(hand));
+                itemStack.damage(i, user, hand.method_73186());
             }
 
             world.playSound(

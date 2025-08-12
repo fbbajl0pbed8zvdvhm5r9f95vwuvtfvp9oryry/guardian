@@ -170,7 +170,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         this.scrollbarClicked = false;
         if (this.canApplyDyePattern) {
             int i = this.x + 60;
@@ -197,7 +197,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, bl);
+        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
     }
 
     @Override

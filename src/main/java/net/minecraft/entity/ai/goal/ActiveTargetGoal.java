@@ -71,7 +71,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         ServerWorld serverWorld = getServerWorld(this.mob);
         if (this.targetClass != PlayerEntity.class && this.targetClass != ServerPlayerEntity.class) {
             this.targetEntity = serverWorld.getClosestEntity(
-                this.mob.getWorld().getEntitiesByClass(this.targetClass, this.getSearchBox(this.getFollowRange()), livingEntity -> true),
+                this.mob.getEntityWorld().getEntitiesByClass(this.targetClass, this.getSearchBox(this.getFollowRange()), livingEntity -> true),
                 this.getAndUpdateTargetPredicate(),
                 this.mob,
                 this.mob.getX(),

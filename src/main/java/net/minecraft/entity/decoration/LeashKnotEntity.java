@@ -69,7 +69,7 @@ public class LeashKnotEntity extends BlockAttachedEntity {
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             return ActionResult.SUCCESS;
         }
 
@@ -117,7 +117,7 @@ public class LeashKnotEntity extends BlockAttachedEntity {
 
     @Override
     public boolean canStayAttached() {
-        return this.getWorld().getBlockState(this.attachedBlockPos).isIn(BlockTags.FENCES);
+        return this.getEntityWorld().getBlockState(this.attachedBlockPos).isIn(BlockTags.FENCES);
     }
 
     public static LeashKnotEntity getOrCreate(World world, BlockPos pos) {

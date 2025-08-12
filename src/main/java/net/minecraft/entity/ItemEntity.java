@@ -79,7 +79,7 @@ public class ItemEntity extends Entity implements Ownable {
     @Nullable
     @Override
     public Entity getOwner() {
-        return LazyEntityReference.resolve(this.thrower, this.getWorld(), Entity.class);
+        return LazyEntityReference.resolve(this.thrower, this.getEntityWorld(), Entity.class);
     }
 
     @Override
@@ -127,10 +127,10 @@ public class ItemEntity extends Entity implements Ownable {
                 this.applyGravity();
             }
 
-            if (this.getWorld().isClient()) {
+            if (this.getEntityWorld().isClient()) {
                 this.noClip = false;
             } else {
-                this.noClip = !this.getWorld().isSpaceEmpty(this, this.getBoundingBox().contract(1.0E-7));
+                this.noClip = !this.getEntityWorld().isSpaceEmpty(this, this.getBoundingBox().contract(1.0E-7));
                 if (this.noClip) {
                     this.pushOutOfBlocks(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
                 }
@@ -141,7 +141,7 @@ public class ItemEntity extends Entity implements Ownable {
                 this.tickBlockCollision();
                 float f = 0.98F;
                 if (this.isOnGround()) {
-                    f = this.getWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.98F;
+                    f = this.getEntityWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.98F;
                 }
 
                 this.setVelocity(this.getVelocity().multiply(f, 0.98, f));
@@ -157,7 +157,7 @@ public class ItemEntity extends Entity implements Ownable {
                 || MathHelper.floor(this.lastY) != MathHelper.floor(this.getY())
                 || MathHelper.floor(this.lastZ) != MathHelper.floor(this.getZ());
             int i = bl ? 2 : 40;
-            if (this.age % i == 0 && !this.getWorld().isClient() && this.canMerge()) {
+            if (this.age % i == 0 && !this.getEntityWorld().isClient() && this.canMerge()) {
                 this.tryMerge();
             }
 
@@ -166,14 +166,14 @@ public class ItemEntity extends Entity implements Ownable {
             }
 
             this.velocityDirty = this.velocityDirty | this.updateWaterState();
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 double d = this.getVelocity().subtract(vec3d).lengthSquared();
                 if (d > 0.01) {
                     this.velocityDirty = true;
                 }
             }
 
-            if (!this.getWorld().isClient() && this.itemAge >= 6000) {
+            if (!this.getEntityWorld().isClient() && this.itemAge >= 6000) {
                 this.discard();
             }
         }
@@ -199,7 +199,7 @@ public class ItemEntity extends Entity implements Ownable {
 
     private void tryMerge() {
         if (this.canMerge()) {
-            for (ItemEntity itemEntity : this.getWorld()
+            for (ItemEntity itemEntity : this.getEntityWorld()
                 .getEntitiesByClass(
                     ItemEntity.class, this.getBoundingBox().expand(0.5, 0.0, 0.5), otherItemEntity -> otherItemEntity != this && otherItemEntity.canMerge()
                 )) {
@@ -327,7 +327,7 @@ public class ItemEntity extends Entity implements Ownable {
 
     @Override
     public void onPlayerCollision(PlayerEntity player) {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             ItemStack itemStack = this.getStack();
             Item item = itemStack.getItem();
             int i = itemStack.getCount();
@@ -359,7 +359,7 @@ public class ItemEntity extends Entity implements Ownable {
     @Override
     public Entity teleportTo(TeleportTarget teleportTarget) {
         Entity entity = super.teleportTo(teleportTarget);
-        if (!this.getWorld().isClient() && entity instanceof ItemEntity itemEntity) {
+        if (!this.getEntityWorld().isClient() && entity instanceof ItemEntity itemEntity) {
             itemEntity.tryMerge();
         }
 
@@ -477,7 +477,7 @@ public class ItemEntity extends Entity implements Ownable {
     }
 
     @Override
-    public float comp_4425() {
+    public float getBodyYaw() {
         return 180.0F - getRotation(this.getItemAge() + 0.5F, this.uniqueOffset) / (float) (Math.PI * 2) * 360.0F;
     }
 

@@ -16,10 +16,8 @@ public abstract class EyesFeatureRenderer<S extends EntityRenderState, M extends
     }
 
     @Override
-    public void render(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, S state, float limbAngle, float limbDistance) {
-        entityRenderCommandQueue.pushModel(
-            this.getContextModel(), state, matrices, this.getEyesTexture(), light, OverlayTexture.DEFAULT_UV, -1, null, state.outlineColor, 1
-        );
+    public void render(MatrixStack matrices, EntityRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance) {
+        queue.pushModel(this.getContextModel(), state, matrices, this.getEyesTexture(), light, OverlayTexture.DEFAULT_UV, -1, null, state.outlineColor, 1);
     }
 
     public abstract RenderLayer getEyesTexture();

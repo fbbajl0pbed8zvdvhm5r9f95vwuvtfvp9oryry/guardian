@@ -70,7 +70,7 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
     @Override
     public void tick() {
         super.tick();
-        World world = this.stepAndDestroyMob.getWorld();
+        World world = this.stepAndDestroyMob.getEntityWorld();
         BlockPos blockPos = this.stepAndDestroyMob.getBlockPos();
         BlockPos blockPos2 = this.tweakToProperPos(blockPos, world);
         Random random = this.stepAndDestroyMob.getRandom();

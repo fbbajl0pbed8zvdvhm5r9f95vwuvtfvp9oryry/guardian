@@ -113,10 +113,10 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
             this.playSound(soundEvent, 1.0F, 1.0F);
             return ActionResult.SUCCESS;
         } else if (itemStack.isOf(Items.SHEARS) && this.isShearable()) {
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
+            if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
                 this.sheared(serverWorld, SoundCategory.PLAYERS, itemStack);
                 this.emitGameEvent(GameEvent.SHEAR, player);
-                itemStack.damage(1, player, getSlotForHand(hand));
+                itemStack.damage(1, player, hand.method_73186());
             }
 
             return ActionResult.SUCCESS;
@@ -128,7 +128,7 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
 
             if (this.stewEffects != null) {
                 for (int i = 0; i < 2; i++) {
-                    this.getWorld()
+                    this.getEntityWorld()
                         .addParticleClient(
                             ParticleTypes.SMOKE,
                             this.getX() + this.random.nextDouble() / 2.0,
@@ -143,7 +143,7 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
                 itemStack.decrementUnlessCreative(1, player);
 
                 for (int j = 0; j < 4; j++) {
-                    this.getWorld()
+                    this.getEntityWorld()
                         .addParticleClient(
                             ParticleTypes.EFFECT,
                             this.getX() + this.random.nextDouble() / 2.0,
@@ -172,7 +172,7 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
             world.spawnParticles(ParticleTypes.EXPLOSION, this.getX(), this.getBodyY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
             this.forEachShearedItem(world, LootTables.MOOSHROOM_SHEARING, shears, (worldx, stack) -> {
                 for (int i = 0; i < stack.getCount(); i++) {
-                    worldx.spawnEntity(new ItemEntity(this.getWorld(), this.getX(), this.getBodyY(1.0), this.getZ(), stack.copyWithCount(1)));
+                    worldx.spawnEntity(new ItemEntity(this.getEntityWorld(), this.getX(), this.getBodyY(1.0), this.getZ(), stack.copyWithCount(1)));
                 }
             });
         });

@@ -55,7 +55,7 @@ public class DimensionTypeRegistrar {
             DimensionTypes.THE_END,
             new DimensionType(
                 OptionalLong.of(6000L),
-                false,
+                true,
                 false,
                 false,
                 false,
@@ -67,9 +67,9 @@ public class DimensionTypeRegistrar {
                 256,
                 BlockTags.INFINIBURN_END,
                 DimensionTypes.THE_END_ID,
-                0.0F,
+                0.25F,
                 Optional.empty(),
-                new DimensionType.MonsterSettings(false, true, UniformIntProvider.create(0, 7), 0)
+                new DimensionType.MonsterSettings(false, true, ConstantIntProvider.create(15), 0)
             )
         );
         dimensionTypeRegisterable.register(

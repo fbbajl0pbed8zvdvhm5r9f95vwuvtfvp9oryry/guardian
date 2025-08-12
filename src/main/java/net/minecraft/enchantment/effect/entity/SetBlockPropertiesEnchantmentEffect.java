@@ -34,9 +34,9 @@ public record SetBlockPropertiesEnchantmentEffect(BlockStateComponent properties
     @Override
     public void apply(ServerWorld world, int level, EnchantmentEffectContext context, Entity user, Vec3d pos) {
         BlockPos blockPos = BlockPos.ofFloored(pos).add(this.offset);
-        BlockState blockState = user.getWorld().getBlockState(blockPos);
+        BlockState blockState = user.getEntityWorld().getBlockState(blockPos);
         BlockState blockState2 = this.properties.applyToState(blockState);
-        if (blockState != blockState2 && user.getWorld().setBlockState(blockPos, blockState2, Block.NOTIFY_ALL)) {
+        if (blockState != blockState2 && user.getEntityWorld().setBlockState(blockPos, blockState2, Block.NOTIFY_ALL)) {
             this.triggerGameEvent.ifPresent(gameEvent -> world.emitGameEvent(user, (RegistryEntry<GameEvent>)gameEvent, blockPos));
         }
     }

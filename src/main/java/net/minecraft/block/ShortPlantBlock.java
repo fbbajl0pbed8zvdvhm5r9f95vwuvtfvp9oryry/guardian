@@ -39,7 +39,7 @@ public class ShortPlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
-        TallPlantBlock.placeAt(world, getLargeVariant(state).getDefaultState(), pos, 2);
+        TallPlantBlock.placeAt(world, getLargeVariant(state).getDefaultState(), pos, Block.NOTIFY_LISTENERS);
     }
 
     private static TallPlantBlock getLargeVariant(BlockState state) {

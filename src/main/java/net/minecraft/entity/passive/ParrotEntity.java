@@ -183,14 +183,14 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     @Override
     public void tickMovement() {
         if (this.songSource == null
-            || !this.songSource.isWithinDistance(this.comp_4424(), 3.46)
-            || !this.getWorld().getBlockState(this.songSource).isOf(Blocks.JUKEBOX)) {
+            || !this.songSource.isWithinDistance(this.getPos(), 3.46)
+            || !this.getEntityWorld().getBlockState(this.songSource).isOf(Blocks.JUKEBOX)) {
             this.songPlaying = false;
             this.songSource = null;
         }
 
-        if (this.getWorld().random.nextInt(400) == 0) {
-            imitateNearbyMob(this.getWorld(), this);
+        if (this.getEntityWorld().random.nextInt(400) == 0) {
+            imitateNearbyMob(this.getEntityWorld(), this);
         }
 
         super.tickMovement();
@@ -249,7 +249,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         if (!this.isTamed() && itemStack.isIn(ItemTags.PARROT_FOOD)) {
             this.eat(player, hand, itemStack);
             if (!this.isSilent()) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSound(
                         null,
                         this.getX(),
@@ -262,19 +262,19 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
                     );
             }
 
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 if (this.random.nextInt(10) == 0) {
                     this.setTamedBy(player);
-                    this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
+                    this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
                 } else {
-                    this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
+                    this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
                 }
             }
 
             return ActionResult.SUCCESS;
         } else if (!itemStack.isIn(ItemTags.PARROT_POISONOUS_FOOD)) {
             if (!this.isInAir() && this.isTamed() && this.isOwner(player)) {
-                if (!this.getWorld().isClient()) {
+                if (!this.getEntityWorld().isClient()) {
                     this.setSitting(!this.isSitting());
                 }
 
@@ -320,7 +320,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     @Nullable
     @Override
     public SoundEvent getAmbientSound() {
-        return getRandomSound(this.getWorld(), this.getWorld().random);
+        return getRandomSound(this.getEntityWorld(), this.getEntityWorld().random);
     }
 
     public static SoundEvent getRandomSound(World world, Random random) {
@@ -496,9 +496,9 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
                 MathHelper.floor(this.mob.getZ() + 3.0)
             )) {
                 if (!blockPos.equals(blockPos2)) {
-                    BlockState blockState = this.mob.getWorld().getBlockState(mutable2.set(blockPos2, Direction.DOWN));
+                    BlockState blockState = this.mob.getEntityWorld().getBlockState(mutable2.set(blockPos2, Direction.DOWN));
                     boolean bl = blockState.getBlock() instanceof LeavesBlock || blockState.isIn(BlockTags.LOGS);
-                    if (bl && this.mob.getWorld().isAir(blockPos2) && this.mob.getWorld().isAir(mutable.set(blockPos2, Direction.UP))) {
+                    if (bl && this.mob.getEntityWorld().isAir(blockPos2) && this.mob.getEntityWorld().isAir(mutable.set(blockPos2, Direction.UP))) {
                         return Vec3d.ofBottomCenter(blockPos2);
                     }
                 }

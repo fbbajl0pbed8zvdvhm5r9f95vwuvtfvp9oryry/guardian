@@ -100,23 +100,23 @@ public class TntEntity extends Entity implements Ownable {
         this.setFuse(i);
         if (i <= 0) {
             this.discard();
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 this.explode();
             }
         } else {
             this.updateWaterState();
-            if (this.getWorld().isClient()) {
-                this.getWorld().addParticleClient(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
+            if (this.getEntityWorld().isClient()) {
+                this.getEntityWorld().addParticleClient(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
             }
         }
     }
 
     private void explode() {
-        if (this.getWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
-            this.getWorld()
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.TNT_EXPLODES)) {
+            this.getEntityWorld()
                 .createExplosion(
                     this,
-                    Explosion.createDamageSource(this.getWorld(), this),
+                    Explosion.createDamageSource(this.getEntityWorld(), this),
                     this.teleported ? TELEPORTED_EXPLOSION_BEHAVIOR : null,
                     this.getX(),
                     this.getBodyY(0.0625),
@@ -149,7 +149,7 @@ public class TntEntity extends Entity implements Ownable {
 
     @Nullable
     public LivingEntity getOwner() {
-        return LazyEntityReference.resolve(this.causingEntity, this.getWorld(), LivingEntity.class);
+        return LazyEntityReference.resolve(this.causingEntity, this.getEntityWorld(), LivingEntity.class);
     }
 
     @Override

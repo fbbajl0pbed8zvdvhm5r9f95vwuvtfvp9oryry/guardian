@@ -17,11 +17,11 @@ public abstract class EnergySwirlOverlayFeatureRenderer<S extends EntityRenderSt
     }
 
     @Override
-    public void render(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, S state, float limbAngle, float limbDistance) {
+    public void render(MatrixStack matrices, EntityRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance) {
         if (this.shouldRender(state)) {
             float f = state.age;
             M entityModel = this.getEnergySwirlModel();
-            entityRenderCommandQueue.pushModel(
+            queue.pushModel(
                 entityModel,
                 state,
                 matrices,

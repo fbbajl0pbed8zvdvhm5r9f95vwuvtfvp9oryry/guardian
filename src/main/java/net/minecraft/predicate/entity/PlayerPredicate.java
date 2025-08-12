@@ -116,7 +116,7 @@ public record PlayerPredicate(
                 Vec3d vec3d2 = serverPlayerEntity.getRotationVec(1.0F);
                 Vec3d vec3d3 = vec3d.add(vec3d2.x * 100.0, vec3d2.y * 100.0, vec3d2.z * 100.0);
                 EntityHitResult entityHitResult = ProjectileUtil.getEntityCollision(
-                    serverPlayerEntity.getWorld(),
+                    serverPlayerEntity.getEntityWorld(),
                     serverPlayerEntity,
                     vec3d,
                     vec3d3,

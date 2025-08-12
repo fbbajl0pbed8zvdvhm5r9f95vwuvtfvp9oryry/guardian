@@ -82,7 +82,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         this.goalSelector.add(2, new DrownedEntity.TridentAttackGoal(this, 1.0, 40, 10.0F));
         this.goalSelector.add(2, new DrownedEntity.DrownedAttackGoal(this, 1.0, false));
         this.goalSelector.add(5, new DrownedEntity.LeaveWaterGoal(this, 1.0));
-        this.goalSelector.add(6, new DrownedEntity.TargetAboveWaterGoal(this, 1.0, this.getWorld().getSeaLevel()));
+        this.goalSelector.add(6, new DrownedEntity.TargetAboveWaterGoal(this, 1.0, this.getEntityWorld().getSeaLevel()));
         this.goalSelector.add(7, new WanderAroundGoal(this, 1.0));
         this.targetSelector.add(1, new RevengeGoal(this, DrownedEntity.class).setGroupRevenge(ZombifiedPiglinEntity.class));
         this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, (target, world) -> this.canDrownedAttackTarget(target)));
@@ -183,7 +183,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     public boolean canDrownedAttackTarget(@Nullable LivingEntity target) {
-        return target != null ? !this.getWorld().isDay() || target.isTouchingWater() : false;
+        return target != null ? !this.getEntityWorld().isDay() || target.isTouchingWater() : false;
     }
 
     @Override
@@ -213,7 +213,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
     @Override
     public void updateSwimming() {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.setSwimming(this.canActVoluntarily() && this.isSubmergedInWater() && this.isTargetingUnderwater());
         }
     }
@@ -242,14 +242,14 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     public void shootAt(LivingEntity target, float pullProgress) {
         ItemStack itemStack = this.getMainHandStack();
         ItemStack itemStack2 = itemStack.isOf(Items.TRIDENT) ? itemStack : new ItemStack(Items.TRIDENT);
-        TridentEntity tridentEntity = new TridentEntity(this.getWorld(), this, itemStack2);
+        TridentEntity tridentEntity = new TridentEntity(this.getEntityWorld(), this, itemStack2);
         double d = target.getX() - this.getX();
         double e = target.getBodyY(0.3333333333333333) - tridentEntity.getY();
         double f = target.getZ() - this.getZ();
         double g = Math.sqrt(d * d + f * f);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             ProjectileEntity.spawnWithVelocity(
-                tridentEntity, serverWorld, itemStack2, d, e + g * 0.2F, f, 1.6F, 14 - this.getWorld().getDifficulty().getId() * 4
+                tridentEntity, serverWorld, itemStack2, d, e + g * 0.2F, f, 1.6F, 14 - this.getEntityWorld().getDifficulty().getId() * 4
             );
         }
 
@@ -338,9 +338,9 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         @Override
         public boolean canStart() {
             return super.canStart()
-                && !this.drowned.getWorld().isDay()
+                && !this.drowned.getEntityWorld().isDay()
                 && this.drowned.isTouchingWater()
-                && this.drowned.getY() >= this.drowned.getWorld().getSeaLevel() - 3;
+                && this.drowned.getY() >= this.drowned.getEntityWorld().getSeaLevel() - 3;
         }
 
         @Override
@@ -380,7 +380,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
 
         @Override
         public boolean canStart() {
-            return !this.drowned.getWorld().isDay() && this.drowned.isTouchingWater() && this.drowned.getY() < this.minY - 2;
+            return !this.drowned.getEntityWorld().isDay() && this.drowned.isTouchingWater() && this.drowned.getY() < this.minY - 2;
         }
 
         @Override
@@ -454,7 +454,7 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         public WanderAroundOnSurfaceGoal(PathAwareEntity mob, double speed) {
             this.mob = mob;
             this.speed = speed;
-            this.world = mob.getWorld();
+            this.world = mob.getEntityWorld();
             this.setControls(EnumSet.of(Goal.Control.MOVE));
         }
 

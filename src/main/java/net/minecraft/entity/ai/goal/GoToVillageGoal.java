@@ -31,7 +31,7 @@ public class GoToVillageGoal extends Goal {
             return false;
         }
 
-        if (this.mob.getWorld().isDay()) {
+        if (this.mob.getEntityWorld().isDay()) {
             return false;
         }
 
@@ -39,7 +39,7 @@ public class GoToVillageGoal extends Goal {
             return false;
         }
 
-        ServerWorld serverWorld = (ServerWorld)this.mob.getWorld();
+        ServerWorld serverWorld = (ServerWorld)this.mob.getEntityWorld();
         BlockPos blockPos = this.mob.getBlockPos();
         if (!serverWorld.isNearOccupiedPointOfInterest(blockPos, 6)) {
             return false;
@@ -59,14 +59,14 @@ public class GoToVillageGoal extends Goal {
     public void tick() {
         if (this.targetPosition != null) {
             EntityNavigation entityNavigation = this.mob.getNavigation();
-            if (entityNavigation.isIdle() && !this.targetPosition.isWithinDistance(this.mob.comp_4424(), 10.0)) {
+            if (entityNavigation.isIdle() && !this.targetPosition.isWithinDistance(this.mob.getPos(), 10.0)) {
                 Vec3d vec3d = Vec3d.ofBottomCenter(this.targetPosition);
-                Vec3d vec3d2 = this.mob.comp_4424();
+                Vec3d vec3d2 = this.mob.getPos();
                 Vec3d vec3d3 = vec3d2.subtract(vec3d);
                 vec3d = vec3d3.multiply(0.4).add(vec3d);
                 Vec3d vec3d4 = vec3d.subtract(vec3d2).normalize().multiply(10.0).add(vec3d2);
                 BlockPos blockPos = BlockPos.ofFloored(vec3d4);
-                blockPos = this.mob.getWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
+                blockPos = this.mob.getEntityWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
                 if (!entityNavigation.startMovingTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0)) {
                     this.findOtherWaypoint();
                 }
@@ -77,7 +77,7 @@ public class GoToVillageGoal extends Goal {
     private void findOtherWaypoint() {
         Random random = this.mob.getRandom();
         BlockPos blockPos = this.mob
-            .getWorld()
+            .getEntityWorld()
             .getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, this.mob.getBlockPos().add(-8 + random.nextInt(16), 0, -8 + random.nextInt(16)));
         this.mob.getNavigation().startMovingTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0);
     }

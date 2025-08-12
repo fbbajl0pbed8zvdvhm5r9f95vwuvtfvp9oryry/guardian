@@ -26,7 +26,7 @@ public abstract class MinecartController {
     public abstract void tick();
 
     public World getWorld() {
-        return this.minecart.getWorld();
+        return this.minecart.getEntityWorld();
     }
 
     public abstract void moveOnRail(ServerWorld world);
@@ -48,7 +48,7 @@ public abstract class MinecartController {
     }
 
     public Vec3d getPos() {
-        return this.minecart.comp_4424();
+        return this.minecart.getPos();
     }
 
     public double getX() {

@@ -163,7 +163,7 @@ public class PlaySoundCommand {
         List<ServerPlayerEntity> list = new ArrayList<>();
 
         for (ServerPlayerEntity serverPlayerEntity : targets) {
-            if (serverPlayerEntity.getWorld() == serverWorld) {
+            if (serverPlayerEntity.getEntityWorld() == serverWorld) {
                 double e = pos.x - serverPlayerEntity.getX();
                 double f = pos.y - serverPlayerEntity.getY();
                 double g = pos.z - serverPlayerEntity.getZ();

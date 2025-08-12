@@ -25,6 +25,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChiseledBookshelfBlock;
 import net.minecraft.block.CrafterBlock;
 import net.minecraft.block.CreakingHeartBlock;
 import net.minecraft.block.DriedGhastBlock;
@@ -3415,12 +3416,12 @@ public class BlockStateModelGenerator {
         MultipartBlockModelDefinitionCreator blockStateSupplier, MultipartModelCondition facingCondition, ModelVariantOperator rotation
     ) {
         List.of(
-                Pair.of(Properties.SLOT_0_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_LEFT),
-                Pair.of(Properties.SLOT_1_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_MID),
-                Pair.of(Properties.SLOT_2_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_RIGHT),
-                Pair.of(Properties.SLOT_3_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_LEFT),
-                Pair.of(Properties.SLOT_4_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_MID),
-                Pair.of(Properties.SLOT_5_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT)
+                Pair.of(ChiseledBookshelfBlock.field_61991, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_LEFT),
+                Pair.of(ChiseledBookshelfBlock.field_61992, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_MID),
+                Pair.of(ChiseledBookshelfBlock.field_61993, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_RIGHT),
+                Pair.of(ChiseledBookshelfBlock.field_61994, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_LEFT),
+                Pair.of(ChiseledBookshelfBlock.field_61995, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_MID),
+                Pair.of(ChiseledBookshelfBlock.field_61996, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT)
             )
             .forEach(pair -> {
                 BooleanProperty booleanProperty = pair.getFirst();

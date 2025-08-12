@@ -118,13 +118,13 @@ public class RecipeAlternativesWidget implements Drawable, Element {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         if (button != 0) {
             return false;
         }
 
         for (RecipeAlternativesWidget.AlternativeButtonWidget alternativeButtonWidget : this.alternativeButtons) {
-            if (alternativeButtonWidget.mouseClicked(mouseX, mouseY, button, bl)) {
+            if (alternativeButtonWidget.mouseClicked(mouseX, mouseY, button, doubleClick)) {
                 this.lastClickedRecipe = alternativeButtonWidget.recipeId;
                 return true;
             }

@@ -106,7 +106,7 @@ public class CopperGolemStatueBlock extends BlockWithEntity implements Waterlogg
 
     void changePose(World world, BlockState state, BlockPos pos, PlayerEntity player) {
         world.playSound(null, pos, SoundEvents.ENTITY_COPPER_GOLEM_BECOME_STATUE, SoundCategory.BLOCKS);
-        world.setBlockState(pos, state.with(Properties.COPPER_GOLEM_POSE, state.get(Properties.COPPER_GOLEM_POSE).getNext()), Block.NOTIFY_ALL);
+        world.setBlockState(pos, state.with(POSE, state.get(POSE).getNext()), Block.NOTIFY_ALL);
         world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
     }
 
@@ -133,7 +133,7 @@ public class CopperGolemStatueBlock extends BlockWithEntity implements Waterlogg
 
     @Override
     protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
-        return state.get(Properties.COPPER_GOLEM_POSE).ordinal() + 1;
+        return state.get(POSE).ordinal() + 1;
     }
 
     @Override

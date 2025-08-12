@@ -99,7 +99,7 @@ public class AllayBrain {
 
     public static void rememberNoteBlock(LivingEntity allay, BlockPos pos) {
         Brain<?> brain = allay.getBrain();
-        GlobalPos globalPos = GlobalPos.create(allay.getWorld().getRegistryKey(), pos);
+        GlobalPos globalPos = GlobalPos.create(allay.getEntityWorld().getRegistryKey(), pos);
         Optional<GlobalPos> optional = brain.getOptionalRegisteredMemory(MemoryModuleType.LIKED_NOTEBLOCK);
         if (optional.isEmpty()) {
             brain.remember(MemoryModuleType.LIKED_NOTEBLOCK, globalPos);
@@ -131,7 +131,7 @@ public class AllayBrain {
 
     private static boolean shouldGoTowardsNoteBlock(LivingEntity allay, Brain<?> brain, GlobalPos pos) {
         Optional<Integer> optional = brain.getOptionalRegisteredMemory(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS);
-        World world = allay.getWorld();
+        World world = allay.getEntityWorld();
         return pos.isWithinRange(world.getRegistryKey(), allay.getBlockPos(), 1024)
             && world.getBlockState(pos.pos()).isOf(Blocks.NOTE_BLOCK)
             && optional.isPresent();
@@ -142,7 +142,7 @@ public class AllayBrain {
     }
 
     public static Optional<ServerPlayerEntity> getLikedPlayer(LivingEntity allay) {
-        World world = allay.getWorld();
+        World world = allay.getEntityWorld();
         if (!world.isClient() && world instanceof ServerWorld serverWorld) {
             Optional<UUID> optional = allay.getBrain().getOptionalRegisteredMemory(MemoryModuleType.LIKED_PLAYER);
             if (optional.isPresent()) {

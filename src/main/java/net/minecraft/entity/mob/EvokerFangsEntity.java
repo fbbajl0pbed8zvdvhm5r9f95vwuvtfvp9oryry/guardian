@@ -51,7 +51,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
 
     @Nullable
     public LivingEntity getOwner() {
-        return LazyEntityReference.resolve(this.owner, this.getWorld(), LivingEntity.class);
+        return LazyEntityReference.resolve(this.owner, this.getEntityWorld(), LivingEntity.class);
     }
 
     @Override
@@ -69,7 +69,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             if (this.playingAnimation) {
                 this.ticksLeft--;
                 if (this.ticksLeft == 14) {
@@ -80,19 +80,20 @@ public class EvokerFangsEntity extends Entity implements Ownable {
                         double g = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
                         double h = 0.3 + this.random.nextDouble() * 0.3;
                         double j = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
-                        this.getWorld().addParticleClient(ParticleTypes.CRIT, d, e + 1.0, f, g, h, j);
+                        this.getEntityWorld().addParticleClient(ParticleTypes.CRIT, d, e + 1.0, f, g, h, j);
                     }
                 }
             }
         } else if (--this.warmup < 0) {
             if (this.warmup == -8) {
-                for (LivingEntity livingEntity : this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(0.2, 0.0, 0.2))) {
+                for (LivingEntity livingEntity : this.getEntityWorld()
+                    .getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(0.2, 0.0, 0.2))) {
                     this.damage(livingEntity);
                 }
             }
 
             if (!this.startedAttack) {
-                this.getWorld().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
+                this.getEntityWorld().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
                 this.startedAttack = true;
             }
 
@@ -113,7 +114,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
                 }
 
                 DamageSource damageSource = this.getDamageSources().indirectMagic(this, livingEntity);
-                if (this.getWorld() instanceof ServerWorld serverWorld && target.damage(serverWorld, damageSource, 6.0F)) {
+                if (this.getEntityWorld() instanceof ServerWorld serverWorld && target.damage(serverWorld, damageSource, 6.0F)) {
                     EnchantmentHelper.onTargetDamaged(serverWorld, target, damageSource);
                 }
             }
@@ -126,7 +127,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
         if (status == EntityStatuses.PLAY_ATTACK_SOUND) {
             this.playingAnimation = true;
             if (!this.isSilent()) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSoundClient(
                         this.getX(),
                         this.getY(),

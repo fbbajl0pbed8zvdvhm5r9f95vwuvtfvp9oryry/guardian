@@ -99,6 +99,16 @@ public class ChiseledBookshelfBlockEntity extends BlockEntity implements ListInv
     }
 
     @Override
+    public boolean canTransferTo(Inventory hopperInventory, int slot, ItemStack stack) {
+        return hopperInventory.containsAny(
+            itemStack2 -> itemStack2.isEmpty()
+                ? true
+                : ItemStack.areItemsAndComponentsEqual(stack, itemStack2)
+                    && itemStack2.getCount() + stack.getCount() <= hopperInventory.getMaxCount(itemStack2)
+        );
+    }
+
+    @Override
     public DefaultedList<ItemStack> getHeldStacks() {
         return this.heldStacks;
     }

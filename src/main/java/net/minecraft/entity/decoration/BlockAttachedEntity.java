@@ -37,7 +37,7 @@ public abstract class BlockAttachedEntity extends Entity {
 
     @Override
     public void tick() {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.attemptTickInVoid();
             if (this.attachCheckTimer++ == 100) {
                 this.attachCheckTimer = 0;
@@ -59,7 +59,7 @@ public abstract class BlockAttachedEntity extends Entity {
     @Override
     public boolean handleAttack(Entity attacker) {
         if (attacker instanceof PlayerEntity playerEntity) {
-            return !this.getWorld().canEntityModifyAt(playerEntity, this.attachedBlockPos)
+            return !this.getEntityWorld().canEntityModifyAt(playerEntity, this.attachedBlockPos)
                 ? true
                 : this.sidedDamage(this.getDamageSources().playerAttack(playerEntity), 0.0F);
         } else {
@@ -103,7 +103,7 @@ public abstract class BlockAttachedEntity extends Entity {
 
     @Override
     public void move(MovementType type, Vec3d movement) {
-        if (this.getWorld() instanceof ServerWorld serverWorld && !this.isRemoved() && movement.lengthSquared() > 0.0) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && !this.isRemoved() && movement.lengthSquared() > 0.0) {
             this.kill(serverWorld);
             this.onBreak(serverWorld, null);
         }
@@ -111,7 +111,7 @@ public abstract class BlockAttachedEntity extends Entity {
 
     @Override
     public void addVelocity(double deltaX, double deltaY, double deltaZ) {
-        if (this.getWorld() instanceof ServerWorld serverWorld && !this.isRemoved() && deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ > 0.0) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && !this.isRemoved() && deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ > 0.0) {
             this.kill(serverWorld);
             this.onBreak(serverWorld, null);
         }

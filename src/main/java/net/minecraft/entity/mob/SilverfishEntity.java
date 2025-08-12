@@ -43,7 +43,7 @@ public class SilverfishEntity extends HostileEntity {
     protected void initGoals() {
         this.callForHelpGoal = new SilverfishEntity.CallForHelpGoal(this);
         this.goalSelector.add(1, new SwimGoal(this));
-        this.goalSelector.add(1, new PowderSnowJumpGoal(this, this.getWorld()));
+        this.goalSelector.add(1, new PowderSnowJumpGoal(this, this.getEntityWorld()));
         this.goalSelector.add(3, this.callForHelpGoal);
         this.goalSelector.add(4, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.add(5, new SilverfishEntity.WanderAndInfestGoal(this));
@@ -149,7 +149,7 @@ public class SilverfishEntity extends HostileEntity {
         public void tick() {
             this.delay--;
             if (this.delay <= 0) {
-                World world = this.silverfish.getWorld();
+                World world = this.silverfish.getEntityWorld();
                 Random random = this.silverfish.getRandom();
                 BlockPos blockPos = this.silverfish.getBlockPos();
 
@@ -201,7 +201,7 @@ public class SilverfishEntity extends HostileEntity {
             if (getServerWorld(this.mob).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && random.nextInt(toGoalTicks(10)) == 0) {
                 this.direction = Direction.random(random);
                 BlockPos blockPos = BlockPos.ofFloored(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).offset(this.direction);
-                BlockState blockState = this.mob.getWorld().getBlockState(blockPos);
+                BlockState blockState = this.mob.getEntityWorld().getBlockState(blockPos);
                 if (InfestedBlock.isInfestable(blockState)) {
                     this.canInfest = true;
                     return true;
@@ -222,7 +222,7 @@ public class SilverfishEntity extends HostileEntity {
             if (!this.canInfest) {
                 super.start();
             } else {
-                WorldAccess worldAccess = this.mob.getWorld();
+                WorldAccess worldAccess = this.mob.getEntityWorld();
                 BlockPos blockPos = BlockPos.ofFloored(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).offset(this.direction);
                 BlockState blockState = worldAccess.getBlockState(blockPos);
                 if (InfestedBlock.isInfestable(blockState)) {

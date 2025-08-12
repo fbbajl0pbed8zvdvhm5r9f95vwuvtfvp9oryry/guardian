@@ -11,8 +11,10 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.MutableText;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.StringUtils;
@@ -34,12 +36,15 @@ public class ChatScreen extends Screen {
     private String chatLastMessage = "";
     private int messageHistoryIndex = -1;
     protected TextFieldWidget chatField;
-    private String originalChatText;
+    protected String originalChatText;
+    protected boolean draft;
+    protected ChatScreen.CloseReason closeReason = ChatScreen.CloseReason.INTERRUPTED;
     ChatInputSuggestor chatInputSuggestor;
 
-    public ChatScreen(String originalChatText) {
+    public ChatScreen(String text, boolean draft) {
         super(Text.translatable("chat_screen.title"));
-        this.originalChatText = originalChatText;
+        this.originalChatText = text;
+        this.draft = draft;
     }
 
     @Override
@@ -57,10 +62,12 @@ public class ChatScreen extends Screen {
         this.chatField.setDrawsBackground(false);
         this.chatField.setText(this.originalChatText);
         this.chatField.setChangedListener(this::onChatFieldUpdate);
+        this.chatField.addFormatter(this::format);
         this.chatField.setFocusUnlocked(false);
         this.addDrawableChild(this.chatField);
         this.chatInputSuggestor = new ChatInputSuggestor(this.client, this, this.chatField, this.textRenderer, false, false, 1, 10, true, -805306368);
         this.chatInputSuggestor.setCanLeave(false);
+        this.chatInputSuggestor.setWindowActive(false);
         this.chatInputSuggestor.refresh();
     }
 
@@ -71,51 +78,78 @@ public class ChatScreen extends Screen {
 
     @Override
     public void resize(MinecraftClient client, int width, int height) {
-        String string = this.chatField.getText();
+        this.originalChatText = this.chatField.getText();
         this.init(client, width, height);
-        this.setText(string);
-        this.chatInputSuggestor.refresh();
+    }
+
+    @Override
+    public void close() {
+        this.closeReason = ChatScreen.CloseReason.INTENTIONAL;
+        super.close();
     }
 
     @Override
     public void removed() {
         this.client.inGameHud.getChatHud().resetScroll();
+        this.originalChatText = this.chatField.getText();
+        if (this.shouldNotSaveDraft() || StringUtils.isBlank(this.originalChatText)) {
+            this.client.inGameHud.getChatHud().discardDraft();
+        } else if (!this.draft) {
+            this.client.inGameHud.getChatHud().saveDraft(this.originalChatText);
+        }
+    }
+
+    protected boolean shouldNotSaveDraft() {
+        return this.closeReason != ChatScreen.CloseReason.INTERRUPTED
+            && (this.closeReason != ChatScreen.CloseReason.INTENTIONAL || !this.client.options.getChatDrafts().getValue());
     }
 
     private void onChatFieldUpdate(String chatText) {
-        String string = this.chatField.getText();
-        this.chatInputSuggestor.setWindowActive(!string.equals(this.originalChatText));
+        this.chatInputSuggestor.setWindowActive(true);
         this.chatInputSuggestor.refresh();
+        this.draft = false;
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.chatInputSuggestor.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
-        } else if (super.keyPressed(keyCode, scanCode, modifiers)) {
-            return true;
-        } else if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            this.client.setScreen(null);
-            return true;
-        } else if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
-            this.sendMessage(this.chatField.getText(), true);
-            this.client.setScreen(null);
-            return true;
-        } else if (keyCode == GLFW.GLFW_KEY_UP) {
-            this.setChatFromHistory(-1);
-            return true;
-        } else if (keyCode == GLFW.GLFW_KEY_DOWN) {
-            this.setChatFromHistory(1);
-            return true;
-        } else if (keyCode == GLFW.GLFW_KEY_PAGE_UP) {
-            this.client.inGameHud.getChatHud().scroll(this.client.inGameHud.getChatHud().getVisibleLineCount() - 1);
-            return true;
-        } else if (keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
-            this.client.inGameHud.getChatHud().scroll(-this.client.inGameHud.getChatHud().getVisibleLineCount() + 1);
-            return true;
-        } else {
-            return false;
         }
+
+        if (this.draft && keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+            this.chatField.setText("");
+            this.draft = false;
+            return true;
+        }
+
+        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+            return true;
+        }
+
+        switch (keyCode) {
+            case 257:
+            case 335:
+                this.sendMessage(this.chatField.getText(), true);
+                this.closeReason = ChatScreen.CloseReason.DONE;
+                this.client.setScreen(null);
+                break;
+            case 264:
+                this.setChatFromHistory(1);
+                break;
+            case 265:
+                this.setChatFromHistory(-1);
+                break;
+            case 266:
+                this.client.inGameHud.getChatHud().scroll(this.client.inGameHud.getChatHud().getVisibleLineCount() - 1);
+                break;
+            case 267:
+                this.client.inGameHud.getChatHud().scroll(-this.client.inGameHud.getChatHud().getVisibleLineCount() + 1);
+                break;
+            default:
+                return false;
+        }
+
+        return true;
     }
 
     @Override
@@ -134,7 +168,7 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         if (this.chatInputSuggestor.mouseClicked((int)mouseX, (int)mouseY, button)) {
             return true;
         }
@@ -152,11 +186,11 @@ public class ChatScreen extends Screen {
             }
         }
 
-        return this.chatField.mouseClicked(mouseX, mouseY, button, bl) ? true : super.mouseClicked(mouseX, mouseY, button, bl);
+        return this.chatField.mouseClicked(mouseX, mouseY, button, doubleClick) ? true : super.mouseClicked(mouseX, mouseY, button, doubleClick);
     }
 
     @Override
-    protected void insertText(String text, boolean override) {
+    public void insertText(String text, boolean override) {
         if (override) {
             this.chatField.setText(text);
         } else {
@@ -182,6 +216,11 @@ public class ChatScreen extends Screen {
                 this.messageHistoryIndex = i;
             }
         }
+    }
+
+    @Nullable
+    private OrderedText format(String string, int firstCharacterIndex) {
+        return this.draft ? OrderedText.styledForwardsVisitedString(string, Style.EMPTY.withColor(Formatting.GRAY).withItalic(true)) : null;
     }
 
     @Override
@@ -210,8 +249,9 @@ public class ChatScreen extends Screen {
         return false;
     }
 
-    private void setText(String text) {
-        this.chatField.setText(text);
+    @Override
+    public boolean keepOpenThroughPortal() {
+        return true;
     }
 
     @Override
@@ -249,6 +289,19 @@ public class ChatScreen extends Screen {
      */
     public String normalize(String chatText) {
         return StringHelper.truncateChat(StringUtils.normalizeSpace(chatText.trim()));
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected enum CloseReason {
+        INTENTIONAL,
+        INTERRUPTED,
+        DONE;
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface Factory<T extends ChatScreen> {
+        T create(String string, boolean draft);
     }
 }
 

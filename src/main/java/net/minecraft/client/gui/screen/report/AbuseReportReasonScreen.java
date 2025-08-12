@@ -86,7 +86,7 @@ public class AbuseReportReasonScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.fill(this.getLeft(), this.getTop(), this.getRight(), this.getBottom(), Colors.BLACK);
-        context.drawBorder(this.getLeft(), this.getTop(), this.getWidth(), this.getHeight(), Colors.WHITE);
+        context.method_73198(this.getLeft(), this.getTop(), this.getWidth(), this.getHeight(), Colors.WHITE);
         context.drawTextWithShadow(this.textRenderer, DESCRIPTION_TEXT, this.getLeft() + 4, this.getTop() + 4, Colors.WHITE);
         AbuseReportReasonScreen.ReasonListWidget.ReasonEntry reasonEntry = this.reasonList.getSelectedOrNull();
         if (reasonEntry != null) {
@@ -97,7 +97,7 @@ public class AbuseReportReasonScreen extends Screen {
             int m = j - i;
             int n = l - k;
             int o = this.textRenderer.getWrappedLinesHeight(reasonEntry.reason.getDescription(), m);
-            context.drawWrappedTextWithShadow(this.textRenderer, reasonEntry.reason.getDescription(), i, k + (n - o) / 2, m, -1);
+            context.drawWrappedTextWithShadow(this.textRenderer, reasonEntry.reason.getDescription(), i, k + (n - o) / 2, m, Colors.WHITE);
         }
     }
 
@@ -190,9 +190,9 @@ public class AbuseReportReasonScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
                 ReasonListWidget.this.setSelected(this);
-                return super.mouseClicked(mouseX, mouseY, button, bl);
+                return super.mouseClicked(mouseX, mouseY, button, doubleClick);
             }
 
             public AbuseReportReason getReason() {

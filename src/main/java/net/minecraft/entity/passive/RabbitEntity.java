@@ -101,7 +101,7 @@ public class RabbitEntity extends AnimalEntity {
     @Override
     protected void initGoals() {
         this.goalSelector.add(1, new SwimGoal(this));
-        this.goalSelector.add(1, new PowderSnowJumpGoal(this, this.getWorld()));
+        this.goalSelector.add(1, new PowderSnowJumpGoal(this, this.getEntityWorld()));
         this.goalSelector.add(1, new RabbitEntity.EscapeDangerGoal(this, 2.2));
         this.goalSelector.add(2, new AnimalMateGoal(this, 0.8));
         this.goalSelector.add(3, new TemptGoal(this, 1.0, stack -> stack.isIn(ItemTags.RABBIT_FOOD), false));
@@ -146,8 +146,8 @@ public class RabbitEntity extends AnimalEntity {
             }
         }
 
-        if (!this.getWorld().isClient()) {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_SPRINTING_PARTICLES_OR_RESET_SPAWNER_MINECART_SPAWN_DELAY);
+        if (!this.getEntityWorld().isClient()) {
+            this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_SPRINTING_PARTICLES_OR_RESET_SPAWNER_MINECART_SPAWN_DELAY);
         }
     }
 
@@ -478,7 +478,7 @@ public class RabbitEntity extends AnimalEntity {
                 .getLookControl()
                 .lookAt(this.targetPos.getX() + 0.5, this.targetPos.getY() + 1, this.targetPos.getZ() + 0.5, 10.0F, this.rabbit.getMaxLookPitchChange());
             if (this.hasReached()) {
-                World world = this.rabbit.getWorld();
+                World world = this.rabbit.getEntityWorld();
                 BlockPos blockPos = this.targetPos.up();
                 BlockState blockState = world.getBlockState(blockPos);
                 Block block = blockState.getBlock();

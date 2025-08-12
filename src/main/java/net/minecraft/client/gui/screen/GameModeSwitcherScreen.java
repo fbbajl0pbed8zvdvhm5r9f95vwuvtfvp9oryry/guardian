@@ -64,6 +64,7 @@ public class GameModeSwitcherScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        this.gameModeButtons.clear();
         this.gameMode = this.currentGameMode;
 
         for (int i = 0; i < GameModeSwitcherScreen.GameModeSelection.VALUES.length; i++) {
@@ -107,7 +108,7 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private static void apply(MinecraftClient client, GameModeSwitcherScreen.GameModeSelection gameModeSelection) {
-        if (client.interactionManager != null && client.player != null) {
+        if (client.method_73196()) {
             GameModeSwitcherScreen.GameModeSelection gameModeSelection2 = GameModeSwitcherScreen.GameModeSelection.of(
                 client.interactionManager.getCurrentGameMode()
             );

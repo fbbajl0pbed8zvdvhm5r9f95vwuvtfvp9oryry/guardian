@@ -99,7 +99,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
             && world.getBlockEntity(pos) instanceof SculkSensorBlockEntity sculkSensorBlockEntity
             && world instanceof ServerWorld serverWorld
             && sculkSensorBlockEntity.getVibrationCallback().accepts(serverWorld, pos, GameEvent.STEP, GameEvent.Emitter.of(state))) {
-            sculkSensorBlockEntity.getEventListener().forceListen(serverWorld, GameEvent.STEP, GameEvent.Emitter.of(entity), entity.comp_4424());
+            sculkSensorBlockEntity.getEventListener().forceListen(serverWorld, GameEvent.STEP, GameEvent.Emitter.of(entity), entity.getPos());
         }
 
         super.onSteppedOn(world, pos, state, entity);

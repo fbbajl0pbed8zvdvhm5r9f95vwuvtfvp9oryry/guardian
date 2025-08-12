@@ -51,7 +51,7 @@ public final class StatusEffectUtil {
         List<ServerPlayerEntity> list = world.getPlayers(
             player -> player.interactionManager.isSurvivalLike()
                 && (entity == null || !entity.isTeammate(player))
-                && origin.isInRange(player.comp_4424(), range)
+                && origin.isInRange(player.getPos(), range)
                 && (
                     !player.hasStatusEffect(registryEntry)
                         || player.getStatusEffect(registryEntry).getAmplifier() < statusEffectInstance.getAmplifier()

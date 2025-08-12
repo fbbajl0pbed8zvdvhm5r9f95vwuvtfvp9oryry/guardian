@@ -173,11 +173,11 @@ public class CamelEntity extends AbstractHorseEntity {
         if (this.dashCooldown > 0) {
             this.dashCooldown--;
             if (this.dashCooldown == 0) {
-                this.getWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_CAMEL_DASH_READY, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                this.getEntityWorld().playSound(null, this.getBlockPos(), SoundEvents.ENTITY_CAMEL_DASH_READY, SoundCategory.NEUTRAL, 1.0F, 1.0F);
             }
         }
 
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.updateAnimations();
         }
 
@@ -410,9 +410,9 @@ public class CamelEntity extends AbstractHorseEntity {
 
         boolean bl3 = this.isBaby();
         if (bl3) {
-            this.getWorld()
+            this.getEntityWorld()
                 .addParticleClient(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 this.growUp(10);
             }
         }
@@ -424,7 +424,7 @@ public class CamelEntity extends AbstractHorseEntity {
         if (!this.isSilent()) {
             SoundEvent soundEvent = this.getEatSound();
             if (soundEvent != null) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSound(
                         null,
                         this.getX(),
@@ -571,7 +571,7 @@ public class CamelEntity extends AbstractHorseEntity {
             this.playSound(SoundEvents.ENTITY_CAMEL_SIT);
             this.setPose(EntityPose.SITTING);
             this.emitGameEvent(GameEvent.ENTITY_ACTION);
-            this.setLastPoseTick(-this.getWorld().getTime());
+            this.setLastPoseTick(-this.getEntityWorld().getTime());
         }
     }
 
@@ -580,14 +580,14 @@ public class CamelEntity extends AbstractHorseEntity {
             this.playSound(SoundEvents.ENTITY_CAMEL_STAND);
             this.setPose(EntityPose.STANDING);
             this.emitGameEvent(GameEvent.ENTITY_ACTION);
-            this.setLastPoseTick(this.getWorld().getTime());
+            this.setLastPoseTick(this.getEntityWorld().getTime());
         }
     }
 
     public void setStanding() {
         this.setPose(EntityPose.STANDING);
         this.emitGameEvent(GameEvent.ENTITY_ACTION);
-        this.initLastPoseTick(this.getWorld().getTime());
+        this.initLastPoseTick(this.getEntityWorld().getTime());
     }
 
     @VisibleForTesting
@@ -600,7 +600,7 @@ public class CamelEntity extends AbstractHorseEntity {
     }
 
     public long getTimeSinceLastPoseTick() {
-        return this.getWorld().getTime() - Math.abs(this.dataTracker.get(LAST_POSE_TICK));
+        return this.getEntityWorld().getTime() - Math.abs(this.dataTracker.get(LAST_POSE_TICK));
     }
 
     @Override
@@ -624,7 +624,7 @@ public class CamelEntity extends AbstractHorseEntity {
 
     @Override
     public void openInventory(PlayerEntity player) {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             player.openHorseInventory(this, this.items);
         }
     }

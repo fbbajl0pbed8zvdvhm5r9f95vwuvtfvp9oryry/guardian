@@ -108,7 +108,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
 
     @Override
     public void tickMovement() {
-        if (!this.getWorld().isClient() && this.isAlive()) {
+        if (!this.getEntityWorld().isClient() && this.isAlive()) {
             this.raidGoal.decreaseCooldown();
             if (this.raidGoal.getCooldown() <= 0) {
                 this.attackPlayerGoal.setEnabled(true);
@@ -151,7 +151,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
                     this.drinkTimeLeft = this.getMainHandStack().getMaxUseTime(this);
                     this.setDrinking(true);
                     if (!this.isSilent()) {
-                        this.getWorld()
+                        this.getEntityWorld()
                             .playSound(
                                 null,
                                 this.getX(),
@@ -171,7 +171,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
             }
 
             if (this.random.nextFloat() < 7.5E-4F) {
-                this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_WITCH_PARTICLES);
+                this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_WITCH_PARTICLES);
             }
         }
 
@@ -187,7 +187,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
     public void handleStatus(byte status) {
         if (status == EntityStatuses.ADD_WITCH_PARTICLES) {
             for (int i = 0; i < this.random.nextInt(35) + 10; i++) {
-                this.getWorld()
+                this.getEntityWorld()
                     .addParticleClient(
                         ParticleTypes.WITCH,
                         this.getX() + this.random.nextGaussian() * 0.13F,
@@ -242,13 +242,13 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
                 registryEntry = Potions.WEAKNESS;
             }
 
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
+            if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
                 ItemStack itemStack = PotionContentsComponent.createStack(Items.SPLASH_POTION, registryEntry);
                 ProjectileEntity.spawnWithVelocity(SplashPotionEntity::new, serverWorld, itemStack, this, d, e + g * 0.2, f, 0.75F, 8.0F);
             }
 
             if (!this.isSilent()) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSound(
                         null,
                         this.getX(),

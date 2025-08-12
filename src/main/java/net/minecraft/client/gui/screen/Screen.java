@@ -106,7 +106,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.renderBackground(context, mouseX, mouseY, deltaTicks);
         context.createNewRootLayer();
         this.render(context, mouseX, mouseY, deltaTicks);
-        context.renderTooltip();
+        context.method_73199();
     }
 
     @Override
@@ -233,6 +233,10 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
         if (child instanceof Selectable) {
             this.selectables.remove((Selectable)child);
+        }
+
+        if (this.getFocused() == child) {
+            this.blur();
         }
 
         this.children.remove(child);
@@ -418,7 +422,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
      * Otherwise {@linkplain #renderBackgroundTexture renders the background texture}.
      */
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        if (this.method_73150()) {
+        if (this.deferSubtitles()) {
             this.renderInGameBackground(context);
         } else {
             if (this.client.world == null) {
@@ -440,7 +444,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
-        this.client.gameRenderer.getRotatingPanoramaRenderer().render(context, this.width, this.height, this.method_72798());
+        this.client.gameRenderer.getRotatingPanoramaRenderer().render(context, this.width, this.height, this.allowRotatingPanorama());
     }
 
     protected void renderDarkening(DrawContext context) {
@@ -467,12 +471,16 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return true;
     }
 
-    public boolean method_73150() {
+    public boolean deferSubtitles() {
         return false;
     }
 
-    protected boolean method_72798() {
+    protected boolean allowRotatingPanorama() {
         return true;
+    }
+
+    public boolean keepOpenThroughPortal() {
+        return this.shouldPause();
     }
 
     public static boolean hasControlDown() {

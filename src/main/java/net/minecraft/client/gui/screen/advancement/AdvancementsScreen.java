@@ -102,7 +102,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         if (button == 0) {
             int i = (this.width - 252) / 2;
             int j = (this.height - 140) / 2;
@@ -115,7 +115,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, bl);
+        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
     }
 
     @Override

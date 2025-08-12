@@ -164,11 +164,11 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         boolean bl = !this.isNoClip();
         Vec3d vec3d = this.getVelocity();
         BlockPos blockPos = this.getBlockPos();
-        BlockState blockState = this.getWorld().getBlockState(blockPos);
+        BlockState blockState = this.getEntityWorld().getBlockState(blockPos);
         if (!blockState.isAir() && bl) {
-            VoxelShape voxelShape = blockState.getCollisionShape(this.getWorld(), blockPos);
+            VoxelShape voxelShape = blockState.getCollisionShape(this.getEntityWorld(), blockPos);
             if (!voxelShape.isEmpty()) {
-                Vec3d vec3d2 = this.comp_4424();
+                Vec3d vec3d2 = this.getPos();
 
                 for (Box box : voxelShape.getBoundingBoxes()) {
                     if (box.offset(blockPos).contains(vec3d2)) {
@@ -189,7 +189,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         }
 
         if (this.isInGround() && bl) {
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 if (this.inBlockState != blockState && this.shouldFall()) {
                     this.fall();
                 } else {
@@ -202,12 +202,12 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                 this.tickBlockCollision();
             }
 
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 this.setOnFire(this.getFireTicks() > 0);
             }
         } else {
             this.inGroundTime = 0;
-            Vec3d vec3d3 = this.comp_4424();
+            Vec3d vec3d3 = this.getPos();
             if (this.isTouchingWater()) {
                 this.applyDrag(this.getDragInWater());
                 this.spawnBubbleParticles(vec3d3);
@@ -215,7 +215,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
             if (this.isCritical()) {
                 for (int i = 0; i < 4; i++) {
-                    this.getWorld()
+                    this.getEntityWorld()
                         .addParticleClient(
                             ParticleTypes.CRIT,
                             vec3d3.x + vec3d.x * i / 4.0,
@@ -239,7 +239,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             this.setPitch(updateRotation(this.getPitch(), h));
             this.setYaw(updateRotation(this.getYaw(), f));
             if (bl) {
-                BlockHitResult blockHitResult = this.getWorld()
+                BlockHitResult blockHitResult = this.getEntityWorld()
                     .getCollisionsIncludingWorldBorder(
                         new RaycastContext(vec3d3, vec3d3.add(vec3d), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, this)
                     );
@@ -263,7 +263,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
     private void applyCollision(BlockHitResult blockHitResult) {
         while (this.isAlive()) {
-            Vec3d vec3d = this.comp_4424();
+            Vec3d vec3d = this.getPos();
             EntityHitResult entityHitResult = this.getEntityCollision(vec3d, blockHitResult.getPos());
             Vec3d vec3d2 = Objects.requireNonNullElse(entityHitResult, blockHitResult).getPos();
             this.setPosition(vec3d2);
@@ -299,7 +299,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
         for (int i = 0; i < 4; i++) {
             float f = 0.25F;
-            this.getWorld()
+            this.getEntityWorld()
                 .addParticleClient(ParticleTypes.BUBBLE, pos.x - vec3d.x * 0.25, pos.y - vec3d.y * 0.25, pos.z - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
         }
     }
@@ -310,7 +310,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     private boolean shouldFall() {
-        return this.isInGround() && this.getWorld().isSpaceEmpty(new Box(this.comp_4424(), this.comp_4424()).expand(0.06));
+        return this.isInGround() && this.getEntityWorld().isSpaceEmpty(new Box(this.getPos(), this.getPos()).expand(0.06));
     }
 
     private void fall() {
@@ -392,7 +392,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         double d = this.damage;
         Entity entity2 = this.getOwner();
         DamageSource damageSource = this.getDamageSources().arrow(this, entity2 != null ? entity2 : this);
-        if (this.getWeaponStack() != null && this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getWeaponStack() != null && this.getEntityWorld() instanceof ServerWorld serverWorld) {
             d = EnchantmentHelper.getDamage(serverWorld, this.getWeaponStack(), entity, damageSource, (float)d);
         }
 
@@ -435,12 +435,12 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             }
 
             if (entity instanceof LivingEntity livingEntity2) {
-                if (!this.getWorld().isClient() && this.getPierceLevel() <= 0) {
+                if (!this.getEntityWorld().isClient() && this.getPierceLevel() <= 0) {
                     livingEntity2.setStuckArrowCount(livingEntity2.getStuckArrowCount() + 1);
                 }
 
                 this.knockback(livingEntity2, damageSource);
-                if (this.getWorld() instanceof ServerWorld serverWorld2) {
+                if (this.getEntityWorld() instanceof ServerWorld serverWorld2) {
                     EnchantmentHelper.onTargetDamaged(serverWorld2, livingEntity2, damageSource, this.getWeaponStack());
                 }
 
@@ -457,7 +457,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                     this.piercingKilledEntities.add(livingEntity2);
                 }
 
-                if (!this.getWorld().isClient() && entity2 instanceof ServerPlayerEntity serverPlayerEntity2) {
+                if (!this.getEntityWorld().isClient() && entity2 instanceof ServerPlayerEntity serverPlayerEntity2) {
                     if (this.piercingKilledEntities != null) {
                         Criteria.KILLED_BY_ARROW.trigger(serverPlayerEntity2, this.piercingKilledEntities, this.weapon);
                     } else if (!entity.isAlive()) {
@@ -474,7 +474,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             entity.setFireTicks(j);
             this.deflect(ProjectileDeflection.SIMPLE, entity, this.getOwner(), false);
             this.setVelocity(this.getVelocity().multiply(0.2));
-            if (this.getWorld() instanceof ServerWorld serverWorld3 && this.getVelocity().lengthSquared() < 1.0E-7) {
+            if (this.getEntityWorld() instanceof ServerWorld serverWorld3 && this.getVelocity().lengthSquared() < 1.0E-7) {
                 if (this.pickupType == PersistentProjectileEntity.PickupPermission.ALLOWED) {
                     this.dropStack(serverWorld3, this.asItemStack(), 0.1F);
                 }
@@ -485,7 +485,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     protected void knockback(LivingEntity target, DamageSource source) {
-        double d = this.weapon != null && this.getWorld() instanceof ServerWorld serverWorld
+        double d = this.weapon != null && this.getEntityWorld() instanceof ServerWorld serverWorld
             ? EnchantmentHelper.modifyKnockback(serverWorld, this.weapon, target, source, 0.0F)
             : 0.0F;
         if (d > 0.0) {
@@ -499,17 +499,17 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
-        this.inBlockState = this.getWorld().getBlockState(blockHitResult.getBlockPos());
+        this.inBlockState = this.getEntityWorld().getBlockState(blockHitResult.getBlockPos());
         super.onBlockHit(blockHitResult);
         ItemStack itemStack = this.getWeaponStack();
-        if (this.getWorld() instanceof ServerWorld serverWorld && itemStack != null) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && itemStack != null) {
             this.onBlockHitEnchantmentEffects(serverWorld, blockHitResult, itemStack);
         }
 
         Vec3d vec3d = this.getVelocity();
         Vec3d vec3d2 = new Vec3d(Math.signum(vec3d.x), Math.signum(vec3d.y), Math.signum(vec3d.z));
         Vec3d vec3d3 = vec3d2.multiply(0.05F);
-        this.setPosition(this.comp_4424().subtract(vec3d3));
+        this.setPosition(this.getPos().subtract(vec3d3));
         this.setVelocity(Vec3d.ZERO);
         this.playSound(this.getSound(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
         this.setInGround(true);
@@ -553,7 +553,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     @Nullable
     protected EntityHitResult getEntityCollision(Vec3d currentPosition, Vec3d nextPosition) {
         return ProjectileUtil.getEntityCollision(
-            this.getWorld(), this, currentPosition, nextPosition, this.getBoundingBox().stretch(this.getVelocity()).expand(1.0), this::canHit
+            this.getEntityWorld(), this, currentPosition, nextPosition, this.getBoundingBox().stretch(this.getVelocity()).expand(1.0), this::canHit
         );
     }
 
@@ -609,7 +609,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
     @Override
     public void onPlayerCollision(PlayerEntity player) {
-        if (!this.getWorld().isClient() && (this.isInGround() || this.isNoClip()) && this.shake <= 0) {
+        if (!this.getEntityWorld().isClient() && (this.isInGround() || this.isNoClip()) && this.shake <= 0) {
             if (this.tryPickup(player)) {
                 player.sendPickup(this, 1);
                 this.discard();
@@ -691,7 +691,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     public void applyDamageModifier(float damageModifier) {
-        this.setDamage(damageModifier * 2.0F + this.random.nextTriangular(this.getWorld().getDifficulty().getId() * 0.11, 0.57425));
+        this.setDamage(damageModifier * 2.0F + this.random.nextTriangular(this.getEntityWorld().getDifficulty().getId() * 0.11, 0.57425));
     }
 
     protected float getDragInWater() {
@@ -704,7 +704,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     public boolean isNoClip() {
-        return !this.getWorld().isClient() ? this.noClip : (this.dataTracker.get(PROJECTILE_FLAGS) & 2) != 0;
+        return !this.getEntityWorld().isClient() ? this.noClip : (this.dataTracker.get(PROJECTILE_FLAGS) & 2) != 0;
     }
 
     @Override

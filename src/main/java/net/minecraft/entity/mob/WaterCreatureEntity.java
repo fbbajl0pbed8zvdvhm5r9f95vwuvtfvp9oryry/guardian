@@ -51,7 +51,7 @@ public abstract class WaterCreatureEntity extends PathAwareEntity {
     public void baseTick() {
         int i = this.getAir();
         super.baseTick();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.tickWaterBreathingAir(serverWorld, i);
         }
     }

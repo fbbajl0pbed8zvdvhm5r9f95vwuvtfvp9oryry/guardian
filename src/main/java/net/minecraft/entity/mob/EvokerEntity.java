@@ -163,11 +163,11 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
 
             do {
                 BlockPos blockPos2 = blockPos.down();
-                BlockState blockState = EvokerEntity.this.getWorld().getBlockState(blockPos2);
-                if (blockState.isSideSolidFullSquare(EvokerEntity.this.getWorld(), blockPos2, Direction.UP)) {
-                    if (!EvokerEntity.this.getWorld().isAir(blockPos)) {
-                        BlockState blockState2 = EvokerEntity.this.getWorld().getBlockState(blockPos);
-                        VoxelShape voxelShape = blockState2.getCollisionShape(EvokerEntity.this.getWorld(), blockPos);
+                BlockState blockState = EvokerEntity.this.getEntityWorld().getBlockState(blockPos2);
+                if (blockState.isSideSolidFullSquare(EvokerEntity.this.getEntityWorld(), blockPos2, Direction.UP)) {
+                    if (!EvokerEntity.this.getEntityWorld().isAir(blockPos)) {
+                        BlockState blockState2 = EvokerEntity.this.getEntityWorld().getBlockState(blockPos);
+                        VoxelShape voxelShape = blockState2.getCollisionShape(EvokerEntity.this.getEntityWorld(), blockPos);
                         if (!voxelShape.isEmpty()) {
                             d = voxelShape.getMax(Direction.Axis.Y);
                         }
@@ -181,9 +181,9 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
             } while (blockPos.getY() >= MathHelper.floor(maxY) - 1);
 
             if (bl) {
-                EvokerEntity.this.getWorld()
-                    .spawnEntity(new EvokerFangsEntity(EvokerEntity.this.getWorld(), x, blockPos.getY() + d, z, yaw, warmup, EvokerEntity.this));
-                EvokerEntity.this.getWorld()
+                EvokerEntity.this.getEntityWorld()
+                    .spawnEntity(new EvokerFangsEntity(EvokerEntity.this.getEntityWorld(), x, blockPos.getY() + d, z, yaw, warmup, EvokerEntity.this));
+                EvokerEntity.this.getEntityWorld()
                     .emitGameEvent(GameEvent.ENTITY_PLACE, new Vec3d(x, blockPos.getY() + d, z), GameEvent.Emitter.of(EvokerEntity.this));
             }
         }
@@ -224,7 +224,7 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
                 return false;
             }
 
-            int i = castToServerWorld(EvokerEntity.this.getWorld())
+            int i = castToServerWorld(EvokerEntity.this.getEntityWorld())
                 .getTargets(VexEntity.class, this.closeVexPredicate, EvokerEntity.this, EvokerEntity.this.getBoundingBox().expand(16.0))
                 .size();
             return EvokerEntity.this.random.nextInt(8) + 1 > i;
@@ -242,15 +242,15 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
 
         @Override
         protected void castSpell() {
-            ServerWorld serverWorld = (ServerWorld)EvokerEntity.this.getWorld();
+            ServerWorld serverWorld = (ServerWorld)EvokerEntity.this.getEntityWorld();
             Team team = EvokerEntity.this.getScoreboardTeam();
 
             for (int i = 0; i < 3; i++) {
                 BlockPos blockPos = EvokerEntity.this.getBlockPos().add(-2 + EvokerEntity.this.random.nextInt(5), 1, -2 + EvokerEntity.this.random.nextInt(5));
-                VexEntity vexEntity = EntityType.VEX.create(EvokerEntity.this.getWorld(), SpawnReason.MOB_SUMMONED);
+                VexEntity vexEntity = EntityType.VEX.create(EvokerEntity.this.getEntityWorld(), SpawnReason.MOB_SUMMONED);
                 if (vexEntity != null) {
                     vexEntity.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
-                    vexEntity.initialize(serverWorld, EvokerEntity.this.getWorld().getLocalDifficulty(blockPos), SpawnReason.MOB_SUMMONED, null);
+                    vexEntity.initialize(serverWorld, EvokerEntity.this.getEntityWorld().getLocalDifficulty(blockPos), SpawnReason.MOB_SUMMONED, null);
                     vexEntity.setOwner(EvokerEntity.this);
                     vexEntity.setBounds(blockPos);
                     vexEntity.setLifeTicks(20 * (30 + EvokerEntity.this.random.nextInt(90)));
@@ -294,7 +294,7 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
                 return false;
             }
 
-            ServerWorld serverWorld = castToServerWorld(EvokerEntity.this.getWorld());
+            ServerWorld serverWorld = castToServerWorld(EvokerEntity.this.getEntityWorld());
             if (!serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
                 return false;
             }

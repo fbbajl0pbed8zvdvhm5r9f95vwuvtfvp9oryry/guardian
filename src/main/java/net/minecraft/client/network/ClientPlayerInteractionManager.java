@@ -168,7 +168,7 @@ public class ClientPlayerInteractionManager {
                     blockState2.onBlockBreakStart(this.client.world, pos, this.client.player);
                 }
 
-                if (bl && blockState2.calcBlockBreakingDelta(this.client.player, this.client.player.getWorld(), pos) >= 1.0F) {
+                if (bl && blockState2.calcBlockBreakingDelta(this.client.player, this.client.player.getEntityWorld(), pos) >= 1.0F) {
                     this.breakBlock(pos);
                 } else {
                     this.breakingBlock = true;
@@ -225,7 +225,7 @@ public class ClientPlayerInteractionManager {
             }
 
             this.currentBreakingProgress = this.currentBreakingProgress
-                + blockState2.calcBlockBreakingDelta(this.client.player, this.client.player.getWorld(), pos);
+                + blockState2.calcBlockBreakingDelta(this.client.player, this.client.player.getEntityWorld(), pos);
             if (this.blockBreakingSoundCooldown % 4.0F == 0.0F) {
                 BlockSoundGroup blockSoundGroup = blockState2.getSoundGroup();
                 this.client

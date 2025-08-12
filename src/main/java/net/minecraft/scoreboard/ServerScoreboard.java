@@ -267,7 +267,7 @@ public class ServerScoreboard extends Scoreboard {
 
     private void refreshWaypointTrackingFor(String playerName) {
         ServerPlayerEntity serverPlayerEntity = this.server.getPlayerManager().getPlayer(playerName);
-        if (serverPlayerEntity != null && serverPlayerEntity.getWorld() instanceof ServerWorld serverWorld) {
+        if (serverPlayerEntity != null && serverPlayerEntity.getEntityWorld() instanceof ServerWorld serverWorld) {
             serverWorld.getWaypointHandler().refreshTracking(serverPlayerEntity);
         }
     }

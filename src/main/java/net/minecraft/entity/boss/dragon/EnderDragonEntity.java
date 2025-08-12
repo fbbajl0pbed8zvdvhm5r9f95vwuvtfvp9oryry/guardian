@@ -140,8 +140,8 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
     @Override
     public void addFlapEffects() {
-        if (this.getWorld().isClient() && !this.isSilent()) {
-            this.getWorld()
+        if (this.getEntityWorld().isClient() && !this.isSilent()) {
+            this.getEntityWorld()
                 .playSoundClient(
                     this.getX(),
                     this.getY(),
@@ -164,10 +164,10 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     @Override
     public void tickMovement() {
         this.addAirTravelEffects();
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.setHealth(this.getHealth());
             if (!this.isSilent() && !this.phaseManager.getCurrent().isSittingOrHovering() && --this.ticksUntilNextGrowl < 0) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSoundClient(
                         this.getX(),
                         this.getY(),
@@ -182,7 +182,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             }
         }
 
-        if (this.fight == null && this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.fight == null && this.getEntityWorld() instanceof ServerWorld serverWorld) {
             EnderDragonFight enderDragonFight = serverWorld.getEnderDragonFight();
             if (enderDragonFight != null && this.getUuid().equals(enderDragonFight.getDragonUuid())) {
                 this.fight = enderDragonFight;
@@ -194,7 +194,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             float f = (this.random.nextFloat() - 0.5F) * 8.0F;
             float g = (this.random.nextFloat() - 0.5F) * 4.0F;
             float h = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.getWorld().addParticleClient(ParticleTypes.EXPLOSION, this.getX() + f, this.getY() + 2.0 + g, this.getZ() + h, 0.0, 0.0, 0.0);
+            this.getEntityWorld().addParticleClient(ParticleTypes.EXPLOSION, this.getX() + f, this.getY() + 2.0 + g, this.getZ() + h, 0.0, 0.0, 0.0);
         } else {
             this.tickWithEndCrystals();
             Vec3d vec3d = this.getVelocity();
@@ -213,7 +213,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                 this.wingPosition = 0.5F;
             } else {
                 this.frameTracker.tick(this.getY(), this.getYaw());
-                if (this.getWorld() instanceof ServerWorld serverWorld2) {
+                if (this.getEntityWorld() instanceof ServerWorld serverWorld2) {
                     Phase phase = this.phaseManager.getCurrent();
                     phase.serverTick(serverWorld2);
                     if (this.phaseManager.getCurrent() != phase) {
@@ -270,7 +270,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     this.phaseManager.getCurrent().clientTick();
                 }
 
-                if (!this.getWorld().isClient()) {
+                if (!this.getEntityWorld().isClient()) {
                     this.tickBlockCollision();
                 }
 
@@ -290,7 +290,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                 this.movePart(this.body, x * 0.5F, 0.0, -y * 0.5F);
                 this.movePart(this.rightWing, y * 4.5F, 2.0, x * 4.5F);
                 this.movePart(this.leftWing, y * -4.5F, 2.0, x * -4.5F);
-                if (this.getWorld() instanceof ServerWorld serverWorld4 && this.hurtTime == 0) {
+                if (this.getEntityWorld() instanceof ServerWorld serverWorld4 && this.hurtTime == 0) {
                     this.launchLivingEntities(
                         serverWorld4,
                         serverWorld4.getOtherEntities(
@@ -343,7 +343,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     this.movePart(enderDragonPart, -(x * 1.5F + eb * hb) * u, frame2.y() - frame.y() - (hb + 1.5F) * v + 1.5, (y * 1.5F + fb * hb) * u);
                 }
 
-                if (this.getWorld() instanceof ServerWorld serverWorld5) {
+                if (this.getEntityWorld() instanceof ServerWorld serverWorld5) {
                     this.slowedDownByBlock = this.destroyBlocks(serverWorld5, this.head.getBoundingBox())
                         | this.destroyBlocks(serverWorld5, this.neck.getBoundingBox())
                         | this.destroyBlocks(serverWorld5, this.body.getBoundingBox());
@@ -395,7 +395,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         }
 
         if (this.random.nextInt(10) == 0) {
-            List<EndCrystalEntity> list = this.getWorld().getNonSpectatingEntities(EndCrystalEntity.class, this.getBoundingBox().expand(32.0));
+            List<EndCrystalEntity> list = this.getEntityWorld().getNonSpectatingEntities(EndCrystalEntity.class, this.getBoundingBox().expand(32.0));
             EndCrystalEntity endCrystalEntity = null;
             double d = Double.MAX_VALUE;
 
@@ -542,7 +542,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             float f = (this.random.nextFloat() - 0.5F) * 8.0F;
             float g = (this.random.nextFloat() - 0.5F) * 4.0F;
             float h = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.getWorld().addParticleClient(ParticleTypes.EXPLOSION_EMITTER, this.getX() + f, this.getY() + 2.0 + g, this.getZ() + h, 0.0, 0.0, 0.0);
+            this.getEntityWorld().addParticleClient(ParticleTypes.EXPLOSION_EMITTER, this.getX() + f, this.getY() + 2.0 + g, this.getZ() + h, 0.0, 0.0, 0.0);
         }
 
         int i = 500;
@@ -550,9 +550,9 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             i = 12000;
         }
 
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0 && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
-                ExperienceOrbEntity.spawn(serverWorld, this.comp_4424(), MathHelper.floor(i * 0.08F));
+                ExperienceOrbEntity.spawn(serverWorld, this.getPos(), MathHelper.floor(i * 0.08F));
             }
 
             if (this.ticksSinceDeath == 1 && !this.isSilent()) {
@@ -565,12 +565,12 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
         for (EnderDragonPart enderDragonPart : this.parts) {
             enderDragonPart.resetPosition();
-            enderDragonPart.setPosition(enderDragonPart.comp_4424().add(vec3d));
+            enderDragonPart.setPosition(enderDragonPart.getPos().add(vec3d));
         }
 
-        if (this.ticksSinceDeath == 200 && this.getWorld() instanceof ServerWorld serverWorld2) {
+        if (this.ticksSinceDeath == 200 && this.getEntityWorld() instanceof ServerWorld serverWorld2) {
             if (serverWorld2.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
-                ExperienceOrbEntity.spawn(serverWorld2, this.comp_4424(), MathHelper.floor(i * 0.2F));
+                ExperienceOrbEntity.spawn(serverWorld2, this.getPos(), MathHelper.floor(i * 0.2F));
             }
 
             if (this.fight != null) {
@@ -603,7 +603,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     m = MathHelper.floor(20.0F * MathHelper.sin(2.0F * ((float) -Math.PI + (float) (Math.PI / 4) * k)));
                 }
 
-                int r = Math.max(73, this.getWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(l, 0, m)).getY() + j);
+                int r = Math.max(73, this.getEntityWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(l, 0, m)).getY() + j);
                 this.pathNodes[i] = new PathNode(l, r, m);
             }
 
@@ -807,8 +807,8 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         PhaseType<? extends Phase> phaseType = phase.getType();
         Vec3d vec3d;
         if (phaseType == PhaseType.LANDING || phaseType == PhaseType.TAKEOFF) {
-            BlockPos blockPos = this.getWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, EndPortalFeature.offsetOrigin(this.fightOrigin));
-            float f = Math.max((float)Math.sqrt(blockPos.getSquaredDistance(this.comp_4424())) / 4.0F, 1.0F);
+            BlockPos blockPos = this.getEntityWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, EndPortalFeature.offsetOrigin(this.fightOrigin));
+            float f = Math.max((float)Math.sqrt(blockPos.getSquaredDistance(this.getPos())) / 4.0F, 1.0F);
             float g = 6.0F / f;
             float h = this.getPitch();
             float i = 1.5F;
@@ -845,7 +845,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (PHASE_TYPE.equals(data) && this.getWorld().isClient()) {
+        if (PHASE_TYPE.equals(data) && this.getEntityWorld().isClient()) {
             this.phaseManager.setPhase(PhaseType.getFromId(this.getDataTracker().get(PHASE_TYPE)));
         }
 

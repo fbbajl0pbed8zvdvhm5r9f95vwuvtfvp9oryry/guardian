@@ -68,8 +68,8 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        if (!this.getWorld().isClient() && reason.shouldDestroy()) {
-            ItemScatterer.spawn(this.getWorld(), this, this);
+        if (!this.getEntityWorld().isClient() && reason.shouldDestroy()) {
+            ItemScatterer.spawn(this.getEntityWorld(), this, this);
         }
 
         super.remove(reason);
@@ -87,7 +87,7 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
         }
 
         ActionResult actionResult2 = this.open(player);
-        if (actionResult2.isAccepted() && player.getWorld() instanceof ServerWorld serverWorld) {
+        if (actionResult2.isAccepted() && player.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.emitGameEvent(GameEvent.CONTAINER_OPEN, player);
             PiglinBrain.onGuardedBlockInteracted(serverWorld, player, true);
         }
@@ -98,7 +98,7 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
     @Override
     public void openInventory(PlayerEntity player) {
         player.openHandledScreen(this);
-        if (player.getWorld() instanceof ServerWorld serverWorld) {
+        if (player.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.emitGameEvent(GameEvent.CONTAINER_OPEN, player);
             PiglinBrain.onGuardedBlockInteracted(serverWorld, player, true);
         }
@@ -196,7 +196,7 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
 
     @Override
     public void onClose(ContainerUser user) {
-        this.getWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.comp_4424(), GameEvent.Emitter.of(user.asLivingEntity()));
+        this.getEntityWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.getPos(), GameEvent.Emitter.of(user.asLivingEntity()));
     }
 }
 

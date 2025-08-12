@@ -6,6 +6,7 @@ import net.minecraft.entity.projectile.AbstractWindChargeEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.world.World;
 
 class WindChargedStatusEffect extends StatusEffect {
@@ -32,6 +33,7 @@ class WindChargedStatusEffect extends StatusEffect {
                 World.ExplosionSourceType.TRIGGER,
                 ParticleTypes.GUST_EMITTER_SMALL,
                 ParticleTypes.GUST_EMITTER_LARGE,
+                Pool.empty(),
                 SoundEvents.ENTITY_BREEZE_WIND_BURST
             );
         }

@@ -36,7 +36,7 @@ public record FallLocation(String id) {
     public static FallLocation fromEntity(LivingEntity entity) {
         Optional<BlockPos> optional = entity.getClimbingPos();
         if (optional.isPresent()) {
-            BlockState blockState = entity.getWorld().getBlockState(optional.get());
+            BlockState blockState = entity.getEntityWorld().getBlockState(optional.get());
             return fromBlockState(blockState);
         } else {
             return entity.isTouchingWater() ? WATER : null;

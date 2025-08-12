@@ -7,7 +7,7 @@ public class EntityHitResult extends HitResult {
     private final Entity entity;
 
     public EntityHitResult(Entity entity) {
-        this(entity, entity.comp_4424());
+        this(entity, entity.getPos());
     }
 
     public EntityHitResult(Entity entity, Vec3d pos) {

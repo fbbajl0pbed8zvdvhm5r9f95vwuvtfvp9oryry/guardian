@@ -98,7 +98,9 @@ public class StatusEffect implements ToggleableFeature {
 
     public void playApplySound(LivingEntity entity, int amplifier) {
         this.applySound
-            .ifPresent(sound -> entity.getWorld().playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, entity.getSoundCategory(), 1.0F, 1.0F));
+            .ifPresent(
+                sound -> entity.getEntityWorld().playSound(null, entity.getX(), entity.getY(), entity.getZ(), sound, entity.getSoundCategory(), 1.0F, 1.0F)
+            );
     }
 
     public void onEntityRemoval(ServerWorld world, LivingEntity entity, int amplifier, Entity.RemovalReason reason) {

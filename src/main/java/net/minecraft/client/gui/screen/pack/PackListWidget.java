@@ -199,7 +199,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
             }
 
             context.drawTextWithShadow(this.client.textRenderer, orderedText, x + 32 + 2, y + 1, -1);
-            multilineText.drawWithShadow(context, x + 32 + 2, y + 12, 10, -8355712);
+            multilineText.method_73212(context, MultilineText.class_11735.LEFT, x + 32 + 2, y + 12, 10, true, -8355712);
         }
 
         public String getName() {
@@ -248,7 +248,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             double d = mouseX - this.widget.getRowLeft();
             double e = mouseY - this.widget.getRowTop(this.widget.children().indexOf(this));
             if (this.isSelectable() && d <= 32.0) {
@@ -274,7 +274,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                 }
             }
 
-            return super.mouseClicked(mouseX, mouseY, button, bl);
+            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
     }
 }

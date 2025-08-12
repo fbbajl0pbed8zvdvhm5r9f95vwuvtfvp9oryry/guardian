@@ -221,6 +221,21 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.VILLAGER,
                 EntityType.WOLF
             );
+        this.builder(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)
+            .add(EntityType.PLAYER)
+            .add(EntityType.GUARDIAN)
+            .add(EntityType.ELDER_GUARDIAN)
+            .add(EntityType.COD)
+            .add(EntityType.PUFFERFISH)
+            .add(EntityType.SALMON)
+            .add(EntityType.TROPICAL_FISH)
+            .add(EntityType.DOLPHIN)
+            .add(EntityType.SQUID)
+            .add(EntityType.GLOW_SQUID)
+            .add(EntityType.TADPOLE)
+            .add(EntityType.CREAKING);
+        this.builder(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT).add(EntityType.COPPER_GOLEM);
+        this.builder(EntityTypeTags.CANDIDATE_FOR_IRON_GOLEM_GIFT).add(EntityType.VILLAGER).addTag(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT);
     }
 }
 

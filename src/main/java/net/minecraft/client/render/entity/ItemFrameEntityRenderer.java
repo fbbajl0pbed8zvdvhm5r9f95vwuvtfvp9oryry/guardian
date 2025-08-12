@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.item.ItemModelManager;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -100,11 +101,11 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             matrixStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
             matrixStack.translate(-64.0F, -64.0F, 0.0F);
             matrixStack.translate(0.0F, 0.0F, -1.0F);
-            int l = this.getLight(itemFrameEntityRenderState.glow, 15728850, itemFrameEntityRenderState.light);
+            int l = this.getLight(itemFrameEntityRenderState.glow, LightmapTextureManager.MAX_SKY_LIGHT_COORDINATE | 210, itemFrameEntityRenderState.light);
             this.mapRenderer.draw(itemFrameEntityRenderState.mapRenderState, matrixStack, entityRenderCommandQueue, true, l);
         } else if (!itemFrameEntityRenderState.itemRenderState.isEmpty()) {
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(itemFrameEntityRenderState.rotation * 360.0F / 8.0F));
-            int m = this.getLight(itemFrameEntityRenderState.glow, 15728880, itemFrameEntityRenderState.light);
+            int m = this.getLight(itemFrameEntityRenderState.glow, LightmapTextureManager.MAX_LIGHT_COORDINATE, itemFrameEntityRenderState.light);
             matrixStack.scale(0.5F, 0.5F, 0.5F);
             entityRenderCommandQueue.pushItem(matrixStack, itemFrameEntityRenderState.itemRenderState, m, OverlayTexture.DEFAULT_UV);
         }
@@ -145,7 +146,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
         if (!itemStack.isEmpty()) {
             MapIdComponent mapIdComponent = itemFrameEntity.getMapId(itemStack);
             if (mapIdComponent != null) {
-                MapState mapState = itemFrameEntity.getWorld().getMapState(mapIdComponent);
+                MapState mapState = itemFrameEntity.getEntityWorld().getMapState(mapIdComponent);
                 if (mapState != null) {
                     this.mapRenderer.update(mapIdComponent, mapState, itemFrameEntityRenderState.mapRenderState);
                     itemFrameEntityRenderState.mapId = mapIdComponent;

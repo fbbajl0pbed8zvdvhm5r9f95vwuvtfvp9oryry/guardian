@@ -30,7 +30,7 @@ public class HurtBySensor extends Sensor<LivingEntity> {
         }
 
         brain.getOptionalRegisteredMemory(MemoryModuleType.HURT_BY_ENTITY).ifPresent(hurtByEntity -> {
-            if (!hurtByEntity.isAlive() || hurtByEntity.getWorld() != world) {
+            if (!hurtByEntity.isAlive() || hurtByEntity.getEntityWorld() != world) {
                 brain.forget(MemoryModuleType.HURT_BY_ENTITY);
             }
         });

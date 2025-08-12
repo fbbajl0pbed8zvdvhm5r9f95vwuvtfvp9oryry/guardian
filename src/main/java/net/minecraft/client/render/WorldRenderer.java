@@ -1057,26 +1057,36 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     RenderSystem.setShaderFog(fog);
                     if (skyType == DimensionEffects.SkyType.END) {
                         this.skyRendering.renderEndSky();
+                        EndLightFlashManager endLightFlashManager = this.world.getEndLightFlashManager();
+                        if (endLightFlashManager != null) {
+                            float g = endLightFlashManager.getSkyFactor(tickProgress);
+                            if (g > 1.0E-5F) {
+                                MatrixStack matrixStack = new MatrixStack();
+                                VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
+                                this.skyRendering.drawEndLightFlash(immediate, matrixStack, g, endLightFlashManager.getPitch(), endLightFlashManager.getYaw());
+                                immediate.draw();
+                            }
+                        }
                     } else {
-                        MatrixStack matrixStack = new MatrixStack();
-                        float g = this.world.getSkyAngleRadians(tickProgress);
-                        float h = this.world.getSkyAngle(tickProgress);
-                        float i = 1.0F - this.world.getRainGradient(tickProgress);
-                        float j = this.world.getStarBrightness(tickProgress) * i;
-                        int k = dimensionEffects.getSkyColor(h);
-                        int l = this.world.getMoonPhase();
-                        int m = this.world.getSkyColor(this.client.gameRenderer.getCamera().getPos(), tickProgress);
-                        float n = ColorHelper.getRedFloat(m);
-                        float o = ColorHelper.getGreenFloat(m);
-                        float p = ColorHelper.getBlueFloat(m);
-                        this.skyRendering.renderTopSky(n, o, p);
-                        VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
-                        if (dimensionEffects.isSunRisingOrSetting(h)) {
-                            this.skyRendering.renderGlowingSky(matrixStack, immediate, g, k);
+                        MatrixStack matrixStack2 = new MatrixStack();
+                        float h = this.world.getSkyAngleRadians(tickProgress);
+                        float i = this.world.getSkyAngle(tickProgress);
+                        float j = 1.0F - this.world.getRainGradient(tickProgress);
+                        float k = this.world.getStarBrightness(tickProgress) * j;
+                        int l = dimensionEffects.getSkyColor(i);
+                        int m = this.world.getMoonPhase();
+                        int n = this.world.getSkyColor(this.client.gameRenderer.getCamera().getPos(), tickProgress);
+                        float o = ColorHelper.getRedFloat(n);
+                        float p = ColorHelper.getGreenFloat(n);
+                        float q = ColorHelper.getBlueFloat(n);
+                        this.skyRendering.renderTopSky(o, p, q);
+                        VertexConsumerProvider.Immediate immediate2 = this.bufferBuilders.getEntityVertexConsumers();
+                        if (dimensionEffects.isSunRisingOrSetting(i)) {
+                            this.skyRendering.renderGlowingSky(matrixStack2, immediate2, h, l);
                         }
 
-                        this.skyRendering.renderCelestialBodies(matrixStack, immediate, h, l, i, j);
-                        immediate.draw();
+                        this.skyRendering.renderCelestialBodies(matrixStack2, immediate2, i, m, j, k);
+                        immediate2.draw();
                         if (this.isSkyDark(tickProgress)) {
                             this.skyRendering.renderSkyDark();
                         }

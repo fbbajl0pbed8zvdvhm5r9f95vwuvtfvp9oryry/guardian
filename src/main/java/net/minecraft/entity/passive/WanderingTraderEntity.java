@@ -66,7 +66,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
                     this,
                     PotionContentsComponent.createStack(Items.POTION, Potions.INVISIBILITY),
                     SoundEvents.ENTITY_WANDERING_TRADER_DISAPPEARED,
-                    wanderingTrader -> this.getWorld().isNight() && !wanderingTrader.isInvisible()
+                    wanderingTrader -> this.getEntityWorld().isNight() && !wanderingTrader.isInvisible()
                 )
             );
         this.goalSelector
@@ -76,7 +76,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
                     this,
                     new ItemStack(Items.MILK_BUCKET),
                     SoundEvents.ENTITY_WANDERING_TRADER_REAPPEARED,
-                    wanderingTrader -> this.getWorld().isDay() && wanderingTrader.isInvisible()
+                    wanderingTrader -> this.getEntityWorld().isDay() && wanderingTrader.isInvisible()
                 )
             );
         this.goalSelector.add(1, new StopFollowingCustomerGoal(this));
@@ -115,7 +115,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
                 player.incrementStat(Stats.TALKED_TO_VILLAGER);
             }
 
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 if (this.getOffers().isEmpty()) {
                     return ActionResult.CONSUME;
                 }
@@ -164,7 +164,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
     protected void afterUsing(TradeOffer offer) {
         if (offer.shouldRewardPlayerExperience()) {
             int i = 3 + this.random.nextInt(4);
-            this.getWorld().spawnEntity(new ExperienceOrbEntity(this.getWorld(), this.getX(), this.getY() + 0.5, this.getZ(), i));
+            this.getEntityWorld().spawnEntity(new ExperienceOrbEntity(this.getEntityWorld(), this.getX(), this.getY() + 0.5, this.getZ(), i));
         }
     }
 
@@ -209,7 +209,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.tickDespawnDelay();
         }
     }
@@ -269,7 +269,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
         }
 
         private boolean isTooFarFrom(BlockPos pos, double proximityDistance) {
-            return !pos.isWithinDistance(this.trader.comp_4424(), proximityDistance);
+            return !pos.isWithinDistance(this.trader.getPos(), proximityDistance);
         }
     }
 }

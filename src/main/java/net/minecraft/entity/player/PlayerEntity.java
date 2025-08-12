@@ -298,7 +298,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                 this.sleepTimer = 100;
             }
 
-            if (!this.getWorld().isClient() && this.getWorld().isDay()) {
+            if (!this.getEntityWorld().isClient() && this.getEntityWorld().isDay()) {
                 this.wakeUp(false, true);
             }
         } else if (this.sleepTimer > 0) {
@@ -310,7 +310,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
         this.updateWaterSubmersionState();
         super.tick();
-        if (!this.getWorld().isClient() && this.currentScreenHandler != null && !this.currentScreenHandler.canUse(this)) {
+        if (!this.getEntityWorld().isClient() && this.currentScreenHandler != null && !this.currentScreenHandler.canUse(this)) {
             this.closeHandledScreen();
             this.currentScreenHandler = this.playerScreenHandler;
         }
@@ -491,7 +491,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     }
 
     protected boolean canChangeIntoPose(EntityPose pose) {
-        return this.getWorld().isSpaceEmpty(this, this.getDimensions(pose).getBoxAt(this.comp_4424()).contract(1.0E-7));
+        return this.getEntityWorld().isSpaceEmpty(this, this.getDimensions(pose).getBoxAt(this.getPos()).contract(1.0E-7));
     }
 
     @Override
@@ -516,7 +516,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     @Override
     public void playSound(SoundEvent sound, float volume, float pitch) {
-        this.getWorld().playSound(this, this.getX(), this.getY(), this.getZ(), sound, this.getSoundCategory(), volume, pitch);
+        this.getEntityWorld().playSound(this, this.getX(), this.getY(), this.getZ(), sound, this.getSoundCategory(), volume, pitch);
     }
 
     /**
@@ -572,7 +572,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     @Override
     public void tickRiding() {
-        if (!this.getWorld().isClient() && this.shouldDismount() && this.hasVehicle()) {
+        if (!this.getEntityWorld().isClient() && this.shouldDismount() && this.hasVehicle()) {
             this.stopRiding();
             this.setSneaking(false);
         } else {
@@ -615,7 +615,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                 box = this.getBoundingBox().expand(1.0, 0.5, 1.0);
             }
 
-            List<Entity> list = this.getWorld().getOtherEntities(this, box);
+            List<Entity> list = this.getEntityWorld().getOtherEntities(this, box);
             List<Entity> list2 = Lists.newArrayList();
 
             for (Entity entity : list) {
@@ -633,7 +633,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
         this.updateShoulderEntity(this.getShoulderEntityLeft());
         this.updateShoulderEntity(this.getShoulderEntityRight());
-        if (!this.getWorld().isClient() && (this.fallDistance > 0.5 || this.isTouchingWater())
+        if (!this.getEntityWorld().isClient() && (this.fallDistance > 0.5 || this.isTouchingWater())
             || this.abilities.flying
             || this.isSleeping()
             || this.inPowderSnow) {
@@ -646,19 +646,19 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     private void updateShoulderEntity(NbtCompound entityNbt) {
         if (!entityNbt.isEmpty() && !entityNbt.getBoolean("Silent", false)) {
-            if (this.getWorld().random.nextInt(200) == 0) {
+            if (this.getEntityWorld().random.nextInt(200) == 0) {
                 EntityType<?> entityType = entityNbt.get("id", EntityType.CODEC).orElse(null);
-                if (entityType == EntityType.PARROT && !ParrotEntity.imitateNearbyMob(this.getWorld(), this)) {
-                    this.getWorld()
+                if (entityType == EntityType.PARROT && !ParrotEntity.imitateNearbyMob(this.getEntityWorld(), this)) {
+                    this.getEntityWorld()
                         .playSound(
                             null,
                             this.getX(),
                             this.getY(),
                             this.getZ(),
-                            ParrotEntity.getRandomSound(this.getWorld(), this.getWorld().random),
+                            ParrotEntity.getRandomSound(this.getEntityWorld(), this.getEntityWorld().random),
                             this.getSoundCategory(),
                             1.0F,
-                            ParrotEntity.getSoundPitch(this.getWorld().random)
+                            ParrotEntity.getSoundPitch(this.getEntityWorld().random)
                         );
                 }
             }
@@ -686,7 +686,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         this.riptideTicks = riptideTicks;
         this.riptideAttackDamage = riptideAttackDamage;
         this.riptideStack = stack;
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.dropShoulderEntities();
             this.setLivingFlag(LivingEntity.USING_RIPTIDE_FLAG, true);
         }
@@ -702,7 +702,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     public void onDeath(DamageSource damageSource) {
         super.onDeath(damageSource);
         this.refreshPosition();
-        if (!this.isSpectator() && this.getWorld() instanceof ServerWorld serverWorld) {
+        if (!this.isSpectator() && this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.drop(serverWorld, damageSource);
         }
 
@@ -721,7 +721,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         this.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST));
         this.extinguish();
         this.setOnFire(false);
-        this.setLastDeathPos(Optional.of(GlobalPos.create(this.getWorld().getRegistryKey(), this.getBlockPos())));
+        this.setLastDeathPos(Optional.of(GlobalPos.create(this.getEntityWorld().getRegistryKey(), this.getBlockPos())));
     }
 
     @Override
@@ -1055,7 +1055,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
                     ActionResult actionResult2 = itemStack.useOnEntity(this, (LivingEntity)entity, hand);
                     if (actionResult2.isAccepted()) {
-                        this.getWorld().emitGameEvent(GameEvent.ENTITY_INTERACT, entity.comp_4424(), GameEvent.Emitter.of(this));
+                        this.getEntityWorld().emitGameEvent(GameEvent.ENTITY_INTERACT, entity.getPos(), GameEvent.Emitter.of(this));
                         if (itemStack.isEmpty() && !this.isInCreativeMode()) {
                             this.setStackInHand(hand, ItemStack.EMPTY);
                         }
@@ -1143,7 +1143,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     private boolean isSpaceAroundPlayerEmpty(double offsetX, double offsetZ, double d) {
         Box box = this.getBoundingBox();
-        return this.getWorld()
+        return this.getEntityWorld()
             .isSpaceEmpty(
                 this,
                 new Box(
@@ -1171,13 +1171,14 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                 if (target.getType().isIn(EntityTypeTags.REDIRECTABLE_PROJECTILE)
                     && target instanceof ProjectileEntity projectileEntity
                     && projectileEntity.deflect(ProjectileDeflection.REDIRECTED, this, this, true)) {
-                    this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, this.getSoundCategory());
+                    this.getEntityWorld()
+                        .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, this.getSoundCategory());
                 } else {
                     if (f > 0.0F || g > 0.0F) {
                         boolean bl = h > 0.9F;
                         boolean bl2;
                         if (this.isSprinting() && bl) {
-                            this.getWorld()
+                            this.getEntityWorld()
                                 .playSound(
                                     null,
                                     this.getX(),
@@ -1248,7 +1249,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                             if (bl5) {
                                 float l = 1.0F + (float)this.getAttributeValue(EntityAttributes.SWEEPING_DAMAGE_RATIO) * f;
 
-                                for (LivingEntity livingEntity3 : this.getWorld()
+                                for (LivingEntity livingEntity3 : this.getEntityWorld()
                                     .getNonSpectatingEntities(LivingEntity.class, target.getBoundingBox().expand(1.0, 0.25, 1.0))) {
                                     if (livingEntity3 != this
                                         && livingEntity3 != target
@@ -1256,7 +1257,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                                         && !(livingEntity3 instanceof ArmorStandEntity armorStandEntity && armorStandEntity.isMarker())
                                         && this.squaredDistanceTo(livingEntity3) < 9.0) {
                                         float m = this.getDamageAgainst(livingEntity3, l, damageSource) * h;
-                                        if (this.getWorld() instanceof ServerWorld serverWorld && livingEntity3.damage(serverWorld, damageSource, m)) {
+                                        if (this.getEntityWorld() instanceof ServerWorld serverWorld && livingEntity3.damage(serverWorld, damageSource, m)) {
                                             livingEntity3.takeKnockback(
                                                 0.4F,
                                                 MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)),
@@ -1267,7 +1268,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                                     }
                                 }
 
-                                this.getWorld()
+                                this.getEntityWorld()
                                     .playSound(
                                         null,
                                         this.getX(),
@@ -1288,7 +1289,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                             }
 
                             if (bl4) {
-                                this.getWorld()
+                                this.getEntityWorld()
                                     .playSound(
                                         null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, this.getSoundCategory(), 1.0F, 1.0F
                                     );
@@ -1297,7 +1298,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
                             if (!bl4 && !bl5) {
                                 if (bl) {
-                                    this.getWorld()
+                                    this.getEntityWorld()
                                         .playSound(
                                             null,
                                             this.getX(),
@@ -1309,7 +1310,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                                             1.0F
                                         );
                                 } else {
-                                    this.getWorld()
+                                    this.getEntityWorld()
                                         .playSound(
                                             null,
                                             this.getX(),
@@ -1334,7 +1335,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                             }
 
                             boolean bl7 = false;
-                            if (this.getWorld() instanceof ServerWorld serverWorld2) {
+                            if (this.getEntityWorld() instanceof ServerWorld serverWorld2) {
                                 if (entity instanceof LivingEntity livingEntity4) {
                                     bl7 = itemStack.postHit(livingEntity4, this);
                                 }
@@ -1342,7 +1343,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                                 EnchantmentHelper.onTargetDamaged(serverWorld2, target, damageSource);
                             }
 
-                            if (!this.getWorld().isClient() && !itemStack.isEmpty() && entity instanceof LivingEntity) {
+                            if (!this.getEntityWorld().isClient() && !itemStack.isEmpty() && entity instanceof LivingEntity) {
                                 if (bl7) {
                                     itemStack.postDamageEntity((LivingEntity)entity, this);
                                 }
@@ -1359,9 +1360,9 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                             if (target instanceof LivingEntity) {
                                 float n = j - ((LivingEntity)target).getHealth();
                                 this.increaseStat(Stats.DAMAGE_DEALT, Math.round(n * 10.0F));
-                                if (this.getWorld() instanceof ServerWorld && n > 2.0F) {
+                                if (this.getEntityWorld() instanceof ServerWorld && n > 2.0F) {
                                     int o = (int)(n * 0.5);
-                                    ((ServerWorld)this.getWorld())
+                                    ((ServerWorld)this.getEntityWorld())
                                         .spawnParticles(
                                             ParticleTypes.DAMAGE_INDICATOR, target.getX(), target.getBodyY(0.5), target.getZ(), o, 0.1, 0.0, 0.1, 0.2
                                         );
@@ -1370,7 +1371,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
                             this.addExhaustion(0.1F);
                         } else {
-                            this.getWorld()
+                            this.getEntityWorld()
                                 .playSound(
                                     null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, this.getSoundCategory(), 1.0F, 1.0F
                                 );
@@ -1399,8 +1400,9 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     public void spawnSweepAttackParticles() {
         double d = -MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0));
         double e = MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0));
-        if (this.getWorld() instanceof ServerWorld) {
-            ((ServerWorld)this.getWorld()).spawnParticles(ParticleTypes.SWEEP_ATTACK, this.getX() + d, this.getBodyY(0.5), this.getZ() + e, 0, d, 0.0, e, 0.0);
+        if (this.getEntityWorld() instanceof ServerWorld) {
+            ((ServerWorld)this.getEntityWorld())
+                .spawnParticles(ParticleTypes.SWEEP_ATTACK, this.getX() + d, this.getBodyY(0.5), this.getZ() + e, 0, d, 0.0, e, 0.0);
         }
     }
 
@@ -1432,12 +1434,12 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     @Override
     public boolean canMoveVoluntarily() {
-        return !this.getWorld().isClient() || this.isMainPlayer();
+        return !this.getEntityWorld().isClient() || this.isMainPlayer();
     }
 
     @Override
     public boolean canActVoluntarily() {
-        return !this.getWorld().isClient() || this.isMainPlayer();
+        return !this.getEntityWorld().isClient() || this.isMainPlayer();
     }
 
     public GameProfile getGameProfile() {
@@ -1509,8 +1511,8 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
      */
     public void wakeUp(boolean skipSleepTimer, boolean updateSleepingPlayers) {
         super.wakeUp();
-        if (this.getWorld() instanceof ServerWorld && updateSleepingPlayers) {
-            ((ServerWorld)this.getWorld()).updateSleepingPlayers();
+        if (this.getEntityWorld() instanceof ServerWorld && updateSleepingPlayers) {
+            ((ServerWorld)this.getEntityWorld()).updateSleepingPlayers();
         }
 
         this.sleepTimer = skipSleepTimer ? 0 : 100;
@@ -1592,9 +1594,9 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
             if (this.isSwimming()) {
                 double d = this.getRotationVector().y;
                 double e = d < -0.2 ? 0.085 : 0.06;
-                if (d <= 0.0 || this.jumping || !this.getWorld().getFluidState(BlockPos.ofFloored(this.getX(), this.getY() + 1.0 - 0.1, this.getZ())).isEmpty()
-                    )
-                 {
+                if (d <= 0.0
+                    || this.jumping
+                    || !this.getEntityWorld().getFluidState(BlockPos.ofFloored(this.getX(), this.getY() + 1.0 - 0.1, this.getZ())).isEmpty()) {
                     Vec3d vec3d = this.getVelocity();
                     this.setVelocity(vec3d.add(0.0, (d - vec3d.y) * e, 0.0));
                 }
@@ -1625,7 +1627,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     }
 
     protected boolean doesNotSuffocate(BlockPos pos) {
-        return !this.getWorld().getBlockState(pos).shouldSuffocate(this.getWorld(), pos);
+        return !this.getEntityWorld().getBlockState(pos).shouldSuffocate(this.getEntityWorld(), pos);
     }
 
     @Override
@@ -1694,7 +1696,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         } else {
             BlockPos blockPos = this.getStepSoundPos(pos);
             if (!pos.equals(blockPos)) {
-                BlockState blockState = this.getWorld().getBlockState(blockPos);
+                BlockState blockState = this.getEntityWorld().getBlockState(blockPos);
                 if (blockState.isIn(BlockTags.COMBINATION_STEP_SOUND_BLOCKS)) {
                     this.playCombinationStepSounds(blockState, state);
                 } else {
@@ -1774,7 +1776,8 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
         if (levels > 0 && this.experienceLevel % 5 == 0 && this.lastPlayedLevelUpSoundTime < this.age - 100.0F) {
             float f = this.experienceLevel > 30 ? 1.0F : this.experienceLevel / 30.0F;
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_LEVELUP, this.getSoundCategory(), f * 0.75F, 1.0F);
+            this.getEntityWorld()
+                .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_LEVELUP, this.getSoundCategory(), f * 0.75F, 1.0F);
             this.lastPlayedLevelUpSoundTime = this.age;
         }
     }
@@ -1789,7 +1792,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     public void addExhaustion(float exhaustion) {
         if (!this.abilities.invulnerable) {
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 this.hungerManager.addExhaustion(exhaustion);
             }
         }
@@ -1821,7 +1824,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         }
 
         BlockPos blockPos = pos.offset(facing.getOpposite());
-        CachedBlockPosition cachedBlockPosition = new CachedBlockPosition(this.getWorld(), blockPos, false);
+        CachedBlockPosition cachedBlockPosition = new CachedBlockPosition(this.getEntityWorld(), blockPos, false);
         return stack.canPlaceOn(cachedBlockPosition);
     }
 
@@ -1871,11 +1874,11 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
             return false;
         } else if (this.getShoulderEntityLeft().isEmpty()) {
             this.setShoulderEntityLeft(entityNbt);
-            this.shoulderEntityAddedTime = this.getWorld().getTime();
+            this.shoulderEntityAddedTime = this.getEntityWorld().getTime();
             return true;
         } else if (this.getShoulderEntityRight().isEmpty()) {
             this.setShoulderEntityRight(entityNbt);
-            this.shoulderEntityAddedTime = this.getWorld().getTime();
+            this.shoulderEntityAddedTime = this.getEntityWorld().getTime();
             return true;
         } else {
             return false;
@@ -1883,7 +1886,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     }
 
     protected void dropShoulderEntities() {
-        if (this.shoulderEntityAddedTime + 20L < this.getWorld().getTime()) {
+        if (this.shoulderEntityAddedTime + 20L < this.getEntityWorld().getTime()) {
             this.dropShoulderEntity(this.getShoulderEntityLeft());
             this.setShoulderEntityLeft(new NbtCompound());
             this.dropShoulderEntity(this.getShoulderEntityRight());
@@ -1892,7 +1895,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     }
 
     private void dropShoulderEntity(NbtCompound entityNbt) {
-        if (this.getWorld() instanceof ServerWorld serverWorld && !entityNbt.isEmpty()) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && !entityNbt.isEmpty()) {
             try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this.getErrorReporterContext(), LOGGER)) {
                 EntityType.getEntityFromData(
                         NbtReadView.create(logging.makeChild(() -> ".shoulder"), serverWorld.getRegistryManager(), entityNbt), serverWorld, SpawnReason.LOAD
@@ -1937,7 +1940,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     }
 
     public Scoreboard getScoreboard() {
-        return this.getWorld().getScoreboard();
+        return this.getEntityWorld().getScoreboard();
     }
 
     @Override
@@ -2317,7 +2320,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         return MoreObjects.toStringHelper(this)
             .add("name", this.getName().getString())
             .add("id", this.getId())
-            .add("pos", this.comp_4424())
+            .add("pos", this.getPos())
             .add("mode", this.getGameMode())
             .add("permission", this.getPermissionLevel())
             .toString();

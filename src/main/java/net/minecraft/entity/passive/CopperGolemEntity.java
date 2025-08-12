@@ -13,7 +13,8 @@ import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.Shearable;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
@@ -49,8 +50,9 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
+import net.minecraft.world.event.GameEvent;
 
-public class CopperGolemEntity extends GolemEntity implements ContainerUser {
+public class CopperGolemEntity extends GolemEntity implements ContainerUser, Shearable {
     private static final long field_61257 = -2L;
     private static final long field_61258 = -1L;
     private static final int field_61259 = 504000;
@@ -189,16 +191,16 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.clientTick();
         } else {
-            this.serverTick((ServerWorld)this.getWorld(), this.getWorld().getRandom(), this.getWorld().getTimeOfDay());
+            this.serverTick((ServerWorld)this.getEntityWorld(), this.getEntityWorld().getRandom(), this.getEntityWorld().getTimeOfDay());
         }
     }
 
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
-        World world = this.getWorld();
+        World world = this.getEntityWorld();
         if (world.isClient()) {
             return ActionResult.SUCCESS;
         }
@@ -208,40 +210,50 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
             ItemStack itemStack2 = this.getMainHandStack();
             if (!itemStack2.isEmpty()) {
                 this.swingHand(Hand.MAIN_HAND);
-                TargetUtil.give(this, itemStack2, player.comp_4424());
+                TargetUtil.give(this, itemStack2, player.getPos());
                 this.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
                 return ActionResult.SUCCESS;
             }
         }
 
-        if (itemStack.isOf(Items.HONEYCOMB) && this.nextOxidationAge != -2L) {
-            world.syncWorldEvent(this, WorldEvents.BLOCK_WAXED, this.getBlockPos(), 0);
-            this.nextOxidationAge = -2L;
-            this.eat(player, hand, itemStack);
-            return ActionResult.SUCCESS;
-        }
+        if (itemStack.isOf(Items.SHEARS) && this.isShearable()) {
+            if (world instanceof ServerWorld serverWorld) {
+                this.sheared(serverWorld, SoundCategory.PLAYERS, itemStack);
+                this.emitGameEvent(GameEvent.SHEAR, player);
+                itemStack.damage(1, player, hand);
+            }
 
-        if (itemStack.isIn(ItemTags.AXES) && this.nextOxidationAge == -2L) {
-            world.playSoundFromEntity(null, this, SoundEvents.ITEM_AXE_SCRAPE, this.getSoundCategory(), 1.0F, 1.0F);
-            world.syncWorldEvent(this, WorldEvents.WAX_REMOVED, this.getBlockPos(), 0);
-            this.nextOxidationAge = -1L;
-            itemStack.damage(1, player, LivingEntity.getSlotForHand(hand));
             return ActionResult.SUCCESS;
-        }
-
-        if (itemStack.isIn(ItemTags.AXES)) {
-            Oxidizable.OxidationLevel oxidationLevel = this.getOxidationLevel();
-            if (oxidationLevel != Oxidizable.OxidationLevel.UNAFFECTED) {
-                world.playSoundFromEntity(null, this, SoundEvents.ITEM_AXE_SCRAPE, this.getSoundCategory(), 1.0F, 1.0F);
-                world.syncWorldEvent(player, WorldEvents.BLOCK_SCRAPED, this.getBlockPos(), 0);
-                this.nextOxidationAge = -1L;
-                this.dataTracker.set(OXIDATION_LEVEL, oxidationLevel.getDecreased(), true);
-                itemStack.damage(1, player, LivingEntity.getSlotForHand(hand));
+        } else {
+            if (itemStack.isOf(Items.HONEYCOMB) && this.nextOxidationAge != -2L) {
+                world.syncWorldEvent(this, WorldEvents.BLOCK_WAXED, this.getBlockPos(), 0);
+                this.nextOxidationAge = -2L;
+                this.eat(player, hand, itemStack);
                 return ActionResult.SUCCESS;
             }
-        }
 
-        return super.interactMob(player, hand);
+            if (itemStack.isIn(ItemTags.AXES) && this.nextOxidationAge == -2L) {
+                world.playSoundFromEntity(null, this, SoundEvents.ITEM_AXE_SCRAPE, this.getSoundCategory(), 1.0F, 1.0F);
+                world.syncWorldEvent(this, WorldEvents.WAX_REMOVED, this.getBlockPos(), 0);
+                this.nextOxidationAge = -1L;
+                itemStack.damage(1, player, hand.method_73186());
+                return ActionResult.SUCCESS;
+            }
+
+            if (itemStack.isIn(ItemTags.AXES)) {
+                Oxidizable.OxidationLevel oxidationLevel = this.getOxidationLevel();
+                if (oxidationLevel != Oxidizable.OxidationLevel.UNAFFECTED) {
+                    world.playSoundFromEntity(null, this, SoundEvents.ITEM_AXE_SCRAPE, this.getSoundCategory(), 1.0F, 1.0F);
+                    world.syncWorldEvent(player, WorldEvents.BLOCK_SCRAPED, this.getBlockPos(), 0);
+                    this.nextOxidationAge = -1L;
+                    this.dataTracker.set(OXIDATION_LEVEL, oxidationLevel.getDecreased(), true);
+                    itemStack.damage(1, player, hand.method_73186());
+                    return ActionResult.SUCCESS;
+                }
+            }
+
+            return super.interactMob(player, hand);
+        }
     }
 
     private void serverTick(ServerWorld world, Random random, long timeOfDay) {
@@ -266,7 +278,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
 
     private boolean canTurnIntoStatue(World world) {
         BlockPos blockPos = this.getBlockPos();
-        return world.getBlockState(blockPos).isOf(Blocks.AIR) && blockPos.toCenterPos().isWithinRangeOf(this.comp_4424().add(0.0, 0.5, 0.0), 0.15, 0.2);
+        return world.getBlockState(blockPos).isOf(Blocks.AIR) && blockPos.toCenterPos().isWithinRangeOf(this.getPos().add(0.0, 0.5, 0.0), 0.15, 0.2);
     }
 
     private void turnIntoStatue(ServerWorld world) {
@@ -360,7 +372,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
     }
 
     private void playSpinHeadSound() {
-        this.getWorld().playSoundClient(this.getX(), this.getY(), this.getZ(), this.getSpinHeadSound(), this.getSoundCategory(), 1.0F, 1.0F, false);
+        this.getEntityWorld().playSoundClient(this.getX(), this.getY(), this.getZ(), this.getSpinHeadSound(), this.getSoundCategory(), 1.0F, 1.0F, false);
     }
 
     @Override
@@ -395,6 +407,25 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser {
     @Override
     public double getContainerInteractionRange() {
         return 3.0;
+    }
+
+    @Override
+    public void sheared(ServerWorld world, SoundCategory shearedSoundCategory, ItemStack shears) {
+        world.playSoundFromEntity(null, this, SoundEvents.ENTITY_COPPER_GOLEM_SHEAR, shearedSoundCategory, 1.0F, 1.0F);
+        ItemStack itemStack = this.getEquippedStack(EquipmentSlot.HEAD);
+        this.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        this.dropStack(world, itemStack, 1.5F);
+    }
+
+    @Override
+    public boolean isShearable() {
+        return this.isAlive() && this.getEquippedStack(EquipmentSlot.HEAD).isIn(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
+    }
+
+    @Override
+    protected void dropInventory(ServerWorld world) {
+        super.dropInventory(world);
+        this.dropAllForeignEquipment(world);
     }
 }
 

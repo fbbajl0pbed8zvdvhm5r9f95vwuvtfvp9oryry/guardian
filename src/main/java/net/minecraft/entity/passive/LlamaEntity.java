@@ -201,15 +201,15 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         }
 
         if (this.isBaby() && i > 0) {
-            this.getWorld()
+            this.getEntityWorld()
                 .addParticleClient(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 this.growUp(i);
                 bl = true;
             }
         }
 
-        if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper() && !this.getWorld().isClient()) {
+        if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper() && !this.getEntityWorld().isClient()) {
             this.addTemper(j);
             bl = true;
         }
@@ -217,7 +217,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         if (bl && !this.isSilent()) {
             SoundEvent soundEvent = this.getEatSound();
             if (soundEvent != null) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSound(
                         null,
                         this.getX(),
@@ -337,21 +337,21 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
 
     @Nullable
     protected LlamaEntity createChild() {
-        return EntityType.LLAMA.create(this.getWorld(), SpawnReason.BREEDING);
+        return EntityType.LLAMA.create(this.getEntityWorld(), SpawnReason.BREEDING);
     }
 
     private void spitAt(LivingEntity target) {
-        LlamaSpitEntity llamaSpitEntity = new LlamaSpitEntity(this.getWorld(), this);
+        LlamaSpitEntity llamaSpitEntity = new LlamaSpitEntity(this.getEntityWorld(), this);
         double d = target.getX() - this.getX();
         double e = target.getBodyY(0.3333333333333333) - llamaSpitEntity.getY();
         double f = target.getZ() - this.getZ();
         double g = Math.sqrt(d * d + f * f) * 0.2F;
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             ProjectileEntity.spawnWithVelocity(llamaSpitEntity, serverWorld, ItemStack.EMPTY, d, e + g, f, 1.5F, 10.0F);
         }
 
         if (!this.isSilent()) {
-            this.getWorld()
+            this.getEntityWorld()
                 .playSound(
                     null,
                     this.getX(),

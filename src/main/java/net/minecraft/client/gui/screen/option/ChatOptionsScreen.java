@@ -29,7 +29,8 @@ public class ChatOptionsScreen extends GameOptionsScreen {
             gameOptions.getAutoSuggestions(),
             gameOptions.getHideMatchedNames(),
             gameOptions.getReducedDebugInfo(),
-            gameOptions.getOnlyShowSecureChat()
+            gameOptions.getOnlyShowSecureChat(),
+            gameOptions.getChatDrafts()
         };
     }
 

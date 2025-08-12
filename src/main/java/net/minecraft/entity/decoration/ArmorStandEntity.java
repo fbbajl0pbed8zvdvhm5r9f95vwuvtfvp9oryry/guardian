@@ -183,7 +183,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     protected void tickCramming() {
-        for (Entity entity : this.getWorld().getOtherEntities(this, this.getBoundingBox(), RIDEABLE_MINECART_PREDICATE)) {
+        for (Entity entity : this.getEntityWorld().getOtherEntities(this, this.getBoundingBox(), RIDEABLE_MINECART_PREDICATE)) {
             if (this.squaredDistanceTo(entity) <= 0.2) {
                 entity.pushAwayFrom(this);
             }
@@ -201,7 +201,7 @@ public class ArmorStandEntity extends LivingEntity {
             return ActionResult.SUCCESS;
         }
 
-        if (player.getWorld().isClient()) {
+        if (player.getEntityWorld().isClient()) {
             return ActionResult.SUCCESS_SERVER;
         }
 
@@ -352,10 +352,10 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void handleStatus(byte status) {
         if (status == EntityStatuses.HIT_ARMOR_STAND) {
-            if (this.getWorld().isClient()) {
-                this.getWorld()
+            if (this.getEntityWorld().isClient()) {
+                this.getEntityWorld()
                     .playSoundClient(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMOR_STAND_HIT, this.getSoundCategory(), 0.3F, 1.0F, false);
-                this.lastHitTime = this.getWorld().getTime();
+                this.lastHitTime = this.getEntityWorld().getTime();
             }
         } else {
             super.handleStatus(status);
@@ -374,8 +374,8 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void spawnBreakParticles() {
-        if (this.getWorld() instanceof ServerWorld) {
-            ((ServerWorld)this.getWorld())
+        if (this.getEntityWorld() instanceof ServerWorld) {
+            ((ServerWorld)this.getEntityWorld())
                 .spawnParticles(
                     new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.OAK_PLANKS.getDefaultState()),
                     this.getX(),
@@ -405,7 +405,7 @@ public class ArmorStandEntity extends LivingEntity {
     private void breakAndDropItem(ServerWorld world, DamageSource damageSource) {
         ItemStack itemStack = new ItemStack(Items.ARMOR_STAND);
         itemStack.set(DataComponentTypes.CUSTOM_NAME, this.getCustomName());
-        Block.dropStack(this.getWorld(), this.getBlockPos(), itemStack);
+        Block.dropStack(this.getEntityWorld(), this.getBlockPos(), itemStack);
         this.onBreak(world, damageSource);
     }
 
@@ -416,13 +416,13 @@ public class ArmorStandEntity extends LivingEntity {
         for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
             ItemStack itemStack = this.equipment.put(equipmentSlot, ItemStack.EMPTY);
             if (!itemStack.isEmpty()) {
-                Block.dropStack(this.getWorld(), this.getBlockPos().up(), itemStack);
+                Block.dropStack(this.getEntityWorld(), this.getBlockPos().up(), itemStack);
             }
         }
     }
 
     private void playBreakSound() {
-        this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMOR_STAND_BREAK, this.getSoundCategory(), 1.0F, 1.0F);
+        this.getEntityWorld().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMOR_STAND_BREAK, this.getSoundCategory(), 1.0F, 1.0F);
     }
 
     @Override
@@ -584,7 +584,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public boolean handleAttack(Entity attacker) {
-        return attacker instanceof PlayerEntity playerEntity && !this.getWorld().canEntityModifyAt(playerEntity, this.getBlockPos());
+        return attacker instanceof PlayerEntity playerEntity && !this.getEntityWorld().canEntityModifyAt(playerEntity, this.getBlockPos());
     }
 
     @Override
@@ -649,12 +649,12 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public Vec3d getClientCameraPosVec(float tickProgress) {
         if (this.isMarker()) {
-            Box box = this.getDimensions(false).getBoxAt(this.comp_4424());
+            Box box = this.getDimensions(false).getBoxAt(this.getPos());
             BlockPos blockPos = this.getBlockPos();
             int i = Integer.MIN_VALUE;
 
             for (BlockPos blockPos2 : BlockPos.iterate(BlockPos.ofFloored(box.minX, box.minY, box.minZ), BlockPos.ofFloored(box.maxX, box.maxY, box.maxZ))) {
-                int j = Math.max(this.getWorld().getLightLevel(LightType.BLOCK, blockPos2), this.getWorld().getLightLevel(LightType.SKY, blockPos2));
+                int j = Math.max(this.getEntityWorld().getLightLevel(LightType.BLOCK, blockPos2), this.getEntityWorld().getLightLevel(LightType.SKY, blockPos2));
                 if (j == 15) {
                     return Vec3d.ofCenter(blockPos2);
                 }

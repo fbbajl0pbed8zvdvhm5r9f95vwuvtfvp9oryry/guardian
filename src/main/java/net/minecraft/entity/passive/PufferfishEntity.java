@@ -97,7 +97,7 @@ public class PufferfishEntity extends FishEntity {
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient() && this.isAlive() && this.canActVoluntarily()) {
+        if (!this.getEntityWorld().isClient() && this.isAlive() && this.canActVoluntarily()) {
             if (this.inflateTicks > 0) {
                 if (this.getPuffState() == 0) {
                     this.playSound(SoundEvents.ENTITY_PUFFER_FISH_BLOW_UP);
@@ -127,8 +127,8 @@ public class PufferfishEntity extends FishEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (this.getWorld() instanceof ServerWorld serverWorld && this.isAlive() && this.getPuffState() > 0) {
-            for (MobEntity mobEntity : this.getWorld()
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && this.isAlive() && this.getPuffState() > 0) {
+            for (MobEntity mobEntity : this.getEntityWorld()
                 .getEntitiesByClass(
                     MobEntity.class, this.getBoundingBox().expand(0.3), mobEntityx -> BLOW_UP_TARGET_PREDICATE.test(serverWorld, this, mobEntityx)
                 )) {
@@ -152,7 +152,7 @@ public class PufferfishEntity extends FishEntity {
         int i = this.getPuffState();
         if (player instanceof ServerPlayerEntity serverPlayerEntity
             && i > 0
-            && player.damage(serverPlayerEntity.getWorld(), this.getDamageSources().mobAttack(this), 1 + i)) {
+            && player.damage(serverPlayerEntity.getEntityWorld(), this.getDamageSources().mobAttack(this), 1 + i)) {
             if (!this.isSilent()) {
                 serverPlayerEntity.networkHandler
                     .sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.PUFFERFISH_STING, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));
@@ -203,7 +203,7 @@ public class PufferfishEntity extends FishEntity {
         @Override
         public boolean canStart() {
             List<LivingEntity> list = this.pufferfish
-                .getWorld()
+                .getEntityWorld()
                 .getEntitiesByClass(
                     LivingEntity.class,
                     this.pufferfish.getBoundingBox().expand(2.0),

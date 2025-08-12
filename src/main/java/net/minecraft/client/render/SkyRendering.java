@@ -17,6 +17,7 @@ import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -31,6 +32,7 @@ import org.joml.Vector4f;
 @Environment(EnvType.CLIENT)
 public class SkyRendering implements AutoCloseable {
     private static final Identifier SUN_TEXTURE = Identifier.ofVanilla("textures/environment/sun.png");
+    private static final Identifier END_FLASH_TEXTURE = Identifier.ofVanilla("textures/environment/end_flash.png");
     private static final Identifier MOON_PHASES_TEXTURE = Identifier.ofVanilla("textures/environment/moon_phases.png");
     public static final Identifier END_SKY_TEXTURE = Identifier.ofVanilla("textures/environment/end_sky.png");
     private static final float field_53144 = 512.0F;
@@ -172,6 +174,20 @@ public class SkyRendering implements AutoCloseable {
         vertexConsumer.vertex(matrix4f, 30.0F, 100.0F, -30.0F).texture(1.0F, 0.0F).color(i);
         vertexConsumer.vertex(matrix4f, 30.0F, 100.0F, 30.0F).texture(1.0F, 1.0F).color(i);
         vertexConsumer.vertex(matrix4f, -30.0F, 100.0F, 30.0F).texture(0.0F, 1.0F).color(i);
+    }
+
+    public void drawEndLightFlash(VertexConsumerProvider vertexConsumers, MatrixStack matrices, float skyFactor, float pitch, float yaw) {
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - yaw));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F - pitch));
+        float f = 60.0F;
+        float g = 100.0F;
+        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getCelestial(END_FLASH_TEXTURE));
+        Matrix4f matrix4f = matrices.peek().getPositionMatrix();
+        int i = ColorHelper.withAlpha(skyFactor, Colors.WHITE);
+        vertexConsumer.vertex(matrix4f, -60.0F, 100.0F, -60.0F).texture(0.0F, 0.0F).color(i);
+        vertexConsumer.vertex(matrix4f, 60.0F, 100.0F, -60.0F).texture(1.0F, 0.0F).color(i);
+        vertexConsumer.vertex(matrix4f, 60.0F, 100.0F, 60.0F).texture(1.0F, 1.0F).color(i);
+        vertexConsumer.vertex(matrix4f, -60.0F, 100.0F, 60.0F).texture(0.0F, 1.0F).color(i);
     }
 
     private void renderMoon(int phase, float alpha, VertexConsumerProvider vertexConsumers, MatrixStack matrices) {

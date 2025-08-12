@@ -272,7 +272,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         this.scrolling = false;
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
@@ -280,7 +280,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
             this.scrolling = true;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, bl);
+        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
     }
 
     @Environment(EnvType.CLIENT)

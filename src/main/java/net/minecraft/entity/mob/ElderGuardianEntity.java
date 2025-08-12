@@ -68,7 +68,7 @@ public class ElderGuardianEntity extends GuardianEntity {
         super.mobTick(world);
         if ((this.age + this.getId()) % 1200 == 0) {
             StatusEffectInstance statusEffectInstance = new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 6000, 2);
-            List<ServerPlayerEntity> list = StatusEffectUtil.addEffectToPlayersWithinDistance(world, this, this.comp_4424(), 50.0, statusEffectInstance, 1200);
+            List<ServerPlayerEntity> list = StatusEffectUtil.addEffectToPlayersWithinDistance(world, this, this.getPos(), 50.0, statusEffectInstance, 1200);
             list.forEach(
                 player -> player.networkHandler
                     .sendPacket(

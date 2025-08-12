@@ -103,7 +103,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (BOOST_TIME.equals(data) && this.getWorld().isClient()) {
+        if (BOOST_TIME.equals(data) && this.getEntityWorld().isClient()) {
             this.saddledComponent.boost();
         }
 
@@ -169,7 +169,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
 
     @Override
     protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor);
         }
 
@@ -218,14 +218,14 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
         }
 
         for (BlockPos blockPos : set) {
-            if (!this.getWorld().getFluidState(blockPos).isIn(FluidTags.LAVA)) {
-                double g = this.getWorld().getDismountHeight(blockPos);
+            if (!this.getEntityWorld().getFluidState(blockPos).isIn(FluidTags.LAVA)) {
+                double g = this.getEntityWorld().getDismountHeight(blockPos);
                 if (Dismounting.canDismountInBlock(g)) {
                     Vec3d vec3d2 = Vec3d.ofCenter(blockPos, g);
 
                     for (EntityPose entityPose : passenger.getPoses()) {
                         Box box = passenger.getBoundingBox(entityPose);
-                        if (Dismounting.canPlaceEntityAt(this.getWorld(), passenger, box.offset(vec3d2))) {
+                        if (Dismounting.canPlaceEntityAt(this.getEntityWorld(), passenger, box.offset(vec3d2))) {
                             passenger.setPose(entityPose);
                             return vec3d2;
                         }
@@ -290,7 +290,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
         }
 
         if (!this.isAiDisabled()) {
-            BlockState blockState = this.getWorld().getBlockState(this.getBlockPos());
+            BlockState blockState = this.getEntityWorld().getBlockState(this.getBlockPos());
             BlockState blockState2 = this.getLandingBlockState();
             boolean bl = blockState.isIn(BlockTags.STRIDER_WARM_BLOCKS)
                 || blockState2.isIn(BlockTags.STRIDER_WARM_BLOCKS)
@@ -316,7 +316,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
         if (this.isInLava()) {
             ShapeContext shapeContext = ShapeContext.of(this);
             if (shapeContext.isAbove(FluidBlock.COLLISION_SHAPE, this.getBlockPos(), true)
-                && !this.getWorld().getFluidState(this.getBlockPos().up()).isIn(FluidTags.LAVA)) {
+                && !this.getEntityWorld().getFluidState(this.getBlockPos().up()).isIn(FluidTags.LAVA)) {
                 this.setOnGround(true);
             } else {
                 this.setVelocity(this.getVelocity().multiply(0.5).add(0.0, 0.05, 0.0));
@@ -387,7 +387,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         boolean bl = this.isBreedingItem(player.getStackInHand(hand));
         if (!bl && this.hasSaddleEquipped() && !this.hasPassengers() && !player.shouldCancelInteraction()) {
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 player.startRiding(this);
             }
 
@@ -400,7 +400,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
             }
 
             if (bl && !this.isSilent()) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSound(
                         null,
                         this.getX(),
@@ -473,7 +473,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable {
 
         @Override
         public boolean shouldContinue() {
-            return !this.strider.isInLava() && this.isTargetPos(this.strider.getWorld(), this.targetPos);
+            return !this.strider.isInLava() && this.isTargetPos(this.strider.getEntityWorld(), this.targetPos);
         }
 
         @Override

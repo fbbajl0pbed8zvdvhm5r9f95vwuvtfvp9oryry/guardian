@@ -99,7 +99,7 @@ public class RealmsWorldSlotButton extends ButtonWidget {
             identifier = EMPTY_FRAME;
         }
 
-        int k = -1;
+        int k = Colors.WHITE;
         if (!this.state.active) {
             k = ColorHelper.fromFloats(1.0F, 0.56F, 0.56F, 0.56F);
         }

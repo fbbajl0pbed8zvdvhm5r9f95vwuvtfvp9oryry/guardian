@@ -143,7 +143,7 @@ public abstract class DisplayEntity extends Entity {
             this.stopRiding();
         }
 
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             if (this.startInterpolationSet) {
                 this.startInterpolationSet = false;
                 int i = this.getStartInterpolation();
@@ -763,9 +763,9 @@ public abstract class DisplayEntity extends Entity {
             this.setLineWidth(view.getInt("line_width", 200));
             this.setTextOpacity(view.getByte("text_opacity", (byte)-1));
             this.setBackground(view.getInt("background", 1073741824));
-            byte b = readFlag((byte)0, view, "shadow", (byte)1);
-            b = readFlag(b, view, "see_through", (byte)2);
-            b = readFlag(b, view, "default_background", (byte)4);
+            byte b = readFlag((byte)0, view, "shadow", SHADOW_FLAG);
+            b = readFlag(b, view, "see_through", SEE_THROUGH_FLAG);
+            b = readFlag(b, view, "default_background", DEFAULT_BACKGROUND_FLAG);
             Optional<DisplayEntity.TextDisplayEntity.TextAlignment> optional = view.read("alignment", DisplayEntity.TextDisplayEntity.TextAlignment.CODEC);
             if (optional.isPresent()) {
                 b = switch ((DisplayEntity.TextDisplayEntity.TextAlignment)optional.get()) {
@@ -779,7 +779,7 @@ public abstract class DisplayEntity extends Entity {
             Optional<Text> optional2 = view.read("text", TextCodecs.CODEC);
             if (optional2.isPresent()) {
                 try {
-                    if (this.getWorld() instanceof ServerWorld serverWorld) {
+                    if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
                         ServerCommandSource serverCommandSource = this.getCommandSource(serverWorld).withLevel(2);
                         Text text = Texts.parse(serverCommandSource, optional2.get(), this, 0);
                         this.setText(text);
@@ -804,9 +804,9 @@ public abstract class DisplayEntity extends Entity {
             view.putInt("background", this.getBackground());
             view.putByte("text_opacity", this.getTextOpacity());
             byte b = this.getDisplayFlags();
-            writeFlag(b, view, "shadow", (byte)1);
-            writeFlag(b, view, "see_through", (byte)2);
-            writeFlag(b, view, "default_background", (byte)4);
+            writeFlag(b, view, "shadow", SHADOW_FLAG);
+            writeFlag(b, view, "see_through", SEE_THROUGH_FLAG);
+            writeFlag(b, view, "default_background", DEFAULT_BACKGROUND_FLAG);
             view.put("alignment", DisplayEntity.TextDisplayEntity.TextAlignment.CODEC, getAlignment(b));
         }
 

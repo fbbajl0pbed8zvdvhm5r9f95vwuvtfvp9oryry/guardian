@@ -256,7 +256,7 @@ public interface PacketCodecs {
      * @see net.minecraft.network.PacketByteBuf#readNbt(NbtSizeTracker)
      * @see net.minecraft.network.PacketByteBuf#writeNbt(NbtElement)
      */
-    PacketCodec<ByteBuf, NbtElement> NBT_ELEMENT = nbt(() -> NbtSizeTracker.of(2097152L));
+    PacketCodec<ByteBuf, NbtElement> NBT_ELEMENT = nbt(() -> NbtSizeTracker.of(PacketByteBuf.MAX_READ_NBT_SIZE));
     /**
      * A codec for an NBT element of unlimited size.
      * 
@@ -272,7 +272,7 @@ public interface PacketCodecs {
      * @see net.minecraft.network.PacketByteBuf#readNbt(NbtSizeTracker)
      * @see net.minecraft.network.PacketByteBuf#writeNbt(NbtElement)
      */
-    PacketCodec<ByteBuf, NbtCompound> NBT_COMPOUND = nbtCompound(() -> NbtSizeTracker.of(2097152L));
+    PacketCodec<ByteBuf, NbtCompound> NBT_COMPOUND = nbtCompound(() -> NbtSizeTracker.of(PacketByteBuf.MAX_READ_NBT_SIZE));
     /**
      * A codec for an NBT compound of unlimited size.
      * 
@@ -503,7 +503,7 @@ public interface PacketCodecs {
      * bytes.
      */
     static <T> PacketCodec<ByteBuf, T> codec(Codec<T> codec) {
-        return codec(codec, () -> NbtSizeTracker.of(2097152L));
+        return codec(codec, () -> NbtSizeTracker.of(PacketByteBuf.MAX_READ_NBT_SIZE));
     }
 
     static <T, B extends ByteBuf, V> PacketCodec.ResultFunction<B, T, V> fromCodec(DynamicOps<T> ops, Codec<V> codec) {
@@ -529,7 +529,7 @@ public interface PacketCodecs {
     }
 
     static <T> PacketCodec<RegistryByteBuf, T> registryCodec(Codec<T> codec) {
-        return registryCodec(codec, () -> NbtSizeTracker.of(2097152L));
+        return registryCodec(codec, () -> NbtSizeTracker.of(PacketByteBuf.MAX_READ_NBT_SIZE));
     }
 
     static <T> PacketCodec<RegistryByteBuf, T> registryCodec(final Codec<T> codec, Supplier<NbtSizeTracker> sizeTracker) {

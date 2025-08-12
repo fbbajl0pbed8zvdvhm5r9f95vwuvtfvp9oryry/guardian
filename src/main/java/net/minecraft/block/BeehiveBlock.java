@@ -14,7 +14,6 @@ import net.minecraft.component.type.BlockStateComponent;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.mob.CreeperEntity;
@@ -142,7 +141,7 @@ public class BeehiveBlock extends BlockWithEntity {
             if (world instanceof ServerWorld serverWorld && stack.isOf(Items.SHEARS)) {
                 dropHoneycomb(serverWorld, stack, state, world.getBlockEntity(pos), player, pos);
                 world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLOCK_BEEHIVE_SHEAR, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                stack.damage(1, player, LivingEntity.getSlotForHand(hand));
+                stack.damage(1, player, hand.method_73186());
                 bl = true;
                 world.emitGameEvent(player, GameEvent.SHEAR, pos);
             } else if (stack.isOf(Items.GLASS_BOTTLE)) {

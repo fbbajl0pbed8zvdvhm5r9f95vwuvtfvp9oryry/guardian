@@ -116,36 +116,36 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         double f = blockPos.getY() + d;
         double g = blockPos.getZ() + 0.5;
         Direction direction = null;
-        if (!blockPos.isWithinDistance(this.comp_4424(), 2.0)) {
+        if (!blockPos.isWithinDistance(this.getPos(), 2.0)) {
             BlockPos blockPos3 = this.getBlockPos();
             List<Direction> list = Lists.newArrayList();
             if (axis != Direction.Axis.X) {
-                if (blockPos3.getX() < blockPos.getX() && this.getWorld().isAir(blockPos3.east())) {
+                if (blockPos3.getX() < blockPos.getX() && this.getEntityWorld().isAir(blockPos3.east())) {
                     list.add(Direction.EAST);
-                } else if (blockPos3.getX() > blockPos.getX() && this.getWorld().isAir(blockPos3.west())) {
+                } else if (blockPos3.getX() > blockPos.getX() && this.getEntityWorld().isAir(blockPos3.west())) {
                     list.add(Direction.WEST);
                 }
             }
 
             if (axis != Direction.Axis.Y) {
-                if (blockPos3.getY() < blockPos.getY() && this.getWorld().isAir(blockPos3.up())) {
+                if (blockPos3.getY() < blockPos.getY() && this.getEntityWorld().isAir(blockPos3.up())) {
                     list.add(Direction.UP);
-                } else if (blockPos3.getY() > blockPos.getY() && this.getWorld().isAir(blockPos3.down())) {
+                } else if (blockPos3.getY() > blockPos.getY() && this.getEntityWorld().isAir(blockPos3.down())) {
                     list.add(Direction.DOWN);
                 }
             }
 
             if (axis != Direction.Axis.Z) {
-                if (blockPos3.getZ() < blockPos.getZ() && this.getWorld().isAir(blockPos3.south())) {
+                if (blockPos3.getZ() < blockPos.getZ() && this.getEntityWorld().isAir(blockPos3.south())) {
                     list.add(Direction.SOUTH);
-                } else if (blockPos3.getZ() > blockPos.getZ() && this.getWorld().isAir(blockPos3.north())) {
+                } else if (blockPos3.getZ() > blockPos.getZ() && this.getEntityWorld().isAir(blockPos3.north())) {
                     list.add(Direction.NORTH);
                 }
             }
 
             direction = Direction.random(this.random);
             if (list.isEmpty()) {
-                for (int i = 5; !this.getWorld().isAir(blockPos3.offset(direction)) && i > 0; i--) {
+                for (int i = 5; !this.getEntityWorld().isAir(blockPos3.offset(direction)) && i > 0; i--) {
                     direction = Direction.random(this.random);
                 }
             } else {
@@ -178,7 +178,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
 
     @Override
     public void checkDespawn() {
-        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL) {
+        if (this.getEntityWorld().getDifficulty() == Difficulty.PEACEFUL) {
             this.discard();
         }
     }
@@ -191,9 +191,9 @@ public class ShulkerBulletEntity extends ProjectileEntity {
     @Override
     public void tick() {
         super.tick();
-        Entity entity = !this.getWorld().isClient() ? LazyEntityReference.resolve(this.target, this.getWorld(), Entity.class) : null;
+        Entity entity = !this.getEntityWorld().isClient() ? LazyEntityReference.resolve(this.target, this.getEntityWorld(), Entity.class) : null;
         HitResult hitResult = null;
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             if (entity == null) {
                 this.target = null;
             }
@@ -212,7 +212,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         }
 
         Vec3d vec3d2 = this.getVelocity();
-        this.setPosition(this.comp_4424().add(vec3d2));
+        this.setPosition(this.getPos().add(vec3d2));
         this.tickBlockCollision();
         if (this.portalManager != null && this.portalManager.isInPortal()) {
             this.tickPortalTeleportation();
@@ -223,8 +223,8 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         }
 
         ProjectileUtil.setRotationFromVelocity(this, 0.5F);
-        if (this.getWorld().isClient()) {
-            this.getWorld()
+        if (this.getEntityWorld().isClient()) {
+            this.getEntityWorld()
                 .addParticleClient(ParticleTypes.END_ROD, this.getX() - vec3d2.x, this.getY() - vec3d2.y + 0.15, this.getZ() - vec3d2.z, 0.0, 0.0, 0.0);
         } else if (entity != null) {
             if (this.stepCount > 0) {
@@ -237,7 +237,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
             if (this.direction != null) {
                 BlockPos blockPos = this.getBlockPos();
                 Direction.Axis axis = this.direction.getAxis();
-                if (this.getWorld().isTopSolid(blockPos.offset(this.direction), this)) {
+                if (this.getEntityWorld().isTopSolid(blockPos.offset(this.direction), this)) {
                     this.changeTargetDirection(axis, entity);
                 } else {
                     BlockPos blockPos2 = entity.getBlockPos();
@@ -285,7 +285,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         DamageSource damageSource = this.getDamageSources().mobProjectile(this, livingEntity);
         boolean bl = entity.sidedDamage(damageSource, 4.0F);
         if (bl) {
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
+            if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
                 EnchantmentHelper.onTargetDamaged(serverWorld, entity, damageSource);
             }
 
@@ -298,13 +298,13 @@ public class ShulkerBulletEntity extends ProjectileEntity {
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
         super.onBlockHit(blockHitResult);
-        ((ServerWorld)this.getWorld()).spawnParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
+        ((ServerWorld)this.getEntityWorld()).spawnParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
         this.playSound(SoundEvents.ENTITY_SHULKER_BULLET_HIT, 1.0F, 1.0F);
     }
 
     private void destroy() {
         this.discard();
-        this.getWorld().emitGameEvent(GameEvent.ENTITY_DAMAGE, this.comp_4424(), GameEvent.Emitter.of(this));
+        this.getEntityWorld().emitGameEvent(GameEvent.ENTITY_DAMAGE, this.getPos(), GameEvent.Emitter.of(this));
     }
 
     @Override

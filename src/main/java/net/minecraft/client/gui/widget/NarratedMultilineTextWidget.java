@@ -57,7 +57,7 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
         }
 
         if (this.isFocused() || this.alwaysShowBorders) {
-            context.drawBorder(i, j, k, l, m);
+            context.method_73198(i, j, k, l, m);
         }
 
         super.renderWidget(context, mouseX, mouseY, deltaTicks);

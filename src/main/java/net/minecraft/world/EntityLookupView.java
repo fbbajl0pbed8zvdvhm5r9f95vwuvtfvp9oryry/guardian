@@ -3,9 +3,11 @@ package net.minecraft.world;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 
@@ -32,6 +34,26 @@ public interface EntityLookupView extends EntityView {
         Class<? extends T> clazz, TargetPredicate targetPredicate, @Nullable LivingEntity entity, double x, double y, double z, Box box
     ) {
         return this.getClosestEntity(this.getEntitiesByClass(clazz, box, potentialEntity -> true), targetPredicate, entity, x, y, z);
+    }
+
+    @Nullable
+    default LivingEntity method_73182(
+        TagKey<EntityType<?>> tagKey, TargetPredicate targetPredicate, @Nullable LivingEntity livingEntity, double d, double e, double f, Box box
+    ) {
+        double g = Double.MAX_VALUE;
+        LivingEntity livingEntity2 = null;
+
+        for (LivingEntity livingEntity3 : this.getEntitiesByClass(LivingEntity.class, box, livingEntityx -> livingEntityx.getType().isIn(tagKey))) {
+            if (targetPredicate.test(this.toServerWorld(), livingEntity, livingEntity3)) {
+                double h = livingEntity3.squaredDistanceTo(d, e, f);
+                if (h < g) {
+                    g = h;
+                    livingEntity2 = livingEntity3;
+                }
+            }
+        }
+
+        return livingEntity2;
     }
 
     @Nullable

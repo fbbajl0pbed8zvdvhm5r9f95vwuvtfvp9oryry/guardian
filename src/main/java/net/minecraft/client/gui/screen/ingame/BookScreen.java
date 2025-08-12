@@ -191,7 +191,7 @@ public class BookScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         if (button == 0) {
             Style style = this.getTextStyleAt(mouseX, mouseY);
             if (style != null && this.handleTextClick(style)) {
@@ -199,7 +199,7 @@ public class BookScreen extends Screen {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, bl);
+        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
     }
 
     @Override
@@ -222,7 +222,7 @@ public class BookScreen extends Screen {
     }
 
     @Override
-    public boolean method_73150() {
+    public boolean deferSubtitles() {
         return true;
     }
 

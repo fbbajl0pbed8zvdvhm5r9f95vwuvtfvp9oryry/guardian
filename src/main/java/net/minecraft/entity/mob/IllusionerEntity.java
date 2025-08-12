@@ -90,7 +90,7 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (this.getWorld().isClient() && this.isInvisible()) {
+        if (this.getEntityWorld().isClient() && this.isInvisible()) {
             this.mirrorSpellTimer--;
             if (this.mirrorSpellTimer < 0) {
                 this.mirrorSpellTimer = 0;
@@ -109,10 +109,11 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
                 }
 
                 for (int k = 0; k < 16; k++) {
-                    this.getWorld().addParticleClient(ParticleTypes.CLOUD, this.getParticleX(0.5), this.getRandomBodyY(), this.getBodyZ(0.5), 0.0, 0.0, 0.0);
+                    this.getEntityWorld()
+                        .addParticleClient(ParticleTypes.CLOUD, this.getParticleX(0.5), this.getRandomBodyY(), this.getBodyZ(0.5), 0.0, 0.0, 0.0);
                 }
 
-                this.getWorld()
+                this.getEntityWorld()
                     .playSoundClient(
                         this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, this.getSoundCategory(), 1.0F, 1.0F, false
                     );
@@ -181,7 +182,7 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
         double e = target.getBodyY(0.3333333333333333) - persistentProjectileEntity.getY();
         double f = target.getZ() - this.getZ();
         double g = Math.sqrt(d * d + f * f);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             ProjectileEntity.spawnWithVelocity(
                 persistentProjectileEntity, serverWorld, itemStack2, d, e + g * 0.2F, f, 1.6F, 14 - serverWorld.getDifficulty().getId() * 4
             );
@@ -211,7 +212,7 @@ public class IllusionerEntity extends SpellcastingIllagerEntity implements Range
             } else {
                 return IllusionerEntity.this.getTarget().getId() == this.targetId
                     ? false
-                    : IllusionerEntity.this.getWorld().getLocalDifficulty(IllusionerEntity.this.getBlockPos()).isHarderThan(Difficulty.NORMAL.ordinal());
+                    : IllusionerEntity.this.getEntityWorld().getLocalDifficulty(IllusionerEntity.this.getBlockPos()).isHarderThan(Difficulty.NORMAL.ordinal());
             }
         }
 

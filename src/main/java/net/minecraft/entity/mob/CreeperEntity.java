@@ -211,14 +211,14 @@ public class CreeperEntity extends HostileEntity {
         ItemStack itemStack = player.getStackInHand(hand);
         if (itemStack.isIn(ItemTags.CREEPER_IGNITERS)) {
             SoundEvent soundEvent = itemStack.isOf(Items.FIRE_CHARGE) ? SoundEvents.ITEM_FIRECHARGE_USE : SoundEvents.ITEM_FLINTANDSTEEL_USE;
-            this.getWorld()
+            this.getEntityWorld()
                 .playSound(player, this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundCategory(), 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 this.ignite();
                 if (!itemStack.isDamageable()) {
                     itemStack.decrement(1);
                 } else {
-                    itemStack.damage(1, player, getSlotForHand(hand));
+                    itemStack.damage(1, player, hand.method_73186());
                 }
             }
 
@@ -229,7 +229,7 @@ public class CreeperEntity extends HostileEntity {
     }
 
     private void explode() {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             float f = this.isCharged() ? 2.0F : 1.0F;
             this.dead = true;
             serverWorld.createExplosion(this, this.getX(), this.getY(), this.getZ(), this.explosionRadius * f, World.ExplosionSourceType.MOB);
@@ -242,7 +242,7 @@ public class CreeperEntity extends HostileEntity {
     private void spawnEffectsCloud() {
         Collection<StatusEffectInstance> collection = this.getStatusEffects();
         if (!collection.isEmpty()) {
-            AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.getWorld(), this.getX(), this.getY(), this.getZ());
+            AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.getEntityWorld(), this.getX(), this.getY(), this.getZ());
             areaEffectCloudEntity.setRadius(2.5F);
             areaEffectCloudEntity.setRadiusOnUse(-0.5F);
             areaEffectCloudEntity.setWaitTime(10);
@@ -254,7 +254,7 @@ public class CreeperEntity extends HostileEntity {
                 areaEffectCloudEntity.addEffect(new StatusEffectInstance(statusEffectInstance));
             }
 
-            this.getWorld().spawnEntity(areaEffectCloudEntity);
+            this.getEntityWorld().spawnEntity(areaEffectCloudEntity);
         }
     }
 

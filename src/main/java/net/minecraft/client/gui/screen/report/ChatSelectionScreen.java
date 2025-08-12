@@ -105,7 +105,8 @@ public class ChatSelectionScreen extends Screen {
         int j = abuseReportLimits.maxReportedMessageCount();
         Text text = Text.translatable("gui.chatSelection.selected", i, j);
         context.drawCenteredTextWithShadow(this.textRenderer, text, this.width / 2, 26, Colors.WHITE);
-        this.contextMessage.drawCenterWithShadow(context, this.width / 2, this.selectionList.getContextMessageY());
+        int k = this.selectionList.getContextMessageY();
+        this.contextMessage.method_73212(context, MultilineText.class_11735.CENTER, this.width / 2, k, 9, true, -1);
     }
 
     @Override
@@ -248,7 +249,7 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
                 return this.canSelect();
             }
         }
@@ -359,7 +360,7 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
                 SelectionListWidget.this.setSelected((ChatSelectionScreen.SelectionListWidget.Entry)null);
                 return this.toggle();
             }

@@ -66,13 +66,13 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     public void tick() {
         Entity entity = this.getOwner();
         this.applyDrag();
-        if (this.getWorld().isClient() || (entity == null || !entity.isRemoved()) && this.getWorld().isChunkLoaded(this.getBlockPos())) {
+        if (this.getEntityWorld().isClient() || (entity == null || !entity.isRemoved()) && this.getEntityWorld().isChunkLoaded(this.getBlockPos())) {
             HitResult hitResult = ProjectileUtil.getCollision(this, this::canHit, this.getRaycastShapeType());
             Vec3d vec3d;
             if (hitResult.getType() != HitResult.Type.MISS) {
                 vec3d = hitResult.getPos();
             } else {
-                vec3d = this.comp_4424().add(this.getVelocity());
+                vec3d = this.getPos().add(this.getVelocity());
             }
 
             ProjectileUtil.setRotationFromVelocity(this, 0.2F);
@@ -95,12 +95,12 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
 
     private void applyDrag() {
         Vec3d vec3d = this.getVelocity();
-        Vec3d vec3d2 = this.comp_4424();
+        Vec3d vec3d2 = this.getPos();
         float g;
         if (this.isTouchingWater()) {
             for (int i = 0; i < 4; i++) {
                 float f = 0.25F;
-                this.getWorld()
+                this.getEntityWorld()
                     .addParticleClient(
                         ParticleTypes.BUBBLE, vec3d2.x - vec3d.x * 0.25, vec3d2.y - vec3d.y * 0.25, vec3d2.z - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z
                     );
@@ -116,9 +116,9 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
 
     private void addParticles() {
         ParticleEffect particleEffect = this.getParticleType();
-        Vec3d vec3d = this.comp_4424();
+        Vec3d vec3d = this.getPos();
         if (particleEffect != null) {
-            this.getWorld().addParticleClient(particleEffect, vec3d.x, vec3d.y + 0.5, vec3d.z, 0.0, 0.0, 0.0);
+            this.getEntityWorld().addParticleClient(particleEffect, vec3d.x, vec3d.y + 0.5, vec3d.z, 0.0, 0.0, 0.0);
         }
     }
 

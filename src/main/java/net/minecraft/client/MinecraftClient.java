@@ -60,6 +60,7 @@ import net.minecraft.client.gl.GlTimer;
 import net.minecraft.client.gl.ShaderLoader;
 import net.minecraft.client.gl.WindowFramebuffer;
 import net.minecraft.client.gui.LogoDrawer;
+import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.hud.DebugHud;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
@@ -416,7 +417,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private ClientConnection integratedServerConnection;
     private boolean integratedServerRunning;
     @Nullable
-    public Entity cameraEntity;
+    private Entity cameraEntity;
     @Nullable
     public Entity targetedEntity;
     @Nullable
@@ -1148,7 +1149,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.levelStorage;
     }
 
-    private void openChatScreen(String text) {
+    public void openChatScreen(ChatHud.ChatMethod method) {
         MinecraftClient.ChatRestriction chatRestriction = this.getChatRestriction();
         if (!chatRestriction.allowsChat(this.isInSingleplayer())) {
             if (this.inGameHud.shouldShowChatDisabledScreen()) {
@@ -1161,13 +1162,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     this.setScreen(null);
                 }, MinecraftClient.ChatRestriction.MORE_INFO_TEXT, Urls.JAVA_ACCOUNT_SETTINGS, true));
             } else {
-                Text text2 = chatRestriction.getDescription();
-                this.inGameHud.setOverlayMessage(text2, false);
-                this.narratorManager.narrateSystemImmediately(text2);
+                Text text = chatRestriction.getDescription();
+                this.inGameHud.setOverlayMessage(text, false);
+                this.narratorManager.narrateSystemImmediately(text);
                 this.inGameHud.setCanShowChatDisabledScreen(chatRestriction == MinecraftClient.ChatRestriction.DISABLED_BY_PROFILE);
             }
         } else {
-            this.setScreen(new ChatScreen(text));
+            this.inGameHud.getChatHud().setClientScreen(method, ChatScreen::new);
         }
     }
 
@@ -1182,8 +1183,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
      * 
      * <p>If there is an open screen when the current screen is changed, {@link Screen#removed()}
      * will be called on it to notify it of the closing.
-     * 
-     * @param screen the new screen, or {@code null} to just close the previous screen
      */
     public void setScreen(@Nullable Screen screen) {
         if (SharedConstants.isDevelopment && Thread.currentThread() != this.thread) {
@@ -1196,17 +1195,21 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.setNavigationType(GuiNavigationType.NONE);
         }
 
-        if (screen == null && this.disconnecting) {
-            throw new IllegalStateException("Trying to return to in-game GUI during disconnection");
-        }
+        if (screen == null) {
+            if (this.disconnecting) {
+                throw new IllegalStateException("Trying to return to in-game GUI during disconnection");
+            }
 
-        if (screen == null && this.world == null) {
-            screen = new TitleScreen();
-        } else if (screen == null && this.player.isDead()) {
-            if (this.player.showsDeathScreen()) {
-                screen = new DeathScreen(null, this.world.getLevelProperties().isHardcore());
+            if (this.world == null) {
+                screen = new TitleScreen();
+            } else if (this.player.isDead()) {
+                if (this.player.showsDeathScreen()) {
+                    screen = new DeathScreen(null, this.world.getLevelProperties().isHardcore());
+                } else {
+                    this.player.requestRespawn();
+                }
             } else {
-                this.player.requestRespawn();
+                screen = this.inGameHud.getChatHud().removeScreen();
             }
         }
 
@@ -1812,7 +1815,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         } else if (this.player.isDead() && !(this.currentScreen instanceof DeathScreen)) {
             this.setScreen(null);
         } else if (this.player.isSleeping() && this.world != null) {
-            this.setScreen(new SleepingChatScreen());
+            this.inGameHud.getChatHud().setClientScreen(ChatHud.ChatMethod.MESSAGE, SleepingChatScreen::new);
         }
 
         if (this.currentScreen != null) {
@@ -1996,11 +1999,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         while (this.options.chatKey.wasPressed()) {
-            this.openChatScreen("");
+            this.openChatScreen(ChatHud.ChatMethod.MESSAGE);
         }
 
         if (this.currentScreen == null && this.overlay == null && this.options.commandKey.wasPressed()) {
-            this.openChatScreen("/");
+            this.openChatScreen(ChatHud.ChatMethod.COMMAND);
         }
 
         boolean bl3 = false;
@@ -2223,7 +2226,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         Profiler profiler = Profilers.get();
         profiler.push("forcedTick");
         this.soundManager.stopAll();
-        this.cameraEntity = null;
+        this.setCameraEntity(null);
         this.integratedServerConnection = null;
         this.setScreen(resettingScreen);
         this.render(false);
@@ -2308,6 +2311,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public final boolean isDemo() {
         return this.isDemo;
+    }
+
+    public final boolean method_73196() {
+        return this.player != null && this.interactionManager != null;
     }
 
     @Nullable
@@ -2554,7 +2561,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         } else if (this.player == null) {
             return new MusicInstance(MusicType.MENU);
         } else {
-            World world = this.player.getWorld();
+            World world = this.player.getEntityWorld();
             if (world.getRegistryKey() == World.END) {
                 return this.inGameHud.getBossBarHud().shouldPlayDragonMusic() ? new MusicInstance(MusicType.DRAGON) : new MusicInstance(MusicType.END);
             } else {
@@ -2590,7 +2597,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.cameraEntity;
     }
 
-    public void setCameraEntity(Entity entity) {
+    public void setCameraEntity(@Nullable Entity entity) {
         this.cameraEntity = entity;
         this.gameRenderer.onCameraEntitySet(entity);
     }

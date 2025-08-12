@@ -67,7 +67,7 @@ public record ConsumableComponent(
                 user.setCurrentHand(hand);
                 return ActionResult.CONSUME;
             } else {
-                ItemStack itemStack = this.finishConsumption(user.getWorld(), user, stack);
+                ItemStack itemStack = this.finishConsumption(user.getEntityWorld(), user, stack);
                 return ActionResult.CONSUME.withNewHandStack(itemStack);
             }
         }

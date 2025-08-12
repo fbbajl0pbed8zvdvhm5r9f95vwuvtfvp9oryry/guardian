@@ -77,7 +77,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     public void setRadius(float radius) {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.getDataTracker().set(RADIUS, MathHelper.clamp(radius, 0.0F, 32.0F));
         }
     }
@@ -145,7 +145,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.serverTick(serverWorld);
         } else {
             this.clientTick();
@@ -175,14 +175,14 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                 double n = this.getZ() + MathHelper.sin(l) * m;
                 if (particleEffect.getType() == ParticleTypes.ENTITY_EFFECT) {
                     if (bl && this.random.nextBoolean()) {
-                        this.getWorld().addImportantParticleClient(DEFAULT_PARTICLE_EFFECT, d, e, n, 0.0, 0.0, 0.0);
+                        this.getEntityWorld().addImportantParticleClient(DEFAULT_PARTICLE_EFFECT, d, e, n, 0.0, 0.0, 0.0);
                     } else {
-                        this.getWorld().addImportantParticleClient(particleEffect, d, e, n, 0.0, 0.0, 0.0);
+                        this.getEntityWorld().addImportantParticleClient(particleEffect, d, e, n, 0.0, 0.0, 0.0);
                     }
                 } else if (bl) {
-                    this.getWorld().addImportantParticleClient(particleEffect, d, e, n, 0.0, 0.0, 0.0);
+                    this.getEntityWorld().addImportantParticleClient(particleEffect, d, e, n, 0.0, 0.0, 0.0);
                 } else {
-                    this.getWorld()
+                    this.getEntityWorld()
                         .addImportantParticleClient(
                             particleEffect, d, e, n, (0.5 - this.random.nextDouble()) * 0.15, 0.01F, (0.5 - this.random.nextDouble()) * 0.15
                         );
@@ -220,7 +220,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                     } else {
                         List<StatusEffectInstance> list = new ArrayList<>();
                         this.potionContentsComponent.forEachEffect(list::add, this.potionDurationScale);
-                        List<LivingEntity> list2 = this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox());
+                        List<LivingEntity> list2 = this.getEntityWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox());
                         if (!list2.isEmpty()) {
                             for (LivingEntity livingEntity : list2) {
                                 if (!this.affectedEntities.containsKey(livingEntity)
@@ -307,7 +307,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
 
     @Nullable
     public LivingEntity getOwner() {
-        return LazyEntityReference.resolve(this.owner, this.getWorld(), LivingEntity.class);
+        return LazyEntityReference.resolve(this.owner, this.getEntityWorld(), LivingEntity.class);
     }
 
     @Override

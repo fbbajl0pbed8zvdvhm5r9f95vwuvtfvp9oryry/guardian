@@ -312,6 +312,11 @@ public class CreditsScreen extends Screen {
     }
 
     @Override
+    public boolean keepOpenThroughPortal() {
+        return true;
+    }
+
+    @Override
     public void removed() {
         this.client.getMusicTracker().stop(MusicType.CREDITS);
     }

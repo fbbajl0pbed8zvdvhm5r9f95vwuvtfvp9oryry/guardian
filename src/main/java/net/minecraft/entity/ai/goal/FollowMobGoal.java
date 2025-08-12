@@ -39,7 +39,7 @@ public class FollowMobGoal extends Goal {
     @Override
     public boolean canStart() {
         List<MobEntity> list = this.mob
-            .getWorld()
+            .getEntityWorld()
             .getEntitiesByClass(MobEntity.class, this.mob.getBoundingBox().expand(this.maxDistance), this.targetPredicate);
         if (!list.isEmpty()) {
             for (MobEntity mobEntity : list) {

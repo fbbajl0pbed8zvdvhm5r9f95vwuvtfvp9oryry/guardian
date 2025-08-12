@@ -55,10 +55,10 @@ public class EndCrystalEntity extends Entity {
         this.endCrystalAge++;
         this.tickBlockCollision();
         this.tickPortalTeleportation();
-        if (this.getWorld() instanceof ServerWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld) {
             BlockPos blockPos = this.getBlockPos();
-            if (((ServerWorld)this.getWorld()).getEnderDragonFight() != null && this.getWorld().getBlockState(blockPos).isAir()) {
-                this.getWorld().setBlockState(blockPos, AbstractFireBlock.getState(this.getWorld(), blockPos));
+            if (((ServerWorld)this.getEntityWorld()).getEnderDragonFight() != null && this.getEntityWorld().getBlockState(blockPos).isAir()) {
+                this.getEntityWorld().setBlockState(blockPos, AbstractFireBlock.getState(this.getEntityWorld(), blockPos));
             }
         }
     }

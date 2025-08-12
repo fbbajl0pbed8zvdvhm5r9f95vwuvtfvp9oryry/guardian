@@ -44,7 +44,7 @@ public class OminousItemSpawnerEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.tickServer(serverWorld);
         } else {
             this.tickClient();
@@ -63,13 +63,13 @@ public class OminousItemSpawnerEntity extends Entity {
     }
 
     private void tickClient() {
-        if (this.getWorld().getTime() % 5L == 0L) {
+        if (this.getEntityWorld().getTime() % 5L == 0L) {
             this.addParticles();
         }
     }
 
     private void spawnItem() {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             ItemStack itemStack = this.getItem();
             if (!itemStack.isEmpty()) {
                 Entity entity;
@@ -81,7 +81,7 @@ public class OminousItemSpawnerEntity extends Entity {
                 }
 
                 serverWorld.syncWorldEvent(WorldEvents.OMINOUS_ITEM_SPAWNER_SPAWNS_ITEM, this.getBlockPos(), 1);
-                serverWorld.emitGameEvent(entity, GameEvent.ENTITY_PLACE, this.comp_4424());
+                serverWorld.emitGameEvent(entity, GameEvent.ENTITY_PLACE, this.getPos());
                 this.setItem(ItemStack.EMPTY);
             }
         }
@@ -92,7 +92,7 @@ public class OminousItemSpawnerEntity extends Entity {
         settings.overrideDispenseEvent().ifPresent(dispenseEvent -> world.syncWorldEvent(dispenseEvent, this.getBlockPos(), 0));
         Direction direction = Direction.DOWN;
         ProjectileEntity projectileEntity = ProjectileEntity.spawnWithVelocity(
-            item.createEntity(world, this.comp_4424(), stack, direction),
+            item.createEntity(world, this.getPos(), stack, direction),
             world,
             stack,
             direction.getOffsetX(),
@@ -151,7 +151,7 @@ public class OminousItemSpawnerEntity extends Entity {
     }
 
     public void addParticles() {
-        Vec3d vec3d = this.comp_4424();
+        Vec3d vec3d = this.getPos();
         int i = this.random.nextBetween(1, 3);
 
         for (int j = 0; j < i; j++) {
@@ -162,7 +162,7 @@ public class OminousItemSpawnerEntity extends Entity {
                 this.getZ() + 0.4 * (this.random.nextGaussian() - this.random.nextGaussian())
             );
             Vec3d vec3d3 = vec3d.relativize(vec3d2);
-            this.getWorld()
+            this.getEntityWorld()
                 .addParticleClient(ParticleTypes.OMINOUS_SPAWNING, vec3d.getX(), vec3d.getY(), vec3d.getZ(), vec3d3.getX(), vec3d3.getY(), vec3d3.getZ());
         }
     }

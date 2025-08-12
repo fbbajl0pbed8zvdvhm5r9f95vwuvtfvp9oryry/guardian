@@ -106,7 +106,7 @@ public class GoatEntity extends AnimalEntity {
     public ItemStack getGoatHornStack() {
         Random random = Random.create(this.getUuid().hashCode());
         TagKey<Instrument> tagKey = this.isScreaming() ? InstrumentTags.SCREAMING_GOAT_HORNS : InstrumentTags.REGULAR_GOAT_HORNS;
-        return this.getWorld()
+        return this.getEntityWorld()
             .getRegistryManager()
             .getOrThrow(RegistryKeys.INSTRUMENT)
             .getRandomEntry(tagKey, random)
@@ -216,14 +216,14 @@ public class GoatEntity extends AnimalEntity {
 
     @Override
     protected void playEatSound() {
-        this.getWorld()
+        this.getEntityWorld()
             .playSoundFromEntity(
                 null,
                 this,
                 this.isScreaming() ? SoundEvents.ENTITY_GOAT_SCREAMING_EAT : SoundEvents.ENTITY_GOAT_EAT,
                 SoundCategory.NEUTRAL,
                 1.0F,
-                MathHelper.nextBetween(this.getWorld().random, 0.8F, 1.2F)
+                MathHelper.nextBetween(this.getEntityWorld().random, 0.8F, 1.2F)
             );
     }
 
@@ -347,13 +347,13 @@ public class GoatEntity extends AnimalEntity {
         }
 
         this.dataTracker.set(trackedData, false);
-        Vec3d vec3d = this.comp_4424();
+        Vec3d vec3d = this.getPos();
         ItemStack itemStack = this.getGoatHornStack();
         double d = MathHelper.nextBetween(this.random, -0.2F, 0.2F);
         double e = MathHelper.nextBetween(this.random, 0.3F, 0.7F);
         double f = MathHelper.nextBetween(this.random, -0.2F, 0.2F);
-        ItemEntity itemEntity = new ItemEntity(this.getWorld(), vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack, d, e, f);
-        this.getWorld().spawnEntity(itemEntity);
+        ItemEntity itemEntity = new ItemEntity(this.getEntityWorld(), vec3d.getX(), vec3d.getY(), vec3d.getZ(), itemStack, d, e, f);
+        this.getEntityWorld().spawnEntity(itemEntity);
         return true;
     }
 

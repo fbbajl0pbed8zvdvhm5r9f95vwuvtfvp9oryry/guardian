@@ -159,7 +159,7 @@ public class ArmadilloEntity extends AnimalEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.updateAnimationStates();
         }
 
@@ -211,9 +211,9 @@ public class ArmadilloEntity extends AnimalEntity {
 
     @Override
     public void handleStatus(byte status) {
-        if (status == EntityStatuses.PEEKING && this.getWorld().isClient()) {
+        if (status == EntityStatuses.PEEKING && this.getEntityWorld().isClient()) {
             this.peeking = true;
-            this.getWorld()
+            this.getEntityWorld()
                 .playSoundClient(this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_ARMADILLO_PEEK, this.getSoundCategory(), 1.0F, 1.0F, false);
         } else {
             super.handleStatus(status);
@@ -303,7 +303,7 @@ public class ArmadilloEntity extends AnimalEntity {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (itemStack.isOf(Items.BRUSH) && this.brushScute(player, itemStack)) {
-            itemStack.damage(16, player, getSlotForHand(hand));
+            itemStack.damage(16, player, hand.method_73186());
             return ActionResult.SUCCESS;
         } else {
             return this.isNotIdle() ? ActionResult.FAIL : super.interactMob(player, hand);
@@ -315,7 +315,7 @@ public class ArmadilloEntity extends AnimalEntity {
             return false;
         }
 
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.forEachBrushedItem(serverWorld, LootTables.ARMADILLO_BRUSH, interactingEntity, tool, this::dropStack);
             this.playSoundIfNotSilent(SoundEvents.ENTITY_ARMADILLO_BRUSH);
             this.emitGameEvent(GameEvent.ENTITY_INTERACT);

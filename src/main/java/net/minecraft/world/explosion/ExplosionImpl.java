@@ -92,7 +92,7 @@ public class ExplosionImpl implements Explosion {
                         double o = MathHelper.lerp(l, box.minY, box.maxY);
                         double p = MathHelper.lerp(m, box.minZ, box.maxZ);
                         Vec3d vec3d = new Vec3d(n + g, o, p + h);
-                        if (entity.getWorld()
+                        if (entity.getEntityWorld()
                                 .raycast(new RaycastContext(vec3d, pos, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, entity))
                                 .getType()
                             == HitResult.Type.MISS) {
@@ -248,7 +248,7 @@ public class ExplosionImpl implements Explosion {
         }
     }
 
-    public void explode() {
+    public int explode() {
         this.world.emitGameEvent(this.entity, GameEvent.EXPLODE, this.pos);
         List<BlockPos> list = this.getBlocksToDestroy();
         this.damageEntities();
@@ -262,6 +262,8 @@ public class ExplosionImpl implements Explosion {
         if (this.createFire) {
             this.createFire(list);
         }
+
+        return list.size();
     }
 
     private static void addDroppedItem(List<ExplosionImpl.DroppedItem> droppedItemsOut, ItemStack item, BlockPos pos) {

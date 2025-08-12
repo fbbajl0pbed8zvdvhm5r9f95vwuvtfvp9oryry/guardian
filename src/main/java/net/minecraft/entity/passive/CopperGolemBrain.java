@@ -143,7 +143,7 @@ public class CopperGolemBrain {
                 }
 
                 if (interactionTicks == 9 && soundEvent != null) {
-                    copperGolemEntity.getWorld().playSound(null, copperGolemEntity.getBlockPos(), soundEvent, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                    copperGolemEntity.getEntityWorld().playSound(null, copperGolemEntity.getBlockPos(), soundEvent, SoundCategory.NEUTRAL, 1.0F, 1.0F);
                 }
 
                 if (interactionTicks == 60) {

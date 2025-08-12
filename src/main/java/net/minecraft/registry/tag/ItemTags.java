@@ -173,6 +173,7 @@ public final class ItemTags {
     public static final TagKey<Item> PIGLIN_PREFERRED_WEAPONS = of("piglin_preferred_weapons");
     public static final TagKey<Item> PILLAGER_PREFERRED_WEAPONS = of("pillager_preferred_weapons");
     public static final TagKey<Item> WITHER_SKELETON_DISLIKED_WEAPONS = of("wither_skeleton_disliked_weapons");
+    public static final TagKey<Item> SHEARABLE_FROM_COPPER_GOLEM = of("shearable_from_copper_golem");
     public static final TagKey<Item> FOOT_ARMOR_ENCHANTABLE = of("enchantable/foot_armor");
     public static final TagKey<Item> LEG_ARMOR_ENCHANTABLE = of("enchantable/leg_armor");
     public static final TagKey<Item> CHEST_ARMOR_ENCHANTABLE = of("enchantable/chest_armor");

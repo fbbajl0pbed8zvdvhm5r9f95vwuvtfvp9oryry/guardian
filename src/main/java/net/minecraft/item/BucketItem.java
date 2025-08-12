@@ -110,10 +110,10 @@ public class BucketItem extends Item implements FluidModificationItem {
             BlockState blockState = world.getBlockState(pos);
             Block block = blockState.getBlock();
             boolean bl = blockState.canBucketPlace(this.fluid);
-            boolean bl2 = blockState.isAir()
-                || bl
-                || block instanceof FluidFillable fluidFillable && fluidFillable.canFillWithFluid(user, world, pos, blockState, this.fluid);
-            if (!bl2) {
+            boolean bl2 = user != null && user.isSneaking();
+            boolean bl3 = bl || block instanceof FluidFillable fluidFillable && fluidFillable.canFillWithFluid(user, world, pos, blockState, this.fluid);
+            boolean bl4 = blockState.isAir() || bl3 && (!bl2 || hitResult == null);
+            if (!bl4) {
                 return hitResult != null && this.placeFluid(user, world, hitResult.getBlockPos().offset(hitResult.getSide()), null);
             }
 

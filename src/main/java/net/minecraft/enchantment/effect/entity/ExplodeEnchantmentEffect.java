@@ -12,6 +12,7 @@ import net.minecraft.enchantment.effect.EnchantmentEntityEffect;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageType;
+import net.minecraft.particle.BlockParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryCodecs;
@@ -20,6 +21,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.AdvancedExplosionBehavior;
@@ -35,6 +37,7 @@ public record ExplodeEnchantmentEffect(
     World.ExplosionSourceType blockInteraction,
     ParticleEffect smallParticle,
     ParticleEffect largeParticle,
+    Pool<BlockParticleEffect> blockParticles,
     RegistryEntry<SoundEvent> sound
 ) implements EnchantmentEntityEffect {
     public static final MapCodec<ExplodeEnchantmentEffect> CODEC = RecordCodecBuilder.mapCodec(
@@ -49,6 +52,9 @@ public record ExplodeEnchantmentEffect(
                 World.ExplosionSourceType.CODEC.fieldOf("block_interaction").forGetter(ExplodeEnchantmentEffect::blockInteraction),
                 ParticleTypes.TYPE_CODEC.fieldOf("small_particle").forGetter(ExplodeEnchantmentEffect::smallParticle),
                 ParticleTypes.TYPE_CODEC.fieldOf("large_particle").forGetter(ExplodeEnchantmentEffect::largeParticle),
+                Pool.createCodec(BlockParticleEffect.CODEC)
+                    .optionalFieldOf("block_particles", Pool.empty())
+                    .forGetter(ExplodeEnchantmentEffect::blockParticles),
                 SoundEvent.ENTRY_CODEC.fieldOf("sound").forGetter(ExplodeEnchantmentEffect::sound)
             )
             .apply(instance, ExplodeEnchantmentEffect::new)
@@ -74,6 +80,7 @@ public record ExplodeEnchantmentEffect(
             this.blockInteraction,
             this.smallParticle,
             this.largeParticle,
+            this.blockParticles,
             this.sound
         );
     }

@@ -152,30 +152,32 @@ public class FallingBlockEntity extends Entity {
             this.move(MovementType.SELF, this.getVelocity());
             this.tickBlockCollision();
             this.tickPortalTeleportation();
-            if (this.getWorld() instanceof ServerWorld serverWorld && (this.isAlive() || this.shouldDupe)) {
+            if (this.getEntityWorld() instanceof ServerWorld serverWorld && (this.isAlive() || this.shouldDupe)) {
                 BlockPos blockPos = this.getBlockPos();
                 boolean bl = this.blockState.getBlock() instanceof ConcretePowderBlock;
-                boolean bl2 = bl && this.getWorld().getFluidState(blockPos).isIn(FluidTags.WATER);
+                boolean bl2 = bl && this.getEntityWorld().getFluidState(blockPos).isIn(FluidTags.WATER);
                 double d = this.getVelocity().lengthSquared();
                 if (bl && d > 1.0) {
-                    BlockHitResult blockHitResult = this.getWorld()
+                    BlockHitResult blockHitResult = this.getEntityWorld()
                         .raycast(
                             new RaycastContext(
                                 new Vec3d(this.lastX, this.lastY, this.lastZ),
-                                this.comp_4424(),
+                                this.getPos(),
                                 RaycastContext.ShapeType.COLLIDER,
                                 RaycastContext.FluidHandling.SOURCE_ONLY,
                                 this
                             )
                         );
-                    if (blockHitResult.getType() != HitResult.Type.MISS && this.getWorld().getFluidState(blockHitResult.getBlockPos()).isIn(FluidTags.WATER)) {
+                    if (blockHitResult.getType() != HitResult.Type.MISS
+                        && this.getEntityWorld().getFluidState(blockHitResult.getBlockPos()).isIn(FluidTags.WATER)) {
                         blockPos = blockHitResult.getBlockPos();
                         bl2 = true;
                     }
                 }
 
                 if (!this.isOnGround() && !bl2) {
-                    if (this.timeFalling > 100 && (blockPos.getY() <= this.getWorld().getBottomY() || blockPos.getY() > this.getWorld().getTopYInclusive())
+                    if (this.timeFalling > 100
+                            && (blockPos.getY() <= this.getEntityWorld().getBottomY() || blockPos.getY() > this.getEntityWorld().getTopYInclusive())
                         || this.timeFalling > 600) {
                         if (this.dropItem && serverWorld.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                             this.dropItem(serverWorld, block);
@@ -184,35 +186,36 @@ public class FallingBlockEntity extends Entity {
                         this.discard();
                     }
                 } else {
-                    BlockState blockState = this.getWorld().getBlockState(blockPos);
+                    BlockState blockState = this.getEntityWorld().getBlockState(blockPos);
                     this.setVelocity(this.getVelocity().multiply(0.7, -0.5, 0.7));
                     if (!blockState.isOf(Blocks.MOVING_PISTON)) {
                         if (!this.destroyedOnLanding) {
                             boolean bl3 = blockState.canReplace(
-                                new AutomaticItemPlacementContext(this.getWorld(), blockPos, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
+                                new AutomaticItemPlacementContext(this.getEntityWorld(), blockPos, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
                             );
-                            boolean bl4 = FallingBlock.canFallThrough(this.getWorld().getBlockState(blockPos.down())) && (!bl || !bl2);
-                            boolean bl5 = this.blockState.canPlaceAt(this.getWorld(), blockPos) && !bl4;
+                            boolean bl4 = FallingBlock.canFallThrough(this.getEntityWorld().getBlockState(blockPos.down())) && (!bl || !bl2);
+                            boolean bl5 = this.blockState.canPlaceAt(this.getEntityWorld(), blockPos) && !bl4;
                             if (bl3 && bl5) {
-                                if (this.blockState.contains(Properties.WATERLOGGED) && this.getWorld().getFluidState(blockPos).getFluid() == Fluids.WATER) {
+                                if (this.blockState.contains(Properties.WATERLOGGED)
+                                    && this.getEntityWorld().getFluidState(blockPos).getFluid() == Fluids.WATER) {
                                     this.blockState = this.blockState.with(Properties.WATERLOGGED, true);
                                 }
 
-                                if (this.getWorld().setBlockState(blockPos, this.blockState, Block.NOTIFY_ALL)) {
-                                    ((ServerWorld)this.getWorld())
+                                if (this.getEntityWorld().setBlockState(blockPos, this.blockState, Block.NOTIFY_ALL)) {
+                                    ((ServerWorld)this.getEntityWorld())
                                         .getChunkManager()
                                         .chunkLoadingManager
-                                        .sendToOtherNearbyPlayers(this, new BlockUpdateS2CPacket(blockPos, this.getWorld().getBlockState(blockPos)));
+                                        .sendToOtherNearbyPlayers(this, new BlockUpdateS2CPacket(blockPos, this.getEntityWorld().getBlockState(blockPos)));
                                     this.discard();
                                     if (block instanceof Falling) {
-                                        ((Falling)block).onLanding(this.getWorld(), blockPos, this.blockState, blockState, this);
+                                        ((Falling)block).onLanding(this.getEntityWorld(), blockPos, this.blockState, blockState, this);
                                     }
 
                                     if (this.blockEntityData != null && this.blockState.hasBlockEntity()) {
-                                        BlockEntity blockEntity = this.getWorld().getBlockEntity(blockPos);
+                                        BlockEntity blockEntity = this.getEntityWorld().getBlockEntity(blockPos);
                                         if (blockEntity != null) {
                                             try (ErrorReporter.Logging logging = new ErrorReporter.Logging(blockEntity.getReporterContext(), LOGGER)) {
-                                                DynamicRegistryManager dynamicRegistryManager = this.getWorld().getRegistryManager();
+                                                DynamicRegistryManager dynamicRegistryManager = this.getEntityWorld().getRegistryManager();
                                                 NbtWriteView nbtWriteView = NbtWriteView.create(logging, dynamicRegistryManager);
                                                 blockEntity.writeDataWithoutId(nbtWriteView);
                                                 NbtCompound nbtCompound = nbtWriteView.getNbt();
@@ -251,7 +254,7 @@ public class FallingBlockEntity extends Entity {
 
     public void onDestroyedOnLanding(Block block, BlockPos pos) {
         if (block instanceof Falling) {
-            ((Falling)block).onDestroyedOnLanding(this.getWorld(), pos, this);
+            ((Falling)block).onDestroyedOnLanding(this.getEntityWorld(), pos, this);
         }
     }
 
@@ -271,7 +274,7 @@ public class FallingBlockEntity extends Entity {
             ? falling.getDamageSource(this)
             : this.getDamageSources().fallingBlock(this);
         float f = Math.min(MathHelper.floor(i * this.fallHurtAmount), this.fallHurtMax);
-        this.getWorld().getOtherEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.serverDamage(damageSource2, f));
+        this.getEntityWorld().getOtherEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.serverDamage(damageSource2, f));
         boolean bl = this.blockState.isIn(BlockTags.ANVIL);
         if (bl && f > 0.0F && this.random.nextFloat() < 0.05F + i * 0.05F) {
             BlockState blockState = AnvilBlock.getLandingState(this.blockState);
@@ -364,7 +367,7 @@ public class FallingBlockEntity extends Entity {
     @Override
     public Entity teleportTo(TeleportTarget teleportTarget) {
         RegistryKey<World> registryKey = teleportTarget.world().getRegistryKey();
-        RegistryKey<World> registryKey2 = this.getWorld().getRegistryKey();
+        RegistryKey<World> registryKey2 = this.getEntityWorld().getRegistryKey();
         boolean bl = (registryKey2 == World.END || registryKey == World.END) && registryKey2 != registryKey;
         Entity entity = super.teleportTo(teleportTarget);
         this.shouldDupe = entity != null && bl;

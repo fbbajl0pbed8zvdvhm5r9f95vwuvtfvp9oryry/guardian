@@ -31,7 +31,7 @@ public class MeleeAttackGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        long l = this.mob.getWorld().getTime();
+        long l = this.mob.getEntityWorld().getTime();
         if (l - this.lastUpdateTime < 20L) {
             return false;
         }

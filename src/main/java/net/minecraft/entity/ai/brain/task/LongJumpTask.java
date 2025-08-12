@@ -53,7 +53,7 @@ public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
     }
 
     public static <E extends MobEntity> boolean shouldJumpTo(E entity, BlockPos pos) {
-        World world = entity.getWorld();
+        World world = entity.getEntityWorld();
         BlockPos blockPos = pos.down();
         return world.getBlockState(blockPos).isOpaqueFullCube() && entity.getPathfindingPenalty(LandPathNodeMaker.getLandNodeType(entity, pos)) == 0.0F;
     }
@@ -99,7 +99,7 @@ public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
 
     protected boolean shouldKeepRunning(ServerWorld serverWorld, MobEntity mobEntity, long l) {
         boolean bl = this.startPos.isPresent()
-            && this.startPos.get().equals(mobEntity.comp_4424())
+            && this.startPos.get().equals(mobEntity.getPos())
             && this.targetSearchTime > 0
             && !mobEntity.isTouchingWater()
             && (this.currentTarget != null || !this.potentialTargets.isEmpty());
@@ -114,7 +114,7 @@ public class LongJumpTask<E extends MobEntity> extends MultiTickTask<E> {
     protected void run(ServerWorld serverWorld, E mobEntity, long l) {
         this.currentTarget = null;
         this.targetSearchTime = 20;
-        this.startPos = Optional.of(mobEntity.comp_4424());
+        this.startPos = Optional.of(mobEntity.getPos());
         BlockPos blockPos = mobEntity.getBlockPos();
         int i = blockPos.getX();
         int j = blockPos.getY();

@@ -24,7 +24,7 @@ public class ChaseBoatGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        List<AbstractBoatEntity> list = this.mob.getWorld().getNonSpectatingEntities(AbstractBoatEntity.class, this.mob.getBoundingBox().expand(5.0));
+        List<AbstractBoatEntity> list = this.mob.getEntityWorld().getNonSpectatingEntities(AbstractBoatEntity.class, this.mob.getBoundingBox().expand(5.0));
         boolean bl = false;
 
         for (AbstractBoatEntity abstractBoatEntity : list) {
@@ -53,7 +53,7 @@ public class ChaseBoatGoal extends Goal {
     @Override
     public void start() {
         for (AbstractBoatEntity abstractBoatEntity : this.mob
-            .getWorld()
+            .getEntityWorld()
             .getNonSpectatingEntities(AbstractBoatEntity.class, this.mob.getBoundingBox().expand(5.0))) {
             if (abstractBoatEntity.getControllingPassenger() instanceof PlayerEntity playerEntity) {
                 this.passenger = playerEntity;

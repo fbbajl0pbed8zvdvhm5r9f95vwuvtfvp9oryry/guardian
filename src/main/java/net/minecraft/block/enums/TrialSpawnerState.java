@@ -196,7 +196,7 @@ public enum TrialSpawnerState implements StringIdentifiable {
     }
 
     private static Optional<Vec3d> getPosAbove(Entity entity, ServerWorld world) {
-        Vec3d vec3d = entity.comp_4424();
+        Vec3d vec3d = entity.getPos();
         Vec3d vec3d2 = vec3d.offset(Direction.UP, entity.getHeight() + 2.0F + world.random.nextInt(4));
         BlockHitResult blockHitResult = world.raycast(
             new RaycastContext(vec3d, vec3d2, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, ShapeContext.absent())

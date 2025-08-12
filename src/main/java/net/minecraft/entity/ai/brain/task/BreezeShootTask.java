@@ -88,7 +88,7 @@ public class BreezeShootTask extends MultiTickTask<BreezeEntity> {
         Brain<BreezeEntity> brain = breezeEntity.getBrain();
         LivingEntity livingEntity = brain.getOptionalRegisteredMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
         if (livingEntity != null) {
-            breezeEntity.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, livingEntity.comp_4424());
+            breezeEntity.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, livingEntity.getPos());
             if (!brain.getOptionalRegisteredMemory(MemoryModuleType.BREEZE_SHOOT_CHARGING).isPresent()
                 && !brain.getOptionalRegisteredMemory(MemoryModuleType.BREEZE_SHOOT_RECOVER).isPresent()) {
                 brain.remember(MemoryModuleType.BREEZE_SHOOT_RECOVER, Unit.INSTANCE, RECOVER_EXPIRY);
@@ -111,7 +111,7 @@ public class BreezeShootTask extends MultiTickTask<BreezeEntity> {
     }
 
     private static boolean isTargetWithinRange(BreezeEntity breeze, LivingEntity target) {
-        double d = breeze.comp_4424().squaredDistanceTo(target.comp_4424());
+        double d = breeze.getPos().squaredDistanceTo(target.getPos());
         return d < 256.0;
     }
 }

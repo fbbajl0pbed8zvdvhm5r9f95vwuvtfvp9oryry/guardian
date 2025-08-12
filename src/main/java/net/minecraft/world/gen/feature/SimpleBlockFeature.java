@@ -26,9 +26,9 @@ public class SimpleBlockFeature extends Feature<SimpleBlockFeatureConfig> {
                     return false;
                 }
 
-                TallPlantBlock.placeAt(structureWorldAccess, blockState, blockPos, 2);
+                TallPlantBlock.placeAt(structureWorldAccess, blockState, blockPos, Block.NOTIFY_LISTENERS);
             } else if (blockState.getBlock() instanceof PaleMossCarpetBlock) {
-                PaleMossCarpetBlock.placeAt(structureWorldAccess, blockPos, structureWorldAccess.getRandom(), 2);
+                PaleMossCarpetBlock.placeAt(structureWorldAccess, blockPos, structureWorldAccess.getRandom(), Block.NOTIFY_LISTENERS);
             } else {
                 structureWorldAccess.setBlockState(blockPos, blockState, Block.NOTIFY_LISTENERS);
             }

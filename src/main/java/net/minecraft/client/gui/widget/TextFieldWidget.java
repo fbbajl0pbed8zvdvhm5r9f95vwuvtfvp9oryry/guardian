@@ -1,7 +1,8 @@
 package net.minecraft.client.gui.widget;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -59,9 +60,7 @@ public class TextFieldWidget extends ClickableWidget {
     @Nullable
     private Consumer<String> changedListener;
     private Predicate<String> textPredicate = Objects::nonNull;
-    private BiFunction<String, Integer, OrderedText> renderTextProvider = (string, firstCharacterIndex) -> OrderedText.styledForwardsVisitedString(
-        string, Style.EMPTY
-    );
+    private final List<TextFieldWidget.Formatter> formatters = new ArrayList<>();
     @Nullable
     private Text placeholder;
     private long lastSwitchFocusTime = Util.getMeasuringTimeMs();
@@ -90,8 +89,8 @@ public class TextFieldWidget extends ClickableWidget {
         this.changedListener = changedListener;
     }
 
-    public void setRenderTextProvider(BiFunction<String, Integer, OrderedText> renderTextProvider) {
-        this.renderTextProvider = renderTextProvider;
+    public void addFormatter(TextFieldWidget.Formatter formatter) {
+        this.formatters.add(formatter);
     }
 
     @Override
@@ -406,7 +405,7 @@ public class TextFieldWidget extends ClickableWidget {
             int l = MathHelper.clamp(this.selectionEnd - this.firstCharacterIndex, 0, string.length());
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, j) : string;
-                OrderedText orderedText = this.renderTextProvider.apply(string2, this.firstCharacterIndex);
+                OrderedText orderedText = this.format(string2, this.firstCharacterIndex);
                 context.drawText(this.textRenderer, orderedText, k, this.textY, i, this.textShadow);
                 k += this.textRenderer.getWidth(orderedText) + 1;
             }
@@ -421,7 +420,7 @@ public class TextFieldWidget extends ClickableWidget {
             }
 
             if (!string.isEmpty() && bl && j < string.length()) {
-                context.drawText(this.textRenderer, this.renderTextProvider.apply(string.substring(j), this.selectionStart), k, this.textY, i, this.textShadow);
+                context.drawText(this.textRenderer, this.format(string.substring(j), this.selectionStart), k, this.textY, i, this.textShadow);
             }
 
             if (this.placeholder != null && string.isEmpty() && !this.isFocused()) {
@@ -445,6 +444,17 @@ public class TextFieldWidget extends ClickableWidget {
                 }
             }
         }
+    }
+
+    private OrderedText format(String string, int firstCharacterIndex) {
+        for (TextFieldWidget.Formatter formatter : this.formatters) {
+            OrderedText orderedText = formatter.format(string, firstCharacterIndex);
+            if (orderedText != null) {
+                return orderedText;
+            }
+        }
+
+        return OrderedText.styledForwardsVisitedString(string, Style.EMPTY);
     }
 
     private void updateTextPosition() {
@@ -575,6 +585,13 @@ public class TextFieldWidget extends ClickableWidget {
 
     public void setPlaceholder(Text placeholder) {
         this.placeholder = placeholder;
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface Formatter {
+        @Nullable
+        OrderedText format(String string, int firstCharacterIndex);
     }
 }
 

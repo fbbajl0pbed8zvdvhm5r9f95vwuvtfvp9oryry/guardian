@@ -97,7 +97,7 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
 
     @Override
     public TradeOfferList getOffers() {
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             throw new IllegalStateException("Cannot load Villager offers on the client");
         }
 
@@ -136,7 +136,7 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
 
     @Override
     public void onSellingItem(ItemStack stack) {
-        if (!this.getWorld().isClient() && this.ambientSoundChance > -this.getMinAmbientSoundDelay() + 20) {
+        if (!this.getEntityWorld().isClient() && this.ambientSoundChance > -this.getMinAmbientSoundDelay() + 20) {
             this.ambientSoundChance = -this.getMinAmbientSoundDelay();
             this.playSound(this.getTradingSound(!stack.isEmpty()));
         }
@@ -158,7 +158,7 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
     @Override
     protected void writeCustomData(WriteView view) {
         super.writeCustomData(view);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             TradeOfferList tradeOfferList = this.getOffers();
             if (!tradeOfferList.isEmpty()) {
                 view.put("Offers", TradeOfferList.CODEC, tradeOfferList);
@@ -197,7 +197,7 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.getWorld().addParticleClient(parameters, this.getParticleX(1.0), this.getRandomBodyY() + 1.0, this.getParticleZ(1.0), d, e, f);
+            this.getEntityWorld().addParticleClient(parameters, this.getParticleX(1.0), this.getRandomBodyY() + 1.0, this.getParticleZ(1.0), d, e, f);
         }
     }
 
@@ -241,7 +241,7 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
 
     @Override
     public boolean isClient() {
-        return this.getWorld().isClient();
+        return this.getEntityWorld().isClient();
     }
 
     @Override

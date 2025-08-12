@@ -66,7 +66,7 @@ public abstract class PathNodeMaker {
     public abstract PathNodeType getDefaultNodeType(PathContext context, int x, int y, int z);
 
     public PathNodeType getDefaultNodeType(MobEntity entity, BlockPos pos) {
-        return this.getDefaultNodeType(new PathContext(entity.getWorld(), entity), pos.getX(), pos.getY(), pos.getZ());
+        return this.getDefaultNodeType(new PathContext(entity.getEntityWorld(), entity), pos.getX(), pos.getY(), pos.getZ());
     }
 
     public void setCanEnterOpenDoors(boolean canEnterOpenDoors) {

@@ -20,7 +20,9 @@ public interface CrossbowUser extends RangedAttackMob {
         Hand hand = ProjectileUtil.getHandPossiblyHolding(entity, Items.CROSSBOW);
         ItemStack itemStack = entity.getStackInHand(hand);
         if (itemStack.getItem() instanceof CrossbowItem crossbowItem) {
-            crossbowItem.shootAll(entity.getWorld(), entity, hand, itemStack, speed, 14 - entity.getWorld().getDifficulty().getId() * 4, this.getTarget());
+            crossbowItem.shootAll(
+                entity.getEntityWorld(), entity, hand, itemStack, speed, 14 - entity.getEntityWorld().getDifficulty().getId() * 4, this.getTarget()
+            );
         }
 
         this.postShoot();

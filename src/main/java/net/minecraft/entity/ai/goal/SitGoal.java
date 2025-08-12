@@ -28,7 +28,7 @@ public class SitGoal extends Goal {
             return false;
         } else {
             LivingEntity livingEntity = this.tameable.getOwner();
-            if (livingEntity == null || livingEntity.getWorld() != this.tameable.getWorld()) {
+            if (livingEntity == null || livingEntity.getEntityWorld() != this.tameable.getEntityWorld()) {
                 return true;
             } else {
                 return this.tameable.squaredDistanceTo(livingEntity) < 144.0 && livingEntity.getAttacker() != null ? false : bl;

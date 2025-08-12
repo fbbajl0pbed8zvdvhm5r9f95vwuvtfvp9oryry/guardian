@@ -72,6 +72,7 @@ import net.minecraft.network.packet.s2c.play.PlaySoundFromEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
+import net.minecraft.particle.BlockParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.recipe.BrewingRecipeRegistry;
 import net.minecraft.recipe.ServerRecipeManager;
@@ -97,6 +98,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.Util;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.ReportType;
@@ -1055,7 +1057,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     @Override
     public void setBlockBreakingInfo(int entityId, BlockPos pos, int progress) {
         for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getPlayerList()) {
-            if (serverPlayerEntity != null && serverPlayerEntity.getWorld() == this && serverPlayerEntity.getId() != entityId) {
+            if (serverPlayerEntity != null && serverPlayerEntity.getEntityWorld() == this && serverPlayerEntity.getId() != entityId) {
                 double d = pos.getX() - serverPlayerEntity.getX();
                 double e = pos.getY() - serverPlayerEntity.getY();
                 double f = pos.getZ() - serverPlayerEntity.getZ();
@@ -1105,16 +1107,16 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         if (this.getGameRules().getBoolean(GameRules.GLOBAL_SOUND_EVENTS)) {
             this.server.getPlayerManager().getPlayerList().forEach(player -> {
                 Vec3d vec3d2;
-                if (player.getWorld() == this) {
+                if (player.getEntityWorld() == this) {
                     Vec3d vec3d = Vec3d.ofCenter(pos);
                     if (player.squaredDistanceTo(vec3d) < MathHelper.square(32)) {
                         vec3d2 = vec3d;
                     } else {
-                        Vec3d vec3d3 = vec3d.subtract(player.comp_4424()).normalize();
-                        vec3d2 = player.comp_4424().add(vec3d3.multiply(32.0));
+                        Vec3d vec3d3 = vec3d.subtract(player.getPos()).normalize();
+                        vec3d2 = player.getPos().add(vec3d3.multiply(32.0));
                     }
                 } else {
-                    vec3d2 = player.comp_4424();
+                    vec3d2 = player.getPos();
                 }
 
                 player.networkHandler.sendPacket(new WorldEventS2CPacket(eventId, BlockPos.ofFloored(vec3d2), data, true));
@@ -1233,6 +1235,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         World.ExplosionSourceType explosionSourceType,
         ParticleEffect smallParticle,
         ParticleEffect largeParticle,
+        Pool<BlockParticleEffect> blockParticles,
         RegistryEntry<SoundEvent> soundEvent
     ) {
         Explosion.DestructionType destructionType = switch (explosionSourceType) {
@@ -1246,13 +1249,13 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         };
         Vec3d vec3d = new Vec3d(x, y, z);
         ExplosionImpl explosionImpl = new ExplosionImpl(this, entity, damageSource, behavior, vec3d, power, createFire, destructionType);
-        explosionImpl.explode();
+        int i = explosionImpl.explode();
         ParticleEffect particleEffect = explosionImpl.isSmall() ? smallParticle : largeParticle;
 
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
             if (serverPlayerEntity.squaredDistanceTo(vec3d) < 4096.0) {
                 Optional<Vec3d> optional = Optional.ofNullable(explosionImpl.getKnockbackByPlayer().get(serverPlayerEntity));
-                serverPlayerEntity.networkHandler.sendPacket(new ExplosionS2CPacket(vec3d, optional, particleEffect, soundEvent));
+                serverPlayerEntity.networkHandler.sendPacket(new ExplosionS2CPacket(vec3d, power, i, optional, particleEffect, soundEvent, blockParticles));
             }
         }
     }
@@ -1389,7 +1392,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
      * 512 blocks if {@code force} is {@code true}.
      */
     private boolean sendToPlayerIfNearby(ServerPlayerEntity player, boolean force, double x, double y, double z, Packet<?> packet) {
-        if (player.getWorld() != this) {
+        if (player.getEntityWorld() != this) {
             return false;
         } else {
             BlockPos blockPos = player.getBlockPos();

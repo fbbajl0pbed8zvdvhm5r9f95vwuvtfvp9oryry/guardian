@@ -7,7 +7,7 @@ import net.minecraft.util.math.random.Random;
 
 public class WalkTowardsFuzzyPosTask {
     private static BlockPos fuzz(MobEntity mob, BlockPos pos) {
-        Random random = mob.getWorld().random;
+        Random random = mob.getEntityWorld().random;
         return pos.add(fuzz(random), 0, fuzz(random));
     }
 

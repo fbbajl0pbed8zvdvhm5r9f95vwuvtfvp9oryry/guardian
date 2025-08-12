@@ -21,7 +21,7 @@ public abstract class PathAwareEntity extends MobEntity {
     }
 
     public float getPathfindingFavor(BlockPos pos) {
-        return this.getPathfindingFavor(pos, this.getWorld());
+        return this.getPathfindingFavor(pos, this.getEntityWorld());
     }
 
     public float getPathfindingFavor(BlockPos pos, WorldView world) {

@@ -123,7 +123,7 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         this.mouseClicked = false;
         if (this.canCraft) {
             int i = this.x + 52;
@@ -148,7 +148,7 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, bl);
+        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
     }
 
     @Override

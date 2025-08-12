@@ -12,7 +12,7 @@ public class HuntFinishTask {
                 .apply(context, (attackTarget, huntedRecently) -> (world, entity, time) -> {
                     LivingEntity livingEntity = context.getValue(attackTarget);
                     if (livingEntity.getType() == EntityType.HOGLIN && livingEntity.isDead()) {
-                        huntedRecently.remember(true, PiglinBrain.HUNT_MEMORY_DURATION.get(entity.getWorld().random));
+                        huntedRecently.remember(true, PiglinBrain.HUNT_MEMORY_DURATION.get(entity.getEntityWorld().random));
                     }
 
                     return true;

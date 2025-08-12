@@ -39,7 +39,7 @@ class OozingStatusEffect extends StatusEffect {
             int k = getSlimesToSpawn(j, OozingStatusEffect.SlimeCounter.around(entity), i);
 
             for (int l = 0; l < k; l++) {
-                this.spawnSlime(entity.getWorld(), entity.getX(), entity.getY() + 0.5, entity.getZ());
+                this.spawnSlime(entity.getEntityWorld(), entity.getX(), entity.getY() + 0.5, entity.getZ());
             }
         }
     }
@@ -60,7 +60,7 @@ class OozingStatusEffect extends StatusEffect {
         static OozingStatusEffect.SlimeCounter around(LivingEntity entity) {
             return limit -> {
                 List<SlimeEntity> list = new ArrayList<>();
-                entity.getWorld().collectEntitiesByType(EntityType.SLIME, entity.getBoundingBox().expand(2.0), slime -> slime != entity, list, limit);
+                entity.getEntityWorld().collectEntitiesByType(EntityType.SLIME, entity.getBoundingBox().expand(2.0), slime -> slime != entity, list, limit);
                 return list.size();
             };
         }

@@ -70,7 +70,7 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.errorMessages.title, this.width / 2, 80, Colors.WHITE);
-        this.description.drawCenterWithShadow(context, this.width / 2, 100, 9, -2142128);
+        this.description.method_73212(context, MultilineText.class_11735.CENTER, this.width / 2, 100, 9, true, -2142128);
     }
 
     @Environment(EnvType.CLIENT)

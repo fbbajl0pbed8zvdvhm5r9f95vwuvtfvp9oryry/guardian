@@ -40,7 +40,9 @@ public class SittingFlamingPhase extends AbstractSittingPhase {
                 double j = f + this.dragon.getRandom().nextGaussian() / 2.0;
 
                 for (int k = 0; k < 6; k++) {
-                    this.dragon.getWorld().addParticleClient(ParticleTypes.DRAGON_BREATH, g, h, j, -vec3d.x * 0.08F * k, -vec3d.y * 0.6F, -vec3d.z * 0.08F * k);
+                    this.dragon
+                        .getEntityWorld()
+                        .addParticleClient(ParticleTypes.DRAGON_BREATH, g, h, j, -vec3d.x * 0.08F * k, -vec3d.y * 0.6F, -vec3d.z * 0.08F * k);
                 }
 
                 vec3d.rotateY((float) (Math.PI / 16));

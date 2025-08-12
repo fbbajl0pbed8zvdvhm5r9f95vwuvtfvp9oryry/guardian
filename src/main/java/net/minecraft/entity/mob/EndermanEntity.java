@@ -62,6 +62,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 
 public class EndermanEntity extends HostileEntity implements Angerable {
@@ -102,6 +103,11 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         this.targetSelector.add(2, new RevengeGoal(this));
         this.targetSelector.add(3, new ActiveTargetGoal<>(this, EndermiteEntity.class, true, false));
         this.targetSelector.add(4, new UniversalAngerGoal<>(this, false));
+    }
+
+    @Override
+    public float getPathfindingFavor(BlockPos pos, WorldView world) {
+        return 0.0F;
     }
 
     public static DefaultAttributeContainer.Builder createEndermanAttributes() {
@@ -169,7 +175,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         if (this.age >= this.lastAngrySoundAge + 400) {
             this.lastAngrySoundAge = this.age;
             if (!this.isSilent()) {
-                this.getWorld()
+                this.getEntityWorld()
                     .playSoundClient(this.getX(), this.getEyeY(), this.getZ(), SoundEvents.ENTITY_ENDERMAN_STARE, this.getSoundCategory(), 2.5F, 1.0F, false);
             }
         }
@@ -177,7 +183,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (ANGRY.equals(data) && this.isProvoked() && this.getWorld().isClient()) {
+        if (ANGRY.equals(data) && this.isProvoked() && this.getEntityWorld().isClient()) {
             this.playAngrySound();
         }
 
@@ -199,7 +205,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
         this.setCarriedBlock(view.read("carriedBlockState", BlockState.CODEC).filter(blockState -> !blockState.isAir()).orElse(null));
-        this.readAngerFromData(this.getWorld(), view);
+        this.readAngerFromData(this.getEntityWorld(), view);
     }
 
     boolean isPlayerStaring(PlayerEntity player) {
@@ -208,9 +214,9 @@ public class EndermanEntity extends HostileEntity implements Angerable {
 
     @Override
     public void tickMovement() {
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             for (int i = 0; i < 2; i++) {
-                this.getWorld()
+                this.getEntityWorld()
                     .addParticleClient(
                         ParticleTypes.PORTAL,
                         this.getParticleX(0.5),
@@ -224,8 +230,8 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         }
 
         this.jumping = false;
-        if (!this.getWorld().isClient()) {
-            this.tickAngerLogic((ServerWorld)this.getWorld(), true);
+        if (!this.getEntityWorld().isClient()) {
+            this.tickAngerLogic((ServerWorld)this.getEntityWorld(), true);
         }
 
         super.tickMovement();
@@ -250,7 +256,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     }
 
     protected boolean teleportRandomly() {
-        if (!this.getWorld().isClient() && this.isAlive()) {
+        if (!this.getEntityWorld().isClient() && this.isAlive()) {
             double d = this.getX() + (this.random.nextDouble() - 0.5) * 64.0;
             double e = this.getY() + (this.random.nextInt(64) - 32);
             double f = this.getZ() + (this.random.nextDouble() - 0.5) * 64.0;
@@ -273,20 +279,20 @@ public class EndermanEntity extends HostileEntity implements Angerable {
     private boolean teleportTo(double x, double y, double z) {
         BlockPos.Mutable mutable = new BlockPos.Mutable(x, y, z);
 
-        while (mutable.getY() > this.getWorld().getBottomY() && !this.getWorld().getBlockState(mutable).blocksMovement()) {
+        while (mutable.getY() > this.getEntityWorld().getBottomY() && !this.getEntityWorld().getBlockState(mutable).blocksMovement()) {
             mutable.move(Direction.DOWN);
         }
 
-        BlockState blockState = this.getWorld().getBlockState(mutable);
+        BlockState blockState = this.getEntityWorld().getBlockState(mutable);
         boolean bl = blockState.blocksMovement();
         boolean bl2 = blockState.getFluidState().isIn(FluidTags.WATER);
         if (bl && !bl2) {
-            Vec3d vec3d = this.comp_4424();
+            Vec3d vec3d = this.getPos();
             boolean bl3 = this.teleport(x, y, z, true);
             if (bl3) {
-                this.getWorld().emitGameEvent(GameEvent.TELEPORT, vec3d, GameEvent.Emitter.of(this));
+                this.getEntityWorld().emitGameEvent(GameEvent.TELEPORT, vec3d, GameEvent.Emitter.of(this));
                 if (!this.isSilent()) {
-                    this.getWorld()
+                    this.getEntityWorld()
                         .playSound(null, this.lastX, this.lastY, this.lastZ, SoundEvents.ENTITY_ENDERMAN_TELEPORT, this.getSoundCategory(), 1.0F, 1.0F);
                     this.playSound(SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0F, 1.0F);
                 }
@@ -322,8 +328,8 @@ public class EndermanEntity extends HostileEntity implements Angerable {
             EnchantmentHelper.applyEnchantmentProvider(
                 itemStack, world.getRegistryManager(), EnchantmentProviders.ENDERMAN_LOOT_DROP, world.getLocalDifficulty(this.getBlockPos()), this.getRandom()
             );
-            LootWorldContext.Builder builder = new LootWorldContext.Builder((ServerWorld)this.getWorld())
-                .add(LootContextParameters.ORIGIN, this.comp_4424())
+            LootWorldContext.Builder builder = new LootWorldContext.Builder((ServerWorld)this.getEntityWorld())
+                .add(LootContextParameters.ORIGIN, this.getPos())
                 .add(LootContextParameters.TOOL, itemStack)
                 .addOptional(LootContextParameters.THIS_ENTITY, this);
 
@@ -445,7 +451,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         @Override
         public void tick() {
             Random random = this.enderman.getRandom();
-            World world = this.enderman.getWorld();
+            World world = this.enderman.getEntityWorld();
             int i = MathHelper.floor(this.enderman.getX() - 2.0 + random.nextDouble() * 4.0);
             int j = MathHelper.floor(this.enderman.getY() + random.nextDouble() * 3.0);
             int k = MathHelper.floor(this.enderman.getZ() - 2.0 + random.nextDouble() * 4.0);
@@ -486,7 +492,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
         @Override
         public void tick() {
             Random random = this.enderman.getRandom();
-            World world = this.enderman.getWorld();
+            World world = this.enderman.getEntityWorld();
             int i = MathHelper.floor(this.enderman.getX() - 1.0 + random.nextDouble() * 2.0);
             int j = MathHelper.floor(this.enderman.getY() + random.nextDouble() * 2.0);
             int k = MathHelper.floor(this.enderman.getZ() - 1.0 + random.nextDouble() * 2.0);
@@ -496,7 +502,7 @@ public class EndermanEntity extends HostileEntity implements Angerable {
             BlockState blockState2 = world.getBlockState(blockPos2);
             BlockState blockState3 = this.enderman.getCarriedBlock();
             if (blockState3 != null) {
-                blockState3 = Block.postProcessState(blockState3, this.enderman.getWorld(), blockPos);
+                blockState3 = Block.postProcessState(blockState3, this.enderman.getEntityWorld(), blockPos);
                 if (this.canPlaceOn(world, blockPos, blockState3, blockState, blockState2, blockPos2)) {
                     world.setBlockState(blockPos, blockState3, Block.NOTIFY_ALL);
                     world.emitGameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Emitter.of(this.enderman, blockState3));

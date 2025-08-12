@@ -1226,7 +1226,7 @@ public class PacketByteBuf extends ByteBuf {
 
     @Nullable
     public static NbtCompound readNbt(ByteBuf buf) {
-        NbtElement nbtElement = readNbt(buf, NbtSizeTracker.of(2097152L));
+        NbtElement nbtElement = readNbt(buf, NbtSizeTracker.of(MAX_READ_NBT_SIZE));
         if (nbtElement != null && !(nbtElement instanceof NbtCompound)) {
             throw new DecoderException("Not a compound tag: " + nbtElement);
         } else {

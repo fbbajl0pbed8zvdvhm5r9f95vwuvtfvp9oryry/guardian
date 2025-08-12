@@ -15,7 +15,7 @@ public class SittingAttackingPhase extends AbstractSittingPhase {
     @Override
     public void clientTick() {
         this.dragon
-            .getWorld()
+            .getEntityWorld()
             .playSoundClient(
                 this.dragon.getX(),
                 this.dragon.getY(),

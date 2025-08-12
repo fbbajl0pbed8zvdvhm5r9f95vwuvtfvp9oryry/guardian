@@ -152,7 +152,7 @@ public abstract class PatrolEntity extends HostileEntity {
 
         @Override
         public boolean canStart() {
-            boolean bl = this.entity.getWorld().getTime() < this.nextPatrolSearchTime;
+            boolean bl = this.entity.getEntityWorld().getTime() < this.nextPatrolSearchTime;
             return this.entity.isRaidCenterSet()
                 && this.entity.getTarget() == null
                 && !this.entity.hasControllingPassenger()
@@ -176,19 +176,19 @@ public abstract class PatrolEntity extends HostileEntity {
                 List<PatrolEntity> list = this.findPatrolTargets();
                 if (this.entity.isRaidCenterSet() && list.isEmpty()) {
                     this.entity.setPatrolling(false);
-                } else if (bl && this.entity.getPatrolTarget().isWithinDistance(this.entity.comp_4424(), 10.0)) {
+                } else if (bl && this.entity.getPatrolTarget().isWithinDistance(this.entity.getPos(), 10.0)) {
                     this.entity.setRandomPatrolTarget();
                 } else {
                     Vec3d vec3d = Vec3d.ofBottomCenter(this.entity.getPatrolTarget());
-                    Vec3d vec3d2 = this.entity.comp_4424();
+                    Vec3d vec3d2 = this.entity.getPos();
                     Vec3d vec3d3 = vec3d2.subtract(vec3d);
                     vec3d = vec3d3.rotateY(90.0F).multiply(0.4).add(vec3d);
                     Vec3d vec3d4 = vec3d.subtract(vec3d2).normalize().multiply(10.0).add(vec3d2);
                     BlockPos blockPos = BlockPos.ofFloored(vec3d4);
-                    blockPos = this.entity.getWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
+                    blockPos = this.entity.getEntityWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
                     if (!entityNavigation.startMovingTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), bl ? this.followSpeed : this.leaderSpeed)) {
                         this.wander();
-                        this.nextPatrolSearchTime = this.entity.getWorld().getTime() + 200L;
+                        this.nextPatrolSearchTime = this.entity.getEntityWorld().getTime() + 200L;
                     } else if (bl) {
                         for (PatrolEntity patrolEntity : list) {
                             patrolEntity.setPatrolTarget(blockPos);
@@ -200,7 +200,7 @@ public abstract class PatrolEntity extends HostileEntity {
 
         private List<PatrolEntity> findPatrolTargets() {
             return this.entity
-                .getWorld()
+                .getEntityWorld()
                 .getEntitiesByClass(
                     PatrolEntity.class,
                     this.entity.getBoundingBox().expand(16.0),
@@ -211,7 +211,7 @@ public abstract class PatrolEntity extends HostileEntity {
         private boolean wander() {
             Random random = this.entity.getRandom();
             BlockPos blockPos = this.entity
-                .getWorld()
+                .getEntityWorld()
                 .getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, this.entity.getBlockPos().add(-8 + random.nextInt(16), 0, -8 + random.nextInt(16)));
             return this.entity.getNavigation().startMovingTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), this.leaderSpeed);
         }

@@ -347,10 +347,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     public void playSpawnEffects() {
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.addDeathParticles();
         } else {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.PLAY_SPAWN_EFFECTS);
+            this.getEntityWorld().sendEntityStatus(this, EntityStatuses.PLAY_SPAWN_EFFECTS);
         }
     }
 
@@ -366,7 +366,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient() && this.age % 5 == 0) {
+        if (!this.getEntityWorld().isClient() && this.age % 5 == 0) {
             this.updateGoalControls();
         }
     }
@@ -481,14 +481,14 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         super.tickMovement();
         Profiler profiler = Profilers.get();
         profiler.push("looting");
-        if (this.getWorld() instanceof ServerWorld serverWorld
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld
             && this.canPickUpLoot()
             && this.isAlive()
             && !this.dead
             && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
             Vec3i vec3i = this.getItemPickUpRangeExpander();
 
-            for (ItemEntity itemEntity : this.getWorld()
+            for (ItemEntity itemEntity : this.getEntityWorld()
                 .getNonSpectatingEntities(ItemEntity.class, this.getBoundingBox().expand(vec3i.getX(), vec3i.getY(), vec3i.getZ()))) {
                 if (!itemEntity.isRemoved()
                     && !itemEntity.getStack().isEmpty()
@@ -649,10 +649,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     @Override
     public void checkDespawn() {
-        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
+        if (this.getEntityWorld().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
             this.discard();
         } else if (!this.isPersistent() && !this.cannotDespawn()) {
-            Entity entity = this.getWorld().getClosestPlayer(this, -1.0);
+            Entity entity = this.getEntityWorld().getClosestPlayer(this, -1.0);
             if (entity != null) {
                 double d = entity.squaredDistanceTo(this);
                 int i = this.getType().getSpawnGroup().getImmediateDespawnRange();
@@ -702,7 +702,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.navigation.tick();
         profiler.pop();
         profiler.push("mob tick");
-        this.mobTick((ServerWorld)this.getWorld());
+        this.mobTick((ServerWorld)this.getEntityWorld());
         profiler.pop();
         profiler.push("controls");
         profiler.push("move");
@@ -717,7 +717,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     protected void sendAiDebugData() {
-        DebugInfoSender.sendGoalSelector(this.getWorld(), this, this.goalSelector);
+        DebugInfoSender.sendGoalSelector(this.getEntityWorld(), this, this.goalSelector);
     }
 
     protected void mobTick(ServerWorld world) {
@@ -833,7 +833,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
 
         int i = (int)(this.getHealth() - this.getMaxHealth() * 0.33F);
-        i -= (3 - this.getWorld().getDifficulty().getId()) * 4;
+        i -= (3 - this.getEntityWorld().getDifficulty().getId()) * 4;
         if (i < 0) {
             i = 0;
         }
@@ -897,7 +897,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             float f = this.equipmentDropChances.get(equipmentSlot);
             if (f != 0.0F) {
                 boolean bl = this.equipmentDropChances.dropsExactly(equipmentSlot);
-                if (source.getAttacker() instanceof LivingEntity livingEntity && this.getWorld() instanceof ServerWorld serverWorld) {
+                if (source.getAttacker() instanceof LivingEntity livingEntity && this.getEntityWorld() instanceof ServerWorld serverWorld) {
                     f = EnchantmentHelper.getEquipmentDropChance(serverWorld, livingEntity, source, f);
                 }
 
@@ -949,7 +949,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     private LootWorldContext createEquipmentLootParameters(ServerWorld world) {
         return new LootWorldContext.Builder(world)
-            .add(LootContextParameters.ORIGIN, this.comp_4424())
+            .add(LootContextParameters.ORIGIN, this.getPos())
             .add(LootContextParameters.THIS_ENTITY, this)
             .build(LootContextTypes.EQUIPMENT);
     }
@@ -959,7 +959,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     public void setEquipmentFromTable(RegistryKey<LootTable> lootTable, Map<EquipmentSlot, Float> slotDropChances) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.setEquipmentFromTable(lootTable, this.createEquipmentLootParameters(serverWorld), slotDropChances);
         }
     }
@@ -967,7 +967,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     protected void initEquipment(Random random, LocalDifficulty localDifficulty) {
         if (random.nextFloat() < 0.15F * localDifficulty.getClampedLocalDifficulty()) {
             int i = random.nextInt(2);
-            float f = this.getWorld().getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
+            float f = this.getEntityWorld().getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
             if (random.nextFloat() < 0.095F) {
                 i++;
             }
@@ -1172,10 +1172,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
 
         if (itemStack.getItem() instanceof SpawnEggItem) {
-            if (this.getWorld() instanceof ServerWorld) {
+            if (this.getEntityWorld() instanceof ServerWorld) {
                 SpawnEggItem spawnEggItem = (SpawnEggItem)itemStack.getItem();
                 Optional<MobEntity> optional = spawnEggItem.spawnBaby(
-                    player, this, (EntityType<? extends MobEntity>)this.getType(), (ServerWorld)this.getWorld(), this.comp_4424(), itemStack
+                    player, this, (EntityType<? extends MobEntity>)this.getType(), (ServerWorld)this.getEntityWorld(), this.getPos(), itemStack
                 );
                 optional.ifPresent(entity -> this.onPlayerSpawnedChild(player, entity));
                 if (optional.isEmpty()) {
@@ -1247,14 +1247,14 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             return null;
         }
 
-        T mobEntity = (T)entityType.create(this.getWorld(), reason);
+        T mobEntity = (T)entityType.create(this.getEntityWorld(), reason);
         if (mobEntity == null) {
             return null;
         }
 
         context.type().setUpNewEntity(this, mobEntity, context);
         finalizer.finalizeConversion(mobEntity);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             serverWorld.spawnEntity(mobEntity);
         }
 
@@ -1426,11 +1426,11 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     protected boolean isAffectedByDaylight() {
-        if (this.getWorld().isDay() && !this.getWorld().isClient()) {
+        if (this.getEntityWorld().isDay() && !this.getEntityWorld().isClient()) {
             float f = this.getBrightnessAtEyes();
             BlockPos blockPos = BlockPos.ofFloored(this.getX(), this.getEyeY(), this.getZ());
             boolean bl = this.isTouchingWaterOrRain() || this.inPowderSnow || this.wasInPowderSnow;
-            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.getWorld().isSkyVisible(blockPos)) {
+            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.getEntityWorld().isSkyVisible(blockPos)) {
                 return true;
             }
         }

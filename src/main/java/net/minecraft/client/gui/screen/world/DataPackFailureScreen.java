@@ -38,7 +38,7 @@ public class DataPackFailureScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        this.wrappedText.drawCenterWithShadow(context, this.width / 2, 70);
+        this.wrappedText.method_73212(context, MultilineText.class_11735.CENTER, this.width / 2, 70, 9, true, -1);
     }
 
     @Override

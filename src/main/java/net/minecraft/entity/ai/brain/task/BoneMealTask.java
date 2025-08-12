@@ -94,7 +94,7 @@ public class BoneMealTask extends MultiTickTask<VillagerEntity> {
 
     protected void keepRunning(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {
         BlockPos blockPos = this.pos.get();
-        if (l >= this.startTime && blockPos.isWithinDistance(villagerEntity.comp_4424(), 1.0)) {
+        if (l >= this.startTime && blockPos.isWithinDistance(villagerEntity.getPos(), 1.0)) {
             ItemStack itemStack = ItemStack.EMPTY;
             SimpleInventory simpleInventory = villagerEntity.getInventory();
             int i = simpleInventory.size();

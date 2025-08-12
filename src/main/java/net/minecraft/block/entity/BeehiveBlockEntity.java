@@ -121,7 +121,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         List<Entity> list = this.tryReleaseBee(state, beeState);
         if (player != null) {
             for (Entity entity : list) {
-                if (entity instanceof BeeEntity beeEntity && player.comp_4424().squaredDistanceTo(entity.comp_4424()) <= 16.0) {
+                if (entity instanceof BeeEntity beeEntity && player.getPos().squaredDistanceTo(entity.getPos()) <= 16.0) {
                     if (!this.isSmoked()) {
                         beeEntity.setTarget(player);
                     } else {

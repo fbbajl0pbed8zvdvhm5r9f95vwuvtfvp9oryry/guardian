@@ -26,12 +26,12 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.skeletonHorse.getWorld().isPlayerInRange(this.skeletonHorse.getX(), this.skeletonHorse.getY(), this.skeletonHorse.getZ(), 10.0);
+        return this.skeletonHorse.getEntityWorld().isPlayerInRange(this.skeletonHorse.getX(), this.skeletonHorse.getY(), this.skeletonHorse.getZ(), 10.0);
     }
 
     @Override
     public void tick() {
-        ServerWorld serverWorld = (ServerWorld)this.skeletonHorse.getWorld();
+        ServerWorld serverWorld = (ServerWorld)this.skeletonHorse.getEntityWorld();
         LocalDifficulty localDifficulty = serverWorld.getLocalDifficulty(this.skeletonHorse.getBlockPos());
         this.skeletonHorse.setTrapped(false);
         this.skeletonHorse.setTame(true);
@@ -65,9 +65,9 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
 
     @Nullable
     private AbstractHorseEntity getHorse(LocalDifficulty localDifficulty) {
-        SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this.skeletonHorse.getWorld(), SpawnReason.TRIGGERED);
+        SkeletonHorseEntity skeletonHorseEntity = EntityType.SKELETON_HORSE.create(this.skeletonHorse.getEntityWorld(), SpawnReason.TRIGGERED);
         if (skeletonHorseEntity != null) {
-            skeletonHorseEntity.initialize((ServerWorld)this.skeletonHorse.getWorld(), localDifficulty, SpawnReason.TRIGGERED, null);
+            skeletonHorseEntity.initialize((ServerWorld)this.skeletonHorse.getEntityWorld(), localDifficulty, SpawnReason.TRIGGERED, null);
             skeletonHorseEntity.setPosition(this.skeletonHorse.getX(), this.skeletonHorse.getY(), this.skeletonHorse.getZ());
             skeletonHorseEntity.timeUntilRegen = 60;
             skeletonHorseEntity.setPersistent();
@@ -80,9 +80,9 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
 
     @Nullable
     private SkeletonEntity getSkeleton(LocalDifficulty localDifficulty, AbstractHorseEntity vehicle) {
-        SkeletonEntity skeletonEntity = EntityType.SKELETON.create(vehicle.getWorld(), SpawnReason.TRIGGERED);
+        SkeletonEntity skeletonEntity = EntityType.SKELETON.create(vehicle.getEntityWorld(), SpawnReason.TRIGGERED);
         if (skeletonEntity != null) {
-            skeletonEntity.initialize((ServerWorld)vehicle.getWorld(), localDifficulty, SpawnReason.TRIGGERED, null);
+            skeletonEntity.initialize((ServerWorld)vehicle.getEntityWorld(), localDifficulty, SpawnReason.TRIGGERED, null);
             skeletonEntity.setPosition(vehicle.getX(), vehicle.getY(), vehicle.getZ());
             skeletonEntity.timeUntilRegen = 60;
             skeletonEntity.setPersistent();
@@ -101,7 +101,7 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
         ItemStack itemStack = rider.getEquippedStack(slot);
         itemStack.set(DataComponentTypes.ENCHANTMENTS, ItemEnchantmentsComponent.DEFAULT);
         EnchantmentHelper.applyEnchantmentProvider(
-            itemStack, rider.getWorld().getRegistryManager(), EnchantmentProviders.MOB_SPAWN_EQUIPMENT, localDifficulty, rider.getRandom()
+            itemStack, rider.getEntityWorld().getRegistryManager(), EnchantmentProviders.MOB_SPAWN_EQUIPMENT, localDifficulty, rider.getRandom()
         );
         rider.equipStack(slot, itemStack);
     }

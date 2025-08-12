@@ -74,7 +74,7 @@ public abstract class AlwaysSelectedEntryListWidget<E extends AlwaysSelectedEntr
         public abstract Text getNarration();
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             return true;
         }
 

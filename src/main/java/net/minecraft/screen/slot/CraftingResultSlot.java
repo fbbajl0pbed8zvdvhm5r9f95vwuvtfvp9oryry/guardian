@@ -87,7 +87,7 @@ public class CraftingResultSlot extends Slot {
         CraftingRecipeInput craftingRecipeInput = positioned.input();
         int i = positioned.left();
         int j = positioned.top();
-        DefaultedList<ItemStack> defaultedList = this.getRecipeRemainders(craftingRecipeInput, player.getWorld());
+        DefaultedList<ItemStack> defaultedList = this.getRecipeRemainders(craftingRecipeInput, player.getEntityWorld());
 
         for (int k = 0; k < craftingRecipeInput.getHeight(); k++) {
             for (int l = 0; l < craftingRecipeInput.getWidth(); l++) {

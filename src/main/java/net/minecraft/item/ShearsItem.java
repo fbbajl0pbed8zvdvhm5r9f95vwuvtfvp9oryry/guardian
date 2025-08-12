@@ -74,7 +74,7 @@ public class ShearsItem extends Item {
             world.setBlockState(blockPos, blockState2);
             world.emitGameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Emitter.of(context.getPlayer(), blockState2));
             if (playerEntity != null) {
-                itemStack.damage(1, playerEntity, LivingEntity.getSlotForHand(context.getHand()));
+                itemStack.damage(1, playerEntity, context.getHand().method_73186());
             }
 
             return ActionResult.SUCCESS;

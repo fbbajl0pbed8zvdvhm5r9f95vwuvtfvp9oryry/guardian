@@ -49,7 +49,7 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             if (this.fuel > 0) {
                 this.fuel--;
             }
@@ -62,7 +62,7 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
         }
 
         if (this.isLit() && this.random.nextInt(4) == 0) {
-            this.getWorld().addParticleClient(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.8, this.getZ(), 0.0, 0.0, 0.0);
+            this.getEntityWorld().addParticleClient(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.8, this.getZ(), 0.0, 0.0, 0.0);
         }
     }
 
@@ -108,16 +108,24 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (itemStack.isIn(ItemTags.FURNACE_MINECART_FUEL) && this.fuel + 3600 <= 32000) {
+        if (this.method_73192(player.getPos(), itemStack)) {
             itemStack.decrementUnlessCreative(1, player);
-            this.fuel += 3600;
-        }
-
-        if (this.fuel > 0) {
-            this.pushVec = this.comp_4424().subtract(player.comp_4424()).getHorizontal();
         }
 
         return ActionResult.SUCCESS;
+    }
+
+    public boolean method_73192(Vec3d vec3d, ItemStack itemStack) {
+        if (itemStack.isIn(ItemTags.FURNACE_MINECART_FUEL) && this.fuel + 3600 <= 32000) {
+            this.fuel += 3600;
+            if (this.fuel > 0) {
+                this.pushVec = this.getPos().subtract(vec3d).getHorizontal();
+            }
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override

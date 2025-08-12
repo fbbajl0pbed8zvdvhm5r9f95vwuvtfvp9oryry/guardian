@@ -3,6 +3,9 @@ package net.minecraft.client.render.entity.model;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractSkullBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -16,8 +19,10 @@ import net.minecraft.client.render.entity.state.CopperGolemEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.CopperGolemState;
 import net.minecraft.util.Arm;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.world.EmptyBlockView;
 
 @Environment(EnvType.CLIENT)
 public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderState> implements ModelWithArms<CopperGolemEntityRenderState> {
@@ -306,6 +311,25 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         } else {
             matrixStack.scale(0.55F, 0.55F, 0.55F);
             matrixStack.translate(-0.125F, 0.3125F, -0.1875F);
+        }
+    }
+
+    public void transformMatricesForBlock(BlockState state, MatrixStack matrices) {
+        this.root.applyTransform(matrices);
+        this.body.applyTransform(matrices);
+        this.head.applyTransform(matrices);
+        if (state.getBlock() instanceof AbstractSkullBlock) {
+            matrices.scale(1.001F, 1.001F, 1.001F);
+            matrices.translate(-0.5, 0.8125, 0.4325);
+        } else {
+            matrices.scale(0.999F, 0.999F, 0.999F);
+            matrices.translate(0.5, 0.0, -0.5);
+        }
+
+        if (!Block.isFaceFullSquare(state.getCollisionShape(EmptyBlockView.INSTANCE, BlockPos.ORIGIN), Direction.DOWN)) {
+            matrices.translate(0.0, -0.75, 0.0);
+        } else {
+            matrices.translate(0.0, 0.0625, 0.0);
         }
     }
 }

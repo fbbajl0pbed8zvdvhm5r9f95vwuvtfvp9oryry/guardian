@@ -43,7 +43,7 @@ public interface Element extends Navigable {
      * @param mouseY the Y coordinate of the mouse
      * @param button the mouse button number
      */
-    default boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+    default boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
         return false;
     }
 

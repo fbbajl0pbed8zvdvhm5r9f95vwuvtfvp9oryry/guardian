@@ -89,7 +89,7 @@ public interface Leashable {
     }
 
     private static <E extends Entity & Leashable> void resolveLeashData(E entity, Leashable.LeashData leashData) {
-        if (leashData.unresolvedLeashData != null && entity.getWorld() instanceof ServerWorld serverWorld) {
+        if (leashData.unresolvedLeashData != null && entity.getEntityWorld() instanceof ServerWorld serverWorld) {
             Optional<UUID> optional = leashData.unresolvedLeashData.left();
             Optional<BlockPos> optional2 = leashData.unresolvedLeashData.right();
             if (optional.isPresent()) {
@@ -126,7 +126,7 @@ public interface Leashable {
         if (leashData != null && leashData.leashHolder != null) {
             entity.setLeashData(null);
             entity.onLeashRemoved();
-            if (entity.getWorld() instanceof ServerWorld serverWorld) {
+            if (entity.getEntityWorld() instanceof ServerWorld serverWorld) {
                 if (dropItem) {
                     entity.dropItem(serverWorld, Items.LEAD);
                 }
@@ -147,7 +147,7 @@ public interface Leashable {
         }
 
         if (leashData != null && leashData.leashHolder != null) {
-            if (!entity.isAlive() || !leashData.leashHolder.isAlive()) {
+            if (!entity.method_73187() || !leashData.leashHolder.method_73187()) {
                 if (world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                     entity.detachLeash();
                 } else {
@@ -156,7 +156,7 @@ public interface Leashable {
             }
 
             Entity entity2 = entity.getLeashHolder();
-            if (entity2 != null && entity2.getWorld() == entity.getWorld()) {
+            if (entity2 != null && entity2.getEntityWorld() == entity.getEntityWorld()) {
                 double d = entity.getDistanceToCenter(entity2);
                 entity.beforeLeashTick(entity2);
                 if (d > entity.getLeashSnappingDistance()) {
@@ -189,7 +189,7 @@ public interface Leashable {
 
     static <E extends Entity & Leashable> float getSlipperiness(E entity) {
         if (entity.isOnGround()) {
-            return entity.getWorld().getBlockState(entity.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.91F;
+            return entity.getEntityWorld().getBlockState(entity.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.91F;
         } else {
             return entity.isInFluid() ? 0.8F : 0.91F;
         }
@@ -242,9 +242,9 @@ public interface Leashable {
 
         for (int i = 0; i < heldEntityAttachmentPoints.size(); i++) {
             Vec3d vec3d4 = heldEntityAttachmentPoints.get(i).multiply(vec3d2).rotateY(-f);
-            Vec3d vec3d5 = heldEntity.comp_4424().add(vec3d4);
+            Vec3d vec3d5 = heldEntity.getPos().add(vec3d4);
             Vec3d vec3d6 = leashHolderAttachmentPoints.get(i).multiply(vec3d3).rotateY(-g);
-            Vec3d vec3d7 = leashHolder.comp_4424().add(vec3d6);
+            Vec3d vec3d7 = leashHolder.getPos().add(vec3d6);
             calculateLeashElasticity(vec3d7, vec3d5, d, vec3d, vec3d4).ifPresent(list::add);
         }
 
@@ -314,7 +314,7 @@ public interface Leashable {
             }
         }
 
-        if (sendPacket && entity.getWorld() instanceof ServerWorld serverWorld) {
+        if (sendPacket && entity.getEntityWorld() instanceof ServerWorld serverWorld) {
             serverWorld.getChunkManager().sendToOtherNearbyPlayers(entity, new EntityAttachS2CPacket(entity, leashHolder));
         }
 
@@ -336,8 +336,8 @@ public interface Leashable {
         }
 
         if (leashData.unresolvedLeashHolderId != 0
-            && entity.getWorld().isClient()
-            && entity.getWorld().getEntityById(leashData.unresolvedLeashHolderId) instanceof Entity entity2) {
+            && entity.getEntityWorld().isClient()
+            && entity.getEntityWorld().getEntityById(leashData.unresolvedLeashHolderId) instanceof Entity entity2) {
             leashData.setLeashHolder(entity2);
         }
 
@@ -349,7 +349,7 @@ public interface Leashable {
     }
 
     static List<Leashable> collectLeashablesAround(Entity entity, Predicate<Leashable> leashablePredicate) {
-        return collectLeashablesAround(entity.getWorld(), entity.getBoundingBox().getCenter(), leashablePredicate);
+        return collectLeashablesAround(entity.getEntityWorld(), entity.getBoundingBox().getCenter(), leashablePredicate);
     }
 
     static List<Leashable> collectLeashablesAround(World world, Vec3d pos, Predicate<Leashable> leashablePredicate) {

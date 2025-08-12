@@ -233,7 +233,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.getWorld().isClient() && this.isAlive() && this.age % 10 == 0) {
+        if (!this.getEntityWorld().isClient() && this.isAlive() && this.age % 10 == 0) {
             this.heal(1.0F);
         }
 
@@ -248,7 +248,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.lastItemHoldAnimationTicks = this.itemHoldAnimationTicks;
             if (this.isHoldingItem()) {
                 this.itemHoldAnimationTicks = MathHelper.clamp(this.itemHoldAnimationTicks + 1.0F, 0.0F, 5.0F);
@@ -272,7 +272,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
                 this.lastSpinningAnimationTicks = 0.0F;
             }
         } else {
-            Vibrations.Ticker.tick(this.getWorld(), this.vibrationListenerData, this.vibrationCallback);
+            Vibrations.Ticker.tick(this.getEntityWorld(), this.vibrationListenerData, this.vibrationCallback);
             if (this.isPanicking()) {
                 this.setDancing(false);
             }
@@ -303,8 +303,8 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         ItemStack itemStack2 = this.getStackInHand(Hand.MAIN_HAND);
         if (this.isDancing() && itemStack.isIn(ItemTags.DUPLICATES_ALLAYS) && this.canDuplicate()) {
             this.duplicate();
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_BREEDING_PARTICLES);
-            this.getWorld().playSoundFromEntity(player, this, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.NEUTRAL, 2.0F, 1.0F);
+            this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_BREEDING_PARTICLES);
+            this.getEntityWorld().playSoundFromEntity(player, this, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.NEUTRAL, 2.0F, 1.0F);
             this.decrementStackUnlessInCreative(player, itemStack);
             return ActionResult.SUCCESS;
         }
@@ -313,18 +313,18 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
             ItemStack itemStack3 = itemStack.copyWithCount(1);
             this.setStackInHand(Hand.MAIN_HAND, itemStack3);
             this.decrementStackUnlessInCreative(player, itemStack);
-            this.getWorld().playSoundFromEntity(player, this, SoundEvents.ENTITY_ALLAY_ITEM_GIVEN, SoundCategory.NEUTRAL, 2.0F, 1.0F);
+            this.getEntityWorld().playSoundFromEntity(player, this, SoundEvents.ENTITY_ALLAY_ITEM_GIVEN, SoundCategory.NEUTRAL, 2.0F, 1.0F);
             this.getBrain().remember(MemoryModuleType.LIKED_PLAYER, player.getUuid());
             return ActionResult.SUCCESS;
         }
 
         if (!itemStack2.isEmpty() && hand == Hand.MAIN_HAND && itemStack.isEmpty()) {
             this.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-            this.getWorld().playSoundFromEntity(player, this, SoundEvents.ENTITY_ALLAY_ITEM_TAKEN, SoundCategory.NEUTRAL, 2.0F, 1.0F);
+            this.getEntityWorld().playSoundFromEntity(player, this, SoundEvents.ENTITY_ALLAY_ITEM_TAKEN, SoundCategory.NEUTRAL, 2.0F, 1.0F);
             this.swingHand(Hand.MAIN_HAND);
 
             for (ItemStack itemStack4 : this.getInventory().clearToList()) {
-                TargetUtil.give(this, itemStack4, this.comp_4424());
+                TargetUtil.give(this, itemStack4, this.getPos());
             }
 
             this.getBrain().forget(MemoryModuleType.LIKED_PLAYER);
@@ -394,7 +394,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
 
     @Override
     public void updateEventHandler(BiConsumer<EntityGameEventHandler<?>, ServerWorld> callback) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             callback.accept(this.gameEventHandler, serverWorld);
             callback.accept(this.jukeboxEventHandler, serverWorld);
         }
@@ -405,15 +405,15 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     public void setDancing(boolean dancing) {
-        if (!this.getWorld().isClient() && this.canActVoluntarily() && (!dancing || !this.isPanicking())) {
+        if (!this.getEntityWorld().isClient() && this.canActVoluntarily() && (!dancing || !this.isPanicking())) {
             this.dataTracker.set(DANCING, dancing);
         }
     }
 
     private boolean shouldStopDancing() {
         return this.jukeboxPos == null
-            || !this.jukeboxPos.isWithinDistance(this.comp_4424(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())
-            || !this.getWorld().getBlockState(this.jukeboxPos).isOf(Blocks.JUKEBOX);
+            || !this.jukeboxPos.isWithinDistance(this.getPos(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())
+            || !this.getEntityWorld().getBlockState(this.jukeboxPos).isOf(Blocks.JUKEBOX);
     }
 
     public float getItemHoldAnimationTicks(float tickProgress) {
@@ -472,7 +472,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     private void tickDuplicationCooldown() {
-        if (!this.getWorld().isClient() && this.duplicationCooldown > 0L) {
+        if (!this.getEntityWorld().isClient() && this.duplicationCooldown > 0L) {
             this.setDuplicationCooldown(this.duplicationCooldown - 1L);
         }
     }
@@ -483,13 +483,13 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     private void duplicate() {
-        AllayEntity allayEntity = EntityType.ALLAY.create(this.getWorld(), SpawnReason.BREEDING);
+        AllayEntity allayEntity = EntityType.ALLAY.create(this.getEntityWorld(), SpawnReason.BREEDING);
         if (allayEntity != null) {
-            allayEntity.refreshPositionAfterTeleport(this.comp_4424());
+            allayEntity.refreshPositionAfterTeleport(this.getPos());
             allayEntity.setPersistent();
             allayEntity.startDuplicationCooldown();
             this.startDuplicationCooldown();
-            this.getWorld().spawnEntity(allayEntity);
+            this.getEntityWorld().spawnEntity(allayEntity);
         }
     }
 
@@ -525,7 +525,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
         double d = this.random.nextGaussian() * 0.02;
         double e = this.random.nextGaussian() * 0.02;
         double f = this.random.nextGaussian() * 0.02;
-        this.getWorld().addParticleClient(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+        this.getEntityWorld().addParticleClient(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
     }
 
     @Override

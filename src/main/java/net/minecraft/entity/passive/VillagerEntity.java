@@ -255,14 +255,14 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
         brain.setDefaultActivity(Activity.IDLE);
         brain.doExclusively(Activity.IDLE);
-        brain.refreshActivities(this.getWorld().getTimeOfDay(), this.getWorld().getTime());
+        brain.refreshActivities(this.getEntityWorld().getTimeOfDay(), this.getEntityWorld().getTime());
     }
 
     @Override
     protected void onGrowUp() {
         super.onGrowUp();
-        if (this.getWorld() instanceof ServerWorld) {
-            this.reinitializeBrain((ServerWorld)this.getWorld());
+        if (this.getEntityWorld() instanceof ServerWorld) {
+            this.reinitializeBrain((ServerWorld)this.getEntityWorld());
         }
     }
 
@@ -338,7 +338,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             return ActionResult.SUCCESS;
         }
 
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             boolean bl = this.getOffers().isEmpty();
             if (hand == Hand.MAIN_HAND) {
                 if (bl) {
@@ -360,7 +360,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
 
     private void sayNo() {
         this.setHeadRollingTimeLeft(40);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.playSound(SoundEvents.ENTITY_VILLAGER_NO);
         }
     }
@@ -390,7 +390,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
      * Resets the special price of all the trade offers of this villager.
      */
     private void clearSpecialPrices() {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             for (TradeOffer tradeOffer : this.getOffers()) {
                 tradeOffer.clearSpecialPrice();
             }
@@ -410,7 +410,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         }
 
         this.sendOffersToCustomer();
-        this.lastRestockTime = this.getWorld().getTime();
+        this.lastRestockTime = this.getEntityWorld().getTime();
         this.restocksToday++;
     }
 
@@ -445,14 +445,14 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     }
 
     private boolean canRestock() {
-        return this.restocksToday == 0 || this.restocksToday < 2 && this.getWorld().getTime() > this.lastRestockTime + 2400L;
+        return this.restocksToday == 0 || this.restocksToday < 2 && this.getEntityWorld().getTime() > this.lastRestockTime + 2400L;
     }
 
     public boolean shouldRestock() {
         long l = this.lastRestockTime + 12000L;
-        long m = this.getWorld().getTime();
+        long m = this.getEntityWorld().getTime();
         boolean bl = m > l;
-        long n = this.getWorld().getTimeOfDay();
+        long n = this.getEntityWorld().getTimeOfDay();
         if (this.lastRestockCheckTime > 0L) {
             long o = this.lastRestockCheckTime / 24000L;
             long p = n / 24000L;
@@ -547,8 +547,8 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         this.experience = view.getInt("Xp", 0);
         this.lastRestockTime = view.getLong("LastRestock", 0L);
         this.lastGossipDecayTime = view.getLong("LastGossipDecay", 0L);
-        if (this.getWorld() instanceof ServerWorld) {
-            this.reinitializeBrain((ServerWorld)this.getWorld());
+        if (this.getEntityWorld() instanceof ServerWorld) {
+            this.reinitializeBrain((ServerWorld)this.getEntityWorld());
         }
 
         this.restocksToday = view.getInt("RestocksToday", 0);
@@ -611,16 +611,16 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         }
 
         if (offer.shouldRewardPlayerExperience()) {
-            this.getWorld().spawnEntity(new ExperienceOrbEntity(this.getWorld(), this.getX(), this.getY() + 0.5, this.getZ(), i));
+            this.getEntityWorld().spawnEntity(new ExperienceOrbEntity(this.getEntityWorld(), this.getX(), this.getY() + 0.5, this.getZ(), i));
         }
     }
 
     @Override
     public void setAttacker(@Nullable LivingEntity attacker) {
-        if (attacker != null && this.getWorld() instanceof ServerWorld) {
-            ((ServerWorld)this.getWorld()).handleInteraction(EntityInteraction.VILLAGER_HURT, attacker, this);
+        if (attacker != null && this.getEntityWorld() instanceof ServerWorld) {
+            ((ServerWorld)this.getEntityWorld()).handleInteraction(EntityInteraction.VILLAGER_HURT, attacker, this);
             if (this.isAlive() && attacker instanceof PlayerEntity) {
-                this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_VILLAGER_ANGRY_PARTICLES);
+                this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_VILLAGER_ANGRY_PARTICLES);
             }
         }
 
@@ -647,7 +647,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     }
 
     private void notifyDeath(Entity killer) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             Optional<LivingTargetCache> optional = this.brain.getOptionalRegisteredMemory(MemoryModuleType.VISIBLE_MOBS);
             if (!optional.isEmpty()) {
                 optional.get()
@@ -658,8 +658,8 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     }
 
     public void releaseTicketFor(MemoryModuleType<GlobalPos> pos) {
-        if (this.getWorld() instanceof ServerWorld) {
-            MinecraftServer minecraftServer = ((ServerWorld)this.getWorld()).getServer();
+        if (this.getEntityWorld() instanceof ServerWorld) {
+            MinecraftServer minecraftServer = ((ServerWorld)this.getEntityWorld()).getServer();
             this.brain.getOptionalRegisteredMemory(pos).ifPresent(posx -> {
                 ServerWorld serverWorld = minecraftServer.getWorld(posx.dimension());
                 if (serverWorld != null) {
@@ -843,7 +843,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
         RegistryKey<VillagerProfession> registryKey = villagerData.profession().getKey().orElse(null);
         if (registryKey != null) {
             Int2ObjectMap<TradeOffers.Factory[]> int2ObjectMap2;
-            if (this.getWorld().getEnabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
+            if (this.getEntityWorld().getEnabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
                 Int2ObjectMap<TradeOffers.Factory[]> int2ObjectMap = TradeOffers.REBALANCED_PROFESSION_TO_LEVELED_TRADE.get(registryKey);
                 int2ObjectMap2 = int2ObjectMap != null ? int2ObjectMap : TradeOffers.PROFESSION_TO_LEVELED_TRADE.get(registryKey);
             } else {
@@ -871,7 +871,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     }
 
     private void decayGossip() {
-        long l = this.getWorld().getTime();
+        long l = this.getEntityWorld().getTime();
         if (this.lastGossipDecayTime == 0L) {
             this.lastGossipDecayTime = l;
         } else if (l >= this.lastGossipDecayTime + 24000L) {
@@ -905,7 +905,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     }
 
     public boolean canSummonGolem(long time) {
-        return !this.hasRecentlySlept(this.getWorld().getTime()) ? false : !this.brain.hasMemoryModule(MemoryModuleType.GOLEM_DETECTED_RECENTLY);
+        return !this.hasRecentlySlept(this.getEntityWorld().getTime()) ? false : !this.brain.hasMemoryModule(MemoryModuleType.GOLEM_DETECTED_RECENTLY);
     }
 
     @Override
@@ -953,7 +953,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     public void sleep(BlockPos pos) {
         super.sleep(pos);
-        this.brain.remember(MemoryModuleType.LAST_SLEPT, this.getWorld().getTime());
+        this.brain.remember(MemoryModuleType.LAST_SLEPT, this.getEntityWorld().getTime());
         this.brain.forget(MemoryModuleType.WALK_TARGET);
         this.brain.forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
     }
@@ -961,7 +961,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     public void wakeUp() {
         super.wakeUp();
-        this.brain.remember(MemoryModuleType.LAST_WOKEN, this.getWorld().getTime());
+        this.brain.remember(MemoryModuleType.LAST_WOKEN, this.getEntityWorld().getTime());
     }
 
     private boolean hasRecentlySlept(long worldTime) {

@@ -58,7 +58,7 @@ public class Camera implements TrackedWaypoint.YawProvider {
             && minecartEntity.getController() instanceof ExperimentalMinecartController experimentalMinecartController
             && experimentalMinecartController.hasCurrentLerpSteps()) {
             Vec3d vec3d = minecartEntity.getPassengerRidingPos(focusedEntity)
-                .subtract(minecartEntity.comp_4424())
+                .subtract(minecartEntity.getPos())
                 .subtract(focusedEntity.getVehicleAttachmentPos(minecartEntity))
                 .add(new Vec3d(0.0, MathHelper.lerp(tickProgress, this.lastCameraY, this.cameraY), 0.0));
             this.setRotation(focusedEntity.getYaw(tickProgress), focusedEntity.getPitch(tickProgress));

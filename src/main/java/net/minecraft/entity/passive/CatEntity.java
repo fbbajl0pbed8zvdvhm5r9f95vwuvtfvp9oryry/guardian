@@ -292,7 +292,7 @@ public class CatEntity extends TameableEntity {
         if (this.isInSleepingPose()) {
             BlockPos blockPos = this.getBlockPos();
 
-            for (PlayerEntity playerEntity : this.getWorld().getNonSpectatingEntities(PlayerEntity.class, new Box(blockPos).expand(2.0, 2.0, 2.0))) {
+            for (PlayerEntity playerEntity : this.getEntityWorld().getNonSpectatingEntities(PlayerEntity.class, new Box(blockPos).expand(2.0, 2.0, 2.0))) {
                 if (playerEntity.isSleeping()) {
                     this.nearSleepingPlayer = true;
                     break;
@@ -386,7 +386,7 @@ public class CatEntity extends TameableEntity {
                 if (item instanceof DyeItem dyeItem) {
                     DyeColor dyeColor = dyeItem.getColor();
                     if (dyeColor != this.getCollarColor()) {
-                        if (!this.getWorld().isClient()) {
+                        if (!this.getEntityWorld().isClient()) {
                             this.setCollarColor(dyeColor);
                             itemStack.decrementUnlessCreative(1, player);
                             this.setPersistent();
@@ -395,7 +395,7 @@ public class CatEntity extends TameableEntity {
                         return ActionResult.SUCCESS;
                     }
                 } else if (this.isBreedingItem(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                    if (!this.getWorld().isClient()) {
+                    if (!this.getEntityWorld().isClient()) {
                         this.eat(player, hand, itemStack);
                         FoodComponent foodComponent = itemStack.get(DataComponentTypes.FOOD);
                         this.heal(foodComponent != null ? foodComponent.nutrition() : 1.0F);
@@ -414,7 +414,7 @@ public class CatEntity extends TameableEntity {
                 return actionResult;
             }
         } else if (this.isBreedingItem(itemStack)) {
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 this.eat(player, hand, itemStack);
                 this.tryTame(player);
                 this.setPersistent();
@@ -463,9 +463,9 @@ public class CatEntity extends TameableEntity {
         if (this.random.nextInt(3) == 0) {
             this.setTamedBy(player);
             this.setSitting(true);
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
+            this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
         } else {
-            this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
+            this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
         }
     }
 
@@ -527,7 +527,7 @@ public class CatEntity extends TameableEntity {
                 }
 
                 BlockPos blockPos = this.owner.getBlockPos();
-                BlockState blockState = this.cat.getWorld().getBlockState(blockPos);
+                BlockState blockState = this.cat.getEntityWorld().getBlockState(blockPos);
                 if (blockState.isIn(BlockTags.BEDS)) {
                     this.bedPos = blockState.getOrEmpty(BedBlock.FACING)
                         .map(direction -> blockPos.offset(direction.getOpposite()))
@@ -540,7 +540,7 @@ public class CatEntity extends TameableEntity {
         }
 
         private boolean cannotSleep() {
-            for (CatEntity catEntity : this.cat.getWorld().getNonSpectatingEntities(CatEntity.class, new Box(this.bedPos).expand(2.0))) {
+            for (CatEntity catEntity : this.cat.getEntityWorld().getNonSpectatingEntities(CatEntity.class, new Box(this.bedPos).expand(2.0))) {
                 if (catEntity != this.cat && (catEntity.isInSleepingPose() || catEntity.isHeadDown())) {
                     return true;
                 }
@@ -565,8 +565,8 @@ public class CatEntity extends TameableEntity {
         @Override
         public void stop() {
             this.cat.setInSleepingPose(false);
-            float f = this.cat.getWorld().getSkyAngle(1.0F);
-            if (this.owner.getSleepTimer() >= 100 && f > 0.77 && f < 0.8 && this.cat.getWorld().getRandom().nextFloat() < 0.7) {
+            float f = this.cat.getEntityWorld().getSkyAngle(1.0F);
+            if (this.owner.getSleepTimer() >= 100 && f > 0.77 && f < 0.8 && this.cat.getEntityWorld().getRandom().nextFloat() < 0.7) {
                 this.dropMorningGifts();
             }
 

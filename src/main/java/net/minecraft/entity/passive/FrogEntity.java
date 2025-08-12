@@ -139,7 +139,7 @@ public class FrogEntity extends AnimalEntity {
     }
 
     public Optional<Entity> getFrogTarget() {
-        return this.dataTracker.get(TARGET).stream().mapToObj(this.getWorld()::getEntityById).filter(Objects::nonNull).findFirst();
+        return this.dataTracker.get(TARGET).stream().mapToObj(this.getEntityWorld()::getEntityById).filter(Objects::nonNull).findFirst();
     }
 
     public void setFrogTarget(Entity entity) {
@@ -212,7 +212,7 @@ public class FrogEntity extends AnimalEntity {
 
     @Override
     public void tick() {
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.idlingInWaterAnimationState.setRunning(this.isTouchingWater() && !this.limbAnimator.isLimbMoving(), this.age);
         }
 
@@ -259,7 +259,7 @@ public class FrogEntity extends AnimalEntity {
 
     @Override
     public void playEatSound() {
-        this.getWorld().playSoundFromEntity(null, this, SoundEvents.ENTITY_FROG_EAT, SoundCategory.NEUTRAL, 2.0F, 1.0F);
+        this.getEntityWorld().playSoundFromEntity(null, this, SoundEvents.ENTITY_FROG_EAT, SoundCategory.NEUTRAL, 2.0F, 1.0F);
     }
 
     @Nullable

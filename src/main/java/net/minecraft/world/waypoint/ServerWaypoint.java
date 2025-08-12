@@ -50,7 +50,7 @@ public interface ServerWaypoint extends Waypoint {
             this.source = source;
             this.config = config;
             this.receiver = receiver;
-            Vec3d vec3d = receiver.comp_4424().subtract(source.comp_4424()).rotateYClockwise();
+            Vec3d vec3d = receiver.getPos().subtract(source.getPos()).rotateYClockwise();
             this.azimuth = (float)MathHelper.atan2(vec3d.getZ(), vec3d.getX());
         }
 
@@ -73,7 +73,7 @@ public interface ServerWaypoint extends Waypoint {
 
         @Override
         public void update() {
-            Vec3d vec3d = this.receiver.comp_4424().subtract(this.source.comp_4424()).rotateYClockwise();
+            Vec3d vec3d = this.receiver.getPos().subtract(this.source.getPos()).rotateYClockwise();
             float f = (float)MathHelper.atan2(vec3d.getZ(), vec3d.getX());
             if (MathHelper.abs(f - this.azimuth) > 0.008726646F) {
                 this.receiver.networkHandler.sendPacket(WaypointS2CPacket.updateAzimuth(this.source.getUuid(), this.config, f));

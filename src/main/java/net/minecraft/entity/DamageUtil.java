@@ -19,7 +19,7 @@ public class DamageUtil {
         float h = g / 25.0F;
         ItemStack itemStack = damageSource.getWeaponStack();
         float i;
-        if (itemStack != null && armorWearer.getWorld() instanceof ServerWorld serverWorld) {
+        if (itemStack != null && armorWearer.getEntityWorld() instanceof ServerWorld serverWorld) {
             i = MathHelper.clamp(EnchantmentHelper.getArmorEffectiveness(serverWorld, itemStack, armorWearer, damageSource, h), 0.0F, 1.0F);
         } else {
             i = h;

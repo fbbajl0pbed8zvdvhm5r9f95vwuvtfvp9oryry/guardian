@@ -185,7 +185,7 @@ public class JigsawBlockScreen extends Screen {
     }
 
     @Override
-    public boolean method_73150() {
+    public boolean deferSubtitles() {
         return true;
     }
 

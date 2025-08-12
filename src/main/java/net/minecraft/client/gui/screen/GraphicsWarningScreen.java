@@ -60,7 +60,7 @@ public class GraphicsWarningScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, this.linesY - 9 * 2, Colors.WHITE);
-        this.lines.drawCenterWithShadow(context, this.width / 2, this.linesY);
+        this.lines.method_73212(context, MultilineText.class_11735.CENTER, this.width / 2, this.linesY, 9, true, -1);
     }
 
     @Override

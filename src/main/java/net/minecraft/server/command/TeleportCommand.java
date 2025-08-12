@@ -158,7 +158,7 @@ public class TeleportCommand {
             teleport(
                 source,
                 entity,
-                (ServerWorld)destination.getWorld(),
+                (ServerWorld)destination.getEntityWorld(),
                 destination.getX(),
                 destination.getY(),
                 destination.getZ(),
@@ -193,7 +193,7 @@ public class TeleportCommand {
         Vec2f vec2f = rotation == null ? null : rotation.getRotation(source);
 
         for (Entity entity : targets) {
-            Set<PositionFlag> set = getFlags(location, rotation, entity.getWorld().getRegistryKey() == world.getRegistryKey());
+            Set<PositionFlag> set = getFlags(location, rotation, entity.getEntityWorld().getRegistryKey() == world.getRegistryKey());
             if (vec2f == null) {
                 teleport(source, entity, world, vec3d.x, vec3d.y, vec3d.z, set, entity.getYaw(), entity.getPitch(), facingLocation);
             } else {

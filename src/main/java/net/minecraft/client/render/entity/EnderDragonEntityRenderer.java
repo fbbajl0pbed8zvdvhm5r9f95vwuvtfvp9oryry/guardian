@@ -257,9 +257,9 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         Phase phase = enderDragonEntity.getPhaseManager().getCurrent();
         enderDragonEntityRenderState.inLandingOrTakeoffPhase = phase == PhaseType.LANDING || phase == PhaseType.TAKEOFF;
         enderDragonEntityRenderState.sittingOrHovering = phase.isSittingOrHovering();
-        BlockPos blockPos = enderDragonEntity.getWorld()
+        BlockPos blockPos = enderDragonEntity.getEntityWorld()
             .getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, EndPortalFeature.offsetOrigin(enderDragonEntity.getFightOrigin()));
-        enderDragonEntityRenderState.squaredDistanceFromOrigin = blockPos.getSquaredDistance(enderDragonEntity.comp_4424());
+        enderDragonEntityRenderState.squaredDistanceFromOrigin = blockPos.getSquaredDistance(enderDragonEntity.getPos());
         enderDragonEntityRenderState.tickProgress = enderDragonEntity.isDead() ? 0.0F : f;
         enderDragonEntityRenderState.frameTracker.copyFrom(enderDragonEntity.frameTracker);
     }

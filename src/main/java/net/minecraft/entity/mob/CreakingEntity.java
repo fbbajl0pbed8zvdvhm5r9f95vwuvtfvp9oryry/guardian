@@ -149,7 +149,7 @@ public class CreakingEntity extends HostileEntity {
         }
 
         this.attackAnimationTimer = 15;
-        this.getWorld().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
+        this.getEntityWorld().sendEntityStatus(this, EntityStatuses.PLAY_ATTACK_SOUND);
         return super.tryAttack(world, target);
     }
 
@@ -168,9 +168,9 @@ public class CreakingEntity extends HostileEntity {
             }
 
             this.invulnerableAnimationTimer = 8;
-            this.getWorld().sendEntityStatus(this, EntityStatuses.INVULNERABLE_CREAKING_HIT);
+            this.getEntityWorld().sendEntityStatus(this, EntityStatuses.INVULNERABLE_CREAKING_HIT);
             this.emitGameEvent(GameEvent.ENTITY_ACTION);
-            if (this.getWorld().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+            if (this.getEntityWorld().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
                 && creakingHeartBlockEntity.isPuppet(this)) {
                 if (playerEntity != null) {
                     creakingHeartBlockEntity.onPuppetDamage();
@@ -211,7 +211,7 @@ public class CreakingEntity extends HostileEntity {
     protected void mobTick(ServerWorld world) {
         Profiler profiler = Profilers.get();
         profiler.push("creakingBrain");
-        this.getBrain().tick((ServerWorld)this.getWorld(), this);
+        this.getBrain().tick((ServerWorld)this.getEntityWorld(), this);
         profiler.pop();
         CreakingBrain.updateActivities(this);
     }
@@ -226,7 +226,7 @@ public class CreakingEntity extends HostileEntity {
             this.attackAnimationTimer--;
         }
 
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             boolean bl = this.dataTracker.get(UNROOTED);
             boolean bl2 = this.shouldBeUnrooted();
             if (bl2 != bl) {
@@ -247,10 +247,10 @@ public class CreakingEntity extends HostileEntity {
 
     @Override
     public void tick() {
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             BlockPos blockPos = this.getHomePos();
             if (blockPos != null) {
-                boolean bl = this.getWorld().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
+                boolean bl = this.getEntityWorld().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
                     && creakingHeartBlockEntity.isPuppet(this);
                 if (!bl) {
                     this.setHealth(0.0F);
@@ -259,7 +259,7 @@ public class CreakingEntity extends HostileEntity {
         }
 
         super.tick();
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.tickAttackAnimation();
             this.updateCrumblingEyeFlicker();
         }
@@ -269,7 +269,7 @@ public class CreakingEntity extends HostileEntity {
     protected void updatePostDeath() {
         if (this.isTransient() && this.isCrumbling()) {
             this.deathTime++;
-            if (!this.getWorld().isClient() && this.deathTime > 45 && !this.isRemoved()) {
+            if (!this.getEntityWorld().isClient() && this.deathTime > 45 && !this.isRemoved()) {
                 this.finishCrumbling();
             }
         } else {
@@ -290,7 +290,7 @@ public class CreakingEntity extends HostileEntity {
     }
 
     public void finishCrumbling() {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             Box box = this.getBoundingBox();
             Vec3d vec3d = box.getCenter();
             double d = box.getLengthX() * 0.3;

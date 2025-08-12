@@ -56,11 +56,11 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     }
 
     protected int getSkyLight(T entity, BlockPos pos) {
-        return entity.getWorld().getLightLevel(LightType.SKY, pos);
+        return entity.getEntityWorld().getLightLevel(LightType.SKY, pos);
     }
 
     protected int getBlockLight(T entity, BlockPos pos) {
-        return entity.isOnFire() ? 15 : entity.getWorld().getLightLevel(LightType.BLOCK, pos);
+        return entity.isOnFire() ? 15 : entity.getEntityWorld().getLightLevel(LightType.BLOCK, pos);
     }
 
     public boolean shouldRender(T entity, Frustum frustum, double x, double y, double z) {
@@ -177,17 +177,19 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             state.positionOffset = null;
         }
 
-        state.squaredDistanceToCamera = this.dispatcher.getSquaredDistanceToCamera(entity);
-        boolean bl = state.squaredDistanceToCamera < 4096.0 && this.hasLabel(entity, state.squaredDistanceToCamera);
-        if (bl) {
-            state.displayName = this.getDisplayName(entity);
-            state.nameLabelPos = entity.getAttachments().getPointNullable(EntityAttachmentType.NAME_TAG, 0, entity.getLerpedYaw(tickProgress));
-        } else {
-            state.displayName = null;
+        if (this.dispatcher.camera != null) {
+            state.squaredDistanceToCamera = this.dispatcher.getSquaredDistanceToCamera(entity);
+            boolean bl = state.squaredDistanceToCamera < 4096.0 && this.hasLabel(entity, state.squaredDistanceToCamera);
+            if (bl) {
+                state.displayName = this.getDisplayName(entity);
+                state.nameLabelPos = entity.getAttachments().getPointNullable(EntityAttachmentType.NAME_TAG, 0, entity.getLerpedYaw(tickProgress));
+            } else {
+                state.displayName = null;
+            }
         }
 
         state.sneaking = entity.isSneaky();
-        World world = entity.getWorld();
+        World world = entity.getEntityWorld();
         if (entity instanceof Leashable leashable && leashable.getLeashHolder() instanceof Entity entity2) {
             float g = entity.lerpYaw(tickProgress) * (float) (Math.PI / 180.0);
             Vec3d vec3d = leashable.getLeashOffset(tickProgress);
@@ -255,7 +257,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
     protected void method_73154(T entity, S entityRenderState) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        World world = entity.getWorld();
+        World world = entity.getEntityWorld();
         this.method_72979(entityRenderState, minecraftClient, world);
     }
 
@@ -356,7 +358,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         if (entity2 != null) {
             float f = Math.min(entity2.getWidth(), entity.getWidth()) / 2.0F;
             float g = 0.0625F;
-            Vec3d vec3d = entity2.getPassengerRidingPos(entity).subtract(entity.comp_4424());
+            Vec3d vec3d = entity2.getPassengerRidingPos(entity).subtract(entity.getPos());
             EntityHitbox entityHitbox3 = new EntityHitbox(vec3d.x - f, vec3d.y, vec3d.z - f, vec3d.x + f, vec3d.y + 0.0625, vec3d.z + f, 1.0F, 1.0F, 0.0F);
             builder.add(entityHitbox3);
         }
@@ -373,7 +375,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     private static Entity getServerEntity(Entity clientEntity) {
         IntegratedServer integratedServer = MinecraftClient.getInstance().getServer();
         if (integratedServer != null) {
-            ServerWorld serverWorld = integratedServer.getWorld(clientEntity.getWorld().getRegistryKey());
+            ServerWorld serverWorld = integratedServer.getWorld(clientEntity.getEntityWorld().getRegistryKey());
             if (serverWorld != null) {
                 return serverWorld.getEntityById(clientEntity.getId());
             }

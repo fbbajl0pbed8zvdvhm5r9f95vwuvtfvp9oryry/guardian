@@ -7,10 +7,13 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.resource.waypoint.WaypointStyleAsset;
+import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.tick.TickManager;
+import net.minecraft.world.waypoint.EntityTickProgress;
 import net.minecraft.world.waypoint.TrackedWaypoint;
 import net.minecraft.world.waypoint.Waypoint;
 
@@ -41,50 +44,55 @@ public class LocatorBar implements Bar {
     @Override
     public void renderAddons(DrawContext context, RenderTickCounter tickCounter) {
         int i = this.getCenterY(this.client.getWindow());
-        World world = this.client.cameraEntity.getWorld();
-        this.client
-            .player
-            .networkHandler
-            .getWaypointHandler()
-            .forEachWaypoint(
-                this.client.cameraEntity,
-                waypoint -> {
-                    if (!waypoint.getSource().left().map(uuid -> uuid.equals(this.client.cameraEntity.getUuid())).orElse(false)) {
-                        double d = waypoint.getRelativeYaw(world, this.client.gameRenderer.getCamera());
-                        if (!(d <= -61.0) && !(d > 60.0)) {
-                            int j = MathHelper.ceil((context.getScaledWindowWidth() - 9) / 2.0F);
-                            Waypoint.Config config = waypoint.getConfig();
-                            WaypointStyleAsset waypointStyleAsset = this.client.getWaypointStyleAssetManager().get(config.style);
-                            float f = MathHelper.sqrt((float)waypoint.squaredDistanceTo(this.client.cameraEntity));
-                            Identifier identifier = waypointStyleAsset.getSpriteForDistance(f);
-                            int k = config.color
-                                .orElseGet(
-                                    () -> waypoint.getSource()
-                                        .map(
-                                            uuid -> ColorHelper.withBrightness(ColorHelper.withAlpha(255, uuid.hashCode()), 0.9F),
-                                            name -> ColorHelper.withBrightness(ColorHelper.withAlpha(255, name.hashCode()), 0.9F)
-                                        )
-                                );
-                            int l = (int)(d * 173.0 / 2.0 / 60.0);
-                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, j + l, i - 2, 9, 9, k);
-                            TrackedWaypoint.Pitch pitch = waypoint.getPitch(world, this.client.gameRenderer);
-                            if (pitch != TrackedWaypoint.Pitch.NONE) {
-                                int m;
-                                Identifier identifier2;
-                                if (pitch == TrackedWaypoint.Pitch.DOWN) {
-                                    m = 6;
-                                    identifier2 = ARROW_DOWN;
-                                } else {
-                                    m = -6;
-                                    identifier2 = ARROW_UP;
-                                }
+        Entity entity = this.client.getCameraEntity();
+        if (entity != null) {
+            World world = entity.getEntityWorld();
+            TickManager tickManager = world.getTickManager();
+            EntityTickProgress entityTickProgress = entityx -> tickCounter.getTickProgress(!tickManager.shouldSkipTick(entityx));
+            this.client
+                .player
+                .networkHandler
+                .getWaypointHandler()
+                .forEachWaypoint(
+                    entity,
+                    waypoint -> {
+                        if (!waypoint.getSource().left().map(uuid -> uuid.equals(entity.getUuid())).orElse(false)) {
+                            double d = waypoint.getRelativeYaw(world, this.client.gameRenderer.getCamera(), entityTickProgress);
+                            if (!(d <= -60.0) && !(d > 60.0)) {
+                                int j = MathHelper.ceil((context.getScaledWindowWidth() - 9) / 2.0F);
+                                Waypoint.Config config = waypoint.getConfig();
+                                WaypointStyleAsset waypointStyleAsset = this.client.getWaypointStyleAssetManager().get(config.style);
+                                float f = MathHelper.sqrt((float)waypoint.squaredDistanceTo(entity));
+                                Identifier identifier = waypointStyleAsset.getSpriteForDistance(f);
+                                int k = config.color
+                                    .orElseGet(
+                                        () -> waypoint.getSource()
+                                            .map(
+                                                uuid -> ColorHelper.withBrightness(ColorHelper.withAlpha(255, uuid.hashCode()), 0.9F),
+                                                name -> ColorHelper.withBrightness(ColorHelper.withAlpha(255, name.hashCode()), 0.9F)
+                                            )
+                                    );
+                                int l = MathHelper.floor(d * 173.0 / 2.0 / 60.0);
+                                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, j + l, i - 2, 9, 9, k);
+                                TrackedWaypoint.Pitch pitch = waypoint.getPitch(world, this.client.gameRenderer, entityTickProgress);
+                                if (pitch != TrackedWaypoint.Pitch.NONE) {
+                                    int m;
+                                    Identifier identifier2;
+                                    if (pitch == TrackedWaypoint.Pitch.DOWN) {
+                                        m = 6;
+                                        identifier2 = ARROW_DOWN;
+                                    } else {
+                                        m = -6;
+                                        identifier2 = ARROW_UP;
+                                    }
 
-                                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, j + l + 1, i + m, 7, 5);
+                                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, j + l + 1, i + m, 7, 5);
+                                }
                             }
                         }
                     }
-                }
-            );
+                );
+        }
     }
 }
 

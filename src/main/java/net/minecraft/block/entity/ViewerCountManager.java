@@ -75,7 +75,9 @@ public abstract class ViewerCountManager {
     }
 
     private boolean method_72654(Entity entity, BlockPos blockPos) {
-        return entity instanceof ContainerUser containerUser ? containerUser.isViewingContainerAt(this, blockPos) : false;
+        return entity instanceof ContainerUser containerUser && !containerUser.asLivingEntity().isSpectator()
+            ? containerUser.isViewingContainerAt(this, blockPos)
+            : false;
     }
 
     public void updateViewerCount(World world, BlockPos pos, BlockState state) {

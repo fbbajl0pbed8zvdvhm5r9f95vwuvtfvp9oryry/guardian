@@ -159,7 +159,7 @@ public class AccessibilityOnboardingScreen extends Screen {
     }
 
     @Override
-    protected boolean method_72798() {
+    protected boolean allowRotatingPanorama() {
         return false;
     }
 

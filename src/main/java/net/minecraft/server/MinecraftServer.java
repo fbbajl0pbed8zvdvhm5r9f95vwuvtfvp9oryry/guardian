@@ -197,7 +197,7 @@ import org.slf4j.Logger;
  * @see net.minecraft.server.dedicated.MinecraftDedicatedServer
  * @see net.minecraft.server.integrated.IntegratedServer
  */
-public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask> implements QueryableServer, ChunkErrorHandler, CommandOutput {
+public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask> implements QueryableServer, CommandOutput, ChunkErrorHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String VANILLA = "vanilla";
     private static final float field_33212 = 0.8F;
@@ -1361,7 +1361,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     private void sendDifficulty(ServerPlayerEntity player) {
-        WorldProperties worldProperties = player.getWorld().getLevelProperties();
+        WorldProperties worldProperties = player.getEntityWorld().getLevelProperties();
         player.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
     }
 

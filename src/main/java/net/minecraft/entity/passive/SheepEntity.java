@@ -88,7 +88,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
 
     @Override
     public void tickMovement() {
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             this.eatGrassTimer = Math.max(0, this.eatGrassTimer - 1);
         }
 
@@ -137,10 +137,10 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (itemStack.isOf(Items.SHEARS)) {
-            if (this.getWorld() instanceof ServerWorld serverWorld && this.isShearable()) {
+            if (this.getEntityWorld() instanceof ServerWorld serverWorld && this.isShearable()) {
                 this.sheared(serverWorld, SoundCategory.PLAYERS, itemStack);
                 this.emitGameEvent(GameEvent.SHEAR, player);
-                itemStack.damage(1, player, getSlotForHand(hand));
+                itemStack.damage(1, player, hand.method_73186());
                 return ActionResult.SUCCESS_SERVER;
             } else {
                 return ActionResult.CONSUME;

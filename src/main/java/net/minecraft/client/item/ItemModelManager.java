@@ -28,11 +28,11 @@ public class ItemModelManager {
     }
 
     public void updateForLivingEntity(ItemRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, LivingEntity entity) {
-        this.clearAndUpdate(renderState, stack, displayContext, entity.getWorld(), entity, entity.getId() + displayContext.ordinal());
+        this.clearAndUpdate(renderState, stack, displayContext, entity.getEntityWorld(), entity, entity.getId() + displayContext.ordinal());
     }
 
     public void updateForNonLivingEntity(ItemRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, Entity entity) {
-        this.clearAndUpdate(renderState, stack, displayContext, entity.getWorld(), null, entity.getId());
+        this.clearAndUpdate(renderState, stack, displayContext, entity.getEntityWorld(), null, entity.getId());
     }
 
     public void clearAndUpdate(

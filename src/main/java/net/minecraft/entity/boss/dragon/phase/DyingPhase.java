@@ -25,7 +25,7 @@ public class DyingPhase extends AbstractPhase {
             float g = (this.dragon.getRandom().nextFloat() - 0.5F) * 4.0F;
             float h = (this.dragon.getRandom().nextFloat() - 0.5F) * 8.0F;
             this.dragon
-                .getWorld()
+                .getEntityWorld()
                 .addParticleClient(ParticleTypes.EXPLOSION_EMITTER, this.dragon.getX() + f, this.dragon.getY() + 2.0 + g, this.dragon.getZ() + h, 0.0, 0.0, 0.0);
         }
     }

@@ -1,5 +1,7 @@
 package net.minecraft.util;
 
+import net.minecraft.entity.EquipmentSlot;
+
 /**
  * An enum representing an entity's hand.
  * 
@@ -9,5 +11,9 @@ package net.minecraft.util;
 public enum Hand {
     MAIN_HAND,
     OFF_HAND;
+
+    public EquipmentSlot method_73186() {
+        return this == MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+    }
 }
 

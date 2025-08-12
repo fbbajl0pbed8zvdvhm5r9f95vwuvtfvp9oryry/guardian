@@ -113,7 +113,7 @@ public class TadpoleEntity extends FishEntity {
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.setTadpoleAge(this.tadpoleAge + 1);
         }
     }
@@ -203,7 +203,7 @@ public class TadpoleEntity extends FishEntity {
     private void eatSlimeBall(PlayerEntity player, ItemStack stack) {
         this.decrementItem(player, stack);
         this.increaseAge(PassiveEntity.toGrowUpAge(this.getTicksUntilGrowth()));
-        this.getWorld()
+        this.getEntityWorld()
             .addParticleClient(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
     }
 
@@ -227,9 +227,9 @@ public class TadpoleEntity extends FishEntity {
     }
 
     private void growUp() {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.convertTo(EntityType.FROG, EntityConversionContext.create(this, false, false), frog -> {
-                frog.initialize(serverWorld, this.getWorld().getLocalDifficulty(frog.getBlockPos()), SpawnReason.CONVERSION, null);
+                frog.initialize(serverWorld, this.getEntityWorld().getLocalDifficulty(frog.getBlockPos()), SpawnReason.CONVERSION, null);
                 frog.setPersistent();
                 frog.recalculateDimensions(this.getDimensions(this.getPose()));
                 this.playSound(SoundEvents.ENTITY_TADPOLE_GROW_UP, 0.15F, 1.0F);

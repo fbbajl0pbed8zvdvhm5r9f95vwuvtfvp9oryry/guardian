@@ -10,6 +10,7 @@ import java.net.URL;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,7 @@ import net.minecraft.client.option.ServerList;
 import net.minecraft.client.resource.server.ServerResourcePackLoader;
 import net.minecraft.client.session.telemetry.WorldSession;
 import net.minecraft.dialog.type.Dialog;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.NetworkThreadUtils;
@@ -46,6 +48,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.UnknownCustomPayload;
 import net.minecraft.network.packet.c2s.common.CommonPongC2SPacket;
 import net.minecraft.network.packet.c2s.common.CookieResponseC2SPacket;
+import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
 import net.minecraft.network.packet.s2c.common.ClearDialogS2CPacket;
@@ -91,6 +94,8 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     protected final Map<Identifier, byte[]> serverCookies;
     protected Map<String, String> customReportDetails;
     private ServerLinks serverLinks;
+    protected final Map<UUID, PlayerListEntry> seenPlayers;
+    protected boolean seenInsecureChatWarning;
 
     protected ClientCommonNetworkHandler(MinecraftClient client, ClientConnection connection, ClientConnectionState connectionState) {
         this.client = client;
@@ -102,6 +107,8 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
         this.serverCookies = connectionState.serverCookies();
         this.customReportDetails = connectionState.customReportDetails();
         this.serverLinks = connectionState.serverLinks();
+        this.seenPlayers = new HashMap<>(connectionState.seenPlayers());
+        this.seenInsecureChatWarning = connectionState.seenInsecureChatWarning();
     }
 
     public ServerLinks getServerLinks() {
@@ -322,7 +329,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
             serverAddress,
             this.serverInfo,
             false,
-            new CookieStorage(this.serverCookies)
+            new CookieStorage(this.serverCookies, this.seenPlayers, this.seenInsecureChatWarning)
         );
     }
 
@@ -394,6 +401,24 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
             : new ClientCommonNetworkHandler.ConfirmServerResourcePackScreen(
                 this.client, screen, List.of(new ClientCommonNetworkHandler.ConfirmServerResourcePackScreen.Pack(id, url, hash)), required, prompt
             );
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected abstract class CommonDialogNetworkAccess implements DialogNetworkAccess {
+        @Override
+        public void showDialog(RegistryEntry<Dialog> dialog, @Nullable Screen afterActionScreen) {
+            ClientCommonNetworkHandler.this.showDialog(dialog, this, afterActionScreen);
+        }
+
+        @Override
+        public void sendCustomClickActionPacket(Identifier id, Optional<NbtElement> payload) {
+            ClientCommonNetworkHandler.this.sendPacket(new CustomClickActionC2SPacket(id, payload));
+        }
+
+        @Override
+        public ServerLinks getServerLinks() {
+            return ClientCommonNetworkHandler.this.getServerLinks();
+        }
     }
 
     @Environment(EnvType.CLIENT)

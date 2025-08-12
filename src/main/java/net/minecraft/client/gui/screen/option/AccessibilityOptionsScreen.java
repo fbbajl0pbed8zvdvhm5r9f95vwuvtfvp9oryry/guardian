@@ -91,7 +91,7 @@ public class AccessibilityOptionsScreen extends GameOptionsScreen {
     }
 
     @Override
-    protected boolean method_72798() {
+    protected boolean allowRotatingPanorama() {
         return !(this.parent instanceof AccessibilityOnboardingScreen);
     }
 

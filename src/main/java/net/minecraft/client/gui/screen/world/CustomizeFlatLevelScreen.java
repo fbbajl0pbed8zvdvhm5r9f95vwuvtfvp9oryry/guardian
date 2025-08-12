@@ -230,9 +230,9 @@ public class CustomizeFlatLevelScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
                 SuperflatLayersListWidget.this.setSelected(this);
-                return super.mouseClicked(mouseX, mouseY, button, bl);
+                return super.mouseClicked(mouseX, mouseY, button, doubleClick);
             }
 
             private void renderIcon(DrawContext context, int x, int y, ItemStack iconItem) {

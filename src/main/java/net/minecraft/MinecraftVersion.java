@@ -23,7 +23,7 @@ public class MinecraftVersion {
 
     public static GameVersion method_73081(String string, String string2, boolean bl) {
         return new GameVersion.Impl(
-            string, string2, new SaveVersion(4536, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(65, 1), PackVersion.of(83, 0), new Date(), bl
+            string, string2, new SaveVersion(4538, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(65, 2), PackVersion.of(83, 1), new Date(), bl
         );
     }
 

@@ -639,7 +639,7 @@ public final class ItemStack implements ComponentHolder {
 
     public void damage(int amount, PlayerEntity player) {
         if (player instanceof ServerPlayerEntity serverPlayerEntity) {
-            int i = this.calculateDamage(amount, serverPlayerEntity.getWorld(), serverPlayerEntity);
+            int i = this.calculateDamage(amount, serverPlayerEntity.getEntityWorld(), serverPlayerEntity);
             if (i == 0) {
                 return;
             }
@@ -650,7 +650,7 @@ public final class ItemStack implements ComponentHolder {
     }
 
     public void damage(int amount, LivingEntity entity, Hand hand) {
-        this.damage(amount, entity, LivingEntity.getSlotForHand(hand));
+        this.damage(amount, entity, hand.method_73186());
     }
 
     /**
@@ -671,7 +671,7 @@ public final class ItemStack implements ComponentHolder {
      * @param slot the slot in which the stack is held
      */
     public void damage(int amount, LivingEntity entity, EquipmentSlot slot) {
-        if (entity.getWorld() instanceof ServerWorld serverWorld) {
+        if (entity.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.damage(
                 amount,
                 serverWorld,
@@ -1194,7 +1194,7 @@ public final class ItemStack implements ComponentHolder {
             }
         }
 
-        if (player != null && !this.getItem().isEnabled(player.getWorld().getEnabledFeatures())) {
+        if (player != null && !this.getItem().isEnabled(player.getEntityWorld().getEnabledFeatures())) {
             textConsumer.accept(DISABLED_TEXT);
         }
 

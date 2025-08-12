@@ -70,7 +70,7 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
         this.targetEntity = getServerWorld(this.mob)
             .getClosestEntity(
                 this.mob
-                    .getWorld()
+                    .getEntityWorld()
                     .getEntitiesByClass(this.classToFleeFrom, this.mob.getBoundingBox().expand(this.fleeDistance, 3.0, this.fleeDistance), livingEntity -> true),
                 this.withinRangePredicate,
                 this.mob,
@@ -82,7 +82,7 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
             return false;
         }
 
-        Vec3d vec3d = NoPenaltyTargeting.findFrom(this.mob, 16, 7, this.targetEntity.comp_4424());
+        Vec3d vec3d = NoPenaltyTargeting.findFrom(this.mob, 16, 7, this.targetEntity.getPos());
         if (vec3d == null) {
             return false;
         }

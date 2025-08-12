@@ -74,10 +74,10 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
      * If close enough, it will fly directly towards it, otherwise, it will fly upwards, in the direction of the BlockPos.
      */
     public void initTargetPos(Vec3d pos) {
-        Vec3d vec3d = pos.subtract(this.comp_4424());
+        Vec3d vec3d = pos.subtract(this.getPos());
         double d = vec3d.horizontalLength();
         if (d > 12.0) {
-            this.targetPos = this.comp_4424().add(vec3d.x / d * 12.0, 8.0, vec3d.z / d * 12.0);
+            this.targetPos = this.getPos().add(vec3d.x / d * 12.0, 8.0, vec3d.z / d * 12.0);
         } else {
             this.targetPos = pos;
         }
@@ -89,26 +89,26 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
     @Override
     public void tick() {
         super.tick();
-        Vec3d vec3d = this.comp_4424().add(this.getVelocity());
-        if (!this.getWorld().isClient() && this.targetPos != null) {
+        Vec3d vec3d = this.getPos().add(this.getVelocity());
+        if (!this.getEntityWorld().isClient() && this.targetPos != null) {
             this.setVelocity(updateVelocity(this.getVelocity(), vec3d, this.targetPos));
         }
 
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             Vec3d vec3d2 = vec3d.subtract(this.getVelocity().multiply(0.25));
             this.addParticles(vec3d2, this.getVelocity());
         }
 
         this.setPosition(vec3d);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.lifespan++;
-            if (this.lifespan > 80 && !this.getWorld().isClient()) {
+            if (this.lifespan > 80 && !this.getEntityWorld().isClient()) {
                 this.playSound(SoundEvents.ENTITY_ENDER_EYE_DEATH, 1.0F, 1.0F);
                 this.discard();
                 if (this.dropsItem) {
-                    this.getWorld().spawnEntity(new ItemEntity(this.getWorld(), this.getX(), this.getY(), this.getZ(), this.getStack()));
+                    this.getEntityWorld().spawnEntity(new ItemEntity(this.getEntityWorld(), this.getX(), this.getY(), this.getZ(), this.getStack()));
                 } else {
-                    this.getWorld().syncWorldEvent(WorldEvents.EYE_OF_ENDER_BREAKS, this.getBlockPos(), 0);
+                    this.getEntityWorld().syncWorldEvent(WorldEvents.EYE_OF_ENDER_BREAKS, this.getBlockPos(), 0);
                 }
             }
         }
@@ -117,10 +117,10 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
     private void addParticles(Vec3d pos, Vec3d velocity) {
         if (this.isTouchingWater()) {
             for (int i = 0; i < 4; i++) {
-                this.getWorld().addParticleClient(ParticleTypes.BUBBLE, pos.x, pos.y, pos.z, velocity.x, velocity.y, velocity.z);
+                this.getEntityWorld().addParticleClient(ParticleTypes.BUBBLE, pos.x, pos.y, pos.z, velocity.x, velocity.y, velocity.z);
             }
         } else {
-            this.getWorld()
+            this.getEntityWorld()
                 .addParticleClient(
                     ParticleTypes.PORTAL,
                     pos.x + this.random.nextDouble() * 0.6 - 0.3,

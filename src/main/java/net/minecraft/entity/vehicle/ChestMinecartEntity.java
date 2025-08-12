@@ -57,13 +57,13 @@ public class ChestMinecartEntity extends StorageMinecartEntity {
 
     @Override
     public void onClose(ContainerUser user) {
-        this.getWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.comp_4424(), GameEvent.Emitter.of(user.asLivingEntity()));
+        this.getEntityWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.getPos(), GameEvent.Emitter.of(user.asLivingEntity()));
     }
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
         ActionResult actionResult = this.open(player);
-        if (actionResult.isAccepted() && player.getWorld() instanceof ServerWorld serverWorld) {
+        if (actionResult.isAccepted() && player.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.emitGameEvent(GameEvent.CONTAINER_OPEN, player);
             PiglinBrain.onGuardedBlockInteracted(serverWorld, player, true);
         }

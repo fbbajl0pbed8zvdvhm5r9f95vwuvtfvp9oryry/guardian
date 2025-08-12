@@ -206,7 +206,7 @@ public class Raid {
     private Predicate<ServerPlayerEntity> isInRaidDistance() {
         return player -> {
             BlockPos blockPos = player.getBlockPos();
-            return player.isAlive() && player.getWorld().getRaidAt(blockPos) == this;
+            return player.isAlive() && player.getEntityWorld().getRaidAt(blockPos) == this;
         };
     }
 
@@ -447,7 +447,7 @@ public class Raid {
             for (RaiderEntity raiderEntity : set2) {
                 BlockPos blockPos = raiderEntity.getBlockPos();
                 if (raiderEntity.isRemoved()
-                    || raiderEntity.getWorld().getRegistryKey() != world.getRegistryKey()
+                    || raiderEntity.getEntityWorld().getRegistryKey() != world.getRegistryKey()
                     || this.center.getSquaredDistance(blockPos) >= 12544.0) {
                     set.add(raiderEntity);
                 } else if (raiderEntity.age > 600) {
@@ -481,7 +481,7 @@ public class Raid {
         long l = this.random.nextLong();
 
         for (ServerPlayerEntity serverPlayerEntity : world.getPlayers()) {
-            Vec3d vec3d = serverPlayerEntity.comp_4424();
+            Vec3d vec3d = serverPlayerEntity.getPos();
             Vec3d vec3d2 = Vec3d.ofCenter(pos);
             double d = Math.sqrt((vec3d2.x - vec3d.x) * (vec3d2.x - vec3d.x) + (vec3d2.z - vec3d.z) * (vec3d2.z - vec3d.z));
             double e = vec3d.x + 13.0 / d * (vec3d2.x - vec3d.x);

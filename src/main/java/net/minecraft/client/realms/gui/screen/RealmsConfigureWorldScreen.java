@@ -229,6 +229,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 }
             }
 
+            int i = -1;
+            if (this.tabNavigation != null) {
+                i = this.tabNavigation.getTabs().indexOf(this.tabManager.getCurrentTab());
+            }
+
             if (this.tabNavigation != null) {
                 this.remove(this.tabNavigation);
             }
@@ -241,8 +246,12 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                     new RealmsSettingsTab(this, this.client, this.server, this.regions)
                 )
                 .build();
+            this.setFocused(this.tabNavigation);
+            if (i != -1) {
+                this.tabNavigation.selectTab(i, false);
+            }
+
             this.addDrawableChild(this.tabNavigation);
-            this.tabNavigation.selectTab(0, false);
             this.tabNavigation.setTabActive(3, !this.server.expired);
             if (this.server.expired) {
                 this.tabNavigation.setTabTooltip(3, Tooltip.of(Text.translatable("mco.configure.world.settings.expired")));

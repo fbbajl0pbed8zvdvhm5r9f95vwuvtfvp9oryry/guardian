@@ -205,7 +205,15 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
             .add(Items.LEATHER_BOOTS, Items.LEATHER_LEGGINGS, Items.LEATHER_CHESTPLATE, Items.LEATHER_HELMET, Items.LEATHER_HORSE_ARMOR);
         this.builder(ItemTags.AXOLOTL_FOOD).add(Items.TROPICAL_FISH_BUCKET);
         this.builder(ItemTags.CLUSTER_MAX_HARVESTABLES)
-            .add(Items.DIAMOND_PICKAXE, Items.GOLDEN_PICKAXE, Items.IRON_PICKAXE, Items.NETHERITE_PICKAXE, Items.STONE_PICKAXE, Items.WOODEN_PICKAXE);
+            .add(
+                Items.DIAMOND_PICKAXE,
+                Items.GOLDEN_PICKAXE,
+                Items.IRON_PICKAXE,
+                Items.NETHERITE_PICKAXE,
+                Items.STONE_PICKAXE,
+                Items.WOODEN_PICKAXE,
+                Items.COPPER_PICKAXE
+            );
         this.builder(ItemTags.COMPASSES).add(Items.COMPASS).add(Items.RECOVERY_COMPASS);
         this.builder(ItemTags.CREEPER_IGNITERS).add(Items.FLINT_AND_STEEL).add(Items.FIRE_CHARGE);
         this.builder(ItemTags.SWORDS)
@@ -492,6 +500,7 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
         this.builder(ItemTags.GOAT_FOOD).add(Items.WHEAT);
         this.builder(ItemTags.MAP_INVISIBILITY_EQUIPMENT).add(Items.CARVED_PUMPKIN);
         this.builder(ItemTags.GAZE_DISGUISE_EQUIPMENT).add(Items.CARVED_PUMPKIN);
+        this.builder(ItemTags.SHEARABLE_FROM_COPPER_GOLEM).add(Items.POPPY);
     }
 
     static class ItemTagBuilder implements ProvidedTagBuilder<Block, Block> {

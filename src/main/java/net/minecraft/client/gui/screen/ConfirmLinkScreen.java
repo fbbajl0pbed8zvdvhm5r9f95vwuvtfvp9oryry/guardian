@@ -16,7 +16,6 @@ import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmLinkScreen extends ConfirmScreen {
-    private static final Text COPY = Text.translatable("chat.copy");
     private static final Text WARNING = Text.translatable("chat.link.warning").withColor(Colors.LIGHT_PINK);
     private static final int field_61000 = 100;
     private final String link;
@@ -64,7 +63,7 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     @Override
     protected void addButtons(DirectionalLayoutWidget layout) {
         this.yesButton = layout.add(ButtonWidget.builder(this.yesText, button -> this.callback.accept(true)).width(100).build());
-        layout.add(ButtonWidget.builder(COPY, button -> {
+        layout.add(ButtonWidget.builder(ScreenTexts.COPY, button -> {
             this.copyToClipboard();
             this.callback.accept(false);
         }).width(100).build());

@@ -36,10 +36,10 @@ public class BreezeSlideTowardsTargetTask extends MultiTickTask<BreezeEntity> {
     protected void run(ServerWorld serverWorld, BreezeEntity breezeEntity, long l) {
         LivingEntity livingEntity = breezeEntity.getBrain().getOptionalRegisteredMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
         if (livingEntity != null) {
-            boolean bl = breezeEntity.isWithinShortRange(livingEntity.comp_4424());
+            boolean bl = breezeEntity.isWithinShortRange(livingEntity.getPos());
             Vec3d vec3d = null;
             if (bl) {
-                Vec3d vec3d2 = NoPenaltyTargeting.findFrom(breezeEntity, 5, 5, livingEntity.comp_4424());
+                Vec3d vec3d2 = NoPenaltyTargeting.findFrom(breezeEntity, 5, 5, livingEntity.getPos());
                 if (vec3d2 != null
                     && BreezeMovementUtil.canMoveTo(breezeEntity, vec3d2)
                     && livingEntity.squaredDistanceTo(vec3d2.x, vec3d2.y, vec3d2.z) > livingEntity.squaredDistanceTo(breezeEntity)) {
@@ -58,10 +58,10 @@ public class BreezeSlideTowardsTargetTask extends MultiTickTask<BreezeEntity> {
     }
 
     private static Vec3d getRandomPosInMediumRange(BreezeEntity breeze, LivingEntity target) {
-        Vec3d vec3d = target.comp_4424().subtract(breeze.comp_4424());
+        Vec3d vec3d = target.getPos().subtract(breeze.getPos());
         double d = vec3d.length() - MathHelper.lerp(breeze.getRandom().nextDouble(), 8.0, 4.0);
         Vec3d vec3d2 = vec3d.normalize().multiply(d, d, d);
-        return breeze.comp_4424().add(vec3d2);
+        return breeze.getPos().add(vec3d2);
     }
 }
 

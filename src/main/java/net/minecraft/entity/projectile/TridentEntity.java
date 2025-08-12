@@ -66,19 +66,19 @@ public class TridentEntity extends PersistentProjectileEntity {
         int i = this.dataTracker.get(LOYALTY);
         if (i > 0 && (this.dealtDamage || this.isNoClip()) && entity != null) {
             if (!this.isOwnerAlive()) {
-                if (this.getWorld() instanceof ServerWorld serverWorld && this.pickupType == PersistentProjectileEntity.PickupPermission.ALLOWED) {
+                if (this.getEntityWorld() instanceof ServerWorld serverWorld && this.pickupType == PersistentProjectileEntity.PickupPermission.ALLOWED) {
                     this.dropStack(serverWorld, this.asItemStack(), 0.1F);
                 }
 
                 this.discard();
             } else {
-                if (!(entity instanceof PlayerEntity) && this.comp_4424().distanceTo(entity.getEyePos()) < entity.getWidth() + 1.0) {
+                if (!(entity instanceof PlayerEntity) && this.getPos().distanceTo(entity.getEyePos()) < entity.getWidth() + 1.0) {
                     this.discard();
                     return;
                 }
 
                 this.setNoClip(true);
-                Vec3d vec3d = entity.getEyePos().subtract(this.comp_4424());
+                Vec3d vec3d = entity.getEyePos().subtract(this.getPos());
                 this.setPos(this.getX(), this.getY() + vec3d.y * 0.015 * i, this.getZ());
                 double d = 0.05 * i;
                 this.setVelocity(this.getVelocity().multiply(0.95).add(vec3d.normalize().multiply(d)));
@@ -114,7 +114,7 @@ public class TridentEntity extends PersistentProjectileEntity {
         float f = 8.0F;
         Entity entity2 = this.getOwner();
         DamageSource damageSource = this.getDamageSources().trident(this, entity2 == null ? this : entity2);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             f = EnchantmentHelper.getDamage(serverWorld, this.getWeaponStack(), entity, damageSource, f);
         }
 
@@ -124,7 +124,7 @@ public class TridentEntity extends PersistentProjectileEntity {
                 return;
             }
 
-            if (this.getWorld() instanceof ServerWorld serverWorld2) {
+            if (this.getEntityWorld() instanceof ServerWorld serverWorld2) {
                 EnchantmentHelper.onTargetDamaged(serverWorld2, entity, damageSource, this.getWeaponStack(), item -> this.kill(serverWorld2));
             }
 
@@ -195,7 +195,7 @@ public class TridentEntity extends PersistentProjectileEntity {
     }
 
     private byte getLoyalty(ItemStack stack) {
-        return this.getWorld() instanceof ServerWorld serverWorld
+        return this.getEntityWorld() instanceof ServerWorld serverWorld
             ? (byte)MathHelper.clamp(EnchantmentHelper.getTridentReturnAcceleration(serverWorld, stack, this), 0, 127)
             : 0;
     }

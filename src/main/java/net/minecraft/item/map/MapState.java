@@ -220,9 +220,9 @@ public class MapState extends PersistentState {
             PlayerEntity playerEntity = playerUpdateTracker2.player;
             String string = playerEntity.getName().getString();
             if (!playerEntity.isRemoved() && (playerEntity.getInventory().contains(predicate) || stack.isInFrame())) {
-                if (!stack.isInFrame() && playerEntity.getWorld().getRegistryKey() == this.dimension && this.showDecorations) {
+                if (!stack.isInFrame() && playerEntity.getEntityWorld().getRegistryKey() == this.dimension && this.showDecorations) {
                     this.addDecoration(
-                        MapDecorationTypes.PLAYER, playerEntity.getWorld(), string, playerEntity.getX(), playerEntity.getZ(), playerEntity.getYaw(), null
+                        MapDecorationTypes.PLAYER, playerEntity.getEntityWorld(), string, playerEntity.getX(), playerEntity.getZ(), playerEntity.getYaw(), null
                     );
                 }
             } else {
@@ -249,7 +249,7 @@ public class MapState extends PersistentState {
             );
             this.addDecoration(
                 MapDecorationTypes.FRAME,
-                player.getWorld(),
+                player.getEntityWorld(),
                 getFrameDecorationKey(itemFrameEntity.getId()),
                 blockPos.getX(),
                 blockPos.getZ(),
@@ -266,7 +266,7 @@ public class MapState extends PersistentState {
         if (!this.decorations.keySet().containsAll(mapDecorationsComponent.decorations().keySet())) {
             mapDecorationsComponent.decorations().forEach((id, decoration) -> {
                 if (!this.decorations.containsKey(id)) {
-                    this.addDecoration(decoration.type(), player.getWorld(), id, decoration.x(), decoration.z(), decoration.rotation(), null);
+                    this.addDecoration(decoration.type(), player.getEntityWorld(), id, decoration.x(), decoration.z(), decoration.rotation(), null);
                 }
             });
         }

@@ -70,8 +70,8 @@ public abstract class SchoolingFishEntity extends FishEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.hasOtherFishInGroup() && this.getWorld().random.nextInt(200) == 1) {
-            List<? extends FishEntity> list = this.getWorld()
+        if (this.hasOtherFishInGroup() && this.getEntityWorld().random.nextInt(200) == 1) {
+            List<? extends FishEntity> list = this.getEntityWorld()
                 .getNonSpectatingEntities((Class<? extends FishEntity>)this.getClass(), this.getBoundingBox().expand(8.0, 8.0, 8.0));
             if (list.size() <= 1) {
                 this.groupSize = 1;

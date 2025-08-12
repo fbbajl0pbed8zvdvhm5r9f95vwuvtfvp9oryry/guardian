@@ -158,13 +158,13 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
     }
 
     public void updateAttackType() {
-        if (this.getWorld() != null && !this.getWorld().isClient()) {
+        if (this.getEntityWorld() != null && !this.getEntityWorld().isClient()) {
             this.goalSelector.remove(this.meleeAttackGoal);
             this.goalSelector.remove(this.bowAttackGoal);
             ItemStack itemStack = this.getStackInHand(ProjectileUtil.getHandPossiblyHolding(this, Items.BOW));
             if (itemStack.isOf(Items.BOW)) {
                 int i = this.getHardAttackInterval();
-                if (this.getWorld().getDifficulty() != Difficulty.HARD) {
+                if (this.getEntityWorld().getDifficulty() != Difficulty.HARD) {
                     i = this.getRegularAttackInterval();
                 }
 
@@ -193,7 +193,7 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
         double e = target.getBodyY(0.3333333333333333) - persistentProjectileEntity.getY();
         double f = target.getZ() - this.getZ();
         double g = Math.sqrt(d * d + f * f);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             ProjectileEntity.spawnWithVelocity(
                 persistentProjectileEntity, serverWorld, itemStack2, d, e + g * 0.2F, f, 1.6F, 14 - serverWorld.getDifficulty().getId() * 4
             );
@@ -225,7 +225,7 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
     @Override
     public void onEquipStack(EquipmentSlot slot, ItemStack oldStack, ItemStack newStack) {
         super.onEquipStack(slot, oldStack, newStack);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.updateAttackType();
         }
     }

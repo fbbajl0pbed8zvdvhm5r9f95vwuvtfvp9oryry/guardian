@@ -23,7 +23,7 @@ public class EntityLookTarget implements LookTarget {
 
     @Override
     public Vec3d getPos() {
-        return this.useEyeHeight ? this.entity.comp_4424().add(0.0, this.entity.getStandingEyeHeight(), 0.0) : this.entity.comp_4424();
+        return this.useEyeHeight ? this.entity.getPos().add(0.0, this.entity.getStandingEyeHeight(), 0.0) : this.entity.getPos();
     }
 
     @Override

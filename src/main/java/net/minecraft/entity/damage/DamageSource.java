@@ -110,7 +110,7 @@ public class DamageSource {
         if (this.position != null) {
             return this.position;
         } else {
-            return this.source != null ? this.source.comp_4424() : null;
+            return this.source != null ? this.source.getPos() : null;
         }
     }
 

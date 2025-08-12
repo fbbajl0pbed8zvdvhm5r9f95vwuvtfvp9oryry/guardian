@@ -10,6 +10,7 @@ import net.minecraft.block.OperatorBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.player.PlayerAbilities;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
@@ -34,6 +35,7 @@ public class ServerPlayerInteractionManager {
     private GameMode gameMode = GameMode.DEFAULT;
     @Nullable
     private GameMode previousGameMode;
+    private boolean field_61979;
     private boolean mining;
     private int startMiningTime;
     private BlockPos miningPos = BlockPos.ORIGIN;
@@ -45,7 +47,7 @@ public class ServerPlayerInteractionManager {
 
     public ServerPlayerInteractionManager(ServerPlayerEntity player) {
         this.player = player;
-        this.world = player.getWorld();
+        this.world = player.getEntityWorld();
     }
 
     /**
@@ -58,7 +60,7 @@ public class ServerPlayerInteractionManager {
             return false;
         }
 
-        this.setGameMode(gameMode, this.previousGameMode);
+        this.setGameMode(gameMode, this.gameMode);
         this.player.sendAbilitiesUpdate();
         this.world.getServer().getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_GAME_MODE, this.player));
         this.world.updateSleepingPlayers();
@@ -72,7 +74,10 @@ public class ServerPlayerInteractionManager {
     protected void setGameMode(GameMode gameMode, @Nullable GameMode previousGameMode) {
         this.previousGameMode = previousGameMode;
         this.gameMode = gameMode;
-        gameMode.setAbilities(this.player.getAbilities());
+        PlayerAbilities playerAbilities = this.player.getAbilities();
+        boolean bl = playerAbilities.flying;
+        gameMode.method_73194(playerAbilities, this.field_61979);
+        this.field_61979 = bl;
     }
 
     public GameMode getGameMode() {
@@ -119,7 +124,7 @@ public class ServerPlayerInteractionManager {
 
     private float continueMining(BlockState state, BlockPos pos, int failedStartMiningTime) {
         int i = this.tickCounter - failedStartMiningTime;
-        float f = state.calcBlockBreakingDelta(this.player, this.player.getWorld(), pos) * (i + 1);
+        float f = state.calcBlockBreakingDelta(this.player, this.player.getEntityWorld(), pos) * (i + 1);
         int j = (int)(f * 10.0F);
         if (j != this.blockBreakingProgress) {
             this.world.setBlockBreakingInfo(this.player.getId(), pos, j);
@@ -172,7 +177,7 @@ public class ServerPlayerInteractionManager {
                         item -> this.player.sendEquipmentBreakStatus(item, EquipmentSlot.MAINHAND)
                     );
                     blockState.onBlockBreakStart(this.world, pos, this.player);
-                    f = blockState.calcBlockBreakingDelta(this.player, this.player.getWorld(), pos);
+                    f = blockState.calcBlockBreakingDelta(this.player, this.player.getEntityWorld(), pos);
                 }
 
                 if (!blockState.isAir() && f >= 1.0F) {
@@ -195,7 +200,7 @@ public class ServerPlayerInteractionManager {
                     int j = this.tickCounter - this.startMiningTime;
                     BlockState blockState2 = this.world.getBlockState(pos);
                     if (!blockState2.isAir()) {
-                        float g = blockState2.calcBlockBreakingDelta(this.player, this.player.getWorld(), pos) * (j + 1);
+                        float g = blockState2.calcBlockBreakingDelta(this.player, this.player.getEntityWorld(), pos) * (j + 1);
                         if (g >= 0.7F) {
                             this.mining = false;
                             this.world.setBlockBreakingInfo(this.player.getId(), pos, -1);

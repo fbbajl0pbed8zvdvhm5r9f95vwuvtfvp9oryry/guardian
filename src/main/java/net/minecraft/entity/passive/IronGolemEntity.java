@@ -129,8 +129,8 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
             this.lookingAtVillagerTicksLeft--;
         }
 
-        if (!this.getWorld().isClient()) {
-            this.tickAngerLogic((ServerWorld)this.getWorld(), true);
+        if (!this.getEntityWorld().isClient()) {
+            this.tickAngerLogic((ServerWorld)this.getEntityWorld(), true);
         }
     }
 
@@ -159,7 +159,7 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
         this.setPlayerCreated(view.getBoolean("PlayerCreated", false));
-        this.readAngerFromData(this.getWorld(), view);
+        this.readAngerFromData(this.getEntityWorld(), view);
     }
 
     @Override
@@ -247,10 +247,10 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
     public void setLookingAtVillager(boolean lookingAtVillager) {
         if (lookingAtVillager) {
             this.lookingAtVillagerTicksLeft = 400;
-            this.getWorld().sendEntityStatus(this, EntityStatuses.LOOK_AT_VILLAGER);
+            this.getEntityWorld().sendEntityStatus(this, EntityStatuses.LOOK_AT_VILLAGER);
         } else {
             this.lookingAtVillagerTicksLeft = 0;
-            this.getWorld().sendEntityStatus(this, EntityStatuses.STOP_LOOKING_AT_VILLAGER);
+            this.getEntityWorld().sendEntityStatus(this, EntityStatuses.STOP_LOOKING_AT_VILLAGER);
         }
     }
 

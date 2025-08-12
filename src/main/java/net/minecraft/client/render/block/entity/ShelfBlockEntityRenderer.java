@@ -12,7 +12,7 @@ import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
@@ -20,6 +20,7 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
     private static final float field_61792 = 0.25F;
+    private static final float field_62046 = -0.125F;
     private final ItemRenderer itemRenderer;
 
     public ShelfBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
@@ -32,12 +33,12 @@ public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockE
         Direction direction = shelfBlockEntity.getCachedState().get(ShelfBlock.FACING);
         DefaultedList<ItemStack> defaultedList = shelfBlockEntity.getHeldStacks();
         int k = HashCommon.long2int(shelfBlockEntity.getPos().asLong());
-        float g = direction.getAxis().isHorizontal() ? 180.0F - direction.getPositiveHorizontalDegrees() : 180.0F;
+        float g = direction.getAxis().isHorizontal() ? -direction.getPositiveHorizontalDegrees() : 180.0F;
 
         for (int l = 0; l < defaultedList.size(); l++) {
             ItemStack itemStack = defaultedList.get(l);
             if (!itemStack.isEmpty()) {
-                this.renderItem(shelfBlockEntity, matrixStack, vertexConsumerProvider, i, j, l, shelfBlockEntity.getPos(), direction, g, itemStack, k);
+                this.renderItem(shelfBlockEntity, matrixStack, vertexConsumerProvider, i, j, l, g, itemStack, k);
             }
         }
     }
@@ -49,24 +50,34 @@ public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockE
         int light,
         int overlay,
         int itemIndex,
-        BlockPos pos,
-        Direction facing,
-        float horizontalRotationDegrees,
-        ItemStack stack,
-        int seed
+        float f,
+        ItemStack itemStack,
+        int i
     ) {
-        float f = (1 - itemIndex) * 0.3125F;
-        Vec3d vec3d = new Vec3d(f, -0.25, 0.25);
+        float g = (itemIndex - 1) * 0.3125F;
+        Boolean boolean_ = entity.getCachedState().get(ShelfBlock.field_61997, false);
+        Vec3d vec3d = new Vec3d(g, boolean_ ? -0.125 : 0.0, -0.25);
         matrices.push();
         matrices.translate(0.5F, 0.5F, 0.5F);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(horizontalRotationDegrees));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f));
         matrices.translate(vec3d);
         matrices.scale(0.25F, 0.25F, 0.25F);
-        Vec3d vec3d2 = pos.toCenterPos().add(vec3d.rotateY(horizontalRotationDegrees * (float) (Math.PI / 180.0)));
-        HeldItemContext heldItemContext = HeldItemContext.of(vec3d2, facing.getOpposite(), entity.getWorld());
+        if (!boolean_) {
+            Box box = this.itemRenderer.method_73248(itemStack, ItemDisplayContext.ON_SHELF, entity.getWorld(), entity, i + itemIndex);
+            matrices.translate(0.0, -(box.minY + box.maxY) / 2.0, 0.0);
+        }
+
         this.itemRenderer
-            .renderItemOffsetUpward(
-                heldItemContext, stack, ItemDisplayContext.FIXED, matrices, vertexConsumers, entity.getWorld(), light, overlay, seed + itemIndex
+            .renderItem(
+                HeldItemContext.method_73190(entity, vec3d.rotateY(f * (float) (Math.PI / 180.0))),
+                itemStack,
+                ItemDisplayContext.ON_SHELF,
+                matrices,
+                vertexConsumers,
+                entity.getWorld(),
+                light,
+                overlay,
+                i + itemIndex
             );
         matrices.pop();
     }

@@ -66,7 +66,7 @@ public abstract class AbstractCraftingScreenHandler extends AbstractRecipeScreen
                         return entry.value()
                             .matches(
                                 AbstractCraftingScreenHandler.this.craftingInventory.createRecipeInput(),
-                                AbstractCraftingScreenHandler.this.getPlayer().getWorld()
+                                AbstractCraftingScreenHandler.this.getPlayer().getEntityWorld()
                             );
                     }
                 },

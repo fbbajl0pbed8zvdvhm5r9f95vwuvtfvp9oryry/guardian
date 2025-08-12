@@ -101,7 +101,7 @@ public class ChatInputSuggestor {
         this.maxSuggestionSize = maxSuggestionSize;
         this.chatScreenSized = chatScreenSized;
         this.color = color;
-        textField.setRenderTextProvider(this::provideRenderText);
+        textField.addFormatter(this::provideRenderText);
     }
 
     public void setWindowActive(boolean windowActive) {
@@ -322,8 +322,9 @@ public class ChatInputSuggestor {
         }
     }
 
+    @Nullable
     private OrderedText provideRenderText(String original, int firstCharacterIndex) {
-        return this.parse != null ? highlight(this.parse, original, firstCharacterIndex) : OrderedText.styledForwardsVisitedString(original, Style.EMPTY);
+        return this.parse != null ? highlight(this.parse, original, firstCharacterIndex) : null;
     }
 
     @Nullable

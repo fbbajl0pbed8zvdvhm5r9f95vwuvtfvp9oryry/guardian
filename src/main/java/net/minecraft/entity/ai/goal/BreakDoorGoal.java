@@ -35,7 +35,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
         } else {
             return !getServerWorld(this.mob).getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)
                 ? false
-                : this.isDifficultySufficient(this.mob.getWorld().getDifficulty()) && !this.isDoorOpen();
+                : this.isDifficultySufficient(this.mob.getEntityWorld().getDifficulty()) && !this.isDoorOpen();
         }
     }
 
@@ -49,21 +49,21 @@ public class BreakDoorGoal extends DoorInteractGoal {
     public boolean shouldContinue() {
         return this.breakProgress <= this.getMaxProgress()
             && !this.isDoorOpen()
-            && this.doorPos.isWithinDistance(this.mob.comp_4424(), 2.0)
-            && this.isDifficultySufficient(this.mob.getWorld().getDifficulty());
+            && this.doorPos.isWithinDistance(this.mob.getPos(), 2.0)
+            && this.isDifficultySufficient(this.mob.getEntityWorld().getDifficulty());
     }
 
     @Override
     public void stop() {
         super.stop();
-        this.mob.getWorld().setBlockBreakingInfo(this.mob.getId(), this.doorPos, -1);
+        this.mob.getEntityWorld().setBlockBreakingInfo(this.mob.getId(), this.doorPos, -1);
     }
 
     @Override
     public void tick() {
         super.tick();
         if (this.mob.getRandom().nextInt(20) == 0) {
-            this.mob.getWorld().syncWorldEvent(WorldEvents.ZOMBIE_ATTACKS_WOODEN_DOOR, this.doorPos, 0);
+            this.mob.getEntityWorld().syncWorldEvent(WorldEvents.ZOMBIE_ATTACKS_WOODEN_DOOR, this.doorPos, 0);
             if (!this.mob.handSwinging) {
                 this.mob.swingHand(this.mob.getActiveHand());
             }
@@ -72,16 +72,16 @@ public class BreakDoorGoal extends DoorInteractGoal {
         this.breakProgress++;
         int i = (int)((float)this.breakProgress / this.getMaxProgress() * 10.0F);
         if (i != this.lastBreakProgress) {
-            this.mob.getWorld().setBlockBreakingInfo(this.mob.getId(), this.doorPos, i);
+            this.mob.getEntityWorld().setBlockBreakingInfo(this.mob.getId(), this.doorPos, i);
             this.lastBreakProgress = i;
         }
 
-        if (this.breakProgress == this.getMaxProgress() && this.isDifficultySufficient(this.mob.getWorld().getDifficulty())) {
-            this.mob.getWorld().removeBlock(this.doorPos, false);
-            this.mob.getWorld().syncWorldEvent(WorldEvents.ZOMBIE_BREAKS_WOODEN_DOOR, this.doorPos, 0);
+        if (this.breakProgress == this.getMaxProgress() && this.isDifficultySufficient(this.mob.getEntityWorld().getDifficulty())) {
+            this.mob.getEntityWorld().removeBlock(this.doorPos, false);
+            this.mob.getEntityWorld().syncWorldEvent(WorldEvents.ZOMBIE_BREAKS_WOODEN_DOOR, this.doorPos, 0);
             this.mob
-                .getWorld()
-                .syncWorldEvent(WorldEvents.BLOCK_BROKEN, this.doorPos, Block.getRawIdFromState(this.mob.getWorld().getBlockState(this.doorPos)));
+                .getEntityWorld()
+                .syncWorldEvent(WorldEvents.BLOCK_BROKEN, this.doorPos, Block.getRawIdFromState(this.mob.getEntityWorld().getBlockState(this.doorPos)));
         }
     }
 

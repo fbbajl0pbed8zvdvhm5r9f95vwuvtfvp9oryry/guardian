@@ -99,8 +99,8 @@ public class HoneyBlock extends TranslucentBlock {
     }
 
     private void triggerAdvancement(Entity entity, BlockPos pos) {
-        if (entity instanceof ServerPlayerEntity && entity.getWorld().getTime() % 20L == 0L) {
-            Criteria.SLIDE_DOWN_BLOCK.trigger((ServerPlayerEntity)entity, entity.getWorld().getBlockState(pos));
+        if (entity instanceof ServerPlayerEntity && entity.getEntityWorld().getTime() % 20L == 0L) {
+            Criteria.SLIDE_DOWN_BLOCK.trigger((ServerPlayerEntity)entity, entity.getEntityWorld().getBlockState(pos));
         }
     }
 
@@ -137,11 +137,11 @@ public class HoneyBlock extends TranslucentBlock {
     }
 
     private static void addParticles(Entity entity, int count) {
-        if (entity.getWorld().isClient()) {
+        if (entity.getEntityWorld().isClient()) {
             BlockState blockState = Blocks.HONEY_BLOCK.getDefaultState();
 
             for (int i = 0; i < count; i++) {
-                entity.getWorld()
+                entity.getEntityWorld()
                     .addParticleClient(
                         new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), entity.getX(), entity.getY(), entity.getZ(), 0.0, 0.0, 0.0
                     );

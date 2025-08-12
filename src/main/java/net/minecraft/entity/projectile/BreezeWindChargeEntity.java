@@ -4,6 +4,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.BreezeEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -20,7 +21,7 @@ public class BreezeWindChargeEntity extends AbstractWindChargeEntity {
 
     @Override
     protected void createExplosion(Vec3d pos) {
-        this.getWorld()
+        this.getEntityWorld()
             .createExplosion(
                 this,
                 null,
@@ -33,6 +34,7 @@ public class BreezeWindChargeEntity extends AbstractWindChargeEntity {
                 World.ExplosionSourceType.TRIGGER,
                 ParticleTypes.GUST_EMITTER_SMALL,
                 ParticleTypes.GUST_EMITTER_LARGE,
+                Pool.empty(),
                 SoundEvents.ENTITY_BREEZE_WIND_BURST
             );
     }

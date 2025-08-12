@@ -73,7 +73,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             if (this.isInGround()) {
                 if (this.inGroundTime % 5 == 0) {
                     this.spawnParticles(1);
@@ -84,7 +84,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
         } else if (this.isInGround() && this.inGroundTime != 0 && !this.getPotionContents().equals(PotionContentsComponent.DEFAULT) && this.inGroundTime >= 600
             )
          {
-            this.getWorld().sendEntityStatus(this, (byte)0);
+            this.getEntityWorld().sendEntityStatus(this, (byte)0);
             this.setStack(new ItemStack(Items.ARROW));
         }
     }
@@ -93,7 +93,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
         int i = this.getColor();
         if (i != -1 && amount > 0) {
             for (int j = 0; j < amount; j++) {
-                this.getWorld()
+                this.getEntityWorld()
                     .addParticleClient(
                         TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, i),
                         this.getParticleX(0.5),
@@ -135,7 +135,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
                 float h = (i >> 0 & 0xFF) / 255.0F;
 
                 for (int j = 0; j < 20; j++) {
-                    this.getWorld()
+                    this.getEntityWorld()
                         .addParticleClient(
                             TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h),
                             this.getParticleX(0.5),

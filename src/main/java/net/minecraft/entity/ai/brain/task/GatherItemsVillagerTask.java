@@ -107,7 +107,7 @@ public class GatherItemsVillagerTask extends MultiTickTask<VillagerEntity> {
         }
 
         if (!itemStack.isEmpty()) {
-            TargetUtil.give(villager, itemStack, target.comp_4424());
+            TargetUtil.give(villager, itemStack, target.getPos());
         }
     }
 }

@@ -90,8 +90,8 @@ public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAtt
     @Override
     public void tickMovement() {
         super.tickMovement();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            if (this.getWorld().getBiome(this.getBlockPos()).isIn(BiomeTags.SNOW_GOLEM_MELTS)) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
+            if (this.getEntityWorld().getBiome(this.getBlockPos()).isIn(BiomeTags.SNOW_GOLEM_MELTS)) {
                 this.damage(serverWorld, this.getDamageSources().onFire(), 1.0F);
             }
 
@@ -106,9 +106,9 @@ public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAtt
                 int k = MathHelper.floor(this.getY());
                 int l = MathHelper.floor(this.getZ() + (i / 2 % 2 * 2 - 1) * 0.25F);
                 BlockPos blockPos = new BlockPos(j, k, l);
-                if (this.getWorld().getBlockState(blockPos).isAir() && blockState.canPlaceAt(this.getWorld(), blockPos)) {
-                    this.getWorld().setBlockState(blockPos, blockState);
-                    this.getWorld().emitGameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Emitter.of(this, blockState));
+                if (this.getEntityWorld().getBlockState(blockPos).isAir() && blockState.canPlaceAt(this.getEntityWorld(), blockPos)) {
+                    this.getEntityWorld().setBlockState(blockPos, blockState);
+                    this.getEntityWorld().emitGameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Emitter.of(this, blockState));
                 }
             }
         }
@@ -120,7 +120,7 @@ public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAtt
         double e = target.getEyeY() - 1.1F;
         double f = target.getZ() - this.getZ();
         double g = Math.sqrt(d * d + f * f) * 0.2F;
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             ItemStack itemStack = new ItemStack(Items.SNOWBALL);
             ProjectileEntity.spawn(
                 new SnowballEntity(serverWorld, this, itemStack),
@@ -137,10 +137,10 @@ public class SnowGolemEntity extends GolemEntity implements Shearable, RangedAtt
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (itemStack.isOf(Items.SHEARS) && this.isShearable()) {
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
+            if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
                 this.sheared(serverWorld, SoundCategory.PLAYERS, itemStack);
                 this.emitGameEvent(GameEvent.SHEAR, player);
-                itemStack.damage(1, player, getSlotForHand(hand));
+                itemStack.damage(1, player, hand.method_73186());
             }
 
             return ActionResult.SUCCESS;

@@ -30,7 +30,7 @@ public class HideInHomeTask {
                                 preferredDistance + 1,
                                 PointOfInterestStorage.OccupationStatus.ANY
                             )
-                            .filter(pos -> pos.isWithinDistance(entity.comp_4424(), preferredDistance))
+                            .filter(pos -> pos.isWithinDistance(entity.getPos(), preferredDistance))
                             .or(
                                 () -> world.getPointOfInterestStorage()
                                     .getPosition(
@@ -49,7 +49,7 @@ public class HideInHomeTask {
                                 breedTarget.forget();
                                 interactionTarget.forget();
                                 hidingPlace.remember(GlobalPos.create(world.getRegistryKey(), pos));
-                                if (!pos.isWithinDistance(entity.comp_4424(), preferredDistance)) {
+                                if (!pos.isWithinDistance(entity.getPos(), preferredDistance)) {
                                     walkTarget.remember(new WalkTarget(pos, walkSpeed, preferredDistance));
                                 }
                             });

@@ -19,9 +19,11 @@ public record ModelTransformation(
     Transformation head,
     Transformation gui,
     Transformation ground,
-    Transformation fixed
+    Transformation fixed,
+    Transformation fixedFromBottom
 ) {
     public static final ModelTransformation NONE = new ModelTransformation(
+        Transformation.IDENTITY,
         Transformation.IDENTITY,
         Transformation.IDENTITY,
         Transformation.IDENTITY,
@@ -42,6 +44,7 @@ public record ModelTransformation(
             case GUI -> this.gui;
             case GROUND -> this.ground;
             case FIXED -> this.fixed;
+            case ON_SHELF -> this.fixedFromBottom;
             default -> Transformation.IDENTITY;
         };
     }
@@ -66,8 +69,17 @@ public record ModelTransformation(
             Transformation transformation6 = this.parseModelTransformation(jsonDeserializationContext, jsonObject, ItemDisplayContext.GUI);
             Transformation transformation7 = this.parseModelTransformation(jsonDeserializationContext, jsonObject, ItemDisplayContext.GROUND);
             Transformation transformation8 = this.parseModelTransformation(jsonDeserializationContext, jsonObject, ItemDisplayContext.FIXED);
+            Transformation transformation9 = this.parseModelTransformation(jsonDeserializationContext, jsonObject, ItemDisplayContext.ON_SHELF);
             return new ModelTransformation(
-                transformation2, transformation, transformation4, transformation3, transformation5, transformation6, transformation7, transformation8
+                transformation2,
+                transformation,
+                transformation4,
+                transformation3,
+                transformation5,
+                transformation6,
+                transformation7,
+                transformation8,
+                transformation9
             );
         }
 

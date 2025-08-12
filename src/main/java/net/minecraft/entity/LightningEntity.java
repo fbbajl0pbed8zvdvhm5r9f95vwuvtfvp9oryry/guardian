@@ -69,9 +69,9 @@ public class LightningEntity extends Entity {
 
     private void powerLightningRod() {
         BlockPos blockPos = this.getAffectedBlockPos();
-        BlockState blockState = this.getWorld().getBlockState(blockPos);
+        BlockState blockState = this.getEntityWorld().getBlockState(blockPos);
         if (blockState.isIn(BlockTags.LIGHTNING_RODS)) {
-            ((LightningRodBlock)blockState.getBlock()).setPowered(blockState, this.getWorld(), blockPos);
+            ((LightningRodBlock)blockState.getBlock()).setPowered(blockState, this.getEntityWorld(), blockPos);
         }
     }
 
@@ -79,8 +79,8 @@ public class LightningEntity extends Entity {
     public void tick() {
         super.tick();
         if (this.ambientTick == 2) {
-            if (this.getWorld().isClient()) {
-                this.getWorld()
+            if (this.getEntityWorld().isClient()) {
+                this.getEntityWorld()
                     .playSoundClient(
                         this.getX(),
                         this.getY(),
@@ -91,7 +91,7 @@ public class LightningEntity extends Entity {
                         0.8F + this.random.nextFloat() * 0.2F,
                         false
                     );
-                this.getWorld()
+                this.getEntityWorld()
                     .playSoundClient(
                         this.getX(),
                         this.getY(),
@@ -103,13 +103,13 @@ public class LightningEntity extends Entity {
                         false
                     );
             } else {
-                Difficulty difficulty = this.getWorld().getDifficulty();
+                Difficulty difficulty = this.getEntityWorld().getDifficulty();
                 if (difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD) {
                     this.spawnFire(4);
                 }
 
                 this.powerLightningRod();
-                cleanOxidation(this.getWorld(), this.getAffectedBlockPos());
+                cleanOxidation(this.getEntityWorld(), this.getAffectedBlockPos());
                 this.emitGameEvent(GameEvent.LIGHTNING_STRIKE);
             }
         }
@@ -117,8 +117,8 @@ public class LightningEntity extends Entity {
         this.ambientTick--;
         if (this.ambientTick < 0) {
             if (this.remainingActions == 0) {
-                if (this.getWorld() instanceof ServerWorld) {
-                    List<Entity> list = this.getWorld()
+                if (this.getEntityWorld() instanceof ServerWorld) {
+                    List<Entity> list = this.getEntityWorld()
                         .getOtherEntities(
                             this,
                             new Box(
@@ -127,7 +127,7 @@ public class LightningEntity extends Entity {
                             entityx -> entityx.isAlive() && !this.struckEntities.contains(entityx)
                         );
 
-                    for (ServerPlayerEntity serverPlayerEntity : ((ServerWorld)this.getWorld())
+                    for (ServerPlayerEntity serverPlayerEntity : ((ServerWorld)this.getEntityWorld())
                         .getPlayers(serverPlayerEntityx -> serverPlayerEntityx.distanceTo(this) < 256.0F)) {
                         Criteria.LIGHTNING_STRIKE.trigger(serverPlayerEntity, this, list);
                     }
@@ -143,10 +143,10 @@ public class LightningEntity extends Entity {
         }
 
         if (this.ambientTick >= 0) {
-            if (!(this.getWorld() instanceof ServerWorld)) {
-                this.getWorld().setLightningTicksLeft(2);
+            if (!(this.getEntityWorld() instanceof ServerWorld)) {
+                this.getEntityWorld().setLightningTicksLeft(2);
             } else if (!this.cosmetic) {
-                List<Entity> list2 = this.getWorld()
+                List<Entity> list2 = this.getEntityWorld()
                     .getOtherEntities(
                         this,
                         new Box(this.getX() - 3.0, this.getY() - 3.0, this.getZ() - 3.0, this.getX() + 3.0, this.getY() + 6.0 + 3.0, this.getZ() + 3.0),
@@ -154,7 +154,7 @@ public class LightningEntity extends Entity {
                     );
 
                 for (Entity entity : list2) {
-                    entity.onStruckByLightning((ServerWorld)this.getWorld(), this);
+                    entity.onStruckByLightning((ServerWorld)this.getEntityWorld(), this);
                 }
 
                 this.struckEntities.addAll(list2);
@@ -166,24 +166,24 @@ public class LightningEntity extends Entity {
     }
 
     private BlockPos getAffectedBlockPos() {
-        Vec3d vec3d = this.comp_4424();
+        Vec3d vec3d = this.getPos();
         return BlockPos.ofFloored(vec3d.x, vec3d.y - 1.0E-6, vec3d.z);
     }
 
     private void spawnFire(int spreadAttempts) {
-        if (!this.cosmetic && this.getWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.DO_FIRE_TICK)) {
+        if (!this.cosmetic && this.getEntityWorld() instanceof ServerWorld serverWorld && serverWorld.getGameRules().getBoolean(GameRules.DO_FIRE_TICK)) {
             BlockPos blockPos = this.getBlockPos();
-            BlockState blockState = AbstractFireBlock.getState(this.getWorld(), blockPos);
-            if (this.getWorld().getBlockState(blockPos).isAir() && blockState.canPlaceAt(this.getWorld(), blockPos)) {
-                this.getWorld().setBlockState(blockPos, blockState);
+            BlockState blockState = AbstractFireBlock.getState(this.getEntityWorld(), blockPos);
+            if (this.getEntityWorld().getBlockState(blockPos).isAir() && blockState.canPlaceAt(this.getEntityWorld(), blockPos)) {
+                this.getEntityWorld().setBlockState(blockPos, blockState);
                 this.blocksSetOnFire++;
             }
 
             for (int i = 0; i < spreadAttempts; i++) {
                 BlockPos blockPos2 = blockPos.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
-                blockState = AbstractFireBlock.getState(this.getWorld(), blockPos2);
-                if (this.getWorld().getBlockState(blockPos2).isAir() && blockState.canPlaceAt(this.getWorld(), blockPos2)) {
-                    this.getWorld().setBlockState(blockPos2, blockState);
+                blockState = AbstractFireBlock.getState(this.getEntityWorld(), blockPos2);
+                if (this.getEntityWorld().getBlockState(blockPos2).isAir() && blockState.canPlaceAt(this.getEntityWorld(), blockPos2)) {
+                    this.getEntityWorld().setBlockState(blockPos2, blockState);
                     this.blocksSetOnFire++;
                 }
             }

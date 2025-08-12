@@ -94,18 +94,18 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     }
 
     private void tickHopper() {
-        if (!this.getWorld().isClient() && this.isAlive() && this.isEnabled() && !this.hopperTicked && this.canOperate()) {
+        if (!this.getEntityWorld().isClient() && this.isAlive() && this.isEnabled() && !this.hopperTicked && this.canOperate()) {
             this.hopperTicked = true;
             this.markDirty();
         }
     }
 
     public boolean canOperate() {
-        if (HopperBlockEntity.extract(this.getWorld(), this)) {
+        if (HopperBlockEntity.extract(this.getEntityWorld(), this)) {
             return true;
         }
 
-        for (ItemEntity itemEntity : this.getWorld()
+        for (ItemEntity itemEntity : this.getEntityWorld()
             .getEntitiesByClass(ItemEntity.class, this.getBoundingBox().expand(0.25, 0.0, 0.25), EntityPredicates.VALID_ENTITY)) {
             if (HopperBlockEntity.extract(this, itemEntity)) {
                 return true;

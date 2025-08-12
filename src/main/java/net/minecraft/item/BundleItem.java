@@ -300,11 +300,11 @@ public class BundleItem extends Item {
     }
 
     private static void playRemoveOneSound(Entity entity) {
-        entity.playSound(SoundEvents.ITEM_BUNDLE_REMOVE_ONE, 0.8F, 0.8F + entity.getWorld().getRandom().nextFloat() * 0.4F);
+        entity.playSound(SoundEvents.ITEM_BUNDLE_REMOVE_ONE, 0.8F, 0.8F + entity.getEntityWorld().getRandom().nextFloat() * 0.4F);
     }
 
     private static void playInsertSound(Entity entity) {
-        entity.playSound(SoundEvents.ITEM_BUNDLE_INSERT, 0.8F, 0.8F + entity.getWorld().getRandom().nextFloat() * 0.4F);
+        entity.playSound(SoundEvents.ITEM_BUNDLE_INSERT, 0.8F, 0.8F + entity.getEntityWorld().getRandom().nextFloat() * 0.4F);
     }
 
     private static void playInsertFailSound(Entity entity) {
@@ -318,7 +318,7 @@ public class BundleItem extends Item {
             SoundEvents.ITEM_BUNDLE_DROP_CONTENTS,
             SoundCategory.PLAYERS,
             0.8F,
-            0.8F + entity.getWorld().getRandom().nextFloat() * 0.4F
+            0.8F + entity.getEntityWorld().getRandom().nextFloat() * 0.4F
         );
     }
 

@@ -30,7 +30,7 @@ public class LingeringPotionEntity extends PotionEntity {
 
     @Override
     public void spawnAreaEffectCloud(ServerWorld world, ItemStack stack, HitResult hitResult) {
-        AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.getWorld(), this.getX(), this.getY(), this.getZ());
+        AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.getEntityWorld(), this.getX(), this.getY(), this.getZ());
         if (this.getOwner() instanceof LivingEntity livingEntity) {
             areaEffectCloudEntity.setOwner(livingEntity);
         }

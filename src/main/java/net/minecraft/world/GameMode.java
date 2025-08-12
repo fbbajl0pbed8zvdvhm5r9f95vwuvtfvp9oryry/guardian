@@ -62,23 +62,28 @@ public enum GameMode implements StringIdentifiable {
     }
 
     public void setAbilities(PlayerAbilities abilities) {
+        this.method_73194(abilities, false);
+    }
+
+    public void method_73194(PlayerAbilities playerAbilities, boolean bl) {
         if (this == CREATIVE) {
-            abilities.allowFlying = true;
-            abilities.creativeMode = true;
-            abilities.invulnerable = true;
+            playerAbilities.allowFlying = true;
+            playerAbilities.creativeMode = true;
+            playerAbilities.invulnerable = true;
+            playerAbilities.flying = bl;
         } else if (this == SPECTATOR) {
-            abilities.allowFlying = true;
-            abilities.creativeMode = false;
-            abilities.invulnerable = true;
-            abilities.flying = true;
+            playerAbilities.allowFlying = true;
+            playerAbilities.creativeMode = false;
+            playerAbilities.invulnerable = true;
+            playerAbilities.flying = true;
         } else {
-            abilities.allowFlying = false;
-            abilities.creativeMode = false;
-            abilities.invulnerable = false;
-            abilities.flying = false;
+            playerAbilities.allowFlying = false;
+            playerAbilities.creativeMode = false;
+            playerAbilities.invulnerable = false;
+            playerAbilities.flying = false;
         }
 
-        abilities.allowModifyWorld = !this.isBlockBreakingRestricted();
+        playerAbilities.allowModifyWorld = !this.isBlockBreakingRestricted();
     }
 
     public boolean isBlockBreakingRestricted() {

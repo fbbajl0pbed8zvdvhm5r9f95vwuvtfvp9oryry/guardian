@@ -88,12 +88,12 @@ public abstract class RecipeBookScreen<T extends AbstractRecipeScreenHandler> ex
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
-        if (this.recipeBook.mouseClicked(mouseX, mouseY, button, bl)) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+        if (this.recipeBook.mouseClicked(mouseX, mouseY, button, doubleClick)) {
             this.setFocused(this.recipeBook);
             return true;
         } else {
-            return this.narrow && this.recipeBook.isOpen() ? true : super.mouseClicked(mouseX, mouseY, button, bl);
+            return this.narrow && this.recipeBook.isOpen() ? true : super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
     }
 

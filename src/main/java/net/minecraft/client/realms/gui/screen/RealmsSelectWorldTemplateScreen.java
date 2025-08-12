@@ -274,12 +274,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             if (RealmsSelectWorldTemplateScreen.this.currentLink != null) {
                 ConfirmLinkScreen.open(RealmsSelectWorldTemplateScreen.this, RealmsSelectWorldTemplateScreen.this.currentLink);
                 return true;
             } else {
-                return super.mouseClicked(mouseX, mouseY, button, bl);
+                return super.mouseClicked(mouseX, mouseY, button, doubleClick);
             }
         }
 
@@ -338,22 +338,22 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.mTemplate;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
-            if (bl && this.isFocused()) {
+            if (doubleClick && this.isFocused()) {
                 RealmsSelectWorldTemplateScreen.this.callback.accept(this.mTemplate);
             }
 
             if (this.infoButton != null) {
-                this.infoButton.mouseClicked(mouseX, mouseY, button, bl);
+                this.infoButton.mouseClicked(mouseX, mouseY, button, doubleClick);
             }
 
             if (this.trailerButton != null) {
-                this.trailerButton.mouseClicked(mouseX, mouseY, button, bl);
+                this.trailerButton.mouseClicked(mouseX, mouseY, button, doubleClick);
             }
 
-            return super.mouseClicked(mouseX, mouseY, button, bl);
+            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
 
         @Override

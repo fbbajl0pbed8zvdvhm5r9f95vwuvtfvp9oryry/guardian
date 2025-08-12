@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.render.state.special.PlayerSkinGuiElementRenderState;
 import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -36,7 +37,8 @@ public class PlayerSkinGuiElementRenderer extends SpecialGuiElementRenderer<Play
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-playerSkinGuiElementRenderState.yRotation()));
         matrixStack.translate(0.0F, -1.6010001F, 0.0F);
         RenderLayer renderLayer = playerSkinGuiElementRenderState.playerModel().getLayer(playerSkinGuiElementRenderState.texture());
-        playerSkinGuiElementRenderState.playerModel().render(matrixStack, this.vertexConsumers.getBuffer(renderLayer), 15728880, OverlayTexture.DEFAULT_UV);
+        playerSkinGuiElementRenderState.playerModel()
+            .render(matrixStack, this.vertexConsumers.getBuffer(renderLayer), LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);
         this.vertexConsumers.draw();
         matrix4fStack.popMatrix();
     }

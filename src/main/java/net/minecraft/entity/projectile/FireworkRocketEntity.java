@@ -113,7 +113,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
         if (this.wasShotByEntity()) {
             if (this.shooter == null) {
                 this.dataTracker.get(SHOOTER_ENTITY_ID).ifPresent(id -> {
-                    Entity entity = this.getWorld().getEntityById(id);
+                    Entity entity = this.getEntityWorld().getEntityById(id);
                     if (entity instanceof LivingEntity) {
                         this.shooter = (LivingEntity)entity;
                     }
@@ -165,13 +165,13 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
         this.updateRotation();
         if (this.life == 0 && !this.isSilent()) {
-            this.getWorld()
+            this.getEntityWorld()
                 .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.AMBIENT, 3.0F, 1.0F);
         }
 
         this.life++;
-        if (this.getWorld().isClient() && this.life % 2 < 2) {
-            this.getWorld()
+        if (this.getEntityWorld().isClient() && this.life % 2 < 2) {
+            this.getEntityWorld()
                 .addParticleClient(
                     ParticleTypes.FIREWORK,
                     this.getX(),
@@ -183,7 +183,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
                 );
         }
 
-        if (this.life > this.lifeTime && this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.life > this.lifeTime && this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.explodeAndRemove(serverWorld);
         }
     }
@@ -198,7 +198,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
     @Override
     protected void onEntityHit(EntityHitResult entityHitResult) {
         super.onEntityHit(entityHitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.explodeAndRemove(serverWorld);
         }
     }
@@ -206,8 +206,8 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
         BlockPos blockPos = new BlockPos(blockHitResult.getBlockPos());
-        this.getWorld().getBlockState(blockPos).onEntityCollision(this.getWorld(), blockPos, this, EntityCollisionHandler.DUMMY);
-        if (this.getWorld() instanceof ServerWorld serverWorld && this.hasExplosionEffects()) {
+        this.getEntityWorld().getBlockState(blockPos).onEntityCollision(this.getEntityWorld(), blockPos, this, EntityCollisionHandler.DUMMY);
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && this.hasExplosionEffects()) {
             this.explodeAndRemove(serverWorld);
         }
 
@@ -231,15 +231,15 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
             }
 
             double d = 5.0;
-            Vec3d vec3d = this.comp_4424();
+            Vec3d vec3d = this.getPos();
 
-            for (LivingEntity livingEntity : this.getWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(5.0))) {
+            for (LivingEntity livingEntity : this.getEntityWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(5.0))) {
                 if (livingEntity != this.shooter && !(this.squaredDistanceTo(livingEntity) > 25.0)) {
                     boolean bl = false;
 
                     for (int i = 0; i < 2; i++) {
                         Vec3d vec3d2 = new Vec3d(livingEntity.getX(), livingEntity.getBodyY(0.5 * i), livingEntity.getZ());
-                        HitResult hitResult = this.getWorld()
+                        HitResult hitResult = this.getEntityWorld()
                             .raycast(new RaycastContext(vec3d, vec3d2, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, this));
                         if (hitResult.getType() == HitResult.Type.MISS) {
                             bl = true;
@@ -266,9 +266,9 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
     @Override
     public void handleStatus(byte status) {
-        if (status == EntityStatuses.EXPLODE_FIREWORK_CLIENT && this.getWorld().isClient()) {
+        if (status == EntityStatuses.EXPLODE_FIREWORK_CLIENT && this.getEntityWorld().isClient()) {
             Vec3d vec3d = this.getVelocity();
-            this.getWorld().addFireworkParticle(this.getX(), this.getY(), this.getZ(), vec3d.x, vec3d.y, vec3d.z, this.getExplosions());
+            this.getEntityWorld().addFireworkParticle(this.getX(), this.getY(), this.getZ(), vec3d.x, vec3d.y, vec3d.z, this.getExplosions());
         }
 
         super.handleStatus(status);
@@ -314,8 +314,8 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
     @Override
     public DoubleDoubleImmutablePair getKnockback(LivingEntity target, DamageSource source) {
-        double d = target.comp_4424().x - this.comp_4424().x;
-        double e = target.comp_4424().z - this.comp_4424().z;
+        double d = target.getPos().x - this.getPos().x;
+        double e = target.getPos().z - this.getPos().z;
         return DoubleDoubleImmutablePair.of(d, e);
     }
 }

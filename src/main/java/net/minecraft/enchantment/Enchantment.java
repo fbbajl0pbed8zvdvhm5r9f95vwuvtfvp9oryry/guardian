@@ -302,7 +302,7 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
                 case VICTIM -> user;
             };
             if (entity != null) {
-                effect.effect().apply(world, level, context, entity, entity.comp_4424());
+                effect.effect().apply(world, level, context, entity, entity.getPos());
             }
         }
     }
@@ -329,16 +329,16 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
     public void onTick(ServerWorld world, int level, EnchantmentEffectContext context, Entity user) {
         applyEffects(
             this.getEffect(EnchantmentEffectComponentTypes.TICK),
-            createEnchantedEntityLootContext(world, level, user, user.comp_4424()),
-            effect -> effect.apply(world, level, context, user, user.comp_4424())
+            createEnchantedEntityLootContext(world, level, user, user.getPos()),
+            effect -> effect.apply(world, level, context, user, user.getPos())
         );
     }
 
     public void onProjectileSpawned(ServerWorld world, int level, EnchantmentEffectContext context, Entity user) {
         applyEffects(
             this.getEffect(EnchantmentEffectComponentTypes.PROJECTILE_SPAWNED),
-            createEnchantedEntityLootContext(world, level, user, user.comp_4424()),
-            effect -> effect.apply(world, level, context, user, user.comp_4424())
+            createEnchantedEntityLootContext(world, level, user, user.getPos()),
+            effect -> effect.apply(world, level, context, user, user.getPos())
         );
     }
 
@@ -370,7 +370,7 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
     ) {
         applyEffects(
             this.getEffect(type),
-            createEnchantedEntityLootContext(world, level, user, user.comp_4424()),
+            createEnchantedEntityLootContext(world, level, user, user.getPos()),
             effect -> value.setValue(effect.apply(level, user.getRandom(), value.floatValue()))
         );
     }
@@ -395,7 +395,7 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
         LootWorldContext lootWorldContext = new LootWorldContext.Builder(world)
             .add(LootContextParameters.THIS_ENTITY, entity)
             .add(LootContextParameters.ENCHANTMENT_LEVEL, level)
-            .add(LootContextParameters.ORIGIN, entity.comp_4424())
+            .add(LootContextParameters.ORIGIN, entity.getPos())
             .add(LootContextParameters.DAMAGE_SOURCE, damageSource)
             .addOptional(LootContextParameters.ATTACKING_ENTITY, damageSource.getAttacker())
             .addOptional(LootContextParameters.DIRECT_ATTACKING_ENTITY, damageSource.getSource())
@@ -415,7 +415,7 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
         LootWorldContext lootWorldContext = new LootWorldContext.Builder(world)
             .add(LootContextParameters.THIS_ENTITY, entity)
             .add(LootContextParameters.ENCHANTMENT_LEVEL, level)
-            .add(LootContextParameters.ORIGIN, entity.comp_4424())
+            .add(LootContextParameters.ORIGIN, entity.getPos())
             .add(LootContextParameters.ENCHANTMENT_ACTIVE, enchantmentActive)
             .build(LootContextTypes.ENCHANTED_LOCATION);
         return new LootContext.Builder(lootWorldContext).build(Optional.empty());
@@ -455,7 +455,7 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
             if (!this.slotMatches(equipmentSlot)) {
                 Set<EnchantmentLocationBasedEffect> set = map.remove(this);
                 if (set != null) {
-                    set.forEach(effect -> effect.remove(context, user, user.comp_4424(), level));
+                    set.forEach(effect -> effect.remove(context, user, user.getPos(), level));
                 }
             } else {
                 Set<EnchantmentLocationBasedEffect> set2 = map.get(this);
@@ -475,9 +475,9 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
                             set2.add(enchantmentLocationBasedEffect);
                         }
 
-                        enchantmentLocationBasedEffect.apply(world, level, context, user, user.comp_4424(), !bl);
+                        enchantmentLocationBasedEffect.apply(world, level, context, user, user.getPos(), !bl);
                     } else if (set2 != null && set2.remove(enchantmentLocationBasedEffect)) {
-                        enchantmentLocationBasedEffect.remove(context, user, user.comp_4424(), level);
+                        enchantmentLocationBasedEffect.remove(context, user, user.getPos(), level);
                     }
                 }
 
@@ -494,7 +494,7 @@ public record Enchantment(Text description, Enchantment.Definition definition, R
             Set<EnchantmentLocationBasedEffect> set = user.getLocationBasedEnchantmentEffects(equipmentSlot).remove(this);
             if (set != null) {
                 for (EnchantmentLocationBasedEffect enchantmentLocationBasedEffect : set) {
-                    enchantmentLocationBasedEffect.remove(context, user, user.comp_4424(), level);
+                    enchantmentLocationBasedEffect.remove(context, user, user.getPos(), level);
                 }
             }
         }

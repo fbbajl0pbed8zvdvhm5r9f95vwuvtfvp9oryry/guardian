@@ -76,7 +76,7 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
     @Override
     public void onActivatorRail(int x, int y, int z, boolean powered) {
         if (powered && this.age - this.lastExecuted >= 4) {
-            this.getCommandExecutor().execute(this.getWorld());
+            this.getCommandExecutor().execute(this.getEntityWorld());
             this.lastExecuted = this.age;
         }
     }
@@ -102,7 +102,7 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
     public class CommandExecutor extends CommandBlockExecutor {
         @Override
         public ServerWorld getWorld() {
-            return (ServerWorld)CommandBlockMinecartEntity.this.getWorld();
+            return (ServerWorld)CommandBlockMinecartEntity.this.getEntityWorld();
         }
 
         @Override
@@ -113,7 +113,7 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
 
         @Override
         public Vec3d getPos() {
-            return CommandBlockMinecartEntity.this.comp_4424();
+            return CommandBlockMinecartEntity.this.getPos();
         }
 
         public CommandBlockMinecartEntity getMinecart() {
@@ -124,7 +124,7 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
         public ServerCommandSource getSource() {
             return new ServerCommandSource(
                 this,
-                CommandBlockMinecartEntity.this.comp_4424(),
+                CommandBlockMinecartEntity.this.getPos(),
                 CommandBlockMinecartEntity.this.getRotationClient(),
                 this.getWorld(),
                 2,

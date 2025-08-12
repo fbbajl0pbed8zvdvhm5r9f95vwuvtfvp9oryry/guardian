@@ -61,7 +61,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     @Nullable
     @Override
     public Entity getOwner() {
-        return LazyEntityReference.resolve(this.owner, this.getWorld(), Entity.class);
+        return LazyEntityReference.resolve(this.owner, this.getEntityWorld(), Entity.class);
     }
 
     /**
@@ -194,7 +194,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     public void onBubbleColumnSurfaceCollision(boolean drag, BlockPos pos) {
         double d = drag ? -0.03 : 0.1;
         this.setVelocity(this.getVelocity().add(0.0, d, 0.0));
-        spawnBubbleColumnParticles(this.getWorld(), pos);
+        spawnBubbleColumnParticles(this.getEntityWorld(), pos);
     }
 
     @Override
@@ -297,7 +297,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
 
     public boolean deflect(ProjectileDeflection deflection, @Nullable Entity deflector, @Nullable Entity owner, boolean fromAttack) {
         deflection.deflect(this, deflector, this.random);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             this.setOwner(owner);
             this.onDeflected(deflector, fromAttack);
         }
@@ -321,12 +321,12 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
             }
 
             this.onEntityHit(entityHitResult);
-            this.getWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, hitResult.getPos(), GameEvent.Emitter.of(this, null));
+            this.getEntityWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, hitResult.getPos(), GameEvent.Emitter.of(this, null));
         } else if (type == HitResult.Type.BLOCK) {
             BlockHitResult blockHitResult = (BlockHitResult)hitResult;
             this.onBlockHit(blockHitResult);
             BlockPos blockPos = blockHitResult.getBlockPos();
-            this.getWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Emitter.of(this, this.getWorld().getBlockState(blockPos)));
+            this.getEntityWorld().emitGameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Emitter.of(this, this.getEntityWorld().getBlockState(blockPos)));
         }
     }
 
@@ -334,8 +334,8 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     }
 
     protected void onBlockHit(BlockHitResult blockHitResult) {
-        BlockState blockState = this.getWorld().getBlockState(blockHitResult.getBlockPos());
-        blockState.onProjectileHit(this.getWorld(), blockState, blockHitResult, this);
+        BlockState blockState = this.getEntityWorld().getBlockState(blockHitResult.getBlockPos());
+        blockState.onProjectileHit(this.getEntityWorld(), blockState, blockHitResult, this);
     }
 
     protected boolean canHit(Entity entity) {
@@ -375,7 +375,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     @Override
     public void onSpawnPacket(EntitySpawnS2CPacket packet) {
         super.onSpawnPacket(packet);
-        Entity entity = this.getWorld().getEntityById(packet.getEntityData());
+        Entity entity = this.getEntityWorld().getEntityById(packet.getEntityData());
         if (entity != null) {
             this.setOwner(entity);
         }

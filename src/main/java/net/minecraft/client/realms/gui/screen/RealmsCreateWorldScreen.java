@@ -273,7 +273,7 @@ public class RealmsCreateWorldScreen extends RealmsScreen {
         @Override
         public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             boolean bl = this.isSelected();
-            int i = -1;
+            int i = Colors.WHITE;
             if (bl) {
                 i = ColorHelper.fromFloats(1.0F, 0.56F, 0.56F, 0.56F);
             }

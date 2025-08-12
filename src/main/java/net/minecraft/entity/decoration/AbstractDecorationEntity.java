@@ -81,15 +81,15 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
 
     @Override
     public boolean canStayAttached() {
-        if (!this.getWorld().isSpaceEmpty(this)) {
+        if (!this.getEntityWorld().isSpaceEmpty(this)) {
             return false;
         }
 
         boolean bl = BlockPos.stream(this.getAttachmentBox()).allMatch(pos -> {
-            BlockState blockState = this.getWorld().getBlockState(pos);
+            BlockState blockState = this.getEntityWorld().getBlockState(pos);
             return blockState.isSolid() || AbstractRedstoneGateBlock.isRedstoneGate(blockState);
         });
-        return !bl ? false : this.getWorld().getOtherEntities(this, this.getBoundingBox(), PREDICATE).isEmpty();
+        return !bl ? false : this.getEntityWorld().getOtherEntities(this, this.getBoundingBox(), PREDICATE).isEmpty();
     }
 
     protected Box getAttachmentBox() {
@@ -101,14 +101,14 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
     @Override
     public ItemEntity dropStack(ServerWorld world, ItemStack stack, float yOffset) {
         ItemEntity itemEntity = new ItemEntity(
-            this.getWorld(),
+            this.getEntityWorld(),
             this.getX() + this.getHorizontalFacing().getOffsetX() * 0.15F,
             this.getY() + yOffset,
             this.getZ() + this.getHorizontalFacing().getOffsetZ() * 0.15F,
             stack
         );
         itemEntity.setToDefaultPickupDelay();
-        this.getWorld().spawnEntity(itemEntity);
+        this.getEntityWorld().spawnEntity(itemEntity);
         return itemEntity;
     }
 

@@ -38,6 +38,7 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.ChatHud;
+import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -81,7 +82,6 @@ import net.minecraft.command.argument.SignedArgumentList;
 import net.minecraft.command.suggestion.SuggestionProviders;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
-import net.minecraft.dialog.type.Dialog;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPosition;
 import net.minecraft.entity.EntityType;
@@ -113,7 +113,6 @@ import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkThreadUtils;
 import net.minecraft.network.encryption.ClientPlayerSession;
@@ -135,7 +134,6 @@ import net.minecraft.network.message.SignedMessage;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket;
-import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.c2s.play.AcknowledgeChunksC2SPacket;
 import net.minecraft.network.packet.c2s.play.AcknowledgeReconfigurationC2SPacket;
@@ -315,8 +313,8 @@ import net.minecraft.screen.HorseScreenHandler;
 import net.minecraft.screen.MerchantScreenHandler;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.screen.sync.ComponentChangesHash;
-import net.minecraft.server.ServerLinks;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
@@ -356,6 +354,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private static final Text RECONFIGURING_TEXT = Text.translatable("connect.reconfiguring");
     private static final Text BAD_CHAT_INDEX_TEXT = Text.translatable("multiplayer.disconnect.bad_chat_index");
     private static final Text CONFIRM_COMMAND_TITLE_TEXT = Text.translatable("multiplayer.confirm_command.title");
+    private static final Text CONFIRM_RUN_COMMAND_TEXT = Text.translatable("multiplayer.confirm_command.run_command");
+    private static final Text CONFIRM_SUGGEST_COMMAND_TEXT = Text.translatable("multiplayer.confirm_command.suggest_command");
     private static final int ACKNOWLEDGMENT_BATCH_SIZE = 64;
     public static final int field_54852 = 64;
     private static final CommandTreeS2CPacket.NodeFactory<ClientCommandSource> COMMAND_NODE_FACTORY = new CommandTreeS2CPacket.NodeFactory<ClientCommandSource>() {
@@ -428,7 +428,6 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Nullable
     private ClientChunkLoadProgress chunkLoadProgress;
     private boolean secureChatEnforced;
-    private boolean displayedUnsecureChatWarning = false;
     private volatile boolean worldCleared;
     private final Scoreboard scoreboard = new Scoreboard();
     private final ClientWaypointHandler waypointHandler = new ClientWaypointHandler();
@@ -533,7 +532,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.world.addEntity(this.client.player);
         this.client.player.input = new KeyboardInput(this.client.options);
         this.client.interactionManager.copyAbilities(this.client.player);
-        this.client.cameraEntity = this.client.player;
+        this.client.setCameraEntity(this.client.player);
         this.startWorldLoading(this.client.player, this.world, LevelLoadingScreen.WorldEntryReason.OTHER);
         this.client.player.setReducedDebugInfo(packet.reducedDebugInfo());
         this.client.player.setShowsDeathScreen(packet.showDeathScreen());
@@ -554,12 +553,12 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.worldSession.setGameMode(commonPlayerSpawnInfo.gameMode(), packet.hardcore());
         this.client.getQuickPlayLogger().save(this.client);
         this.secureChatEnforced = packet.enforcesSecureChat();
-        if (this.serverInfo != null && !this.displayedUnsecureChatWarning && !this.isSecureChatEnforced()) {
+        if (this.serverInfo != null && !this.seenInsecureChatWarning && !this.isSecureChatEnforced()) {
             SystemToast systemToast = SystemToast.create(
                 this.client, SystemToast.Type.UNSECURE_SERVER_WARNING, UNSECURE_SERVER_TOAST_TITLE, UNSECURE_SERVER_TOAST_TEXT
             );
             this.client.getToastManager().add(systemToast);
-            this.displayedUnsecureChatWarning = true;
+            this.seenInsecureChatWarning = true;
         }
     }
 
@@ -577,6 +576,14 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             this.playSpawnSound(entity);
         } else {
             LOGGER.warn("Skipping Entity with id {}", packet.getEntityType());
+        }
+
+        if (entity instanceof PlayerEntity playerEntity) {
+            UUID uUID = playerEntity.getUuid();
+            PlayerListEntry playerListEntry = this.playerListEntries.get(uUID);
+            if (playerListEntry != null) {
+                this.seenPlayers.put(uUID, playerListEntry);
+            }
         }
     }
 
@@ -640,7 +647,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             if (!entity.isLogicalSideForUpdatingMovement()) {
                 float f = packet.values().yaw();
                 float g = packet.values().pitch();
-                boolean bl = entity.comp_4424().squaredDistanceTo(vec3d) > 4096.0;
+                boolean bl = entity.getPos().squaredDistanceTo(vec3d) > 4096.0;
                 if (this.world.hasEntity(entity) && !bl) {
                     entity.updateTrackedPositionAndAngles(vec3d, f, g);
                 } else {
@@ -956,7 +963,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                         this.serverCookies,
                         chatState,
                         this.customReportDetails,
-                        this.getServerLinks()
+                        this.getServerLinks(),
+                        this.seenPlayers,
+                        this.seenInsecureChatWarning
                     )
                 )
             );
@@ -1237,7 +1246,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         RegistryKey<World> registryKey = commonPlayerSpawnInfo.dimension();
         RegistryEntry<DimensionType> registryEntry = commonPlayerSpawnInfo.dimensionType();
         ClientPlayerEntity clientPlayerEntity = this.client.player;
-        RegistryKey<World> registryKey2 = clientPlayerEntity.getWorld().getRegistryKey();
+        RegistryKey<World> registryKey2 = clientPlayerEntity.getEntityWorld().getRegistryKey();
         boolean bl = registryKey != registryKey2;
         LevelLoadingScreen.WorldEntryReason worldEntryReason = this.getWorldEntryReason(clientPlayerEntity.isDead(), registryKey, registryKey2);
         if (bl) {
@@ -1263,7 +1272,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             this.client.joinWorld(this.world);
         }
 
-        this.client.cameraEntity = null;
+        this.client.setCameraEntity(null);
         if (clientPlayerEntity.shouldCloseHandledScreenOnRespawn()) {
             clientPlayerEntity.closeHandledScreen();
         }
@@ -1292,7 +1301,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             this.client.getMusicTracker().stop();
         }
 
-        this.client.cameraEntity = clientPlayerEntity2;
+        this.client.setCameraEntity(clientPlayerEntity2);
         if (packet.hasFlag(PlayerRespawnS2CPacket.KEEP_TRACKED_DATA)) {
             List<DataTracker.SerializedEntry<?>> list = clientPlayerEntity.getDataTracker().getChangedEntries();
             if (list != null) {
@@ -1359,6 +1368,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 false
             );
         this.client.world.addParticleClient(packet.explosionParticle(), vec3d.getX(), vec3d.getY(), vec3d.getZ(), 1.0, 0.0, 0.0);
+        this.client.world.addBlockParticleEffects(vec3d, packet.radius(), packet.blockCount(), packet.blockParticles());
         packet.playerKnockback().ifPresent(this.client.player::addVelocityInternal);
     }
 
@@ -1623,6 +1633,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         if (this.client.currentScreen instanceof LevelLoadingScreen levelLoadingScreen) {
             levelLoadingScreen.init(this.chunkLoadProgress, reason);
         } else {
+            this.client.inGameHud.getChatHud().setScreen();
             this.client.setScreen(new LevelLoadingScreen(this.chunkLoadProgress, reason));
         }
     }
@@ -2129,7 +2140,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             if (entity.isInterpolating()) {
                 vec3d2 = entity.getInterpolator().getLerpedPos();
             } else {
-                vec3d2 = entity.comp_4424();
+                vec3d2 = entity.getPos();
             }
 
             if (vec3d.distanceTo(vec3d2) > 1.0E-5F) {
@@ -2610,6 +2621,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         return null;
     }
 
+    public Map<UUID, PlayerListEntry> getSeenPlayers() {
+        return this.seenPlayers;
+    }
+
     public GameProfile getProfile() {
         return this.profile;
     }
@@ -2686,13 +2701,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 this.client.setScreen(afterActionScreen);
                 break;
             case PARSE_ERRORS:
-                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.parse_errors", afterActionScreen);
+                this.openConfirmRunCommandScreen(command, "multiplayer.confirm_command.parse_errors", afterActionScreen);
                 break;
             case SIGNATURE_REQUIRED:
-                LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", command);
+                this.suggestCommand(command, "multiplayer.confirm_command.signature_required", afterActionScreen);
                 break;
             case PERMISSIONS_REQUIRED:
-                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.permissions_required", afterActionScreen);
+                this.openConfirmRunCommandScreen(command, "multiplayer.confirm_command.permissions_required", afterActionScreen);
         }
     }
 
@@ -2714,19 +2729,46 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         return !parseResults.getReader().canRead() && parseResults.getExceptions().isEmpty() && parseResults.getContext().getLastChild().getCommand() != null;
     }
 
-    private void openConfirmCommandScreen(String command, String message, @Nullable Screen screenAfterRun) {
+    private void openConfirmCommandScreen(String command, String message, Text yesText, Runnable action) {
         Screen screen = this.client.currentScreen;
-        this.client.setScreen(new ConfirmScreen(confirmed -> {
-            if (confirmed) {
-                this.sendPacket(new CommandExecutionC2SPacket(command));
-            }
+        this.client
+            .setScreen(
+                new ConfirmScreen(
+                    confirmed -> {
+                        if (confirmed) {
+                            action.run();
+                        } else {
+                            this.client.setScreen(screen);
+                        }
+                    },
+                    CONFIRM_COMMAND_TITLE_TEXT,
+                    Text.translatable(message, Text.literal(command).formatted(Formatting.YELLOW)),
+                    yesText,
+                    screen != null ? ScreenTexts.BACK : ScreenTexts.CANCEL
+                )
+            );
+    }
 
-            if (confirmed) {
-                this.client.setScreen(screenAfterRun);
+    private void openConfirmRunCommandScreen(String command, String message, @Nullable Screen screenAfterRun) {
+        this.openConfirmCommandScreen(command, message, CONFIRM_RUN_COMMAND_TEXT, () -> {
+            this.sendPacket(new CommandExecutionC2SPacket(command));
+            this.client.setScreen(screenAfterRun);
+        });
+    }
+
+    private void suggestCommand(String command, String message, @Nullable Screen afterActionScreen) {
+        boolean bl = afterActionScreen == null && this.client.getChatRestriction().allowsChat(this.client.isInSingleplayer());
+        this.openConfirmCommandScreen(command, message, bl ? CONFIRM_SUGGEST_COMMAND_TEXT : ScreenTexts.COPY, () -> {
+            if (bl) {
+                this.client.openChatScreen(ChatHud.ChatMethod.COMMAND);
+                if (this.client.currentScreen instanceof ChatScreen chatScreen) {
+                    chatScreen.insertText(command, false);
+                }
             } else {
-                this.client.setScreen(screen);
+                this.client.keyboard.setClipboard("/" + command);
+                this.client.setScreen(afterActionScreen);
             }
-        }, CONFIRM_COMMAND_TITLE_TEXT, Text.translatable(message, Text.literal(command).formatted(Formatting.YELLOW))));
+        });
     }
 
     public void syncOptions(SyncedClientOptions syncedOptions) {
@@ -2757,13 +2799,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         if (this.chunkLoadProgress != null) {
             this.chunkLoadProgress.tick();
             if (this.chunkLoadProgress.isDone()) {
-                this.method_72898();
+                this.setPlayerLoaded();
                 this.chunkLoadProgress = null;
             }
         }
     }
 
-    private void method_72898() {
+    private void setPlayerLoaded() {
         if (!this.client.player.isLoaded()) {
             this.connection.send(new PlayerLoadedC2SPacket());
             this.client.player.setLoaded(true);
@@ -2786,30 +2828,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     protected DialogNetworkAccess createDialogNetworkAccess() {
-        return new DialogNetworkAccess() {
-            @Override
-            public void disconnect(Text reason) {
-                ClientPlayNetworkHandler.this.getConnection().disconnect(reason);
-            }
-
+        return new ClientCommonNetworkHandler.CommonDialogNetworkAccess() {
             @Override
             public void runClickEventCommand(String command, @Nullable Screen afterActionScreen) {
                 ClientPlayNetworkHandler.this.runClickEventCommand(command, afterActionScreen);
-            }
-
-            @Override
-            public void showDialog(RegistryEntry<Dialog> dialog, @Nullable Screen afterActionScreen) {
-                ClientPlayNetworkHandler.this.showDialog(dialog, this, afterActionScreen);
-            }
-
-            @Override
-            public void sendCustomClickActionPacket(Identifier id, Optional<NbtElement> payload) {
-                ClientPlayNetworkHandler.this.sendPacket(new CustomClickActionC2SPacket(id, payload));
-            }
-
-            @Override
-            public ServerLinks getServerLinks() {
-                return ClientPlayNetworkHandler.this.getServerLinks();
             }
         };
     }

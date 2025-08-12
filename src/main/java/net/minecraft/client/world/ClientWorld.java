@@ -27,8 +27,10 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PendingUpdateManager;
 import net.minecraft.client.particle.FireworksSparkParticle;
 import net.minecraft.client.render.DimensionEffects;
+import net.minecraft.client.render.EndLightFlashManager;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
+import net.minecraft.client.sound.EndLightFlashSoundInstance;
 import net.minecraft.client.sound.EntityTrackingSoundInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.component.type.FireworkExplosionComponent;
@@ -47,6 +49,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.particle.BlockParticleEffect;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -62,11 +65,13 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.util.CuboidBlockIterator;
 import net.minecraft.util.Util;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -121,6 +126,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private final ClientWorld.Properties clientWorldProperties;
     private final DimensionEffects dimensionEffects;
     private final TickManager tickManager;
+    @Nullable
+    private final EndLightFlashManager endLightFlashManager;
     private final MinecraftClient client = MinecraftClient.getInstance();
     final List<AbstractClientPlayerEntity> players = Lists.newArrayList();
     final List<EnderDragonPart> enderDragonParts = Lists.newArrayList();
@@ -138,6 +145,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private int simulationDistance;
     private final PendingUpdateManager pendingUpdateManager = new PendingUpdateManager();
     private final Set<BlockEntity> blockEntities = new ReferenceOpenHashSet<>();
+    private final BlockParticleEffectsManager blockParticlesManager = new BlockParticleEffectsManager();
     private final int seaLevel;
     private boolean shouldTickTimeOfDay;
     private static final Set<Item> BLOCK_MARKER_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
@@ -169,7 +177,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         if (blockState != state) {
             this.setBlockState(pos, state, Block.NOTIFY_ALL | Block.FORCE_STATE);
             PlayerEntity playerEntity = this.client.player;
-            if (this == playerEntity.getWorld() && playerEntity.collidesWithStateAtPos(pos, state)) {
+            if (this == playerEntity.getEntityWorld() && playerEntity.collidesWithStateAtPos(pos, state)) {
                 playerEntity.updatePosition(playerPos.x, playerPos.y, playerPos.z);
             }
         }
@@ -195,7 +203,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     public ClientWorld(
-        ClientPlayNetworkHandler networkHandler,
+        ClientPlayNetworkHandler clientPlayNetworkHandler,
         ClientWorld.Properties properties,
         RegistryKey<World> registryRef,
         RegistryEntry<DimensionType> dimensionType,
@@ -206,8 +214,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         long seed,
         int seaLevel
     ) {
-        super(properties, registryRef, networkHandler.getRegistryManager(), dimensionType, true, debugWorld, seed, 1000000);
-        this.networkHandler = networkHandler;
+        super(properties, registryRef, clientPlayNetworkHandler.getRegistryManager(), dimensionType, true, debugWorld, seed, 1000000);
+        this.networkHandler = clientPlayNetworkHandler;
         this.chunkManager = new ClientChunkManager(this, loadDistance);
         this.tickManager = new TickManager();
         this.clientWorldProperties = properties;
@@ -215,6 +223,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         this.seaLevel = seaLevel;
         this.worldEventHandler = new WorldEventHandler(this.client, this, worldRenderer);
         this.dimensionEffects = DimensionEffects.byDimensionType(dimensionType.value());
+        this.endLightFlashManager = this.dimensionEffects.hasAlternateSkyColor() ? new EndLightFlashManager() : null;
         this.setSpawnPos(new BlockPos(8, 64, 8), 0.0F);
         this.simulationDistance = simulationDistance;
         this.calculateAmbientDarkness();
@@ -243,6 +252,11 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         return this.dimensionEffects;
     }
 
+    @Nullable
+    public EndLightFlashManager getEndLightFlashManager() {
+        return this.endLightFlashManager;
+    }
+
     public void tick(BooleanSupplier shouldKeepTicking) {
         this.getWorldBorder().tick();
         this.calculateAmbientDarkness();
@@ -253,6 +267,26 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         if (this.lightningTicksLeft > 0) {
             this.setLightningTicksLeft(this.lightningTicksLeft - 1);
         }
+
+        if (this.endLightFlashManager != null) {
+            this.endLightFlashManager.tick(this.getTime());
+            if (this.endLightFlashManager.shouldPlayFlashSound()) {
+                this.client
+                    .getSoundManager()
+                    .play(
+                        new EndLightFlashSoundInstance(
+                            SoundEvents.WEATHER_END_FLASH,
+                            SoundCategory.WEATHER,
+                            this.random,
+                            this.client.gameRenderer.getCamera(),
+                            this.endLightFlashManager.getPitch(),
+                            this.endLightFlashManager.getYaw()
+                        )
+                    );
+            }
+        }
+
+        this.blockParticlesManager.tick(this);
 
         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("blocks")) {
             this.chunkManager.tick(shouldKeepTicking, true);
@@ -906,6 +940,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         World.ExplosionSourceType explosionSourceType,
         ParticleEffect smallParticle,
         ParticleEffect largeParticle,
+        Pool<BlockParticleEffect> blockParticles,
         RegistryEntry<SoundEvent> soundEvent
     ) {
     }
@@ -923,6 +958,10 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     @Override
     public void registerForCleaning(DataCache<ClientWorld, ?> dataCache) {
         this.networkHandler.registerForCleaning(dataCache);
+    }
+
+    public void addBlockParticleEffects(Vec3d center, float radius, int blockCount, Pool<BlockParticleEffect> particles) {
+        this.blockParticlesManager.scheduleBlockParticles(center, radius, blockCount, particles);
     }
 
     @Environment(EnvType.CLIENT)

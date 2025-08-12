@@ -60,7 +60,9 @@ public class CompassState extends NeedleAngleState {
         float f = (float)getAngleTo(from, to);
         float g = getBodyYaw(from);
         float h;
-        if (from.getEntity() instanceof PlayerEntity playerEntity && playerEntity.isMainPlayer() && playerEntity.getWorld().getTickManager().shouldTick()) {
+        if (from.getEntity() instanceof PlayerEntity playerEntity && playerEntity.isMainPlayer() && playerEntity.getEntityWorld().getTickManager().shouldTick()
+            )
+         {
             if (this.aimedAngler.shouldUpdate(time)) {
                 this.aimedAngler.update(time, 0.5F - (g - 0.25F));
             }
@@ -74,7 +76,10 @@ public class CompassState extends NeedleAngleState {
     }
 
     private static boolean canPointTo(@Nullable HeldItemContext from, @Nullable GlobalPos to) {
-        return to != null && from != null && to.dimension() == from.getWorld().getRegistryKey() && !(to.pos().getSquaredDistance(from.getPos()) < 1.0E-5F);
+        return to != null
+            && from != null
+            && to.dimension() == from.getEntityWorld().getRegistryKey()
+            && !(to.pos().getSquaredDistance(from.getPos()) < 1.0E-5F);
     }
 
     private static double getAngleTo(HeldItemContext from, BlockPos to) {

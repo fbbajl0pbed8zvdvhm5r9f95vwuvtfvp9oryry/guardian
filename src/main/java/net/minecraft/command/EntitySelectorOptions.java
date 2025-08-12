@@ -468,11 +468,11 @@ public class EntitySelectorOptions {
                     RegistryKey<LootCondition> registryKey = RegistryKey.of(RegistryKeys.PREDICATE, Identifier.fromCommandInput(reader.getReader()));
                     reader.addPredicate(
                         entity -> {
-                            if (!(entity.getWorld() instanceof ServerWorld)) {
+                            if (!(entity.getEntityWorld() instanceof ServerWorld)) {
                                 return false;
                             }
 
-                            ServerWorld serverWorld = (ServerWorld)entity.getWorld();
+                            ServerWorld serverWorld = (ServerWorld)entity.getEntityWorld();
                             Optional<LootCondition> optional = serverWorld.getServer()
                                 .getReloadableRegistries()
                                 .createRegistryLookup()
@@ -484,7 +484,7 @@ public class EntitySelectorOptions {
 
                             LootWorldContext lootWorldContext = new LootWorldContext.Builder(serverWorld)
                                 .add(LootContextParameters.THIS_ENTITY, entity)
-                                .add(LootContextParameters.ORIGIN, entity.comp_4424())
+                                .add(LootContextParameters.ORIGIN, entity.getPos())
                                 .build(LootContextTypes.SELECTOR);
                             LootContext lootContext = new LootContext.Builder(lootWorldContext).build(Optional.empty());
                             lootContext.markActive(LootContext.predicate(optional.get()));

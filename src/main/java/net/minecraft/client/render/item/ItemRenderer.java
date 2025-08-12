@@ -130,6 +130,11 @@ public class ItemRenderer {
         }
     }
 
+    public Box method_73248(ItemStack itemStack, ItemDisplayContext itemDisplayContext, @Nullable World world, @Nullable HeldItemContext heldItemContext, int i) {
+        this.itemModelManager.clearAndUpdate(this.itemRenderState, itemStack, itemDisplayContext, world, heldItemContext, i);
+        return this.itemRenderState.getModelBoundingBox();
+    }
+
     public void renderItem(
         ItemStack stack,
         ItemDisplayContext displayContext,
@@ -155,24 +160,6 @@ public class ItemRenderer {
         int seed
     ) {
         this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, heldItemContext, seed);
-        this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
-    }
-
-    public void renderItemOffsetUpward(
-        @Nullable HeldItemContext heldItemContext,
-        ItemStack stack,
-        ItemDisplayContext displayContext,
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        @Nullable World world,
-        int light,
-        int overlay,
-        int seed
-    ) {
-        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, heldItemContext, seed);
-        Box box = this.itemRenderState.getModelBoundingBox();
-        double d = -box.minY;
-        matrices.translate(0.0, d, 0.0);
         this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
     }
 }

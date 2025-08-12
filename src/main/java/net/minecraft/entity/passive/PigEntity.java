@@ -92,7 +92,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
-        if (BOOST_TIME.equals(data) && this.getWorld().isClient()) {
+        if (BOOST_TIME.equals(data) && this.getEntityWorld().isClient()) {
             this.saddledComponent.boost();
         }
 
@@ -142,7 +142,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         boolean bl = this.isBreedingItem(player.getStackInHand(hand));
         if (!bl && this.hasSaddleEquipped() && !this.hasPassengers() && !player.shouldCancelInteraction()) {
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 player.startRiding(this);
             }
 
@@ -189,10 +189,10 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
 
             for (int[] js : is) {
                 mutable.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
-                double d = this.getWorld().getDismountHeight(mutable);
+                double d = this.getEntityWorld().getDismountHeight(mutable);
                 if (Dismounting.canDismountInBlock(d)) {
                     Vec3d vec3d = Vec3d.ofCenter(mutable, d);
-                    if (Dismounting.canPlaceEntityAt(this.getWorld(), passenger, box.offset(vec3d))) {
+                    if (Dismounting.canPlaceEntityAt(this.getEntityWorld(), passenger, box.offset(vec3d))) {
                         passenger.setPose(entityPose);
                         return vec3d;
                     }

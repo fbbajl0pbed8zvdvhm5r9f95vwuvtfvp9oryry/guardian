@@ -132,7 +132,7 @@ public class ChaseServer {
         }
 
         ServerPlayerEntity serverPlayerEntity = list.get(0);
-        String string = ChaseCommand.DIMENSIONS.inverse().get(serverPlayerEntity.getWorld().getRegistryKey());
+        String string = ChaseCommand.DIMENSIONS.inverse().get(serverPlayerEntity.getEntityWorld().getRegistryKey());
         return string == null
             ? null
             : new ChaseServer.TeleportPos(

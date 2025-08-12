@@ -111,7 +111,7 @@ public class CrafterScreenHandler extends ScreenHandler implements ScreenHandler
 
     private void updateResult() {
         if (this.player instanceof ServerPlayerEntity serverPlayerEntity) {
-            ServerWorld serverWorld = serverPlayerEntity.getWorld();
+            ServerWorld serverWorld = serverPlayerEntity.getEntityWorld();
             CraftingRecipeInput craftingRecipeInput = this.inputInventory.createRecipeInput();
             ItemStack itemStack = CrafterBlock.getCraftingRecipe(serverWorld, craftingRecipeInput)
                 .map(recipeEntry -> recipeEntry.value().craft(craftingRecipeInput, serverWorld.getRegistryManager()))

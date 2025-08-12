@@ -71,7 +71,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        LazyEntityReference<LivingEntity> lazyEntityReference = LazyEntityReference.fromDataOrPlayerName(view, "Owner", this.getWorld());
+        LazyEntityReference<LivingEntity> lazyEntityReference = LazyEntityReference.fromDataOrPlayerName(view, "Owner", this.getEntityWorld());
         if (lazyEntityReference != null) {
             try {
                 this.dataTracker.set(OWNER_UUID, Optional.of(lazyEntityReference));
@@ -103,7 +103,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.getWorld().addParticleClient(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+            this.getEntityWorld().addParticleClient(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
         }
     }
 
@@ -222,7 +222,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
 
     @Override
     public void onDeath(DamageSource damageSource) {
-        if (this.getWorld() instanceof ServerWorld serverWorld
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld
             && serverWorld.getGameRules().getBoolean(GameRules.SHOW_DEATH_MESSAGES)
             && this.getOwner() instanceof ServerPlayerEntity serverPlayerEntity) {
             serverPlayerEntity.sendMessage(this.getDamageTracker().getDeathMessage());
@@ -280,13 +280,13 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             return false;
         }
 
-        BlockState blockState = this.getWorld().getBlockState(pos.down());
+        BlockState blockState = this.getEntityWorld().getBlockState(pos.down());
         if (!this.canTeleportOntoLeaves() && blockState.getBlock() instanceof LeavesBlock) {
             return false;
         }
 
         BlockPos blockPos = pos.subtract(this.getBlockPos());
-        return this.getWorld().isSpaceEmpty(this, this.getBoundingBox().offset(blockPos));
+        return this.getEntityWorld().isSpaceEmpty(this, this.getBoundingBox().offset(blockPos));
     }
 
     public final boolean cannotFollowOwner() {

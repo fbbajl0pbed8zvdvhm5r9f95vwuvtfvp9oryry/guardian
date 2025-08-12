@@ -77,9 +77,9 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     protected void tryMoveToOpenSpace(double boundingBoxLength) {
-        Vec3d vec3d = this.comp_4424().add(0.0, this.getHeight() / 2.0, 0.0);
+        Vec3d vec3d = this.getPos().add(0.0, this.getHeight() / 2.0, 0.0);
         VoxelShape voxelShape = VoxelShapes.cuboid(Box.of(vec3d, boundingBoxLength, boundingBoxLength, boundingBoxLength));
-        this.getWorld()
+        this.getEntityWorld()
             .findClosestCollision(this, voxelShape, vec3d, this.getWidth(), this.getHeight(), this.getWidth())
             .ifPresent(pos -> this.setPosition(pos.add(0.0, -this.getHeight() / 2.0, 0.0)));
     }
@@ -102,18 +102,18 @@ public class ExperienceOrbEntity extends Entity {
     @Override
     public void tick() {
         this.interpolator.tick();
-        if (this.firstUpdate && this.getWorld().isClient()) {
+        if (this.firstUpdate && this.getEntityWorld().isClient()) {
             this.firstUpdate = false;
         } else {
             super.tick();
-            boolean bl = !this.getWorld().isSpaceEmpty(this.getBoundingBox());
+            boolean bl = !this.getEntityWorld().isSpaceEmpty(this.getBoundingBox());
             if (this.isSubmergedIn(FluidTags.WATER)) {
                 this.applyWaterMovement();
             } else if (!bl) {
                 this.applyGravity();
             }
 
-            if (this.getWorld().getFluidState(this.getBlockPos()).isIn(FluidTags.LAVA)) {
+            if (this.getEntityWorld().getFluidState(this.getBlockPos()).isIn(FluidTags.LAVA)) {
                 this.setVelocity((this.random.nextFloat() - this.random.nextFloat()) * 0.2F, 0.2F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
             }
 
@@ -122,8 +122,8 @@ public class ExperienceOrbEntity extends Entity {
             }
 
             this.moveTowardsPlayer();
-            if (this.target == null && !this.getWorld().isClient() && bl) {
-                boolean bl2 = !this.getWorld().isSpaceEmpty(this.getBoundingBox().offset(this.getVelocity()));
+            if (this.target == null && !this.getEntityWorld().isClient() && bl) {
+                boolean bl2 = !this.getEntityWorld().isSpaceEmpty(this.getBoundingBox().offset(this.getVelocity()));
                 if (bl2) {
                     this.pushOutOfBlocks(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
                     this.velocityDirty = true;
@@ -135,7 +135,7 @@ public class ExperienceOrbEntity extends Entity {
             this.tickBlockCollision();
             float f = 0.98F;
             if (this.isOnGround()) {
-                f = this.getWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.98F;
+                f = this.getEntityWorld().getBlockState(this.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.98F;
             }
 
             this.setVelocity(this.getVelocity().multiply(f));
@@ -152,7 +152,7 @@ public class ExperienceOrbEntity extends Entity {
 
     private void moveTowardsPlayer() {
         if (this.target == null || this.target.isSpectator() || this.target.squaredDistanceTo(this) > 64.0) {
-            PlayerEntity playerEntity = this.getWorld().getClosestPlayer(this, 8.0);
+            PlayerEntity playerEntity = this.getEntityWorld().getClosestPlayer(this, 8.0);
             if (playerEntity != null && !playerEntity.isSpectator() && !playerEntity.isDead()) {
                 this.target = playerEntity;
             } else {
@@ -183,8 +183,8 @@ public class ExperienceOrbEntity extends Entity {
      * and assigns a new target if there is none. It then tries to merge nearby experience orbs.
      */
     private void expensiveUpdate() {
-        if (this.getWorld() instanceof ServerWorld) {
-            for (ExperienceOrbEntity experienceOrbEntity : this.getWorld()
+        if (this.getEntityWorld() instanceof ServerWorld) {
+            for (ExperienceOrbEntity experienceOrbEntity : this.getEntityWorld()
                 .getEntitiesByType(TypeFilter.instanceOf(ExperienceOrbEntity.class), this.getBoundingBox().expand(0.5), this::isMergeable)) {
                 this.merge(experienceOrbEntity);
             }
@@ -309,7 +309,7 @@ public class ExperienceOrbEntity extends Entity {
         );
         if (optional.isPresent()) {
             ItemStack itemStack = optional.get().stack();
-            int i = EnchantmentHelper.getRepairWithExperience(player.getWorld(), itemStack, amount);
+            int i = EnchantmentHelper.getRepairWithExperience(player.getEntityWorld(), itemStack, amount);
             int j = Math.min(i, itemStack.getDamage());
             itemStack.setDamage(itemStack.getDamage() - j);
             if (j > 0) {

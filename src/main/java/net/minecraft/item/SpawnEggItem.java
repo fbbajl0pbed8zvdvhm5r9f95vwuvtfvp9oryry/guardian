@@ -11,8 +11,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.FluidBlock;
 import net.minecraft.block.entity.Spawner;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.TypedEntityData;
 import net.minecraft.entity.mob.MobEntity;
@@ -74,27 +74,26 @@ public class SpawnEggItem extends Item {
                 blockPos2 = blockPos.offset(direction);
             }
 
-            EntityType<?> entityType2 = this.getEntityType(itemStack);
-            if (entityType2 == null) {
-                return ActionResult.FAIL;
-            }
-
-            if (entityType2.spawnFromItemStack(
-                    (ServerWorld)world,
-                    itemStack,
-                    context.getPlayer(),
-                    blockPos2,
-                    SpawnReason.SPAWN_ITEM_USE,
-                    true,
-                    !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
-                )
-                != null) {
-                itemStack.decrement(1);
-                world.emitGameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, blockPos);
-            }
-
-            return ActionResult.SUCCESS;
+            return this.method_73193(context.getPlayer(), itemStack, world, blockPos2, true, !Objects.equals(blockPos, blockPos2) && direction == Direction.UP);
         }
+    }
+
+    private ActionResult method_73193(@Nullable LivingEntity livingEntity, ItemStack itemStack, World world, BlockPos blockPos, boolean bl, boolean bl2) {
+        EntityType<?> entityType = this.getEntityType(itemStack);
+        if (entityType == null) {
+            return ActionResult.FAIL;
+        }
+
+        if (!entityType.isAllowedInPeaceful() && world.getDifficulty() == Difficulty.PEACEFUL) {
+            return ActionResult.FAIL;
+        }
+
+        if (entityType.spawnFromItemStack((ServerWorld)world, itemStack, livingEntity, blockPos, SpawnReason.SPAWN_ITEM_USE, bl, bl2) != null) {
+            itemStack.decrementUnlessCreative(1, livingEntity);
+            world.emitGameEvent(livingEntity, GameEvent.ENTITY_PLACE, blockPos);
+        }
+
+        return ActionResult.SUCCESS;
     }
 
     @Override
@@ -112,24 +111,12 @@ public class SpawnEggItem extends Item {
             }
 
             if (world.canEntityModifyAt(user, blockPos) && user.canPlaceOn(blockPos, blockHitResult.getSide(), itemStack)) {
-                EntityType<?> entityType = this.getEntityType(itemStack);
-                if (entityType == null) {
-                    return ActionResult.FAIL;
+                ActionResult actionResult = this.method_73193(user, itemStack, world, blockPos, false, false);
+                if (actionResult == ActionResult.SUCCESS) {
+                    user.incrementStat(Stats.USED.getOrCreateStat(this));
                 }
 
-                if (!entityType.isAllowedInPeaceful() && world.getDifficulty() == Difficulty.PEACEFUL) {
-                    return ActionResult.FAIL;
-                }
-
-                Entity entity = entityType.spawnFromItemStack(serverWorld, itemStack, user, blockPos, SpawnReason.SPAWN_ITEM_USE, false, false);
-                if (entity == null) {
-                    return ActionResult.PASS;
-                }
-
-                itemStack.decrementUnlessCreative(1, user);
-                user.incrementStat(Stats.USED.getOrCreateStat(this));
-                world.emitGameEvent(user, GameEvent.ENTITY_PLACE, entity.comp_4424());
-                return ActionResult.SUCCESS;
+                return actionResult;
             } else {
                 return ActionResult.FAIL;
             }

@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -59,7 +58,7 @@ public class PumpkinBlock extends Block {
             );
             world.playSound(null, pos, SoundEvents.BLOCK_PUMPKIN_CARVE, SoundCategory.BLOCKS, 1.0F, 1.0F);
             world.setBlockState(pos, Blocks.CARVED_PUMPKIN.getDefaultState().with(CarvedPumpkinBlock.FACING, direction2), Block.NOTIFY_ALL_AND_REDRAW);
-            stack.damage(1, player, LivingEntity.getSlotForHand(hand));
+            stack.damage(1, player, hand.method_73186());
             world.emitGameEvent(player, GameEvent.SHEAR, pos);
             player.incrementStat(Stats.USED.getOrCreateStat(Items.SHEARS));
             return ActionResult.SUCCESS;

@@ -63,8 +63,6 @@ public abstract class FeatureRenderer<S extends EntityRenderState, M extends Ent
         return this.context.getModel();
     }
 
-    public abstract void render(
-        MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, S state, float limbAngle, float limbDistance
-    );
+    public abstract void render(MatrixStack matrices, EntityRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance);
 }
 

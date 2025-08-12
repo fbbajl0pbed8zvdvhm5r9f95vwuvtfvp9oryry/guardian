@@ -114,7 +114,7 @@ public class BellBlockEntity extends BlockEntity {
 
         if (!this.world.isClient()) {
             for (LivingEntity livingEntity : this.hearingEntities) {
-                if (livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.isWithinDistance(livingEntity.comp_4424(), 32.0)) {
+                if (livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.isWithinDistance(livingEntity.getPos(), 32.0)) {
                     livingEntity.getBrain().remember(MemoryModuleType.HEARD_BELL_TIME, this.world.getTime());
                 }
             }
@@ -131,7 +131,7 @@ public class BellBlockEntity extends BlockEntity {
         for (LivingEntity livingEntity : hearingEntities) {
             if (livingEntity.isAlive()
                 && !livingEntity.isRemoved()
-                && pos.isWithinDistance(livingEntity.comp_4424(), 32.0)
+                && pos.isWithinDistance(livingEntity.getPos(), 32.0)
                 && livingEntity.getType().isIn(EntityTypeTags.RAIDERS)) {
                 return true;
             }
@@ -149,7 +149,7 @@ public class BellBlockEntity extends BlockEntity {
      */
     private static void applyParticlesToRaiders(World world, BlockPos pos, List<LivingEntity> hearingEntities) {
         MutableInt mutableInt = new MutableInt(16700985);
-        int i = (int)hearingEntities.stream().filter(entity -> pos.isWithinDistance(entity.comp_4424(), 48.0)).count();
+        int i = (int)hearingEntities.stream().filter(entity -> pos.isWithinDistance(entity.getPos(), 48.0)).count();
         hearingEntities.stream().filter(entity -> isRaiderEntity(pos, entity)).forEach(entity -> {
             float f = 1.0F;
             double d = Math.sqrt((entity.getX() - pos.getX()) * (entity.getX() - pos.getX()) + (entity.getZ() - pos.getZ()) * (entity.getZ() - pos.getZ()));
@@ -168,7 +168,7 @@ public class BellBlockEntity extends BlockEntity {
      * Determines whether the given entity is in the {@link net.minecraft.registry.tag.EntityTypeTags#RAIDERS} entity type tag and within 48 blocks of the given position.
      */
     private static boolean isRaiderEntity(BlockPos pos, LivingEntity entity) {
-        return entity.isAlive() && !entity.isRemoved() && pos.isWithinDistance(entity.comp_4424(), 48.0) && entity.getType().isIn(EntityTypeTags.RAIDERS);
+        return entity.isAlive() && !entity.isRemoved() && pos.isWithinDistance(entity.getPos(), 48.0) && entity.getType().isIn(EntityTypeTags.RAIDERS);
     }
 
     /**

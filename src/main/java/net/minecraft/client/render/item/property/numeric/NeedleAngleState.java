@@ -21,7 +21,7 @@ public abstract class NeedleAngleState {
             pos = stack.getHolder();
         }
 
-        if (world == null && pos != null && pos.getWorld() instanceof ClientWorld clientWorld) {
+        if (world == null && pos != null && pos.getEntityWorld() instanceof ClientWorld clientWorld) {
             world = clientWorld;
         }
 

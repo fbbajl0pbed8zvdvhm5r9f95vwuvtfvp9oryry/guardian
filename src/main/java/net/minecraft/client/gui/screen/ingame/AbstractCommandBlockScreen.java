@@ -130,7 +130,7 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     @Override
-    public boolean method_73150() {
+    public boolean deferSubtitles() {
         return true;
     }
 
@@ -158,8 +158,8 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
-        return this.commandSuggestor.mouseClicked(mouseX, mouseY, button) ? true : super.mouseClicked(mouseX, mouseY, button, bl);
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+        return this.commandSuggestor.mouseClicked(mouseX, mouseY, button) ? true : super.mouseClicked(mouseX, mouseY, button, doubleClick);
     }
 
     @Override

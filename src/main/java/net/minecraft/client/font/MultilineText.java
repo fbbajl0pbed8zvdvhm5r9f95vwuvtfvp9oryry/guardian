@@ -18,31 +18,12 @@ import net.minecraft.util.math.MathHelper;
 public interface MultilineText {
     MultilineText EMPTY = new MultilineText() {
         @Override
-        public void drawCenterWithShadow(DrawContext context, int x, int y) {
+        public int method_73212(DrawContext drawContext, MultilineText.class_11735 enum_, int i, int j, int k, boolean bl, int l) {
+            return j;
         }
 
         @Override
-        public void drawCenterWithShadow(DrawContext context, int x, int y, int lineHeight, int color) {
-        }
-
-        @Override
-        public void drawWithShadow(DrawContext context, int x, int y, int lineHeight, int color) {
-        }
-
-        @Override
-        public int draw(DrawContext context, int x, int y, int lineHeight, int color) {
-            return y;
-        }
-
-        @Nullable
-        @Override
-        public Style getStyleAtCentered(int x, int y, int i, double mouseX, double mouseY) {
-            return null;
-        }
-
-        @Nullable
-        @Override
-        public Style getStyleAtLeftAligned(int x, int y, int i, double mouseX, double mouseY) {
+        public Style getStyleAtCentered(MultilineText.class_11735 enum_, int y, int i, int j, double d, double e) {
             return null;
         }
 
@@ -79,76 +60,34 @@ public interface MultilineText {
                 private Language language;
 
                 @Override
-                public void drawCenterWithShadow(DrawContext context, int x, int y) {
-                    this.drawCenterWithShadow(context, x, y, 9, -1);
-                }
-
-                @Override
-                public void drawCenterWithShadow(DrawContext context, int x, int y, int lineHeight, int color) {
-                    int i = y;
+                public int method_73212(DrawContext drawContext, MultilineText.class_11735 enum_, int i, int j, int k, boolean bl, int l) {
+                    int m = j;
 
                     for (MultilineText.Line line : this.getLines()) {
-                        context.drawTextWithShadow(renderer, line.text, x - line.width / 2, i, color);
-                        i += lineHeight;
-                    }
-                }
-
-                @Override
-                public void drawWithShadow(DrawContext context, int x, int y, int lineHeight, int color) {
-                    int i = y;
-
-                    for (MultilineText.Line line : this.getLines()) {
-                        context.drawTextWithShadow(renderer, line.text, x, i, color);
-                        i += lineHeight;
-                    }
-                }
-
-                @Override
-                public int draw(DrawContext context, int x, int y, int lineHeight, int color) {
-                    int i = y;
-
-                    for (MultilineText.Line line : this.getLines()) {
-                        context.drawText(renderer, line.text, x, i, color, false);
-                        i += lineHeight;
+                        int n = enum_.method_73214(i, line.width);
+                        drawContext.drawTextWithShadow(renderer, line.text, n, m, l);
+                        m += k;
                     }
 
-                    return i;
+                    return m;
                 }
 
                 @Nullable
                 @Override
-                public Style getStyleAtCentered(int x, int y, int i, double mouseX, double mouseY) {
+                public Style getStyleAtCentered(MultilineText.class_11735 enum_, int y, int i, int j, double d, double e) {
                     List<MultilineText.Line> list = this.getLines();
-                    int j = MathHelper.floor((mouseY - y) / i);
-                    if (j >= 0 && j < list.size()) {
-                        MultilineText.Line line = list.get(j);
-                        int k = x - line.width / 2;
-                        if (mouseX < k) {
+                    int k = MathHelper.floor((e - i) / j);
+                    if (k >= 0 && k < list.size()) {
+                        MultilineText.Line line = list.get(k);
+                        int l = enum_.method_73214(y, line.width);
+                        if (d < l) {
                             return null;
                         }
 
-                        int l = MathHelper.floor(mouseX - k);
-                        return renderer.getTextHandler().getStyleAt(line.text, l);
+                        int m = MathHelper.floor(d - l);
+                        return renderer.getTextHandler().getStyleAt(line.text, m);
                     } else {
                         return null;
-                    }
-                }
-
-                @Nullable
-                @Override
-                public Style getStyleAtLeftAligned(int x, int y, int i, double mouseX, double mouseY) {
-                    if (mouseX < x) {
-                        return null;
-                    } else {
-                        List<MultilineText.Line> list = this.getLines();
-                        int j = MathHelper.floor((mouseY - y) / i);
-                        if (j >= 0 && j < list.size()) {
-                            MultilineText.Line line = list.get(j);
-                            int k = MathHelper.floor(mouseX - x);
-                            return renderer.getTextHandler().getStyleAt(line.text, k);
-                        } else {
-                            return null;
-                        }
                     }
                 }
 
@@ -198,19 +137,10 @@ public interface MultilineText {
             };
     }
 
-    void drawCenterWithShadow(DrawContext context, int x, int y);
-
-    void drawCenterWithShadow(DrawContext context, int x, int y, int lineHeight, int color);
-
-    void drawWithShadow(DrawContext context, int x, int y, int lineHeight, int color);
-
-    int draw(DrawContext context, int x, int y, int lineHeight, int color);
+    int method_73212(DrawContext drawContext, MultilineText.class_11735 enum_, int i, int j, int k, boolean bl, int l);
 
     @Nullable
-    Style getStyleAtCentered(int x, int y, int i, double mouseX, double mouseY);
-
-    @Nullable
-    Style getStyleAtLeftAligned(int x, int y, int i, double mouseX, double mouseY);
+    Style getStyleAtCentered(MultilineText.class_11735 enum_, int y, int i, int j, double d, double e);
 
     int count();
 
@@ -218,6 +148,30 @@ public interface MultilineText {
 
     @Environment(EnvType.CLIENT)
     record Line(OrderedText text, int width) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum class_11735 {
+        LEFT {
+            @Override
+            int method_73214(int i, int j) {
+                return i;
+            }
+        },
+        CENTER {
+            @Override
+            int method_73214(int i, int j) {
+                return i - j / 2;
+            }
+        },
+        RIGHT {
+            @Override
+            int method_73214(int i, int j) {
+                return i - j;
+            }
+        };
+
+        abstract int method_73214(int i, int j);
     }
 }
 

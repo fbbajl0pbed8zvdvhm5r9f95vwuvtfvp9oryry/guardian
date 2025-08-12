@@ -281,7 +281,7 @@ public final class TrialSpawnerLogic {
         Entity entity = world.getEntity(uuid);
         return entity == null
             || !entity.isAlive()
-            || !entity.getWorld().getRegistryKey().equals(world.getRegistryKey())
+            || !entity.getEntityWorld().getRegistryKey().equals(world.getRegistryKey())
             || entity.getBlockPos().getSquaredDistance(pos) > MAX_ENTITY_DISTANCE_SQUARED;
     }
 

@@ -44,8 +44,8 @@ public class UniversalAngerGoal<T extends MobEntity & Angerable> extends Goal {
 
     private List<? extends MobEntity> getOthersInRange() {
         double d = this.mob.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
-        Box box = Box.from(this.mob.comp_4424()).expand(d, 10.0, d);
-        return this.mob.getWorld().getEntitiesByClass((Class<? extends MobEntity>)this.mob.getClass(), box, EntityPredicates.EXCEPT_SPECTATOR);
+        Box box = Box.from(this.mob.getPos()).expand(d, 10.0, d);
+        return this.mob.getEntityWorld().getEntitiesByClass((Class<? extends MobEntity>)this.mob.getClass(), box, EntityPredicates.EXCEPT_SPECTATOR);
     }
 }
 

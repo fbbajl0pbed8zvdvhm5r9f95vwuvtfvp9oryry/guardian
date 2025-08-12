@@ -96,8 +96,8 @@ public class MoveControl implements Control {
             this.entity.setYaw(this.wrapDegrees(this.entity.getYaw(), q, 90.0F));
             this.entity.setMovementSpeed((float)(this.speed * this.entity.getAttributeValue(EntityAttributes.MOVEMENT_SPEED)));
             BlockPos blockPos = this.entity.getBlockPos();
-            BlockState blockState = this.entity.getWorld().getBlockState(blockPos);
-            VoxelShape voxelShape = blockState.getCollisionShape(this.entity.getWorld(), blockPos);
+            BlockState blockState = this.entity.getEntityWorld().getBlockState(blockPos);
+            VoxelShape voxelShape = blockState.getCollisionShape(this.entity.getEntityWorld(), blockPos);
             if (o > this.entity.getStepHeight() && d * d + e * e < Math.max(1.0F, this.entity.getWidth())
                 || !voxelShape.isEmpty()
                     && this.entity.getY() < voxelShape.getMax(Direction.Axis.Y) + blockPos.getY()

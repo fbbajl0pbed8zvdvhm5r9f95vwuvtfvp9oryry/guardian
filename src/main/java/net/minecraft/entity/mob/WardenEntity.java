@@ -142,7 +142,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
 
     @Override
     public boolean canSpawn(WorldView world) {
-        return super.canSpawn(world) && world.isSpaceEmpty(this, this.getType().getDimensions().getBoxAt(this.comp_4424()));
+        return super.canSpawn(world) && world.isSpaceEmpty(this, this.getType().getDimensions().getBoxAt(this.getPos()));
     }
 
     @Override
@@ -239,7 +239,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
 
     @Override
     public void tick() {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             Vibrations.Ticker.tick(serverWorld, this.vibrationListenerData, this.vibrationCallback);
             if (this.isPersistent() || this.cannotDespawn()) {
                 WardenBrain.resetDigCooldown(this);
@@ -247,11 +247,11 @@ public class WardenEntity extends HostileEntity implements Vibrations {
         }
 
         super.tick();
-        if (this.getWorld().isClient()) {
+        if (this.getEntityWorld().isClient()) {
             if (this.age % this.getHeartRate() == 0) {
                 this.heartbeatCooldown = 10;
                 if (!this.isSilent()) {
-                    this.getWorld()
+                    this.getEntityWorld()
                         .playSoundClient(
                             this.getX(),
                             this.getY(),
@@ -293,7 +293,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
         profiler.pop();
         super.mobTick(world);
         if ((this.age + this.getId()) % 120 == 0) {
-            addDarknessToClosePlayers(world, this.comp_4424(), this, 20);
+            addDarknessToClosePlayers(world, this.getPos(), this, 20);
         }
 
         if (this.age % 20 == 0) {
@@ -340,7 +340,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
                     double d = this.getX() + MathHelper.nextBetween(random, -0.7F, 0.7F);
                     double e = this.getY();
                     double f = this.getZ() + MathHelper.nextBetween(random, -0.7F, 0.7F);
-                    this.getWorld().addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), d, e, f, 0.0, 0.0, 0.0);
+                    this.getEntityWorld().addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, blockState), d, e, f, 0.0, 0.0, 0.0);
                 }
             }
         }
@@ -390,7 +390,7 @@ public class WardenEntity extends HostileEntity implements Vibrations {
 
     @Override
     public void updateEventHandler(BiConsumer<EntityGameEventHandler<?>, ServerWorld> callback) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             callback.accept(this.gameEventHandler, serverWorld);
         }
     }
@@ -398,14 +398,14 @@ public class WardenEntity extends HostileEntity implements Vibrations {
     @Contract("null->false")
     public boolean isValidTarget(@Nullable Entity entity) {
         return entity instanceof LivingEntity livingEntity
-            && this.getWorld() == entity.getWorld()
+            && this.getEntityWorld() == entity.getEntityWorld()
             && EntityPredicates.EXCEPT_CREATIVE_OR_SPECTATOR.test(entity)
             && !this.isTeammate(entity)
             && livingEntity.getType() != EntityType.ARMOR_STAND
             && livingEntity.getType() != EntityType.WARDEN
             && !livingEntity.isInvulnerable()
             && !livingEntity.isDead()
-            && this.getWorld().getWorldBorder().contains(livingEntity.getBoundingBox());
+            && this.getEntityWorld().getWorldBorder().contains(livingEntity.getBoundingBox());
     }
 
     public static void addDarknessToClosePlayers(ServerWorld world, Vec3d pos, @Nullable Entity entity, int range) {

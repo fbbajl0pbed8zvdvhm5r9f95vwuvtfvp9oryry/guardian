@@ -1084,10 +1084,10 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             if (this.server.state == RealmsServer.State.UNINITIALIZED) {
                 this.createRealm();
-            } else if (this.server.shouldAllowPlay() && bl && this.isFocused()) {
+            } else if (this.server.shouldAllowPlay() && doubleClick && this.isFocused()) {
                 this.play();
             }
 
@@ -1158,7 +1158,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             this.showPopup();
             return true;
         }
@@ -1208,9 +1208,9 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
-            this.button.mouseClicked(mouseX, mouseY, button, bl);
-            return super.mouseClicked(mouseX, mouseY, button, bl);
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+            this.button.mouseClicked(mouseX, mouseY, button, doubleClick);
+            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
 
         @Override
@@ -1309,7 +1309,7 @@ public class RealmsMainScreen extends RealmsScreen {
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             super.drawBorder(context, index, y, x, entryWidth, entryHeight, mouseX, mouseY, hovered, tickProgress);
-            context.drawBorder(x - 2, y - 2, entryWidth, 36 * this.lines - 2, -12303292);
+            context.method_73198(x - 2, y - 2, entryWidth, 36 * this.lines - 2, -12303292);
         }
 
         @Override
@@ -1322,12 +1322,12 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             if (this.dismissButton != null) {
-                this.dismissButton.mouseClicked(mouseX, mouseY, button, bl);
+                this.dismissButton.mouseClicked(mouseX, mouseY, button, doubleClick);
             }
 
-            return super.mouseClicked(mouseX, mouseY, button, bl);
+            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
 
         @Override

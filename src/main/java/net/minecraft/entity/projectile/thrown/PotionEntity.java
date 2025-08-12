@@ -48,7 +48,7 @@ public abstract class PotionEntity extends ThrownItemEntity {
     @Override
     protected void onBlockHit(BlockHitResult blockHitResult) {
         super.onBlockHit(blockHitResult);
-        if (!this.getWorld().isClient()) {
+        if (!this.getEntityWorld().isClient()) {
             ItemStack itemStack = this.getStack();
             Direction direction = blockHitResult.getSide();
             BlockPos blockPos = blockHitResult.getBlockPos();
@@ -68,7 +68,7 @@ public abstract class PotionEntity extends ThrownItemEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             ItemStack itemStack = this.getStack();
             PotionContentsComponent potionContentsComponent = itemStack.getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT);
             if (potionContentsComponent.matches(Potions.WATER)) {
@@ -88,7 +88,7 @@ public abstract class PotionEntity extends ThrownItemEntity {
     private void explodeWaterPotion(ServerWorld world) {
         Box box = this.getBoundingBox().expand(4.0, 2.0, 4.0);
 
-        for (LivingEntity livingEntity : this.getWorld().getEntitiesByClass(LivingEntity.class, box, AFFECTED_BY_WATER)) {
+        for (LivingEntity livingEntity : this.getEntityWorld().getEntitiesByClass(LivingEntity.class, box, AFFECTED_BY_WATER)) {
             double d = this.squaredDistanceTo(livingEntity);
             if (d < 16.0) {
                 if (livingEntity.hurtByWater()) {
@@ -101,7 +101,7 @@ public abstract class PotionEntity extends ThrownItemEntity {
             }
         }
 
-        for (AxolotlEntity axolotlEntity : this.getWorld().getNonSpectatingEntities(AxolotlEntity.class, box)) {
+        for (AxolotlEntity axolotlEntity : this.getEntityWorld().getNonSpectatingEntities(AxolotlEntity.class, box)) {
             axolotlEntity.hydrateFromPotion();
         }
     }
@@ -109,22 +109,22 @@ public abstract class PotionEntity extends ThrownItemEntity {
     protected abstract void spawnAreaEffectCloud(ServerWorld world, ItemStack stack, HitResult hitResult);
 
     private void extinguishFire(BlockPos pos) {
-        BlockState blockState = this.getWorld().getBlockState(pos);
+        BlockState blockState = this.getEntityWorld().getBlockState(pos);
         if (blockState.isIn(BlockTags.FIRE)) {
-            this.getWorld().breakBlock(pos, false, this);
+            this.getEntityWorld().breakBlock(pos, false, this);
         } else if (AbstractCandleBlock.isLitCandle(blockState)) {
-            AbstractCandleBlock.extinguish(null, blockState, this.getWorld(), pos);
+            AbstractCandleBlock.extinguish(null, blockState, this.getEntityWorld(), pos);
         } else if (CampfireBlock.isLitCampfire(blockState)) {
-            this.getWorld().syncWorldEvent(null, WorldEvents.FIRE_EXTINGUISHED, pos, 0);
-            CampfireBlock.extinguish(this.getOwner(), this.getWorld(), pos, blockState);
-            this.getWorld().setBlockState(pos, blockState.with(CampfireBlock.LIT, false));
+            this.getEntityWorld().syncWorldEvent(null, WorldEvents.FIRE_EXTINGUISHED, pos, 0);
+            CampfireBlock.extinguish(this.getOwner(), this.getEntityWorld(), pos, blockState);
+            this.getEntityWorld().setBlockState(pos, blockState.with(CampfireBlock.LIT, false));
         }
     }
 
     @Override
     public DoubleDoubleImmutablePair getKnockback(LivingEntity target, DamageSource source) {
-        double d = target.comp_4424().x - this.comp_4424().x;
-        double e = target.comp_4424().z - this.comp_4424().z;
+        double d = target.getPos().x - this.getPos().x;
+        double e = target.getPos().z - this.getPos().z;
         return DoubleDoubleImmutablePair.of(d, e);
     }
 }

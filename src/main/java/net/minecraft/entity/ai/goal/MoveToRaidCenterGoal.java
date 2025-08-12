@@ -28,14 +28,14 @@ public class MoveToRaidCenterGoal<T extends RaiderEntity> extends Goal {
             && !this.actor.hasControllingPassenger()
             && this.actor.hasActiveRaid()
             && !this.actor.getRaid().isFinished()
-            && !castToServerWorld(this.actor.getWorld()).isNearOccupiedPointOfInterest(this.actor.getBlockPos());
+            && !castToServerWorld(this.actor.getEntityWorld()).isNearOccupiedPointOfInterest(this.actor.getBlockPos());
     }
 
     @Override
     public boolean shouldContinue() {
         return this.actor.hasActiveRaid()
             && !this.actor.getRaid().isFinished()
-            && !castToServerWorld(this.actor.getWorld()).isNearOccupiedPointOfInterest(this.actor.getBlockPos());
+            && !castToServerWorld(this.actor.getEntityWorld()).isNearOccupiedPointOfInterest(this.actor.getBlockPos());
     }
 
     @Override
@@ -58,7 +58,7 @@ public class MoveToRaidCenterGoal<T extends RaiderEntity> extends Goal {
 
     private void includeFreeRaiders(Raid raid) {
         if (raid.isActive()) {
-            ServerWorld serverWorld = castToServerWorld(this.actor.getWorld());
+            ServerWorld serverWorld = castToServerWorld(this.actor.getEntityWorld());
             Set<RaiderEntity> set = Sets.newHashSet();
             List<RaiderEntity> list = serverWorld.getEntitiesByClass(
                 RaiderEntity.class,

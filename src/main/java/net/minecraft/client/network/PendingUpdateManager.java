@@ -22,7 +22,7 @@ public class PendingUpdateManager implements AutoCloseable {
                 pos.asLong(),
                 (posLong, pendingUpdate) -> pendingUpdate != null
                     ? pendingUpdate.withSequence(this.sequence)
-                    : new PendingUpdateManager.PendingUpdate(this.sequence, state, player.comp_4424())
+                    : new PendingUpdateManager.PendingUpdate(this.sequence, state, player.getPos())
             );
     }
 

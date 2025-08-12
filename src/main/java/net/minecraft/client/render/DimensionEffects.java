@@ -22,13 +22,13 @@ public abstract class DimensionEffects {
         map.put(DimensionTypes.THE_END_ID, new DimensionEffects.End());
     });
     private final DimensionEffects.SkyType skyType;
-    private final boolean brightenLighting;
     private final boolean darkened;
+    private final boolean alternateSkyColor;
 
-    public DimensionEffects(DimensionEffects.SkyType skyType, boolean alternateSkyColor, boolean darkened) {
+    public DimensionEffects(DimensionEffects.SkyType skyType, boolean darkened, boolean alternateSkyColor) {
         this.skyType = skyType;
-        this.brightenLighting = alternateSkyColor;
         this.darkened = darkened;
+        this.alternateSkyColor = alternateSkyColor;
     }
 
     public static DimensionEffects byDimensionType(DimensionType dimensionType) {
@@ -55,18 +55,18 @@ public abstract class DimensionEffects {
         return this.skyType;
     }
 
-    public boolean shouldBrightenLighting() {
-        return this.brightenLighting;
-    }
-
     public boolean isDarkened() {
         return this.darkened;
+    }
+
+    public boolean hasAlternateSkyColor() {
+        return this.alternateSkyColor;
     }
 
     @Environment(EnvType.CLIENT)
     public static class End extends DimensionEffects {
         public End() {
-            super(DimensionEffects.SkyType.END, true, false);
+            super(DimensionEffects.SkyType.END, false, true);
         }
 
         @Override
@@ -83,7 +83,7 @@ public abstract class DimensionEffects {
     @Environment(EnvType.CLIENT)
     public static class Nether extends DimensionEffects {
         public Nether() {
-            super(DimensionEffects.SkyType.NONE, false, true);
+            super(DimensionEffects.SkyType.NONE, true, false);
         }
 
         @Override

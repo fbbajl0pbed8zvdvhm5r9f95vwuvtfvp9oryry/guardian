@@ -171,13 +171,13 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             this.screen.select(this);
-            if (bl) {
+            if (doubleClick) {
                 this.screen.connect();
             }
 
-            return super.mouseClicked(mouseX, mouseY, button, bl);
+            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
 
         public LanServerInfo getLanServerEntry() {
@@ -458,7 +458,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
+        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             double d = mouseX - MultiplayerServerListWidget.this.getRowLeft();
             double e = mouseY - MultiplayerServerListWidget.this.getRowTop(MultiplayerServerListWidget.this.children().indexOf(this));
             if (d <= 32.0) {
@@ -481,11 +481,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             this.screen.select(this);
-            if (bl) {
+            if (doubleClick) {
                 this.screen.connect();
             }
 
-            return super.mouseClicked(mouseX, mouseY, button, bl);
+            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
 
         public ServerInfo getServer() {

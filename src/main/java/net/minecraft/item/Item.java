@@ -488,7 +488,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
      * <p>Not called when the item is automatically created, such as via a crafter.
      */
     public void onCraftByPlayer(ItemStack stack, PlayerEntity player) {
-        this.onCraft(stack, player.getWorld());
+        this.onCraft(stack, player.getEntityWorld());
     }
 
     /**

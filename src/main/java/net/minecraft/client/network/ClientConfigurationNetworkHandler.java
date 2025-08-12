@@ -3,7 +3,6 @@ package net.minecraft.client.network;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,8 +13,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.dialog.DialogNetworkAccess;
 import net.minecraft.client.resource.ClientDataPackManager;
 import net.minecraft.client.world.ClientChunkLoadProgress;
-import net.minecraft.dialog.type.Dialog;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.NetworkThreadUtils;
@@ -23,7 +20,6 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.listener.ClientConfigurationPacketListener;
 import net.minecraft.network.listener.TickablePacketListener;
 import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.config.ReadyC2SPacket;
 import net.minecraft.network.packet.c2s.config.SelectKnownPacksC2SPacket;
 import net.minecraft.network.packet.s2c.common.SynchronizeTagsS2CPacket;
@@ -35,20 +31,16 @@ import net.minecraft.network.packet.s2c.config.SelectKnownPacksS2CPacket;
 import net.minecraft.network.state.PlayStateFactories;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.VersionedIdentifier;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.resource.LifecycledResourceManager;
 import net.minecraft.resource.ResourceFactory;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
-import net.minecraft.server.ServerLinks;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandler implements ClientConfigurationPacketListener, TickablePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
-    private final ClientChunkLoadProgress field_61721;
+    private final ClientChunkLoadProgress chunkLoadProgress;
     private final GameProfile profile;
     private FeatureSet enabledFeatures;
     private final DynamicRegistryManager.Immutable registryManager;
@@ -60,7 +52,7 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
 
     public ClientConfigurationNetworkHandler(MinecraftClient minecraftClient, ClientConnection clientConnection, ClientConnectionState clientConnectionState) {
         super(minecraftClient, clientConnection, clientConnectionState);
-        this.field_61721 = clientConnectionState.chunkLoadProgress();
+        this.chunkLoadProgress = clientConnectionState.chunkLoadProgress();
         this.profile = clientConnectionState.localGameProfile();
         this.registryManager = clientConnectionState.receivedRegistries();
         this.enabledFeatures = clientConnectionState.enabledFeatures();
@@ -137,7 +129,7 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
                     this.client,
                     this.connection,
                     new ClientConnectionState(
-                        this.field_61721,
+                        this.chunkLoadProgress,
                         this.profile,
                         this.worldSession,
                         immutable,
@@ -148,7 +140,9 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
                         this.serverCookies,
                         this.chatState,
                         this.customReportDetails,
-                        this.getServerLinks()
+                        this.getServerLinks(),
+                        this.seenPlayers,
+                        this.seenInsecureChatWarning
                     )
                 )
             );
@@ -175,30 +169,10 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
 
     @Override
     protected DialogNetworkAccess createDialogNetworkAccess() {
-        return new DialogNetworkAccess() {
-            @Override
-            public void disconnect(Text reason) {
-                ClientConfigurationNetworkHandler.this.connection.disconnect(reason);
-            }
-
+        return new ClientCommonNetworkHandler.CommonDialogNetworkAccess() {
             @Override
             public void runClickEventCommand(String command, @Nullable Screen afterActionScreen) {
                 ClientConfigurationNetworkHandler.LOGGER.warn("Commands are not supported in configuration phase, trying to run '{}'", command);
-            }
-
-            @Override
-            public void showDialog(RegistryEntry<Dialog> dialog, @Nullable Screen afterActionScreen) {
-                ClientConfigurationNetworkHandler.this.showDialog(dialog, this, afterActionScreen);
-            }
-
-            @Override
-            public void sendCustomClickActionPacket(Identifier id, Optional<NbtElement> payload) {
-                ClientConfigurationNetworkHandler.this.sendPacket(new CustomClickActionC2SPacket(id, payload));
-            }
-
-            @Override
-            public ServerLinks getServerLinks() {
-                return ClientConfigurationNetworkHandler.this.getServerLinks();
             }
         };
     }

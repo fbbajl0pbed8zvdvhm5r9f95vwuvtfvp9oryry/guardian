@@ -125,7 +125,7 @@ public class SquidEntity extends WaterAnimalEntity {
         this.lastTentacleAngle = this.tentacleAngle;
         this.thrustTimer = this.thrustTimer + this.thrustTimerSpeed;
         if (this.thrustTimer > Math.PI * 2) {
-            if (this.getWorld().isClient()) {
+            if (this.getEntityWorld().isClient()) {
                 this.thrustTimer = (float) (Math.PI * 2);
             } else {
                 this.thrustTimer -= (float) (Math.PI * 2);
@@ -133,7 +133,7 @@ public class SquidEntity extends WaterAnimalEntity {
                     this.thrustTimerSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
                 }
 
-                this.getWorld().sendEntityStatus(this, EntityStatuses.RESET_SQUID_THRUST_TIMER);
+                this.getEntityWorld().sendEntityStatus(this, EntityStatuses.RESET_SQUID_THRUST_TIMER);
             }
         }
 
@@ -167,7 +167,7 @@ public class SquidEntity extends WaterAnimalEntity {
             this.tiltAngle = this.tiltAngle + (-((float)MathHelper.atan2(d, vec3d.y)) * (180.0F / (float)Math.PI) - this.tiltAngle) * 0.1F;
         } else {
             this.tentacleAngle = MathHelper.abs(MathHelper.sin(this.thrustTimer)) * (float) Math.PI * 0.25F;
-            if (!this.getWorld().isClient()) {
+            if (!this.getEntityWorld().isClient()) {
                 double e = this.getVelocity().y;
                 if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
                     e = 0.05 * (this.getStatusEffect(StatusEffects.LEVITATION).getAmplifier() + 1);
@@ -205,7 +205,7 @@ public class SquidEntity extends WaterAnimalEntity {
             Vec3d vec3d2 = this.applyBodyRotations(new Vec3d(this.random.nextFloat() * 0.6 - 0.3, -1.0, this.random.nextFloat() * 0.6 - 0.3));
             float f = this.isBaby() ? 0.1F : 0.3F;
             Vec3d vec3d3 = vec3d2.multiply(f + this.random.nextFloat() * 2.0F);
-            ((ServerWorld)this.getWorld()).spawnParticles(this.getInkParticle(), vec3d.x, vec3d.y + 0.5, vec3d.z, 0, vec3d3.x, vec3d3.y, vec3d3.z, 0.1F);
+            ((ServerWorld)this.getEntityWorld()).spawnParticles(this.getInkParticle(), vec3d.x, vec3d.y + 0.5, vec3d.z, 0, vec3d3.x, vec3d3.y, vec3d3.z, 0.1F);
         }
     }
 
@@ -268,9 +268,9 @@ public class SquidEntity extends WaterAnimalEntity {
                 Vec3d vec3d = new Vec3d(
                     SquidEntity.this.getX() - livingEntity.getX(), SquidEntity.this.getY() - livingEntity.getY(), SquidEntity.this.getZ() - livingEntity.getZ()
                 );
-                BlockState blockState = SquidEntity.this.getWorld()
+                BlockState blockState = SquidEntity.this.getEntityWorld()
                     .getBlockState(BlockPos.ofFloored(SquidEntity.this.getX() + vec3d.x, SquidEntity.this.getY() + vec3d.y, SquidEntity.this.getZ() + vec3d.z));
-                FluidState fluidState = SquidEntity.this.getWorld()
+                FluidState fluidState = SquidEntity.this.getEntityWorld()
                     .getFluidState(BlockPos.ofFloored(SquidEntity.this.getX() + vec3d.x, SquidEntity.this.getY() + vec3d.y, SquidEntity.this.getZ() + vec3d.z));
                 if (fluidState.isIn(FluidTags.WATER) || blockState.isAir()) {
                     double d = vec3d.length();
@@ -294,7 +294,7 @@ public class SquidEntity extends WaterAnimalEntity {
                 }
 
                 if (this.timer % 10 == 5) {
-                    SquidEntity.this.getWorld()
+                    SquidEntity.this.getEntityWorld()
                         .addParticleClient(ParticleTypes.BUBBLE, SquidEntity.this.getX(), SquidEntity.this.getY(), SquidEntity.this.getZ(), 0.0, 0.0, 0.0);
                 }
             }

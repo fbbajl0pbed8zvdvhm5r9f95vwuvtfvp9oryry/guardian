@@ -130,9 +130,9 @@ public class DebugInfoSender {
                     long l = currentTime - (Long)object;
                     string = l + " ticks ago";
                 } else if (memory.isTimed()) {
-                    string = format((ServerWorld)entity.getWorld(), object) + " (ttl: " + memory.getExpiry() + ")";
+                    string = format((ServerWorld)entity.getEntityWorld(), object) + " (ttl: " + memory.getExpiry() + ")";
                 } else {
-                    string = format((ServerWorld)entity.getWorld(), object);
+                    string = format((ServerWorld)entity.getEntityWorld(), object);
                 }
             } else {
                 string = "-";

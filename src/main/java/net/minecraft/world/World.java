@@ -30,6 +30,7 @@ import net.minecraft.item.FuelRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.map.MapState;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.particle.BlockParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
@@ -49,6 +50,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.TypeFilter;
+import net.minecraft.util.collection.Pool;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -94,6 +96,10 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
     public static final int field_30969 = 24000;
     public static final int MAX_Y = 20000000;
     public static final int MIN_Y = -20000000;
+    private static final Pool<BlockParticleEffect> EXPLOSION_BLOCK_PARTICLES = Pool.<BlockParticleEffect>builder()
+        .add(new BlockParticleEffect(ParticleTypes.POOF, 0.5F, 1.0F))
+        .add(new BlockParticleEffect(ParticleTypes.SMOKE, 1.0F, 1.0F))
+        .build();
     protected final List<BlockEntityTickInvoker> blockEntityTickers = Lists.newArrayList();
     protected final NeighborUpdater neighborUpdater;
     private final List<BlockEntityTickInvoker> pendingBlockEntityTickers = Lists.newArrayList();
@@ -623,6 +629,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
             explosionSourceType,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.ENTITY_GENERIC_EXPLODE
         );
     }
@@ -647,6 +654,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
             explosionSourceType,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.ENTITY_GENERIC_EXPLODE
         );
     }
@@ -677,6 +685,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
             explosionSourceType,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.ENTITY_GENERIC_EXPLODE
         );
     }
@@ -704,6 +713,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
             explosionSourceType,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.ENTITY_GENERIC_EXPLODE
         );
     }
@@ -729,6 +739,7 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
         World.ExplosionSourceType explosionSourceType,
         ParticleEffect smallParticle,
         ParticleEffect largeParticle,
+        Pool<BlockParticleEffect> blockParticles,
         RegistryEntry<SoundEvent> soundEvent
     );
 

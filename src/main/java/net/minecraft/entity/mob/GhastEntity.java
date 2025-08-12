@@ -246,9 +246,9 @@ public class GhastEntity extends MobEntity implements Monster {
         }
 
         public static Vec3d locateTarget(MobEntity ghast, int blockCheckDistance) {
-            World world = ghast.getWorld();
+            World world = ghast.getEntityWorld();
             Random random = ghast.getRandom();
-            Vec3d vec3d = ghast.comp_4424();
+            Vec3d vec3d = ghast.getPos();
             Vec3d vec3d2 = null;
 
             for (int i = 0; i < 64; i++) {
@@ -350,7 +350,7 @@ public class GhastEntity extends MobEntity implements Monster {
             Box box2 = box.offset(movement);
             if (this.happy) {
                 for (BlockPos blockPos : BlockPos.iterate(box2.expand(1.0))) {
-                    if (!this.canPassThrough(this.ghast.getWorld(), null, null, blockPos, false, false)) {
+                    if (!this.canPassThrough(this.ghast.getEntityWorld(), null, null, blockPos, false, false)) {
                         return false;
                     }
                 }
@@ -358,10 +358,10 @@ public class GhastEntity extends MobEntity implements Monster {
 
             boolean bl = this.ghast.isTouchingWater();
             boolean bl2 = this.ghast.isInLava();
-            Vec3d vec3d = this.ghast.comp_4424();
+            Vec3d vec3d = this.ghast.getPos();
             Vec3d vec3d2 = vec3d.add(movement);
             return BlockView.collectCollisionsBetween(
-                vec3d, vec3d2, box2, (pos, version) -> box.contains(pos) ? true : this.canPassThrough(this.ghast.getWorld(), vec3d, vec3d2, pos, bl, bl2)
+                vec3d, vec3d2, box2, (pos, version) -> box.contains(pos) ? true : this.canPassThrough(this.ghast.getEntityWorld(), vec3d, vec3d2, pos, bl, bl2)
             );
         }
 
@@ -458,7 +458,7 @@ public class GhastEntity extends MobEntity implements Monster {
             if (livingEntity != null) {
                 double d = 64.0;
                 if (livingEntity.squaredDistanceTo(this.ghast) < 4096.0 && this.ghast.canSee(livingEntity)) {
-                    World world = this.ghast.getWorld();
+                    World world = this.ghast.getEntityWorld();
                     this.cooldown++;
                     if (this.cooldown == 10 && !this.ghast.isSilent()) {
                         world.syncWorldEvent(null, WorldEvents.GHAST_WARNS, this.ghast.getBlockPos(), 0);

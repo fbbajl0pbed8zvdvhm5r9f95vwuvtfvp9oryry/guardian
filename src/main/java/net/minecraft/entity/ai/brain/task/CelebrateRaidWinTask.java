@@ -54,7 +54,7 @@ public class CelebrateRaidWinTask extends MultiTickTask<VillagerEntity> {
             ItemStack itemStack = this.createFirework(dyeColor, i);
             ProjectileEntity.spawn(
                 new FireworkRocketEntity(
-                    villagerEntity.getWorld(), villagerEntity, villagerEntity.getX(), villagerEntity.getEyeY(), villagerEntity.getZ(), itemStack
+                    villagerEntity.getEntityWorld(), villagerEntity, villagerEntity.getX(), villagerEntity.getEyeY(), villagerEntity.getZ(), itemStack
                 ),
                 serverWorld,
                 itemStack

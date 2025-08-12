@@ -77,7 +77,7 @@ public class FuzzyTargeting {
      */
     @Nullable
     public static Vec3d findFrom(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d start) {
-        Vec3d vec3d = entity.comp_4424().subtract(start);
+        Vec3d vec3d = entity.getPos().subtract(start);
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
         return findValid(entity, horizontalRange, verticalRange, vec3d, bl);
     }
@@ -110,7 +110,7 @@ public class FuzzyTargeting {
      */
     @Nullable
     public static BlockPos validate(PathAwareEntity entity, BlockPos pos) {
-        pos = FuzzyPositions.upWhile(pos, entity.getWorld().getTopYInclusive(), currentPos -> NavigationConditions.isSolidAt(entity, currentPos));
+        pos = FuzzyPositions.upWhile(pos, entity.getEntityWorld().getTopYInclusive(), currentPos -> NavigationConditions.isSolidAt(entity, currentPos));
         return !NavigationConditions.isWaterAt(entity, pos) && !NavigationConditions.hasPathfindingPenalty(entity, pos) ? pos : null;
     }
 

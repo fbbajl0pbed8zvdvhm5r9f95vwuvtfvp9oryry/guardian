@@ -4,7 +4,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemSteerable;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.ActionResult;
@@ -29,7 +28,7 @@ public class OnAStickItem<T extends Entity & ItemSteerable> extends Item {
         } else {
             Entity entity = user.getControllingVehicle();
             if (user.hasVehicle() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.target && itemSteerable.consumeOnAStickItem()) {
-                EquipmentSlot equipmentSlot = LivingEntity.getSlotForHand(hand);
+                EquipmentSlot equipmentSlot = hand.method_73186();
                 ItemStack itemStack2 = itemStack.damage(this.damagePerUse, Items.FISHING_ROD, user, equipmentSlot);
                 return ActionResult.SUCCESS_SERVER.withNewHandStack(itemStack2);
             } else {

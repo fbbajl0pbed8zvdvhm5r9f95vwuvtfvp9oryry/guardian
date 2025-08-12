@@ -143,8 +143,8 @@ public class VideoOptionsScreen extends GameOptionsScreen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean bl) {
-        if (super.mouseClicked(mouseX, mouseY, button, bl)) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+        if (super.mouseClicked(mouseX, mouseY, button, doubleClick)) {
             if (this.warningManager.shouldWarn()) {
                 List<Text> list = Lists.newArrayList(GRAPHICS_WARNING_MESSAGE_TEXT, ScreenTexts.LINE_BREAK);
                 String string = this.warningManager.getRendererWarning();

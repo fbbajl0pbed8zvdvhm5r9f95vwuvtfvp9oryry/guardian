@@ -432,8 +432,8 @@ public class GameOptions {
         shouldUseJapaneseGlyphsByDefault(),
         value -> onFontOptionsChanged()
     );
-    private final SimpleOption<Boolean> field_61513 = SimpleOption.ofBoolean("options.invertMouseX", false);
-    private final SimpleOption<Boolean> invertYMouse = SimpleOption.ofBoolean("options.invertMouseY", false);
+    private final SimpleOption<Boolean> invertMouseX = SimpleOption.ofBoolean("options.invertMouseX", false);
+    private final SimpleOption<Boolean> invertMouseY = SimpleOption.ofBoolean("options.invertMouseY", false);
     private final SimpleOption<Boolean> discreteMouseScroll = SimpleOption.ofBoolean("options.discrete_mouse_scroll", false);
     private static final Text REALMS_NOTIFICATIONS_TOOLTIP = Text.translatable("options.realmsNotifications.tooltip");
     private final SimpleOption<Boolean> realmsNotifications = SimpleOption.ofBoolean(
@@ -444,13 +444,15 @@ public class GameOptions {
         "options.allowServerListing", SimpleOption.constantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, value -> {}
     );
     private final SimpleOption<Boolean> reducedDebugInfo = SimpleOption.ofBoolean(
-        "options.reducedDebugInfo", SimpleOption.emptyTooltip(), false, boolean_ -> MinecraftClient.getInstance().debugHudEntryList.updateVisibleEntries()
+        "options.reducedDebugInfo", SimpleOption.emptyTooltip(), false, value -> MinecraftClient.getInstance().debugHudEntryList.updateVisibleEntries()
     );
     private final Map<SoundCategory, SimpleOption<Double>> soundVolumeLevels = Util.mapEnum(
         SoundCategory.class, category -> this.createSoundVolumeOption("soundCategory." + category.getName(), category)
     );
-    private static final Text field_61508 = Text.translatable("options.showSubtitles.tooltip");
-    private final SimpleOption<Boolean> showSubtitles = SimpleOption.ofBoolean("options.showSubtitles", SimpleOption.constantTooltip(field_61508), false);
+    private static final Text SHOW_SUBTITLES_TOOLTIP = Text.translatable("options.showSubtitles.tooltip");
+    private final SimpleOption<Boolean> showSubtitles = SimpleOption.ofBoolean(
+        "options.showSubtitles", SimpleOption.constantTooltip(SHOW_SUBTITLES_TOOLTIP), false
+    );
     private static final Text DIRECTIONAL_AUDIO_ON_TOOLTIP = Text.translatable("options.directionalAudio.on.tooltip");
     private static final Text DIRECTIONAL_AUDIO_OFF_TOOLTIP = Text.translatable("options.directionalAudio.off.tooltip");
     private final SimpleOption<Boolean> directionalAudio = SimpleOption.ofBoolean(
@@ -485,24 +487,24 @@ public class GameOptions {
         "key.sneak", SimpleOption.emptyTooltip(), (optionText, value) -> value ? TOGGLE_KEY_TEXT : HOLD_KEY_TEXT, SimpleOption.BOOLEAN, false, value -> {}
     );
     private final SimpleOption<Boolean> sprintToggled = new SimpleOption<>(
-        "key.sprint", SimpleOption.emptyTooltip(), (optionText, value) -> value ? TOGGLE_KEY_TEXT : HOLD_KEY_TEXT, SimpleOption.BOOLEAN, false, boolean_ -> {}
+        "key.sprint", SimpleOption.emptyTooltip(), (optionText, value) -> value ? TOGGLE_KEY_TEXT : HOLD_KEY_TEXT, SimpleOption.BOOLEAN, false, value -> {}
     );
-    private final SimpleOption<Boolean> field_61509 = new SimpleOption<>(
-        "key.attack", SimpleOption.emptyTooltip(), (text, boolean_) -> boolean_ ? TOGGLE_KEY_TEXT : HOLD_KEY_TEXT, SimpleOption.BOOLEAN, false, boolean_ -> {}
+    private final SimpleOption<Boolean> attackToggled = new SimpleOption<>(
+        "key.attack", SimpleOption.emptyTooltip(), (optionText, value) -> value ? TOGGLE_KEY_TEXT : HOLD_KEY_TEXT, SimpleOption.BOOLEAN, false, value -> {}
     );
-    private final SimpleOption<Boolean> field_61510 = new SimpleOption<>(
-        "key.use", SimpleOption.emptyTooltip(), (text, boolean_) -> boolean_ ? TOGGLE_KEY_TEXT : HOLD_KEY_TEXT, SimpleOption.BOOLEAN, false, boolean_ -> {}
+    private final SimpleOption<Boolean> useToggled = new SimpleOption<>(
+        "key.use", SimpleOption.emptyTooltip(), (optionText, value) -> value ? TOGGLE_KEY_TEXT : HOLD_KEY_TEXT, SimpleOption.BOOLEAN, false, value -> {}
     );
-    private static final Text field_61511 = Text.translatable("options.sprintWindow.tooltip");
-    private final SimpleOption<Integer> field_61512 = new SimpleOption<>(
+    private static final Text SPRINT_WINDOW_TOOLTIP = Text.translatable("options.sprintWindow.tooltip");
+    private final SimpleOption<Integer> sprintWindow = new SimpleOption<>(
         "options.sprintWindow",
-        SimpleOption.constantTooltip(field_61511),
-        (text, integer) -> integer == 0
-            ? getGenericValueText(text, Text.translatable("options.off"))
-            : getGenericValueText(text, Text.translatable("options.value", integer)),
+        SimpleOption.constantTooltip(SPRINT_WINDOW_TOOLTIP),
+        (optionText, value) -> value == 0
+            ? getGenericValueText(optionText, Text.translatable("options.off"))
+            : getGenericValueText(optionText, Text.translatable("options.value", value)),
         new SimpleOption.ValidatingIntSliderCallbacks(0, 10),
         7,
-        integer -> {}
+        value -> {}
     );
     public boolean skipMultiplayerWarning;
     private static final Text HIDE_MATCHED_NAMES_TOOLTIP = Text.translatable("options.hideMatchedNames.tooltip");
@@ -514,6 +516,8 @@ public class GameOptions {
     private final SimpleOption<Boolean> onlyShowSecureChat = SimpleOption.ofBoolean(
         "options.onlyShowSecureChat", SimpleOption.constantTooltip(ONLY_SHOW_SECURE_CHAT_TOOLTIP), false
     );
+    private static final Text CHAT_DRAFTS_TOOLTIP = Text.translatable("options.chat.drafts.tooltip");
+    private final SimpleOption<Boolean> chatDrafts = SimpleOption.ofBoolean("options.chat.drafts", SimpleOption.constantTooltip(CHAT_DRAFTS_TOOLTIP), false);
     /**
      * A key binding for moving forward.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_W the W key} by default.
@@ -576,12 +580,12 @@ public class GameOptions {
      * A key binding for using an item, such as placing a block.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_RIGHT the right mouse button} by default.
      */
-    public final KeyBinding useKey = new StickyKeyBinding("key.use", InputUtil.Type.MOUSE, 1, "key.categories.gameplay", this.field_61510::getValue);
+    public final KeyBinding useKey = new StickyKeyBinding("key.use", InputUtil.Type.MOUSE, 1, "key.categories.gameplay", this.useToggled::getValue);
     /**
      * A key binding for attacking an entity or breaking a block.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_LEFT the left mouse button} by default.
      */
-    public final KeyBinding attackKey = new StickyKeyBinding("key.attack", InputUtil.Type.MOUSE, 0, "key.categories.gameplay", this.field_61509::getValue);
+    public final KeyBinding attackKey = new StickyKeyBinding("key.attack", InputUtil.Type.MOUSE, 0, "key.categories.gameplay", this.attackToggled::getValue);
     /**
      * A key binding for holding an item corresponding to the {@linkplain net.minecraft.entity.Entity#getPickBlockStack() entity}
      * or {@linkplain net.minecraft.block.Block#getPickStack(net.minecraft.world.WorldView,
@@ -1124,11 +1128,11 @@ public class GameOptions {
     }
 
     public SimpleOption<Boolean> method_72706() {
-        return this.field_61513;
+        return this.invertMouseX;
     }
 
     public SimpleOption<Boolean> getInvertYMouse() {
-        return this.invertYMouse;
+        return this.invertMouseY;
     }
 
     public SimpleOption<Boolean> getDiscreteMouseScroll() {
@@ -1204,16 +1208,16 @@ public class GameOptions {
         return this.sprintToggled;
     }
 
-    public SimpleOption<Boolean> method_72707() {
-        return this.field_61509;
+    public SimpleOption<Boolean> getAttackToggled() {
+        return this.attackToggled;
     }
 
-    public SimpleOption<Boolean> method_72708() {
-        return this.field_61510;
+    public SimpleOption<Boolean> getUseToggled() {
+        return this.useToggled;
     }
 
-    public SimpleOption<Integer> method_72709() {
-        return this.field_61512;
+    public SimpleOption<Integer> getSprintWindow() {
+        return this.sprintWindow;
     }
 
     public SimpleOption<Boolean> getHideMatchedNames() {
@@ -1226,6 +1230,10 @@ public class GameOptions {
 
     public SimpleOption<Boolean> getOnlyShowSecureChat() {
         return this.onlyShowSecureChat;
+    }
+
+    public SimpleOption<Boolean> getChatDrafts() {
+        return this.chatDrafts;
     }
 
     public SimpleOption<Integer> getFov() {
@@ -1373,8 +1381,8 @@ public class GameOptions {
         visitor.accept("chatLinks", this.chatLinks);
         visitor.accept("chatLinksPrompt", this.chatLinksPrompt);
         visitor.accept("discrete_mouse_scroll", this.discreteMouseScroll);
-        visitor.accept("invertXMouse", this.field_61513);
-        visitor.accept("invertYMouse", this.invertYMouse);
+        visitor.accept("invertXMouse", this.invertMouseX);
+        visitor.accept("invertYMouse", this.invertMouseY);
         visitor.accept("realmsNotifications", this.realmsNotifications);
         visitor.accept("showSubtitles", this.showSubtitles);
         visitor.accept("directionalAudio", this.directionalAudio);
@@ -1382,9 +1390,9 @@ public class GameOptions {
         visitor.accept("bobView", this.bobView);
         visitor.accept("toggleCrouch", this.sneakToggled);
         visitor.accept("toggleSprint", this.sprintToggled);
-        visitor.accept("toggleAttack", this.field_61509);
-        visitor.accept("toggleUse", this.field_61510);
-        visitor.accept("sprintWindow", this.field_61512);
+        visitor.accept("toggleAttack", this.attackToggled);
+        visitor.accept("toggleUse", this.useToggled);
+        visitor.accept("sprintWindow", this.sprintWindow);
         visitor.accept("darkMojangStudiosBackground", this.monochromeLogo);
         visitor.accept("hideLightningFlashes", this.hideLightningFlashes);
         visitor.accept("hideSplashTexts", this.hideSplashTexts);
@@ -1427,6 +1435,7 @@ public class GameOptions {
         visitor.accept("showAutosaveIndicator", this.showAutosaveIndicator);
         visitor.accept("allowServerListing", this.allowServerListing);
         visitor.accept("onlyShowSecureChat", this.onlyShowSecureChat);
+        visitor.accept("saveChatDrafts", this.chatDrafts);
         visitor.accept("panoramaScrollSpeed", this.panoramaSpeed);
         visitor.accept("telemetryOptInExtra", this.telemetryOptInExtra);
         this.onboardAccessibility = visitor.visitBoolean("onboardAccessibility", this.onboardAccessibility);

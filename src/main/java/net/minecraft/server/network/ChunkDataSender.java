@@ -51,7 +51,7 @@ public class ChunkDataSender {
             this.pending = Math.min(this.pending + this.desiredBatchSize, f);
             if (!(this.pending < 1.0F)) {
                 if (!this.chunks.isEmpty()) {
-                    ServerWorld serverWorld = player.getWorld();
+                    ServerWorld serverWorld = player.getEntityWorld();
                     ServerChunkLoadingManager serverChunkLoadingManager = serverWorld.getChunkManager().chunkLoadingManager;
                     List<WorldChunk> list = this.makeBatch(serverChunkLoadingManager, player.getChunkPos());
                     if (!list.isEmpty()) {
