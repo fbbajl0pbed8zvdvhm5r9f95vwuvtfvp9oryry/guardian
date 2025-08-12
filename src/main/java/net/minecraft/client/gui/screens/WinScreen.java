@@ -310,6 +310,11 @@ public class WinScreen extends Screen {
     }
 
     @Override
+    public boolean isAllowedInPortal() {
+        return true;
+    }
+
+    @Override
     public void removed() {
         this.minecraft.getMusicManager().stopPlaying(Musics.CREDITS);
     }

@@ -41,6 +41,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.DemoIntroScreen;
@@ -82,10 +83,10 @@ import net.minecraft.core.RegistrySynchronization;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.HashedPatchMap;
 import net.minecraft.network.TickablePacketListener;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.LastSeenMessagesTracker;
 import net.minecraft.network.chat.LocalChatSession;
@@ -101,7 +102,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
-import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.common.custom.BeeDebugPayload;
 import net.minecraft.network.protocol.common.custom.BrainDebugPayload;
 import net.minecraft.network.protocol.common.custom.BreezeDebugPayload;
@@ -262,8 +262,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.ServerLinks;
-import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -352,6 +350,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private static final Component RECONFIGURE_SCREEN_MESSAGE = Component.translatable("connect.reconfiguring");
     private static final Component BAD_CHAT_INDEX = Component.translatable("multiplayer.disconnect.bad_chat_index");
     private static final Component COMMAND_SEND_CONFIRM_TITLE = Component.translatable("multiplayer.confirm_command.title");
+    private static final Component BUTTON_RUN_COMMAND = Component.translatable("multiplayer.confirm_command.run_command");
+    private static final Component BUTTON_SUGGEST_COMMAND = Component.translatable("multiplayer.confirm_command.suggest_command");
     private static final int PENDING_OFFSET_THRESHOLD = 64;
     public static final int TELEPORT_INTERPOLATION_THRESHOLD = 64;
     private static final ClientboundCommandsPacket.NodeBuilder<ClientSuggestionProvider> COMMAND_NODE_BUILDER = new ClientboundCommandsPacket.NodeBuilder<ClientSuggestionProvider>() {
@@ -423,7 +423,6 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Nullable
     private LevelLoadTracker levelLoadTracker;
     private boolean serverEnforcesSecureChat;
-    private boolean seenInsecureChatWarning = false;
     private volatile boolean closed;
     private final Scoreboard scoreboard = new Scoreboard();
     private final ClientWaypointManager waypointManager = new ClientWaypointManager();
@@ -528,7 +527,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.level.addEntity(this.minecraft.player);
         this.minecraft.player.input = new KeyboardInput(this.minecraft.options);
         this.minecraft.gameMode.adjustPlayer(this.minecraft.player);
-        this.minecraft.cameraEntity = this.minecraft.player;
+        this.minecraft.setCameraEntity(this.minecraft.player);
         this.startWaitingForNewLevel(this.minecraft.player, this.level, LevelLoadingScreen.Reason.OTHER);
         this.minecraft.player.setReducedDebugInfo(clientboundLoginPacket.reducedDebugInfo());
         this.minecraft.player.setShowDeathScreen(clientboundLoginPacket.showDeathScreen());
@@ -572,6 +571,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             this.postAddEntitySoundInstance(entity);
         } else {
             LOGGER.warn("Skipping Entity with id {}", clientboundAddEntityPacket.getType());
+        }
+
+        if (entity instanceof Player player) {
+            UUID uUID = player.getUUID();
+            PlayerInfo playerInfo = this.playerInfoMap.get(uUID);
+            if (playerInfo != null) {
+                this.seenPlayers.put(uUID, playerInfo);
+            }
         }
     }
 
@@ -964,7 +971,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                         this.serverCookies,
                         state,
                         this.customReportDetails,
-                        this.serverLinks()
+                        this.serverLinks(),
+                        this.seenPlayers,
+                        this.seenInsecureChatWarning
                     )
                 )
             );
@@ -1286,7 +1295,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             this.minecraft.setLevel(this.level);
         }
 
-        this.minecraft.cameraEntity = null;
+        this.minecraft.setCameraEntity(null);
         if (localPlayer.hasContainerOpen()) {
             localPlayer.closeContainer();
         }
@@ -1307,7 +1316,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             this.minecraft.getMusicManager().stopPlaying();
         }
 
-        this.minecraft.cameraEntity = localPlayer2;
+        this.minecraft.setCameraEntity(localPlayer2);
         if (clientboundRespawnPacket.shouldKeep((byte)2)) {
             List<SynchedEntityData.DataValue<?>> list = localPlayer.getEntityData().getNonDefaultValues();
             if (list != null) {
@@ -1374,6 +1383,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 false
             );
         this.minecraft.level.addParticle(clientboundExplodePacket.explosionParticle(), vec3.x(), vec3.y(), vec3.z(), 1.0, 0.0, 0.0);
+        this.minecraft
+            .level
+            .trackExplosionEffects(vec3, clientboundExplodePacket.radius(), clientboundExplodePacket.blockCount(), clientboundExplodePacket.blockParticles());
         clientboundExplodePacket.playerKnockback().ifPresent(this.minecraft.player::addDeltaMovement);
     }
 
@@ -1632,6 +1644,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         if (this.minecraft.screen instanceof LevelLoadingScreen levelLoadingScreen) {
             levelLoadingScreen.update(this.levelLoadTracker, reason);
         } else {
+            this.minecraft.gui.getChat().preserveCurrentChatScreen();
             this.minecraft.setScreen(new LevelLoadingScreen(this.levelLoadTracker, reason));
         }
     }
@@ -2646,6 +2659,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         return null;
     }
 
+    public Map<UUID, PlayerInfo> getSeenPlayers() {
+        return this.seenPlayers;
+    }
+
     public GameProfile getLocalGameProfile() {
         return this.localGameProfile;
     }
@@ -2725,7 +2742,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.parse_errors", screen);
                 break;
             case SIGNATURE_REQUIRED:
-                LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string);
+                this.openSignedCommandSendConfirmationWindow(string, "multiplayer.confirm_command.signature_required", screen);
                 break;
             case PERMISSIONS_REQUIRED:
                 this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.permissions_required", screen);
@@ -2752,19 +2769,46 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         return !parseResults.getReader().canRead() && parseResults.getExceptions().isEmpty() && parseResults.getContext().getLastChild().getCommand() != null;
     }
 
-    private void openCommandSendConfirmationWindow(String string, String string2, @Nullable Screen screen) {
-        Screen screen2 = this.minecraft.screen;
-        this.minecraft.setScreen(new ConfirmScreen(bl -> {
-            if (bl) {
-                this.send(new ServerboundChatCommandPacket(string));
-            }
+    private void openSendConfirmationWindow(String string, String string2, Component component, Runnable runnable) {
+        Screen screen = this.minecraft.screen;
+        this.minecraft
+            .setScreen(
+                new ConfirmScreen(
+                    bl -> {
+                        if (bl) {
+                            runnable.run();
+                        } else {
+                            this.minecraft.setScreen(screen);
+                        }
+                    },
+                    COMMAND_SEND_CONFIRM_TITLE,
+                    Component.translatable(string2, Component.literal(string).withStyle(ChatFormatting.YELLOW)),
+                    component,
+                    screen != null ? CommonComponents.GUI_BACK : CommonComponents.GUI_CANCEL
+                )
+            );
+    }
 
+    private void openCommandSendConfirmationWindow(String string, String string2, @Nullable Screen screen) {
+        this.openSendConfirmationWindow(string, string2, BUTTON_RUN_COMMAND, () -> {
+            this.send(new ServerboundChatCommandPacket(string));
+            this.minecraft.setScreen(screen);
+        });
+    }
+
+    private void openSignedCommandSendConfirmationWindow(String string, String string2, @Nullable Screen screen) {
+        boolean bl = screen == null && this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer());
+        this.openSendConfirmationWindow(string, string2, bl ? BUTTON_SUGGEST_COMMAND : CommonComponents.GUI_COPY_TO_CLIPBOARD, () -> {
             if (bl) {
-                this.minecraft.setScreen(screen);
+                this.minecraft.openChatScreen(ChatComponent.ChatMethod.COMMAND);
+                if (this.minecraft.screen instanceof ChatScreen chatScreen) {
+                    chatScreen.insertText(string, false);
+                }
             } else {
-                this.minecraft.setScreen(screen2);
+                this.minecraft.keyboardHandler.setClipboard("/" + string);
+                this.minecraft.setScreen(screen);
             }
-        }, COMMAND_SEND_CONFIRM_TITLE, Component.translatable(string2, Component.literal(string).withStyle(ChatFormatting.YELLOW))));
+        });
     }
 
     public void broadcastClientInformation(ClientInformation clientInformation) {
@@ -2824,30 +2868,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     protected DialogConnectionAccess createDialogAccess() {
-        return new DialogConnectionAccess() {
-            @Override
-            public void disconnect(Component component) {
-                ClientPacketListener.this.getConnection().disconnect(component);
-            }
-
+        return new ClientCommonPacketListenerImpl.CommonDialogAccess() {
             @Override
             public void runCommand(String string, @Nullable Screen screen) {
                 ClientPacketListener.this.sendUnattendedCommand(string, screen);
-            }
-
-            @Override
-            public void openDialog(Holder<Dialog> holder, @Nullable Screen screen) {
-                ClientPacketListener.this.showDialog(holder, this, screen);
-            }
-
-            @Override
-            public void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
-                ClientPacketListener.this.send(new ServerboundCustomClickActionPacket(resourceLocation, optional));
-            }
-
-            @Override
-            public ServerLinks serverLinks() {
-                return ClientPacketListener.this.serverLinks();
             }
         };
     }

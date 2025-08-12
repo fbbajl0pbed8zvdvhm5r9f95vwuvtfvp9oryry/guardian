@@ -73,6 +73,7 @@ import net.minecraft.Util;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
@@ -343,7 +344,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private Connection pendingConnection;
     private boolean isLocalServer;
     @Nullable
-    public Entity cameraEntity;
+    private Entity cameraEntity;
     @Nullable
     public Entity crosshairPickEntity;
     @Nullable
@@ -1066,7 +1067,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.levelSource;
     }
 
-    private void openChatScreen(String string) {
+    public void openChatScreen(ChatComponent.ChatMethod chatMethod) {
         Minecraft.ChatStatus chatStatus = this.getChatStatus();
         if (!chatStatus.isChatAllowed(this.isLocalServer())) {
             if (this.gui.isShowingChatDisabledByPlayer()) {
@@ -1085,7 +1086,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.gui.setChatDisabledByPlayerShown(chatStatus == Minecraft.ChatStatus.DISABLED_BY_PROFILE);
             }
         } else {
-            this.setScreen(new ChatScreen(string));
+            this.gui.getChat().openScreen(chatMethod, ChatScreen::new);
         }
     }
 
@@ -1100,17 +1101,21 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.setLastInputType(InputType.NONE);
         }
 
-        if (screen == null && this.clientLevelTeardownInProgress) {
-            throw new IllegalStateException("Trying to return to in-game GUI during disconnection");
-        }
+        if (screen == null) {
+            if (this.clientLevelTeardownInProgress) {
+                throw new IllegalStateException("Trying to return to in-game GUI during disconnection");
+            }
 
-        if (screen == null && this.level == null) {
-            screen = new TitleScreen();
-        } else if (screen == null && this.player.isDeadOrDying()) {
-            if (this.player.shouldShowDeathScreen()) {
-                screen = new DeathScreen(null, this.level.getLevelData().isHardcore());
+            if (this.level == null) {
+                screen = new TitleScreen();
+            } else if (this.player.isDeadOrDying()) {
+                if (this.player.shouldShowDeathScreen()) {
+                    screen = new DeathScreen(null, this.level.getLevelData().isHardcore());
+                } else {
+                    this.player.respawn();
+                }
             } else {
-                this.player.respawn();
+                screen = this.gui.getChat().restoreChatScreen();
             }
         }
 
@@ -1705,7 +1710,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         } else if (this.player.isDeadOrDying() && !(this.screen instanceof DeathScreen)) {
             this.setScreen(null);
         } else if (this.player.isSleeping() && this.level != null) {
-            this.setScreen(new InBedChatScreen());
+            this.gui.getChat().openScreen(ChatComponent.ChatMethod.MESSAGE, InBedChatScreen::new);
         }
 
         if (this.screen != null) {
@@ -1889,11 +1894,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         while (this.options.keyChat.consumeClick()) {
-            this.openChatScreen("");
+            this.openChatScreen(ChatComponent.ChatMethod.MESSAGE);
         }
 
         if (this.screen == null && this.overlay == null && this.options.keyCommand.consumeClick()) {
-            this.openChatScreen("/");
+            this.openChatScreen(ChatComponent.ChatMethod.COMMAND);
         }
 
         boolean bl3 = false;
@@ -2116,7 +2121,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("forcedTick");
         this.soundManager.stop();
-        this.cameraEntity = null;
+        this.setCameraEntity(null);
         this.pendingConnection = null;
         this.setScreen(screen);
         this.runTick(false);
@@ -2190,6 +2195,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public final boolean isDemo() {
         return this.demo;
+    }
+
+    public final boolean canSwitchGameMode() {
+        return this.player != null && this.gameMode != null;
     }
 
     @Nullable
@@ -2461,7 +2470,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.cameraEntity;
     }
 
-    public void setCameraEntity(Entity entity) {
+    public void setCameraEntity(@Nullable Entity entity) {
         this.cameraEntity = entity;
         this.gameRenderer.checkEntityPostEffect(entity);
     }

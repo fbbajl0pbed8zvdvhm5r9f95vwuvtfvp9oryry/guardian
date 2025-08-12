@@ -24,13 +24,13 @@ public abstract class DimensionSpecialEffects {
         }
     );
     private final DimensionSpecialEffects.SkyType skyType;
-    private final boolean forceBrightLightmap;
     private final boolean constantAmbientLight;
+    private final boolean hasEndFlashes;
 
     public DimensionSpecialEffects(DimensionSpecialEffects.SkyType skyType, boolean bl, boolean bl2) {
         this.skyType = skyType;
-        this.forceBrightLightmap = bl;
-        this.constantAmbientLight = bl2;
+        this.constantAmbientLight = bl;
+        this.hasEndFlashes = bl2;
     }
 
     public static DimensionSpecialEffects forType(DimensionType dimensionType) {
@@ -53,18 +53,18 @@ public abstract class DimensionSpecialEffects {
         return this.skyType;
     }
 
-    public boolean forceBrightLightmap() {
-        return this.forceBrightLightmap;
-    }
-
     public boolean constantAmbientLight() {
         return this.constantAmbientLight;
+    }
+
+    public boolean hasEndFlashes() {
+        return this.hasEndFlashes;
     }
 
     @Environment(EnvType.CLIENT)
     public static class EndEffects extends DimensionSpecialEffects {
         public EndEffects() {
-            super(DimensionSpecialEffects.SkyType.END, true, false);
+            super(DimensionSpecialEffects.SkyType.END, false, true);
         }
 
         @Override
@@ -81,7 +81,7 @@ public abstract class DimensionSpecialEffects {
     @Environment(EnvType.CLIENT)
     public static class NetherEffects extends DimensionSpecialEffects {
         public NetherEffects() {
-            super(DimensionSpecialEffects.SkyType.NONE, false, true);
+            super(DimensionSpecialEffects.SkyType.NONE, true, false);
         }
 
         @Override

@@ -30,8 +30,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.WaterAnimal;
-import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -292,9 +290,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
                         && !entity.isPassenger()
                         && this.hasEnoughSpaceFor(entity)
                         && entity instanceof LivingEntity
-                        && !(entity instanceof WaterAnimal)
-                        && !(entity instanceof Player)
-                        && !(entity instanceof Creaking)) {
+                        && !entity.getType().is(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)) {
                         entity.startRiding(this);
                     } else {
                         this.push(entity);

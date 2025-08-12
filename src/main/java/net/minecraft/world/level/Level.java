@@ -19,6 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -37,6 +38,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.damagesource.DamageSource;
@@ -95,6 +97,10 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     public static final int TICKS_PER_DAY = 24000;
     public static final int MAX_ENTITY_SPAWN_Y = 20000000;
     public static final int MIN_ENTITY_SPAWN_Y = -20000000;
+    private static final WeightedList<ExplosionParticleInfo> DEFAULT_EXPLOSION_BLOCK_PARTICLES = WeightedList.<ExplosionParticleInfo>builder()
+        .add(new ExplosionParticleInfo(ParticleTypes.POOF, 0.5F, 1.0F))
+        .add(new ExplosionParticleInfo(ParticleTypes.SMOKE, 1.0F, 1.0F))
+        .build();
     protected final List<TickingBlockEntity> blockEntityTickers = Lists.newArrayList();
     protected final NeighborUpdater neighborUpdater;
     private final List<TickingBlockEntity> pendingBlockEntityTickers = Lists.newArrayList();
@@ -508,6 +514,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             explosionInteraction,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            DEFAULT_EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.GENERIC_EXPLODE
         );
     }
@@ -525,6 +532,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             explosionInteraction,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            DEFAULT_EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.GENERIC_EXPLODE
         );
     }
@@ -550,6 +558,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             explosionInteraction,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            DEFAULT_EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.GENERIC_EXPLODE
         );
     }
@@ -577,6 +586,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             explosionInteraction,
             ParticleTypes.EXPLOSION,
             ParticleTypes.EXPLOSION_EMITTER,
+            DEFAULT_EXPLOSION_BLOCK_PARTICLES,
             SoundEvents.GENERIC_EXPLODE
         );
     }
@@ -593,6 +603,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         Level.ExplosionInteraction explosionInteraction,
         ParticleOptions particleOptions,
         ParticleOptions particleOptions2,
+        WeightedList<ExplosionParticleInfo> weightedList,
         Holder<SoundEvent> holder
     );
 

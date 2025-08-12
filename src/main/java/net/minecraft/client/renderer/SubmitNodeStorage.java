@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class SubmitNodeStorage implements SubmitNodeCollector {
@@ -41,7 +42,8 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     private final List<SubmitNodeStorage.FallingBlockSubmit> fallingBlockSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.BlockModelSubmit> blockModelSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.ItemSubmit> itemSubmits = new ArrayList<>();
-    private final Int2ObjectAVLTreeMap<Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>>> modelSubmits = new Int2ObjectAVLTreeMap<>();
+    private final Int2ObjectAVLTreeMap<Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>>> opaqueModelSubmits = new Int2ObjectAVLTreeMap<>();
+    private final List<SubmitNodeStorage.TranslucentModelSubmit<?>> translucentModelSubmits = new ArrayList<>();
     private final Set<SubmitNodeStorage.ModelSubmitBucket> usedModelSubmitBuckets = new ObjectOpenHashSet<>();
     private final Map<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> customGeometrySubmits = new HashMap<>();
     private final Set<RenderType> customGeometrySubmitsUsage = new ObjectOpenHashSet<>();
@@ -111,10 +113,15 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         int l,
         int m
     ) {
-        this.modelSubmits
-            .computeIfAbsent(m, ix -> new HashMap<>())
-            .computeIfAbsent(renderType, renderTypex -> new ArrayList<>())
-            .add(new SubmitNodeStorage.ModelSubmit<>(poseStack.last().copy(), model, object, i, j, k, textureAtlasSprite, l));
+        SubmitNodeStorage.ModelSubmit<S> modelSubmit = new SubmitNodeStorage.ModelSubmit<>(
+            poseStack.last().copy(), model, object, i, j, k, textureAtlasSprite, l
+        );
+        if (renderType.pipeline().getBlendFunction().isEmpty()) {
+            this.opaqueModelSubmits.computeIfAbsent(m, ix -> new HashMap<>()).computeIfAbsent(renderType, renderTypex -> new ArrayList<>()).add(modelSubmit);
+        } else {
+            Vector3f vector3f = poseStack.last().pose().transformPosition(new Vector3f());
+            this.translucentModelSubmits.add(new SubmitNodeStorage.TranslucentModelSubmit<>(modelSubmit, renderType, m, vector3f));
+        }
     }
 
     @Override
@@ -187,8 +194,12 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         return this.itemSubmits;
     }
 
-    public Int2ObjectAVLTreeMap<Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>>> getModelSubmits() {
-        return this.modelSubmits;
+    public Int2ObjectAVLTreeMap<Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>>> getOpaqueModelSubmits() {
+        return this.opaqueModelSubmits;
+    }
+
+    public List<SubmitNodeStorage.TranslucentModelSubmit<?>> getTranslucentModelSubmits() {
+        return this.translucentModelSubmits;
     }
 
     public Map<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> getCustomGeometrySubmits() {
@@ -207,8 +218,9 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         this.fallingBlockSubmits.clear();
         this.blockModelSubmits.clear();
         this.itemSubmits.clear();
+        this.translucentModelSubmits.clear();
 
-        for (it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry<Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>>> entry : this.modelSubmits
+        for (it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry<Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>>> entry : this.opaqueModelSubmits
             .int2ObjectEntrySet()) {
             int i = entry.getIntKey();
 
@@ -230,7 +242,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     public void endFrame() {
-        this.modelSubmits.int2ObjectEntrySet().removeIf(entry -> {
+        this.opaqueModelSubmits.int2ObjectEntrySet().removeIf(entry -> {
             int i = entry.getIntKey();
             Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> map = entry.getValue();
             map.keySet().removeIf(renderType -> !this.usedModelSubmitBuckets.contains(new SubmitNodeStorage.ModelSubmitBucket(renderType, i)));
@@ -312,6 +324,10 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         int color,
         int backgroundColor
     ) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record TranslucentModelSubmit<S>(SubmitNodeStorage.ModelSubmit<S> modelSubmit, RenderType renderType, int order, Vector3f position) {
     }
 }
 

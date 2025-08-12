@@ -110,11 +110,12 @@ public class BucketItem extends Item implements DispensibleContainerItem {
             BlockState blockState = level.getBlockState(blockPos);
             Block block = blockState.getBlock();
             boolean bl = blockState.canBeReplaced(this.content);
-            boolean bl2 = blockState.isAir()
-                || bl
+            boolean bl2 = livingEntity != null && livingEntity.isShiftKeyDown();
+            boolean bl3 = bl
                 || block instanceof LiquidBlockContainer liquidBlockContainer
                     && liquidBlockContainer.canPlaceLiquid(livingEntity, level, blockPos, blockState, this.content);
-            if (!bl2) {
+            boolean bl4 = blockState.isAir() || bl3 && (!bl2 || blockHitResult == null);
+            if (!bl4) {
                 return blockHitResult != null
                     && this.emptyContents(livingEntity, level, blockHitResult.getBlockPos().relative(blockHitResult.getDirection()), null);
             }

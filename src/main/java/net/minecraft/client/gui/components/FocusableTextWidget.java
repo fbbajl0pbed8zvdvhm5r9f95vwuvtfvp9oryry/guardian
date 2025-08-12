@@ -56,7 +56,7 @@ public class FocusableTextWidget extends MultiLineTextWidget {
         }
 
         if (this.isFocused() || this.alwaysShowBorder) {
-            guiGraphics.renderOutline(k, l, m, n, o);
+            guiGraphics.submitOutline(k, l, m, n, o);
         }
 
         super.renderWidget(guiGraphics, i, j, f);

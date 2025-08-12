@@ -10,6 +10,7 @@ import java.net.URL;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,7 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.ServerboundPacketListener;
@@ -60,6 +62,7 @@ import net.minecraft.network.protocol.common.ClientboundServerLinksPacket;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundStoreCookiePacket;
 import net.minecraft.network.protocol.common.ClientboundTransferPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
@@ -91,6 +94,8 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     protected final Map<ResourceLocation, byte[]> serverCookies;
     protected Map<String, String> customReportDetails;
     private ServerLinks serverLinks;
+    protected final Map<UUID, PlayerInfo> seenPlayers;
+    protected boolean seenInsecureChatWarning;
 
     protected ClientCommonPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         this.minecraft = minecraft;
@@ -102,6 +107,8 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         this.serverCookies = commonListenerCookie.serverCookies();
         this.customReportDetails = commonListenerCookie.customReportDetails();
         this.serverLinks = commonListenerCookie.serverLinks();
+        this.seenPlayers = new HashMap<>(commonListenerCookie.seenPlayers());
+        this.seenInsecureChatWarning = commonListenerCookie.seenInsecureChatWarning();
     }
 
     public ServerLinks serverLinks() {
@@ -323,7 +330,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             serverAddress,
             this.serverData,
             false,
-            new TransferState(this.serverCookies)
+            new TransferState(this.serverCookies, this.seenPlayers, this.seenInsecureChatWarning)
         );
     }
 
@@ -395,6 +402,24 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             : new ClientCommonPacketListenerImpl.PackConfirmScreen(
                 this.minecraft, screen, List.of(new ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest(uUID, uRL, string)), bl, component
             );
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected abstract class CommonDialogAccess implements DialogConnectionAccess {
+        @Override
+        public void openDialog(Holder<Dialog> holder, @Nullable Screen screen) {
+            ClientCommonPacketListenerImpl.this.showDialog(holder, this, screen);
+        }
+
+        @Override
+        public void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
+            ClientCommonPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(resourceLocation, optional));
+        }
+
+        @Override
+        public ServerLinks serverLinks() {
+            return ClientCommonPacketListenerImpl.this.serverLinks();
+        }
     }
 
     @Environment(EnvType.CLIENT)

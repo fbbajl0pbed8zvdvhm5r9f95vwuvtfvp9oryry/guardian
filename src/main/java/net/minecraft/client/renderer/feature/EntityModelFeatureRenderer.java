@@ -2,6 +2,8 @@ package net.minecraft.client.renderer.feature;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -18,7 +20,36 @@ public class EntityModelFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
     public void render(SubmitNodeStorage submitNodeStorage, MultiBufferSource.BufferSource bufferSource, OutlineBufferSource outlineBufferSource) {
-        for (Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> map : submitNodeStorage.getModelSubmits().values()) {
+        this.renderBatch(bufferSource, outlineBufferSource, submitNodeStorage.getOpaqueModelSubmits());
+        submitNodeStorage.getTranslucentModelSubmits()
+            .sort(
+                Comparator.<SubmitNodeStorage.TranslucentModelSubmit<?>>comparingDouble(
+                        translucentModelSubmit -> -translucentModelSubmit.position().lengthSquared()
+                    )
+                    .thenComparingInt(SubmitNodeStorage.TranslucentModelSubmit::order)
+            );
+        this.renderTranslucents(bufferSource, outlineBufferSource, submitNodeStorage.getTranslucentModelSubmits());
+    }
+
+    private void renderTranslucents(
+        MultiBufferSource.BufferSource bufferSource, OutlineBufferSource outlineBufferSource, List<SubmitNodeStorage.TranslucentModelSubmit<?>> list
+    ) {
+        for (SubmitNodeStorage.TranslucentModelSubmit<?> translucentModelSubmit : list) {
+            this.renderModel(
+                translucentModelSubmit.modelSubmit(),
+                translucentModelSubmit.renderType(),
+                bufferSource.getBuffer(translucentModelSubmit.renderType()),
+                outlineBufferSource
+            );
+        }
+    }
+
+    private void renderBatch(
+        MultiBufferSource.BufferSource bufferSource,
+        OutlineBufferSource outlineBufferSource,
+        Int2ObjectAVLTreeMap<Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>>> int2ObjectAVLTreeMap
+    ) {
+        for (Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> map : int2ObjectAVLTreeMap.values()) {
             for (Entry<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> entry : map.entrySet()) {
                 VertexConsumer vertexConsumer = bufferSource.getBuffer(entry.getKey());
 

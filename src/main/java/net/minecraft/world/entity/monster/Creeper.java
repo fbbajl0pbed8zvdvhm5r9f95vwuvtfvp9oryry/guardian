@@ -218,7 +218,7 @@ public class Creeper extends Monster {
                 if (!itemStack.isDamageableItem()) {
                     itemStack.shrink(1);
                 } else {
-                    itemStack.hurtAndBreak(1, player, getSlotForHand(interactionHand));
+                    itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
                 }
             }
 

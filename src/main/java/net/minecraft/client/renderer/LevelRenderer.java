@@ -1053,26 +1053,36 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     RenderSystem.setShaderFog(gpuBufferSlice);
                     if (skyType == DimensionSpecialEffects.SkyType.END) {
                         this.skyRenderer.renderEndSky();
+                        EndFlashState endFlashState = this.level.endFlashState();
+                        if (endFlashState != null) {
+                            float g = endFlashState.getIntensity(f);
+                            if (g > 1.0E-5F) {
+                                PoseStack poseStack = new PoseStack();
+                                MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
+                                this.skyRenderer.renderEndFlash(bufferSource, poseStack, g, endFlashState.getXAngle(), endFlashState.getYAngle());
+                                bufferSource.endBatch();
+                            }
+                        }
                     } else {
-                        PoseStack poseStack = new PoseStack();
-                        float g = this.level.getSunAngle(f);
-                        float h = this.level.getTimeOfDay(f);
-                        float i = 1.0F - this.level.getRainLevel(f);
-                        float j = this.level.getStarBrightness(f) * i;
-                        int k = dimensionSpecialEffects.getSunriseOrSunsetColor(h);
-                        int l = this.level.getMoonPhase();
-                        int m = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), f);
-                        float n = ARGB.redFloat(m);
-                        float o = ARGB.greenFloat(m);
-                        float p = ARGB.blueFloat(m);
-                        this.skyRenderer.renderSkyDisc(n, o, p);
-                        MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
-                        if (dimensionSpecialEffects.isSunriseOrSunset(h)) {
-                            this.skyRenderer.renderSunriseAndSunset(poseStack, bufferSource, g, k);
+                        PoseStack poseStack2 = new PoseStack();
+                        float h = this.level.getSunAngle(f);
+                        float i = this.level.getTimeOfDay(f);
+                        float j = 1.0F - this.level.getRainLevel(f);
+                        float k = this.level.getStarBrightness(f) * j;
+                        int l = dimensionSpecialEffects.getSunriseOrSunsetColor(i);
+                        int m = this.level.getMoonPhase();
+                        int n = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), f);
+                        float o = ARGB.redFloat(n);
+                        float p = ARGB.greenFloat(n);
+                        float q = ARGB.blueFloat(n);
+                        this.skyRenderer.renderSkyDisc(o, p, q);
+                        MultiBufferSource.BufferSource bufferSource2 = this.renderBuffers.bufferSource();
+                        if (dimensionSpecialEffects.isSunriseOrSunset(i)) {
+                            this.skyRenderer.renderSunriseAndSunset(poseStack2, bufferSource2, h, l);
                         }
 
-                        this.skyRenderer.renderSunMoonAndStars(poseStack, bufferSource, h, l, i, j);
-                        bufferSource.endBatch();
+                        this.skyRenderer.renderSunMoonAndStars(poseStack2, bufferSource2, i, m, j, k);
+                        bufferSource2.endBatch();
                         if (this.shouldRenderDarkDisc(f)) {
                             this.skyRenderer.renderDarkDisc();
                         }

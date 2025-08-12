@@ -3,6 +3,8 @@ package net.minecraft.server.level;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
@@ -32,6 +34,26 @@ public interface ServerEntityGetter extends EntityGetter {
         Class<? extends T> class_, TargetingConditions targetingConditions, @Nullable LivingEntity livingEntity, double d, double e, double f, AABB aABB
     ) {
         return this.getNearestEntity(this.getEntitiesOfClass(class_, aABB, livingEntityx -> true), targetingConditions, livingEntity, d, e, f);
+    }
+
+    @Nullable
+    default LivingEntity getNearestEntity(
+        TagKey<EntityType<?>> tagKey, TargetingConditions targetingConditions, @Nullable LivingEntity livingEntity, double d, double e, double f, AABB aABB
+    ) {
+        double g = Double.MAX_VALUE;
+        LivingEntity livingEntity2 = null;
+
+        for (LivingEntity livingEntity3 : this.getEntitiesOfClass(LivingEntity.class, aABB, livingEntityx -> livingEntityx.getType().is(tagKey))) {
+            if (targetingConditions.test(this.getLevel(), livingEntity, livingEntity3)) {
+                double h = livingEntity3.distanceToSqr(d, e, f);
+                if (h < g) {
+                    g = h;
+                    livingEntity2 = livingEntity3;
+                }
+            }
+        }
+
+        return livingEntity2;
     }
 
     @Nullable

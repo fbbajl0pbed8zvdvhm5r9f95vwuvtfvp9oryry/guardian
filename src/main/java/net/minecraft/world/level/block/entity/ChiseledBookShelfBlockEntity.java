@@ -97,6 +97,16 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
     }
 
     @Override
+    public boolean canTakeItem(Container container, int i, ItemStack itemStack) {
+        return container.hasAnyMatching(
+            itemStack2 -> itemStack2.isEmpty()
+                ? true
+                : ItemStack.isSameItemSameComponents(itemStack, itemStack2)
+                    && itemStack2.getCount() + itemStack.getCount() <= container.getMaxStackSize(itemStack2)
+        );
+    }
+
+    @Override
     public NonNullList<ItemStack> getItems() {
         return this.items;
     }

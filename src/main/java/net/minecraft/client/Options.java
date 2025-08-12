@@ -531,6 +531,10 @@ public class Options {
     private final OptionInstance<Boolean> onlyShowSecureChat = OptionInstance.createBoolean(
         "options.onlyShowSecureChat", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_ONLY_SHOW_SECURE), false
     );
+    private static final Component CHAT_TOOLTIP_SAVE_DRAFTS = Component.translatable("options.chat.drafts.tooltip");
+    private final OptionInstance<Boolean> saveChatDrafts = OptionInstance.createBoolean(
+        "options.chat.drafts", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_SAVE_DRAFTS), false
+    );
     public final KeyMapping keyUp = new KeyMapping("key.forward", 87, "key.categories.movement");
     public final KeyMapping keyLeft = new KeyMapping("key.left", 65, "key.categories.movement");
     public final KeyMapping keyDown = new KeyMapping("key.back", 83, "key.categories.movement");
@@ -1121,6 +1125,10 @@ public class Options {
         return this.onlyShowSecureChat;
     }
 
+    public OptionInstance<Boolean> saveChatDrafts() {
+        return this.saveChatDrafts;
+    }
+
     public OptionInstance<Integer> fov() {
         return this.fov;
     }
@@ -1320,6 +1328,7 @@ public class Options {
         fieldAccess.process("showAutosaveIndicator", this.showAutosaveIndicator);
         fieldAccess.process("allowServerListing", this.allowServerListing);
         fieldAccess.process("onlyShowSecureChat", this.onlyShowSecureChat);
+        fieldAccess.process("saveChatDrafts", this.saveChatDrafts);
         fieldAccess.process("panoramaScrollSpeed", this.panoramaSpeed);
         fieldAccess.process("telemetryOptInExtra", this.telemetryOptInExtra);
         this.onboardAccessibility = fieldAccess.process("onboardAccessibility", this.onboardAccessibility);

@@ -163,6 +163,11 @@ public class DeathScreen extends Screen {
     }
 
     @Override
+    public boolean isAllowedInPortal() {
+        return true;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         this.delayTicker++;

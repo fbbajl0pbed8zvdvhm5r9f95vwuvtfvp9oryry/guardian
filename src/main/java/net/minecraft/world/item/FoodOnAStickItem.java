@@ -7,7 +7,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ItemSteerable;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -29,7 +28,7 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
         } else {
             Entity entity = player.getControlledVehicle();
             if (player.isPassenger() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.canInteractWith && itemSteerable.boost()) {
-                EquipmentSlot equipmentSlot = LivingEntity.getSlotForHand(interactionHand);
+                EquipmentSlot equipmentSlot = interactionHand.asEquipmentSlot();
                 ItemStack itemStack2 = itemStack.hurtAndConvertOnBreak(this.consumeItemDamage, Items.FISHING_ROD, player, equipmentSlot);
                 return InteractionResult.SUCCESS_SERVER.heldItemTransformedTo(itemStack2);
             } else {

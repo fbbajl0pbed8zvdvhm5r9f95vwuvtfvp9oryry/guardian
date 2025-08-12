@@ -119,9 +119,7 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
 
     void updatePose(Level level, BlockState blockState, BlockPos blockPos, Player player) {
         level.playSound(null, blockPos, SoundEvents.COPPER_GOLEM_BECOME_STATUE, SoundSource.BLOCKS);
-        level.setBlock(
-            blockPos, blockState.setValue(BlockStateProperties.COPPER_GOLEM_POSE, blockState.getValue(BlockStateProperties.COPPER_GOLEM_POSE).getNextPose()), 3
-        );
+        level.setBlock(blockPos, blockState.setValue(POSE, blockState.getValue(POSE).getNextPose()), 3);
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
     }
 
@@ -148,7 +146,7 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
 
     @Override
     protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(BlockStateProperties.COPPER_GOLEM_POSE).ordinal() + 1;
+        return blockState.getValue(POSE).ordinal() + 1;
     }
 
     @Override

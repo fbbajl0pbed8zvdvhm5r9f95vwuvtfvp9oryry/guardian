@@ -307,7 +307,7 @@ public class Armadillo extends Animal {
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (itemStack.is(Items.BRUSH) && this.brushOffScute(player, itemStack)) {
-            itemStack.hurtAndBreak(16, player, getSlotForHand(interactionHand));
+            itemStack.hurtAndBreak(16, player, interactionHand.asEquipmentSlot());
             return InteractionResult.SUCCESS;
         } else {
             return this.isScared() ? InteractionResult.FAIL : super.mobInteract(player, interactionHand);

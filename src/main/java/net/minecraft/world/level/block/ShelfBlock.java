@@ -51,6 +51,7 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<SideChainPart> SIDE_CHAIN_PART = BlockStateProperties.SIDE_CHAIN_PART;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final BooleanProperty ALIGN_ITEMS_TO_BOTTOM = BlockStateProperties.ALIGN_ITEMS_TO_BOTTOM;
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(
         Shapes.or(Block.box(0.0, 12.0, 11.0, 16.0, 16.0, 13.0), Block.box(0.0, 0.0, 13.0, 16.0, 16.0, 16.0), Block.box(0.0, 0.0, 11.0, 16.0, 4.0, 13.0))
     );
@@ -69,6 +70,7 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
                 .setValue(POWERED, false)
                 .setValue(SIDE_CHAIN_PART, SideChainPart.UNCONNECTED)
                 .setValue(WATERLOGGED, false)
+                .setValue(ALIGN_ITEMS_TO_BOTTOM, false)
         );
     }
 
@@ -95,7 +97,7 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED, SIDE_CHAIN_PART, WATERLOGGED);
+        builder.add(FACING, POWERED, SIDE_CHAIN_PART, WATERLOGGED, ALIGN_ITEMS_TO_BOTTOM);
     }
 
     @Override

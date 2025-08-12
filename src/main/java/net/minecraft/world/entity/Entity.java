@@ -319,6 +319,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
         return false;
     }
 
+    public boolean canInteractWithLevel() {
+        return this.isAlive() && !this.isRemoved() && !this.isSpectator();
+    }
+
     public final void unRide() {
         if (this.isVehicle()) {
             this.ejectPassengers();
@@ -666,6 +670,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
     public void move(MoverType moverType, Vec3 vec3) {
         if (this.noPhysics) {
             this.setPos(this.getX() + vec3.x, this.getY() + vec3.y, this.getZ() + vec3.z);
+            this.horizontalCollision = false;
+            this.verticalCollision = false;
+            this.verticalCollisionBelow = false;
+            this.minorHorizontalCollision = false;
         } else {
             if (moverType == MoverType.PISTON) {
                 vec3 = this.limitPistonMovement(vec3);
@@ -2170,7 +2178,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
             if (equippable != null
                 && equippable.canBeSheared()
                 && (!EnchantmentHelper.has(itemStack2, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || player.isCreative())) {
-                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
                 Vec3 vec3 = this.dimensions.attachments().getAverage(EntityAttachment.PASSENGER);
                 mob.setItemSlotAndDropWhenKilled(equipmentSlot, ItemStack.EMPTY);
                 this.gameEvent(GameEvent.SHEAR, player);

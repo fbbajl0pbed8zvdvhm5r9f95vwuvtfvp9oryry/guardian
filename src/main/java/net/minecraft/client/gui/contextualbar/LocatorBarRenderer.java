@@ -10,7 +10,10 @@ import net.minecraft.client.resources.WaypointStyle;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.TickRateManager;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.waypoints.PartialTickSupplier;
 import net.minecraft.world.waypoints.TrackedWaypoint;
 import net.minecraft.world.waypoints.Waypoint;
 
@@ -41,50 +44,57 @@ public class LocatorBarRenderer implements ContextualBarRenderer {
     @Override
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         int i = this.top(this.minecraft.getWindow());
-        Level level = this.minecraft.cameraEntity.level();
-        this.minecraft
-            .player
-            .connection
-            .getWaypointManager()
-            .forEachWaypoint(
-                this.minecraft.cameraEntity,
-                trackedWaypoint -> {
-                    if (!trackedWaypoint.id().left().map(uUID -> uUID.equals(this.minecraft.cameraEntity.getUUID())).orElse(false)) {
-                        double d = trackedWaypoint.yawAngleToCamera(level, this.minecraft.gameRenderer.getMainCamera());
-                        if (!(d <= -61.0) && !(d > 60.0)) {
-                            int j = Mth.ceil((guiGraphics.guiWidth() - 9) / 2.0F);
-                            Waypoint.Icon icon = trackedWaypoint.icon();
-                            WaypointStyle waypointStyle = this.minecraft.getWaypointStyles().get(icon.style);
-                            float f = Mth.sqrt((float)trackedWaypoint.distanceSquared(this.minecraft.cameraEntity));
-                            ResourceLocation resourceLocation = waypointStyle.sprite(f);
-                            int k = icon.color
-                                .orElseGet(
-                                    () -> trackedWaypoint.id()
-                                        .map(
-                                            uUID -> ARGB.setBrightness(ARGB.color(255, uUID.hashCode()), 0.9F),
-                                            string -> ARGB.setBrightness(ARGB.color(255, string.hashCode()), 0.9F)
-                                        )
+        Entity entity = this.minecraft.getCameraEntity();
+        if (entity != null) {
+            Level level = entity.level();
+            TickRateManager tickRateManager = level.tickRateManager();
+            PartialTickSupplier partialTickSupplier = entityx -> deltaTracker.getGameTimeDeltaPartialTick(!tickRateManager.isEntityFrozen(entityx));
+            this.minecraft
+                .player
+                .connection
+                .getWaypointManager()
+                .forEachWaypoint(
+                    entity,
+                    trackedWaypoint -> {
+                        if (!trackedWaypoint.id().left().map(uUID -> uUID.equals(entity.getUUID())).orElse(false)) {
+                            double d = trackedWaypoint.yawAngleToCamera(level, this.minecraft.gameRenderer.getMainCamera(), partialTickSupplier);
+                            if (!(d <= -60.0) && !(d > 60.0)) {
+                                int j = Mth.ceil((guiGraphics.guiWidth() - 9) / 2.0F);
+                                Waypoint.Icon icon = trackedWaypoint.icon();
+                                WaypointStyle waypointStyle = this.minecraft.getWaypointStyles().get(icon.style);
+                                float f = Mth.sqrt((float)trackedWaypoint.distanceSquared(entity));
+                                ResourceLocation resourceLocation = waypointStyle.sprite(f);
+                                int k = icon.color
+                                    .orElseGet(
+                                        () -> trackedWaypoint.id()
+                                            .map(
+                                                uUID -> ARGB.setBrightness(ARGB.color(255, uUID.hashCode()), 0.9F),
+                                                string -> ARGB.setBrightness(ARGB.color(255, string.hashCode()), 0.9F)
+                                            )
+                                    );
+                                int l = Mth.floor(d * 173.0 / 2.0 / 60.0);
+                                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, j + l, i - 2, 9, 9, k);
+                                TrackedWaypoint.PitchDirection pitchDirection = trackedWaypoint.pitchDirectionToCamera(
+                                    level, this.minecraft.gameRenderer, partialTickSupplier
                                 );
-                            int l = (int)(d * 173.0 / 2.0 / 60.0);
-                            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, j + l, i - 2, 9, 9, k);
-                            TrackedWaypoint.PitchDirection pitchDirection = trackedWaypoint.pitchDirectionToCamera(level, this.minecraft.gameRenderer);
-                            if (pitchDirection != TrackedWaypoint.PitchDirection.NONE) {
-                                int m;
-                                ResourceLocation resourceLocation2;
-                                if (pitchDirection == TrackedWaypoint.PitchDirection.DOWN) {
-                                    m = 6;
-                                    resourceLocation2 = LOCATOR_BAR_ARROW_DOWN;
-                                } else {
-                                    m = -6;
-                                    resourceLocation2 = LOCATOR_BAR_ARROW_UP;
-                                }
+                                if (pitchDirection != TrackedWaypoint.PitchDirection.NONE) {
+                                    int m;
+                                    ResourceLocation resourceLocation2;
+                                    if (pitchDirection == TrackedWaypoint.PitchDirection.DOWN) {
+                                        m = 6;
+                                        resourceLocation2 = LOCATOR_BAR_ARROW_DOWN;
+                                    } else {
+                                        m = -6;
+                                        resourceLocation2 = LOCATOR_BAR_ARROW_UP;
+                                    }
 
-                                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, j + l + 1, i + m, 7, 5);
+                                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, j + l + 1, i + m, 7, 5);
+                                }
                             }
                         }
                     }
-                }
-            );
+                );
+        }
     }
 }
 

@@ -27,20 +27,23 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class ChiseledBookShelfBlock extends BaseEntityBlock implements SelectableSlotContainer {
     public static final MapCodec<ChiseledBookShelfBlock> CODEC = simpleCodec(ChiseledBookShelfBlock::new);
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    public static final BooleanProperty SLOT_0_OCCUPIED = BlockStateProperties.SLOT_0_OCCUPIED;
+    public static final BooleanProperty SLOT_1_OCCUPIED = BlockStateProperties.SLOT_1_OCCUPIED;
+    public static final BooleanProperty SLOT_2_OCCUPIED = BlockStateProperties.SLOT_2_OCCUPIED;
+    public static final BooleanProperty SLOT_3_OCCUPIED = BlockStateProperties.SLOT_3_OCCUPIED;
+    public static final BooleanProperty SLOT_4_OCCUPIED = BlockStateProperties.SLOT_4_OCCUPIED;
+    public static final BooleanProperty SLOT_5_OCCUPIED = BlockStateProperties.SLOT_5_OCCUPIED;
     private static final int MAX_BOOKS_IN_STORAGE = 6;
     private static final int BOOKS_PER_ROW = 3;
     public static final List<BooleanProperty> SLOT_OCCUPIED_PROPERTIES = List.of(
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_1_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_2_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_3_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_4_OCCUPIED,
-        BlockStateProperties.CHISELED_BOOKSHELF_SLOT_5_OCCUPIED
+        SLOT_0_OCCUPIED, SLOT_1_OCCUPIED, SLOT_2_OCCUPIED, SLOT_3_OCCUPIED, SLOT_4_OCCUPIED, SLOT_5_OCCUPIED
     );
 
     @Override
@@ -60,7 +63,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock implements Selectabl
 
     public ChiseledBookShelfBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        BlockState blockState = this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH);
+        BlockState blockState = this.stateDefinition.any().setValue(FACING, Direction.NORTH);
 
         for (BooleanProperty booleanProperty : SLOT_OCCUPIED_PROPERTIES) {
             blockState = blockState.setValue(booleanProperty, false);
@@ -84,7 +87,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock implements Selectabl
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
 
-            OptionalInt optionalInt = this.getHitSlot(blockHitResult, blockState.getValue(HorizontalDirectionalBlock.FACING));
+            OptionalInt optionalInt = this.getHitSlot(blockHitResult, blockState.getValue(FACING));
             if (optionalInt.isEmpty()) {
                 return InteractionResult.PASS;
             }
@@ -103,7 +106,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock implements Selectabl
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
         if (level.getBlockEntity(blockPos) instanceof ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity) {
-            OptionalInt optionalInt = this.getHitSlot(blockHitResult, blockState.getValue(HorizontalDirectionalBlock.FACING));
+            OptionalInt optionalInt = this.getHitSlot(blockHitResult, blockState.getValue(FACING));
             if (optionalInt.isEmpty()) {
                 return InteractionResult.PASS;
             }
@@ -155,7 +158,7 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock implements Selectabl
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HorizontalDirectionalBlock.FACING);
+        builder.add(FACING);
         SLOT_OCCUPIED_PROPERTIES.forEach(property -> builder.add(property));
     }
 
@@ -166,17 +169,17 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock implements Selectabl
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
     }
 
     @Override
     public BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(HorizontalDirectionalBlock.FACING, rotation.rotate(blockState.getValue(HorizontalDirectionalBlock.FACING)));
+        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
     }
 
     @Override
     public BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(HorizontalDirectionalBlock.FACING)));
+        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
     }
 
     @Override

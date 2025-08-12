@@ -34,6 +34,7 @@ import org.joml.Vector4f;
 @Environment(EnvType.CLIENT)
 public class SkyRenderer implements AutoCloseable {
     private static final ResourceLocation SUN_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/sun.png");
+    private static final ResourceLocation END_LIGHT_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/end_flash.png");
     private static final ResourceLocation MOON_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/moon_phases.png");
     public static final ResourceLocation END_SKY_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/end_sky.png");
     private static final float SKY_DISC_RADIUS = 512.0F;
@@ -171,6 +172,20 @@ public class SkyRenderer implements AutoCloseable {
         vertexConsumer.addVertex(matrix4f, 30.0F, 100.0F, -30.0F).setUv(1.0F, 0.0F).setColor(i);
         vertexConsumer.addVertex(matrix4f, 30.0F, 100.0F, 30.0F).setUv(1.0F, 1.0F).setColor(i);
         vertexConsumer.addVertex(matrix4f, -30.0F, 100.0F, 30.0F).setUv(0.0F, 1.0F).setColor(i);
+    }
+
+    public void renderEndFlash(MultiBufferSource multiBufferSource, PoseStack poseStack, float f, float g, float h) {
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - h));
+        poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F - g));
+        float i = 60.0F;
+        float j = 100.0F;
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.celestial(END_LIGHT_LOCATION));
+        Matrix4f matrix4f = poseStack.last().pose();
+        int k = ARGB.color(f, -1);
+        vertexConsumer.addVertex(matrix4f, -60.0F, 100.0F, -60.0F).setUv(0.0F, 0.0F).setColor(k);
+        vertexConsumer.addVertex(matrix4f, 60.0F, 100.0F, -60.0F).setUv(1.0F, 0.0F).setColor(k);
+        vertexConsumer.addVertex(matrix4f, 60.0F, 100.0F, 60.0F).setUv(1.0F, 1.0F).setColor(k);
+        vertexConsumer.addVertex(matrix4f, -60.0F, 100.0F, 60.0F).setUv(0.0F, 1.0F).setColor(k);
     }
 
     private void renderMoon(int i, float f, MultiBufferSource multiBufferSource, PoseStack poseStack) {

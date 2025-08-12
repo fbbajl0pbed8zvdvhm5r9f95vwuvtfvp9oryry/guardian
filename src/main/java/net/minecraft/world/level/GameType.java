@@ -60,10 +60,15 @@ public enum GameType implements StringRepresentable {
     }
 
     public void updatePlayerAbilities(Abilities abilities) {
+        this.updatePlayerAbilities(abilities, false);
+    }
+
+    public void updatePlayerAbilities(Abilities abilities, boolean bl) {
         if (this == CREATIVE) {
             abilities.mayfly = true;
             abilities.instabuild = true;
             abilities.invulnerable = true;
+            abilities.flying = bl;
         } else if (this == SPECTATOR) {
             abilities.mayfly = true;
             abilities.instabuild = false;

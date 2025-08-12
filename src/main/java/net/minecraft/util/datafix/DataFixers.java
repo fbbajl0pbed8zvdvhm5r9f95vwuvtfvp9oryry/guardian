@@ -1567,6 +1567,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new AddNewChoices(schema272, "Added Shelf", References.BLOCK_ENTITY));
         Schema schema273 = dataFixerBuilder.addSchema(4535, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new CopperGolemWeatherStateFix(schema273));
+        Schema schema274 = dataFixerBuilder.addSchema(4537, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new ChunkDeleteLightFix(schema274));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

@@ -8,11 +8,13 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
@@ -34,6 +36,7 @@ public record ExplodeEffect(
     Level.ExplosionInteraction blockInteraction,
     ParticleOptions smallParticle,
     ParticleOptions largeParticle,
+    WeightedList<ExplosionParticleInfo> blockParticles,
     Holder<SoundEvent> sound
 ) implements EnchantmentEntityEffect {
     public static final MapCodec<ExplodeEffect> CODEC = RecordCodecBuilder.mapCodec(
@@ -48,6 +51,7 @@ public record ExplodeEffect(
                 Level.ExplosionInteraction.CODEC.fieldOf("block_interaction").forGetter(ExplodeEffect::blockInteraction),
                 ParticleTypes.CODEC.fieldOf("small_particle").forGetter(ExplodeEffect::smallParticle),
                 ParticleTypes.CODEC.fieldOf("large_particle").forGetter(ExplodeEffect::largeParticle),
+                WeightedList.codec(ExplosionParticleInfo.CODEC).optionalFieldOf("block_particles", WeightedList.of()).forGetter(ExplodeEffect::blockParticles),
                 SoundEvent.CODEC.fieldOf("sound").forGetter(ExplodeEffect::sound)
             )
             .apply(instance, ExplodeEffect::new)
@@ -73,6 +77,7 @@ public record ExplodeEffect(
             this.blockInteraction,
             this.smallParticle,
             this.largeParticle,
+            this.blockParticles,
             this.sound
         );
     }

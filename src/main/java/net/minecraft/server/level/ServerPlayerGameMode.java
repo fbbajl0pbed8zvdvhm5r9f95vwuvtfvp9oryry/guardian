@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -33,6 +34,7 @@ public class ServerPlayerGameMode {
     private GameType gameModeForPlayer = GameType.DEFAULT_MODE;
     @Nullable
     private GameType previousGameModeForPlayer;
+    private boolean previousFlying;
     private boolean isDestroyingBlock;
     private int destroyProgressStart;
     private BlockPos destroyPos = BlockPos.ZERO;
@@ -52,7 +54,7 @@ public class ServerPlayerGameMode {
             return false;
         }
 
-        this.setGameModeForPlayer(gameType, this.previousGameModeForPlayer);
+        this.setGameModeForPlayer(gameType, this.gameModeForPlayer);
         this.player.onUpdateAbilities();
         this.level
             .getServer()
@@ -69,7 +71,10 @@ public class ServerPlayerGameMode {
     protected void setGameModeForPlayer(GameType gameType, @Nullable GameType gameType2) {
         this.previousGameModeForPlayer = gameType2;
         this.gameModeForPlayer = gameType;
-        gameType.updatePlayerAbilities(this.player.getAbilities());
+        Abilities abilities = this.player.getAbilities();
+        boolean bl = abilities.flying;
+        gameType.updatePlayerAbilities(abilities, this.previousFlying);
+        this.previousFlying = bl;
     }
 
     public GameType getGameModeForPlayer() {

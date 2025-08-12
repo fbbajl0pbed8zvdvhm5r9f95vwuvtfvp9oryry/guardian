@@ -89,7 +89,7 @@ public class CommandSuggestions {
         this.suggestionLineLimit = j;
         this.anchorToBottom = bl3;
         this.fillColor = k;
-        editBox.setFormatter(this::formatChat);
+        editBox.addFormatter(this::formatChat);
     }
 
     public void setAllowSuggestions(boolean bl) {
@@ -318,8 +318,9 @@ public class CommandSuggestions {
         }
     }
 
+    @Nullable
     private FormattedCharSequence formatChat(String string, int i) {
-        return this.currentParse != null ? formatText(this.currentParse, string, i) : FormattedCharSequence.forward(string, Style.EMPTY);
+        return this.currentParse != null ? formatText(this.currentParse, string, i) : null;
     }
 
     @Nullable

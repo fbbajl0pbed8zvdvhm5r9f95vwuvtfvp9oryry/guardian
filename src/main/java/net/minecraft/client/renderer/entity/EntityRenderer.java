@@ -179,13 +179,15 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             entityRenderState.passengerOffset = null;
         }
 
-        entityRenderState.distanceToCameraSq = this.entityRenderDispatcher.distanceToSqr(entity);
-        boolean bl = entityRenderState.distanceToCameraSq < 4096.0 && this.shouldShowName(entity, entityRenderState.distanceToCameraSq);
-        if (bl) {
-            entityRenderState.nameTag = this.getNameTag(entity);
-            entityRenderState.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(f));
-        } else {
-            entityRenderState.nameTag = null;
+        if (this.entityRenderDispatcher.camera != null) {
+            entityRenderState.distanceToCameraSq = this.entityRenderDispatcher.distanceToSqr(entity);
+            boolean bl = entityRenderState.distanceToCameraSq < 4096.0 && this.shouldShowName(entity, entityRenderState.distanceToCameraSq);
+            if (bl) {
+                entityRenderState.nameTag = this.getNameTag(entity);
+                entityRenderState.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(f));
+            } else {
+                entityRenderState.nameTag = null;
+            }
         }
 
         entityRenderState.isDiscrete = entity.isDiscrete();

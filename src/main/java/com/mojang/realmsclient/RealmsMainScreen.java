@@ -1085,7 +1085,7 @@ public class RealmsMainScreen extends RealmsScreen {
         @Override
         public void renderBack(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             super.renderBack(guiGraphics, i, j, k, l, m, n, o, bl, f);
-            guiGraphics.renderOutline(k - 2, j - 2, l, 36 * this.frameItemHeight - 2, -12303292);
+            guiGraphics.submitOutline(k - 2, j - 2, l, 36 * this.frameItemHeight - 2, -12303292);
         }
 
         @Override

@@ -336,7 +336,9 @@ public class ItemModelGenerators {
 
     private static ItemModel.Unbaked createFlatModelDispatch(ItemModel.Unbaked unbaked, ItemModel.Unbaked unbaked2) {
         return ItemModelUtils.select(
-            new DisplayContext(), unbaked2, ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED), unbaked)
+            new DisplayContext(),
+            unbaked2,
+            ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND, ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), unbaked)
         );
     }
 

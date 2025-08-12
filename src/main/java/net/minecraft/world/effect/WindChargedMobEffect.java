@@ -3,6 +3,7 @@ package net.minecraft.world.effect;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge;
@@ -32,6 +33,7 @@ class WindChargedMobEffect extends MobEffect {
                 Level.ExplosionInteraction.TRIGGER,
                 ParticleTypes.GUST_EMITTER_SMALL,
                 ParticleTypes.GUST_EMITTER_LARGE,
+                WeightedList.of(),
                 SoundEvents.BREEZE_WIND_CHARGE_BURST
             );
         }

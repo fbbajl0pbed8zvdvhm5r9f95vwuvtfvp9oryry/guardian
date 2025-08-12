@@ -118,7 +118,7 @@ public record BlocksAttacks(
 
             int i = this.itemDamage.apply(f);
             if (i > 0) {
-                itemStack.hurtAndBreak(i, livingEntity, LivingEntity.getSlotForHand(interactionHand));
+                itemStack.hurtAndBreak(i, livingEntity, interactionHand.asEquipmentSlot());
             }
         }
     }

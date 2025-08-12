@@ -15,9 +15,14 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.CopperGolemRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemState;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implements ArmedModel<CopperGolemRenderState> {
@@ -292,6 +297,25 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
         } else {
             poseStack.scale(0.55F, 0.55F, 0.55F);
             poseStack.translate(-0.125F, 0.3125F, -0.1875F);
+        }
+    }
+
+    public void applyBlockOnHeadTransform(BlockState blockState, PoseStack poseStack) {
+        this.root.translateAndRotate(poseStack);
+        this.body.translateAndRotate(poseStack);
+        this.head.translateAndRotate(poseStack);
+        if (blockState.getBlock() instanceof AbstractSkullBlock) {
+            poseStack.scale(1.001F, 1.001F, 1.001F);
+            poseStack.translate(-0.5, 0.8125, 0.4325);
+        } else {
+            poseStack.scale(0.999F, 0.999F, 0.999F);
+            poseStack.translate(0.5, 0.0, -0.5);
+        }
+
+        if (!Block.isFaceFull(blockState.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO), Direction.DOWN)) {
+            poseStack.translate(0.0, -0.75, 0.0);
+        } else {
+            poseStack.translate(0.0, 0.0625, 0.0);
         }
     }
 }

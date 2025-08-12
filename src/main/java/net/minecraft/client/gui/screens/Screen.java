@@ -105,7 +105,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.renderBackground(guiGraphics, i, j, f);
         guiGraphics.nextStratum();
         this.render(guiGraphics, i, j, f);
-        guiGraphics.renderDeferredTooltip();
+        guiGraphics.renderDeferredElements();
     }
 
     @Override
@@ -219,6 +219,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
         if (guiEventListener instanceof NarratableEntry) {
             this.narratables.remove((NarratableEntry)guiEventListener);
+        }
+
+        if (this.getFocused() == guiEventListener) {
+            this.clearFocus();
         }
 
         this.children.remove(guiEventListener);
@@ -440,6 +444,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     protected boolean panoramaShouldSpin() {
         return true;
+    }
+
+    public boolean isAllowedInPortal() {
+        return this.isPauseScreen();
     }
 
     public static boolean hasControlDown() {

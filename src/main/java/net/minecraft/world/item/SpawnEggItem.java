@@ -15,9 +15,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -74,27 +74,26 @@ public class SpawnEggItem extends Item {
                 blockPos2 = blockPos.relative(direction);
             }
 
-            EntityType<?> entityType2 = this.getType(itemStack);
-            if (entityType2 == null) {
-                return InteractionResult.FAIL;
-            }
-
-            if (entityType2.spawn(
-                    (ServerLevel)level,
-                    itemStack,
-                    useOnContext.getPlayer(),
-                    blockPos2,
-                    EntitySpawnReason.SPAWN_ITEM_USE,
-                    true,
-                    !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
-                )
-                != null) {
-                itemStack.shrink(1);
-                level.gameEvent(useOnContext.getPlayer(), GameEvent.ENTITY_PLACE, blockPos);
-            }
-
-            return InteractionResult.SUCCESS;
+            return this.spawnMob(useOnContext.getPlayer(), itemStack, level, blockPos2, true, !Objects.equals(blockPos, blockPos2) && direction == Direction.UP);
         }
+    }
+
+    private InteractionResult spawnMob(@Nullable LivingEntity livingEntity, ItemStack itemStack, Level level, BlockPos blockPos, boolean bl, boolean bl2) {
+        EntityType<?> entityType = this.getType(itemStack);
+        if (entityType == null) {
+            return InteractionResult.FAIL;
+        }
+
+        if (!entityType.isAllowedInPeaceful() && level.getDifficulty() == Difficulty.PEACEFUL) {
+            return InteractionResult.FAIL;
+        }
+
+        if (entityType.spawn((ServerLevel)level, itemStack, livingEntity, blockPos, EntitySpawnReason.SPAWN_ITEM_USE, bl, bl2) != null) {
+            itemStack.consume(1, livingEntity);
+            level.gameEvent(livingEntity, GameEvent.ENTITY_PLACE, blockPos);
+        }
+
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -112,24 +111,12 @@ public class SpawnEggItem extends Item {
             }
 
             if (level.mayInteract(player, blockPos) && player.mayUseItemAt(blockPos, blockHitResult.getDirection(), itemStack)) {
-                EntityType<?> entityType = this.getType(itemStack);
-                if (entityType == null) {
-                    return InteractionResult.FAIL;
+                InteractionResult interactionResult = this.spawnMob(player, itemStack, level, blockPos, false, false);
+                if (interactionResult == InteractionResult.SUCCESS) {
+                    player.awardStat(Stats.ITEM_USED.get(this));
                 }
 
-                if (!entityType.isAllowedInPeaceful() && level.getDifficulty() == Difficulty.PEACEFUL) {
-                    return InteractionResult.FAIL;
-                }
-
-                Entity entity = entityType.spawn(serverLevel, itemStack, player, blockPos, EntitySpawnReason.SPAWN_ITEM_USE, false, false);
-                if (entity == null) {
-                    return InteractionResult.PASS;
-                }
-
-                itemStack.consume(1, player);
-                player.awardStat(Stats.ITEM_USED.get(this));
-                level.gameEvent(player, GameEvent.ENTITY_PLACE, entity.position());
-                return InteractionResult.SUCCESS;
+                return interactionResult;
             } else {
                 return InteractionResult.FAIL;
             }

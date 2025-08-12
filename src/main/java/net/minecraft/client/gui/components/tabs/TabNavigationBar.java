@@ -75,14 +75,14 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
     public void setFocused(boolean bl) {
         super.setFocused(bl);
         if (this.getFocused() != null) {
-            this.getFocused().setFocused(bl);
+            this.setFocused(null);
         }
     }
 
     @Override
     public void setFocused(@Nullable GuiEventListener guiEventListener) {
+        super.setFocused(guiEventListener);
         if (guiEventListener instanceof TabButton tabButton && tabButton.isActive()) {
-            super.setFocused(guiEventListener);
             this.tabManager.setCurrentTab(tabButton.tab(), true);
         }
     }

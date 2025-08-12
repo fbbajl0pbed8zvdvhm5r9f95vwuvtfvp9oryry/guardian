@@ -49,7 +49,7 @@ public class AlertScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 70, -1);
-        this.message.renderCentered(guiGraphics, this.width / 2, 90);
+        this.message.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, 90, 9, true, -1);
     }
 
     @Override

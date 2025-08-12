@@ -1440,7 +1440,7 @@ public class ServerGamePacketListenerImpl
     public void handleChat(ServerboundChatPacket serverboundChatPacket) {
         Optional<LastSeenMessages> optional = this.unpackAndApplyLastSeen(serverboundChatPacket.lastSeenMessages());
         if (!optional.isEmpty()) {
-            this.tryHandleChat(serverboundChatPacket.message(), () -> {
+            this.tryHandleChat(serverboundChatPacket.message(), false, () -> {
                 PlayerChatMessage playerChatMessage;
                 try {
                     playerChatMessage = this.getSignedMessage(serverboundChatPacket, optional.get());
@@ -1461,7 +1461,7 @@ public class ServerGamePacketListenerImpl
 
     @Override
     public void handleChatCommand(ServerboundChatCommandPacket serverboundChatCommandPacket) {
-        this.tryHandleChat(serverboundChatCommandPacket.command(), () -> {
+        this.tryHandleChat(serverboundChatCommandPacket.command(), true, () -> {
             this.performUnsignedChatCommand(serverboundChatCommandPacket.command());
             this.detectRateSpam();
         });
@@ -1483,7 +1483,7 @@ public class ServerGamePacketListenerImpl
     public void handleSignedChatCommand(ServerboundChatCommandSignedPacket serverboundChatCommandSignedPacket) {
         Optional<LastSeenMessages> optional = this.unpackAndApplyLastSeen(serverboundChatCommandSignedPacket.lastSeenMessages());
         if (!optional.isEmpty()) {
-            this.tryHandleChat(serverboundChatCommandSignedPacket.command(), () -> {
+            this.tryHandleChat(serverboundChatCommandSignedPacket.command(), true, () -> {
                 this.performSignedChatCommand(serverboundChatCommandSignedPacket, optional.get());
                 this.detectRateSpam();
             });
@@ -1571,10 +1571,10 @@ public class ServerGamePacketListenerImpl
         return commandDispatcher.parse(string, this.player.createCommandSourceStack());
     }
 
-    private void tryHandleChat(String string, Runnable runnable) {
+    private void tryHandleChat(String string, boolean bl, Runnable runnable) {
         if (isChatMessageIllegal(string)) {
             this.disconnect(Component.translatable("multiplayer.disconnect.illegal_characters"));
-        } else if (this.player.getChatVisibility() == ChatVisiblity.HIDDEN) {
+        } else if (!bl && this.player.getChatVisibility() == ChatVisiblity.HIDDEN) {
             this.send(new ClientboundSystemChatPacket(Component.translatable("chat.disabled.options").withStyle(ChatFormatting.RED), false));
         } else {
             this.player.resetLastActionTime();

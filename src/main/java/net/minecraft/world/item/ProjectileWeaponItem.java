@@ -70,7 +70,7 @@ public abstract class ProjectileWeaponItem extends Item {
                     itemStack2,
                     projectile -> this.shootProjectile(livingEntity, projectile, n, f, g, m, livingEntity2)
                 );
-                itemStack.hurtAndBreak(this.getDurabilityUse(itemStack2), livingEntity, LivingEntity.getSlotForHand(interactionHand));
+                itemStack.hurtAndBreak(this.getDurabilityUse(itemStack2), livingEntity, interactionHand.asEquipmentSlot());
                 if (itemStack.isEmpty()) {
                     break;
                 }
