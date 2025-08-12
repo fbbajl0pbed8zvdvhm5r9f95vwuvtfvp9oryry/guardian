@@ -103,7 +103,8 @@ public class ChatSelectionScreen extends Screen {
         int l = abuseReportLimits.maxReportedMessageCount();
         Component component = Component.translatable("gui.chatSelection.selected", k, l);
         guiGraphics.drawCenteredString(this.font, component, this.width / 2, 26, -1);
-        this.contextInfoLabel.renderCentered(guiGraphics, this.width / 2, this.chatSelectionList.getFooterTop());
+        int m = this.chatSelectionList.getFooterTop();
+        this.contextInfoLabel.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, m, 9, true, -1);
     }
 
     @Override

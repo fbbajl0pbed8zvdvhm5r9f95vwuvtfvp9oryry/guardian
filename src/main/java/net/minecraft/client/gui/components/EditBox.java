@@ -1,7 +1,8 @@
 package net.minecraft.client.gui.components;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -54,7 +55,7 @@ public class EditBox extends AbstractWidget {
     @Nullable
     private Consumer<String> responder;
     private Predicate<String> filter = Objects::nonNull;
-    private BiFunction<String, Integer, FormattedCharSequence> formatter = (string, integer) -> FormattedCharSequence.forward(string, Style.EMPTY);
+    private final List<EditBox.TextFormatter> formatters = new ArrayList<>();
     @Nullable
     private Component hint;
     private long focusedTime = Util.getMillis();
@@ -83,8 +84,8 @@ public class EditBox extends AbstractWidget {
         this.responder = consumer;
     }
 
-    public void setFormatter(BiFunction<String, Integer, FormattedCharSequence> biFunction) {
-        this.formatter = biFunction;
+    public void addFormatter(EditBox.TextFormatter textFormatter) {
+        this.formatters.add(textFormatter);
     }
 
     @Override
@@ -399,7 +400,7 @@ public class EditBox extends AbstractWidget {
             int n = Mth.clamp(this.highlightPos - this.displayPos, 0, string.length());
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, l) : string;
-                FormattedCharSequence formattedCharSequence = this.formatter.apply(string2, this.displayPos);
+                FormattedCharSequence formattedCharSequence = this.applyFormat(string2, this.displayPos);
                 guiGraphics.drawString(this.font, formattedCharSequence, m, this.textY, k, this.textShadow);
                 m += this.font.width(formattedCharSequence) + 1;
             }
@@ -414,7 +415,7 @@ public class EditBox extends AbstractWidget {
             }
 
             if (!string.isEmpty() && bl && l < string.length()) {
-                guiGraphics.drawString(this.font, this.formatter.apply(string.substring(l), this.cursorPos), m, this.textY, k, this.textShadow);
+                guiGraphics.drawString(this.font, this.applyFormat(string.substring(l), this.cursorPos), m, this.textY, k, this.textShadow);
             }
 
             if (this.hint != null && string.isEmpty() && !this.isFocused()) {
@@ -438,6 +439,17 @@ public class EditBox extends AbstractWidget {
                 }
             }
         }
+    }
+
+    private FormattedCharSequence applyFormat(String string, int i) {
+        for (EditBox.TextFormatter textFormatter : this.formatters) {
+            FormattedCharSequence formattedCharSequence = textFormatter.format(string, i);
+            if (formattedCharSequence != null) {
+                return formattedCharSequence;
+            }
+        }
+
+        return FormattedCharSequence.forward(string, Style.EMPTY);
     }
 
     private void updateTextPosition() {
@@ -568,6 +580,13 @@ public class EditBox extends AbstractWidget {
 
     public void setHint(Component component) {
         this.hint = component;
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface TextFormatter {
+        @Nullable
+        FormattedCharSequence format(String string, int i);
     }
 }
 

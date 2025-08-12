@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -51,6 +52,10 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
     public void updatePlayerList(Collection<UUID> collection, double d, boolean bl) {
         Map<UUID, PlayerEntry> map = new HashMap<>();
         this.addOnlinePlayers(collection, map);
+        if (bl) {
+            this.addSeenPlayers(map);
+        }
+
         this.updatePlayersFromChatLog(map, bl);
         this.updateFiltersAndScroll(map.values(), d);
     }
@@ -61,10 +66,28 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         for (UUID uUID : collection) {
             PlayerInfo playerInfo = clientPacketListener.getPlayerInfo(uUID);
             if (playerInfo != null) {
-                boolean bl = playerInfo.hasVerifiableChat();
-                map.put(uUID, new PlayerEntry(this.minecraft, this.socialInteractionsScreen, uUID, playerInfo.getProfile().getName(), playerInfo::getSkin, bl));
+                PlayerEntry playerEntry = this.makePlayerEntry(uUID, playerInfo);
+                map.put(uUID, playerEntry);
             }
         }
+    }
+
+    private void addSeenPlayers(Map<UUID, PlayerEntry> map) {
+        Map<UUID, PlayerInfo> map2 = this.minecraft.player.connection.getSeenPlayers();
+
+        for (Map.Entry<UUID, PlayerInfo> entry : map2.entrySet()) {
+            map.computeIfAbsent(entry.getKey(), uUID -> {
+                PlayerEntry playerEntry = this.makePlayerEntry(uUID, entry.getValue());
+                playerEntry.setRemoved(true);
+                return playerEntry;
+            });
+        }
+    }
+
+    private PlayerEntry makePlayerEntry(UUID uUID, PlayerInfo playerInfo) {
+        return new PlayerEntry(
+            this.minecraft, this.socialInteractionsScreen, uUID, playerInfo.getProfile().getName(), playerInfo::getSkin, playerInfo.hasVerifiableChat()
+        );
     }
 
     private void updatePlayersFromChatLog(Map<UUID, PlayerEntry> map, boolean bl) {

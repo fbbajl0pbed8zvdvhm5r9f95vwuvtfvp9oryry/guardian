@@ -113,7 +113,7 @@ public class TntBlock extends Block {
             level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
             Item item = itemStack.getItem();
             if (itemStack.is(Items.FLINT_AND_STEEL)) {
-                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
             } else {
                 itemStack.consume(1, player);
             }

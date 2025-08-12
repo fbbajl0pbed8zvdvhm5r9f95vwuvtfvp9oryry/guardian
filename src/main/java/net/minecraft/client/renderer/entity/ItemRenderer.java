@@ -131,6 +131,11 @@ public class ItemRenderer {
         }
     }
 
+    public AABB getBoundingBox(ItemStack itemStack, ItemDisplayContext itemDisplayContext, @Nullable Level level, @Nullable ItemOwner itemOwner, int i) {
+        this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, i);
+        return this.scratchItemStackRenderState.getModelBoundingBox();
+    }
+
     public void renderStatic(
         ItemStack itemStack,
         ItemDisplayContext itemDisplayContext,
@@ -156,24 +161,6 @@ public class ItemRenderer {
         int k
     ) {
         this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, k);
-        this.scratchItemStackRenderState.render(poseStack, multiBufferSource, i, j);
-    }
-
-    public void renderUpwardsFrom(
-        @Nullable ItemOwner itemOwner,
-        ItemStack itemStack,
-        ItemDisplayContext itemDisplayContext,
-        PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        @Nullable Level level,
-        int i,
-        int j,
-        int k
-    ) {
-        this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, k);
-        AABB aABB = this.scratchItemStackRenderState.getModelBoundingBox();
-        double d = -aABB.minY;
-        poseStack.translate(0.0, d, 0.0);
         this.scratchItemStackRenderState.render(poseStack, multiBufferSource, i, j);
     }
 }

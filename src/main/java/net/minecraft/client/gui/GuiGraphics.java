@@ -3,6 +3,7 @@ package net.minecraft.client.gui;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
@@ -88,6 +89,7 @@ public class GuiGraphics {
     private final GuiRenderState guiRenderState;
     @Nullable
     private Runnable deferredTooltip;
+    private final List<GuiGraphics.OutlineBox> deferredOutlines = new ArrayList<>();
 
     private GuiGraphics(Minecraft minecraft, Matrix3x2fStack matrix3x2fStack, GuiRenderState guiRenderState) {
         this.minecraft = minecraft;
@@ -260,11 +262,8 @@ public class GuiGraphics {
         this.drawString(font, component, i, j, l, true);
     }
 
-    public void renderOutline(int i, int j, int k, int l, int m) {
-        this.fill(i, j, i + k, j + 1, m);
-        this.fill(i, j + l - 1, i + k, j + l, m);
-        this.fill(i, j + 1, i + 1, j + l - 1, m);
-        this.fill(i + k - 1, j + 1, i + k, j + l - 1, m);
+    public void submitOutline(int i, int j, int k, int l, int m) {
+        this.deferredOutlines.add(new GuiGraphics.OutlineBox(i, j, k, l, m));
     }
 
     public void blitSprite(RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l) {
@@ -785,7 +784,17 @@ public class GuiGraphics {
         this.pose.popMatrix();
     }
 
-    public void renderDeferredTooltip() {
+    public void renderDeferredElements() {
+        if (!this.deferredOutlines.isEmpty()) {
+            this.nextStratum();
+
+            for (GuiGraphics.OutlineBox outlineBox : this.deferredOutlines) {
+                outlineBox.render(this);
+            }
+
+            this.deferredOutlines.clear();
+        }
+
         if (this.deferredTooltip != null) {
             this.nextStratum();
             this.deferredTooltip.run();
@@ -943,6 +952,16 @@ public class GuiGraphics {
 
     public TextureAtlasSprite getSprite(Material material) {
         return this.materials.get(material);
+    }
+
+    @Environment(EnvType.CLIENT)
+    record OutlineBox(int x, int y, int width, int height, int color) {
+        public void render(GuiGraphics guiGraphics) {
+            guiGraphics.fill(this.x, this.y, this.x + this.width, this.y + 1, this.color);
+            guiGraphics.fill(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.color);
+            guiGraphics.fill(this.x, this.y + 1, this.x + 1, this.y + this.height - 1, this.color);
+            guiGraphics.fill(this.x + this.width - 1, this.y + 1, this.x + this.width, this.y + this.height - 1, this.color);
+        }
     }
 
     @Environment(EnvType.CLIENT)

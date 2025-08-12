@@ -4,12 +4,15 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 
@@ -97,6 +100,10 @@ public final class WeightedList<E> {
 
     public static <E> Codec<WeightedList<E>> nonEmptyCodec(MapCodec<E> mapCodec) {
         return ExtraCodecs.nonEmptyList(Weighted.codec(mapCodec).listOf()).xmap(WeightedList::of, WeightedList::unwrap);
+    }
+
+    public static <E, B extends ByteBuf> StreamCodec<B, WeightedList<E>> streamCodec(StreamCodec<B, E> streamCodec) {
+        return Weighted.streamCodec(streamCodec).apply(ByteBufCodecs.list()).map(WeightedList::of, WeightedList::unwrap);
     }
 
     public boolean contains(E object) {

@@ -15,6 +15,7 @@ import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
@@ -44,6 +45,10 @@ public class ChatComponent {
     private final List<GuiMessage.Line> trimmedMessages = Lists.newArrayList();
     private int chatScrollbarPos;
     private boolean newMessageSinceScroll;
+    @Nullable
+    private ChatComponent.Draft latestDraft;
+    @Nullable
+    private ChatScreen preservedScreen;
     private final List<ChatComponent.DelayedMessageDeletion> messageDeletionQueue = new ArrayList<>();
 
     public ChatComponent(Minecraft minecraft) {
@@ -478,6 +483,38 @@ public class ChatComponent {
         return (int)(9.0 * (this.minecraft.options.chatLineSpacing().get() + 1.0));
     }
 
+    public void saveAsDraft(String string) {
+        boolean bl = string.startsWith("/");
+        this.latestDraft = new ChatComponent.Draft(string, bl ? ChatComponent.ChatMethod.COMMAND : ChatComponent.ChatMethod.MESSAGE);
+    }
+
+    public void discardDraft() {
+        this.latestDraft = null;
+    }
+
+    public <T extends ChatScreen> T createScreen(ChatComponent.ChatMethod chatMethod, ChatScreen.ChatConstructor<T> chatConstructor) {
+        return this.latestDraft != null && chatMethod.isDraftRestorable(this.latestDraft)
+            ? chatConstructor.create(this.latestDraft.text(), true)
+            : chatConstructor.create(chatMethod.prefix(), false);
+    }
+
+    public void openScreen(ChatComponent.ChatMethod chatMethod, ChatScreen.ChatConstructor<?> chatConstructor) {
+        this.minecraft.setScreen(this.createScreen(chatMethod, (ChatScreen.ChatConstructor<Screen>)chatConstructor));
+    }
+
+    public void preserveCurrentChatScreen() {
+        if (this.minecraft.screen instanceof ChatScreen chatScreen) {
+            this.preservedScreen = chatScreen;
+        }
+    }
+
+    @Nullable
+    public ChatScreen restoreChatScreen() {
+        ChatScreen chatScreen = this.preservedScreen;
+        this.preservedScreen = null;
+        return chatScreen;
+    }
+
     public ChatComponent.State storeState() {
         return new ChatComponent.State(List.copyOf(this.allMessages), List.copyOf(this.recentChat), List.copyOf(this.messageDeletionQueue));
     }
@@ -493,7 +530,39 @@ public class ChatComponent {
     }
 
     @Environment(EnvType.CLIENT)
+    public enum ChatMethod {
+        MESSAGE("") {
+            @Override
+            public boolean isDraftRestorable(ChatComponent.Draft draft) {
+                return true;
+            }
+        },
+        COMMAND("/") {
+            @Override
+            public boolean isDraftRestorable(ChatComponent.Draft draft) {
+                return this == draft.chatMethod;
+            }
+        };
+
+        private final String prefix;
+
+        ChatMethod(final String string) {
+            this.prefix = string;
+        }
+
+        public String prefix() {
+            return this.prefix;
+        }
+
+        public abstract boolean isDraftRestorable(ChatComponent.Draft draft);
+    }
+
+    @Environment(EnvType.CLIENT)
     record DelayedMessageDeletion(MessageSignature signature, int deletableAfter) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record Draft(String text, ChatComponent.ChatMethod chatMethod) {
     }
 
     @FunctionalInterface

@@ -19,7 +19,7 @@ import org.slf4j.Logger;
 
 public abstract class TrackedWaypoint implements Waypoint {
     static final Logger LOGGER = LogUtils.getLogger();
-    public static StreamCodec<ByteBuf, TrackedWaypoint> STREAM_CODEC = StreamCodec.ofMember(TrackedWaypoint::write, TrackedWaypoint::read);
+    public static final StreamCodec<ByteBuf, TrackedWaypoint> STREAM_CODEC = StreamCodec.ofMember(TrackedWaypoint::write, TrackedWaypoint::read);
     protected final Either<UUID, String> identifier;
     private final Waypoint.Icon icon;
     private final TrackedWaypoint.Type type;
@@ -70,9 +70,11 @@ public abstract class TrackedWaypoint implements Waypoint {
         return new TrackedWaypoint.EmptyWaypoint(uUID);
     }
 
-    public abstract double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera);
+    public abstract double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera, PartialTickSupplier partialTickSupplier);
 
-    public abstract TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector);
+    public abstract TrackedWaypoint.PitchDirection pitchDirectionToCamera(
+        Level level, TrackedWaypoint.Projector projector, PartialTickSupplier partialTickSupplier
+    );
 
     public abstract double distanceSquared(Entity entity);
 
@@ -108,12 +110,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera) {
+        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera, PartialTickSupplier partialTickSupplier) {
             return Mth.degreesDifference(camera.yaw(), this.angle * (180.0F / (float)Math.PI));
         }
 
         @Override
-        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
+        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector, PartialTickSupplier partialTickSupplier) {
             double d = projector.projectHorizonToScreen();
             if (d < -1.0) {
                 return TrackedWaypoint.PitchDirection.DOWN;
@@ -167,7 +169,7 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera) {
+        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera, PartialTickSupplier partialTickSupplier) {
             Vec3 vec3 = camera.position();
             Vec3 vec32 = vec3.subtract(this.position(vec3.y())).rotateClockwise90();
             float f = (float)Mth.atan2(vec32.z(), vec32.x()) * (180.0F / (float)Math.PI);
@@ -175,7 +177,7 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
+        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector, PartialTickSupplier partialTickSupplier) {
             double d = projector.projectHorizonToScreen();
             if (d < -1.0) {
                 return TrackedWaypoint.PitchDirection.DOWN;
@@ -208,12 +210,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera) {
+        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera, PartialTickSupplier partialTickSupplier) {
             return Double.NaN;
         }
 
         @Override
-        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
+        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector, PartialTickSupplier partialTickSupplier) {
             return TrackedWaypoint.PitchDirection.NONE;
         }
 
@@ -277,24 +279,24 @@ public abstract class TrackedWaypoint implements Waypoint {
             VarInt.write(byteBuf, this.vector.getZ());
         }
 
-        private Vec3 position(Level level) {
+        private Vec3 position(Level level, PartialTickSupplier partialTickSupplier) {
             return this.identifier
                 .left()
                 .map(level::getEntity)
-                .map(entity -> entity.blockPosition().distManhattan(this.vector) > 3 ? null : entity.getEyePosition())
+                .map(entity -> entity.blockPosition().distManhattan(this.vector) > 3 ? null : entity.getEyePosition(partialTickSupplier.apply(entity)))
                 .orElseGet(() -> Vec3.atCenterOf(this.vector));
         }
 
         @Override
-        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera) {
-            Vec3 vec3 = camera.position().subtract(this.position(level)).rotateClockwise90();
+        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera, PartialTickSupplier partialTickSupplier) {
+            Vec3 vec3 = camera.position().subtract(this.position(level, partialTickSupplier)).rotateClockwise90();
             float f = (float)Mth.atan2(vec3.z(), vec3.x()) * (180.0F / (float)Math.PI);
             return Mth.degreesDifference(camera.yaw(), f);
         }
 
         @Override
-        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
-            Vec3 vec3 = projector.projectPointToScreen(this.position(level));
+        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector, PartialTickSupplier partialTickSupplier) {
+            Vec3 vec3 = projector.projectPointToScreen(this.position(level, partialTickSupplier));
             boolean bl = vec3.z > 1.0;
             double d = bl ? -vec3.y : vec3.y;
             if (d < -1.0) {

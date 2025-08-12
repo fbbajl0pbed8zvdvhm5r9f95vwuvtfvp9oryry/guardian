@@ -6,7 +6,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -25,7 +24,7 @@ public class FishingRodItem extends Item {
         if (player.fishing != null) {
             if (!level.isClientSide()) {
                 int i = player.fishing.retrieve(itemStack);
-                itemStack.hurtAndBreak(i, player, LivingEntity.getSlotForHand(interactionHand));
+                itemStack.hurtAndBreak(i, player, interactionHand.asEquipmentSlot());
             }
 
             level.playSound(

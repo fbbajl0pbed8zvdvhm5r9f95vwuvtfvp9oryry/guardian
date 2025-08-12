@@ -3,7 +3,6 @@ package net.minecraft.client.multiplayer;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -12,17 +11,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
-import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.TickablePacketListener;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
-import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.configuration.ClientConfigurationPacketListener;
 import net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket;
@@ -33,9 +28,6 @@ import net.minecraft.network.protocol.configuration.ClientboundUpdateEnabledFeat
 import net.minecraft.network.protocol.configuration.ServerboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
 import net.minecraft.network.protocol.game.GameProtocols;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.ServerLinks;
-import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
 import net.minecraft.server.packs.resources.ResourceProvider;
@@ -150,7 +142,9 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
                         this.serverCookies,
                         this.chatState,
                         this.customReportDetails,
-                        this.serverLinks()
+                        this.serverLinks(),
+                        this.seenPlayers,
+                        this.seenInsecureChatWarning
                     )
                 )
             );
@@ -176,30 +170,10 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
 
     @Override
     protected DialogConnectionAccess createDialogAccess() {
-        return new DialogConnectionAccess() {
-            @Override
-            public void disconnect(Component component) {
-                ClientConfigurationPacketListenerImpl.this.connection.disconnect(component);
-            }
-
+        return new ClientCommonPacketListenerImpl.CommonDialogAccess() {
             @Override
             public void runCommand(String string, @Nullable Screen screen) {
                 ClientConfigurationPacketListenerImpl.LOGGER.warn("Commands are not supported in configuration phase, trying to run '{}'", string);
-            }
-
-            @Override
-            public void openDialog(Holder<Dialog> holder, @Nullable Screen screen) {
-                ClientConfigurationPacketListenerImpl.this.showDialog(holder, this, screen);
-            }
-
-            @Override
-            public void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
-                ClientConfigurationPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(resourceLocation, optional));
-            }
-
-            @Override
-            public ServerLinks serverLinks() {
-                return ClientConfigurationPacketListenerImpl.this.serverLinks();
             }
         };
     }

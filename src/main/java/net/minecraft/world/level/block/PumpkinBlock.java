@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -71,7 +70,7 @@ public class PumpkinBlock extends Block {
             );
             level.playSound(null, blockPos, SoundEvents.PUMPKIN_CARVE, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.setBlock(blockPos, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, direction2), 11);
-            itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+            itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
             level.gameEvent(player, GameEvent.SHEAR, blockPos);
             player.awardStat(Stats.ITEM_USED.get(Items.SHEARS));
             return InteractionResult.SUCCESS;

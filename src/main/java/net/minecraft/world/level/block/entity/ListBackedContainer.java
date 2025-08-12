@@ -34,16 +34,6 @@ public interface ListBackedContainer extends Container {
     }
 
     @Override
-    default boolean canTakeItem(Container container, int i, ItemStack itemStack) {
-        return container.hasAnyMatching(
-            itemStack2 -> itemStack2.isEmpty()
-                ? true
-                : ItemStack.isSameItemSameComponents(itemStack, itemStack2)
-                    && itemStack2.getCount() + itemStack.getCount() <= container.getMaxStackSize(itemStack2)
-        );
-    }
-
-    @Override
     default ItemStack removeItem(int i, int j) {
         ItemStack itemStack = ContainerHelper.removeItem(this.getItems(), i, j);
         if (!itemStack.isEmpty()) {

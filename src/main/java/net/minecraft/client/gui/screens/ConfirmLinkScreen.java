@@ -15,7 +15,6 @@ import net.minecraft.network.chat.MutableComponent;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmLinkScreen extends ConfirmScreen {
-    private static final Component COPY_BUTTON_TEXT = Component.translatable("chat.copy");
     private static final Component WARNING_TEXT = Component.translatable("chat.link.warning").withColor(-13108);
     private static final int BUTTON_WIDTH = 100;
     private final String url;
@@ -63,7 +62,7 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     @Override
     protected void addButtons(LinearLayout linearLayout) {
         this.yesButton = linearLayout.addChild(Button.builder(this.yesButtonComponent, button -> this.callback.accept(true)).width(100).build());
-        linearLayout.addChild(Button.builder(COPY_BUTTON_TEXT, button -> {
+        linearLayout.addChild(Button.builder(CommonComponents.GUI_COPY_TO_CLIPBOARD, button -> {
             this.copyToClipboard();
             this.callback.accept(false);
         }).width(100).build());

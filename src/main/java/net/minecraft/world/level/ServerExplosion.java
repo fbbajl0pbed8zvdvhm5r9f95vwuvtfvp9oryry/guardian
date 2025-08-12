@@ -240,7 +240,7 @@ public class ServerExplosion implements Explosion {
         }
     }
 
-    public void explode() {
+    public int explode() {
         this.level.gameEvent(this.source, GameEvent.EXPLODE, this.center);
         List<BlockPos> list = this.calculateExplodedPositions();
         this.hurtEntities();
@@ -254,6 +254,8 @@ public class ServerExplosion implements Explosion {
         if (this.fire) {
             this.createFire(list);
         }
+
+        return list.size();
     }
 
     private static void addOrAppendStack(List<ServerExplosion.StackCollector> list, ItemStack itemStack, BlockPos blockPos) {

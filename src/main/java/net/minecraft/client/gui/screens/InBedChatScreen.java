@@ -12,8 +12,8 @@ import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 public class InBedChatScreen extends ChatScreen {
     private Button leaveBedButton;
 
-    public InBedChatScreen() {
-        super("");
+    public InBedChatScreen(String string, boolean bl) {
+        super(string, bl);
     }
 
     @Override
@@ -70,10 +70,13 @@ public class InBedChatScreen extends ChatScreen {
     }
 
     public void onPlayerWokeUp() {
-        if (this.input.getValue().isEmpty()) {
-            this.minecraft.setScreen(null);
+        String string = this.input.getValue();
+        if (!this.isDraft && !string.isEmpty()) {
+            this.exitReason = ChatScreen.ExitReason.DONE;
+            this.minecraft.setScreen(new ChatScreen(string, false));
         } else {
-            this.minecraft.setScreen(new ChatScreen(this.input.getValue()));
+            this.exitReason = ChatScreen.ExitReason.INTERRUPTED;
+            this.minecraft.setScreen(null);
         }
     }
 }

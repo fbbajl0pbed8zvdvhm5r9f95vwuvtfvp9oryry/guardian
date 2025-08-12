@@ -76,7 +76,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
             if (this.level() instanceof ServerLevel serverLevel) {
                 this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemStack.hurtAndBreak(1, player, getSlotForHand(interactionHand));
+                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
             }
 
             return InteractionResult.SUCCESS;

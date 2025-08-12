@@ -56,7 +56,7 @@ public class DimensionTypes {
             BuiltinDimensionTypes.END,
             new DimensionType(
                 OptionalLong.of(6000L),
-                false,
+                true,
                 false,
                 false,
                 false,
@@ -68,9 +68,9 @@ public class DimensionTypes {
                 256,
                 BlockTags.INFINIBURN_END,
                 BuiltinDimensionTypes.END_EFFECTS,
-                0.0F,
+                0.25F,
                 Optional.empty(),
-                new DimensionType.MonsterSettings(false, true, UniformInt.of(0, 7), 0)
+                new DimensionType.MonsterSettings(false, true, ConstantInt.of(15), 0)
             )
         );
         bootstrapContext.register(

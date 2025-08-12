@@ -20,7 +20,7 @@ public class JumpableVehicleBarRenderer implements ContextualBarRenderer {
 
     public JumpableVehicleBarRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
-        this.playerJumpableVehicle = Objects.requireNonNull(minecraft.player).jumpableVehicle();
+        this.playerJumpableVehicle = Objects.requireNonNull(Objects.requireNonNull(minecraft.player).jumpableVehicle());
     }
 
     @Override

@@ -204,6 +204,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
     public void clearPostEffect() {
         this.postEffectId = null;
+        this.effectActive = false;
     }
 
     public void togglePostEffect() {
@@ -211,13 +212,19 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     }
 
     public void checkEntityPostEffect(@Nullable Entity entity) {
-        this.postEffectId = null;
-        if (entity instanceof Creeper) {
-            this.setPostEffect(ResourceLocation.withDefaultNamespace("creeper"));
-        } else if (entity instanceof Spider) {
-            this.setPostEffect(ResourceLocation.withDefaultNamespace("spider"));
-        } else if (entity instanceof EnderMan) {
-            this.setPostEffect(ResourceLocation.withDefaultNamespace("invert"));
+        switch (entity) {
+            case Creeper creeper:
+                this.setPostEffect(ResourceLocation.withDefaultNamespace("creeper"));
+                break;
+            case Spider spider:
+                this.setPostEffect(ResourceLocation.withDefaultNamespace("spider"));
+                break;
+            case EnderMan enderMan:
+                this.setPostEffect(ResourceLocation.withDefaultNamespace("invert"));
+                break;
+            case null:
+            default:
+                this.clearPostEffect();
         }
     }
 

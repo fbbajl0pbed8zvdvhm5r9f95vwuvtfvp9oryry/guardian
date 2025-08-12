@@ -122,7 +122,10 @@ public interface ResolvedModel extends ModelDebugName {
         ItemTransform itemTransform6 = findTopTransform(resolvedModel, ItemDisplayContext.GUI);
         ItemTransform itemTransform7 = findTopTransform(resolvedModel, ItemDisplayContext.GROUND);
         ItemTransform itemTransform8 = findTopTransform(resolvedModel, ItemDisplayContext.FIXED);
-        return new ItemTransforms(itemTransform, itemTransform2, itemTransform3, itemTransform4, itemTransform5, itemTransform6, itemTransform7, itemTransform8);
+        ItemTransform itemTransform9 = findTopTransform(resolvedModel, ItemDisplayContext.ON_SHELF);
+        return new ItemTransforms(
+            itemTransform, itemTransform2, itemTransform3, itemTransform4, itemTransform5, itemTransform6, itemTransform7, itemTransform8, itemTransform9
+        );
     }
 
     default ItemTransforms getTopTransforms() {

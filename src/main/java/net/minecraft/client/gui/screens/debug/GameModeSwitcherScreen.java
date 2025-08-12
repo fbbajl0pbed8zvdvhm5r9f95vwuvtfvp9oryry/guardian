@@ -63,6 +63,7 @@ public class GameModeSwitcherScreen extends Screen {
     @Override
     protected void init() {
         super.init();
+        this.slots.clear();
         this.currentlyHovered = this.previousHovered;
 
         for (int i = 0; i < GameModeSwitcherScreen.GameModeIcon.VALUES.length; i++) {
@@ -106,7 +107,7 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private static void switchToHoveredGameMode(Minecraft minecraft, GameModeSwitcherScreen.GameModeIcon gameModeIcon) {
-        if (minecraft.gameMode != null && minecraft.player != null) {
+        if (minecraft.canSwitchGameMode()) {
             GameModeSwitcherScreen.GameModeIcon gameModeIcon2 = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
             if (minecraft.player.hasPermissions(2) && gameModeIcon != gameModeIcon2) {
                 minecraft.player.connection.send(new ServerboundChangeGameModePacket(gameModeIcon.mode));

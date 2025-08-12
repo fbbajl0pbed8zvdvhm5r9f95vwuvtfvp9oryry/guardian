@@ -193,7 +193,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             }
 
             guiGraphics.drawString(this.minecraft.font, formattedCharSequence, k + 32 + 2, j + 1, -1);
-            multiLineLabel.renderLeftAligned(guiGraphics, k + 32 + 2, j + 12, 10, -8355712);
+            multiLineLabel.render(guiGraphics, MultiLineLabel.Align.LEFT, k + 32 + 2, j + 12, 10, true, -8355712);
         }
 
         public String getPackId() {

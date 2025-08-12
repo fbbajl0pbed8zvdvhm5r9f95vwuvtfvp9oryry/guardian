@@ -178,6 +178,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
             Entity entity = this.owner != null ? findOwnerInAnyDimension(serverLevel, this.owner.getUUID()) : null;
             if (entity instanceof ServerPlayer serverPlayer
                 && !entity.isAlive()
+                && !serverPlayer.wonGame
                 && serverPlayer.level().getGameRules().getBoolean(GameRules.RULE_ENDER_PEARLS_VANISH_ON_DEATH)) {
                 this.discard();
             } else {

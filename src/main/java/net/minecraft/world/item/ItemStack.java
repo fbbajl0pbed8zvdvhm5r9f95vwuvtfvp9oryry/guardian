@@ -489,7 +489,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public void hurtAndBreak(int i, LivingEntity livingEntity, InteractionHand interactionHand) {
-        this.hurtAndBreak(i, livingEntity, LivingEntity.getSlotForHand(interactionHand));
+        this.hurtAndBreak(i, livingEntity, interactionHand.asEquipmentSlot());
     }
 
     public void hurtAndBreak(int i, LivingEntity livingEntity, EquipmentSlot equipmentSlot) {

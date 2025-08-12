@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -73,6 +74,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final LevelLoadTracker levelLoadTracker;
     private final Map<ResourceLocation, byte[]> cookies;
     private final boolean wasTransferredTo;
+    private final Map<UUID, PlayerInfo> seenPlayers;
+    private final boolean seenInsecureChatWarning;
     private final AtomicReference<ClientHandshakePacketListenerImpl.State> state = new AtomicReference<>(ClientHandshakePacketListenerImpl.State.CONNECTING);
 
     public ClientHandshakePacketListenerImpl(
@@ -95,6 +98,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.worldLoadDuration = duration;
         this.levelLoadTracker = levelLoadTracker;
         this.cookies = transferState != null ? new HashMap<>(transferState.cookies()) : new HashMap<>();
+        this.seenPlayers = transferState != null ? transferState.seenPlayers() : Map.of();
+        this.seenInsecureChatWarning = transferState != null ? transferState.seenInsecureChatWarning() : false;
         this.wasTransferredTo = transferState != null;
     }
 
@@ -197,7 +202,9 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                         this.cookies,
                         null,
                         Map.of(),
-                        ServerLinks.EMPTY
+                        ServerLinks.EMPTY,
+                        this.seenPlayers,
+                        false
                     )
                 )
             );

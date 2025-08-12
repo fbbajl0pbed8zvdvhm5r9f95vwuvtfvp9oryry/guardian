@@ -2589,7 +2589,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 this.getCombatTracker().recheckStatus();
             }
 
-            if (this.isSleeping() && !this.checkBedExists()) {
+            if (this.isSleeping() && (!this.canInteractWithLevel() || !this.checkBedExists())) {
                 this.stopSleeping();
             }
         }
@@ -3584,10 +3584,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             }
         });
         EnchantmentHelper.stopLocationBasedEffects(itemStack, this, equipmentSlot);
-    }
-
-    public static EquipmentSlot getSlotForHand(InteractionHand interactionHand) {
-        return interactionHand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
     }
 
     public final boolean canEquipWithDispenser(ItemStack itemStack) {

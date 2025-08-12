@@ -146,7 +146,7 @@ public interface Leashable {
         }
 
         if (leashData != null && leashData.leashHolder != null) {
-            if (!entity.isAlive() || !leashData.leashHolder.isAlive()) {
+            if (!entity.canInteractWithLevel() || !leashData.leashHolder.canInteractWithLevel()) {
                 if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                     entity.dropLeash();
                 } else {

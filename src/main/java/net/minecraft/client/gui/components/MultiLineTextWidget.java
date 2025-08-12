@@ -80,9 +80,10 @@ public class MultiLineTextWidget extends AbstractStringWidget {
         int m = 9;
         int n = this.getColor();
         if (this.centered) {
-            multiLineLabel.renderCentered(guiGraphics, k + this.getWidth() / 2, l, m, n);
+            int o = k + this.getWidth() / 2;
+            multiLineLabel.render(guiGraphics, MultiLineLabel.Align.CENTER, o, l, m, true, n);
         } else {
-            multiLineLabel.renderLeftAligned(guiGraphics, k, l, m, n);
+            multiLineLabel.render(guiGraphics, MultiLineLabel.Align.LEFT, k, l, m, true, n);
         }
 
         if (this.allowHoverComponents) {
@@ -99,7 +100,12 @@ public class MultiLineTextWidget extends AbstractStringWidget {
         int i = this.getX();
         int j = this.getY();
         int k = 9;
-        return this.centered ? multiLineLabel.getStyleAtCentered(i + this.getWidth() / 2, j, k, d, e) : multiLineLabel.getStyleAtLeftAligned(i, j, k, d, e);
+        if (this.centered) {
+            int l = i + this.getWidth() / 2;
+            return multiLineLabel.getStyle(MultiLineLabel.Align.CENTER, l, j, k, d, e);
+        } else {
+            return multiLineLabel.getStyle(MultiLineLabel.Align.LEFT, i, j, k, d, e);
+        }
     }
 
     @Override

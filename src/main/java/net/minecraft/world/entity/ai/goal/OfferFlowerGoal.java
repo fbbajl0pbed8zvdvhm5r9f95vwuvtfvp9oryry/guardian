@@ -1,15 +1,24 @@
 package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
+import javax.annotation.Nullable;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 
 public class OfferFlowerGoal extends Goal {
-    private static final TargetingConditions OFFER_TARGER_CONTEXT = TargetingConditions.forNonCombat().range(6.0);
+    private static final TargetingConditions OFFER_TARGET_CONTEXT = TargetingConditions.forNonCombat().range(6.0);
+    private static final Item OFFER_ITEM = Items.POPPY;
     public static final int OFFER_TICKS = 400;
     private final IronGolem golem;
-    private Villager villager;
+    @Nullable
+    private LivingEntity entity;
     private int tick;
 
     public OfferFlowerGoal(IronGolem ironGolem) {
@@ -27,17 +36,17 @@ public class OfferFlowerGoal extends Goal {
             return false;
         }
 
-        this.villager = getServerLevel(this.golem)
+        this.entity = getServerLevel(this.golem)
             .getNearestEntity(
-                Villager.class,
-                OFFER_TARGER_CONTEXT,
+                EntityTypeTags.CANDIDATE_FOR_IRON_GOLEM_GIFT,
+                OFFER_TARGET_CONTEXT,
                 this.golem,
                 this.golem.getX(),
                 this.golem.getY(),
                 this.golem.getZ(),
-                this.golem.getBoundingBox().inflate(6.0, 2.0, 6.0)
+                this.getGolemBoundingBox()
             );
-        return this.villager != null;
+        return this.entity != null;
     }
 
     @Override
@@ -54,13 +63,29 @@ public class OfferFlowerGoal extends Goal {
     @Override
     public void stop() {
         this.golem.offerFlower(false);
-        this.villager = null;
+        if (this.tick == 0
+            && this.entity instanceof Mob mob
+            && mob.getType().is(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT)
+            && mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+            && this.getGolemBoundingBox().intersects(mob.getBoundingBox())) {
+            mob.setItemSlot(EquipmentSlot.HEAD, OFFER_ITEM.getDefaultInstance());
+            mob.setGuaranteedDrop(EquipmentSlot.HEAD);
+        }
+
+        this.entity = null;
     }
 
     @Override
     public void tick() {
-        this.golem.getLookControl().setLookAt(this.villager, 30.0F, 30.0F);
+        if (this.entity != null) {
+            this.golem.getLookControl().setLookAt(this.entity, 30.0F, 30.0F);
+        }
+
         this.tick--;
+    }
+
+    private AABB getGolemBoundingBox() {
+        return this.golem.getBoundingBox().inflate(6.0, 2.0, 6.0);
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,6 +15,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -26,12 +28,15 @@ public class ChatScreen extends Screen {
     private String historyBuffer = "";
     private int historyPos = -1;
     protected EditBox input;
-    private String initial;
+    protected String initial;
+    protected boolean isDraft;
+    protected ChatScreen.ExitReason exitReason = ChatScreen.ExitReason.INTERRUPTED;
     CommandSuggestions commandSuggestions;
 
-    public ChatScreen(String string) {
+    public ChatScreen(String string, boolean bl) {
         super(Component.translatable("chat_screen.title"));
         this.initial = string;
+        this.isDraft = bl;
     }
 
     @Override
@@ -47,10 +52,12 @@ public class ChatScreen extends Screen {
         this.input.setBordered(false);
         this.input.setValue(this.initial);
         this.input.setResponder(this::onEdited);
+        this.input.addFormatter(this::formatChat);
         this.input.setCanLoseFocus(false);
         this.addRenderableWidget(this.input);
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.input, this.font, false, false, 1, 10, true, -805306368);
         this.commandSuggestions.setAllowHiding(false);
+        this.commandSuggestions.setAllowSuggestions(false);
         this.commandSuggestions.updateCommandInfo();
     }
 
@@ -61,51 +68,78 @@ public class ChatScreen extends Screen {
 
     @Override
     public void resize(Minecraft minecraft, int i, int j) {
-        String string = this.input.getValue();
+        this.initial = this.input.getValue();
         this.init(minecraft, i, j);
-        this.setChatLine(string);
-        this.commandSuggestions.updateCommandInfo();
+    }
+
+    @Override
+    public void onClose() {
+        this.exitReason = ChatScreen.ExitReason.INTENTIONAL;
+        super.onClose();
     }
 
     @Override
     public void removed() {
         this.minecraft.gui.getChat().resetChatScroll();
+        this.initial = this.input.getValue();
+        if (this.shouldDiscardDraft() || StringUtils.isBlank(this.initial)) {
+            this.minecraft.gui.getChat().discardDraft();
+        } else if (!this.isDraft) {
+            this.minecraft.gui.getChat().saveAsDraft(this.initial);
+        }
+    }
+
+    protected boolean shouldDiscardDraft() {
+        return this.exitReason != ChatScreen.ExitReason.INTERRUPTED
+            && (this.exitReason != ChatScreen.ExitReason.INTENTIONAL || !this.minecraft.options.saveChatDrafts().get());
     }
 
     private void onEdited(String string) {
-        String string2 = this.input.getValue();
-        this.commandSuggestions.setAllowSuggestions(!string2.equals(this.initial));
+        this.commandSuggestions.setAllowSuggestions(true);
         this.commandSuggestions.updateCommandInfo();
+        this.isDraft = false;
     }
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
         if (this.commandSuggestions.keyPressed(i, j, k)) {
             return true;
-        } else if (super.keyPressed(i, j, k)) {
-            return true;
-        } else if (i == 256) {
-            this.minecraft.setScreen(null);
-            return true;
-        } else if (i == 257 || i == 335) {
-            this.handleChatInput(this.input.getValue(), true);
-            this.minecraft.setScreen(null);
-            return true;
-        } else if (i == 265) {
-            this.moveInHistory(-1);
-            return true;
-        } else if (i == 264) {
-            this.moveInHistory(1);
-            return true;
-        } else if (i == 266) {
-            this.minecraft.gui.getChat().scrollChat(this.minecraft.gui.getChat().getLinesPerPage() - 1);
-            return true;
-        } else if (i == 267) {
-            this.minecraft.gui.getChat().scrollChat(-this.minecraft.gui.getChat().getLinesPerPage() + 1);
-            return true;
-        } else {
-            return false;
         }
+
+        if (this.isDraft && i == 259) {
+            this.input.setValue("");
+            this.isDraft = false;
+            return true;
+        }
+
+        if (super.keyPressed(i, j, k)) {
+            return true;
+        }
+
+        switch (i) {
+            case 257:
+            case 335:
+                this.handleChatInput(this.input.getValue(), true);
+                this.exitReason = ChatScreen.ExitReason.DONE;
+                this.minecraft.setScreen(null);
+                break;
+            case 264:
+                this.moveInHistory(1);
+                break;
+            case 265:
+                this.moveInHistory(-1);
+                break;
+            case 266:
+                this.minecraft.gui.getChat().scrollChat(this.minecraft.gui.getChat().getLinesPerPage() - 1);
+                break;
+            case 267:
+                this.minecraft.gui.getChat().scrollChat(-this.minecraft.gui.getChat().getLinesPerPage() + 1);
+                break;
+            default:
+                return false;
+        }
+
+        return true;
     }
 
     @Override
@@ -146,7 +180,7 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    protected void insertText(String string, boolean bl) {
+    public void insertText(String string, boolean bl) {
         if (bl) {
             this.input.setValue(string);
         } else {
@@ -172,6 +206,11 @@ public class ChatScreen extends Screen {
                 this.historyPos = j;
             }
         }
+    }
+
+    @Nullable
+    private FormattedCharSequence formatChat(String string, int i) {
+        return this.isDraft ? FormattedCharSequence.forward(string, Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true)) : null;
     }
 
     @Override
@@ -200,8 +239,9 @@ public class ChatScreen extends Screen {
         return false;
     }
 
-    private void setChatLine(String string) {
-        this.input.setValue(string);
+    @Override
+    public boolean isAllowedInPortal() {
+        return true;
     }
 
     @Override
@@ -236,6 +276,19 @@ public class ChatScreen extends Screen {
 
     public String normalizeChatMessage(String string) {
         return StringUtil.trimChatMessage(StringUtils.normalizeSpace(string.trim()));
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface ChatConstructor<T extends ChatScreen> {
+        T create(String string, boolean bl);
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected enum ExitReason {
+        INTENTIONAL,
+        INTERRUPTED,
+        DONE;
     }
 }
 

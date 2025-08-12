@@ -42,6 +42,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -77,6 +78,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.DifficultyInstance;
@@ -1135,6 +1137,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         Level.ExplosionInteraction explosionInteraction,
         ParticleOptions particleOptions,
         ParticleOptions particleOptions2,
+        WeightedList<ExplosionParticleInfo> weightedList,
         Holder<SoundEvent> holder
     ) {
         Explosion.BlockInteraction blockInteraction = switch (explosionInteraction) {
@@ -1148,13 +1151,13 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         };
         Vec3 vec3 = new Vec3(d, e, f);
         ServerExplosion serverExplosion = new ServerExplosion(this, entity, damageSource, explosionDamageCalculator, vec3, g, bl, blockInteraction);
-        serverExplosion.explode();
+        int i = serverExplosion.explode();
         ParticleOptions particleOptions3 = serverExplosion.isSmall() ? particleOptions : particleOptions2;
 
         for (ServerPlayer serverPlayer : this.players) {
             if (serverPlayer.distanceToSqr(vec3) < 4096.0) {
                 Optional<Vec3> optional = Optional.ofNullable(serverExplosion.getHitPlayers().get(serverPlayer));
-                serverPlayer.connection.send(new ClientboundExplodePacket(vec3, optional, particleOptions3, holder));
+                serverPlayer.connection.send(new ClientboundExplodePacket(vec3, g, i, optional, particleOptions3, holder, weightedList));
             }
         }
     }

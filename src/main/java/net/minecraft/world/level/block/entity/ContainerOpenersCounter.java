@@ -58,7 +58,9 @@ public abstract class ContainerOpenersCounter {
     }
 
     private boolean hasContainerOpen(Entity entity, BlockPos blockPos) {
-        return entity instanceof ContainerUser containerUser ? containerUser.hasContainerOpen(this, blockPos) : false;
+        return entity instanceof ContainerUser containerUser && !containerUser.getLivingEntity().isSpectator()
+            ? containerUser.hasContainerOpen(this, blockPos)
+            : false;
     }
 
     public void recheckOpeners(Level level, BlockPos blockPos, BlockState blockState) {

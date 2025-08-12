@@ -1,7 +1,6 @@
 package net.minecraft.world.entity;
 
 import javax.annotation.Nullable;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -17,11 +16,31 @@ public interface ItemOwner {
         return null;
     }
 
-    static ItemOwner custom(Vec3 vec3, Direction direction, Level level) {
-        return new ItemOwner.CustomOwner(vec3, Direction.getYRot(direction), level);
+    static ItemOwner offsetFromOwner(ItemOwner itemOwner, Vec3 vec3) {
+        return new ItemOwner.OffsetFromOwner(itemOwner, vec3);
     }
 
-    record CustomOwner(Vec3 position, float getVisualRotationYInDegrees, Level level) implements ItemOwner {
+    record OffsetFromOwner(ItemOwner owner, Vec3 offset) implements ItemOwner {
+        @Override
+        public Level level() {
+            return this.owner.level();
+        }
+
+        @Override
+        public Vec3 position() {
+            return this.owner.position().add(this.offset);
+        }
+
+        @Override
+        public float getVisualRotationYInDegrees() {
+            return this.owner.getVisualRotationYInDegrees();
+        }
+
+        @Nullable
+        @Override
+        public LivingEntity asLivingEntity() {
+            return this.owner.asLivingEntity();
+        }
     }
 }
 

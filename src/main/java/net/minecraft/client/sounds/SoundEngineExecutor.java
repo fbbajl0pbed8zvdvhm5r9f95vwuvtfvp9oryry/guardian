@@ -3,6 +3,8 @@ package net.minecraft.client.sounds;
 import java.util.concurrent.locks.LockSupport;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.CrashReport;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.thread.BlockableEventLoop;
 
 @Environment(EnvType.CLIENT)
@@ -18,6 +20,10 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
         Thread thread = new Thread(this::run);
         thread.setDaemon(true);
         thread.setName("Sound engine");
+        thread.setUncaughtExceptionHandler(
+            (threadx, throwable) -> Minecraft.getInstance()
+                .delayCrash(CrashReport.forThrowable(throwable, "Uncaught exception on thread: " + threadx.getName()))
+        );
         thread.start();
         return thread;
     }

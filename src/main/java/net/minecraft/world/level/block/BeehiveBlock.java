@@ -23,7 +23,6 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -158,7 +157,7 @@ public class BeehiveBlock extends BaseEntityBlock {
             if (level instanceof ServerLevel serverLevel && itemStack.is(Items.SHEARS)) {
                 dropHoneycomb(serverLevel, itemStack, blockState, level.getBlockEntity(blockPos), player, blockPos);
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
-                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
                 bl = true;
                 level.gameEvent(player, GameEvent.SHEAR, blockPos);
             } else if (itemStack.is(Items.GLASS_BOTTLE)) {

@@ -24,8 +24,9 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -45,11 +46,12 @@ import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.CopperGolemStatueBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-public class CopperGolem extends AbstractGolem implements ContainerUser {
+public class CopperGolem extends AbstractGolem implements ContainerUser, Shearable {
     private static final long IGNORE_WEATHERING_TICK = -2L;
     private static final long UNSET_WEATHERING_TICK = -1L;
     private static final int WEATHERING_TICK_FROM = 504000;
@@ -210,34 +212,44 @@ public class CopperGolem extends AbstractGolem implements ContainerUser {
             }
         }
 
-        if (itemStack.is(Items.HONEYCOMB) && this.nextWeatheringTick != -2L) {
-            level.levelEvent(this, 3003, this.blockPosition(), 0);
-            this.nextWeatheringTick = -2L;
-            this.usePlayerItem(player, interactionHand, itemStack);
-            return InteractionResult.SUCCESS;
-        }
+        if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
+            if (level instanceof ServerLevel serverLevel) {
+                this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
+                this.gameEvent(GameEvent.SHEAR, player);
+                itemStack.hurtAndBreak(1, player, interactionHand);
+            }
 
-        if (itemStack.is(ItemTags.AXES) && this.nextWeatheringTick == -2L) {
-            level.playSound(null, this, SoundEvents.AXE_SCRAPE, this.getSoundSource(), 1.0F, 1.0F);
-            level.levelEvent(this, 3004, this.blockPosition(), 0);
-            this.nextWeatheringTick = -1L;
-            itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
             return InteractionResult.SUCCESS;
-        }
-
-        if (itemStack.is(ItemTags.AXES)) {
-            WeatheringCopper.WeatherState weatherState = this.getWeatherState();
-            if (weatherState != WeatheringCopper.WeatherState.UNAFFECTED) {
-                level.playSound(null, this, SoundEvents.AXE_SCRAPE, this.getSoundSource(), 1.0F, 1.0F);
-                level.levelEvent(player, 3005, this.blockPosition(), 0);
-                this.nextWeatheringTick = -1L;
-                this.entityData.set(DATA_WEATHER_STATE, weatherState.previous(), true);
-                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+        } else {
+            if (itemStack.is(Items.HONEYCOMB) && this.nextWeatheringTick != -2L) {
+                level.levelEvent(this, 3003, this.blockPosition(), 0);
+                this.nextWeatheringTick = -2L;
+                this.usePlayerItem(player, interactionHand, itemStack);
                 return InteractionResult.SUCCESS;
             }
-        }
 
-        return super.mobInteract(player, interactionHand);
+            if (itemStack.is(ItemTags.AXES) && this.nextWeatheringTick == -2L) {
+                level.playSound(null, this, SoundEvents.AXE_SCRAPE, this.getSoundSource(), 1.0F, 1.0F);
+                level.levelEvent(this, 3004, this.blockPosition(), 0);
+                this.nextWeatheringTick = -1L;
+                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
+                return InteractionResult.SUCCESS;
+            }
+
+            if (itemStack.is(ItemTags.AXES)) {
+                WeatheringCopper.WeatherState weatherState = this.getWeatherState();
+                if (weatherState != WeatheringCopper.WeatherState.UNAFFECTED) {
+                    level.playSound(null, this, SoundEvents.AXE_SCRAPE, this.getSoundSource(), 1.0F, 1.0F);
+                    level.levelEvent(player, 3005, this.blockPosition(), 0);
+                    this.nextWeatheringTick = -1L;
+                    this.entityData.set(DATA_WEATHER_STATE, weatherState.previous(), true);
+                    itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
+                    return InteractionResult.SUCCESS;
+                }
+            }
+
+            return super.mobInteract(player, interactionHand);
+        }
     }
 
     private void updateWeathering(ServerLevel serverLevel, RandomSource randomSource, long l) {
@@ -395,6 +407,25 @@ public class CopperGolem extends AbstractGolem implements ContainerUser {
     @Override
     public double getContainerInteractionRange() {
         return 3.0;
+    }
+
+    @Override
+    public void shear(ServerLevel serverLevel, SoundSource soundSource, ItemStack itemStack) {
+        serverLevel.playSound(null, this, SoundEvents.COPPER_GOLEM_SHEAR, soundSource, 1.0F, 1.0F);
+        ItemStack itemStack2 = this.getItemBySlot(EquipmentSlot.HEAD);
+        this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        this.spawnAtLocation(serverLevel, itemStack2, 1.5F);
+    }
+
+    @Override
+    public boolean readyForShearing() {
+        return this.isAlive() && this.getItemBySlot(EquipmentSlot.HEAD).is(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
+    }
+
+    @Override
+    protected void dropEquipment(ServerLevel serverLevel) {
+        super.dropEquipment(serverLevel);
+        this.dropPreservedEquipment(serverLevel);
     }
 }
 

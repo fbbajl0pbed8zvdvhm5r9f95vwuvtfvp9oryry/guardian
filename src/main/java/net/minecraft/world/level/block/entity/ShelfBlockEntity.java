@@ -13,17 +13,21 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-public class ShelfBlockEntity extends BlockEntity implements ListBackedContainer {
+public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBackedContainer {
     public static final int MAX_ITEMS = 3;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
@@ -79,8 +83,10 @@ public class ShelfBlockEntity extends BlockEntity implements ListBackedContainer
 
     public void setChanged(Holder.Reference<GameEvent> reference) {
         super.setChanged();
-        this.level.gameEvent(reference, this.worldPosition, GameEvent.Context.of(this.getBlockState()));
-        this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
+        if (this.level != null) {
+            this.level.gameEvent(reference, this.worldPosition, GameEvent.Context.of(this.getBlockState()));
+            this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
+        }
     }
 
     @Override
@@ -103,6 +109,21 @@ public class ShelfBlockEntity extends BlockEntity implements ListBackedContainer
     @Override
     public void removeComponentsFromTag(ValueOutput valueOutput) {
         valueOutput.discard("Items");
+    }
+
+    @Override
+    public Level level() {
+        return this.level;
+    }
+
+    @Override
+    public Vec3 position() {
+        return this.getBlockPos().getCenter();
+    }
+
+    @Override
+    public float getVisualRotationYInDegrees() {
+        return this.getBlockState().getValue(ShelfBlock.FACING).getOpposite().toYRot();
     }
 }
 

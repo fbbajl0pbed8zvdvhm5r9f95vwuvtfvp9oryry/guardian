@@ -189,7 +189,9 @@ public class FishingHook extends Projectile {
             } else {
                 if (this.currentState == FishingHook.FishHookState.HOOKED_IN_ENTITY) {
                     if (this.hookedIn != null) {
-                        if (!this.hookedIn.isRemoved() && this.hookedIn.level().dimension() == this.level().dimension()) {
+                        if (!this.hookedIn.isRemoved() && this.hookedIn.canInteractWithLevel() && this.hookedIn.level().dimension() == this.level().dimension()
+                            )
+                         {
                             this.setPos(this.hookedIn.getX(), this.hookedIn.getY(0.8), this.hookedIn.getZ());
                         } else {
                             this.setHookedEntity(null);
@@ -249,12 +251,14 @@ public class FishingHook extends Projectile {
     }
 
     private boolean shouldStopFishing(Player player) {
-        ItemStack itemStack = player.getMainHandItem();
-        ItemStack itemStack2 = player.getOffhandItem();
-        boolean bl = itemStack.is(Items.FISHING_ROD);
-        boolean bl2 = itemStack2.is(Items.FISHING_ROD);
-        if (!player.isRemoved() && player.isAlive() && (bl || bl2) && !(this.distanceToSqr(player) > 1024.0)) {
-            return false;
+        if (player.canInteractWithLevel()) {
+            ItemStack itemStack = player.getMainHandItem();
+            ItemStack itemStack2 = player.getOffhandItem();
+            boolean bl = itemStack.is(Items.FISHING_ROD);
+            boolean bl2 = itemStack2.is(Items.FISHING_ROD);
+            if ((bl || bl2) && this.distanceToSqr(player) <= 1024.0) {
+                return false;
+            }
         }
 
         this.discard();

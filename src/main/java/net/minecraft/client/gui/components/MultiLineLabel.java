@@ -19,31 +19,12 @@ import net.minecraft.util.Mth;
 public interface MultiLineLabel {
     MultiLineLabel EMPTY = new MultiLineLabel() {
         @Override
-        public void renderCentered(GuiGraphics guiGraphics, int i, int j) {
-        }
-
-        @Override
-        public void renderCentered(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        }
-
-        @Override
-        public void renderLeftAligned(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        }
-
-        @Override
-        public int renderLeftAlignedNoShadow(GuiGraphics guiGraphics, int i, int j, int k, int l) {
+        public int render(GuiGraphics guiGraphics, MultiLineLabel.Align align, int i, int j, int k, boolean bl, int l) {
             return j;
         }
 
-        @Nullable
         @Override
-        public Style getStyleAtCentered(int i, int j, int k, double d, double e) {
-            return null;
-        }
-
-        @Nullable
-        @Override
-        public Style getStyleAtLeftAligned(int i, int j, int k, double d, double e) {
+        public Style getStyle(MultiLineLabel.Align align, int i, int j, int k, double d, double e) {
             return null;
         }
 
@@ -80,36 +61,12 @@ public interface MultiLineLabel {
                 private Language splitWithLanguage;
 
                 @Override
-                public void renderCentered(GuiGraphics guiGraphics, int ix, int jx) {
-                    this.renderCentered(guiGraphics, i, j, 9, -1);
-                }
-
-                @Override
-                public void renderCentered(GuiGraphics guiGraphics, int ix, int jx, int k, int l) {
+                public int render(GuiGraphics guiGraphics, MultiLineLabel.Align align, int ix, int jx, int k, boolean bl, int l) {
                     int m = j;
 
                     for (MultiLineLabel.TextAndWidth textAndWidth : this.getSplitMessage()) {
-                        guiGraphics.drawString(font, textAndWidth.text, i - textAndWidth.width / 2, m, l);
-                        m += k;
-                    }
-                }
-
-                @Override
-                public void renderLeftAligned(GuiGraphics guiGraphics, int ix, int jx, int k, int l) {
-                    int m = j;
-
-                    for (MultiLineLabel.TextAndWidth textAndWidth : this.getSplitMessage()) {
-                        guiGraphics.drawString(font, textAndWidth.text, i, m, l);
-                        m += k;
-                    }
-                }
-
-                @Override
-                public int renderLeftAlignedNoShadow(GuiGraphics guiGraphics, int ix, int jx, int k, int l) {
-                    int m = j;
-
-                    for (MultiLineLabel.TextAndWidth textAndWidth : this.getSplitMessage()) {
-                        guiGraphics.drawString(font, textAndWidth.text, i, m, l, false);
+                        int n = align.calculateLeft(i, textAndWidth.width);
+                        guiGraphics.drawString(font, textAndWidth.text, n, m, l);
                         m += k;
                     }
 
@@ -118,12 +75,12 @@ public interface MultiLineLabel {
 
                 @Nullable
                 @Override
-                public Style getStyleAtCentered(int ix, int jx, int k, double d, double e) {
+                public Style getStyle(MultiLineLabel.Align align, int ix, int jx, int k, double d, double e) {
                     List<MultiLineLabel.TextAndWidth> list = this.getSplitMessage();
                     int l = Mth.floor((e - j) / k);
                     if (l >= 0 && l < list.size()) {
                         MultiLineLabel.TextAndWidth textAndWidth = list.get(l);
-                        int m = i - textAndWidth.width / 2;
+                        int m = align.calculateLeft(i, textAndWidth.width);
                         if (d < m) {
                             return null;
                         }
@@ -132,24 +89,6 @@ public interface MultiLineLabel {
                         return font.getSplitter().componentStyleAtWidth(textAndWidth.text, n);
                     } else {
                         return null;
-                    }
-                }
-
-                @Nullable
-                @Override
-                public Style getStyleAtLeftAligned(int ix, int jx, int k, double d, double e) {
-                    if (d < i) {
-                        return null;
-                    } else {
-                        List<MultiLineLabel.TextAndWidth> list = this.getSplitMessage();
-                        int l = Mth.floor((e - j) / k);
-                        if (l >= 0 && l < list.size()) {
-                            MultiLineLabel.TextAndWidth textAndWidth = list.get(l);
-                            int m = Mth.floor(d - i);
-                            return font.getSplitter().componentStyleAtWidth(textAndWidth.text, m);
-                        } else {
-                            return null;
-                        }
                     }
                 }
 
@@ -198,23 +137,38 @@ public interface MultiLineLabel {
             };
     }
 
-    void renderCentered(GuiGraphics guiGraphics, int i, int j);
-
-    void renderCentered(GuiGraphics guiGraphics, int i, int j, int k, int l);
-
-    void renderLeftAligned(GuiGraphics guiGraphics, int i, int j, int k, int l);
-
-    int renderLeftAlignedNoShadow(GuiGraphics guiGraphics, int i, int j, int k, int l);
+    int render(GuiGraphics guiGraphics, MultiLineLabel.Align align, int i, int j, int k, boolean bl, int l);
 
     @Nullable
-    Style getStyleAtCentered(int i, int j, int k, double d, double e);
-
-    @Nullable
-    Style getStyleAtLeftAligned(int i, int j, int k, double d, double e);
+    Style getStyle(MultiLineLabel.Align align, int i, int j, int k, double d, double e);
 
     int getLineCount();
 
     int getWidth();
+
+    @Environment(EnvType.CLIENT)
+    enum Align {
+        LEFT {
+            @Override
+            int calculateLeft(int i, int j) {
+                return i;
+            }
+        },
+        CENTER {
+            @Override
+            int calculateLeft(int i, int j) {
+                return i - j / 2;
+            }
+        },
+        RIGHT {
+            @Override
+            int calculateLeft(int i, int j) {
+                return i - j;
+            }
+        };
+
+        abstract int calculateLeft(int i, int j);
+    }
 
     @Environment(EnvType.CLIENT)
     record TextAndWidth(FormattedCharSequence text, int width) {
