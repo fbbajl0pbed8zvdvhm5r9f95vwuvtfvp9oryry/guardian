@@ -1,8 +1,10 @@
 package net.minecraft.client.gui.font;
 
 import com.google.common.collect.Sets;
+import com.mojang.blaze3d.font.GlyphBitmap;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
+import com.mojang.blaze3d.font.UnbakedGlyph;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -14,36 +16,60 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.IntFunction;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GlyphSource;
-import net.minecraft.client.gui.font.glyphs.BakeableGlyph;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
+import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.gui.font.glyphs.SpecialGlyphs;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class FontSet implements AutoCloseable {
     private static final float LARGE_FORWARD_ADVANCE = 32.0F;
+    private static final BakedGlyph INVISIBLE_MISSING_GLYPH = new BakedGlyph() {
+        @Override
+        public GlyphInfo info() {
+            return SpecialGlyphs.MISSING;
+        }
+
+        @Nullable
+        @Override
+        public TextRenderable createGlyph(float f, float g, int i, int j, Style style, float h, float k) {
+            return null;
+        }
+    };
     final GlyphStitcher stitcher;
+    final UnbakedGlyph.Stitcher wrappedStitcher = new UnbakedGlyph.Stitcher() {
+        @Override
+        public BakedGlyph stitch(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
+            return Objects.requireNonNullElse(FontSet.this.stitcher.stitch(glyphInfo, glyphBitmap), FontSet.this.missingGlyph);
+        }
+
+        @Override
+        public BakedGlyph getMissing() {
+            return FontSet.this.missingGlyph;
+        }
+    };
     private List<GlyphProvider.Conditional> allProviders = List.of();
     private List<GlyphProvider> activeProviders = List.of();
     private final Int2ObjectMap<IntList> glyphsByWidth = new Int2ObjectOpenHashMap<>();
     private final CodepointMap<FontSet.SelectedGlyphs> glyphCache = new CodepointMap<>(FontSet.SelectedGlyphs[]::new, FontSet.SelectedGlyphs[][]::new);
     private final IntFunction<FontSet.SelectedGlyphs> glyphGetter = this::computeGlyphInfo;
-    final FontSet.StitchedBakeableGlyph missingGlyph;
-    private final FontSet.SelectedGlyphs missingSelectedGlyphs;
-    private final FontSet.StitchedBakeableGlyph whiteGlyph;
+    BakedGlyph missingGlyph = INVISIBLE_MISSING_GLYPH;
+    private final Supplier<BakedGlyph> missingGlyphGetter = () -> this.missingGlyph;
+    private final FontSet.SelectedGlyphs missingSelectedGlyphs = new FontSet.SelectedGlyphs(this.missingGlyphGetter, this.missingGlyphGetter);
+    @Nullable
+    private EffectGlyph whiteGlyph;
     private final GlyphSource anyGlyphs = new FontSet.Source(false);
     private final GlyphSource nonFishyGlyphs = new FontSet.Source(true);
 
     public FontSet(GlyphStitcher glyphStitcher) {
         this.stitcher = glyphStitcher;
-        this.missingGlyph = new FontSet.StitchedBakeableGlyph(SpecialGlyphs.MISSING);
-        this.missingSelectedGlyphs = new FontSet.SelectedGlyphs(this.missingGlyph, this.missingGlyph);
-        this.whiteGlyph = new FontSet.StitchedBakeableGlyph(SpecialGlyphs.WHITE);
     }
 
     public void reload(List<GlyphProvider.Conditional> list, Set<FontOption> set) {
@@ -61,8 +87,8 @@ public class FontSet implements AutoCloseable {
         this.stitcher.reset();
         this.glyphCache.clear();
         this.glyphsByWidth.clear();
-        this.missingGlyph.forceBake();
-        this.whiteGlyph.forceBake();
+        this.missingGlyph = Objects.requireNonNull(SpecialGlyphs.MISSING.bake(this.stitcher));
+        this.whiteGlyph = SpecialGlyphs.WHITE.bake(this.stitcher);
     }
 
     private List<GlyphProvider> selectProviders(List<GlyphProvider.Conditional> list, Set<FontOption> set) {
@@ -79,11 +105,11 @@ public class FontSet implements AutoCloseable {
         Set<GlyphProvider> set2 = Sets.newHashSet();
         intSet.forEach(i -> {
             for (GlyphProvider glyphProvider : list2) {
-                GlyphInfo glyphInfo = glyphProvider.getGlyph(i);
-                if (glyphInfo != null) {
+                UnbakedGlyph unbakedGlyph = glyphProvider.getGlyph(i);
+                if (unbakedGlyph != null) {
                     set2.add(glyphProvider);
-                    if (glyphInfo != SpecialGlyphs.MISSING) {
-                        this.glyphsByWidth.computeIfAbsent(Mth.ceil(glyphInfo.getAdvance(false)), ix -> new IntArrayList()).add(i);
+                    if (unbakedGlyph.info() != SpecialGlyphs.MISSING) {
+                        this.glyphsByWidth.computeIfAbsent(Mth.ceil(unbakedGlyph.info().getAdvance(false)), ix -> new IntArrayList()).add(i);
                     }
                     break;
                 }
@@ -108,39 +134,39 @@ public class FontSet implements AutoCloseable {
     }
 
     private FontSet.SelectedGlyphs computeGlyphInfo(int i) {
-        FontSet.StitchedBakeableGlyph stitchedBakeableGlyph = null;
+        FontSet.DelayedBake delayedBake = null;
 
         for (GlyphProvider glyphProvider : this.activeProviders) {
-            GlyphInfo.Stitched stitched = glyphProvider.getGlyph(i);
-            if (stitched != null) {
-                if (stitchedBakeableGlyph == null) {
-                    stitchedBakeableGlyph = new FontSet.StitchedBakeableGlyph(stitched);
+            UnbakedGlyph unbakedGlyph = glyphProvider.getGlyph(i);
+            if (unbakedGlyph != null) {
+                if (delayedBake == null) {
+                    delayedBake = new FontSet.DelayedBake(unbakedGlyph);
                 }
 
-                if (!hasFishyAdvance(stitched)) {
-                    if (stitchedBakeableGlyph.info == stitched) {
-                        return new FontSet.SelectedGlyphs(stitchedBakeableGlyph, stitchedBakeableGlyph);
+                if (!hasFishyAdvance(unbakedGlyph.info())) {
+                    if (delayedBake.unbaked == unbakedGlyph) {
+                        return new FontSet.SelectedGlyphs(delayedBake, delayedBake);
                     }
 
-                    return new FontSet.SelectedGlyphs(stitchedBakeableGlyph, new FontSet.StitchedBakeableGlyph(stitched));
+                    return new FontSet.SelectedGlyphs(delayedBake, new FontSet.DelayedBake(unbakedGlyph));
                 }
             }
         }
 
-        return stitchedBakeableGlyph != null ? new FontSet.SelectedGlyphs(stitchedBakeableGlyph, this.missingGlyph) : this.missingSelectedGlyphs;
+        return delayedBake != null ? new FontSet.SelectedGlyphs(delayedBake, this.missingGlyphGetter) : this.missingSelectedGlyphs;
     }
 
     FontSet.SelectedGlyphs getGlyph(int i) {
         return this.glyphCache.computeIfAbsent(i, this.glyphGetter);
     }
 
-    public BakeableGlyph getRandomGlyph(RandomSource randomSource, int i) {
+    public BakedGlyph getRandomGlyph(RandomSource randomSource, int i) {
         IntList intList = this.glyphsByWidth.get(i);
-        return intList != null && !intList.isEmpty() ? this.getGlyph(intList.getInt(randomSource.nextInt(intList.size()))).nonFishy() : this.missingGlyph;
+        return intList != null && !intList.isEmpty() ? this.getGlyph(intList.getInt(randomSource.nextInt(intList.size()))).nonFishy().get() : this.missingGlyph;
     }
 
-    public BakeableGlyph whiteGlyph() {
-        return this.whiteGlyph;
+    public EffectGlyph whiteGlyph() {
+        return Objects.requireNonNull(this.whiteGlyph);
     }
 
     public GlyphSource source(boolean bl) {
@@ -148,8 +174,27 @@ public class FontSet implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record SelectedGlyphs(FontSet.StitchedBakeableGlyph any, FontSet.StitchedBakeableGlyph nonFishy) {
-        FontSet.StitchedBakeableGlyph select(boolean bl) {
+    class DelayedBake implements Supplier<BakedGlyph> {
+        final UnbakedGlyph unbaked;
+        @Nullable
+        private BakedGlyph baked;
+
+        DelayedBake(final UnbakedGlyph unbakedGlyph) {
+            this.unbaked = unbakedGlyph;
+        }
+
+        public BakedGlyph get() {
+            if (this.baked == null) {
+                this.baked = this.unbaked.bake(FontSet.this.wrappedStitcher);
+            }
+
+            return this.baked;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record SelectedGlyphs(Supplier<BakedGlyph> any, Supplier<BakedGlyph> nonFishy) {
+        Supplier<BakedGlyph> select(boolean bl) {
             return bl ? this.nonFishy : this.any;
         }
     }
@@ -163,47 +208,13 @@ public class FontSet implements AutoCloseable {
         }
 
         @Override
-        public BakeableGlyph getGlyph(int i) {
-            return FontSet.this.getGlyph(i).select(this.filterFishyGlyphs);
+        public BakedGlyph getGlyph(int i) {
+            return FontSet.this.getGlyph(i).select(this.filterFishyGlyphs).get();
         }
 
         @Override
-        public BakeableGlyph getRandomGlyph(RandomSource randomSource, int i) {
+        public BakedGlyph getRandomGlyph(RandomSource randomSource, int i) {
             return FontSet.this.getRandomGlyph(randomSource, i);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class StitchedBakeableGlyph implements BakeableGlyph {
-        final GlyphInfo.Stitched info;
-        @Nullable
-        private BakedGlyph baked;
-
-        StitchedBakeableGlyph(final GlyphInfo.Stitched stitched) {
-            this.info = stitched;
-        }
-
-        @Override
-        public GlyphInfo info() {
-            return this.info;
-        }
-
-        private BakedGlyph bake() {
-            BakedGlyph bakedGlyph = this.info.bake(FontSet.this.stitcher);
-            return Objects.requireNonNullElse(bakedGlyph, FontSet.this.missingGlyph.baked);
-        }
-
-        @Override
-        public BakedGlyph baked() {
-            if (this.baked == null) {
-                this.baked = this.bake();
-            }
-
-            return this.baked;
-        }
-
-        public void forceBake() {
-            this.baked = this.bake();
         }
     }
 }

@@ -114,11 +114,11 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            this.renderLabel(guiGraphics, j, k);
-            this.checkbox.setX(k + l - 45);
-            this.checkbox.setY(j);
-            this.checkbox.render(guiGraphics, n, o, f);
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            this.renderLabel(guiGraphics, this.getContentY(), this.getContentX());
+            this.checkbox.setX(this.getContentRight() - 45);
+            this.checkbox.setY(this.getContentY());
+            this.checkbox.render(guiGraphics, i, j, f);
         }
     }
 
@@ -132,8 +132,8 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            guiGraphics.drawCenteredString(EditGameRulesScreen.this.minecraft.font, this.label, k + l / 2, j + 5, -1);
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            guiGraphics.drawCenteredString(EditGameRulesScreen.this.minecraft.font, this.label, this.getContentXMiddle(), this.getContentY() + 5, -1);
         }
 
         @Override
@@ -216,11 +216,11 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            this.renderLabel(guiGraphics, j, k);
-            this.input.setX(k + l - 45);
-            this.input.setY(j);
-            this.input.render(guiGraphics, n, o, f);
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            this.renderLabel(guiGraphics, this.getContentY(), this.getContentX());
+            this.input.setX(this.getContentRight() - 45);
+            this.input.setY(this.getContentY());
+            this.input.render(guiGraphics, i, j, f);
         }
     }
 

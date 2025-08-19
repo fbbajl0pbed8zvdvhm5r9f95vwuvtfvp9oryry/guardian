@@ -10,12 +10,14 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.SkullBlock;
 
 @Environment(EnvType.CLIENT)
@@ -24,15 +26,22 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
     private static final float SKULL_SCALE = 1.1875F;
     private final CustomHeadLayer.Transforms transforms;
     private final Function<SkullBlock.Type, SkullModelBase> skullModels;
+    private final PlayerSkinRenderCache playerSkinRenderCache;
 
-    public CustomHeadLayer(RenderLayerParent<S, M> renderLayerParent, EntityModelSet entityModelSet) {
-        this(renderLayerParent, entityModelSet, CustomHeadLayer.Transforms.DEFAULT);
+    public CustomHeadLayer(RenderLayerParent<S, M> renderLayerParent, EntityModelSet entityModelSet, PlayerSkinRenderCache playerSkinRenderCache) {
+        this(renderLayerParent, entityModelSet, playerSkinRenderCache, CustomHeadLayer.Transforms.DEFAULT);
     }
 
-    public CustomHeadLayer(RenderLayerParent<S, M> renderLayerParent, EntityModelSet entityModelSet, CustomHeadLayer.Transforms transforms) {
+    public CustomHeadLayer(
+        RenderLayerParent<S, M> renderLayerParent,
+        EntityModelSet entityModelSet,
+        PlayerSkinRenderCache playerSkinRenderCache,
+        CustomHeadLayer.Transforms transforms
+    ) {
         super(renderLayerParent);
         this.transforms = transforms;
         this.skullModels = Util.memoize(type -> SkullBlockRenderer.createModel(entityModelSet, type));
+        this.playerSkinRenderCache = playerSkinRenderCache;
     }
 
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S livingEntityRenderState, float f, float g) {
@@ -48,8 +57,9 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
                 poseStack.translate(-0.5, 0.0, -0.5);
                 SkullBlock.Type type = livingEntityRenderState.wornHeadType;
                 SkullModelBase skullModelBase = this.skullModels.apply(type);
-                RenderType renderType = SkullBlockRenderer.getRenderType(type, livingEntityRenderState.wornHeadProfile);
+                RenderType renderType = this.resolveSkullRenderType(livingEntityRenderState, type);
                 SkullBlockRenderer.submitSkull(
+                    null,
                     180.0F,
                     livingEntityRenderState.wornHeadAnimationPos,
                     poseStack,
@@ -61,11 +71,22 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
                 );
             } else {
                 translateToHead(poseStack, this.transforms);
-                submitNodeCollector.submitItem(poseStack, livingEntityRenderState.headItem, i, OverlayTexture.NO_OVERLAY);
+                livingEntityRenderState.headItem.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
             }
 
             poseStack.popPose();
         }
+    }
+
+    private RenderType resolveSkullRenderType(LivingEntityRenderState livingEntityRenderState, SkullBlock.Type type) {
+        if (type == SkullBlock.Types.PLAYER) {
+            ResolvableProfile resolvableProfile = livingEntityRenderState.wornHeadProfile;
+            if (resolvableProfile != null) {
+                return this.playerSkinRenderCache.getOrDefault(resolvableProfile).renderType();
+            }
+        }
+
+        return SkullBlockRenderer.getSkullRenderType(type, null);
     }
 
     public static void translateToHead(PoseStack poseStack, CustomHeadLayer.Transforms transforms) {

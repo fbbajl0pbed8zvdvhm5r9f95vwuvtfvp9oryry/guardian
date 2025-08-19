@@ -33,7 +33,8 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
             RenderType.entityCutout(this.getTextureLocation(arrowRenderState)),
             arrowRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            arrowRenderState.outlineColor
+            arrowRenderState.outlineColor,
+            null
         );
         poseStack.popPose();
         super.submit(arrowRenderState, poseStack, submitNodeCollector);

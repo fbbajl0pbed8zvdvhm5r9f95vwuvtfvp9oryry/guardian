@@ -36,7 +36,8 @@ public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs, EvokerFangs
                 this.model.renderType(TEXTURE_LOCATION),
                 evokerFangsRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                evokerFangsRenderState.outlineColor
+                evokerFangsRenderState.outlineColor,
+                null
             );
             poseStack.popPose();
             super.submit(evokerFangsRenderState, poseStack, submitNodeCollector);

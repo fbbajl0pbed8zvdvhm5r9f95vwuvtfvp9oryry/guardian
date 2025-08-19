@@ -1,10 +1,12 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
@@ -20,8 +22,15 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
         this.entityRenderer = context.entityRenderer();
     }
 
-    public void render(
-        TrialSpawnerBlockEntity trialSpawnerBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3
+    public void submit(
+        TrialSpawnerBlockEntity trialSpawnerBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
     ) {
         Level level = trialSpawnerBlockEntity.getLevel();
         if (level != null) {
@@ -29,8 +38,8 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
             TrialSpawnerStateData trialSpawnerStateData = trialSpawner.getStateData();
             Entity entity = trialSpawnerStateData.getOrCreateDisplayEntity(trialSpawner, level, trialSpawner.getState());
             if (entity != null) {
-                SpawnerRenderer.renderEntityInSpawner(
-                    f, poseStack, multiBufferSource, entity, this.entityRenderer, trialSpawnerStateData.getOSpin(), trialSpawnerStateData.getSpin()
+                SpawnerRenderer.submitEntityInSpawner(
+                    f, poseStack, submitNodeCollector, entity, this.entityRenderer, trialSpawnerStateData.getOSpin(), trialSpawnerStateData.getSpin()
                 );
             }
         }

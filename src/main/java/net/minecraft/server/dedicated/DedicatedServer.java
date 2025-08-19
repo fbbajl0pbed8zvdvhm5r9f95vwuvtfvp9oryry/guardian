@@ -1,6 +1,8 @@
 package net.minecraft.server.dedicated;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
@@ -12,11 +14,14 @@ import java.net.Proxy;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.DefaultUncaughtExceptionHandlerWithName;
@@ -51,7 +56,6 @@ import net.minecraft.util.debugchart.SampleLogger;
 import net.minecraft.util.debugchart.TpsDebugDimensions;
 import net.minecraft.util.monitoring.jmx.MinecraftServerStatistics;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -78,6 +82,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Nullable
     private DebugSampleSubscriptionTracker debugSampleSubscriptionTracker;
     private final ServerLinks serverLinks;
+    private final Map<String, String> codeOfConductTexts;
 
     public DedicatedServer(
         Thread thread,
@@ -93,6 +98,46 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         this.rconConsoleSource = new RconConsoleSource(this);
         this.serverTextFilter = ServerTextFilter.createFromConfig(dedicatedServerSettings.getProperties());
         this.serverLinks = createServerLinks(dedicatedServerSettings);
+        if (dedicatedServerSettings.getProperties().codeOfConduct) {
+            this.codeOfConductTexts = readCodeOfConducts();
+        } else {
+            this.codeOfConductTexts = Map.of();
+        }
+    }
+
+    private static Map<String, String> readCodeOfConducts() {
+        Path path = Path.of("codeofconduct");
+        if (!Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IllegalArgumentException("Code of Conduct folder does not exist: " + path);
+        }
+
+        try {
+            Builder<String, String> builder = ImmutableMap.builder();
+
+            try (Stream<Path> stream = Files.list(path)) {
+                for (Path path2 : stream.toList()) {
+                    String string = path2.getFileName().toString();
+                    if (string.endsWith(".txt")) {
+                        String string2 = string.substring(0, string.length() - 4).toLowerCase(Locale.ROOT);
+                        if (!path2.toRealPath().getParent().equals(path.toAbsolutePath())) {
+                            throw new IllegalArgumentException(
+                                "Failed to read Code of Conduct file \"" + string + "\" because it links to a file outside the allowed directory"
+                            );
+                        }
+
+                        try {
+                            builder.put(string2, Files.readString(path2));
+                        } catch (IOException iOException) {
+                            throw new IllegalArgumentException("Failed to read Code of Conduct file " + string, iOException);
+                        }
+                    }
+                }
+            }
+
+            return builder.build();
+        } catch (IOException iOException2) {
+            throw new IllegalArgumentException("Failed to read Code of Conduct folder", iOException2);
+        }
     }
 
     @Override
@@ -168,7 +213,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         }
 
         if (this.convertOldUsers()) {
-            this.nameToIdCache().save();
+            this.services.nameToIdCache().save();
         }
 
         if (!OldUsersConverter.serverReadyAfterUserconversion(this)) {
@@ -179,7 +224,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         this.debugSampleSubscriptionTracker = new DebugSampleSubscriptionTracker(this.getPlayerList());
         this.tickTimeLogger = new RemoteSampleLogger(TpsDebugDimensions.values().length, this.debugSampleSubscriptionTracker, RemoteDebugSampleType.TICK_TIME);
         long l = Util.getNanos();
-        ResolvableProfile.setupResolver(this.services, this);
         this.services.nameToIdCache().resolveOfflineUsers(!this.usesAuthentication());
         LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
         this.loadLevel();
@@ -534,7 +578,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     public void stopServer() {
         super.stopServer();
         Util.shutdownExecutors();
-        ResolvableProfile.clearResolver();
     }
 
     @Override
@@ -626,6 +669,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             LOGGER.warn("Failed to parse bug link {}", string, exception);
             return Optional.empty();
         }
+    }
+
+    @Override
+    public Map<String, String> getCodeOfConducts() {
+        return this.codeOfConductTexts;
     }
 }
 

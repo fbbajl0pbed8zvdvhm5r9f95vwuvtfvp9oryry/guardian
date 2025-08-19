@@ -79,11 +79,15 @@ public class LiquidBlock extends Block implements BucketPickup {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return collisionContext.isAbove(SHAPE_STABLE, blockPos, true)
-                && blockState.getValue(LEVEL) == 0
-                && collisionContext.canStandOnFluid(blockGetter.getFluidState(blockPos.above()), blockState.getFluidState())
-            ? SHAPE_STABLE
-            : Shapes.empty();
+        if (collisionContext.alwaysCollideWithFluid()) {
+            return Shapes.block();
+        } else {
+            return collisionContext.isAbove(SHAPE_STABLE, blockPos, true)
+                    && blockState.getValue(LEVEL) == 0
+                    && collisionContext.canStandOnFluid(blockGetter.getFluidState(blockPos.above()), blockState.getFluidState())
+                ? SHAPE_STABLE
+                : Shapes.empty();
+        }
     }
 
     @Override

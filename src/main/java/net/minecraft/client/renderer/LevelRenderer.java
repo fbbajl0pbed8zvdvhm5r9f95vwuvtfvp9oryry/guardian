@@ -18,7 +18,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -65,6 +64,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -604,7 +604,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 bufferSource.endLastBatch();
                 this.checkPoseStack(poseStack);
                 profilerFiller.popPush("blockentities");
-                this.renderBlockEntities(poseStack, bufferSource, bufferSource2, camera, f);
+                this.renderBlockEntities(poseStack, camera, f);
                 this.featureRenderDispatcher.renderAllFeatures();
                 bufferSource.endLastBatch();
                 this.checkPoseStack(poseStack);
@@ -786,9 +786,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    private void renderBlockEntities(
-        PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, MultiBufferSource.BufferSource bufferSource2, Camera camera, float f
-    ) {
+    private void renderBlockEntities(PoseStack poseStack, Camera camera, float f) {
         Vec3 vec3 = camera.getPosition();
         double d = vec3.x();
         double e = vec3.y();
@@ -799,25 +797,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getBlockPos();
-                    MultiBufferSource multiBufferSource = bufferSource;
                     poseStack.pushPose();
                     poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos.asLong());
-                    if (sortedSet != null && !sortedSet.isEmpty()) {
-                        int i = sortedSet.last().getProgress();
-                        if (i >= 0) {
-                            PoseStack.Pose pose = poseStack.last();
-                            VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(
-                                bufferSource2.getBuffer(ModelBakery.DESTROY_TYPES.get(i)), pose, 1.0F
-                            );
-                            multiBufferSource = renderType -> {
-                                VertexConsumer vertexConsumer2 = bufferSource.getBuffer(renderType);
-                                return renderType.affectsCrumbling() ? VertexMultiConsumer.create(vertexConsumer, vertexConsumer2) : vertexConsumer2;
-                            };
-                        }
-                    }
-
-                    this.blockEntityRenderDispatcher.render(blockEntity, f, poseStack, multiBufferSource);
+                    ModelFeatureRenderer.CrumblingOverlay crumblingOverlay = sortedSet != null && !sortedSet.isEmpty()
+                        ? new ModelFeatureRenderer.CrumblingOverlay(sortedSet.last().getProgress(), poseStack.last())
+                        : null;
+                    this.blockEntityRenderDispatcher.submit(blockEntity, f, poseStack, crumblingOverlay, this.submitNodeStorage);
                     poseStack.popPose();
                 }
             }
@@ -833,7 +819,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 BlockPos blockPos2 = blockEntity2.getBlockPos();
                 poseStack.pushPose();
                 poseStack.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
-                this.blockEntityRenderDispatcher.render(blockEntity2, f, poseStack, bufferSource);
+                this.blockEntityRenderDispatcher.submit(blockEntity2, f, poseStack, null, this.submitNodeStorage);
                 poseStack.popPose();
             }
         }

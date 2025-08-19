@@ -119,6 +119,7 @@ public class ChatSelectionScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public class ChatSelectionList extends ObjectSelectionList<ChatSelectionScreen.ChatSelectionList.Entry> implements ChatSelectionLogFiller.Output {
+        public static final int ITEM_HEIGHT = 16;
         @Nullable
         private ChatSelectionScreen.ChatSelectionList.Heading previousHeading;
 
@@ -174,19 +175,17 @@ public class ChatSelectionScreen extends Screen {
         }
 
         public int getMaxVisibleEntries() {
-            return Mth.positiveCeilDiv(this.height, this.itemHeight);
+            return Mth.positiveCeilDiv(this.height, 16);
         }
 
-        @Override
-        protected void renderItem(GuiGraphics guiGraphics, int i, int j, float f, int k, int l, int m, int n, int o) {
-            ChatSelectionScreen.ChatSelectionList.Entry entry = this.getEntry(k);
+        protected void renderItem(GuiGraphics guiGraphics, int i, int j, float f, ChatSelectionScreen.ChatSelectionList.Entry entry) {
             if (this.shouldHighlightEntry(entry)) {
                 boolean bl = this.getSelected() == entry;
-                int p = this.isFocused() && bl ? -1 : -8355712;
-                this.renderSelection(guiGraphics, m, n, o, p, -16777216);
+                int k = this.isFocused() && bl ? -1 : -8355712;
+                this.renderSelection(guiGraphics, entry, k);
             }
 
-            entry.render(guiGraphics, k, m, l, n, o, i, j, this.getHovered() == entry, f);
+            entry.renderContent(guiGraphics, i, j, this.getHovered() == entry, f);
         }
 
         private boolean shouldHighlightEntry(ChatSelectionScreen.ChatSelectionList.Entry entry) {
@@ -232,13 +231,13 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                int p = j + m / 2;
-                int q = k + l - 8;
-                int r = ChatSelectionScreen.this.font.width(this.text);
-                int s = (k + q - r) / 2;
-                int t = p - 9 / 2;
-                guiGraphics.drawString(ChatSelectionScreen.this.font, this.text, s, t, -6250336);
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                int k = this.getContentYMiddle();
+                int l = this.getContentRight() - 8;
+                int m = ChatSelectionScreen.this.font.width(this.text);
+                int n = (this.getContentX() + l - m) / 2;
+                int o = k - 9 / 2;
+                guiGraphics.drawString(ChatSelectionScreen.this.font, this.text, n, o, -6250336);
             }
 
             @Override
@@ -326,20 +325,20 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
                 if (this.isSelected() && this.canReport) {
-                    this.renderSelectedCheckmark(guiGraphics, j, k, m);
+                    this.renderSelectedCheckmark(guiGraphics, this.getContentY(), this.getContentX(), this.getContentHeight());
                 }
 
-                int p = k + this.getTextIndent();
-                int q = j + 1 + (m - 9) / 2;
-                guiGraphics.drawString(ChatSelectionScreen.this.font, Language.getInstance().getVisualOrder(this.text), p, q, this.canReport ? -1 : -1593835521);
+                int k = this.getContentX() + this.getTextIndent();
+                int l = this.getContentY() + 1 + (this.getContentHeight() - 9) / 2;
+                guiGraphics.drawString(ChatSelectionScreen.this.font, Language.getInstance().getVisualOrder(this.text), k, l, this.canReport ? -1 : -1593835521);
                 if (this.hoverText != null && bl) {
-                    guiGraphics.setTooltipForNextFrame(this.hoverText, n, o);
+                    guiGraphics.setTooltipForNextFrame(this.hoverText, i, j);
                 }
 
-                int r = ChatSelectionScreen.this.font.width(this.text);
-                this.renderTag(guiGraphics, p + r + 4, j, m, n, o);
+                int m = ChatSelectionScreen.this.font.width(this.text);
+                this.renderTag(guiGraphics, k + m + 4, this.getContentY(), this.getContentHeight(), i, j);
             }
 
             private void renderTag(GuiGraphics guiGraphics, int i, int j, int k, int l, int m) {
@@ -420,23 +419,23 @@ public class ChatSelectionScreen extends Screen {
             public MessageHeadingEntry(final GameProfile gameProfile, final Component component, final boolean bl) {
                 this.heading = component;
                 this.canReport = bl;
-                this.skin = ChatSelectionList.this.minecraft.getSkinManager().lookupInsecure(gameProfile);
+                this.skin = ChatSelectionList.this.minecraft.getSkinManager().createLookup(gameProfile, true);
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                int p = k - 12 + 4;
-                int q = j + (m - 12) / 2;
-                PlayerFaceRenderer.draw(guiGraphics, this.skin.get(), p, q, 12);
-                int r = j + 1 + (m - 9) / 2;
-                guiGraphics.drawString(ChatSelectionScreen.this.font, this.heading, p + 12 + 4, r, this.canReport ? -1 : -1593835521);
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                int k = this.getContentX() - 12 + 4;
+                int l = this.getContentY() + (this.getContentHeight() - 12) / 2;
+                PlayerFaceRenderer.draw(guiGraphics, this.skin.get(), k, l, 12);
+                int m = this.getContentY() + 1 + (this.getContentHeight() - 9) / 2;
+                guiGraphics.drawString(ChatSelectionScreen.this.font, this.heading, k + 12 + 4, m, this.canReport ? -1 : -1593835521);
             }
         }
 
         @Environment(EnvType.CLIENT)
         public static class PaddingEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
             }
         }
     }

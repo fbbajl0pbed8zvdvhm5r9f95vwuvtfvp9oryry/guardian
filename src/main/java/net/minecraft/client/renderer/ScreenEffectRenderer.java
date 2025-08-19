@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.MaterialSet;
@@ -53,7 +54,7 @@ public class ScreenEffectRenderer {
         }
     }
 
-    public void renderScreenEffect(boolean bl, float f) {
+    public void renderScreenEffect(boolean bl, float f, SubmitNodeCollector submitNodeCollector) {
         PoseStack poseStack = new PoseStack();
         Player player = this.minecraft.player;
         if (this.minecraft.options.getCameraType().isFirstPerson() && !bl) {
@@ -77,11 +78,11 @@ public class ScreenEffectRenderer {
         }
 
         if (!this.minecraft.options.hideGui) {
-            this.renderItemActivationAnimation(poseStack, f);
+            this.renderItemActivationAnimation(poseStack, f, submitNodeCollector);
         }
     }
 
-    private void renderItemActivationAnimation(PoseStack poseStack, float f) {
+    private void renderItemActivationAnimation(PoseStack poseStack, float f, SubmitNodeCollector submitNodeCollector) {
         if (this.itemActivationItem != null && this.itemActivationTicks > 0) {
             int i = 40 - this.itemActivationTicks;
             float g = (i + f) / 40.0F;
@@ -100,18 +101,11 @@ public class ScreenEffectRenderer {
             poseStack.mulPose(Axis.XP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
             poseStack.mulPose(Axis.ZP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
             this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+            ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
             this.minecraft
-                .getItemRenderer()
-                .renderStatic(
-                    this.itemActivationItem,
-                    ItemDisplayContext.FIXED,
-                    15728880,
-                    OverlayTexture.NO_OVERLAY,
-                    poseStack,
-                    this.bufferSource,
-                    this.minecraft.level,
-                    0
-                );
+                .getItemModelResolver()
+                .updateForTopItem(itemStackRenderState, this.itemActivationItem, ItemDisplayContext.FIXED, this.minecraft.level, null, 0);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, 15728880, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
     }

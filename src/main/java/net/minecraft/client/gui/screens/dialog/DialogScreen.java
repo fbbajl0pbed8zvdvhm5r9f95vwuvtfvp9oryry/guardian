@@ -18,7 +18,6 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.dialog.body.DialogBodyHandlers;
 import net.minecraft.commands.Commands;
@@ -231,7 +230,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             super(
                 bl -> {
                     if (bl) {
-                        PauseScreen.disconnectFromWorld(minecraft, DialogScreen.DISCONNECT);
+                        minecraft.disconnectFromWorld(DialogScreen.DISCONNECT);
                     } else {
                         minecraft.setScreen(mutableObject.getValue());
                     }

@@ -22,18 +22,18 @@ public class ShapeRenderer {
         });
     }
 
-    public static void renderLineBox(PoseStack poseStack, VertexConsumer vertexConsumer, AABB aABB, float f, float g, float h, float i) {
-        renderLineBox(poseStack, vertexConsumer, aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, f, g, h, i, f, g, h);
+    public static void renderLineBox(PoseStack.Pose pose, VertexConsumer vertexConsumer, AABB aABB, float f, float g, float h, float i) {
+        renderLineBox(pose, vertexConsumer, aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, f, g, h, i, f, g, h);
     }
 
     public static void renderLineBox(
-        PoseStack poseStack, VertexConsumer vertexConsumer, double d, double e, double f, double g, double h, double i, float j, float k, float l, float m
+        PoseStack.Pose pose, VertexConsumer vertexConsumer, double d, double e, double f, double g, double h, double i, float j, float k, float l, float m
     ) {
-        renderLineBox(poseStack, vertexConsumer, d, e, f, g, h, i, j, k, l, m, j, k, l);
+        renderLineBox(pose, vertexConsumer, d, e, f, g, h, i, j, k, l, m, j, k, l);
     }
 
     public static void renderLineBox(
-        PoseStack poseStack,
+        PoseStack.Pose pose,
         VertexConsumer vertexConsumer,
         double d,
         double e,
@@ -49,7 +49,6 @@ public class ShapeRenderer {
         float o,
         float p
     ) {
-        PoseStack.Pose pose = poseStack.last();
         float q = (float)d;
         float r = (float)e;
         float s = (float)f;
@@ -125,7 +124,7 @@ public class ShapeRenderer {
     }
 
     public static void renderFace(
-        PoseStack poseStack,
+        Matrix4f matrix4f,
         VertexConsumer vertexConsumer,
         Direction direction,
         float f,
@@ -139,7 +138,6 @@ public class ShapeRenderer {
         float n,
         float o
     ) {
-        Matrix4f matrix4f = poseStack.last().pose();
         switch (direction) {
             case DOWN:
                 vertexConsumer.addVertex(matrix4f, f, g, h).setColor(l, m, n, o);

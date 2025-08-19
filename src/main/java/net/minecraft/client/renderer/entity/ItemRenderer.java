@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -136,32 +137,23 @@ public class ItemRenderer {
         return this.scratchItemStackRenderState.getModelBoundingBox();
     }
 
-    public void renderStatic(
-        ItemStack itemStack,
-        ItemDisplayContext itemDisplayContext,
-        int i,
-        int j,
-        PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        @Nullable Level level,
-        int k
-    ) {
-        this.renderStatic(null, itemStack, itemDisplayContext, poseStack, multiBufferSource, level, i, j, k);
-    }
-
-    public void renderStatic(
+    public void renderUpwardsFrom(
         @Nullable ItemOwner itemOwner,
         ItemStack itemStack,
         ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         @Nullable Level level,
         int i,
         int j,
         int k
     ) {
-        this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, k);
-        this.scratchItemStackRenderState.render(poseStack, multiBufferSource, i, j);
+        ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
+        this.resolver.updateForTopItem(itemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, k);
+        AABB aABB = itemStackRenderState.getModelBoundingBox();
+        double d = -aABB.minY;
+        poseStack.translate(0.0, d, 0.0);
+        itemStackRenderState.submit(poseStack, submitNodeCollector, i, j);
     }
 }
 

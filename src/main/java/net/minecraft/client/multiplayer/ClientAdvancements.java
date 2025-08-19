@@ -106,32 +106,9 @@ public class ClientAdvancements {
     }
 
     @Nullable
-    public AdvancementHolder get(ResourceLocation param1) {
-        // $VF: Couldn't be decompiled
-        // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-        // java.lang.OutOfMemoryError: Java heap space
-        //   at org.jetbrains.java.decompiler.util.collections.FastSparseSetFactory$FastSparseSet.getCopy
-        //   at org.jetbrains.java.decompiler.util.collections.SFormsFastMapDirect.getCopy
-        //   at org.jetbrains.java.decompiler.modules.decompiler.sforms.VarMapHolder.ofNormal
-        //   at org.jetbrains.java.decompiler.modules.decompiler.sforms.SFormsConstructor.ssaStatements
-        //   at org.jetbrains.java.decompiler.modules.decompiler.sforms.SSAUConstructorSparseEx.splitVariables
-        //   at org.jetbrains.java.decompiler.modules.decompiler.StackVarsProcessor.simplifyStackVars
-        //   at org.jetbrains.java.decompiler.modules.decompiler.StackVarsProcessor.simplifyStackVars
-        //   at org.jetbrains.java.decompiler.main.rels.MethodProcessor.codeToJava
-        //
-        // Bytecode:
-        // 00: aload 0
-        // 01: getfield net/minecraft/client/multiplayer/ClientAdvancements.tree Lnet/minecraft/advancements/AdvancementTree;
-        // 04: aload 1
-        // 05: invokevirtual net/minecraft/advancements/AdvancementTree.get (Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/advancements/AdvancementNode;
-        // 08: astore 2
-        // 09: aload 2
-        // 0a: ifnull 14
-        // 0d: aload 2
-        // 0e: invokevirtual net/minecraft/advancements/AdvancementNode.holder ()Lnet/minecraft/advancements/AdvancementHolder;
-        // 11: goto 15
-        // 14: aconst_null
-        // 15: areturn
+    public AdvancementHolder get(ResourceLocation resourceLocation) {
+        AdvancementNode advancementNode = this.tree.get(resourceLocation);
+        return advancementNode != null ? advancementNode.holder() : null;
     }
 
     @Environment(EnvType.CLIENT)

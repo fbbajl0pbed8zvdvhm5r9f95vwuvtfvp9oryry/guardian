@@ -39,7 +39,7 @@ public class ItemInHandLayer<S extends ArmedEntityRenderState, M extends EntityM
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             boolean bl = humanoidArm == HumanoidArm.LEFT;
             poseStack.translate((bl ? -1 : 1) / 16.0F, 0.125F, -0.625F);
-            submitNodeCollector.submitItem(poseStack, itemStackRenderState, i, OverlayTexture.NO_OVERLAY);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
     }

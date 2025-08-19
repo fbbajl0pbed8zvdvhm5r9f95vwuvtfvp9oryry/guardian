@@ -83,7 +83,7 @@ public class ConduitBlockEntity extends BlockEntity {
             updateHunting(conduitBlockEntity, list);
         }
 
-        LivingEntity livingEntity = EntityReference.get(conduitBlockEntity.destroyTarget, level, LivingEntity.class);
+        LivingEntity livingEntity = EntityReference.getLivingEntity(conduitBlockEntity.destroyTarget, level);
         animationTick(level, blockPos, list, livingEntity, conduitBlockEntity.tickCount);
         if (conduitBlockEntity.isActive()) {
             conduitBlockEntity.activeRotation++;
@@ -183,7 +183,7 @@ public class ConduitBlockEntity extends BlockEntity {
         ServerLevel serverLevel, BlockPos blockPos, BlockState blockState, ConduitBlockEntity conduitBlockEntity, boolean bl
     ) {
         EntityReference<LivingEntity> entityReference = updateDestroyTarget(conduitBlockEntity.destroyTarget, serverLevel, blockPos, bl);
-        LivingEntity livingEntity = EntityReference.get(entityReference, serverLevel, LivingEntity.class);
+        LivingEntity livingEntity = EntityReference.getLivingEntity(entityReference, serverLevel);
         if (livingEntity != null) {
             serverLevel.playSound(
                 null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), SoundEvents.CONDUIT_ATTACK_TARGET, SoundSource.BLOCKS, 1.0F, 1.0F
@@ -209,7 +209,7 @@ public class ConduitBlockEntity extends BlockEntity {
             return selectNewTarget(serverLevel, blockPos);
         }
 
-        LivingEntity livingEntity = EntityReference.get(entityReference, serverLevel, LivingEntity.class);
+        LivingEntity livingEntity = EntityReference.getLivingEntity(entityReference, serverLevel);
         return livingEntity != null && livingEntity.isAlive() && blockPos.closerThan(livingEntity.blockPosition(), 8.0) ? entityReference : null;
     }
 
@@ -218,7 +218,7 @@ public class ConduitBlockEntity extends BlockEntity {
         List<LivingEntity> list = serverLevel.getEntitiesOfClass(
             LivingEntity.class, getDestroyRangeAABB(blockPos), livingEntity -> livingEntity instanceof Enemy && livingEntity.isInWaterOrRain()
         );
-        return list.isEmpty() ? null : new EntityReference<>(Util.getRandom(list, serverLevel.random));
+        return list.isEmpty() ? null : EntityReference.of(Util.getRandom(list, serverLevel.random));
     }
 
     private static AABB getDestroyRangeAABB(BlockPos blockPos) {

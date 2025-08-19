@@ -1,16 +1,18 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Calendar;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ChestModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
@@ -48,7 +50,16 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     }
 
     @Override
-    public void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
+    public void submit(
+        T blockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
+    ) {
         Level level = blockEntity.getLevel();
         boolean bl = level != null;
         BlockState blockState = bl ? blockEntity.getBlockState() : Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
@@ -72,24 +83,20 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
             h = 1.0F - h * h * h;
             int k = neighborCombineResult.apply(new BrightnessCombiner<>()).applyAsInt(i);
             Material material = Sheets.chooseMaterial(blockEntity, chestType, this.xmasTextures);
-            VertexConsumer vertexConsumer = material.buffer(this.materials, multiBufferSource, RenderType::entityCutout);
+            RenderType renderType = material.renderType(RenderType::entityCutout);
+            TextureAtlasSprite textureAtlasSprite = this.materials.get(material);
             if (bl2) {
                 if (chestType == ChestType.LEFT) {
-                    this.render(poseStack, vertexConsumer, this.doubleLeftModel, h, k, j);
+                    submitNodeCollector.submitModel(this.doubleLeftModel, h, poseStack, renderType, i, j, -1, textureAtlasSprite, 0, crumblingOverlay);
                 } else {
-                    this.render(poseStack, vertexConsumer, this.doubleRightModel, h, k, j);
+                    submitNodeCollector.submitModel(this.doubleRightModel, h, poseStack, renderType, i, j, -1, textureAtlasSprite, 0, crumblingOverlay);
                 }
             } else {
-                this.render(poseStack, vertexConsumer, this.singleModel, h, k, j);
+                submitNodeCollector.submitModel(this.singleModel, h, poseStack, renderType, k, j, -1, textureAtlasSprite, 0, crumblingOverlay);
             }
 
             poseStack.popPose();
         }
-    }
-
-    private void render(PoseStack poseStack, VertexConsumer vertexConsumer, ChestModel chestModel, float f, int i, int j) {
-        chestModel.setupAnim(f);
-        chestModel.renderToBuffer(poseStack, vertexConsumer, i, j);
     }
 }
 

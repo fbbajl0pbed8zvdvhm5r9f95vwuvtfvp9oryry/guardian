@@ -13,6 +13,7 @@ import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
@@ -51,6 +52,7 @@ public class ModelBakery {
     static final Logger LOGGER = LogUtils.getLogger();
     private final EntityModelSet entityModelSet;
     private final MaterialSet materials;
+    private final PlayerSkinRenderCache playerSkinRenderCache;
     private final Map<BlockState, BlockStateModel.UnbakedRoot> unbakedBlockStateModels;
     private final Map<ResourceLocation, ClientItem> clientInfos;
     final Map<ResourceLocation, ResolvedModel> resolvedModels;
@@ -59,6 +61,7 @@ public class ModelBakery {
     public ModelBakery(
         EntityModelSet entityModelSet,
         MaterialSet materialSet,
+        PlayerSkinRenderCache playerSkinRenderCache,
         Map<BlockState, BlockStateModel.UnbakedRoot> map,
         Map<ResourceLocation, ClientItem> map2,
         Map<ResourceLocation, ResolvedModel> map3,
@@ -66,6 +69,7 @@ public class ModelBakery {
     ) {
         this.entityModelSet = entityModelSet;
         this.materials = materialSet;
+        this.playerSkinRenderCache = playerSkinRenderCache;
         this.unbakedBlockStateModels = map;
         this.clientInfos = map2;
         this.resolvedModels = map3;
@@ -91,7 +95,14 @@ public class ModelBakery {
                 try {
                     return clientItem.model()
                         .bake(
-                            new ItemModel.BakingContext(modelBakerImpl, this.entityModelSet, this.materials, missingModels.item, clientItem.registrySwapper())
+                            new ItemModel.BakingContext(
+                                modelBakerImpl,
+                                this.entityModelSet,
+                                this.materials,
+                                this.playerSkinRenderCache,
+                                missingModels.item,
+                                clientItem.registrySwapper()
+                            )
                         );
                 } catch (Exception exception) {
                     LOGGER.warn("Unable to bake item model: '{}'", resourceLocation, exception);

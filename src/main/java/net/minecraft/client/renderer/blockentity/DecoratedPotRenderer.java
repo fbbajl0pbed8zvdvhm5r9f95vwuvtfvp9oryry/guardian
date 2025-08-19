@@ -1,11 +1,11 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -17,10 +17,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
@@ -116,8 +118,15 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         return Sheets.DECORATED_POT_SIDE;
     }
 
-    public void render(
-        DecoratedPotBlockEntity decoratedPotBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3
+    public void submit(
+        DecoratedPotBlockEntity decoratedPotBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
     ) {
         poseStack.pushPose();
         Direction direction = decoratedPotBlockEntity.getDirection();
@@ -143,29 +152,24 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
             }
         }
 
-        this.render(poseStack, multiBufferSource, i, j, decoratedPotBlockEntity.getDecorations());
+        this.submit(poseStack, submitNodeCollector, i, j, decoratedPotBlockEntity.getDecorations());
         poseStack.popPose();
     }
 
-    public void renderInHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, PotDecorations potDecorations) {
-        this.render(poseStack, multiBufferSource, i, j, potDecorations);
-    }
-
-    private void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, PotDecorations potDecorations) {
-        VertexConsumer vertexConsumer = Sheets.DECORATED_POT_BASE.buffer(this.materials, multiBufferSource, RenderType::entitySolid);
-        this.neck.render(poseStack, vertexConsumer, i, j);
-        this.top.render(poseStack, vertexConsumer, i, j);
-        this.bottom.render(poseStack, vertexConsumer, i, j);
-        this.renderSide(this.frontSide, this.materials, poseStack, multiBufferSource, i, j, getSideMaterial(potDecorations.front()));
-        this.renderSide(this.backSide, this.materials, poseStack, multiBufferSource, i, j, getSideMaterial(potDecorations.back()));
-        this.renderSide(this.leftSide, this.materials, poseStack, multiBufferSource, i, j, getSideMaterial(potDecorations.left()));
-        this.renderSide(this.rightSide, this.materials, poseStack, multiBufferSource, i, j, getSideMaterial(potDecorations.right()));
-    }
-
-    private void renderSide(
-        ModelPart modelPart, MaterialSet materialSet, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Material material
-    ) {
-        modelPart.render(poseStack, material.buffer(materialSet, multiBufferSource, RenderType::entitySolid), i, j);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, PotDecorations potDecorations) {
+        RenderType renderType = Sheets.DECORATED_POT_BASE.renderType(RenderType::entitySolid);
+        TextureAtlasSprite textureAtlasSprite = this.materials.get(Sheets.DECORATED_POT_BASE);
+        submitNodeCollector.submitModelPart(this.neck, poseStack, renderType, i, j, textureAtlasSprite);
+        submitNodeCollector.submitModelPart(this.top, poseStack, renderType, i, j, textureAtlasSprite);
+        submitNodeCollector.submitModelPart(this.bottom, poseStack, renderType, i, j, textureAtlasSprite);
+        Material material = getSideMaterial(potDecorations.front());
+        submitNodeCollector.submitModelPart(this.frontSide, poseStack, material.renderType(RenderType::entitySolid), i, j, this.materials.get(material));
+        Material material2 = getSideMaterial(potDecorations.back());
+        submitNodeCollector.submitModelPart(this.backSide, poseStack, material2.renderType(RenderType::entitySolid), i, j, this.materials.get(material2));
+        Material material3 = getSideMaterial(potDecorations.left());
+        submitNodeCollector.submitModelPart(this.leftSide, poseStack, material3.renderType(RenderType::entitySolid), i, j, this.materials.get(material3));
+        Material material4 = getSideMaterial(potDecorations.right());
+        submitNodeCollector.submitModelPart(this.rightSide, poseStack, material4.renderType(RenderType::entitySolid), i, j, this.materials.get(material4));
     }
 
     public void getExtents(Set<Vector3f> set) {

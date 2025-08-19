@@ -153,9 +153,6 @@ public class Item implements FeatureElement, ItemLike {
     public void onDestroyed(ItemEntity itemEntity) {
     }
 
-    public void verifyComponentsAfterLoad(ItemStack itemStack) {
-    }
-
     public boolean canDestroyBlock(ItemStack itemStack, BlockState blockState, Level level, BlockPos blockPos, LivingEntity livingEntity) {
         Tool tool = itemStack.get(DataComponents.TOOL);
         return tool != null && !tool.canDestroyBlocksInCreative() ? !(livingEntity instanceof Player player && player.getAbilities().instabuild) : true;

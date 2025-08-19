@@ -18,9 +18,19 @@ public abstract class EyesLayer<S extends EntityRenderState, M extends EntityMod
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S entityRenderState, float f, float g) {
-        submitNodeCollector.submitModel(
-            this.getParentModel(), entityRenderState, poseStack, this.renderType(), i, OverlayTexture.NO_OVERLAY, -1, null, entityRenderState.outlineColor, 1
-        );
+        submitNodeCollector.order(1)
+            .submitModel(
+                this.getParentModel(),
+                entityRenderState,
+                poseStack,
+                this.renderType(),
+                i,
+                OverlayTexture.NO_OVERLAY,
+                -1,
+                null,
+                entityRenderState.outlineColor,
+                null
+            );
     }
 
     public abstract RenderType renderType();

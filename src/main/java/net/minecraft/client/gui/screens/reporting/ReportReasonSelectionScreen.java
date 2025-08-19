@@ -173,10 +173,10 @@ public class ReportReasonSelectionScreen extends Screen {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                int p = k + 1;
-                int q = j + (m - 9) / 2 + 1;
-                guiGraphics.drawString(ReportReasonSelectionScreen.this.font, this.reason.title(), p, q, -1);
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                int k = this.getContentX() + 1;
+                int l = this.getContentY() + (this.getContentHeight() - 9) / 2 + 1;
+                guiGraphics.drawString(ReportReasonSelectionScreen.this.font, this.reason.title(), k, l, -1);
             }
 
             @Override

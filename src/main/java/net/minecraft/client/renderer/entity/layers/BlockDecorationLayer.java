@@ -12,7 +12,9 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
@@ -35,8 +37,10 @@ public class BlockDecorationLayer<S extends EntityRenderState, M extends EntityM
             BlockState blockState = optional.get();
             poseStack.pushPose();
             this.transform.accept(blockState, poseStack);
-            if (blockState.getBlock() instanceof AbstractSkullBlock) {
+            if (blockState.getBlock() instanceof AbstractSkullBlock || blockState.getBlock() instanceof AbstractBannerBlock) {
                 poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
+            } else if (blockState.getBlock() instanceof CopperGolemStatueBlock) {
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             } else {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
             }

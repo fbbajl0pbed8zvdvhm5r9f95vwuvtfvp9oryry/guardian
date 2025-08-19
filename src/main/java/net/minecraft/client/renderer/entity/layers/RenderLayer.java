@@ -46,18 +46,19 @@ public abstract class RenderLayer<S extends EntityRenderState, M extends EntityM
         int j,
         int k
     ) {
-        submitNodeCollector.submitModel(
-            model,
-            livingEntityRenderState,
-            poseStack,
-            RenderType.entityCutoutNoCull(resourceLocation),
-            i,
-            LivingEntityRenderer.getOverlayCoords(livingEntityRenderState, 0.0F),
-            j,
-            null,
-            livingEntityRenderState.outlineColor,
-            k
-        );
+        submitNodeCollector.order(k)
+            .submitModel(
+                model,
+                livingEntityRenderState,
+                poseStack,
+                RenderType.entityCutoutNoCull(resourceLocation),
+                i,
+                LivingEntityRenderer.getOverlayCoords(livingEntityRenderState, 0.0F),
+                j,
+                null,
+                livingEntityRenderState.outlineColor,
+                null
+            );
     }
 
     public M getParentModel() {

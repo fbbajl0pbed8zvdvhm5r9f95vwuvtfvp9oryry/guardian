@@ -1843,6 +1843,7 @@ public class CreativeModeTabs {
                     output.accept(Items.CAVE_SPIDER_SPAWN_EGG);
                     output.accept(Items.CHICKEN_SPAWN_EGG);
                     output.accept(Items.COD_SPAWN_EGG);
+                    output.accept(Items.COPPER_GOLEM_SPAWN_EGG);
                     output.accept(Items.COW_SPAWN_EGG);
                     output.accept(Items.CREAKING_SPAWN_EGG);
                     output.accept(Items.CREEPER_SPAWN_EGG);
@@ -1864,7 +1865,6 @@ public class CreativeModeTabs {
                     output.accept(Items.HORSE_SPAWN_EGG);
                     output.accept(Items.HUSK_SPAWN_EGG);
                     output.accept(Items.IRON_GOLEM_SPAWN_EGG);
-                    output.accept(Items.COPPER_GOLEM_SPAWN_EGG);
                     output.accept(Items.LLAMA_SPAWN_EGG);
                     output.accept(Items.MAGMA_CUBE_SPAWN_EGG);
                     output.accept(Items.MOOSHROOM_SPAWN_EGG);

@@ -1,15 +1,16 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.util.Mth;
@@ -28,8 +29,15 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
         this.bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
 
-    public void render(
-        EnchantingTableBlockEntity enchantingTableBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3
+    public void submit(
+        EnchantingTableBlockEntity enchantingTableBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.75F, 0.5F);
@@ -56,9 +64,18 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
         this.bookState.pageFlip1 = Mth.clamp(m, 0.0F, 1.0F);
         this.bookState.pageFlip2 = Mth.clamp(n, 0.0F, 1.0F);
         this.bookState.open = o;
-        this.bookModel.setupAnim(this.bookState);
-        VertexConsumer vertexConsumer = BOOK_LOCATION.buffer(this.materials, multiBufferSource, RenderType::entitySolid);
-        this.bookModel.renderToBuffer(poseStack, vertexConsumer, i, j);
+        submitNodeCollector.submitModel(
+            this.bookModel,
+            this.bookState,
+            poseStack,
+            BOOK_LOCATION.renderType(RenderType::entitySolid),
+            i,
+            j,
+            -1,
+            this.materials.get(BOOK_LOCATION),
+            0,
+            crumblingOverlay
+        );
         poseStack.popPose();
     }
 }

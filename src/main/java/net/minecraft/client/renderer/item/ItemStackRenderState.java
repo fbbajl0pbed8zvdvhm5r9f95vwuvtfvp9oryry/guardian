@@ -9,11 +9,10 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemTransform;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.RandomSource;
@@ -109,9 +108,9 @@ public class ItemStackRenderState {
         }
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j) {
         for (int k = 0; k < this.activeLayerCount; k++) {
-            this.layers[k].render(poseStack, multiBufferSource, i, j);
+            this.layers[k].submit(poseStack, submitNodeCollector, i, j);
         }
     }
 
@@ -220,23 +219,23 @@ public class ItemStackRenderState {
             return this.tintLayers;
         }
 
-        void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+        void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j) {
             poseStack.pushPose();
             this.transform.apply(ItemStackRenderState.this.displayContext.leftHand(), poseStack.last());
             if (this.specialRenderer != null) {
                 this.specialRenderer
-                    .render(
+                    .submit(
                         this.argumentForSpecialRendering,
                         ItemStackRenderState.this.displayContext,
                         poseStack,
-                        multiBufferSource,
+                        submitNodeCollector,
                         i,
                         j,
                         this.foilType != ItemStackRenderState.FoilType.NONE
                     );
             } else if (this.renderType != null) {
-                ItemRenderer.renderItem(
-                    ItemStackRenderState.this.displayContext, poseStack, multiBufferSource, i, j, this.tintLayers, this.quads, this.renderType, this.foilType
+                submitNodeCollector.submitItem(
+                    poseStack, ItemStackRenderState.this.displayContext, i, j, this.tintLayers, this.quads, this.renderType, this.foilType
                 );
             }
 

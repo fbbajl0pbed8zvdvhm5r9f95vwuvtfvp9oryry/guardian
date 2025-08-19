@@ -38,14 +38,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.CopperGolemStatueBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -188,7 +189,9 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            this.setupAnimationStates();
+            if (!this.isNoAi()) {
+                this.setupAnimationStates();
+            }
         } else {
             this.updateWeathering((ServerLevel)this.level(), this.level().getRandom(), this.level().getDayTime());
         }
@@ -196,20 +199,19 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        Level level = this.level();
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
-
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (itemStack.isEmpty()) {
             ItemStack itemStack2 = this.getMainHandItem();
             if (!itemStack2.isEmpty()) {
-                this.swing(InteractionHand.MAIN_HAND);
                 BehaviorUtils.throwItem(this, itemStack2, player.position());
                 this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 return InteractionResult.SUCCESS;
             }
+        }
+
+        Level level = this.level();
+        if (level.isClientSide()) {
+            return InteractionResult.CONSUME;
         }
 
         if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
@@ -225,7 +227,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
                 level.levelEvent(this, 3003, this.blockPosition(), 0);
                 this.nextWeatheringTick = -2L;
                 this.usePlayerItem(player, interactionHand, itemStack);
-                return InteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS_SERVER;
             }
 
             if (itemStack.is(ItemTags.AXES) && this.nextWeatheringTick == -2L) {
@@ -233,7 +235,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
                 level.levelEvent(this, 3004, this.blockPosition(), 0);
                 this.nextWeatheringTick = -1L;
                 itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
-                return InteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS_SERVER;
             }
 
             if (itemStack.is(ItemTags.AXES)) {
@@ -244,7 +246,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
                     this.nextWeatheringTick = -1L;
                     this.entityData.set(DATA_WEATHER_STATE, weatherState.previous(), true);
                     itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
-                    return InteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS_SERVER;
                 }
             }
 
@@ -293,7 +295,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
             copperGolemStatueBlockEntity.createStatue(this);
             this.dropPreservedEquipment(serverLevel);
             this.discard();
-            serverLevel.playSound(null, this.blockPosition(), SoundEvents.COPPER_GOLEM_BECOME_STATUE, SoundSource.BLOCKS);
+            this.playSound(SoundEvents.COPPER_GOLEM_BECOME_STATUE);
         }
     }
 
@@ -349,9 +351,9 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
         }
     }
 
-    public void spawn(LevelAccessor levelAccessor, WeatheringCopper.WeatherState weatherState) {
+    public void spawn(WeatheringCopper.WeatherState weatherState) {
         this.setWeatherState(weatherState);
-        this.playSpawnSound(levelAccessor);
+        this.playSpawnSound();
         this.getBrain().setMemory(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS, 60);
     }
 
@@ -363,16 +365,18 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
         EntitySpawnReason entitySpawnReason,
         @Nullable SpawnGroupData spawnGroupData
     ) {
-        this.playSpawnSound(serverLevelAccessor);
+        this.playSpawnSound();
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 
-    public void playSpawnSound(LevelAccessor levelAccessor) {
-        levelAccessor.playSound(null, this.blockPosition(), SoundEvents.COPPER_GOLEM_SPAWN, SoundSource.NEUTRAL);
+    public void playSpawnSound() {
+        this.playSound(SoundEvents.COPPER_GOLEM_SPAWN);
     }
 
     private void playHeadSpinSound() {
-        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), this.getSpinHeadSound(), this.getSoundSource(), 1.0F, 1.0F, false);
+        if (!this.isSilent()) {
+            this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), this.getSpinHeadSound(), this.getSoundSource(), 1.0F, 1.0F, false);
+        }
     }
 
     @Override
@@ -401,7 +405,15 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
 
     @Override
     public boolean hasContainerOpen(ContainerOpenersCounter containerOpenersCounter, BlockPos blockPos) {
-        return this.openedChestPos != null && this.openedChestPos.equals(blockPos);
+        if (this.openedChestPos == null) {
+            return false;
+        }
+
+        BlockState blockState = this.level().getBlockState(this.openedChestPos);
+        return this.openedChestPos.equals(blockPos)
+            || blockState.getBlock() instanceof ChestBlock
+                && blockState.getValue(ChestBlock.TYPE) != ChestType.SINGLE
+                && ChestBlock.getConnectedBlockPos(this.openedChestPos, blockState).equals(blockPos);
     }
 
     @Override

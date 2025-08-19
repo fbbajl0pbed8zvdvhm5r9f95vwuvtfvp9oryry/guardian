@@ -182,7 +182,7 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         ) {
             if (!itemDisplayEntityRenderState.item.isEmpty()) {
                 poseStack.mulPose(Axis.YP.rotation((float) Math.PI));
-                submitNodeCollector.submitItem(poseStack, itemDisplayEntityRenderState.item, i, OverlayTexture.NO_OVERLAY);
+                itemDisplayEntityRenderState.item.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
             }
         }
     }
@@ -266,7 +266,16 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
                     case CENTER -> n / 2.0F - cachedLine.width() / 2.0F;
                 };
                 submitNodeCollector.submitText(
-                    poseStack, p, h, cachedLine.contents(), bl3, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET, i, c << 24 | 16777215, 0
+                    poseStack,
+                    p,
+                    h,
+                    cachedLine.contents(),
+                    bl3,
+                    bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
+                    i,
+                    c << 24 | 16777215,
+                    0,
+                    0
                 );
                 h += m;
             }

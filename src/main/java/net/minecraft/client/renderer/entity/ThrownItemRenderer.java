@@ -38,7 +38,7 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
         poseStack.pushPose();
         poseStack.scale(this.scale, this.scale, this.scale);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        submitNodeCollector.submitItem(poseStack, thrownItemRenderState.item, thrownItemRenderState.lightCoords, OverlayTexture.NO_OVERLAY);
+        thrownItemRenderState.item.submit(poseStack, submitNodeCollector, thrownItemRenderState.lightCoords, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
         super.submit(thrownItemRenderState, poseStack, submitNodeCollector);
     }

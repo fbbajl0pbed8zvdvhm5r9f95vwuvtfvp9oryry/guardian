@@ -5,12 +5,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.layouts.EqualSpacingLayout;
-import net.minecraft.client.gui.layouts.FrameLayout;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -30,11 +28,10 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class JoinMultiplayerScreen extends Screen {
-    public static final int BUTTON_ROW_WIDTH = 308;
-    public static final int TOP_ROW_BUTTON_WIDTH = 100;
-    public static final int LOWER_ROW_BUTTON_WIDTH = 74;
-    public static final int FOOTER_HEIGHT = 64;
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int TOP_ROW_BUTTON_WIDTH = 100;
+    private static final int LOWER_ROW_BUTTON_WIDTH = 74;
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 33, 60);
     private final ServerStatusPinger pinger = new ServerStatusPinger();
     private final Screen lastScreen;
     protected ServerSelectionList serverSelectionList;
@@ -46,7 +43,6 @@ public class JoinMultiplayerScreen extends Screen {
     private LanServerDetection.LanServerList lanServerList;
     @Nullable
     private LanServerDetection.LanServerDetector lanServerDetector;
-    private boolean initedOnce;
 
     public JoinMultiplayerScreen(Screen screen) {
         super(Component.translatable("multiplayer.title"));
@@ -55,38 +51,37 @@ public class JoinMultiplayerScreen extends Screen {
 
     @Override
     protected void init() {
-        if (this.initedOnce) {
-            this.serverSelectionList.setRectangle(this.width, this.height - 64 - 32, 0, 32);
-        } else {
-            this.initedOnce = true;
-            this.servers = new ServerList(this.minecraft);
-            this.servers.load();
-            this.lanServerList = new LanServerDetection.LanServerList();
+        this.layout.addTitleHeader(this.title, this.font);
+        this.servers = new ServerList(this.minecraft);
+        this.servers.load();
+        this.lanServerList = new LanServerDetection.LanServerList();
 
-            try {
-                this.lanServerDetector = new LanServerDetection.LanServerDetector(this.lanServerList);
-                this.lanServerDetector.start();
-            } catch (Exception exception) {
-                LOGGER.warn("Unable to start LAN server detection: {}", exception.getMessage());
-            }
-
-            this.serverSelectionList = new ServerSelectionList(this, this.minecraft, this.width, this.height - 64 - 32, 32, 36);
-            this.serverSelectionList.updateOnlineServers(this.servers);
+        try {
+            this.lanServerDetector = new LanServerDetection.LanServerDetector(this.lanServerList);
+            this.lanServerDetector.start();
+        } catch (Exception exception) {
+            LOGGER.warn("Unable to start LAN server detection: {}", exception.getMessage());
         }
 
-        this.addRenderableWidget(this.serverSelectionList);
-        this.selectButton = this.addRenderableWidget(
-            Button.builder(Component.translatable("selectServer.select"), buttonx -> this.joinSelectedServer()).width(100).build()
+        this.serverSelectionList = this.layout
+            .addToContents(new ServerSelectionList(this, this.minecraft, this.width, this.layout.getContentHeight(), this.layout.getHeaderHeight(), 36));
+        this.serverSelectionList.updateOnlineServers(this.servers);
+        LinearLayout linearLayout = this.layout.addToFooter(LinearLayout.vertical().spacing(4));
+        linearLayout.defaultCellSetting().alignHorizontallyCenter();
+        LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal().spacing(4));
+        LinearLayout linearLayout3 = linearLayout.addChild(LinearLayout.horizontal().spacing(4));
+        this.selectButton = linearLayout2.addChild(
+            Button.builder(Component.translatable("selectServer.select"), button -> this.joinSelectedServer()).width(100).build()
         );
-        Button button = this.addRenderableWidget(Button.builder(Component.translatable("selectServer.direct"), buttonx -> {
+        linearLayout2.addChild(Button.builder(Component.translatable("selectServer.direct"), button -> {
             this.editingServer = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
             this.minecraft.setScreen(new DirectJoinServerScreen(this, this::directJoinCallback, this.editingServer));
         }).width(100).build());
-        Button button2 = this.addRenderableWidget(Button.builder(Component.translatable("selectServer.add"), buttonx -> {
+        linearLayout2.addChild(Button.builder(Component.translatable("selectServer.add"), button -> {
             this.editingServer = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
             this.minecraft.setScreen(new EditServerScreen(this, this::addServerCallback, this.editingServer));
         }).width(100).build());
-        this.editButton = this.addRenderableWidget(Button.builder(Component.translatable("selectServer.edit"), buttonx -> {
+        this.editButton = linearLayout3.addChild(Button.builder(Component.translatable("selectServer.edit"), button -> {
             ServerSelectionList.Entry entry = this.serverSelectionList.getSelected();
             if (entry instanceof ServerSelectionList.OnlineServerEntry) {
                 ServerData serverData = ((ServerSelectionList.OnlineServerEntry)entry).getServerData();
@@ -95,7 +90,7 @@ public class JoinMultiplayerScreen extends Screen {
                 this.minecraft.setScreen(new EditServerScreen(this, this::editServerCallback, this.editingServer));
             }
         }).width(74).build());
-        this.deleteButton = this.addRenderableWidget(Button.builder(Component.translatable("selectServer.delete"), buttonx -> {
+        this.deleteButton = linearLayout3.addChild(Button.builder(Component.translatable("selectServer.delete"), button -> {
             ServerSelectionList.Entry entry = this.serverSelectionList.getSelected();
             if (entry instanceof ServerSelectionList.OnlineServerEntry) {
                 String string = ((ServerSelectionList.OnlineServerEntry)entry).getServerData().name;
@@ -108,24 +103,21 @@ public class JoinMultiplayerScreen extends Screen {
                 }
             }
         }).width(74).build());
-        Button button3 = this.addRenderableWidget(
-            Button.builder(Component.translatable("selectServer.refresh"), buttonx -> this.refreshServerList()).width(74).build()
-        );
-        Button button4 = this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, buttonx -> this.onClose()).width(74).build());
-        LinearLayout linearLayout = LinearLayout.vertical();
-        EqualSpacingLayout equalSpacingLayout = linearLayout.addChild(new EqualSpacingLayout(308, 20, EqualSpacingLayout.Orientation.HORIZONTAL));
-        equalSpacingLayout.addChild(this.selectButton);
-        equalSpacingLayout.addChild(button);
-        equalSpacingLayout.addChild(button2);
-        linearLayout.addChild(SpacerElement.height(4));
-        EqualSpacingLayout equalSpacingLayout2 = linearLayout.addChild(new EqualSpacingLayout(308, 20, EqualSpacingLayout.Orientation.HORIZONTAL));
-        equalSpacingLayout2.addChild(this.editButton);
-        equalSpacingLayout2.addChild(this.deleteButton);
-        equalSpacingLayout2.addChild(button3);
-        equalSpacingLayout2.addChild(button4);
-        linearLayout.arrangeElements();
-        FrameLayout.centerInRectangle(linearLayout, 0, this.height - 64, this.width, 64);
+        linearLayout3.addChild(Button.builder(Component.translatable("selectServer.refresh"), button -> this.refreshServerList()).width(74).build());
+        linearLayout3.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).width(74).build());
+        this.layout.visitWidgets(guiEventListener -> {
+            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        });
+        this.repositionElements();
         this.onSelectedChange();
+    }
+
+    @Override
+    protected void repositionElements() {
+        this.layout.arrangeElements();
+        if (this.serverSelectionList != null) {
+            this.serverSelectionList.updateSize(this.width, this.layout);
+        }
     }
 
     @Override
@@ -222,29 +214,15 @@ public class JoinMultiplayerScreen extends Screen {
     public boolean keyPressed(int i, int j, int k) {
         if (super.keyPressed(i, j, k)) {
             return true;
-        }
-
-        if (i == 294) {
+        } else if (i == 294) {
             this.refreshServerList();
             return true;
-        }
-
-        if (this.serverSelectionList.getSelected() != null) {
-            if (CommonInputs.selected(i)) {
-                this.joinSelectedServer();
-                return true;
-            } else {
-                return this.serverSelectionList.keyPressed(i, j, k);
-            }
+        } else if (this.serverSelectionList.getSelected() != null && CommonInputs.selected(i)) {
+            this.joinSelectedServer();
+            return true;
         } else {
             return false;
         }
-    }
-
-    @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, -1);
     }
 
     public void joinSelectedServer() {
@@ -259,11 +237,6 @@ public class JoinMultiplayerScreen extends Screen {
 
     private void join(ServerData serverData) {
         ConnectScreen.startConnecting(this, this.minecraft, ServerAddress.parseString(serverData.ip), serverData, false, null);
-    }
-
-    public void setSelected(ServerSelectionList.Entry entry) {
-        this.serverSelectionList.setSelected(entry);
-        this.onSelectedChange();
     }
 
     protected void onSelectedChange() {

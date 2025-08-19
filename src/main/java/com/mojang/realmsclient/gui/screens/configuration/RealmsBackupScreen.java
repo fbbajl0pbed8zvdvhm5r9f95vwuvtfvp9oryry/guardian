@@ -282,33 +282,33 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            int p = j + m / 2;
-            int q = p - 9 - 2;
-            int r = p + 2;
-            int s = this.backup.isUploadedVersion() ? -8388737 : -1;
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            int k = this.getContentYMiddle();
+            int l = k - 9 - 2;
+            int m = k + 2;
+            int n = this.backup.isUploadedVersion() ? -8388737 : -1;
             guiGraphics.drawString(
                 RealmsBackupScreen.this.font,
                 Component.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentationFromInstant(this.backup.lastModifiedDate)),
-                k,
-                q,
-                s
+                this.getContentX(),
+                l,
+                n
             );
-            guiGraphics.drawString(RealmsBackupScreen.this.font, this.getMediumDatePresentation(this.backup.lastModifiedDate), k, r, -11776948);
-            int t = 0;
-            int u = j + m / 2 - 10;
+            guiGraphics.drawString(RealmsBackupScreen.this.font, this.getMediumDatePresentation(this.backup.lastModifiedDate), this.getContentX(), m, -11776948);
+            int o = 0;
+            int p = this.getContentYMiddle() - 10;
             if (this.restoreButton != null) {
-                t += this.restoreButton.getWidth() + 8;
-                this.restoreButton.setX(k + l - t);
-                this.restoreButton.setY(u);
-                this.restoreButton.render(guiGraphics, n, o, f);
+                o += this.restoreButton.getWidth() + 8;
+                this.restoreButton.setX(this.getContentRight() - o);
+                this.restoreButton.setY(p);
+                this.restoreButton.render(guiGraphics, i, j, f);
             }
 
             if (this.changesButton != null) {
-                t += this.changesButton.getWidth() + 8;
-                this.changesButton.setX(k + l - t);
-                this.changesButton.setY(u);
-                this.changesButton.render(guiGraphics, n, o, f);
+                o += this.changesButton.getWidth() + 8;
+                this.changesButton.setX(this.getContentRight() - o);
+                this.changesButton.setY(p);
+                this.changesButton.render(guiGraphics, i, j, f);
             }
         }
 

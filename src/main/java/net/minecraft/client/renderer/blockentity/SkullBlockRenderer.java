@@ -2,23 +2,22 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PiglinHeadModel;
 import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.dragon.DragonHeadModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.Direction;
@@ -44,6 +43,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         hashMap.put(SkullBlock.Types.PIGLIN, ResourceLocation.withDefaultNamespace("textures/entity/piglin/piglin.png"));
         hashMap.put(SkullBlock.Types.PLAYER, DefaultPlayerSkin.getDefaultTexture());
     });
+    private final PlayerSkinRenderCache playerSkinRenderCache;
 
     @Nullable
     public static SkullModelBase createModel(EntityModelSet entityModelSet, SkullBlock.Type type) {
@@ -64,10 +64,20 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
 
     public SkullBlockRenderer(BlockEntityRendererProvider.Context context) {
         EntityModelSet entityModelSet = context.entityModelSet();
+        this.playerSkinRenderCache = context.playerSkinRenderCache();
         this.modelByType = Util.memoize(type -> createModel(entityModelSet, type));
     }
 
-    public void render(SkullBlockEntity skullBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
+    public void submit(
+        SkullBlockEntity skullBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
+    ) {
         float g = skullBlockEntity.getAnimation(f);
         BlockState blockState = skullBlockEntity.getBlockState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
@@ -76,19 +86,20 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         float h = RotationSegment.convertToDegrees(k);
         SkullBlock.Type type = ((AbstractSkullBlock)blockState.getBlock()).getType();
         SkullModelBase skullModelBase = this.modelByType.apply(type);
-        RenderType renderType = getRenderType(type, skullBlockEntity.getOwnerProfile());
-        renderSkull(direction, h, g, poseStack, multiBufferSource, i, skullModelBase, renderType);
+        RenderType renderType = this.resolveSkullRenderType(type, skullBlockEntity);
+        submitSkull(direction, h, g, poseStack, submitNodeCollector, i, skullModelBase, renderType, 0);
     }
 
-    public static void renderSkull(
+    public static void submitSkull(
         @Nullable Direction direction,
         float f,
         float g,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         int i,
         SkullModelBase skullModelBase,
-        RenderType renderType
+        RenderType renderType,
+        int j
     ) {
         poseStack.pushPose();
         if (direction == null) {
@@ -99,32 +110,22 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
         SkullModelBase.State state = new SkullModelBase.State();
         state.animationPos = g;
         state.yRot = f;
-        skullModelBase.setupAnim(state);
-        skullModelBase.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
+        submitNodeCollector.submitModel(skullModelBase, state, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, j, null);
         poseStack.popPose();
     }
 
-    public static void submitSkull(
-        float f, float g, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, SkullModelBase skullModelBase, RenderType renderType, int j
-    ) {
-        poseStack.pushPose();
-        poseStack.translate(0.5F, 0.0F, 0.5F);
-        poseStack.scale(-1.0F, -1.0F, 1.0F);
-        SkullModelBase.State state = new SkullModelBase.State();
-        state.animationPos = g;
-        state.yRot = f;
-        submitNodeCollector.submitModel(skullModelBase, state, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, j);
-        poseStack.popPose();
-    }
+    private RenderType resolveSkullRenderType(SkullBlock.Type type, SkullBlockEntity skullBlockEntity) {
+        if (type == SkullBlock.Types.PLAYER) {
+            ResolvableProfile resolvableProfile = skullBlockEntity.getOwnerProfile();
+            if (resolvableProfile != null) {
+                return this.playerSkinRenderCache.getOrDefault(resolvableProfile).renderType();
+            }
+        }
 
-    public static RenderType getRenderType(SkullBlock.Type type, @Nullable ResolvableProfile resolvableProfile) {
-        return type == SkullBlock.Types.PLAYER && resolvableProfile != null
-            ? getPlayerSkinRenderType(Minecraft.getInstance().getSkinManager().getInsecureSkin(resolvableProfile.gameProfile()).texture())
-            : getSkullRenderType(type, null);
+        return getSkullRenderType(type, null);
     }
 
     public static RenderType getSkullRenderType(SkullBlock.Type type, @Nullable ResourceLocation resourceLocation) {

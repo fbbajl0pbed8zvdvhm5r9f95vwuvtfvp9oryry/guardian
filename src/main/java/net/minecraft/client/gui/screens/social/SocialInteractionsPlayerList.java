@@ -102,7 +102,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
                             this.socialInteractionsScreen,
                             gameProfile.getId(),
                             gameProfile.getName(),
-                            this.minecraft.getSkinManager().lookupInsecure(gameProfile),
+                            this.minecraft.getSkinManager().createLookup(gameProfile, true),
                             true
                         );
                         playerEntryx.setRemoved(true);

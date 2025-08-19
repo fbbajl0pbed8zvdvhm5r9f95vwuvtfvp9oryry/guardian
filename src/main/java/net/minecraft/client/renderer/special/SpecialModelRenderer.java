@@ -7,7 +7,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +16,9 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public interface SpecialModelRenderer<T> {
-    void render(@Nullable T object, ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl);
+    void submit(
+        @Nullable T object, ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl
+    );
 
     void getExtents(Set<Vector3f> set);
 
@@ -28,8 +31,11 @@ public interface SpecialModelRenderer<T> {
 
         MaterialSet materials();
 
+        PlayerSkinRenderCache playerSkinRenderCache();
+
         @Environment(EnvType.CLIENT)
-        record Simple(EntityModelSet entityModelSet, MaterialSet materials) implements SpecialModelRenderer.BakingContext {
+        record Simple(EntityModelSet entityModelSet, MaterialSet materials, PlayerSkinRenderCache playerSkinRenderCache)
+            implements SpecialModelRenderer.BakingContext {
         }
     }
 

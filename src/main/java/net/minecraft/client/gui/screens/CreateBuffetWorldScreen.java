@@ -122,8 +122,8 @@ public class CreateBuffetWorldScreen extends Screen {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                guiGraphics.drawString(CreateBuffetWorldScreen.this.font, this.name, k + 5, j + 2, -1);
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                guiGraphics.drawString(CreateBuffetWorldScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, -1);
             }
 
             @Override

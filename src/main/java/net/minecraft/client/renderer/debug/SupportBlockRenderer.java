@@ -84,7 +84,7 @@ public class SupportBlockRenderer implements DebugRenderer.SimpleDebugRenderer {
         double n = k + 1.0 + 4.0 * g;
         double o = l + 1.0 + 4.0 * g;
         double p = m + 1.0 + 4.0 * g;
-        ShapeRenderer.renderLineBox(poseStack, multiBufferSource.getBuffer(RenderType.lines()), k, l, m, n, o, p, h, i, j, 0.4F);
+        ShapeRenderer.renderLineBox(poseStack.last(), multiBufferSource.getBuffer(RenderType.lines()), k, l, m, n, o, p, h, i, j, 0.4F);
         DebugRenderer.renderVoxelShape(
             poseStack,
             multiBufferSource.getBuffer(RenderType.lines()),

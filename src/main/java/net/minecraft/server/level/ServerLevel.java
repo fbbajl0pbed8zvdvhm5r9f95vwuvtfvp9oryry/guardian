@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -1274,6 +1275,32 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     @Override
     public Entity getEntity(int i) {
         return this.getEntities().get(i);
+    }
+
+    @Nullable
+    @Override
+    public Entity getEntityInAnyDimension(UUID uUID) {
+        Entity entity = this.getEntity(uUID);
+        if (entity != null) {
+            return entity;
+        }
+
+        for (ServerLevel serverLevel : this.getServer().getAllLevels()) {
+            if (serverLevel != this) {
+                Entity entity2 = serverLevel.getEntity(uUID);
+                if (entity2 != null) {
+                    return entity2;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    @Nullable
+    @Override
+    public Player getPlayerInAnyDimension(UUID uUID) {
+        return this.getServer().getPlayerList().getPlayer(uUID);
     }
 
     @Deprecated

@@ -24,10 +24,6 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         super(minecraft, i, j, k, l);
     }
 
-    public ContainerObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
-        super(minecraft, i, j, k, l, m);
-    }
-
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
@@ -94,7 +90,7 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
     }
 
     @Override
-    protected boolean isSelectedItem(int i) {
+    protected boolean entriesCanBeSelected() {
         return false;
     }
 

@@ -37,6 +37,11 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     @Override
     protected void init() {
         super.init();
+        this.enableControls(false);
+    }
+
+    @Override
+    protected void addExtraControls() {
         this.modeButton = this.addRenderableWidget(
             CycleButton.<CommandBlockEntity.Mode>builder(mode -> {
                     return switch (mode) {
@@ -64,7 +69,6 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
                     this.width / 2 + 50 + 4, 165, 100, 20, Component.translatable("advMode.triggering"), (cycleButton, boolean_) -> this.autoexec = boolean_
                 )
         );
-        this.enableControls(false);
     }
 
     private void enableControls(boolean bl) {

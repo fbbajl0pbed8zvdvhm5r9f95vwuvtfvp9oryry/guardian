@@ -5475,7 +5475,6 @@ public class Blocks {
     );
     public static final Block FLETCHING_TABLE = register(
         "fletching_table",
-        FletchingTableBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).ignitedByLava()
     );
     public static final Block GRINDSTONE = register(
@@ -6560,12 +6559,7 @@ public class Blocks {
         properties -> new WeatheringCopperChestBlock(
             WeatheringCopper.WeatherState.UNAFFECTED, SoundEvents.COPPER_CHEST_OPEN, SoundEvents.COPPER_CHEST_CLOSE, properties
         ),
-        BlockBehaviour.Properties.of()
-            .mapColor(COPPER_BLOCK.defaultMapColor())
-            .strength(3.0F, 6.0F)
-            .explosionResistance(2.5F)
-            .sound(SoundType.COPPER)
-            .requiresCorrectToolForDrops()
+        BlockBehaviour.Properties.of().mapColor(COPPER_BLOCK.defaultMapColor()).strength(3.0F, 6.0F).sound(SoundType.COPPER).requiresCorrectToolForDrops()
     );
     public static final Block EXPOSED_COPPER_CHEST = register(
         "exposed_copper_chest",

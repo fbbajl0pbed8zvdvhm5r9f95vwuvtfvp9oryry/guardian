@@ -106,8 +106,7 @@ public class CreateWorldScreen extends Screen {
     private boolean recreated;
     private final DirectoryValidator packValidator;
     private final CreateWorldCallback createWorldCallback;
-    @Nullable
-    private final Screen lastScreen;
+    private final Runnable onClose;
     @Nullable
     private Path tempDataPackDir;
     @Nullable
@@ -115,25 +114,25 @@ public class CreateWorldScreen extends Screen {
     @Nullable
     private TabNavigationBar tabNavigationBar;
 
-    public static void openFresh(Minecraft minecraft, @Nullable Screen screen) {
+    public static void openFresh(Minecraft minecraft, Runnable runnable) {
         openFresh(
             minecraft,
-            screen,
+            runnable,
             (createWorldScreen, layeredRegistryAccess, primaryLevelData, path) -> createWorldScreen.createNewWorld(layeredRegistryAccess, primaryLevelData)
         );
     }
 
-    public static void openFresh(Minecraft minecraft, @Nullable Screen screen, CreateWorldCallback createWorldCallback) {
+    public static void openFresh(Minecraft minecraft, Runnable runnable, CreateWorldCallback createWorldCallback) {
         WorldCreationContextMapper worldCreationContextMapper = (reloadableServerResources, layeredRegistryAccess, dataPackReloadCookie) -> new WorldCreationContext(
             dataPackReloadCookie.worldGenSettings(), layeredRegistryAccess, reloadableServerResources, dataPackReloadCookie.dataConfiguration()
         );
         Function<WorldLoader.DataLoadContext, WorldGenSettings> function = dataLoadContext -> new WorldGenSettings(
             WorldOptions.defaultWithRandomSeed(), WorldPresets.createNormalWorldDimensions(dataLoadContext.datapackWorldgen())
         );
-        openCreateWorldScreen(minecraft, screen, function, worldCreationContextMapper, WorldPresets.NORMAL, createWorldCallback);
+        openCreateWorldScreen(minecraft, runnable, function, worldCreationContextMapper, WorldPresets.NORMAL, createWorldCallback);
     }
 
-    public static void testWorld(Minecraft minecraft, @Nullable Screen screen) {
+    public static void testWorld(Minecraft minecraft, Runnable runnable) {
         WorldCreationContextMapper worldCreationContextMapper = (reloadableServerResources, layeredRegistryAccess, dataPackReloadCookie) -> new WorldCreationContext(
             dataPackReloadCookie.worldGenSettings().options(),
             dataPackReloadCookie.worldGenSettings().dimensions(),
@@ -151,7 +150,7 @@ public class CreateWorldScreen extends Screen {
         );
         openCreateWorldScreen(
             minecraft,
-            screen,
+            runnable,
             function,
             worldCreationContextMapper,
             WorldPresets.FLAT,
@@ -161,7 +160,7 @@ public class CreateWorldScreen extends Screen {
 
     private static void openCreateWorldScreen(
         Minecraft minecraft,
-        @Nullable Screen screen,
+        Runnable runnable,
         Function<WorldLoader.DataLoadContext, WorldGenSettings> function,
         WorldCreationContextMapper worldCreationContextMapper,
         ResourceKey<WorldPreset> resourceKey,
@@ -187,16 +186,16 @@ public class CreateWorldScreen extends Screen {
         );
         minecraft.managedBlock(completableFuture::isDone);
         minecraft.setScreen(
-            new CreateWorldScreen(minecraft, screen, completableFuture.join(), Optional.of(resourceKey), OptionalLong.empty(), createWorldCallback)
+            new CreateWorldScreen(minecraft, runnable, completableFuture.join(), Optional.of(resourceKey), OptionalLong.empty(), createWorldCallback)
         );
     }
 
     public static CreateWorldScreen createFromExisting(
-        Minecraft minecraft, @Nullable Screen screen, LevelSettings levelSettings, WorldCreationContext worldCreationContext, @Nullable Path path
+        Minecraft minecraft, Runnable runnable, LevelSettings levelSettings, WorldCreationContext worldCreationContext, @Nullable Path path
     ) {
         CreateWorldScreen createWorldScreen = new CreateWorldScreen(
             minecraft,
-            screen,
+            runnable,
             worldCreationContext,
             WorldPresets.fromSettings(worldCreationContext.selectedDimensions()),
             OptionalLong.of(worldCreationContext.options().seed()),
@@ -221,14 +220,14 @@ public class CreateWorldScreen extends Screen {
 
     private CreateWorldScreen(
         Minecraft minecraft,
-        @Nullable Screen screen,
+        Runnable runnable,
         WorldCreationContext worldCreationContext,
         Optional<ResourceKey<WorldPreset>> optional,
         OptionalLong optionalLong,
         CreateWorldCallback createWorldCallback
     ) {
         super(Component.translatable("selectWorld.create"));
-        this.lastScreen = screen;
+        this.onClose = runnable;
         this.packValidator = minecraft.directoryValidator();
         this.createWorldCallback = createWorldCallback;
         this.uiState = new WorldCreationUiState(minecraft.getLevelSource().getBaseDir(), worldCreationContext, optional, optionalLong);
@@ -274,7 +273,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private static void queueLoadScreen(Minecraft minecraft, Component component) {
-        minecraft.forceSetScreen(new GenericMessageScreen(component));
+        minecraft.setScreenAndShow(new GenericMessageScreen(component));
     }
 
     private void onCreate() {
@@ -362,7 +361,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     public void popScreen() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.onClose.run();
         this.removeTempDataPackDir();
     }
 
@@ -447,7 +446,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void applyNewPackConfig(PackRepository packRepository, WorldDataConfiguration worldDataConfiguration, Consumer<WorldDataConfiguration> consumer) {
-        this.minecraft.forceSetScreen(new GenericMessageScreen(Component.translatable("dataPack.validation.working")));
+        this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("dataPack.validation.working")));
         WorldLoader.InitConfig initConfig = createDefaultLoadConfig(packRepository, worldDataConfiguration);
         WorldLoader.<DataPackReloadCookie, WorldCreationContext>load(
                 initConfig,

@@ -170,8 +170,8 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     @Override
-    protected void onDeflection(@Nullable Entity entity, boolean bl) {
-        super.onDeflection(entity, bl);
+    protected void onDeflection(boolean bl) {
+        super.onDeflection(bl);
         if (bl) {
             this.accelerationPower = 0.1;
         } else {

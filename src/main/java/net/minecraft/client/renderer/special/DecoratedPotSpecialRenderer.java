@@ -7,7 +7,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.DecoratedPotRenderer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -28,16 +28,16 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
         return itemStack.get(DataComponents.POT_DECORATIONS);
     }
 
-    public void render(
+    public void submit(
         @Nullable PotDecorations potDecorations,
         ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         int i,
         int j,
         boolean bl
     ) {
-        this.decoratedPotRenderer.renderInHand(poseStack, multiBufferSource, i, j, Objects.requireNonNullElse(potDecorations, PotDecorations.EMPTY));
+        this.decoratedPotRenderer.submit(poseStack, submitNodeCollector, i, j, Objects.requireNonNullElse(potDecorations, PotDecorations.EMPTY));
     }
 
     @Override

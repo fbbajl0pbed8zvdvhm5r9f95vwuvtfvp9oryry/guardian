@@ -27,22 +27,33 @@ public class SlimeOuterLayer extends RenderLayer<SlimeRenderState, SlimeModel> {
         if (!slimeRenderState.isInvisible || bl) {
             int j = LivingEntityRenderer.getOverlayCoords(slimeRenderState, 0.0F);
             if (bl) {
-                submitNodeCollector.submitModel(
-                    this.model, slimeRenderState, poseStack, RenderType.outline(SlimeRenderer.SLIME_LOCATION), i, j, -1, null, slimeRenderState.outlineColor, 1
-                );
+                submitNodeCollector.order(1)
+                    .submitModel(
+                        this.model,
+                        slimeRenderState,
+                        poseStack,
+                        RenderType.outline(SlimeRenderer.SLIME_LOCATION),
+                        i,
+                        j,
+                        -1,
+                        null,
+                        slimeRenderState.outlineColor,
+                        null
+                    );
             } else {
-                submitNodeCollector.submitModel(
-                    this.model,
-                    slimeRenderState,
-                    poseStack,
-                    RenderType.entityTranslucent(SlimeRenderer.SLIME_LOCATION),
-                    i,
-                    j,
-                    -1,
-                    null,
-                    slimeRenderState.outlineColor,
-                    1
-                );
+                submitNodeCollector.order(1)
+                    .submitModel(
+                        this.model,
+                        slimeRenderState,
+                        poseStack,
+                        RenderType.entityTranslucent(SlimeRenderer.SLIME_LOCATION),
+                        i,
+                        j,
+                        -1,
+                        null,
+                        slimeRenderState.outlineColor,
+                        null
+                    );
             }
         }
     }

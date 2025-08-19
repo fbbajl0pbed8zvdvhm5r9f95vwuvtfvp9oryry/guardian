@@ -24,18 +24,19 @@ public class WolfCollarLayer extends RenderLayer<WolfRenderState, WolfModel> {
         DyeColor dyeColor = wolfRenderState.collarColor;
         if (dyeColor != null && !wolfRenderState.isInvisible) {
             int j = dyeColor.getTextureDiffuseColor();
-            submitNodeCollector.submitModel(
-                this.getParentModel(),
-                wolfRenderState,
-                poseStack,
-                RenderType.entityCutoutNoCull(WOLF_COLLAR_LOCATION),
-                i,
-                OverlayTexture.NO_OVERLAY,
-                j,
-                null,
-                wolfRenderState.outlineColor,
-                1
-            );
+            submitNodeCollector.order(1)
+                .submitModel(
+                    this.getParentModel(),
+                    wolfRenderState,
+                    poseStack,
+                    RenderType.entityCutoutNoCull(WOLF_COLLAR_LOCATION),
+                    i,
+                    OverlayTexture.NO_OVERLAY,
+                    j,
+                    null,
+                    wolfRenderState.outlineColor,
+                    null
+                );
         }
     }
 }

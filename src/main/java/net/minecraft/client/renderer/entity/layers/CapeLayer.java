@@ -60,7 +60,8 @@ public class CapeLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
                         RenderType.entitySolid(playerSkin.capeTexture()),
                         i,
                         OverlayTexture.NO_OVERLAY,
-                        playerRenderState.outlineColor
+                        playerRenderState.outlineColor,
+                        null
                     );
                     poseStack.popPose();
                 }

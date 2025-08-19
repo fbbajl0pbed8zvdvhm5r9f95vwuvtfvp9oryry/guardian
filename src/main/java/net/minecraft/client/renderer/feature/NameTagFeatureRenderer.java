@@ -5,14 +5,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 
 @Environment(EnvType.CLIENT)
 public class NameTagFeatureRenderer {
-    public void render(SubmitNodeStorage submitNodeStorage, MultiBufferSource.BufferSource bufferSource, Font font) {
-        submitNodeStorage.getNameTagSubmitsSeethrough().sort(Comparator.comparing(SubmitNodeStorage.NameTagSubmit::distanceToCameraSq).reversed());
+    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource, Font font) {
+        submitNodeCollection.getNameTagSubmitsSeethrough().sort(Comparator.comparing(SubmitNodeStorage.NameTagSubmit::distanceToCameraSq).reversed());
 
-        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit : submitNodeStorage.getNameTagSubmitsSeethrough()) {
+        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit : submitNodeCollection.getNameTagSubmitsSeethrough()) {
             font.drawInBatch(
                 nameTagSubmit.text(),
                 nameTagSubmit.x(),
@@ -27,7 +28,7 @@ public class NameTagFeatureRenderer {
             );
         }
 
-        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit2 : submitNodeStorage.getNameTagSubmitsNormal()) {
+        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit2 : submitNodeCollection.getNameTagSubmitsNormal()) {
             font.drawInBatch(
                 nameTagSubmit2.text(),
                 nameTagSubmit2.x(),

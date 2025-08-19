@@ -18,6 +18,7 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MapRenderer;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -55,6 +56,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     public final Options options;
     private final Supplier<EntityModelSet> entityModels;
     private final EquipmentAssetManager equipmentAssets;
+    private final PlayerSkinRenderCache playerSkinRenderCache;
 
     public <E extends Entity> int getPackedLightCoords(E entity, float f) {
         return this.getRenderer(entity).getPackedLightCoords(entity, f);
@@ -71,12 +73,14 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         Font font,
         Options options,
         Supplier<EntityModelSet> supplier,
-        EquipmentAssetManager equipmentAssetManager
+        EquipmentAssetManager equipmentAssetManager,
+        PlayerSkinRenderCache playerSkinRenderCache
     ) {
         this.textureManager = textureManager;
         this.itemModelResolver = itemModelResolver;
         this.mapRenderer = mapRenderer;
         this.atlasManager = atlasManager;
+        this.playerSkinRenderCache = playerSkinRenderCache;
         this.itemInHandRenderer = new ItemInHandRenderer(minecraft, this, itemRenderer, itemModelResolver);
         this.blockRenderDispatcher = blockRenderDispatcher;
         this.font = font;
@@ -215,7 +219,8 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             this.entityModels.get(),
             this.equipmentAssets,
             this.atlasManager,
-            this.font
+            this.font,
+            this.playerSkinRenderCache
         );
         this.renderers = EntityRenderers.createEntityRenderers(context);
         this.playerRenderers = EntityRenderers.createPlayerRenderers(context);

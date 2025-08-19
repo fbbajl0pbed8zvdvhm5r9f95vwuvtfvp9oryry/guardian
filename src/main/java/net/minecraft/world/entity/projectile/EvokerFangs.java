@@ -45,12 +45,12 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     }
 
     public void setOwner(@Nullable LivingEntity livingEntity) {
-        this.owner = livingEntity != null ? new EntityReference<>(livingEntity) : null;
+        this.owner = EntityReference.of(livingEntity);
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        return EntityReference.get(this.owner, this.level(), LivingEntity.class);
+        return EntityReference.getLivingEntity(this.owner, this.level());
     }
 
     @Override

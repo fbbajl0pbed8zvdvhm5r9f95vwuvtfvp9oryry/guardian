@@ -4,12 +4,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
@@ -30,7 +32,16 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
     }
 
     @Override
-    public void render(T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
+    public void submit(
+        T blockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
+    ) {
         long l = blockEntity.getLevel().getGameTime();
         float g = (float)vec3.subtract(blockEntity.getBlockPos().getCenter()).horizontalDistance();
         LocalPlayer localPlayer = Minecraft.getInstance().player;
@@ -40,18 +51,18 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
 
         for (int m = 0; m < list.size(); m++) {
             BeaconBeamOwner.Section section = list.get(m);
-            renderBeaconBeam(poseStack, multiBufferSource, f, h, l, k, m == list.size() - 1 ? 2048 : section.getHeight(), section.getColor());
+            submitBeaconBeam(poseStack, submitNodeCollector, f, h, l, k, m == list.size() - 1 ? 2048 : section.getHeight(), section.getColor());
             k += section.getHeight();
         }
     }
 
-    private static void renderBeaconBeam(PoseStack poseStack, MultiBufferSource multiBufferSource, float f, float g, long l, int i, int j, int k) {
-        renderBeaconBeam(poseStack, multiBufferSource, BEAM_LOCATION, f, 1.0F, l, i, j, k, 0.2F * g, 0.25F * g);
+    private static void submitBeaconBeam(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, float f, float g, long l, int i, int j, int k) {
+        submitBeaconBeam(poseStack, submitNodeCollector, BEAM_LOCATION, f, 1.0F, l, i, j, k, 0.2F * g, 0.25F * g);
     }
 
-    public static void renderBeaconBeam(
+    public static void submitBeaconBeam(
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         ResourceLocation resourceLocation,
         float f,
         float g,
@@ -82,24 +93,10 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         float ab = 1.0F;
         float bb = -1.0F + q;
         float cb = j * g * (0.5F / h) + bb;
-        renderPart(
+        submitNodeCollector.submitCustomGeometry(
             poseStack,
-            multiBufferSource.getBuffer(RenderType.beaconBeam(resourceLocation, false)),
-            k,
-            i,
-            n,
-            0.0F,
-            s,
-            t,
-            0.0F,
-            v,
-            0.0F,
-            0.0F,
-            y,
-            0.0F,
-            1.0F,
-            cb,
-            bb
+            RenderType.beaconBeam(resourceLocation, false),
+            (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, k, i, n, 0.0F, s, t, 0.0F, v, 0.0F, 0.0F, y, 0.0F, 1.0F, cb, bb)
         );
         poseStack.popPose();
         r = -m;
@@ -114,30 +111,16 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         ab = 1.0F;
         bb = -1.0F + q;
         cb = j * g + bb;
-        renderPart(
+        submitNodeCollector.submitCustomGeometry(
             poseStack,
-            multiBufferSource.getBuffer(RenderType.beaconBeam(resourceLocation, true)),
-            ARGB.color(32, k),
-            i,
-            n,
-            r,
-            s,
-            t,
-            u,
-            v,
-            w,
-            x,
-            y,
-            0.0F,
-            1.0F,
-            cb,
-            bb
+            RenderType.beaconBeam(resourceLocation, true),
+            (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, ARGB.color(32, k), i, n, r, s, t, u, v, w, x, y, 0.0F, 1.0F, cb, bb)
         );
         poseStack.popPose();
     }
 
     private static void renderPart(
-        PoseStack poseStack,
+        PoseStack.Pose pose,
         VertexConsumer vertexConsumer,
         int i,
         int j,
@@ -155,7 +138,6 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         float s,
         float t
     ) {
-        PoseStack.Pose pose = poseStack.last();
         renderQuad(pose, vertexConsumer, i, j, k, f, g, h, l, q, r, s, t);
         renderQuad(pose, vertexConsumer, i, j, k, o, p, m, n, q, r, s, t);
         renderQuad(pose, vertexConsumer, i, j, k, h, l, o, p, q, r, s, t);

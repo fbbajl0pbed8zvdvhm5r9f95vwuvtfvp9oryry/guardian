@@ -104,11 +104,14 @@ public class ItemFrame extends HangingEntity {
     protected AABB calculateBoundingBox(BlockPos blockPos, Direction direction) {
         float f = 0.46875F;
         Vec3 vec3 = Vec3.atCenterOf(blockPos).relative(direction, -0.46875);
+        boolean bl = this.hasFramedMap();
+        float g = bl ? 1.0F : 0.75F;
+        float h = bl ? 1.0F : 0.75F;
         Direction.Axis axis = direction.getAxis();
-        double d = axis == Direction.Axis.X ? 0.0625 : 0.75;
-        double e = axis == Direction.Axis.Y ? 0.0625 : 0.75;
-        double g = axis == Direction.Axis.Z ? 0.0625 : 0.75;
-        return AABB.ofSize(vec3, d, e, g);
+        double d = axis == Direction.Axis.X ? 0.0625 : g;
+        double e = axis == Direction.Axis.Y ? 0.0625 : h;
+        double i = axis == Direction.Axis.Z ? 0.0625 : g;
+        return AABB.ofSize(vec3, d, e, i);
     }
 
     @Override
@@ -123,7 +126,13 @@ public class ItemFrame extends HangingEntity {
 
         BlockState blockState = this.level().getBlockState(this.pos.relative(this.getDirection().getOpposite()));
         return blockState.isSolid() || this.getDirection().getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
-            ? this.level().getEntities(this, this.getBoundingBox(), HANGING_ENTITY).isEmpty()
+            ? this.level()
+                .getEntities(
+                    this,
+                    this.getBoundingBox(),
+                    HANGING_ENTITY.and(entity -> !(entity instanceof ItemFrame itemFrame && itemFrame.getDirection() != this.getDirection()))
+                )
+                .isEmpty()
             : false;
     }
 

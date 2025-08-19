@@ -1,8 +1,9 @@
 package net.minecraft.client.gui.font.providers;
 
+import com.mojang.blaze3d.font.GlyphBitmap;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
-import com.mojang.blaze3d.font.SheetGlyphInfo;
+import com.mojang.blaze3d.font.UnbakedGlyph;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -22,7 +23,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
-import net.minecraft.client.gui.font.GlyphStitcher;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -46,7 +46,7 @@ public class BitmapProvider implements GlyphProvider {
 
     @Nullable
     @Override
-    public GlyphInfo.Stitched getGlyph(int i) {
+    public UnbakedGlyph getGlyph(int i) {
         return this.glyphs.get(i);
     }
 
@@ -180,16 +180,17 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements GlyphInfo.Stitched {
+    record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements UnbakedGlyph {
         @Override
-        public float getAdvance() {
-            return this.advance;
+        public GlyphInfo info() {
+            return GlyphInfo.simple(this.advance);
         }
 
         @Override
-        public BakedGlyph bake(GlyphStitcher glyphStitcher) {
-            return glyphStitcher.stitch(
-                new SheetGlyphInfo() {
+        public BakedGlyph bake(UnbakedGlyph.Stitcher stitcher) {
+            return stitcher.stitch(
+                this.info(),
+                new GlyphBitmap() {
                     @Override
                     public float getOversample() {
                         return 1.0F / Glyph.this.scale;

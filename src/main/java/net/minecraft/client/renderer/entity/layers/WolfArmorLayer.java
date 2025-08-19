@@ -71,7 +71,14 @@ public class WolfArmorLayer extends RenderLayer<WolfRenderState, WolfModel> {
         if (level != Crackiness.Level.NONE) {
             ResourceLocation resourceLocation = ARMOR_CRACK_LOCATIONS.get(level);
             submitNodeCollector.submitModel(
-                model, wolfRenderState, poseStack, RenderType.armorTranslucent(resourceLocation), i, OverlayTexture.NO_OVERLAY, wolfRenderState.outlineColor
+                model,
+                wolfRenderState,
+                poseStack,
+                RenderType.armorTranslucent(resourceLocation),
+                i,
+                OverlayTexture.NO_OVERLAY,
+                wolfRenderState.outlineColor,
+                null
             );
         }
     }

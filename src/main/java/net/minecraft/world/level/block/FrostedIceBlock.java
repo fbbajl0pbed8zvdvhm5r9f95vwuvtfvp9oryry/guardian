@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -42,21 +43,26 @@ public class FrostedIceBlock extends IceBlock {
 
     @Override
     protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if ((randomSource.nextInt(3) == 0 || this.fewerNeigboursThan(serverLevel, blockPos, 4))
-            && serverLevel.getMaxLocalRawBrightness(blockPos) > 11 - blockState.getValue(AGE) - blockState.getLightBlock()
-            && this.slightlyMelt(blockState, serverLevel, blockPos)) {
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        if (randomSource.nextInt(3) == 0 || this.fewerNeigboursThan(serverLevel, blockPos, 4)) {
+            int i = serverLevel.dimension() == Level.END
+                ? serverLevel.getBrightness(LightLayer.BLOCK, blockPos)
+                : serverLevel.getMaxLocalRawBrightness(blockPos);
+            if (i > 11 - blockState.getValue(AGE) - blockState.getLightBlock() && this.slightlyMelt(blockState, serverLevel, blockPos)) {
+                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-            for (Direction direction : Direction.values()) {
-                mutableBlockPos.setWithOffset(blockPos, direction);
-                BlockState blockState2 = serverLevel.getBlockState(mutableBlockPos);
-                if (blockState2.is(this) && !this.slightlyMelt(blockState2, serverLevel, mutableBlockPos)) {
-                    serverLevel.scheduleTick(mutableBlockPos, this, Mth.nextInt(randomSource, 20, 40));
+                for (Direction direction : Direction.values()) {
+                    mutableBlockPos.setWithOffset(blockPos, direction);
+                    BlockState blockState2 = serverLevel.getBlockState(mutableBlockPos);
+                    if (blockState2.is(this) && !this.slightlyMelt(blockState2, serverLevel, mutableBlockPos)) {
+                        serverLevel.scheduleTick(mutableBlockPos, this, Mth.nextInt(randomSource, 20, 40));
+                    }
                 }
+
+                return;
             }
-        } else {
-            serverLevel.scheduleTick(blockPos, this, Mth.nextInt(randomSource, 20, 40));
         }
+
+        serverLevel.scheduleTick(blockPos, this, Mth.nextInt(randomSource, 20, 40));
     }
 
     private boolean slightlyMelt(BlockState blockState, Level level, BlockPos blockPos) {

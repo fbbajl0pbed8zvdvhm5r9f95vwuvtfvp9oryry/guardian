@@ -104,7 +104,7 @@ public class LightTexture implements AutoCloseable {
                 if (clientLevel.effects().hasEndFlashes()) {
                     vector3f = new Vector3f(0.99F, 1.12F, 1.0F);
                     EndFlashState endFlashState = clientLevel.endFlashState();
-                    if (endFlashState != null) {
+                    if (endFlashState != null && !this.minecraft.options.hideLightningFlash().get()) {
                         h = endFlashState.getIntensity(f);
                     } else {
                         h = 0.0F;

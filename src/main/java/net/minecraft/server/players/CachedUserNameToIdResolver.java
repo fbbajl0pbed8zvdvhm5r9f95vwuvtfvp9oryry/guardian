@@ -28,11 +28,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.util.StringUtil;
 import org.slf4j.Logger;
 
@@ -43,7 +41,6 @@ public class CachedUserNameToIdResolver implements UserNameToIdResolver {
     private boolean resolveOfflineUsers = true;
     private final Map<String, CachedUserNameToIdResolver.GameProfileInfo> profilesByName = new ConcurrentHashMap<>();
     private final Map<UUID, CachedUserNameToIdResolver.GameProfileInfo> profilesByUUID = new ConcurrentHashMap<>();
-    private final Map<String, CompletableFuture<Optional<NameAndId>>> requests = new ConcurrentHashMap<>();
     private final GameProfileRepository profileRepository;
     private final Gson gson = new GsonBuilder().create();
     private final File file;
@@ -131,21 +128,6 @@ public class CachedUserNameToIdResolver implements UserNameToIdResolver {
         }
 
         return optional;
-    }
-
-    @Override
-    public CompletableFuture<Optional<NameAndId>> getAsync(String string) {
-        CompletableFuture<Optional<NameAndId>> completableFuture = this.requests.get(string);
-        if (completableFuture != null) {
-            return completableFuture;
-        }
-
-        CompletableFuture<Optional<NameAndId>> completableFuture2 = CompletableFuture.supplyAsync(
-            () -> this.get(string), Util.backgroundExecutor().forName("getProfile")
-        );
-        this.requests.put(string, completableFuture2);
-        completableFuture2.whenComplete((optional, throwable) -> this.requests.remove(string, completableFuture2));
-        return completableFuture2;
     }
 
     @Override

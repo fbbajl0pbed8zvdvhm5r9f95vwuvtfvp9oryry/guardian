@@ -32,18 +32,19 @@ public class ThrownTridentRenderer extends EntityRenderer<ThrownTrident, ThrownT
         List<RenderType> list = ItemRenderer.getFoilRenderTypes(this.model.renderType(TRIDENT_LOCATION), false, thrownTridentRenderState.isFoil);
 
         for (int i = 0; i < list.size(); i++) {
-            submitNodeCollector.submitModel(
-                this.model,
-                Unit.INSTANCE,
-                poseStack,
-                list.get(i),
-                thrownTridentRenderState.lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                -1,
-                null,
-                thrownTridentRenderState.outlineColor,
-                i
-            );
+            submitNodeCollector.order(i)
+                .submitModel(
+                    this.model,
+                    Unit.INSTANCE,
+                    poseStack,
+                    list.get(i),
+                    thrownTridentRenderState.lightCoords,
+                    OverlayTexture.NO_OVERLAY,
+                    -1,
+                    null,
+                    thrownTridentRenderState.outlineColor,
+                    null
+                );
         }
 
         poseStack.popPose();

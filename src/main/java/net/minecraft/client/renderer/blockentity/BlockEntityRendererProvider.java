@@ -6,6 +6,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -27,7 +28,8 @@ public interface BlockEntityRendererProvider<T extends BlockEntity> {
         EntityRenderDispatcher entityRenderer,
         EntityModelSet entityModelSet,
         Font font,
-        MaterialSet materials
+        MaterialSet materials,
+        PlayerSkinRenderCache playerSkinRenderCache
     ) {
         public ModelPart bakeLayer(ModelLayerLocation modelLayerLocation) {
             return this.entityModelSet.bakeLayer(modelLayerLocation);

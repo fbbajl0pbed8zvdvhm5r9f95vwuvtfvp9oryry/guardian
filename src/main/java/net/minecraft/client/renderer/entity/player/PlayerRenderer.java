@@ -10,7 +10,6 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
@@ -69,7 +68,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         this.addLayer(new ArrowLayer<>(this, context));
         this.addLayer(new Deadmau5EarsLayer(this, context.getModelSet()));
         this.addLayer(new CapeLayer(this, context.getModelSet(), context.getEquipmentAssets()));
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet()));
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
         this.addLayer(new WingsLayer<>(this, context.getModelSet(), context.getEquipmentRenderer()));
         this.addLayer(new ParrotOnShoulderLayer(this, context.getModelSet()));
         this.addLayer(new SpinAttackEffectLayer(this, context.getModelSet()));
@@ -271,15 +270,17 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         return entityType == EntityType.PARROT ? compoundTag.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.RED_BLUE) : null;
     }
 
-    public void renderRightHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ResourceLocation resourceLocation, boolean bl) {
-        this.renderHand(poseStack, multiBufferSource, i, resourceLocation, this.model.rightArm, bl);
+    public void renderRightHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ResourceLocation resourceLocation, boolean bl) {
+        this.renderHand(poseStack, submitNodeCollector, i, resourceLocation, this.model.rightArm, bl);
     }
 
-    public void renderLeftHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ResourceLocation resourceLocation, boolean bl) {
-        this.renderHand(poseStack, multiBufferSource, i, resourceLocation, this.model.leftArm, bl);
+    public void renderLeftHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ResourceLocation resourceLocation, boolean bl) {
+        this.renderHand(poseStack, submitNodeCollector, i, resourceLocation, this.model.leftArm, bl);
     }
 
-    private void renderHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ResourceLocation resourceLocation, ModelPart modelPart, boolean bl) {
+    private void renderHand(
+        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ResourceLocation resourceLocation, ModelPart modelPart, boolean bl
+    ) {
         PlayerModel playerModel = this.getModel();
         modelPart.resetPose();
         modelPart.visible = true;
@@ -287,7 +288,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         playerModel.rightSleeve.visible = bl;
         playerModel.leftArm.zRot = -0.1F;
         playerModel.rightArm.zRot = 0.1F;
-        modelPart.render(poseStack, multiBufferSource.getBuffer(RenderType.entityTranslucent(resourceLocation)), i, OverlayTexture.NO_OVERLAY);
+        submitNodeCollector.submitModelPart(modelPart, poseStack, RenderType.entityTranslucent(resourceLocation), i, OverlayTexture.NO_OVERLAY, null);
     }
 
     protected void setupRotations(PlayerRenderState playerRenderState, PoseStack poseStack, float f, float g) {

@@ -150,7 +150,9 @@ public class TitleScreen extends Screen {
     private int createTestWorldButton(int i, int j) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             this.addRenderableWidget(
-                Button.builder(Component.literal("Create Test World"), button -> CreateWorldScreen.testWorld(this.minecraft, this))
+                Button.builder(
+                        Component.literal("Create Test World"), button -> CreateWorldScreen.testWorld(this.minecraft, () -> this.minecraft.setScreen(this))
+                    )
                     .bounds(this.width / 2 - 100, i += j, 200, 20)
                     .build()
             );
@@ -342,6 +344,11 @@ public class TitleScreen extends Screen {
         }
 
         this.minecraft.setScreen(this);
+    }
+
+    @Override
+    public boolean canInterruptWithAnotherScreen() {
+        return true;
     }
 }
 

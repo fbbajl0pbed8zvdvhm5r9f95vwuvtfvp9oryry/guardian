@@ -5,6 +5,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -81,21 +82,24 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
     }
 
     private void refreshEntries() {
-        this.clearEntries();
-        this.onlineServers.forEach(entry -> this.addEntry(entry));
-        this.addEntry(this.lanHeader);
-        this.networkServers.forEach(entry -> this.addEntry(entry));
+        ServerSelectionList.Entry entry = this.getSelected();
+        List<ServerSelectionList.Entry> list = new ArrayList<>(this.onlineServers);
+        list.add(this.lanHeader);
+        list.addAll(this.networkServers);
+        this.replaceEntries(list);
+        if (entry != null) {
+            for (ServerSelectionList.Entry entry2 : list) {
+                if (entry2.matches(entry)) {
+                    this.setSelected(entry2);
+                    break;
+                }
+            }
+        }
     }
 
     public void setSelected(@Nullable ServerSelectionList.Entry entry) {
         super.setSelected(entry);
         this.screen.onSelectedChange();
-    }
-
-    @Override
-    public boolean keyPressed(int i, int j, int k) {
-        ServerSelectionList.Entry entry = this.getSelected();
-        return entry != null && entry.keyPressed(i, j, k) || super.keyPressed(i, j, k);
     }
 
     public void updateOnlineServers(ServerList serverList) {
@@ -142,6 +146,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         @Override
         public void close() {
         }
+
+        abstract boolean matches(ServerSelectionList.Entry entry);
     }
 
     @Environment(EnvType.CLIENT)
@@ -149,22 +155,27 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         private final Minecraft minecraft = Minecraft.getInstance();
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            int p = j + m / 2 - 9 / 2;
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            int k = this.getContentYMiddle() - 9 / 2;
             guiGraphics.drawString(
                 this.minecraft.font,
                 ServerSelectionList.SCANNING_LABEL,
                 this.minecraft.screen.width / 2 - this.minecraft.font.width(ServerSelectionList.SCANNING_LABEL) / 2,
-                p,
+                k,
                 -1
             );
             String string = LoadingDotsText.get(Util.getMillis());
-            guiGraphics.drawString(this.minecraft.font, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, p + 9, -8355712);
+            guiGraphics.drawString(this.minecraft.font, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, k + 9, -8355712);
         }
 
         @Override
         public Component getNarration() {
             return ServerSelectionList.SCANNING_LABEL;
+        }
+
+        @Override
+        boolean matches(ServerSelectionList.Entry entry) {
+            return entry instanceof ServerSelectionList.LANHeader;
         }
     }
 
@@ -184,19 +195,18 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, k + 32 + 3, j + 1, -1);
-            guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), k + 32 + 3, j + 12, -8355712);
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, this.getContentX() + 32 + 3, this.getContentY() + 1, -1);
+            guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), this.getContentX() + 32 + 3, this.getContentY() + 12, -8355712);
             if (this.minecraft.options.hideServerAddress) {
-                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, k + 32 + 3, j + 12 + 11, -8355712);
+                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, this.getContentX() + 32 + 3, this.getContentY() + 12 + 11, -8355712);
             } else {
-                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), k + 32 + 3, j + 12 + 11, -8355712);
+                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), this.getContentX() + 32 + 3, this.getContentY() + 12 + 11, -8355712);
             }
         }
 
         @Override
         public boolean mouseClicked(double d, double e, int i, boolean bl) {
-            this.screen.setSelected(this);
             if (bl) {
                 this.screen.joinSelectedServer();
             }
@@ -215,6 +225,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
         public Component getServerNarration() {
             return Component.empty().append(LAN_SERVER_HEADER).append(CommonComponents.SPACE).append(this.serverData.getMotd());
+        }
+
+        @Override
+        boolean matches(ServerSelectionList.Entry entry) {
+            return entry instanceof ServerSelectionList.NetworkServerEntry networkServerEntry && networkServerEntry.serverData == this.serverData;
         }
     }
 
@@ -247,7 +262,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
             if (this.serverData.state() == ServerData.State.INITIAL) {
                 this.serverData.setState(ServerData.State.PINGING);
                 this.serverData.motd = CommonComponents.EMPTY;
@@ -284,20 +299,21 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                     );
             }
 
-            guiGraphics.drawString(this.minecraft.font, this.serverData.name, k + 32 + 3, j + 1, -1);
-            List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, l - 32 - 2);
+            guiGraphics.drawString(this.minecraft.font, this.serverData.name, this.getContentX() + 32 + 3, this.getContentY() + 1, -1);
+            List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, this.getContentWidth() - 32 - 2);
 
-            for (int p = 0; p < Math.min(list.size(), 2); p++) {
-                guiGraphics.drawString(this.minecraft.font, list.get(p), k + 32 + 3, j + 12 + 9 * p, -8355712);
+            for (int k = 0; k < Math.min(list.size(), 2); k++) {
+                guiGraphics.drawString(this.minecraft.font, list.get(k), this.getContentX() + 32 + 3, this.getContentY() + 12 + 9 * k, -8355712);
             }
 
-            this.drawIcon(guiGraphics, k, j, this.icon.textureLocation());
+            this.drawIcon(guiGraphics, this.getContentX(), this.getContentY(), this.icon.textureLocation());
+            int l = ServerSelectionList.this.children().indexOf(this);
             if (this.serverData.state() == ServerData.State.PINGING) {
-                int q = (int)(Util.getMillis() / 100L + i * 2 & 7L);
-                if (q > 4) {
-                    q = 8 - q;
+                int m = (int)(Util.getMillis() / 100L + l * 2 & 7L);
+                if (m > 4) {
+                    m = 8 - m;
                 }
-                this.statusIcon = switch (q) {
+                this.statusIcon = switch (m) {
                     case 1 -> ServerSelectionList.PINGING_2_SPRITE;
                     case 2 -> ServerSelectionList.PINGING_3_SPRITE;
                     case 3 -> ServerSelectionList.PINGING_4_SPRITE;
@@ -306,9 +322,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 };
             }
 
-            int r = k + l - 10 - 5;
+            int n = this.getContentRight() - 10 - 5;
             if (this.statusIcon != null) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.statusIcon, r, j, 10, 8);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.statusIcon, n, this.getContentY(), 10, 8);
             }
 
             byte[] bs = this.serverData.getIconBytes();
@@ -324,40 +340,48 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             Component component = this.serverData.state() == ServerData.State.INCOMPATIBLE
                 ? this.serverData.version.copy().withStyle(ChatFormatting.RED)
                 : this.serverData.status;
-            int s = this.minecraft.font.width(component);
-            int t = r - s - 5;
-            guiGraphics.drawString(this.minecraft.font, component, t, j + 1, -8355712);
-            if (this.statusIconTooltip != null && n >= r && n <= r + 10 && o >= j && o <= j + 8) {
-                guiGraphics.setTooltipForNextFrame(this.statusIconTooltip, n, o);
-            } else if (this.onlinePlayersTooltip != null && n >= t && n <= t + s && o >= j && o <= j - 1 + 9) {
-                guiGraphics.setTooltipForNextFrame(Lists.transform(this.onlinePlayersTooltip, Component::getVisualOrderText), n, o);
+            int o = this.minecraft.font.width(component);
+            int p = n - o - 5;
+            guiGraphics.drawString(this.minecraft.font, component, p, this.getContentY() + 1, -8355712);
+            if (this.statusIconTooltip != null && i >= n && i <= n + 10 && j >= this.getContentY() && j <= this.getContentY() + 8) {
+                guiGraphics.setTooltipForNextFrame(this.statusIconTooltip, i, j);
+            } else if (this.onlinePlayersTooltip != null && i >= p && i <= p + o && j >= this.getContentY() && j <= this.getContentY() - 1 + 9) {
+                guiGraphics.setTooltipForNextFrame(Lists.transform(this.onlinePlayersTooltip, Component::getVisualOrderText), i, j);
             }
 
             if (this.minecraft.options.touchscreen().get() || bl) {
-                guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
-                int u = n - k;
-                int v = o - j;
+                guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
+                int q = i - this.getContentX();
+                int r = j - this.getContentY();
                 if (this.canJoin()) {
-                    if (u < 32 && u > 16) {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                    if (q < 32 && q > 16) {
+                        guiGraphics.blitSprite(
+                            RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, this.getContentX(), this.getContentY(), 32, 32
+                        );
                     } else {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_SPRITE, this.getContentX(), this.getContentY(), 32, 32);
                     }
                 }
 
-                if (i > 0) {
-                    if (u < 16 && v < 16) {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                if (l > 0) {
+                    if (q < 16 && r < 16) {
+                        guiGraphics.blitSprite(
+                            RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, this.getContentX(), this.getContentY(), 32, 32
+                        );
                     } else {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_SPRITE, this.getContentX(), this.getContentY(), 32, 32);
                     }
                 }
 
-                if (i < this.screen.getServers().size() - 1) {
-                    if (u < 16 && v > 16) {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                if (l < this.screen.getServers().size() - 1) {
+                    if (q < 16 && r > 16) {
+                        guiGraphics.blitSprite(
+                            RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, this.getContentX(), this.getContentY(), 32, 32
+                        );
                     } else {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(
+                            RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_SPRITE, this.getContentX(), this.getContentY(), 32, 32
+                        );
                     }
                 }
             }
@@ -445,19 +469,15 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
         private void swap(int i, int j) {
             this.screen.getServers().swap(i, j);
-            this.screen.serverSelectionList.updateOnlineServers(this.screen.getServers());
-            ServerSelectionList.Entry entry = this.screen.serverSelectionList.children().get(j);
-            this.screen.serverSelectionList.setSelected(entry);
-            ServerSelectionList.this.ensureVisible(entry);
+            this.screen.serverSelectionList.swap(i, j);
         }
 
         @Override
         public boolean mouseClicked(double d, double e, int i, boolean bl) {
-            double f = d - ServerSelectionList.this.getRowLeft();
-            double g = e - ServerSelectionList.this.getRowTop(ServerSelectionList.this.children().indexOf(this));
+            double f = d - this.getX();
+            double g = e - this.getY();
             if (f <= 32.0) {
                 if (f < 32.0 && f > 16.0 && this.canJoin()) {
-                    this.screen.setSelected(this);
                     this.screen.joinSelectedServer();
                     return true;
                 }
@@ -474,7 +494,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 }
             }
 
-            this.screen.setSelected(this);
             if (bl) {
                 this.screen.joinSelectedServer();
             }
@@ -527,6 +546,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         @Override
         public void close() {
             this.icon.close();
+        }
+
+        @Override
+        boolean matches(ServerSelectionList.Entry entry) {
+            return entry instanceof ServerSelectionList.OnlineServerEntry onlineServerEntry && onlineServerEntry.serverData == this.serverData;
         }
     }
 }

@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MapRenderer;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -36,6 +37,7 @@ public interface EntityRendererProvider<T extends Entity> {
         private final Font font;
         private final EquipmentLayerRenderer equipmentRenderer;
         private final AtlasManager atlasManager;
+        private final PlayerSkinRenderCache playerSkinRenderCache;
 
         public Context(
             EntityRenderDispatcher entityRenderDispatcher,
@@ -46,7 +48,8 @@ public interface EntityRendererProvider<T extends Entity> {
             EntityModelSet entityModelSet,
             EquipmentAssetManager equipmentAssetManager,
             AtlasManager atlasManager,
-            Font font
+            Font font,
+            PlayerSkinRenderCache playerSkinRenderCache
         ) {
             this.entityRenderDispatcher = entityRenderDispatcher;
             this.itemModelResolver = itemModelResolver;
@@ -57,6 +60,7 @@ public interface EntityRendererProvider<T extends Entity> {
             this.equipmentAssets = equipmentAssetManager;
             this.font = font;
             this.atlasManager = atlasManager;
+            this.playerSkinRenderCache = playerSkinRenderCache;
             this.equipmentRenderer = new EquipmentLayerRenderer(equipmentAssetManager, atlasManager.getAtlasOrThrow(AtlasIds.ARMOR_TRIMS));
         }
 
@@ -106,6 +110,10 @@ public interface EntityRendererProvider<T extends Entity> {
 
         public Font getFont() {
             return this.font;
+        }
+
+        public PlayerSkinRenderCache getPlayerSkinRenderCache() {
+            return this.playerSkinRenderCache;
         }
     }
 }

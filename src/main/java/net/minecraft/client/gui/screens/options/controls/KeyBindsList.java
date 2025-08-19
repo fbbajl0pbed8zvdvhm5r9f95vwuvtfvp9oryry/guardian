@@ -2,24 +2,19 @@ package net.minecraft.client.gui.screens.options.controls;
 
 import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.FocusableTextWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.gui.narration.NarratedElementType;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.apache.commons.lang3.ArrayUtils;
@@ -70,43 +65,28 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
 
     @Environment(EnvType.CLIENT)
     public class CategoryEntry extends KeyBindsList.Entry {
-        final Component name;
-        private final int width;
+        private final FocusableTextWidget categoryName;
 
         public CategoryEntry(final Component component) {
-            this.name = component;
-            this.width = KeyBindsList.this.minecraft.font.width(this.name);
+            this.categoryName = new FocusableTextWidget(
+                KeyBindsList.this.getRowWidth(), component, KeyBindsList.this.minecraft.font, false, FocusableTextWidget.BackgroundFill.ON_FOCUS, 4
+            );
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, KeyBindsList.this.width / 2 - this.width / 2, j + m - 9 - 1, -1);
-        }
-
-        @Nullable
-        @Override
-        public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
-            return null;
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            this.categoryName.setPosition(KeyBindsList.this.width / 2 - this.categoryName.getWidth() / 2, this.getContentBottom() - 9 - 1);
+            this.categoryName.render(guiGraphics, i, j, f);
         }
 
         @Override
         public List<? extends GuiEventListener> children() {
-            return Collections.emptyList();
+            return List.of(this.categoryName);
         }
 
         @Override
         public List<? extends NarratableEntry> narratables() {
-            return ImmutableList.of(new NarratableEntry() {
-                @Override
-                public NarratableEntry.NarrationPriority narrationPriority() {
-                    return NarratableEntry.NarrationPriority.HOVERED;
-                }
-
-                @Override
-                public void updateNarration(NarrationElementOutput narrationElementOutput) {
-                    narrationElementOutput.add(NarratedElementType.TITLE, CategoryEntry.this.name);
-                }
-            });
+            return List.of(this.categoryName);
         }
 
         @Override
@@ -151,19 +131,19 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            int p = KeyBindsList.this.scrollBarX() - this.resetButton.getWidth() - 10;
-            int q = j - 2;
-            this.resetButton.setPosition(p, q);
-            this.resetButton.render(guiGraphics, n, o, f);
-            int r = p - 5 - this.changeButton.getWidth();
-            this.changeButton.setPosition(r, q);
-            this.changeButton.render(guiGraphics, n, o, f);
-            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, k, j + m / 2 - 9 / 2, -1);
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            int k = KeyBindsList.this.scrollBarX() - this.resetButton.getWidth() - 10;
+            int l = this.getContentY() - 2;
+            this.resetButton.setPosition(k, l);
+            this.resetButton.render(guiGraphics, i, j, f);
+            int m = k - 5 - this.changeButton.getWidth();
+            this.changeButton.setPosition(m, l);
+            this.changeButton.render(guiGraphics, i, j, f);
+            guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, this.getContentX(), this.getContentYMiddle() - 9 / 2, -1);
             if (this.hasCollision) {
-                int s = 3;
-                int t = this.changeButton.getX() - 6;
-                guiGraphics.fill(t, j - 1, t + 3, j + m, -65536);
+                int n = 3;
+                int o = this.changeButton.getX() - 6;
+                guiGraphics.fill(o, this.getContentY() - 1, o + 3, this.getContentBottom(), -65536);
             }
         }
 

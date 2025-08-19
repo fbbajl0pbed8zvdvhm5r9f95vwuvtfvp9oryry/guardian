@@ -95,7 +95,7 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock {
             if (copperGolem != null) {
                 spawnGolemInWorld(level, blockPatternMatch3, copperGolem, blockPatternMatch3.getBlock(0, 0, 0).getPos());
                 this.replaceCopperBlockWithChest(level, blockPatternMatch3);
-                copperGolem.spawn(level, this.getWeatherStateFromPattern(blockPatternMatch3));
+                copperGolem.spawn(this.getWeatherStateFromPattern(blockPatternMatch3));
             }
         }
     }

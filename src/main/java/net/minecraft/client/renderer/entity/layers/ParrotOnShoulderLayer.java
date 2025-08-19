@@ -62,7 +62,8 @@ public class ParrotOnShoulderLayer extends RenderLayer<PlayerRenderState, Player
             this.model.renderType(ParrotRenderer.getVariantTexture(variant)),
             i,
             OverlayTexture.NO_OVERLAY,
-            playerRenderState.outlineColor
+            playerRenderState.outlineColor,
+            null
         );
         poseStack.popPose();
     }

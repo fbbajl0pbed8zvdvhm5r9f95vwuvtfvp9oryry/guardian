@@ -1,18 +1,16 @@
 package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.CopperGolemModel;
+import net.minecraft.client.model.CopperGolemStatueModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -21,19 +19,18 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRenderer {
-    private final CopperGolemModel model;
+    private final CopperGolemStatueModel model;
     private final ResourceLocation texture;
 
-    public CopperGolemStatueSpecialRenderer(CopperGolemModel copperGolemModel, ResourceLocation resourceLocation) {
-        this.model = copperGolemModel;
+    public CopperGolemStatueSpecialRenderer(CopperGolemStatueModel copperGolemStatueModel, ResourceLocation resourceLocation) {
+        this.model = copperGolemStatueModel;
         this.texture = resourceLocation;
     }
 
     @Override
-    public void render(ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(this.texture));
+    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl) {
         this.positionModel(poseStack);
-        this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
+        submitNodeCollector.submitModel(this.model, Direction.SOUTH, poseStack, RenderType.entityCutoutNoCull(this.texture), i, j, -1, null, 0, null);
     }
 
     @Override
@@ -44,8 +41,8 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
     }
 
     private void positionModel(PoseStack poseStack) {
-        poseStack.translate(0.5F, 0.0F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.translate(0.5F, 1.5F, 0.5F);
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -66,8 +63,8 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
 
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            CopperGolemModel copperGolemModel = new CopperGolemModel(bakingContext.entityModelSet().bakeLayer(ModelLayers.COPPER_GOLEM));
-            return new CopperGolemStatueSpecialRenderer(copperGolemModel, this.texture);
+            CopperGolemStatueModel copperGolemStatueModel = new CopperGolemStatueModel(bakingContext.entityModelSet().bakeLayer(ModelLayers.COPPER_GOLEM));
+            return new CopperGolemStatueSpecialRenderer(copperGolemStatueModel, this.texture);
         }
     }
 }

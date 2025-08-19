@@ -17,9 +17,11 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class AxeItem extends Item {
@@ -93,23 +95,29 @@ public class AxeItem extends Item {
         if (optional.isPresent()) {
             level.playSound(player, blockPos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
             return optional;
-        } else {
-            Optional<BlockState> optional2 = WeatheringCopper.getPrevious(blockState);
-            if (optional2.isPresent()) {
-                level.playSound(player, blockPos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.levelEvent(player, 3005, blockPos, 0);
-                return optional2;
-            } else {
-                Optional<BlockState> optional3 = Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(blockState.getBlock()))
-                    .map(block -> block.withPropertiesOf(blockState));
-                if (optional3.isPresent()) {
-                    level.playSound(player, blockPos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    level.levelEvent(player, 3004, blockPos, 0);
-                    return optional3;
-                } else {
-                    return Optional.empty();
-                }
+        }
+
+        Optional<BlockState> optional2 = WeatheringCopper.getPrevious(blockState);
+        if (optional2.isPresent()) {
+            level.playSound(player, blockPos, SoundEvents.AXE_SCRAPE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.levelEvent(player, 3005, blockPos, 0);
+            return optional2;
+        }
+
+        Optional<BlockState> optional3 = Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(blockState.getBlock()))
+            .map(block -> block.withPropertiesOf(blockState));
+        if (optional3.isPresent()) {
+            level.playSound(player, blockPos, SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.levelEvent(player, 3004, blockPos, 0);
+            if (blockState.getBlock() instanceof ChestBlock && blockState.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+                BlockPos blockPos2 = ChestBlock.getConnectedBlockPos(blockPos, blockState);
+                level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos2, GameEvent.Context.of(player, level.getBlockState(blockPos2)));
+                level.levelEvent(player, 3004, blockPos2, 0);
             }
+
+            return optional3;
+        } else {
+            return Optional.empty();
         }
     }
 

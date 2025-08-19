@@ -192,7 +192,8 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
 
                 try {
                     ProfileResult profileResult = ServerLoginPacketListenerImpl.this.server
-                        .getSessionService()
+                        .services()
+                        .sessionService()
                         .hasJoinedServer(stringx, string, this.getAddress());
                     if (profileResult != null) {
                         GameProfile gameProfile = profileResult.profile();

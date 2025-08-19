@@ -339,7 +339,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "cod", EntityType.Builder.of(Cod::new, MobCategory.WATER_AMBIENT).sized(0.5F, 0.3F).eyeHeight(0.195F).clientTrackingRange(4)
     );
     public static final EntityType<CopperGolem> COPPER_GOLEM = register(
-        "copper_golem", EntityType.Builder.of(CopperGolem::new, MobCategory.MISC).sized(0.875F, 1.0F).eyeHeight(0.8125F).clientTrackingRange(10)
+        "copper_golem", EntityType.Builder.of(CopperGolem::new, MobCategory.MISC).sized(0.6F, 1.01F).eyeHeight(0.8125F).clientTrackingRange(10)
     );
     public static final EntityType<MinecartCommandBlock> COMMAND_BLOCK_MINECART = register(
         "command_block_minecart",
@@ -431,12 +431,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<EnderDragon> ENDER_DRAGON = register(
         "ender_dragon",
-        EntityType.Builder.of(EnderDragon::new, MobCategory.MONSTER)
-            .fireImmune()
-            .sized(16.0F, 8.0F)
-            .passengerAttachments(3.0F)
-            .clientTrackingRange(10)
-            .notInPeaceful()
+        EntityType.Builder.of(EnderDragon::new, MobCategory.MONSTER).fireImmune().sized(16.0F, 8.0F).passengerAttachments(3.0F).clientTrackingRange(10)
     );
     public static final EntityType<ThrownEnderpearl> ENDER_PEARL = register(
         "ender_pearl",

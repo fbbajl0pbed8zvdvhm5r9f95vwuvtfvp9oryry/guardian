@@ -1,22 +1,25 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.SignBlock;
@@ -50,42 +53,52 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
 
     protected abstract void translateSign(PoseStack poseStack, float f, BlockState blockState);
 
-    public void render(SignBlockEntity signBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
+    public void submit(
+        SignBlockEntity signBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
+    ) {
         BlockState blockState = signBlockEntity.getBlockState();
         SignBlock signBlock = (SignBlock)blockState.getBlock();
         Model.Simple simple = this.getSignModel(blockState, signBlock.type());
-        this.renderSignWithText(signBlockEntity, poseStack, multiBufferSource, i, j, blockState, signBlock, signBlock.type(), simple);
+        this.submitSignWithText(signBlockEntity, poseStack, i, j, blockState, signBlock, signBlock.type(), simple, crumblingOverlay, submitNodeCollector);
     }
 
-    private void renderSignWithText(
+    private void submitSignWithText(
         SignBlockEntity signBlockEntity,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
         int i,
         int j,
         BlockState blockState,
         SignBlock signBlock,
         WoodType woodType,
-        Model.Simple simple
+        Model.Simple simple,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
     ) {
         poseStack.pushPose();
         this.translateSign(poseStack, -signBlock.getYRotationDegrees(blockState), blockState);
-        this.renderSign(poseStack, multiBufferSource, i, j, woodType, simple);
-        this.renderSignText(
+        this.submitSign(poseStack, i, j, woodType, simple, crumblingOverlay, submitNodeCollector);
+        this.submitSignText(
             signBlockEntity.getBlockPos(),
             signBlockEntity.getFrontText(),
             poseStack,
-            multiBufferSource,
+            submitNodeCollector,
             i,
             signBlockEntity.getTextLineHeight(),
             signBlockEntity.getMaxTextLineWidth(),
             true
         );
-        this.renderSignText(
+        this.submitSignText(
             signBlockEntity.getBlockPos(),
             signBlockEntity.getBackText(),
             poseStack,
-            multiBufferSource,
+            submitNodeCollector,
             i,
             signBlockEntity.getTextLineHeight(),
             signBlockEntity.getMaxTextLineWidth(),
@@ -94,17 +107,27 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
         poseStack.popPose();
     }
 
-    protected void renderSign(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, WoodType woodType, Model.Simple simple) {
+    protected void submitSign(
+        PoseStack poseStack,
+        int i,
+        int j,
+        WoodType woodType,
+        Model.Simple simple,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
+    ) {
         poseStack.pushPose();
         float f = this.getSignModelRenderScale();
         poseStack.scale(f, -f, -f);
         Material material = this.getSignMaterial(woodType);
-        VertexConsumer vertexConsumer = material.buffer(this.materials, multiBufferSource, simple::renderType);
-        simple.renderToBuffer(poseStack, vertexConsumer, i, j);
+        RenderType renderType = material.renderType(simple::renderType);
+        submitNodeCollector.submitModel(simple, Unit.INSTANCE, poseStack, renderType, i, j, -1, this.materials.get(material), 0, crumblingOverlay);
         poseStack.popPose();
     }
 
-    private void renderSignText(BlockPos blockPos, SignText signText, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, int k, boolean bl) {
+    private void submitSignText(
+        BlockPos blockPos, SignText signText, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, int k, boolean bl
+    ) {
         poseStack.pushPose();
         this.translateSignText(poseStack, bl, this.getTextOffset());
         int l = getDarkColor(signText);
@@ -129,14 +152,7 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
         for (int r = 0; r < 4; r++) {
             FormattedCharSequence formattedCharSequence = formattedCharSequences[r];
             float f = -this.font.width(formattedCharSequence) / 2;
-            if (bl2) {
-                this.font.drawInBatch8xOutline(formattedCharSequence, f, r * j - m, n, l, poseStack.last().pose(), multiBufferSource, o);
-            } else {
-                this.font
-                    .drawInBatch(
-                        formattedCharSequence, f, r * j - m, n, false, poseStack.last().pose(), multiBufferSource, Font.DisplayMode.POLYGON_OFFSET, 0, o
-                    );
-            }
+            submitNodeCollector.submitText(poseStack, f, r * j - m, formattedCharSequence, false, Font.DisplayMode.POLYGON_OFFSET, o, n, 0, bl2 ? l : 0);
         }
 
         poseStack.popPose();

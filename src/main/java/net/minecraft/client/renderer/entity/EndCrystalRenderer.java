@@ -39,7 +39,8 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal, EndCrystalRen
             RENDER_TYPE,
             endCrystalRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            endCrystalRenderState.outlineColor
+            endCrystalRenderState.outlineColor,
+            null
         );
         poseStack.popPose();
         Vec3 vec3 = endCrystalRenderState.beamOffset;

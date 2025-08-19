@@ -61,7 +61,7 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
                             .move(blockPos.getX(), blockPos.getY(), blockPos.getZ())
                             .move(-d, -e, -f);
                         ShapeRenderer.renderLineBox(
-                            poseStack, vertexConsumer, aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, 1.0F, 1.0F, 1.0F, 1.0F
+                            poseStack.last(), vertexConsumer, aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, 1.0F, 1.0F, 1.0F, 1.0F
                         );
                         map.put(blockPos, integer);
                     }

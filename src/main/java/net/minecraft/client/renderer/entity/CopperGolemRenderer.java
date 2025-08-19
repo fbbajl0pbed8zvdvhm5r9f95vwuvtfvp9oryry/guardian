@@ -31,7 +31,7 @@ public class CopperGolemRenderer extends MobRenderer<CopperGolem, CopperGolemRen
                 (copperGolemRenderState, f) -> 1.0F,
                 new CopperGolemModel(context.bakeLayer(ModelLayers.COPPER_GOLEM)),
                 RenderType::eyes,
-                true
+                false
             )
         );
         this.addLayer(new ItemInHandLayer<>(this));

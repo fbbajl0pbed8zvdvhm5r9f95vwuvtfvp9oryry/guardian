@@ -266,8 +266,7 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     }
 
     private boolean targetHasNotChanged(Level level, TransportItemsBetweenContainers.TransportItemTarget transportItemTarget) {
-        return transportItemTarget.blockEntity.equals(level.getBlockEntity(transportItemTarget.pos))
-            && transportItemTarget.state.getBlock().equals(level.getBlockState(transportItemTarget.pos).getBlock());
+        return transportItemTarget.blockEntity.equals(level.getBlockEntity(transportItemTarget.pos));
     }
 
     private List<TransportItemsBetweenContainers.TransportItemTarget> getConnectedTargets(

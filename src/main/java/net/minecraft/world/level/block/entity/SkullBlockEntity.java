@@ -46,7 +46,7 @@ public class SkullBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput valueInput) {
         super.loadAdditional(valueInput);
-        this.setOwner(valueInput.read("profile", ResolvableProfile.CODEC).orElse(null));
+        this.owner = valueInput.read("profile", ResolvableProfile.CODEC).orElse(null);
         this.noteBlockSound = valueInput.read("note_block_sound", ResourceLocation.CODEC).orElse(null);
         this.customName = parseCustomNameSafe(valueInput, "custom_name");
     }
@@ -83,29 +83,10 @@ public class SkullBlockEntity extends BlockEntity {
         return this.saveCustomOnly(provider);
     }
 
-    public void setOwner(@Nullable ResolvableProfile resolvableProfile) {
-        synchronized (this) {
-            this.owner = resolvableProfile;
-        }
-
-        this.updateOwnerProfile();
-    }
-
-    private void updateOwnerProfile() {
-        if (this.owner != null && !this.owner.isResolved()) {
-            this.owner.resolve().thenAcceptAsync(resolvableProfile -> {
-                this.owner = resolvableProfile;
-                this.setChanged();
-            }, ResolvableProfile.CHECKED_MAIN_THREAD_EXECUTOR);
-        } else {
-            this.setChanged();
-        }
-    }
-
     @Override
     protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
         super.applyImplicitComponents(dataComponentGetter);
-        this.setOwner(dataComponentGetter.get(DataComponents.PROFILE));
+        this.owner = dataComponentGetter.get(DataComponents.PROFILE);
         this.noteBlockSound = dataComponentGetter.get(DataComponents.NOTE_BLOCK_SOUND);
         this.customName = dataComponentGetter.get(DataComponents.CUSTOM_NAME);
     }

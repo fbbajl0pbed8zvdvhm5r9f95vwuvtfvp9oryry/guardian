@@ -22,10 +22,10 @@ public class SpecialBlockModelRenderer {
         return new SpecialBlockModelRenderer(SpecialModelRenderers.createBlockRenderers(bakingContext));
     }
 
-    public void renderByBlock(Block block, ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void renderByBlock(Block block, ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j) {
         SpecialModelRenderer<?> specialModelRenderer = this.renderers.get(block);
         if (specialModelRenderer != null) {
-            specialModelRenderer.render(null, itemDisplayContext, poseStack, multiBufferSource, i, j, false);
+            specialModelRenderer.submit(null, itemDisplayContext, poseStack, submitNodeCollector, i, j, false);
         }
     }
 }

@@ -50,7 +50,7 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<CopperGolemStatueBlock.Pose> POSE = BlockStateProperties.COPPER_GOLEM_POSE;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    private static final VoxelShape SHAPE = Block.cube(10.0, 14.0, 10.0);
+    private static final VoxelShape SHAPE = Block.column(10.0, 0.0, 14.0);
     private final WeatheringCopper.WeatherState weatheringState;
 
     @Override

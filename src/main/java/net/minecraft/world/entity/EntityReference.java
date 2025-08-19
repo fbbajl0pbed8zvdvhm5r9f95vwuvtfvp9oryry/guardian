@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.players.OldUsersConverter;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.UUIDLookup;
 import net.minecraft.world.level.entity.UniquelyIdentifyable;
@@ -29,12 +30,21 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
         return (StreamCodec<ByteBuf, EntityReference<Type>>)STREAM_CODEC;
     }
 
-    public EntityReference(StoredEntityType uniquelyIdentifyable) {
+    private EntityReference(StoredEntityType uniquelyIdentifyable) {
         this.entity = Either.right(uniquelyIdentifyable);
     }
 
-    public EntityReference(UUID uUID) {
+    private EntityReference(UUID uUID) {
         this.entity = Either.left(uUID);
+    }
+
+    @Nullable
+    public static <T extends UniquelyIdentifyable> EntityReference<T> of(@Nullable T uniquelyIdentifyable) {
+        return uniquelyIdentifyable != null ? new EntityReference<>(uniquelyIdentifyable) : null;
+    }
+
+    public static <T extends UniquelyIdentifyable> EntityReference<T> of(UUID uUID) {
+        return new EntityReference<>(uUID);
     }
 
     public UUID getUUID() {
@@ -42,7 +52,7 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
     }
 
     @Nullable
-    public StoredEntityType getEntity(UUIDLookup<? super StoredEntityType> uUIDLookup, Class<StoredEntityType> class_) {
+    public StoredEntityType getEntity(UUIDLookup<? extends UniquelyIdentifyable> uUIDLookup, Class<StoredEntityType> class_) {
         Optional<StoredEntityType> optional = this.entity.right();
         if (optional.isPresent()) {
             StoredEntityType uniquelyIdentifyable = optional.get();
@@ -55,7 +65,7 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
 
         Optional<UUID> optional2 = this.entity.left();
         if (optional2.isPresent()) {
-            StoredEntityType uniquelyIdentifyable2 = this.resolve(uUIDLookup.getEntity(optional2.get()), class_);
+            StoredEntityType uniquelyIdentifyable2 = this.resolve(uUIDLookup.lookup(optional2.get()), class_);
             if (uniquelyIdentifyable2 != null && !uniquelyIdentifyable2.isRemoved()) {
                 this.entity = Either.right(uniquelyIdentifyable2);
                 return uniquelyIdentifyable2;
@@ -63,6 +73,13 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
         }
 
         return null;
+    }
+
+    @Nullable
+    public StoredEntityType getEntity(Level level, Class<StoredEntityType> class_) {
+        return Player.class.isAssignableFrom(class_)
+            ? this.getEntity(level::getPlayerInAnyDimension, class_)
+            : this.getEntity(level::getEntityInAnyDimension, class_);
     }
 
     @Nullable
@@ -86,9 +103,24 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
 
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifyable> StoredEntityType get(
-        @Nullable EntityReference<StoredEntityType> entityReference, UUIDLookup<? super StoredEntityType> uUIDLookup, Class<StoredEntityType> class_
+        @Nullable EntityReference<StoredEntityType> entityReference, Level level, Class<StoredEntityType> class_
     ) {
-        return entityReference != null ? entityReference.getEntity(uUIDLookup, class_) : null;
+        return entityReference != null ? entityReference.getEntity(level, class_) : null;
+    }
+
+    @Nullable
+    public static Entity getEntity(@Nullable EntityReference<Entity> entityReference, Level level) {
+        return get(entityReference, level, Entity.class);
+    }
+
+    @Nullable
+    public static LivingEntity getLivingEntity(@Nullable EntityReference<LivingEntity> entityReference, Level level) {
+        return get(entityReference, level, LivingEntity.class);
+    }
+
+    @Nullable
+    public static Player getPlayer(@Nullable EntityReference<Player> entityReference, Level level) {
+        return get(entityReference, level, Player.class);
     }
 
     @Nullable
@@ -102,7 +134,7 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
     ) {
         Optional<UUID> optional = valueInput.read(string, UUIDUtil.CODEC);
         return optional.isPresent()
-            ? new EntityReference<>(optional.get())
+            ? of(optional.get())
             : valueInput.getString(string)
                 .map(stringx -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), stringx))
                 .map(EntityReference::new)

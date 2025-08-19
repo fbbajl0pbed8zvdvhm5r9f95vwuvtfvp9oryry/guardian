@@ -15,7 +15,7 @@ public interface GlyphProvider extends AutoCloseable {
     }
 
     @Nullable
-    default GlyphInfo.Stitched getGlyph(int i) {
+    default UnbakedGlyph getGlyph(int i) {
         return null;
     }
 

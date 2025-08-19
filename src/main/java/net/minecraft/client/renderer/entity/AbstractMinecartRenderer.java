@@ -69,7 +69,8 @@ public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S ext
             this.model.renderType(MINECART_LOCATION),
             minecartRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            minecartRenderState.outlineColor
+            minecartRenderState.outlineColor,
+            null
         );
         poseStack.popPose();
     }

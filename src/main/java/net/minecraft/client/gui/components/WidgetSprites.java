@@ -6,6 +6,10 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public record WidgetSprites(ResourceLocation enabled, ResourceLocation disabled, ResourceLocation enabledFocused, ResourceLocation disabledFocused) {
+    public WidgetSprites(ResourceLocation resourceLocation) {
+        this(resourceLocation, resourceLocation, resourceLocation, resourceLocation);
+    }
+
     public WidgetSprites(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
         this(resourceLocation, resourceLocation, resourceLocation2, resourceLocation2);
     }

@@ -410,7 +410,7 @@ public class Fox extends Animal {
     }
 
     void addTrustedEntity(LivingEntity livingEntity) {
-        this.addTrustedEntity(new EntityReference<>(livingEntity));
+        this.addTrustedEntity(EntityReference.of(livingEntity));
     }
 
     private void addTrustedEntity(EntityReference<LivingEntity> entityReference) {

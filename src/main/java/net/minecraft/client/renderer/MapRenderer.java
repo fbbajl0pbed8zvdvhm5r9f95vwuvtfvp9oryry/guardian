@@ -67,9 +67,19 @@ public class MapRenderer {
                     poseStack.translate(mapDecorationRenderState.x / 2.0F + 64.0F - g * h / 2.0F, mapDecorationRenderState.y / 2.0F + 64.0F + 4.0F, -0.025F);
                     poseStack.scale(h, h, -1.0F);
                     poseStack.translate(0.0F, 0.0F, 0.1F);
-                    submitNodeCollector.submitText(
-                        poseStack, 0.0F, 0.0F, mapDecorationRenderState.name.getVisualOrderText(), false, Font.DisplayMode.NORMAL, i, -1, Integer.MIN_VALUE
-                    );
+                    submitNodeCollector.order(1)
+                        .submitText(
+                            poseStack,
+                            0.0F,
+                            0.0F,
+                            mapDecorationRenderState.name.getVisualOrderText(),
+                            false,
+                            Font.DisplayMode.NORMAL,
+                            i,
+                            -1,
+                            Integer.MIN_VALUE,
+                            0
+                        );
                     poseStack.popPose();
                 }
 

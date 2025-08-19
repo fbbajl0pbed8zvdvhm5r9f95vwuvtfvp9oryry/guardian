@@ -270,7 +270,6 @@ public final class ItemStack implements DataComponentHolder {
         this.item = itemLike.asItem();
         this.count = i;
         this.components = patchedDataComponentMap;
-        this.getItem().verifyComponentsAfterLoad(this);
     }
 
     private ItemStack(@Nullable Void void_) {
@@ -752,19 +751,15 @@ public final class ItemStack implements DataComponentHolder {
         if (optional.isPresent()) {
             LOGGER.error("Failed to apply component patch '{}' to item: '{}'", dataComponentPatch, optional.get().message());
             this.components.restorePatch(dataComponentPatch2);
-        } else {
-            this.getItem().verifyComponentsAfterLoad(this);
         }
     }
 
     public void applyComponents(DataComponentPatch dataComponentPatch) {
         this.components.applyPatch(dataComponentPatch);
-        this.getItem().verifyComponentsAfterLoad(this);
     }
 
     public void applyComponents(DataComponentMap dataComponentMap) {
         this.components.setAll(dataComponentMap);
-        this.getItem().verifyComponentsAfterLoad(this);
     }
 
     public Component getHoverName() {
@@ -851,6 +846,7 @@ public final class ItemStack implements DataComponentHolder {
         this.addToTooltip(DataComponents.STORED_ENCHANTMENTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
         this.addToTooltip(DataComponents.ENCHANTMENTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
         this.addToTooltip(DataComponents.DYED_COLOR, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
+        this.addToTooltip(DataComponents.PROFILE, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
         this.addToTooltip(DataComponents.LORE, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
         this.addAttributeTooltips(consumer, tooltipDisplay, player);
         if (this.has(DataComponents.UNBREAKABLE) && tooltipDisplay.shows(DataComponents.UNBREAKABLE)) {

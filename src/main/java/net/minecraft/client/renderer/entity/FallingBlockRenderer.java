@@ -25,11 +25,11 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, Fal
     }
 
     public void submit(FallingBlockRenderState fallingBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
-        BlockState blockState = fallingBlockRenderState.blockState;
+        BlockState blockState = fallingBlockRenderState.movingBlockRenderState.blockState;
         if (blockState.getRenderShape() == RenderShape.MODEL) {
             poseStack.pushPose();
             poseStack.translate(-0.5, 0.0, -0.5);
-            submitNodeCollector.submitFallingBlock(poseStack, fallingBlockRenderState);
+            submitNodeCollector.submitMovingBlock(poseStack, fallingBlockRenderState.movingBlockRenderState);
             poseStack.popPose();
             super.submit(fallingBlockRenderState, poseStack, submitNodeCollector);
         }
@@ -42,11 +42,11 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, Fal
     public void extractRenderState(FallingBlockEntity fallingBlockEntity, FallingBlockRenderState fallingBlockRenderState, float f) {
         super.extractRenderState(fallingBlockEntity, fallingBlockRenderState, f);
         BlockPos blockPos = BlockPos.containing(fallingBlockEntity.getX(), fallingBlockEntity.getBoundingBox().maxY, fallingBlockEntity.getZ());
-        fallingBlockRenderState.startBlockPos = fallingBlockEntity.getStartPos();
-        fallingBlockRenderState.blockPos = blockPos;
-        fallingBlockRenderState.blockState = fallingBlockEntity.getBlockState();
-        fallingBlockRenderState.biome = fallingBlockEntity.level().getBiome(blockPos);
-        fallingBlockRenderState.level = fallingBlockEntity.level();
+        fallingBlockRenderState.movingBlockRenderState.randomSeedPos = fallingBlockEntity.getStartPos();
+        fallingBlockRenderState.movingBlockRenderState.blockPos = blockPos;
+        fallingBlockRenderState.movingBlockRenderState.blockState = fallingBlockEntity.getBlockState();
+        fallingBlockRenderState.movingBlockRenderState.biome = fallingBlockEntity.level().getBiome(blockPos);
+        fallingBlockRenderState.movingBlockRenderState.level = fallingBlockEntity.level();
     }
 }
 

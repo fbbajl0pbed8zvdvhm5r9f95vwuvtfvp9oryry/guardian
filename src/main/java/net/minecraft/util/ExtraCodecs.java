@@ -47,6 +47,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -207,22 +208,8 @@ public class ExtraCodecs {
                 ? DataResult.success(string)
                 : DataResult.error(() -> "Player name contained disallowed characters: '" + string + "'")
         );
-    private static final MapCodec<GameProfile> GAME_PROFILE_WITHOUT_PROPERTIES = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                UUIDUtil.AUTHLIB_CODEC.fieldOf("id").forGetter(GameProfile::getId), PLAYER_NAME.fieldOf("name").forGetter(GameProfile::getName)
-            )
-            .apply(instance, GameProfile::new)
-    );
-    public static final Codec<GameProfile> GAME_PROFILE = RecordCodecBuilder.create(
-        instance -> instance.group(
-                GAME_PROFILE_WITHOUT_PROPERTIES.forGetter(Function.identity()),
-                PROPERTY_MAP.lenientOptionalFieldOf("properties", new PropertyMap()).forGetter(GameProfile::getProperties)
-            )
-            .apply(instance, (gameProfile, propertyMap) -> {
-                propertyMap.forEach((string, property) -> gameProfile.getProperties().put(string, property));
-                return gameProfile;
-            })
-    );
+    public static final Codec<GameProfile> AUTHLIB_GAME_PROFILE = gameProfileCodec(UUIDUtil.AUTHLIB_CODEC);
+    public static final Codec<GameProfile> STORED_GAME_PROFILE = gameProfileCodec(UUIDUtil.CODEC);
     public static final Codec<String> NON_EMPTY_STRING = Codec.STRING
         .validate(string -> string.isEmpty() ? DataResult.error(() -> "Expected non-empty string") : DataResult.success(string));
     public static final Codec<Integer> CODEPOINT = Codec.STRING.comapFlatMap(string -> {
@@ -523,6 +510,17 @@ public class ExtraCodecs {
 
     public static MapCodec<OptionalLong> asOptionalLong(MapCodec<Optional<Long>> mapCodec) {
         return mapCodec.xmap(toOptionalLong, fromOptionalLong);
+    }
+
+    private static Codec<GameProfile> gameProfileCodec(Codec<UUID> codec) {
+        return RecordCodecBuilder.create(
+            instance -> instance.group(
+                    codec.fieldOf("id").forGetter(GameProfile::getId),
+                    PLAYER_NAME.fieldOf("name").forGetter(GameProfile::getName),
+                    PROPERTY_MAP.optionalFieldOf("properties", new PropertyMap()).forGetter(GameProfile::getProperties)
+                )
+                .apply(instance, Util::createGameProfile)
+        );
     }
 
     public static <K, V> Codec<Map<K, V>> sizeLimitedMap(Codec<Map<K, V>> codec, int i) {

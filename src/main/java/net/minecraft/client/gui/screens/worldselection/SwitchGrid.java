@@ -144,7 +144,7 @@ class SwitchGrid {
 
         SwitchGrid.LabeledSwitch build(SwitchGrid.Builder builder, GridLayout gridLayout, int i) {
             builder.increaseRow();
-            StringWidget stringWidget = new StringWidget(this.label, Minecraft.getInstance().font).alignLeft();
+            StringWidget stringWidget = new StringWidget(this.label, Minecraft.getInstance().font);
             gridLayout.addChild(stringWidget, builder.rowCount, i, gridLayout.newCellSettings().align(0.0F, 0.5F).paddingLeft(builder.paddingLeft));
             Optional<SwitchGrid.InfoUnderneathSettings> optional = builder.infoUnderneath;
             CycleButton.Builder<Boolean> builder2 = CycleButton.onOffBuilder(this.stateSupplier.getAsBoolean());

@@ -171,7 +171,7 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     public void setOwner(Mob mob) {
-        this.owner = new EntityReference<>(mob);
+        this.owner = EntityReference.of(mob);
     }
 
     public void setLimitedLife(int i) {

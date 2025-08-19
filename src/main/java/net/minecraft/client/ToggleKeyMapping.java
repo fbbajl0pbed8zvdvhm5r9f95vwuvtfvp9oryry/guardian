@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class ToggleKeyMapping extends KeyMapping {
     private final BooleanSupplier needsToggle;
+    private boolean releasedByScreenWhenDown;
 
     public ToggleKeyMapping(String string, int i, String string2, BooleanSupplier booleanSupplier) {
         this(string, InputConstants.Type.KEYSYM, i, string2, booleanSupplier);
@@ -36,7 +37,17 @@ public class ToggleKeyMapping extends KeyMapping {
 
     @Override
     protected void release() {
+        if (this.isDown() || this.releasedByScreenWhenDown) {
+            this.releasedByScreenWhenDown = true;
+        }
+
         this.reset();
+    }
+
+    public boolean shouldRestoreStateOnScreenClosed() {
+        boolean bl = this.key.getType() == InputConstants.Type.KEYSYM && this.releasedByScreenWhenDown;
+        this.releasedByScreenWhenDown = false;
+        return bl;
     }
 
     protected void reset() {

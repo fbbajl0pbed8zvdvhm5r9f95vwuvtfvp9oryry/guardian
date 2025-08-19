@@ -17,7 +17,7 @@ public class WanderingTraderRenderer extends MobRenderer<WanderingTrader, Villag
 
     public WanderingTraderRenderer(EntityRendererProvider.Context context) {
         super(context, new VillagerModel(context.bakeLayer(ModelLayers.WANDERING_TRADER)), 0.5F);
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet()));
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
         this.addLayer(new CrossedArmsItemLayer<>(this));
     }
 

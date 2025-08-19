@@ -28,15 +28,17 @@ public abstract class AbstractContainerEventHandler implements ContainerEventHan
 
     @Override
     public void setFocused(@Nullable GuiEventListener guiEventListener) {
-        if (this.focused != null) {
-            this.focused.setFocused(false);
-        }
+        if (this.focused != guiEventListener) {
+            if (this.focused != null) {
+                this.focused.setFocused(false);
+            }
 
-        if (guiEventListener != null) {
-            guiEventListener.setFocused(true);
-        }
+            if (guiEventListener != null) {
+                guiEventListener.setFocused(true);
+            }
 
-        this.focused = guiEventListener;
+            this.focused = guiEventListener;
+        }
     }
 }
 

@@ -80,7 +80,7 @@ public class WorldOpenFlows {
     public void createFreshLevel(
         String string, LevelSettings levelSettings, WorldOptions worldOptions, Function<HolderLookup.Provider, WorldDimensions> function, Screen screen
     ) {
-        this.minecraft.forceSetScreen(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
+        this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
         LevelStorageSource.LevelStorageAccess levelStorageAccess = this.createWorldAccess(string);
         if (levelStorageAccess != null) {
             PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
@@ -260,7 +260,7 @@ public class WorldOpenFlows {
     }
 
     public void openWorld(String string, Runnable runnable) {
-        this.minecraft.forceSetScreen(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
+        this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
         LevelStorageSource.LevelStorageAccess levelStorageAccess = this.createWorldAccess(string);
         if (levelStorageAccess != null) {
             this.openWorldLoadLevelData(levelStorageAccess, runnable);
@@ -268,7 +268,7 @@ public class WorldOpenFlows {
     }
 
     private void openWorldLoadLevelData(LevelStorageSource.LevelStorageAccess levelStorageAccess, Runnable runnable) {
-        this.minecraft.forceSetScreen(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
+        this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("selectWorld.data_read")));
 
         Dynamic<?> dynamic;
         LevelSummary levelSummary;
@@ -341,7 +341,7 @@ public class WorldOpenFlows {
     }
 
     private void openWorldLoadLevelStem(LevelStorageSource.LevelStorageAccess levelStorageAccess, Dynamic<?> dynamic, boolean bl, Runnable runnable) {
-        this.minecraft.forceSetScreen(new GenericMessageScreen(Component.translatable("selectWorld.resource_load")));
+        this.minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("selectWorld.resource_load")));
         PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
 
         WorldStem worldStem;

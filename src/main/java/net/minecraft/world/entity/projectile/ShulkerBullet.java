@@ -54,7 +54,7 @@ public class ShulkerBullet extends Projectile {
         this.setOwner(livingEntity);
         Vec3 vec3 = livingEntity.getBoundingBox().getCenter();
         this.snapTo(vec3.x, vec3.y, vec3.z, this.getYRot(), this.getXRot());
-        this.finalTarget = new EntityReference<>(entity);
+        this.finalTarget = EntityReference.of(entity);
         this.currentMoveDirection = Direction.UP;
         this.selectNextMoveDirection(axis, entity);
     }
@@ -191,7 +191,7 @@ public class ShulkerBullet extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        Entity entity = !this.level().isClientSide() ? EntityReference.get(this.finalTarget, this.level(), Entity.class) : null;
+        Entity entity = !this.level().isClientSide() ? EntityReference.getEntity(this.finalTarget, this.level()) : null;
         HitResult hitResult = null;
         if (!this.level().isClientSide()) {
             if (entity == null) {

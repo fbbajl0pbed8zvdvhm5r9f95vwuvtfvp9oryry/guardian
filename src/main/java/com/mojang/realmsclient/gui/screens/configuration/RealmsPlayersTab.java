@@ -13,9 +13,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.FocusableTextWidget;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
@@ -25,6 +27,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
@@ -36,13 +39,15 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
     private static final int PADDING = 8;
     final RealmsConfigureWorldScreen configurationScreen;
     final Minecraft minecraft;
+    final Font font;
     RealmsServer serverData;
-    private final RealmsPlayersTab.InvitedObjectSelectionList invitedList;
+    final RealmsPlayersTab.InvitedObjectSelectionList invitedList;
 
     RealmsPlayersTab(RealmsConfigureWorldScreen realmsConfigureWorldScreen, Minecraft minecraft, RealmsServer realmsServer) {
         super(TITLE);
         this.configurationScreen = realmsConfigureWorldScreen;
         this.minecraft = minecraft;
+        this.font = realmsConfigureWorldScreen.getFont();
         this.serverData = realmsServer;
         GridLayout.RowHelper rowHelper = this.layout.spacing(8).createRowHelper(1);
         this.invitedList = rowHelper.addChild(
@@ -66,22 +71,105 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
 
     @Override
     public void doLayout(ScreenRectangle screenRectangle) {
-        this.invitedList.setSize(this.configurationScreen.width, this.calculateListHeight());
+        this.invitedList.updateSizeAndPosition(this.configurationScreen.width, this.calculateListHeight(), this.configurationScreen.layout.getHeaderHeight());
         super.doLayout(screenRectangle);
     }
 
     @Override
     public void updateData(RealmsServer realmsServer) {
         this.serverData = realmsServer;
-        this.invitedList.children().clear();
+        this.invitedList.updateList(realmsServer);
+    }
 
-        for (PlayerInfo playerInfo : realmsServer.players) {
-            this.invitedList.children().add(new RealmsPlayersTab.Entry(playerInfo));
+    @Environment(EnvType.CLIENT)
+    abstract static class Entry extends ContainerObjectSelectionList.Entry<RealmsPlayersTab.Entry> {
+    }
+
+    @Environment(EnvType.CLIENT)
+    class HeaderEntry extends RealmsPlayersTab.Entry {
+        private final Font font;
+        private String cachedNumberOfInvites = "";
+        private final FocusableTextWidget invitedWidget;
+
+        public HeaderEntry(final Font font) {
+            this.font = font;
+            this.invitedWidget = new FocusableTextWidget(
+                RealmsPlayersTab.this.invitedList.getRowWidth(),
+                Component.translatable("mco.configure.world.invited.number", "").withStyle(ChatFormatting.UNDERLINE),
+                font,
+                false,
+                FocusableTextWidget.BackgroundFill.ON_FOCUS,
+                4
+            );
+        }
+
+        @Override
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            String string = RealmsPlayersTab.this.serverData.players != null ? Integer.toString(RealmsPlayersTab.this.serverData.players.size()) : "0";
+            if (!string.equals(this.cachedNumberOfInvites)) {
+                this.cachedNumberOfInvites = string;
+                MutableComponent mutableComponent = Component.translatable("mco.configure.world.invited.number", string);
+                this.invitedWidget.setMessage(mutableComponent.withStyle(ChatFormatting.UNDERLINE));
+            }
+
+            this.invitedWidget
+                .setPosition(
+                    this.getX() + this.getWidth() / 2 - this.font.width(this.invitedWidget.getMessage()) / 2, this.getY() + this.getHeight() / 2 - 9 / 2
+                );
+            this.invitedWidget.render(guiGraphics, i, j, f);
+        }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
+            return List.of(this.invitedWidget);
+        }
+
+        @Override
+        public List<? extends GuiEventListener> children() {
+            return List.of(this.invitedWidget);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class Entry extends ContainerObjectSelectionList.Entry<RealmsPlayersTab.Entry> {
+    class InvitedObjectSelectionList extends ContainerObjectSelectionList<RealmsPlayersTab.Entry> {
+        private static final int PLAYER_ENTRY_HEIGHT = 36;
+
+        public InvitedObjectSelectionList(final int i, final int j) {
+            super(Minecraft.getInstance(), i, j, RealmsPlayersTab.this.configurationScreen.getHeaderHeight(), 36);
+        }
+
+        void updateList(RealmsServer realmsServer) {
+            this.clearEntries();
+            this.populateList(realmsServer);
+        }
+
+        private void populateList(RealmsServer realmsServer) {
+            this.addEntry(RealmsPlayersTab.this.new HeaderEntry(RealmsPlayersTab.this.font), (int)(9.0F * 1.5F));
+
+            for (RealmsPlayersTab.PlayerEntry playerEntry : realmsServer.players
+                .stream()
+                .map(playerInfo -> RealmsPlayersTab.this.new PlayerEntry(playerInfo))
+                .toList()) {
+                this.addEntry(playerEntry);
+            }
+        }
+
+        @Override
+        protected void renderListBackground(GuiGraphics guiGraphics) {
+        }
+
+        @Override
+        protected void renderListSeparators(GuiGraphics guiGraphics) {
+        }
+
+        @Override
+        public int getRowWidth() {
+            return 300;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class PlayerEntry extends RealmsPlayersTab.Entry {
         protected static final int SKIN_FACE_SIZE = 32;
         private static final Component NORMAL_USER_TEXT = Component.translatable("mco.configure.world.invites.normal.tooltip");
         private static final Component OP_TEXT = Component.translatable("mco.configure.world.invites.ops.tooltip");
@@ -96,7 +184,7 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
         private final Button makeOpButton;
         private final Button removeOpButton;
 
-        public Entry(final PlayerInfo playerInfo) {
+        public PlayerEntry(final PlayerInfo playerInfo) {
             this.playerInfo = playerInfo;
             int i = RealmsPlayersTab.this.serverData.players.indexOf(this.playerInfo);
             this.makeOpButton = SpriteIconButton.builder(NORMAL_USER_TEXT, button -> this.op(i), false)
@@ -206,64 +294,29 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            int p;
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            int k;
             if (!this.playerInfo.getAccepted()) {
-                p = -6250336;
+                k = -6250336;
             } else if (this.playerInfo.getOnline()) {
-                p = -16711936;
+                k = -16711936;
             } else {
-                p = -1;
+                k = -1;
             }
 
-            int s = j + m / 2 - 16;
-            RealmsUtil.renderPlayerFace(guiGraphics, k, s, 32, this.playerInfo.getUuid());
-            int t = j + m / 2 - 9 / 2;
-            guiGraphics.drawString(RealmsPlayersTab.this.configurationScreen.getFont(), this.playerInfo.getName(), k + 8 + 32, t, p);
-            int u = j + m / 2 - 10;
-            int v = k + l - this.removeButton.getWidth();
-            this.removeButton.setPosition(v, u);
-            this.removeButton.render(guiGraphics, n, o, f);
-            int w = v - this.activeOpButton().getWidth() - 8;
-            this.makeOpButton.setPosition(w, u);
-            this.makeOpButton.render(guiGraphics, n, o, f);
-            this.removeOpButton.setPosition(w, u);
-            this.removeOpButton.render(guiGraphics, n, o, f);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class InvitedObjectSelectionList extends ContainerObjectSelectionList<RealmsPlayersTab.Entry> {
-        private static final int ITEM_HEIGHT = 36;
-
-        public InvitedObjectSelectionList(final int i, final int j) {
-            super(Minecraft.getInstance(), i, j, RealmsPlayersTab.this.configurationScreen.getHeaderHeight(), 36, (int)(9.0F * 1.5F));
-        }
-
-        @Override
-        protected void renderHeader(GuiGraphics guiGraphics, int i, int j) {
-            String string = RealmsPlayersTab.this.serverData.players != null ? Integer.toString(RealmsPlayersTab.this.serverData.players.size()) : "0";
-            Component component = Component.translatable("mco.configure.world.invited.number", string).withStyle(ChatFormatting.UNDERLINE);
-            guiGraphics.drawString(
-                RealmsPlayersTab.this.configurationScreen.getFont(),
-                component,
-                i + this.getRowWidth() / 2 - RealmsPlayersTab.this.configurationScreen.getFont().width(component) / 2,
-                j,
-                -1
-            );
-        }
-
-        @Override
-        protected void renderListBackground(GuiGraphics guiGraphics) {
-        }
-
-        @Override
-        protected void renderListSeparators(GuiGraphics guiGraphics) {
-        }
-
-        @Override
-        public int getRowWidth() {
-            return 300;
+            int n = this.getContentYMiddle() - 16;
+            RealmsUtil.renderPlayerFace(guiGraphics, this.getContentX(), n, 32, this.playerInfo.getUuid());
+            int o = this.getContentYMiddle() - 9 / 2;
+            guiGraphics.drawString(RealmsPlayersTab.this.font, this.playerInfo.getName(), this.getContentX() + 8 + 32, o, k);
+            int p = this.getContentYMiddle() - 10;
+            int q = this.getContentRight() - this.removeButton.getWidth();
+            this.removeButton.setPosition(q, p);
+            this.removeButton.render(guiGraphics, i, j, f);
+            int r = q - this.activeOpButton().getWidth() - 8;
+            this.makeOpButton.setPosition(r, p);
+            this.makeOpButton.render(guiGraphics, i, j, f);
+            this.removeOpButton.setPosition(r, p);
+            this.removeOpButton.render(guiGraphics, i, j, f);
         }
     }
 }

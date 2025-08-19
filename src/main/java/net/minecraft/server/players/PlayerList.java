@@ -133,7 +133,7 @@ public abstract class PlayerList {
 
     public void placeNewPlayer(Connection connection, ServerPlayer serverPlayer, CommonListenerCookie commonListenerCookie) {
         NameAndId nameAndId = serverPlayer.nameAndId();
-        UserNameToIdResolver userNameToIdResolver = this.server.nameToIdCache();
+        UserNameToIdResolver userNameToIdResolver = this.server.services().nameToIdCache();
         Optional<NameAndId> optional = userNameToIdResolver.get(nameAndId.id());
         String string = optional.map(NameAndId::name).orElse(nameAndId.name());
         userNameToIdResolver.add(nameAndId);

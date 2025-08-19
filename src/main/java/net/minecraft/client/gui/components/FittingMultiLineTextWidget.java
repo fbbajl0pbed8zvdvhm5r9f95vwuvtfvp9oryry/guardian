@@ -35,6 +35,12 @@ public class FittingMultiLineTextWidget extends AbstractTextAreaWidget {
         return this.multilineWidget.getHeight();
     }
 
+    public void minimizeHeight() {
+        if (!this.showingScrollBar()) {
+            this.setHeight(this.getInnerHeight() + this.totalInnerPadding());
+        }
+    }
+
     @Override
     protected double scrollRate() {
         return 9.0;

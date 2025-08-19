@@ -40,7 +40,7 @@ public class RealmsCreateWorldFlow {
     ) {
         CreateWorldScreen.openFresh(
             minecraft,
-            screen,
+            () -> minecraft.setScreen(screen),
             (createWorldScreen, layeredRegistryAccess, primaryLevelData, path) -> {
                 Path path2;
                 try {
@@ -60,7 +60,7 @@ public class RealmsCreateWorldFlow {
                 RealmsWorldUpload realmsWorldUpload = new RealmsWorldUpload(
                     path2, realmsSlot, minecraft.getUser(), realmsServer.id, RealmsWorldUploadStatusTracker.noOp()
                 );
-                minecraft.forceSetScreen(
+                minecraft.setScreenAndShow(
                     new AlertScreen(
                         realmsWorldUpload::cancel,
                         Component.translatable("mco.create.world.reset.title"),
@@ -80,7 +80,7 @@ public class RealmsCreateWorldFlow {
                         }
 
                         if (throwable instanceof RealmsUploadCanceledException) {
-                            minecraft.forceSetScreen(screen2);
+                            minecraft.setScreenAndShow(screen2);
                         } else {
                             if (throwable instanceof RealmsUploadFailedException realmsUploadFailedException) {
                                 LOGGER.warn("Failed to create realms world {}", realmsUploadFailedException.getStatusMessage());
@@ -88,7 +88,7 @@ public class RealmsCreateWorldFlow {
                                 LOGGER.warn("Failed to create realms world {}", throwable.getMessage());
                             }
 
-                            minecraft.forceSetScreen(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), screen2));
+                            minecraft.setScreenAndShow(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), screen2));
                         }
                     } else {
                         if (screen instanceof RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
@@ -98,7 +98,7 @@ public class RealmsCreateWorldFlow {
                         if (realmCreationTask != null) {
                             RealmsMainScreen.play(realmsServer, screen, true);
                         } else {
-                            minecraft.forceSetScreen(screen);
+                            minecraft.setScreenAndShow(screen);
                         }
 
                         RealmsMainScreen.refreshServerList();

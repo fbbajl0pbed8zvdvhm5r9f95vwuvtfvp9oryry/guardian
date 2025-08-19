@@ -36,7 +36,14 @@ public abstract class AbstractBoatRenderer extends EntityRenderer<AbstractBoat, 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         submitNodeCollector.submitModel(
-            this.model(), boatRenderState, poseStack, this.renderType(), boatRenderState.lightCoords, OverlayTexture.NO_OVERLAY, boatRenderState.outlineColor
+            this.model(),
+            boatRenderState,
+            poseStack,
+            this.renderType(),
+            boatRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            boatRenderState.outlineColor,
+            null
         );
         this.submitTypeAdditions(boatRenderState, poseStack, submitNodeCollector, boatRenderState.lightCoords);
         poseStack.popPose();
