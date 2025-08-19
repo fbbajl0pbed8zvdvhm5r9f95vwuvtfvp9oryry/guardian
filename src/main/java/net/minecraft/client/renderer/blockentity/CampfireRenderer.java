@@ -53,7 +53,7 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
                 poseStack.scale(0.375F, 0.375F, 0.375F);
                 ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
                 this.itemModelResolver.updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.FIXED, campfireBlockEntity.getLevel(), null, k + l);
-                itemStackRenderState.submit(poseStack, submitNodeCollector, i, j);
+                itemStackRenderState.submit(poseStack, submitNodeCollector, i, j, 0);
                 poseStack.popPose();
             }
         }

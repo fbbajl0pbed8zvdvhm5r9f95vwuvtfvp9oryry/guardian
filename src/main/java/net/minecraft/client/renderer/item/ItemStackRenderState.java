@@ -108,9 +108,9 @@ public class ItemStackRenderState {
         }
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j) {
-        for (int k = 0; k < this.activeLayerCount; k++) {
-            this.layers[k].submit(poseStack, submitNodeCollector, i, j);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, int k) {
+        for (int l = 0; l < this.activeLayerCount; l++) {
+            this.layers[l].submit(poseStack, submitNodeCollector, i, j, k);
         }
     }
 
@@ -219,7 +219,7 @@ public class ItemStackRenderState {
             return this.tintLayers;
         }
 
-        void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j) {
+        void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, int k) {
             poseStack.pushPose();
             this.transform.apply(ItemStackRenderState.this.displayContext.leftHand(), poseStack.last());
             if (this.specialRenderer != null) {
@@ -235,7 +235,7 @@ public class ItemStackRenderState {
                     );
             } else if (this.renderType != null) {
                 submitNodeCollector.submitItem(
-                    poseStack, ItemStackRenderState.this.displayContext, i, j, this.tintLayers, this.quads, this.renderType, this.foilType
+                    poseStack, ItemStackRenderState.this.displayContext, i, j, k, this.tintLayers, this.quads, this.renderType, this.foilType
                 );
             }
 

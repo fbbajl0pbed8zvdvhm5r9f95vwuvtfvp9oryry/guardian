@@ -23,7 +23,7 @@ public class CrossedArmsItemLayer<S extends HoldingEntityRenderState, M extends 
         if (!itemStackRenderState.isEmpty()) {
             poseStack.pushPose();
             this.applyTranslation(holdingEntityRenderState, poseStack);
-            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, holdingEntityRenderState.outlineColor);
             poseStack.popPose();
         }
     }

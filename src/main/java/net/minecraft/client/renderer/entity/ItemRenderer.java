@@ -153,7 +153,7 @@ public class ItemRenderer {
         AABB aABB = itemStackRenderState.getModelBoundingBox();
         double d = -aABB.minY;
         poseStack.translate(0.0, d, 0.0);
-        itemStackRenderState.submit(poseStack, submitNodeCollector, i, j);
+        itemStackRenderState.submit(poseStack, submitNodeCollector, i, j, 0);
     }
 }
 

@@ -149,7 +149,13 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         public void submitInner(
             BlockDisplayEntityRenderState blockDisplayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f
         ) {
-            submitNodeCollector.submitBlock(poseStack, blockDisplayEntityRenderState.blockRenderState.blockState(), i, OverlayTexture.NO_OVERLAY);
+            submitNodeCollector.submitBlock(
+                poseStack,
+                blockDisplayEntityRenderState.blockRenderState.blockState(),
+                i,
+                OverlayTexture.NO_OVERLAY,
+                blockDisplayEntityRenderState.outlineColor
+            );
         }
     }
 
@@ -182,7 +188,8 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         ) {
             if (!itemDisplayEntityRenderState.item.isEmpty()) {
                 poseStack.mulPose(Axis.YP.rotation((float) Math.PI));
-                itemDisplayEntityRenderState.item.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                itemDisplayEntityRenderState.item
+                    .submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemDisplayEntityRenderState.outlineColor);
             }
         }
     }

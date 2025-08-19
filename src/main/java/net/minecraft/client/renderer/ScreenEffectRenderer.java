@@ -105,7 +105,7 @@ public class ScreenEffectRenderer {
             this.minecraft
                 .getItemModelResolver()
                 .updateForTopItem(itemStackRenderState, this.itemActivationItem, ItemDisplayContext.FIXED, this.minecraft.level, null, 0);
-            itemStackRenderState.submit(poseStack, submitNodeCollector, 15728880, OverlayTexture.NO_OVERLAY);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, 15728880, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
         }
     }

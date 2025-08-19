@@ -107,8 +107,8 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitBlock(PoseStack poseStack, BlockState blockState, int i, int j) {
-        this.order(0).submitBlock(poseStack, blockState, i, j);
+    public void submitBlock(PoseStack poseStack, BlockState blockState, int i, int j, int k) {
+        this.order(0).submitBlock(poseStack, blockState, i, j, k);
     }
 
     @Override
@@ -117,8 +117,8 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel blockStateModel, float f, float g, float h, int i, int j) {
-        this.order(0).submitBlockModel(poseStack, renderType, blockStateModel, f, g, h, i, j);
+    public void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel blockStateModel, float f, float g, float h, int i, int j, int k) {
+        this.order(0).submitBlockModel(poseStack, renderType, blockStateModel, f, g, h, i, j, k);
     }
 
     @Override
@@ -127,12 +127,13 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         ItemDisplayContext itemDisplayContext,
         int i,
         int j,
+        int k,
         int[] is,
         List<BakedQuad> list,
         RenderType renderType,
         ItemStackRenderState.FoilType foilType
     ) {
-        this.order(0).submitItem(poseStack, itemDisplayContext, i, j, is, list, renderType, foilType);
+        this.order(0).submitItem(poseStack, itemDisplayContext, i, j, k, is, list, renderType, foilType);
     }
 
     @Override
@@ -155,12 +156,12 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     @Environment(EnvType.CLIENT)
     public record BlockModelSubmit(
-        PoseStack.Pose pose, RenderType renderType, BlockStateModel model, float r, float g, float b, int lightCoords, int overlayCoords
+        PoseStack.Pose pose, RenderType renderType, BlockStateModel model, float r, float g, float b, int lightCoords, int overlayCoords, int outlineColor
     ) {
     }
 
     @Environment(EnvType.CLIENT)
-    public record BlockSubmit(PoseStack.Pose pose, BlockState state, int lightCoords, int overlayCoords) {
+    public record BlockSubmit(PoseStack.Pose pose, BlockState state, int lightCoords, int overlayCoords, int outlineColor) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -181,6 +182,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         ItemDisplayContext displayContext,
         int lightCoords,
         int overlayCoords,
+        int outlineColor,
         int[] tintLayers,
         List<BakedQuad> quads,
         RenderType renderType,

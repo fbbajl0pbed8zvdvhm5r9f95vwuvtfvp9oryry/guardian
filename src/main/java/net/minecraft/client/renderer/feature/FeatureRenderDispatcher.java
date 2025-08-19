@@ -59,8 +59,8 @@ public class FeatureRenderDispatcher {
             this.textFeatureRenderer.render(submitNodeCollection, this.bufferSource);
             this.hitboxFeatureRenderer.render(submitNodeCollection, this.bufferSource);
             this.leashFeatureRenderer.render(submitNodeCollection, this.bufferSource);
-            this.itemFeatureRenderer.render(submitNodeCollection, this.bufferSource);
-            this.blockFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.blockRenderDispatcher);
+            this.itemFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.outlineBufferSource);
+            this.blockFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource);
             this.customFeatureRenderer.render(submitNodeCollection, this.bufferSource);
         }
 

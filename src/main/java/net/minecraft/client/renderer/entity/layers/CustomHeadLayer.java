@@ -71,7 +71,7 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
                 );
             } else {
                 translateToHead(poseStack, this.transforms);
-                livingEntityRenderState.headItem.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                livingEntityRenderState.headItem.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, livingEntityRenderState.outlineColor);
             }
 
             poseStack.popPose();

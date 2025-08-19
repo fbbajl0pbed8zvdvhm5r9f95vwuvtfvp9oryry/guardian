@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -20,7 +21,12 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BlockFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
-    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource, BlockRenderDispatcher blockRenderDispatcher) {
+    public void render(
+        SubmitNodeCollection submitNodeCollection,
+        MultiBufferSource.BufferSource bufferSource,
+        BlockRenderDispatcher blockRenderDispatcher,
+        OutlineBufferSource outlineBufferSource
+    ) {
         for (SubmitNodeStorage.MovingBlockSubmit movingBlockSubmit : submitNodeCollection.getMovingBlockSubmits()) {
             MovingBlockRenderState movingBlockRenderState = movingBlockSubmit.movingBlockRenderState();
             BlockState blockState = movingBlockRenderState.blockState;
@@ -45,6 +51,13 @@ public class BlockFeatureRenderer {
             this.poseStack.pushPose();
             this.poseStack.last().set(blockSubmit.pose());
             blockRenderDispatcher.renderSingleBlock(blockSubmit.state(), this.poseStack, bufferSource, blockSubmit.lightCoords(), blockSubmit.overlayCoords());
+            if (blockSubmit.outlineColor() != 0) {
+                outlineBufferSource.setColor(blockSubmit.outlineColor());
+                blockRenderDispatcher.renderSingleBlock(
+                    blockSubmit.state(), this.poseStack, outlineBufferSource, blockSubmit.lightCoords(), blockSubmit.overlayCoords()
+                );
+            }
+
             this.poseStack.popPose();
         }
 
@@ -59,6 +72,19 @@ public class BlockFeatureRenderer {
                 blockModelSubmit.lightCoords(),
                 blockModelSubmit.overlayCoords()
             );
+            if (blockModelSubmit.outlineColor() != 0) {
+                outlineBufferSource.setColor(blockModelSubmit.outlineColor());
+                ModelBlockRenderer.renderModel(
+                    blockModelSubmit.pose(),
+                    outlineBufferSource.getBuffer(blockModelSubmit.renderType()),
+                    blockModelSubmit.model(),
+                    blockModelSubmit.r(),
+                    blockModelSubmit.g(),
+                    blockModelSubmit.b(),
+                    blockModelSubmit.lightCoords(),
+                    blockModelSubmit.overlayCoords()
+                );
+            }
         }
     }
 }

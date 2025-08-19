@@ -34,7 +34,7 @@ public class TntRenderer extends EntityRenderer<PrimedTnt, TntRenderState> {
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         if (tntRenderState.blockState != null) {
             TntMinecartRenderer.submitWhiteSolidBlock(
-                tntRenderState.blockState, poseStack, submitNodeCollector, tntRenderState.lightCoords, (int)f / 5 % 2 == 0
+                tntRenderState.blockState, poseStack, submitNodeCollector, tntRenderState.lightCoords, (int)f / 5 % 2 == 0, tntRenderState.outlineColor
             );
         }
 

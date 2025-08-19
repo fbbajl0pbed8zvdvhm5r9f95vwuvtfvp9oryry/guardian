@@ -81,7 +81,8 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
                 1.0F,
                 1.0F,
                 itemFrameRenderState.lightCoords,
-                OverlayTexture.NO_OVERLAY
+                OverlayTexture.NO_OVERLAY,
+                itemFrameRenderState.outlineColor
             );
             poseStack.popPose();
         }
@@ -106,7 +107,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             poseStack.mulPose(Axis.ZP.rotationDegrees(itemFrameRenderState.rotation * 360.0F / 8.0F));
             int m = this.getLightCoords(itemFrameRenderState.isGlowFrame, 15728880, itemFrameRenderState.lightCoords);
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            itemFrameRenderState.item.submit(poseStack, submitNodeCollector, m, OverlayTexture.NO_OVERLAY);
+            itemFrameRenderState.item.submit(poseStack, submitNodeCollector, m, OverlayTexture.NO_OVERLAY, itemFrameRenderState.outlineColor);
         }
 
         poseStack.popPose();

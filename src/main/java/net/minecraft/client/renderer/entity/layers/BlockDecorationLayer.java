@@ -45,7 +45,7 @@ public class BlockDecorationLayer<S extends EntityRenderState, M extends EntityM
                 poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
             }
 
-            submitNodeCollector.submitBlock(poseStack, blockState, i, OverlayTexture.NO_OVERLAY);
+            submitNodeCollector.submitBlock(poseStack, blockState, i, OverlayTexture.NO_OVERLAY, entityRenderState.outlineColor);
             poseStack.popPose();
         }
     }

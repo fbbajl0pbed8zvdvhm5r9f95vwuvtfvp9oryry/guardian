@@ -30,18 +30,18 @@ public class TntMinecartRenderer extends AbstractMinecartRenderer<MinecartTNT, M
             poseStack.scale(h, h, h);
         }
 
-        submitWhiteSolidBlock(blockState, poseStack, submitNodeCollector, i, f > -1.0F && (int)f / 5 % 2 == 0);
+        submitWhiteSolidBlock(blockState, poseStack, submitNodeCollector, i, f > -1.0F && (int)f / 5 % 2 == 0, minecartTntRenderState.outlineColor);
     }
 
-    public static void submitWhiteSolidBlock(BlockState blockState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, boolean bl) {
-        int j;
+    public static void submitWhiteSolidBlock(BlockState blockState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, boolean bl, int j) {
+        int k;
         if (bl) {
-            j = OverlayTexture.pack(OverlayTexture.u(1.0F), 10);
+            k = OverlayTexture.pack(OverlayTexture.u(1.0F), 10);
         } else {
-            j = OverlayTexture.NO_OVERLAY;
+            k = OverlayTexture.NO_OVERLAY;
         }
 
-        submitNodeCollector.submitBlock(poseStack, blockState, i, j);
+        submitNodeCollector.submitBlock(poseStack, blockState, i, k, j);
     }
 
     public MinecartTntRenderState createRenderState() {

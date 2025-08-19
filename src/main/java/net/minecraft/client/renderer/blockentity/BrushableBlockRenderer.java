@@ -60,7 +60,7 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
                         ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
                         this.itemModelResolver
                             .updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.FIXED, brushableBlockEntity.getLevel(), null, 0);
-                        itemStackRenderState.submit(poseStack, submitNodeCollector, l, OverlayTexture.NO_OVERLAY);
+                        itemStackRenderState.submit(poseStack, submitNodeCollector, l, OverlayTexture.NO_OVERLAY, 0);
                         poseStack.popPose();
                     }
                 }

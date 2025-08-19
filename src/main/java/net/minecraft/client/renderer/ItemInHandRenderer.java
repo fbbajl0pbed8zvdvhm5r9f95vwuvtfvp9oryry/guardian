@@ -149,7 +149,7 @@ public class ItemInHandRenderer {
                     livingEntity,
                     livingEntity.getId() + itemDisplayContext.ordinal()
                 );
-            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, 0);
         }
     }
 
