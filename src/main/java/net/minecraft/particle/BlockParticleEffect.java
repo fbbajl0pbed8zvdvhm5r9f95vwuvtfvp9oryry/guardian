@@ -12,7 +12,7 @@ public record BlockParticleEffect(ParticleEffect particle, float scaling, float 
         instance -> instance.group(
                 ParticleTypes.TYPE_CODEC.fieldOf("particle").forGetter(BlockParticleEffect::particle),
                 Codec.FLOAT.optionalFieldOf("scaling", 1.0F).forGetter(BlockParticleEffect::scaling),
-                Codec.FLOAT.optionalFieldOf("speec", 1.0F).forGetter(BlockParticleEffect::speed)
+                Codec.FLOAT.optionalFieldOf("speed", 1.0F).forGetter(BlockParticleEffect::speed)
             )
             .apply(instance, BlockParticleEffect::new)
     );

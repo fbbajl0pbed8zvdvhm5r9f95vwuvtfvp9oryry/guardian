@@ -39,7 +39,7 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
         );
         this.addFeature(new HeldItemFeatureRenderer<>(this));
         this.addFeature(new ElytraFeatureRenderer<>(this, context.getEntityModels(), context.getEquipmentRenderer()));
-        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels()));
+        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels(), context.method_73540()));
     }
 
     public Identifier getTexture(ArmorStandEntityRenderState armorStandEntityRenderState) {

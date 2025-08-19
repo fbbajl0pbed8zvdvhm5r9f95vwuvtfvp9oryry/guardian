@@ -25,18 +25,19 @@ public class WolfCollarFeatureRenderer extends FeatureRenderer<WolfEntityRenderS
         DyeColor dyeColor = wolfEntityRenderState.collarColor;
         if (dyeColor != null && !wolfEntityRenderState.invisible) {
             int j = dyeColor.getEntityColor();
-            entityRenderCommandQueue.pushModel(
-                this.getContextModel(),
-                wolfEntityRenderState,
-                matrixStack,
-                RenderLayer.getEntityCutoutNoCull(SKIN),
-                i,
-                OverlayTexture.DEFAULT_UV,
-                j,
-                null,
-                wolfEntityRenderState.outlineColor,
-                1
-            );
+            entityRenderCommandQueue.method_73529(1)
+                .method_73490(
+                    this.getContextModel(),
+                    wolfEntityRenderState,
+                    matrixStack,
+                    RenderLayer.getEntityCutoutNoCull(SKIN),
+                    i,
+                    OverlayTexture.DEFAULT_UV,
+                    j,
+                    null,
+                    wolfEntityRenderState.outlineColor,
+                    null
+                );
         }
     }
 }

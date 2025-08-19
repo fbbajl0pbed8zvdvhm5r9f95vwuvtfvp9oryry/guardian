@@ -50,7 +50,6 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
     public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final EnumProperty<SideChainPart> SIDE_CHAIN = Properties.SIDE_CHAIN;
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
-    public static final BooleanProperty field_61997 = Properties.field_61998;
     private static final Map<Direction, VoxelShape> SHAPES = VoxelShapes.createHorizontalFacingShapeMap(
         VoxelShapes.union(
             Block.createCuboidShape(0.0, 12.0, 11.0, 16.0, 16.0, 13.0),
@@ -73,7 +72,6 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
                 .with(POWERED, false)
                 .with(SIDE_CHAIN, SideChainPart.UNCONNECTED)
                 .with(WATERLOGGED, false)
-                .with(field_61997, false)
         );
     }
 
@@ -100,7 +98,7 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED, SIDE_CHAIN, WATERLOGGED, field_61997);
+        builder.add(FACING, POWERED, SIDE_CHAIN, WATERLOGGED);
     }
 
     @Override
@@ -173,7 +171,7 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
                     : ActionResult.SUCCESS.withNewHandStack(playerInventory.getSelectedStack());
             }
 
-            boolean bl = swapSingleStack(stack, player, shelfBlockEntity, optionalInt, playerInventory);
+            boolean bl = swapSingleStack(stack, player, shelfBlockEntity, optionalInt.getAsInt(), playerInventory);
             if (bl && !stack.isEmpty()) {
                 this.playSound(world, pos, SoundEvents.BLOCK_SHELF_SINGLE_SWAP);
             } else if (bl || !stack.isEmpty()) {
@@ -186,10 +184,8 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
         }
     }
 
-    private static boolean swapSingleStack(
-        ItemStack stack, PlayerEntity player, ShelfBlockEntity blockEntity, OptionalInt slot, PlayerInventory playerInventory
-    ) {
-        ItemStack itemStack = blockEntity.swapStackNoMarkDirty(slot.getAsInt(), stack);
+    private static boolean swapSingleStack(ItemStack stack, PlayerEntity player, ShelfBlockEntity blockEntity, int i, PlayerInventory playerInventory) {
+        ItemStack itemStack = blockEntity.swapStackNoMarkDirty(i, stack);
         ItemStack itemStack2 = player.isInCreativeMode() && itemStack.isEmpty() ? stack.copy() : itemStack;
         playerInventory.setStack(playerInventory.getSelectedSlot(), itemStack2);
         playerInventory.markDirty();

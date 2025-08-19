@@ -15,7 +15,7 @@ import net.minecraft.util.math.ColorHelper;
 public class NarratedMultilineTextWidget extends MultilineTextWidget {
     public static final int DEFAULT_MARGIN = 4;
     private final boolean alwaysShowBorders;
-    private final boolean fillBackground;
+    private final NarratedMultilineTextWidget.class_11763 field_62116;
     private final int margin;
 
     public NarratedMultilineTextWidget(int maxWidth, Text message, TextRenderer textRenderer) {
@@ -23,16 +23,18 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
     }
 
     public NarratedMultilineTextWidget(int maxWidth, Text message, TextRenderer textRenderer, int margin) {
-        this(maxWidth, message, textRenderer, true, true, margin);
+        this(maxWidth, message, textRenderer, true, NarratedMultilineTextWidget.class_11763.ALWAYS, margin);
     }
 
-    public NarratedMultilineTextWidget(int maxWidth, Text message, TextRenderer textRenderer, boolean alwaysShowBorders, boolean fillBackground, int margin) {
+    public NarratedMultilineTextWidget(
+        int maxWidth, Text message, TextRenderer textRenderer, boolean alwaysShowBorders, NarratedMultilineTextWidget.class_11763 enum_, int margin
+    ) {
         super(message, textRenderer);
         this.setMaxWidth(maxWidth);
         this.setCentered(true);
         this.active = true;
         this.alwaysShowBorders = alwaysShowBorders;
-        this.fillBackground = fillBackground;
+        this.field_62116 = enum_;
         this.margin = margin;
     }
 
@@ -52,8 +54,15 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
         int k = this.getWidth() + this.margin * 2;
         int l = this.getHeight() + this.margin * 2;
         int m = ColorHelper.withAlpha(this.alpha, this.alwaysShowBorders ? (this.isFocused() ? Colors.WHITE : Colors.LIGHT_GRAY) : Colors.WHITE);
-        if (this.fillBackground) {
-            context.fill(i + 1, j, i + k, j + l, ColorHelper.withAlpha(this.alpha, Colors.BLACK));
+        switch (this.field_62116) {
+            case ALWAYS:
+                context.fill(i + 1, j, i + k, j + l, ColorHelper.withAlpha(this.alpha, Colors.BLACK));
+                break;
+            case ON_FOCUS:
+                if (this.isFocused()) {
+                    context.fill(i + 1, j, i + k, j + l, ColorHelper.withAlpha(this.alpha, Colors.BLACK));
+                }
+            case NEVER:
         }
 
         if (this.isFocused() || this.alwaysShowBorders) {
@@ -65,6 +74,13 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
 
     @Override
     public void playDownSound(SoundManager soundManager) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum class_11763 {
+        ALWAYS,
+        ON_FOCUS,
+        NEVER;
     }
 }
 

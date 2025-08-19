@@ -35,7 +35,6 @@ public class TextFieldWidget extends ClickableWidget {
     public static final int field_32194 = -1;
     public static final int field_32195 = 1;
     private static final int field_32197 = 1;
-    private static final int VERTICAL_CURSOR_COLOR = -3092272;
     private static final String HORIZONTAL_CURSOR = "_";
     public static final int DEFAULT_EDITABLE_COLOR = -2039584;
     private static final int field_45354 = 300;
@@ -438,7 +437,7 @@ public class TextFieldWidget extends ClickableWidget {
 
             if (bl2) {
                 if (bl3) {
-                    context.fill(m, this.textY - 1, m + 1, this.textY + 1 + 9, -3092272);
+                    context.fill(m, this.textY - 1, m + 1, this.textY + 1 + 9, i);
                 } else {
                     context.drawText(this.textRenderer, "_", m, this.textY, i, this.textShadow);
                 }

@@ -45,18 +45,19 @@ public abstract class FeatureRenderer<S extends EntityRenderState, M extends Ent
         int color,
         int i
     ) {
-        entityRenderCommandQueue.pushModel(
-            model,
-            state,
-            matrixStack,
-            RenderLayer.getEntityCutoutNoCull(identifier),
-            light,
-            LivingEntityRenderer.getOverlay(state, 0.0F),
-            color,
-            null,
-            state.outlineColor,
-            i
-        );
+        entityRenderCommandQueue.method_73529(i)
+            .method_73490(
+                model,
+                state,
+                matrixStack,
+                RenderLayer.getEntityCutoutNoCull(identifier),
+                light,
+                LivingEntityRenderer.getOverlay(state, 0.0F),
+                color,
+                null,
+                state.outlineColor,
+                null
+            );
     }
 
     public M getContextModel() {

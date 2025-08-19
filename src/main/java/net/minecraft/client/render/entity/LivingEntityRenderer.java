@@ -98,7 +98,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             int i = getOverlay(livingEntityRenderState, this.getAnimationCounter(livingEntityRenderState));
             int j = bl2 ? 654311423 : Colors.WHITE;
             int k = ColorHelper.mix(j, this.getMixColor(livingEntityRenderState));
-            entityRenderCommandQueue.pushModel(
+            entityRenderCommandQueue.method_73490(
                 this.model,
                 livingEntityRenderState,
                 matrixStack,
@@ -108,7 +108,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
                 k,
                 null,
                 livingEntityRenderState.outlineColor,
-                0
+                null
             );
         }
 

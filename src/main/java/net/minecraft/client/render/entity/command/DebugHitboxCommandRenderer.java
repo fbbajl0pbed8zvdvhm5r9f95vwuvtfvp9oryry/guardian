@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity.command;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11788;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -17,8 +18,8 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class DebugHitboxCommandRenderer {
-    public void render(BatchingEntityRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers) {
-        for (BatchingEntityRenderCommandQueue.DebugHitboxCommand debugHitboxCommand : queue.debugHitboxCommands()) {
+    public void render(class_11788 queue, VertexConsumerProvider.Immediate vertexConsumers) {
+        for (BatchingEntityRenderCommandQueue.DebugHitboxCommand debugHitboxCommand : queue.method_73515()) {
             VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
             MatrixStack matrixStack = new MatrixStack();
             matrixStack.multiplyPositionMatrix(debugHitboxCommand.pose());
@@ -65,7 +66,7 @@ public class DebugHitboxCommandRenderer {
         matrices.push();
         matrices.translate(hitbox.offsetX(), hitbox.offsetY(), hitbox.offsetZ());
         VertexRendering.drawBox(
-            matrices,
+            matrices.peek(),
             vertexConsumer,
             hitbox.x0(),
             hitbox.y0(),

@@ -34,9 +34,9 @@ public class GlyphBaker implements AutoCloseable {
     }
 
     @Nullable
-    public BakedGlyph bake(RenderableGlyph glyph) {
+    public BakedGlyph bake(Glyph glyph, RenderableGlyph renderableGlyph) {
         for (GlyphAtlasTexture glyphAtlasTexture : this.glyphAtlases) {
-            BakedGlyph bakedGlyph = glyphAtlasTexture.bake(glyph);
+            BakedGlyph bakedGlyph = glyphAtlasTexture.bake(glyph, renderableGlyph);
             if (bakedGlyph != null) {
                 return bakedGlyph;
             }
@@ -44,12 +44,12 @@ public class GlyphBaker implements AutoCloseable {
 
         int i = this.glyphAtlases.size();
         Identifier identifier = this.getAtlasId(i);
-        boolean bl = glyph.hasColor();
+        boolean bl = renderableGlyph.hasColor();
         TextRenderLayerSet textRenderLayerSet = bl ? TextRenderLayerSet.of(identifier) : TextRenderLayerSet.ofIntensity(identifier);
         GlyphAtlasTexture glyphAtlasTexture2 = new GlyphAtlasTexture(identifier::toString, textRenderLayerSet, bl);
         this.glyphAtlases.add(glyphAtlasTexture2);
         this.textureManager.registerTexture(identifier, glyphAtlasTexture2);
-        return glyphAtlasTexture2.bake(glyph);
+        return glyphAtlasTexture2.bake(glyph, renderableGlyph);
     }
 
     private Identifier getAtlasId(int atlasIndex) {

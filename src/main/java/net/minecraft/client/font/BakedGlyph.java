@@ -5,17 +5,21 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11767;
+import net.minecraft.class_11768;
+import net.minecraft.class_11769;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.text.Style;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class BakedGlyph {
+public class BakedGlyph implements class_11768, class_11769 {
     public static final float Z_OFFSET = 0.001F;
-    private final TextRenderLayerSet textRenderLayers;
+    private final Glyph field_62142;
+    final TextRenderLayerSet textRenderLayers;
     @Nullable
-    private final GpuTextureView gpuTexture;
+    final GpuTextureView gpuTexture;
     private final float minU;
     private final float maxU;
     private final float minV;
@@ -26,41 +30,43 @@ public class BakedGlyph {
     private final float maxY;
 
     public BakedGlyph(
-        TextRenderLayerSet textRenderLayers,
-        @Nullable GpuTextureView gpuTexture,
-        float minU,
-        float maxU,
-        float minV,
-        float maxV,
-        float minX,
-        float maxX,
-        float minY,
-        float maxY
+        Glyph glyph,
+        TextRenderLayerSet textRenderLayerSet,
+        @Nullable GpuTextureView gpuTextureView,
+        float f,
+        float g,
+        float h,
+        float i,
+        float j,
+        float k,
+        float l,
+        float m
     ) {
-        this.textRenderLayers = textRenderLayers;
-        this.gpuTexture = gpuTexture;
-        this.minU = minU;
-        this.maxU = maxU;
-        this.minV = minV;
-        this.maxV = maxV;
-        this.minX = minX;
-        this.maxX = maxX;
-        this.minY = minY;
-        this.maxY = maxY;
+        this.field_62142 = glyph;
+        this.textRenderLayers = textRenderLayerSet;
+        this.gpuTexture = gpuTextureView;
+        this.minU = f;
+        this.maxU = g;
+        this.minV = h;
+        this.maxV = i;
+        this.minX = j;
+        this.maxX = k;
+        this.minY = l;
+        this.maxY = m;
     }
 
-    public float getEffectiveMinX(BakedGlyph.DrawnGlyph glyph) {
+    float getEffectiveMinX(BakedGlyph.DrawnGlyph glyph) {
         return glyph.x
             + this.minX
             + (glyph.style.isItalic() ? Math.min(this.getItalicOffsetAtMinY(), this.getItalicOffsetAtMaxY()) : 0.0F)
             - getXExpansion(glyph.style.isBold());
     }
 
-    public float getEffectiveMinY(BakedGlyph.DrawnGlyph glyph) {
+    float getEffectiveMinY(BakedGlyph.DrawnGlyph glyph) {
         return glyph.y + this.minY - getXExpansion(glyph.style.isBold());
     }
 
-    public float getEffectiveMaxX(BakedGlyph.DrawnGlyph glyph) {
+    float getEffectiveMaxX(BakedGlyph.DrawnGlyph glyph) {
         return glyph.x
             + this.maxX
             + (glyph.hasShadow() ? glyph.shadowOffset : 0.0F)
@@ -68,11 +74,11 @@ public class BakedGlyph {
             + getXExpansion(glyph.style.isBold());
     }
 
-    public float getEffectiveMaxY(BakedGlyph.DrawnGlyph glyph) {
+    float getEffectiveMaxY(BakedGlyph.DrawnGlyph glyph) {
         return glyph.y + this.maxY + (glyph.hasShadow() ? glyph.shadowOffset : 0.0F) + getXExpansion(glyph.style.isBold());
     }
 
-    public void draw(BakedGlyph.DrawnGlyph glyph, Matrix4f matrix, VertexConsumer vertexConsumer, int light, boolean fixedZ) {
+    void draw(BakedGlyph.DrawnGlyph glyph, Matrix4f matrix, VertexConsumer vertexConsumer, int light, boolean fixedZ) {
         Style style = glyph.style();
         boolean bl = style.isItalic();
         float f = glyph.x();
@@ -125,7 +131,7 @@ public class BakedGlyph {
         return 1.0F - 0.25F * this.minY;
     }
 
-    public void drawRectangle(BakedGlyph.Rectangle rectangle, Matrix4f matrix, VertexConsumer vertexConsumer, int light, boolean fixedZ) {
+    void drawRectangle(BakedGlyph.Rectangle rectangle, Matrix4f matrix, VertexConsumer vertexConsumer, int light, boolean fixedZ) {
         float f = fixedZ ? 0.0F : rectangle.zIndex;
         if (rectangle.hasShadow()) {
             this.drawRectangle(rectangle, rectangle.shadowOffset(), f, rectangle.shadowColor(), vertexConsumer, light, matrix);
@@ -156,33 +162,39 @@ public class BakedGlyph {
             .light(light);
     }
 
-    @Nullable
-    public GpuTextureView getTexture() {
-        return this.gpuTexture;
+    @Override
+    public Glyph method_73398() {
+        return this.field_62142;
     }
 
-    public RenderPipeline getPipeline() {
-        return this.textRenderLayers.guiPipeline();
+    @Override
+    public class_11767 method_73399(float f, float g, int i, int j, Style style, float h, float k) {
+        return new BakedGlyph.DrawnGlyph(f, g, i, j, this, style, h, k);
     }
 
-    public RenderLayer getLayer(TextRenderer.TextLayerType layerType) {
-        return this.textRenderLayers.getRenderLayer(layerType);
+    @Override
+    public class_11767 method_73406(float f, float g, float h, float i, float j, int k, int l, float m) {
+        return new BakedGlyph.Rectangle(this, f, g, h, i, j, k, l, m);
     }
 
     @Environment(EnvType.CLIENT)
-    public record DrawnGlyph(float x, float y, int color, int shadowColor, BakedGlyph glyph, Style style, float boldOffset, float shadowOffset) {
+    record DrawnGlyph(float x, float y, int color, int shadowColor, BakedGlyph glyph, Style style, float boldOffset, float shadowOffset) implements class_11767 {
+        @Override
         public float getEffectiveMinX() {
             return this.glyph.getEffectiveMinX(this);
         }
 
+        @Override
         public float getEffectiveMinY() {
             return this.glyph.getEffectiveMinY(this);
         }
 
+        @Override
         public float getEffectiveMaxX() {
             return this.glyph.getEffectiveMaxX(this);
         }
 
+        @Override
         public float getEffectiveMaxY() {
             return this.glyph.getEffectiveMaxY(this);
         }
@@ -190,32 +202,75 @@ public class BakedGlyph {
         boolean hasShadow() {
             return this.shadowColor() != 0;
         }
+
+        @Override
+        public void method_73403(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
+            this.glyph.draw(this, matrix4f, vertexConsumer, i, bl);
+        }
+
+        @Override
+        public RenderLayer method_73401(TextRenderer.TextLayerType textLayerType) {
+            return this.glyph.textRenderLayers.getRenderLayer(textLayerType);
+        }
+
+        @Nullable
+        @Override
+        public GpuTextureView textureView() {
+            return this.glyph.gpuTexture;
+        }
+
+        @Override
+        public RenderPipeline method_73400() {
+            return this.glyph.textRenderLayers.guiPipeline();
+        }
     }
 
     @Environment(EnvType.CLIENT)
-    public record Rectangle(float minX, float minY, float maxX, float maxY, float zIndex, int color, int shadowColor, float shadowOffset) {
-        public Rectangle(float minX, float minY, float maxX, float maxY, float zIndex, int color) {
-            this(minX, minY, maxX, maxY, zIndex, color, 0, 0.0F);
-        }
-
+    record Rectangle(BakedGlyph glyph, float minX, float minY, float maxX, float maxY, float zIndex, int color, int shadowColor, float shadowOffset)
+        implements class_11767 {
+        @Override
         public float getEffectiveMinX() {
             return this.minX;
         }
 
+        @Override
         public float getEffectiveMinY() {
             return this.minY;
         }
 
+        @Override
         public float getEffectiveMaxX() {
             return this.maxX + (this.hasShadow() ? this.shadowOffset : 0.0F);
         }
 
+        @Override
         public float getEffectiveMaxY() {
             return this.maxY + (this.hasShadow() ? this.shadowOffset : 0.0F);
         }
 
         boolean hasShadow() {
             return this.shadowColor() != 0;
+        }
+
+        @Override
+        public void method_73403(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
+            this.glyph.drawRectangle(this, matrix4f, vertexConsumer, i, false);
+        }
+
+        @Override
+        public RenderLayer method_73401(TextRenderer.TextLayerType textLayerType) {
+            return this.glyph.textRenderLayers.getRenderLayer(textLayerType);
+        }
+
+        @Nullable
+        @Override
+        public GpuTextureView textureView() {
+            return this.glyph.gpuTexture;
+        }
+
+        @Override
+        public RenderPipeline method_73400() {
+            return this.glyph.textRenderLayers.guiPipeline();
         }
     }
 }

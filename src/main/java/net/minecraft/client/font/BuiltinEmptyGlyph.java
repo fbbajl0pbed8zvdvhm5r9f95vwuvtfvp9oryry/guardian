@@ -3,12 +3,13 @@ package net.minecraft.client.font;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
 
 @Environment(EnvType.CLIENT)
-public enum BuiltinEmptyGlyph implements Glyph.BakeableGlyph {
+public enum BuiltinEmptyGlyph implements Glyph {
     WHITE(() -> createRectImage(5, 8, (x, y) -> -1)),
     MISSING(() -> {
         int i = 5;
@@ -43,9 +44,10 @@ public enum BuiltinEmptyGlyph implements Glyph.BakeableGlyph {
         return this.image.getWidth() + 1;
     }
 
-    @Override
-    public BakedGlyph bake(GlyphBaker baker) {
-        return baker.bake(
+    @Nullable
+    public BakedGlyph method_73407(GlyphBaker glyphBaker) {
+        return glyphBaker.bake(
+            this,
             new RenderableGlyph() {
                 @Override
                 public int getWidth() {

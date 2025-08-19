@@ -20,7 +20,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -32,6 +31,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11769;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.texture.AtlasManager;
@@ -354,7 +354,7 @@ public class FontManager implements ResourceReloader, AutoCloseable {
         @Nullable
         private volatile FontManager.Fonts.Cached cached;
         @Nullable
-        private volatile OnceBakedGlyph glyph;
+        private volatile class_11769 glyph;
 
         Fonts(final boolean advanceValidating) {
             this.advanceValidating = advanceValidating;
@@ -391,12 +391,14 @@ public class FontManager implements ResourceReloader, AutoCloseable {
         }
 
         @Override
-        public OnceBakedGlyph defaultGlyph() {
-            if (this.glyph == null) {
-                this.glyph = FontManager.this.getStorageInternal(StyleSpriteSource.DEFAULT.id()).getRectangleBakedGlyph();
+        public class_11769 method_73366() {
+            class_11769 lvt1 = this.glyph;
+            if (lvt1 == null) {
+                lvt1 = FontManager.this.getStorageInternal(StyleSpriteSource.DEFAULT.id()).getRectangleBakedGlyph();
+                this.glyph = lvt1;
             }
 
-            return Objects.requireNonNull(this.glyph);
+            return lvt1;
         }
 
         @Environment(EnvType.CLIENT)

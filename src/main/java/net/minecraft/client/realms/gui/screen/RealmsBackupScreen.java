@@ -284,37 +284,39 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
-            int i = y + entryHeight / 2;
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+            int i = this.method_73385();
             int j = i - 9 - 2;
             int k = i + 2;
             int l = this.mBackup.isUploadedVersion() ? RealmsScreen.GREEN : Colors.WHITE;
             context.drawTextWithShadow(
                 RealmsBackupScreen.this.textRenderer,
                 Text.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentation(this.mBackup.lastModifiedDate)),
-                x,
+                this.method_73380(),
                 j,
                 l
             );
             context.drawTextWithShadow(
-                RealmsBackupScreen.this.textRenderer, this.getMediumDatePresentation(this.mBackup.lastModifiedDate), x, k, RealmsScreen.DARK_GRAY
+                RealmsBackupScreen.this.textRenderer,
+                this.getMediumDatePresentation(this.mBackup.lastModifiedDate),
+                this.method_73380(),
+                k,
+                RealmsScreen.DARK_GRAY
             );
             int m = 0;
-            int n = y + entryHeight / 2 - 10;
+            int n = this.method_73385() - 10;
             if (this.restoreButton != null) {
                 m += this.restoreButton.getWidth() + 8;
-                this.restoreButton.setX(x + entryWidth - m);
+                this.restoreButton.setX(this.method_73389() - m);
                 this.restoreButton.setY(n);
-                this.restoreButton.render(context, mouseX, mouseY, tickProgress);
+                this.restoreButton.render(context, index, y, f);
             }
 
             if (this.changesButton != null) {
                 m += this.changesButton.getWidth() + 8;
-                this.changesButton.setX(x + entryWidth - m);
+                this.changesButton.setX(this.method_73389() - m);
                 this.changesButton.setY(n);
-                this.changesButton.render(context, mouseX, mouseY, tickProgress);
+                this.changesButton.render(context, index, y, f);
             }
         }
 

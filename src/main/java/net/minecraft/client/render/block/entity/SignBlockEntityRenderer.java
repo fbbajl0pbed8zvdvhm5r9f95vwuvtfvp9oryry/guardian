@@ -15,14 +15,14 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Unit;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
@@ -86,18 +86,28 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
 
     public static void renderAsItem(
         SpriteHolder spriteHolder,
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int light,
         int overlay,
-        Model.SinglePartModel model,
-        SpriteIdentifier texture
+        Model.SinglePartModel singlePartModel,
+        SpriteIdentifier spriteIdentifier
     ) {
-        matrices.push();
-        setTransformsForItem(matrices);
-        VertexConsumer vertexConsumer = texture.getVertexConsumer(spriteHolder, vertexConsumers, model::getLayer);
-        model.render(matrices, vertexConsumer, light, overlay);
-        matrices.pop();
+        matrixStack.push();
+        setTransformsForItem(matrixStack);
+        entityRenderCommandQueue.method_73490(
+            singlePartModel,
+            Unit.INSTANCE,
+            matrixStack,
+            spriteIdentifier.getRenderLayer(singlePartModel::getLayer),
+            light,
+            overlay,
+            -1,
+            spriteHolder.getSprite(spriteIdentifier),
+            0,
+            null
+        );
+        matrixStack.pop();
     }
 
     public static void setTransformsForItem(MatrixStack matrices) {

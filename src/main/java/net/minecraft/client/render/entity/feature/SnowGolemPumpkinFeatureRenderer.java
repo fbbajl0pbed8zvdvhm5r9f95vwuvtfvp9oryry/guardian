@@ -50,7 +50,7 @@ public class SnowGolemPumpkinFeatureRenderer extends FeatureRenderer<SnowGolemEn
                 RenderLayer renderLayer = snowGolemEntityRenderState.hasOutline() && snowGolemEntityRenderState.invisible
                     ? RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
                     : RenderLayers.getEntityBlockLayer(blockState);
-                entityRenderCommandQueue.pushBlockStateModel(matrixStack, renderLayer, blockStateModel, 0.0F, 0.0F, 0.0F, i, j);
+                entityRenderCommandQueue.method_73484(matrixStack, renderLayer, blockStateModel, 0.0F, 0.0F, 0.0F, i, j);
                 matrixStack.pop();
             }
         }

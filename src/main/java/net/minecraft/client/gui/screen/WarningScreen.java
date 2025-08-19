@@ -7,7 +7,7 @@ import net.minecraft.client.gui.widget.CheckboxWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.LayoutWidget;
-import net.minecraft.client.gui.widget.NarratedMultilineTextWidget;
+import net.minecraft.client.gui.widget.ScrollableTextWidget;
 import net.minecraft.client.gui.widget.SimplePositioningWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.text.Text;
@@ -22,7 +22,7 @@ public abstract class WarningScreen extends Screen {
     @Nullable
     protected CheckboxWidget checkbox;
     @Nullable
-    private NarratedMultilineTextWidget textWidget;
+    private ScrollableTextWidget textWidget;
     private final SimplePositioningWidget positioningWidget;
 
     protected WarningScreen(Text header, Text message, Text narratedText) {
@@ -45,9 +45,8 @@ public abstract class WarningScreen extends Screen {
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(new TextWidget(this.getTitle(), this.textRenderer));
         this.textWidget = directionalLayoutWidget.add(
-            new NarratedMultilineTextWidget(this.width - 100, this.messageText, this.textRenderer, 12), positioner -> positioner.margin(12)
+            new ScrollableTextWidget(0, 0, this.width - 100, this.height - 100, this.messageText, this.textRenderer), positioner -> positioner.margin(12)
         );
-        this.textWidget.setCentered(false);
         DirectionalLayoutWidget directionalLayoutWidget2 = directionalLayoutWidget.add(DirectionalLayoutWidget.vertical().spacing(8));
         directionalLayoutWidget2.getMainPositioner().alignHorizontalCenter();
         if (this.checkMessage != null) {
@@ -64,7 +63,9 @@ public abstract class WarningScreen extends Screen {
     @Override
     protected void refreshWidgetPositions() {
         if (this.textWidget != null) {
-            this.textWidget.setMaxWidth(this.width - 100);
+            this.textWidget.setWidth(this.width - 100);
+            this.textWidget.setHeight(this.height - 100);
+            this.textWidget.method_73390();
         }
 
         this.positioningWidget.refreshPositions();

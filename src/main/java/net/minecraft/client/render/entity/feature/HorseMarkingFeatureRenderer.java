@@ -40,18 +40,19 @@ public class HorseMarkingFeatureRenderer extends FeatureRenderer<HorseEntityRend
     ) {
         Identifier identifier = TEXTURES.get(horseEntityRenderState.marking);
         if (identifier != INVISIBLE_ID && !horseEntityRenderState.invisible) {
-            entityRenderCommandQueue.pushModel(
-                this.getContextModel(),
-                horseEntityRenderState,
-                matrixStack,
-                RenderLayer.getEntityTranslucent(identifier),
-                i,
-                LivingEntityRenderer.getOverlay(horseEntityRenderState, 0.0F),
-                -1,
-                null,
-                horseEntityRenderState.outlineColor,
-                1
-            );
+            entityRenderCommandQueue.method_73529(1)
+                .method_73490(
+                    this.getContextModel(),
+                    horseEntityRenderState,
+                    matrixStack,
+                    RenderLayer.getEntityTranslucent(identifier),
+                    i,
+                    LivingEntityRenderer.getOverlay(horseEntityRenderState, 0.0F),
+                    -1,
+                    null,
+                    horseEntityRenderState.outlineColor,
+                    null
+                );
         }
     }
 }

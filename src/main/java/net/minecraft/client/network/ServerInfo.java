@@ -46,6 +46,7 @@ public class ServerInfo {
     @Nullable
     private byte[] favicon;
     private ServerInfo.ServerType serverType;
+    private int field_62211;
     private ServerInfo.Status status = ServerInfo.Status.INITIAL;
 
     public ServerInfo(String name, String address, ServerInfo.ServerType serverType) {
@@ -60,6 +61,10 @@ public class ServerInfo {
         nbtCompound.putString("ip", this.address);
         nbtCompound.putNullable("icon", Codecs.BASE_64, this.favicon);
         nbtCompound.copyFromCodec(ServerInfo.ResourcePackPolicy.CODEC, this.resourcePackPolicy);
+        if (this.field_62211 != 0) {
+            nbtCompound.putInt("acceptedCodeOfConduct", this.field_62211);
+        }
+
         return nbtCompound;
     }
 
@@ -84,6 +89,7 @@ public class ServerInfo {
         ServerInfo serverInfo = new ServerInfo(root.getString("name", ""), root.getString("ip", ""), ServerInfo.ServerType.OTHER);
         serverInfo.setFavicon(root.get("icon", Codecs.BASE_64).orElse(null));
         serverInfo.setResourcePackPolicy(root.decode(ServerInfo.ResourcePackPolicy.CODEC).orElse(ServerInfo.ResourcePackPolicy.PROMPT));
+        serverInfo.field_62211 = root.getInt("acceptedCodeOfConduct", 0);
         return serverInfo;
     }
 
@@ -106,6 +112,18 @@ public class ServerInfo {
 
     public ServerInfo.ServerType getServerType() {
         return this.serverType;
+    }
+
+    public boolean method_73472(String string) {
+        return this.field_62211 == string.hashCode();
+    }
+
+    public void method_73473(String string) {
+        this.field_62211 = string.hashCode();
+    }
+
+    public void method_73474() {
+        this.field_62211 = 0;
     }
 
     public void copyFrom(ServerInfo serverInfo) {

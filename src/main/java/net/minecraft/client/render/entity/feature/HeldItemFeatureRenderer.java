@@ -33,7 +33,7 @@ public class HeldItemFeatureRenderer<S extends ArmedEntityRenderState, M extends
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
             boolean bl = arm == Arm.LEFT;
             matrices.translate((bl ? -1 : 1) / 16.0F, 0.125F, -0.625F);
-            entityRenderCommandQueue.pushItem(matrices, itemRenderState, light, OverlayTexture.DEFAULT_UV);
+            itemRenderState.render(matrices, entityRenderCommandQueue, light, OverlayTexture.DEFAULT_UV);
             matrices.pop();
         }
     }

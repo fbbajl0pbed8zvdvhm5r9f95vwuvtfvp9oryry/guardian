@@ -1,7 +1,10 @@
 package net.minecraft.client.gui.screen.pack;
 
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_521$class_11779;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.MultilineText;
 import net.minecraft.client.gl.RenderPipelines;
@@ -13,13 +16,12 @@ import net.minecraft.resource.ResourcePackCompatibility;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
-public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget.ResourcePackEntry> {
+public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget.class_11778> {
     static final Identifier SELECT_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("transferable_list/select_highlighted");
     static final Identifier SELECT_TEXTURE = Identifier.ofVanilla("transferable_list/select");
     static final Identifier UNSELECT_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("transferable_list/unselect_highlighted");
@@ -30,27 +32,20 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     static final Identifier MOVE_DOWN_TEXTURE = Identifier.ofVanilla("transferable_list/move_down");
     static final Text INCOMPATIBLE = Text.translatable("pack.incompatible");
     static final Text INCOMPATIBLE_CONFIRM = Text.translatable("pack.incompatible.confirm.title");
+    private static final int field_62180 = 2;
     private final Text title;
     final PackScreen screen;
 
     public PackListWidget(MinecraftClient client, PackScreen screen, int width, int height, Text title) {
-        super(client, width, height, 33, 36, (int)(9.0F * 1.5F));
+        super(client, width, height, 33, 36);
         this.screen = screen;
         this.title = title;
         this.centerListVertically = false;
     }
 
     @Override
-    protected void renderHeader(DrawContext context, int x, int y) {
-        Text text = Text.empty().append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
-        context.drawTextWithShadow(
-            this.client.textRenderer, text, x + this.width / 2 - this.client.textRenderer.getWidth(text) / 2, Math.min(this.getY() + 3, y), Colors.WHITE
-        );
-    }
-
-    @Override
     public int getRowWidth() {
-        return this.width;
+        return this.width - 4;
     }
 
     @Override
@@ -59,47 +54,29 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     }
 
     @Override
-    protected void drawSelectionHighlight(DrawContext context, int y, int entryWidth, int entryHeight, int borderColor, int fillColor) {
-        if (this.overflows()) {
-            int i = 2;
-            int j = this.getRowLeft() - 2;
-            int k = this.getRight() - 6 - 1;
-            int l = y - 2;
-            int m = y + entryHeight + 2;
-            context.fill(j, l, k, m, borderColor);
-            context.fill(j + 1, l + 1, k - 1, m - 1, fillColor);
-        } else {
-            super.drawSelectionHighlight(context, y, entryWidth, entryHeight, borderColor, fillColor);
-        }
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return this.getSelectedOrNull() != null
+            ? this.getSelectedOrNull().keyPressed(keyCode, scanCode, modifiers)
+            : super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.getSelectedOrNull() != null) {
-            switch (keyCode) {
-                case 32:
-                case 257:
-                    this.getSelectedOrNull().toggle();
-                    return true;
-                default:
-                    if (Screen.hasShiftDown()) {
-                        switch (keyCode) {
-                            case 264:
-                                this.getSelectedOrNull().moveTowardEnd();
-                                return true;
-                            case 265:
-                                this.getSelectedOrNull().moveTowardStart();
-                                return true;
-                        }
-                    }
+    public void method_73445(Stream<ResourcePackOrganizer.Pack> stream, @Nullable ResourcePackOrganizer.AbstractPack abstractPack) {
+        this.clearEntries();
+        Text text = Text.empty().append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
+        this.method_73370(new class_521$class_11779(this, this.client.textRenderer, text), (int)(9.0F * 1.5F));
+        this.setSelected(null);
+        stream.forEach(pack -> {
+            PackListWidget.ResourcePackEntry resourcePackEntry = new PackListWidget.ResourcePackEntry(this.client, this, pack);
+            this.addEntry(resourcePackEntry);
+            if (abstractPack != null && abstractPack.getName().equals(pack.getName())) {
+                this.screen.setFocused(this);
+                this.setFocused(resourcePackEntry);
             }
-        }
-
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        });
     }
 
     @Environment(EnvType.CLIENT)
-    public static class ResourcePackEntry extends AlwaysSelectedEntryListWidget.Entry<PackListWidget.ResourcePackEntry> {
+    public class ResourcePackEntry extends PackListWidget.class_11778 {
         private static final int field_32403 = 157;
         private static final int field_32404 = 157;
         private static final String ELLIPSIS = "...";
@@ -111,14 +88,14 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         private final OrderedText incompatibleText;
         private final MultilineText compatibilityNotificationText;
 
-        public ResourcePackEntry(MinecraftClient client, PackListWidget widget, ResourcePackOrganizer.Pack pack) {
-            this.client = client;
+        public ResourcePackEntry(final MinecraftClient minecraftClient, final PackListWidget packListWidget2, final ResourcePackOrganizer.Pack pack) {
+            this.client = minecraftClient;
             this.pack = pack;
-            this.widget = widget;
-            this.displayName = trimTextToWidth(client, pack.getDisplayName());
-            this.description = createMultilineText(client, pack.getDecoratedDescription());
-            this.incompatibleText = trimTextToWidth(client, PackListWidget.INCOMPATIBLE);
-            this.compatibilityNotificationText = createMultilineText(client, pack.getCompatibility().getNotification());
+            this.widget = packListWidget2;
+            this.displayName = trimTextToWidth(minecraftClient, pack.getDisplayName());
+            this.description = createMultilineText(minecraftClient, pack.getDecoratedDescription());
+            this.incompatibleText = trimTextToWidth(minecraftClient, PackListWidget.INCOMPATIBLE);
+            this.compatibilityNotificationText = createMultilineText(minecraftClient, pack.getCompatibility().getNotification());
         }
 
         private static OrderedText trimTextToWidth(MinecraftClient client, Text text) {
@@ -143,65 +120,81 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
             ResourcePackCompatibility resourcePackCompatibility = this.pack.getCompatibility();
             if (!resourcePackCompatibility.isCompatible()) {
-                int i = x + entryWidth - 3 - (this.widget.overflows() ? 7 : 0);
-                context.fill(x - 1, y - 1, i, y + entryHeight + 1, -8978432);
+                int i = this.method_73380() - 1;
+                int j = this.method_73382() - 1;
+                int k = this.method_73389() + 1;
+                int l = this.method_73386() + 1;
+                context.fill(i, j, k, l, -8978432);
             }
 
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, this.pack.getIconId(), x, y, 0.0F, 0.0F, 32, 32, 32, 32);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, this.pack.getIconId(), this.method_73380(), this.method_73382(), 0.0F, 0.0F, 32, 32, 32, 32);
             OrderedText orderedText = this.displayName;
             MultilineText multilineText = this.description;
             if (this.isSelectable()
-                && (this.client.options.getTouchscreen().getValue() || hovered || this.widget.getSelectedOrNull() == this && this.widget.isFocused())) {
-                context.fill(x, y, x + 32, y + 32, -1601138544);
-                int j = mouseX - x;
-                int k = mouseY - y;
+                && (this.client.options.getTouchscreen().getValue() || bl || this.widget.getSelectedOrNull() == this && this.widget.isFocused())) {
+                context.fill(this.method_73380(), this.method_73382(), this.method_73380() + 32, this.method_73382() + 32, -1601138544);
+                int m = index - this.method_73380();
+                int n = y - this.method_73382();
                 if (!this.pack.getCompatibility().isCompatible()) {
                     orderedText = this.incompatibleText;
                     multilineText = this.compatibilityNotificationText;
                 }
 
                 if (this.pack.canBeEnabled()) {
-                    if (j < 32) {
-                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                    if (m < 32) {
+                        context.drawGuiTexture(
+                            RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_HIGHLIGHTED_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                        );
                     } else {
-                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_TEXTURE, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_TEXTURE, this.method_73380(), this.method_73382(), 32, 32);
                     }
                 } else {
                     if (this.pack.canBeDisabled()) {
-                        if (j < 16) {
-                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                        if (m < 16) {
+                            context.drawGuiTexture(
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_HIGHLIGHTED_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            );
                         } else {
-                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_TEXTURE, x, y, 32, 32);
+                            context.drawGuiTexture(
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            );
                         }
                     }
 
                     if (this.pack.canMoveTowardStart()) {
-                        if (j < 32 && j > 16 && k < 16) {
-                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                        if (m < 32 && m > 16 && n < 16) {
+                            context.drawGuiTexture(
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            );
                         } else {
-                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_TEXTURE, x, y, 32, 32);
+                            context.drawGuiTexture(
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            );
                         }
                     }
 
                     if (this.pack.canMoveTowardEnd()) {
-                        if (j < 32 && j > 16 && k > 16) {
-                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                        if (m < 32 && m > 16 && n > 16) {
+                            context.drawGuiTexture(
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            );
                         } else {
-                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_TEXTURE, x, y, 32, 32);
+                            context.drawGuiTexture(
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            );
                         }
                     }
                 }
             }
 
-            context.drawTextWithShadow(this.client.textRenderer, orderedText, x + 32 + 2, y + 1, -1);
-            multilineText.method_73212(context, MultilineText.class_11735.LEFT, x + 32 + 2, y + 12, 10, true, -8355712);
+            context.drawTextWithShadow(this.client.textRenderer, orderedText, this.method_73380() + 32 + 2, this.method_73382() + 1, -1);
+            multilineText.method_73212(context, MultilineText.class_11735.LEFT, this.method_73380() + 32 + 2, this.method_73382() + 12, 10, true, -8355712);
         }
 
+        @Override
         public String getName() {
             return this.pack.getName();
         }
@@ -210,31 +203,52 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
             return !this.pack.isPinned() || !this.pack.isAlwaysEnabled();
         }
 
-        public void toggle() {
-            if (this.pack.canBeEnabled() && this.enable()) {
-                this.widget.screen.switchFocusedList(this.widget);
-            } else if (this.pack.canBeDisabled()) {
-                this.pack.disable();
-                this.widget.screen.switchFocusedList(this.widget);
+        @Override
+        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            switch (keyCode) {
+                case 32:
+                case 257:
+                    this.toggle();
+                    return true;
+                default:
+                    if (Screen.hasShiftDown()) {
+                        switch (keyCode) {
+                            case 264:
+                                this.moveTowardEnd();
+                                return true;
+                            case 265:
+                                this.moveTowardStart();
+                                return true;
+                        }
+                    }
+
+                    return super.keyPressed(keyCode, scanCode, modifiers);
             }
         }
 
-        void moveTowardStart() {
+        public void toggle() {
+            if (this.pack.canBeEnabled()) {
+                this.enable();
+            } else if (this.pack.canBeDisabled()) {
+                this.pack.disable();
+            }
+        }
+
+        private void moveTowardStart() {
             if (this.pack.canMoveTowardStart()) {
                 this.pack.moveTowardStart();
             }
         }
 
-        void moveTowardEnd() {
+        private void moveTowardEnd() {
             if (this.pack.canMoveTowardEnd()) {
                 this.pack.moveTowardEnd();
             }
         }
 
-        private boolean enable() {
+        private void enable() {
             if (this.pack.getCompatibility().isCompatible()) {
                 this.pack.enable();
-                return true;
             } else {
                 Text text = this.pack.getCompatibility().getConfirmMessage();
                 this.client.setScreen(new ConfirmScreen(confirmed -> {
@@ -243,14 +257,18 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                         this.pack.enable();
                     }
                 }, PackListWidget.INCOMPATIBLE_CONFIRM, text));
-                return false;
             }
         }
 
         @Override
+        public boolean method_72784() {
+            return PackListWidget.this.children().stream().anyMatch(entry -> entry.getName().equals(this.getName()));
+        }
+
+        @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-            double d = mouseX - this.widget.getRowLeft();
-            double e = mouseY - this.widget.getRowTop(this.widget.children().indexOf(this));
+            double d = mouseX - this.getX();
+            double e = mouseY - this.getY();
             if (this.isSelectable() && d <= 32.0) {
                 this.widget.screen.clearSelection();
                 if (this.pack.canBeEnabled()) {
@@ -276,6 +294,16 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
 
             return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public abstract class class_11778 extends AlwaysSelectedEntryListWidget.Entry<PackListWidget.class_11778> {
+        @Override
+        public int getWidth() {
+            return super.getWidth() - (PackListWidget.this.overflows() ? 6 : 0);
+        }
+
+        public abstract String getName();
     }
 }
 

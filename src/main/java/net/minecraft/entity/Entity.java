@@ -4256,7 +4256,6 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
         this.setHeadYaw(entityPosition3.yaw());
         this.setPitch(entityPosition3.pitch());
         this.updateLastAngles();
-        this.setVelocity(entityPosition3.deltaMovement());
     }
 
     public void addPortalChunkTicketAt(BlockPos pos) {

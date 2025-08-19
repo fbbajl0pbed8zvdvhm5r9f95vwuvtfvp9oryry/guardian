@@ -1,6 +1,7 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BannerBlock;
@@ -10,9 +11,10 @@ import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.model.BannerBlockModel;
 import net.minecraft.client.render.block.entity.model.BannerFlagBlockModel;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
@@ -22,6 +24,7 @@ import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.util.DyeColor;
+import net.minecraft.util.Unit;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.RotationPropertyHelper;
@@ -55,7 +58,14 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
     }
 
     public void render(
-        BannerBlockEntity bannerBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+        BannerBlockEntity bannerBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         BlockState blockState = bannerBlockEntity.getCachedState();
         BannerBlockModel bannerBlockModel;
@@ -77,7 +87,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         render(
             this.field_61779,
             matrixStack,
-            vertexConsumerProvider,
+            entityRenderCommandQueue,
             i,
             j,
             g,
@@ -85,22 +95,39 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             bannerFlagBlockModel,
             k,
             bannerBlockEntity.getColorForState(),
-            bannerBlockEntity.getPatterns()
+            bannerBlockEntity.getPatterns(),
+            record
         );
     }
 
     public void renderAsItem(
-        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int light, int overlay, DyeColor baseColor, BannerPatternsComponent patterns
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
+        int light,
+        int overlay,
+        DyeColor baseColor,
+        BannerPatternsComponent patterns
     ) {
         render(
-            this.field_61779, matrixStack, vertexConsumerProvider, light, overlay, 0.0F, this.standingModel, this.standingFlagModel, 0.0F, baseColor, patterns
+            this.field_61779,
+            matrixStack,
+            entityRenderCommandQueue,
+            light,
+            overlay,
+            0.0F,
+            this.standingModel,
+            this.standingFlagModel,
+            0.0F,
+            baseColor,
+            patterns,
+            null
         );
     }
 
     private static void render(
         SpriteHolder spriteHolder,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         int j,
         float f,
@@ -108,22 +135,35 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         BannerFlagBlockModel bannerFlagBlockModel,
         float g,
         DyeColor dyeColor,
-        BannerPatternsComponent bannerPatternsComponent
+        BannerPatternsComponent bannerPatternsComponent,
+        @Nullable ModelCommandRenderer.class_11792 record
     ) {
         matrixStack.push();
         matrixStack.translate(0.5F, 0.0F, 0.5F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f));
         matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        bannerBlockModel.render(matrixStack, ModelBaker.BANNER_BASE.getVertexConsumer(spriteHolder, vertexConsumerProvider, RenderLayer::getEntitySolid), i, j);
+        SpriteIdentifier spriteIdentifier = ModelBaker.BANNER_BASE;
+        entityRenderCommandQueue.method_73490(
+            bannerBlockModel,
+            Unit.INSTANCE,
+            matrixStack,
+            spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid),
+            i,
+            j,
+            -1,
+            spriteHolder.getSprite(spriteIdentifier),
+            0,
+            record
+        );
         bannerFlagBlockModel.setAngles(g);
         renderCanvas(
             spriteHolder,
             matrixStack,
-            vertexConsumerProvider,
+            entityRenderCommandQueue,
             i,
             j,
             bannerFlagBlockModel.getRootPart(),
-            ModelBaker.BANNER_BASE,
+            spriteIdentifier,
             true,
             dyeColor,
             bannerPatternsComponent
@@ -134,7 +174,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
     public static void renderCanvas(
         SpriteHolder spriteHolder,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         int j,
         ModelPart modelPart,
@@ -143,13 +183,13 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         DyeColor dyeColor,
         BannerPatternsComponent bannerPatternsComponent
     ) {
-        renderCanvas(spriteHolder, matrixStack, vertexConsumerProvider, i, j, modelPart, spriteIdentifier, bl, dyeColor, bannerPatternsComponent, false, true);
+        renderCanvas(spriteHolder, matrixStack, entityRenderCommandQueue, i, j, modelPart, spriteIdentifier, bl, dyeColor, bannerPatternsComponent, false, true);
     }
 
     public static void renderCanvas(
         SpriteHolder spriteHolder,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         int j,
         ModelPart modelPart,
@@ -160,11 +200,13 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         boolean bl2,
         boolean bl3
     ) {
-        modelPart.render(matrixStack, spriteIdentifier.getVertexConsumer(spriteHolder, vertexConsumerProvider, RenderLayer::getEntitySolid, bl3, bl2), i, j);
+        entityRenderCommandQueue.method_73493(
+            modelPart, matrixStack, spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid), i, j, spriteHolder.getSprite(spriteIdentifier), bl3, bl2
+        );
         renderLayer(
             spriteHolder,
             matrixStack,
-            vertexConsumerProvider,
+            entityRenderCommandQueue,
             i,
             j,
             modelPart,
@@ -177,14 +219,14 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             SpriteIdentifier spriteIdentifier2 = bl
                 ? TexturedRenderLayers.getBannerPatternTextureId(layer.pattern())
                 : TexturedRenderLayers.getShieldPatternTextureId(layer.pattern());
-            renderLayer(spriteHolder, matrixStack, vertexConsumerProvider, i, j, modelPart, spriteIdentifier2, layer.color());
+            renderLayer(spriteHolder, matrixStack, entityRenderCommandQueue, i, j, modelPart, spriteIdentifier2, layer.color());
         }
     }
 
     private static void renderLayer(
         SpriteHolder spriteHolder,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         int j,
         ModelPart modelPart,
@@ -192,7 +234,9 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         DyeColor dyeColor
     ) {
         int k = dyeColor.getEntityColor();
-        modelPart.render(matrixStack, spriteIdentifier.getVertexConsumer(spriteHolder, vertexConsumerProvider, RenderLayer::getEntityNoOutline), i, j, k);
+        entityRenderCommandQueue.method_73492(
+            modelPart, matrixStack, spriteIdentifier.getRenderLayer(RenderLayer::getEntityNoOutline), i, j, spriteHolder.getSprite(spriteIdentifier), k
+        );
     }
 
     public void collectVertices(Set<Vector3f> vertices) {

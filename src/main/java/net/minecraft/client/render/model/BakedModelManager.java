@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11786;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
@@ -59,6 +60,7 @@ public class BakedModelManager implements ResourceReloader {
     private Map<Identifier, ItemModel> bakedItemModels = Map.of();
     private Map<Identifier, ItemAsset.Properties> itemProperties = Map.of();
     private final AtlasManager field_61870;
+    private final class_11786 field_62266;
     private final BlockModels blockModelCache;
     private final BlockColors colorMap;
     private LoadedEntityModels entityModels = LoadedEntityModels.EMPTY;
@@ -66,9 +68,10 @@ public class BakedModelManager implements ResourceReloader {
     private ModelBaker.BlockItemModels missingModels;
     private Object2IntMap<BlockState> modelGroups = Object2IntMaps.emptyMap();
 
-    public BakedModelManager(BlockColors blockColors, AtlasManager atlasManager) {
+    public BakedModelManager(BlockColors blockColors, AtlasManager atlasManager, class_11786 lvt3) {
         this.colorMap = blockColors;
         this.field_61870 = atlasManager;
+        this.field_62266 = lvt3;
         this.blockModelCache = new BlockModels(this);
     }
 
@@ -95,7 +98,9 @@ public class BakedModelManager implements ResourceReloader {
         ResourceManager resourceManager = store.getResourceManager();
         CompletableFuture<LoadedEntityModels> completableFuture = CompletableFuture.supplyAsync(LoadedEntityModels::copy, prepareExecutor);
         CompletableFuture<LoadedBlockEntityModels> completableFuture2 = completableFuture.thenApplyAsync(
-            loadedEntityModels -> LoadedBlockEntityModels.fromModels(new SpecialModelRenderer.BakeContext.class_11696(loadedEntityModels, this.field_61870)),
+            loadedEntityModels -> LoadedBlockEntityModels.fromModels(
+                new SpecialModelRenderer.BakeContext.class_11696(loadedEntityModels, this.field_61870, this.field_62266)
+            ),
             prepareExecutor
         );
         CompletableFuture<Map<Identifier, UnbakedModel>> completableFuture3 = reloadModels(resourceManager, prepareExecutor);
@@ -130,6 +135,7 @@ public class BakedModelManager implements ResourceReloader {
                     ModelBaker modelBaker = new ModelBaker(
                         completableFuture.join(),
                         this.field_61870,
+                        this.field_62266,
                         completableFuture4.join().models(),
                         completableFuture5.join().contents(),
                         models.models(),

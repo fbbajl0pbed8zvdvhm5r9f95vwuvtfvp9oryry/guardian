@@ -319,11 +319,9 @@ public class PresetsScreen extends Screen {
             }
 
             @Override
-            public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-            ) {
-                this.renderIcon(context, x, y, this.preset.displayItem().value());
-                context.drawTextWithShadow(PresetsScreen.this.textRenderer, this.text, x + 18 + 5, y + 6, Colors.WHITE);
+            public void render(DrawContext context, int index, int y, boolean bl, float f) {
+                this.renderIcon(context, this.method_73380(), this.method_73382(), this.preset.displayItem().value());
+                context.drawTextWithShadow(PresetsScreen.this.textRenderer, this.text, this.method_73380() + 18 + 5, this.method_73382() + 6, Colors.WHITE);
             }
 
             @Override

@@ -67,11 +67,11 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
         this.serverData = server;
         GridWidget.Adder adder = this.grid.setRowSpacing(6).createAdder(1);
         TextRenderer textRenderer = screen.getTextRenderer();
-        adder.add(new TextWidget(200, 9, SUBSCRIPTION_START_LABEL_TEXT, textRenderer).alignLeft());
-        this.startDateTextWidget = adder.add(new TextWidget(200, 9, this.startDate, textRenderer).alignLeft());
+        adder.add(new TextWidget(200, 9, SUBSCRIPTION_START_LABEL_TEXT, textRenderer));
+        this.startDateTextWidget = adder.add(new TextWidget(200, 9, this.startDate, textRenderer));
         adder.add(EmptyWidget.ofHeight(2));
-        this.timeLeftLabelTextWidget = adder.add(new TextWidget(200, 9, TIME_LEFT_LABEL_TEXT, textRenderer).alignLeft());
-        this.daysLeftTextWidget = adder.add(new TextWidget(200, 9, this.daysLeft, textRenderer).alignLeft());
+        this.timeLeftLabelTextWidget = adder.add(new TextWidget(200, 9, TIME_LEFT_LABEL_TEXT, textRenderer));
+        this.daysLeftTextWidget = adder.add(new TextWidget(200, 9, this.daysLeft, textRenderer));
         adder.add(EmptyWidget.ofHeight(2));
         adder.add(
             ButtonWidget.builder(
@@ -96,7 +96,7 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
         );
         adder.add(EmptyWidget.ofHeight(2));
         this.subscriptionInfoTextWidget = adder.add(
-            new NarratedMultilineTextWidget(200, Text.empty(), textRenderer, true, true, 4), Positioner.create().alignHorizontalCenter()
+            new NarratedMultilineTextWidget(200, Text.empty(), textRenderer), Positioner.create().alignHorizontalCenter()
         );
         this.subscriptionInfoTextWidget.setMaxWidth(200);
         this.subscriptionInfoTextWidget.setCentered(false);

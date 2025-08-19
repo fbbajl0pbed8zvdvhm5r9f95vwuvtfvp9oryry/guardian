@@ -327,7 +327,6 @@ public final class ItemStack implements ComponentHolder {
         this.item = item.asItem();
         this.count = count;
         this.components = components;
-        this.getItem().postProcessComponents(this);
     }
 
     private ItemStack(@Nullable Void v) {
@@ -1052,19 +1051,15 @@ public final class ItemStack implements ComponentHolder {
         if (optional.isPresent()) {
             LOGGER.error("Failed to apply component patch '{}' to item: '{}'", changes, optional.get().message());
             this.components.setChanges(componentChanges);
-        } else {
-            this.getItem().postProcessComponents(this);
         }
     }
 
     public void applyUnvalidatedChanges(ComponentChanges changes) {
         this.components.applyChanges(changes);
-        this.getItem().postProcessComponents(this);
     }
 
     public void applyComponentsFrom(ComponentMap components) {
         this.components.setAll(components);
-        this.getItem().postProcessComponents(this);
     }
 
     /**
@@ -1153,6 +1148,7 @@ public final class ItemStack implements ComponentHolder {
         this.appendComponentTooltip(DataComponentTypes.STORED_ENCHANTMENTS, context, displayComponent, textConsumer, type);
         this.appendComponentTooltip(DataComponentTypes.ENCHANTMENTS, context, displayComponent, textConsumer, type);
         this.appendComponentTooltip(DataComponentTypes.DYED_COLOR, context, displayComponent, textConsumer, type);
+        this.appendComponentTooltip(DataComponentTypes.PROFILE, context, displayComponent, textConsumer, type);
         this.appendComponentTooltip(DataComponentTypes.LORE, context, displayComponent, textConsumer, type);
         this.appendAttributeModifiersTooltip(textConsumer, displayComponent, player);
         if (this.contains(DataComponentTypes.UNBREAKABLE) && displayComponent.shouldDisplay(DataComponentTypes.UNBREAKABLE)) {

@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 import java.util.stream.Stream.Builder;
 import javax.annotation.Nullable;
 import net.minecraft.class_6306$class_11706;
+import net.minecraft.class_6306$class_11794;
 import net.minecraft.command.argument.RegistrySelectorArgumentType;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.registry.CombinedDynamicRegistries;
@@ -63,7 +64,9 @@ public class TestServer extends MinecraftServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int RESULT_STRING_LOG_INTERVAL = 20;
     private static final int TEST_POS_XZ_RANGE = 14999992;
-    private static final ApiServices NONE_API_SERVICES = new ApiServices(null, ServicesKeySet.EMPTY, null, new class_6306$class_11706());
+    private static final ApiServices NONE_API_SERVICES = new ApiServices(
+        null, ServicesKeySet.EMPTY, null, new class_6306$class_11706(), new class_6306$class_11794()
+    );
     private static final FeatureSet ENABLED_FEATURES = FeatureFlags.FEATURE_MANAGER
         .getFeatureSet()
         .subtract(FeatureSet.of(FeatureFlags.REDSTONE_EXPERIMENTS, FeatureFlags.MINECART_IMPROVEMENTS));

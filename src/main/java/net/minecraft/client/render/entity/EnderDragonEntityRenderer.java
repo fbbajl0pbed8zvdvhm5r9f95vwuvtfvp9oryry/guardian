@@ -60,53 +60,57 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         int i = OverlayTexture.getUv(0.0F, enderDragonEntityRenderState.hurt);
         if (enderDragonEntityRenderState.ticksSinceDeath > 0.0F) {
             int j = ColorHelper.getWhite(enderDragonEntityRenderState.ticksSinceDeath / 200.0F);
-            entityRenderCommandQueue.pushModel(
-                this.model,
-                enderDragonEntityRenderState,
-                matrixStack,
-                RenderLayer.getEntityAlpha(EXPLOSION_TEXTURE),
-                enderDragonEntityRenderState.light,
-                OverlayTexture.DEFAULT_UV,
-                j,
-                null,
-                enderDragonEntityRenderState.outlineColor,
-                0
-            );
-            entityRenderCommandQueue.pushModel(
-                this.model,
-                enderDragonEntityRenderState,
-                matrixStack,
-                DRAGON_DECAL,
-                enderDragonEntityRenderState.light,
-                i,
-                -1,
-                null,
-                enderDragonEntityRenderState.outlineColor,
-                1
-            );
+            entityRenderCommandQueue.method_73529(0)
+                .method_73490(
+                    this.model,
+                    enderDragonEntityRenderState,
+                    matrixStack,
+                    RenderLayer.getEntityAlpha(EXPLOSION_TEXTURE),
+                    enderDragonEntityRenderState.light,
+                    OverlayTexture.DEFAULT_UV,
+                    j,
+                    null,
+                    enderDragonEntityRenderState.outlineColor,
+                    null
+                );
+            entityRenderCommandQueue.method_73529(1)
+                .method_73490(
+                    this.model,
+                    enderDragonEntityRenderState,
+                    matrixStack,
+                    DRAGON_DECAL,
+                    enderDragonEntityRenderState.light,
+                    i,
+                    -1,
+                    null,
+                    enderDragonEntityRenderState.outlineColor,
+                    null
+                );
         } else {
-            entityRenderCommandQueue.pushModel(
-                this.model,
-                enderDragonEntityRenderState,
-                matrixStack,
-                DRAGON_CUTOUT,
-                enderDragonEntityRenderState.light,
-                i,
-                -1,
-                null,
-                enderDragonEntityRenderState.outlineColor,
-                0
-            );
+            entityRenderCommandQueue.method_73529(0)
+                .method_73490(
+                    this.model,
+                    enderDragonEntityRenderState,
+                    matrixStack,
+                    DRAGON_CUTOUT,
+                    enderDragonEntityRenderState.light,
+                    i,
+                    -1,
+                    null,
+                    enderDragonEntityRenderState.outlineColor,
+                    null
+                );
         }
 
-        entityRenderCommandQueue.pushModel(
+        entityRenderCommandQueue.method_73489(
             this.model,
             enderDragonEntityRenderState,
             matrixStack,
             DRAGON_EYES,
             enderDragonEntityRenderState.light,
             OverlayTexture.DEFAULT_UV,
-            enderDragonEntityRenderState.outlineColor
+            enderDragonEntityRenderState.outlineColor,
+            null
         );
         if (enderDragonEntityRenderState.ticksSinceDeath > 0.0F) {
             float h = enderDragonEntityRenderState.ticksSinceDeath / 200.0F;
@@ -136,7 +140,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
     private static void renderDeathAnimation(
         MatrixStack matrices, float animationProgress, EntityRenderCommandQueue entityRenderCommandQueue, RenderLayer renderLayer
     ) {
-        entityRenderCommandQueue.pushCustom(
+        entityRenderCommandQueue.method_73483(
             matrices,
             renderLayer,
             (entry, vertexConsumer) -> {
@@ -191,7 +195,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         matrices.multiply(RotationAxis.POSITIVE_X.rotation((float)(-Math.atan2(f, dy)) - (float) (Math.PI / 2)));
         float h = 0.0F - tickProgress * 0.01F;
         float i = g / 32.0F - tickProgress * 0.01F;
-        entityRenderCommandQueue.pushCustom(
+        entityRenderCommandQueue.method_73483(
             matrices,
             CRYSTAL_BEAM_LAYER,
             (entry, vertexConsumer) -> {

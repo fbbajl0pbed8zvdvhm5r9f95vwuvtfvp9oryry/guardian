@@ -21,6 +21,8 @@ import java.util.zip.ZipInputStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11759;
+import net.minecraft.class_11768;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.FixedBufferInputStream;
@@ -46,7 +48,7 @@ public class UnihexFont implements Font {
 
     @Nullable
     @Override
-    public Glyph.BakeableGlyph getGlyph(int codePoint) {
+    public class_11759 getGlyph(int codePoint) {
         return this.glyphs.get(codePoint);
     }
 
@@ -426,29 +428,35 @@ public class UnihexFont implements Font {
     }
 
     @Environment(EnvType.CLIENT)
-    record UnicodeTextureGlyph(UnihexFont.BitmapGlyph contents, int left, int right) implements Glyph.BakeableGlyph {
+    record UnicodeTextureGlyph(UnihexFont.BitmapGlyph contents, int left, int right) implements class_11759 {
         public int width() {
             return this.right - this.left + 1;
         }
 
         @Override
-        public float getAdvance() {
-            return this.width() / 2 + 1;
+        public Glyph method_73331() {
+            return new Glyph() {
+                @Override
+                public float getAdvance() {
+                    return UnicodeTextureGlyph.this.width() / 2 + 1;
+                }
+
+                @Override
+                public float getShadowOffset() {
+                    return 0.5F;
+                }
+
+                @Override
+                public float getBoldOffset() {
+                    return 0.5F;
+                }
+            };
         }
 
         @Override
-        public float getShadowOffset() {
-            return 0.5F;
-        }
-
-        @Override
-        public float getBoldOffset() {
-            return 0.5F;
-        }
-
-        @Override
-        public BakedGlyph bake(GlyphBaker baker) {
-            return baker.bake(
+        public class_11768 method_73332(class_11759.class_11760 lvt1) {
+            return lvt1.method_73334(
+                this.method_73331(),
                 new RenderableGlyph() {
                     @Override
                     public float getOversample() {

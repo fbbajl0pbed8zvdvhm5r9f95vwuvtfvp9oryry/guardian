@@ -12,6 +12,7 @@ import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumers;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -135,32 +136,23 @@ public class ItemRenderer {
         return this.itemRenderState.getModelBoundingBox();
     }
 
-    public void renderItem(
-        ItemStack stack,
-        ItemDisplayContext displayContext,
-        int light,
-        int overlay,
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        @Nullable World world,
-        int seed
-    ) {
-        this.renderItem(null, stack, displayContext, matrices, vertexConsumers, world, light, overlay, seed);
-    }
-
-    public void renderItem(
+    public void method_73541(
         @Nullable HeldItemContext heldItemContext,
-        ItemStack stack,
-        ItemDisplayContext displayContext,
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
+        ItemStack itemStack,
+        ItemDisplayContext itemDisplayContext,
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         @Nullable World world,
-        int light,
-        int overlay,
-        int seed
+        int i,
+        int j,
+        int k
     ) {
-        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, heldItemContext, seed);
-        this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
+        ItemRenderState itemRenderState = new ItemRenderState();
+        this.itemModelManager.clearAndUpdate(itemRenderState, itemStack, itemDisplayContext, world, heldItemContext, k);
+        Box box = itemRenderState.getModelBoundingBox();
+        double d = -box.minY;
+        matrixStack.translate(0.0, d, 0.0);
+        itemRenderState.render(matrixStack, entityRenderCommandQueue, i, j);
     }
 }
 

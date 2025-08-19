@@ -11,9 +11,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.class_5598$class_11652;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.Identifier;
@@ -32,8 +32,10 @@ public class HeadModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        SkullBlockEntityRenderer.renderSkull(null, 180.0F, this.animation, matrices, vertexConsumers, light, this.model, this.renderLayer);
+    public void render(
+        ItemDisplayContext displayContext, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, boolean glint
+    ) {
+        SkullBlockEntityRenderer.method_72958(null, 180.0F, this.animation, matrices, entityRenderCommandQueue, light, this.model, this.renderLayer, 0);
     }
 
     @Override

@@ -123,13 +123,11 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
-            this.drawName(context, y, x);
-            this.toggleButton.setX(x + entryWidth - 45);
-            this.toggleButton.setY(y);
-            this.toggleButton.render(context, mouseX, mouseY, tickProgress);
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+            this.drawName(context, this.method_73382(), this.method_73380());
+            this.toggleButton.setX(this.method_73389() - 45);
+            this.toggleButton.setY(this.method_73382());
+            this.toggleButton.render(context, index, y, f);
         }
     }
 
@@ -156,13 +154,11 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
-            this.drawName(context, y, x);
-            this.valueWidget.setX(x + entryWidth - 45);
-            this.valueWidget.setY(y);
-            this.valueWidget.render(context, mouseX, mouseY, tickProgress);
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+            this.drawName(context, this.method_73382(), this.method_73380());
+            this.valueWidget.setX(this.method_73389() - 45);
+            this.valueWidget.setY(this.method_73382());
+            this.valueWidget.render(context, index, y, f);
         }
     }
 
@@ -206,10 +202,10 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
-            context.drawCenteredTextWithShadow(EditGameRulesScreen.this.client.textRenderer, this.name, x + entryWidth / 2, y + 5, Colors.WHITE);
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+            context.drawCenteredTextWithShadow(
+                EditGameRulesScreen.this.client.textRenderer, this.name, this.method_73388(), this.method_73382() + 5, Colors.WHITE
+            );
         }
 
         @Override

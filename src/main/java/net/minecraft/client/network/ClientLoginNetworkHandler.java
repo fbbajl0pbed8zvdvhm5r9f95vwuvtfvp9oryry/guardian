@@ -7,7 +7,6 @@ import com.mojang.authlib.exceptions.ForcedUsernameChangeException;
 import com.mojang.authlib.exceptions.InsufficientPrivilegesException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.exceptions.UserBannedException;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.security.PublicKey;
@@ -162,7 +161,10 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     @Nullable
     private Text joinServerSession(String serverId) {
         try {
-            this.getSessionService().joinServer(this.client.getSession().getUuidOrNull(), this.client.getSession().getAccessToken(), serverId);
+            this.client
+                .method_73361()
+                .sessionService()
+                .joinServer(this.client.getSession().getUuidOrNull(), this.client.getSession().getAccessToken(), serverId);
             return null;
         } catch (AuthenticationUnavailableException authenticationUnavailableException) {
             return Text.translatable("disconnect.loginFailedInfo", Text.translatable("disconnect.loginFailedInfo.serversUnavailable"));
@@ -175,10 +177,6 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
         } catch (AuthenticationException authenticationException2) {
             return Text.translatable("disconnect.loginFailedInfo", authenticationException2.getMessage());
         }
-    }
-
-    private MinecraftSessionService getSessionService() {
-        return this.client.getSessionService();
     }
 
     @Override

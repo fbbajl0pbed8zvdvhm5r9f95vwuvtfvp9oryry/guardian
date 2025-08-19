@@ -62,7 +62,7 @@ public class OctreeDebugRenderer {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getLines());
         long m = l + 5L;
         VertexRendering.drawBox(
-            matrices,
+            matrices.peek(),
             vertexConsumer,
             box.contract(0.1 * depth).offset(-cameraX, -cameraY, -cameraZ),
             getColorComponent(m, 0.3F),

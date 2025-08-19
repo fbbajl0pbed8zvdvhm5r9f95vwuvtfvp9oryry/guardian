@@ -10,6 +10,10 @@ import net.minecraft.util.Identifier;
  */
 @Environment(EnvType.CLIENT)
 public record ButtonTextures(Identifier enabled, Identifier disabled, Identifier enabledFocused, Identifier disabledFocused) {
+    public ButtonTextures(Identifier identifier) {
+        this(identifier, identifier, identifier, identifier);
+    }
+
     /**
      * Constructs a set of button textures where only focusing the widget affects
      * the textures.

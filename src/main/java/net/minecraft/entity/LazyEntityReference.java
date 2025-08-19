@@ -6,6 +6,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.server.ServerConfigHandler;
 import net.minecraft.storage.ReadView;
@@ -29,12 +30,21 @@ public final class LazyEntityReference<StoredEntityType extends UniquelyIdentifi
         return (PacketCodec<ByteBuf, LazyEntityReference<Type>>)PACKET_CODEC;
     }
 
-    public LazyEntityReference(StoredEntityType value) {
+    private LazyEntityReference(StoredEntityType value) {
         this.value = Either.right(value);
     }
 
-    public LazyEntityReference(UUID value) {
+    private LazyEntityReference(UUID value) {
         this.value = Either.left(value);
+    }
+
+    @Nullable
+    public static <T extends UniquelyIdentifiable> LazyEntityReference<T> method_73299(@Nullable T uniquelyIdentifiable) {
+        return uniquelyIdentifiable != null ? new LazyEntityReference<>(uniquelyIdentifiable) : null;
+    }
+
+    public static <T extends UniquelyIdentifiable> LazyEntityReference<T> method_73300(UUID uUID) {
+        return new LazyEntityReference<>(uUID);
     }
 
     public UUID getUuid() {
@@ -42,7 +52,7 @@ public final class LazyEntityReference<StoredEntityType extends UniquelyIdentifi
     }
 
     @Nullable
-    public StoredEntityType resolve(EntityQueriable<? super StoredEntityType> world, Class<StoredEntityType> type) {
+    public StoredEntityType resolve(EntityQueriable<? extends UniquelyIdentifiable> world, Class<StoredEntityType> type) {
         Optional<StoredEntityType> optional = this.value.right();
         if (optional.isPresent()) {
             StoredEntityType uniquelyIdentifiable = optional.get();
@@ -55,7 +65,7 @@ public final class LazyEntityReference<StoredEntityType extends UniquelyIdentifi
 
         Optional<UUID> optional2 = this.value.left();
         if (optional2.isPresent()) {
-            StoredEntityType uniquelyIdentifiable2 = this.cast(world.getEntity(optional2.get()), type);
+            StoredEntityType uniquelyIdentifiable2 = this.cast(world.lookup(optional2.get()), type);
             if (uniquelyIdentifiable2 != null && !uniquelyIdentifiable2.isRemoved()) {
                 this.value = Either.right(uniquelyIdentifiable2);
                 return uniquelyIdentifiable2;
@@ -63,6 +73,11 @@ public final class LazyEntityReference<StoredEntityType extends UniquelyIdentifi
         }
 
         return null;
+    }
+
+    @Nullable
+    public StoredEntityType method_73298(World world, Class<StoredEntityType> class_) {
+        return PlayerEntity.class.isAssignableFrom(class_) ? this.resolve(world::method_73285, class_) : this.resolve(world::method_73284, class_);
     }
 
     @Nullable
@@ -86,9 +101,24 @@ public final class LazyEntityReference<StoredEntityType extends UniquelyIdentifi
 
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifiable> StoredEntityType resolve(
-        @Nullable LazyEntityReference<StoredEntityType> entity, EntityQueriable<? super StoredEntityType> world, Class<StoredEntityType> type
+        @Nullable LazyEntityReference<StoredEntityType> entity, World world, Class<StoredEntityType> type
     ) {
-        return entity != null ? entity.resolve(world, type) : null;
+        return entity != null ? entity.method_73298(world, type) : null;
+    }
+
+    @Nullable
+    public static Entity method_73297(@Nullable LazyEntityReference<Entity> lazyEntityReference, World world) {
+        return resolve(lazyEntityReference, world, Entity.class);
+    }
+
+    @Nullable
+    public static LivingEntity method_73301(@Nullable LazyEntityReference<LivingEntity> lazyEntityReference, World world) {
+        return resolve(lazyEntityReference, world, LivingEntity.class);
+    }
+
+    @Nullable
+    public static PlayerEntity method_73302(@Nullable LazyEntityReference<PlayerEntity> lazyEntityReference, World world) {
+        return resolve(lazyEntityReference, world, PlayerEntity.class);
     }
 
     @Nullable
@@ -102,7 +132,7 @@ public final class LazyEntityReference<StoredEntityType extends UniquelyIdentifi
     ) {
         Optional<UUID> optional = view.read(key, Uuids.INT_STREAM_CODEC);
         return optional.isPresent()
-            ? new LazyEntityReference<>(optional.get())
+            ? method_73300(optional.get())
             : view.getOptionalString(key)
                 .map(name -> ServerConfigHandler.getPlayerUuidByName(world.getServer(), name))
                 .map(LazyEntityReference::new)

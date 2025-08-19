@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4406$class_11761;
+import net.minecraft.class_4406$class_11762;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ScreenRect;
@@ -27,7 +30,6 @@ import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
@@ -39,24 +41,28 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
     private static final int field_49462 = 8;
     final RealmsConfigureWorldScreen screen;
     final MinecraftClient client;
+    final TextRenderer field_62101;
     RealmsServer serverData;
-    private final RealmsPlayerTab.InvitedObjectSelectionList playerList;
+    final RealmsPlayerTab.InvitedObjectSelectionList playerList;
 
-    RealmsPlayerTab(RealmsConfigureWorldScreen screen, MinecraftClient client, RealmsServer server) {
+    RealmsPlayerTab(RealmsConfigureWorldScreen screen, MinecraftClient client, RealmsServer realmsServer) {
         super(TITLE);
         this.screen = screen;
         this.client = client;
-        this.serverData = server;
+        this.field_62101 = screen.getTextRenderer();
+        this.serverData = realmsServer;
         GridWidget.Adder adder = this.grid.setSpacing(8).createAdder(1);
         this.playerList = adder.add(
             new RealmsPlayerTab.InvitedObjectSelectionList(screen.width, this.getPlayerListHeight()), Positioner.create().alignTop().alignHorizontalCenter()
         );
         adder.add(
-            ButtonWidget.builder(Text.translatable("mco.configure.world.buttons.invite"), button -> client.setScreen(new RealmsInviteScreen(screen, server)))
+            ButtonWidget.builder(
+                    Text.translatable("mco.configure.world.buttons.invite"), button -> client.setScreen(new RealmsInviteScreen(screen, realmsServer))
+                )
                 .build(),
             Positioner.create().alignBottom().alignHorizontalCenter()
         );
-        this.update(server);
+        this.update(realmsServer);
     }
 
     public int getPlayerListHeight() {
@@ -65,39 +71,38 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
 
     @Override
     public void refreshGrid(ScreenRect tabArea) {
-        this.playerList.setDimensions(this.screen.width, this.getPlayerListHeight());
+        this.playerList.position(this.screen.width, this.getPlayerListHeight(), this.screen.layout.getHeaderHeight());
         super.refreshGrid(tabArea);
     }
 
     @Override
     public void update(RealmsServer server) {
         this.serverData = server;
-        this.playerList.children().clear();
-
-        for (PlayerInfo playerInfo : server.players) {
-            this.playerList.children().add(new RealmsPlayerTab.InvitedObjectSelectionListEntry(playerInfo));
-        }
+        this.playerList.method_73357(server);
     }
 
     @Environment(EnvType.CLIENT)
-    class InvitedObjectSelectionList extends ElementListWidget<RealmsPlayerTab.InvitedObjectSelectionListEntry> {
+    class InvitedObjectSelectionList extends ElementListWidget<class_4406$class_11761> {
         private static final int field_49472 = 36;
 
         public InvitedObjectSelectionList(final int width, final int height) {
-            super(MinecraftClient.getInstance(), width, height, RealmsPlayerTab.this.screen.getHeaderHeight(), 36, (int)(9.0F * 1.5F));
+            super(MinecraftClient.getInstance(), width, height, RealmsPlayerTab.this.screen.getHeaderHeight(), 36);
         }
 
-        @Override
-        protected void renderHeader(DrawContext context, int x, int y) {
-            String string = RealmsPlayerTab.this.serverData.players != null ? Integer.toString(RealmsPlayerTab.this.serverData.players.size()) : "0";
-            Text text = Text.translatable("mco.configure.world.invited.number", string).formatted(Formatting.UNDERLINE);
-            context.drawTextWithShadow(
-                RealmsPlayerTab.this.screen.getTextRenderer(),
-                text,
-                x + this.getRowWidth() / 2 - RealmsPlayerTab.this.screen.getTextRenderer().getWidth(text) / 2,
-                y,
-                Colors.WHITE
-            );
+        void method_73357(RealmsServer realmsServer) {
+            this.clearEntries();
+            this.method_73358(realmsServer);
+        }
+
+        private void method_73358(RealmsServer realmsServer) {
+            this.method_73370(new class_4406$class_11762(RealmsPlayerTab.this, RealmsPlayerTab.this.field_62101), (int)(9.0F * 1.5F));
+
+            for (RealmsPlayerTab.InvitedObjectSelectionListEntry invitedObjectSelectionListEntry : realmsServer.players
+                .stream()
+                .map(playerInfo -> RealmsPlayerTab.this.new InvitedObjectSelectionListEntry(playerInfo))
+                .toList()) {
+                this.addEntry(invitedObjectSelectionListEntry);
+            }
         }
 
         @Override
@@ -115,7 +120,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
     }
 
     @Environment(EnvType.CLIENT)
-    class InvitedObjectSelectionListEntry extends ElementListWidget.Entry<RealmsPlayerTab.InvitedObjectSelectionListEntry> {
+    class InvitedObjectSelectionListEntry extends class_4406$class_11761 {
         protected static final int field_60252 = 32;
         private static final Text NORMAL_TOOLTIP_TEXT = Text.translatable("mco.configure.world.invites.normal.tooltip");
         private static final Text OPS_TOOLTIP_TEXT = Text.translatable("mco.configure.world.invites.ops.tooltip");
@@ -240,9 +245,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
             int i;
             if (!this.playerInfo.isAccepted()) {
                 i = -6250336;
@@ -252,19 +255,19 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
                 i = Colors.WHITE;
             }
 
-            int l = y + entryHeight / 2 - 16;
-            RealmsUtil.drawPlayerHead(context, x, l, 32, this.playerInfo.getUuid());
-            int m = y + entryHeight / 2 - 9 / 2;
-            context.drawTextWithShadow(RealmsPlayerTab.this.screen.getTextRenderer(), this.playerInfo.getName(), x + 8 + 32, m, i);
-            int n = y + entryHeight / 2 - 10;
-            int o = x + entryWidth - this.uninviteButton.getWidth();
+            int l = this.method_73385() - 16;
+            RealmsUtil.drawPlayerHead(context, this.method_73380(), l, 32, this.playerInfo.getUuid());
+            int m = this.method_73385() - 9 / 2;
+            context.drawTextWithShadow(RealmsPlayerTab.this.field_62101, this.playerInfo.getName(), this.method_73380() + 8 + 32, m, i);
+            int n = this.method_73385() - 10;
+            int o = this.method_73389() - this.uninviteButton.getWidth();
             this.uninviteButton.setPosition(o, n);
-            this.uninviteButton.render(context, mouseX, mouseY, tickProgress);
+            this.uninviteButton.render(context, index, y, f);
             int p = o - this.getOpButton().getWidth() - 8;
             this.opButton.setPosition(p, n);
-            this.opButton.render(context, mouseX, mouseY, tickProgress);
+            this.opButton.render(context, index, y, f);
             this.deopButton.setPosition(p, n);
-            this.deopButton.render(context, mouseX, mouseY, tickProgress);
+            this.deopButton.render(context, index, y, f);
         }
     }
 }

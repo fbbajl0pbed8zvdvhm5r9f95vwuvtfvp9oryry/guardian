@@ -147,7 +147,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
             int i,
             float f
         ) {
-            entityRenderCommandQueue.pushBlock(matrixStack, blockDisplayEntityRenderState.data.blockState(), i, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.method_73481(matrixStack, blockDisplayEntityRenderState.data.blockState(), i, OverlayTexture.DEFAULT_UV);
         }
     }
 
@@ -185,7 +185,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         ) {
             if (!itemDisplayEntityRenderState.itemRenderState.isEmpty()) {
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation((float) Math.PI));
-                entityRenderCommandQueue.pushItem(matrixStack, itemDisplayEntityRenderState.itemRenderState, i, OverlayTexture.DEFAULT_UV);
+                itemDisplayEntityRenderState.itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
             }
         }
     }
@@ -257,7 +257,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
             int o = textLines.lines().size() * m - 1;
             matrix4f.translate(1.0F - n / 2.0F, -o, 0.0F);
             if (j != 0) {
-                entityRenderCommandQueue.pushCustom(
+                entityRenderCommandQueue.method_73483(
                     matrixStack, bl ? RenderLayer.getTextBackgroundSeeThrough() : RenderLayer.getTextBackground(), (matricesEntry, vertexConsumer) -> {
                         vertexConsumer.vertex(matricesEntry, -1.0F, -1.0F, 0.0F).color(j).light(i);
                         vertexConsumer.vertex(matricesEntry, -1.0F, o, 0.0F).color(j).light(i);
@@ -273,7 +273,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
                     case RIGHT -> n - textLine.width();
                     case CENTER -> n / 2.0F - textLine.width() / 2.0F;
                 };
-                entityRenderCommandQueue.pushText(
+                entityRenderCommandQueue.method_73478(
                     matrixStack,
                     p,
                     h,
@@ -282,6 +282,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
                     bl ? TextRenderer.TextLayerType.SEE_THROUGH : TextRenderer.TextLayerType.POLYGON_OFFSET,
                     i,
                     c << 24 | 16777215,
+                    0,
                     0
                 );
                 h += m;

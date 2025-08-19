@@ -44,7 +44,7 @@ public record Vibration(
     }
 
     public Optional<Entity> getEntity(ServerWorld world) {
-        return Optional.ofNullable(this.entity).or(() -> Optional.ofNullable(this.uuid).map(world::getEntity));
+        return Optional.ofNullable(this.entity).or(() -> Optional.ofNullable(this.uuid).map(world::method_66347));
     }
 
     public Optional<Entity> getOwner(ServerWorld world) {
@@ -52,7 +52,7 @@ public record Vibration(
             .filter(entity -> entity instanceof ProjectileEntity)
             .map(entity -> (ProjectileEntity)entity)
             .map(ProjectileEntity::getOwner)
-            .or(() -> Optional.ofNullable(this.projectileOwnerUuid).map(world::getEntity));
+            .or(() -> Optional.ofNullable(this.projectileOwnerUuid).map(world::method_66347));
     }
 }
 

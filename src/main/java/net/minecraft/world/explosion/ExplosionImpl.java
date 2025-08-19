@@ -15,13 +15,16 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Util;
 import net.minecraft.util.hit.HitResult;
@@ -211,11 +214,20 @@ public class ExplosionImpl implements Explosion {
                         g *= s;
                         h *= s;
                         Vec3d vec3d = new Vec3d(e, g, h);
-                        entity.addVelocity(vec3d);
-                        if (entity instanceof PlayerEntity playerEntity
-                            && !playerEntity.isSpectator()
-                            && (!playerEntity.isCreative() || !playerEntity.getAbilities().flying)) {
-                            this.knockbackByPlayer.put(playerEntity, vec3d);
+                        if (entity.getType().isIn(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof ProjectileEntity projectileEntity) {
+                            projectileEntity.deflect(
+                                (projectileEntityx, entityx, random) -> projectileEntityx.addVelocity(vec3d),
+                                this.damageSource.getSource(),
+                                LazyEntityReference.method_73299(this.damageSource.getAttacker()),
+                                false
+                            );
+                        } else {
+                            entity.addVelocity(vec3d);
+                            if (entity instanceof PlayerEntity playerEntity
+                                && !playerEntity.isSpectator()
+                                && (!playerEntity.isCreative() || !playerEntity.getAbilities().flying)) {
+                                this.knockbackByPlayer.put(playerEntity, vec3d);
+                            }
                         }
 
                         entity.onExplodedBy(this.entity);

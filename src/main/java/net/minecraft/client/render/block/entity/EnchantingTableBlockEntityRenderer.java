@@ -1,12 +1,13 @@
 package net.minecraft.client.render.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.texture.SpriteHolder;
@@ -32,10 +33,11 @@ public class EnchantingTableBlockEntityRenderer implements BlockEntityRenderer<E
         EnchantingTableBlockEntity enchantingTableBlockEntity,
         float f,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
         int i,
         int j,
-        Vec3d vec3d
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         matrixStack.push();
         matrixStack.translate(0.5F, 0.75F, 0.5F);
@@ -62,9 +64,18 @@ public class EnchantingTableBlockEntityRenderer implements BlockEntityRenderer<E
         this.bookModelState.leftFlipAmount = MathHelper.clamp(m, 0.0F, 1.0F);
         this.bookModelState.rightFlipAmount = MathHelper.clamp(n, 0.0F, 1.0F);
         this.bookModelState.pageTurnSpeed = o;
-        this.book.setAngles(this.bookModelState);
-        VertexConsumer vertexConsumer = BOOK_TEXTURE.getVertexConsumer(this.spriteHolder, vertexConsumerProvider, RenderLayer::getEntitySolid);
-        this.book.render(matrixStack, vertexConsumer, i, j);
+        entityRenderCommandQueue.method_73490(
+            this.book,
+            this.bookModelState,
+            matrixStack,
+            BOOK_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
+            i,
+            j,
+            -1,
+            this.spriteHolder.getSprite(BOOK_TEXTURE),
+            0,
+            record
+        );
         matrixStack.pop();
     }
 }

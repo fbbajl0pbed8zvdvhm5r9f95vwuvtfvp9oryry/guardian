@@ -18,7 +18,6 @@ import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.fluid.FluidState;
-import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.util.crash.CrashException;
@@ -105,7 +104,6 @@ public class BlockRenderManager implements SynchronousResourceReloader {
             BlockModelRenderer.render(
                 matrices.peek(), vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state)), blockStateModel, f, g, h, light, overlay
             );
-            this.blockEntityModelsGetter.get().render(state.getBlock(), ItemDisplayContext.NONE, matrices, vertexConsumers, light, overlay);
         }
     }
 

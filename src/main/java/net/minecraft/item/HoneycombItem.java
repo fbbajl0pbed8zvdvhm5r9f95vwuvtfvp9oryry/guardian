@@ -9,8 +9,10 @@ import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SignText;
+import net.minecraft.block.enums.ChestType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
@@ -86,7 +88,7 @@ public class HoneycombItem extends Item implements SignChangingItem {
         World world = context.getWorld();
         BlockPos blockPos = context.getBlockPos();
         BlockState blockState = world.getBlockState(blockPos);
-        return getWaxedState(blockState).map(state -> {
+        return getWaxedState(blockState).map(blockState2 -> {
             PlayerEntity playerEntity = context.getPlayer();
             ItemStack itemStack = context.getStack();
             if (playerEntity instanceof ServerPlayerEntity serverPlayerEntity) {
@@ -94,9 +96,15 @@ public class HoneycombItem extends Item implements SignChangingItem {
             }
 
             itemStack.decrement(1);
-            world.setBlockState(blockPos, state, Block.NOTIFY_ALL_AND_REDRAW);
-            world.emitGameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Emitter.of(playerEntity, state));
+            world.setBlockState(blockPos, blockState2, Block.NOTIFY_ALL_AND_REDRAW);
+            world.emitGameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Emitter.of(playerEntity, blockState2));
             world.syncWorldEvent(playerEntity, WorldEvents.BLOCK_WAXED, blockPos, 0);
+            if (blockState.getBlock() instanceof ChestBlock && blockState.get(ChestBlock.CHEST_TYPE) != ChestType.SINGLE) {
+                BlockPos blockPos2 = ChestBlock.getPosInFrontOf(blockPos, blockState);
+                world.emitGameEvent(GameEvent.BLOCK_CHANGE, blockPos2, GameEvent.Emitter.of(playerEntity, world.getBlockState(blockPos2)));
+                world.syncWorldEvent(playerEntity, WorldEvents.BLOCK_WAXED, blockPos2, 0);
+            }
+
             return ActionResult.SUCCESS;
         }).orElse(ActionResult.PASS);
     }

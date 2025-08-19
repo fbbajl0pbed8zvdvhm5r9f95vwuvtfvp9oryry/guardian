@@ -27,9 +27,8 @@ public class EntityEquipment {
         this(new EnumMap<>(EquipmentSlot.class));
     }
 
-    public ItemStack put(EquipmentSlot slot, ItemStack stack) {
-        stack.getItem().postProcessComponents(stack);
-        return Objects.requireNonNullElse(this.map.put(slot, stack), ItemStack.EMPTY);
+    public ItemStack put(EquipmentSlot slot, ItemStack itemStack) {
+        return Objects.requireNonNullElse(this.map.put(slot, itemStack), ItemStack.EMPTY);
     }
 
     public ItemStack get(EquipmentSlot slot) {

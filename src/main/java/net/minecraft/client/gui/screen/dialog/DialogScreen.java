@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.ConfirmScreen;
-import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -228,7 +227,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             super(
                 bl -> {
                     if (bl) {
-                        GameMenuScreen.disconnect(client, DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
+                        client.method_73360(DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
                     } else {
                         client.setScreen(mutableObject.getValue());
                     }

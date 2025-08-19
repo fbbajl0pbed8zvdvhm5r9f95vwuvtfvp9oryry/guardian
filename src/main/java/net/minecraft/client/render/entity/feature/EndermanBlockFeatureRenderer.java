@@ -40,7 +40,7 @@ public class EndermanBlockFeatureRenderer extends FeatureRenderer<EndermanEntity
             float h = 0.5F;
             matrixStack.scale(-0.5F, -0.5F, 0.5F);
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
-            entityRenderCommandQueue.pushBlock(matrixStack, blockState, i, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.method_73481(matrixStack, blockState, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

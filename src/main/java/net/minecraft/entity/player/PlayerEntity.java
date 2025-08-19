@@ -43,6 +43,7 @@ import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.ProjectileDeflection;
@@ -1170,7 +1171,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                 this.resetLastAttackedTicks();
                 if (target.getType().isIn(EntityTypeTags.REDIRECTABLE_PROJECTILE)
                     && target instanceof ProjectileEntity projectileEntity
-                    && projectileEntity.deflect(ProjectileDeflection.REDIRECTED, this, this, true)) {
+                    && projectileEntity.deflect(ProjectileDeflection.REDIRECTED, this, LazyEntityReference.method_73299(this), true)) {
                     this.getEntityWorld()
                         .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, this.getSoundCategory());
                 } else {

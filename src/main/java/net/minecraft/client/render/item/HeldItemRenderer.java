@@ -12,10 +12,9 @@ import net.minecraft.client.render.MapRenderState;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
@@ -35,7 +34,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class HeldItemRenderer {
@@ -131,21 +129,12 @@ public class HeldItemRenderer {
     }
 
     public void renderItem(
-        LivingEntity entity, ItemStack stack, ItemDisplayContext renderMode, MatrixStack matrices, VertexConsumerProvider vertexConsumer, int light
+        LivingEntity entity, ItemStack stack, ItemDisplayContext renderMode, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light
     ) {
         if (!stack.isEmpty()) {
-            this.itemRenderer
-                .renderItem(
-                    entity,
-                    stack,
-                    renderMode,
-                    matrices,
-                    vertexConsumer,
-                    entity.getEntityWorld(),
-                    light,
-                    OverlayTexture.DEFAULT_UV,
-                    entity.getId() + renderMode.ordinal()
-                );
+            ItemRenderState itemRenderState = new ItemRenderState();
+            this.itemModelManager.clearAndUpdate(itemRenderState, stack, renderMode, entity.getEntityWorld(), entity, entity.getId() + renderMode.ordinal());
+            itemRenderState.render(matrices, entityRenderCommandQueue, light, OverlayTexture.DEFAULT_UV);
         }
     }
 
@@ -155,7 +144,7 @@ public class HeldItemRenderer {
         return -MathHelper.cos(f * (float) Math.PI) * 0.5F + 0.5F;
     }
 
-    private void renderArm(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, Arm arm) {
+    private void renderArm(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, Arm arm) {
         PlayerEntityRenderer playerEntityRenderer = (PlayerEntityRenderer)this.entityRenderDispatcher
             .<AbstractClientPlayerEntity>getRenderer(this.client.player);
         matrices.push();
@@ -166,23 +155,27 @@ public class HeldItemRenderer {
         matrices.translate(f * 0.3F, -1.1F, 0.45F);
         Identifier identifier = this.client.player.getSkinTextures().texture();
         if (arm == Arm.RIGHT) {
-            playerEntityRenderer.renderRightArm(matrices, vertexConsumers, light, identifier, this.client.player.isPartVisible(PlayerModelPart.RIGHT_SLEEVE));
+            playerEntityRenderer.renderRightArm(
+                matrices, entityRenderCommandQueue, light, identifier, this.client.player.isPartVisible(PlayerModelPart.RIGHT_SLEEVE)
+            );
         } else {
-            playerEntityRenderer.renderLeftArm(matrices, vertexConsumers, light, identifier, this.client.player.isPartVisible(PlayerModelPart.LEFT_SLEEVE));
+            playerEntityRenderer.renderLeftArm(
+                matrices, entityRenderCommandQueue, light, identifier, this.client.player.isPartVisible(PlayerModelPart.LEFT_SLEEVE)
+            );
         }
 
         matrices.pop();
     }
 
     private void renderMapInOneHand(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float equipProgress, Arm arm, float swingProgress, ItemStack stack
+        MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, float equipProgress, Arm arm, float swingProgress, ItemStack stack
     ) {
         float f = arm == Arm.RIGHT ? 1.0F : -1.0F;
         matrices.translate(f * 0.125F, -0.125F, 0.0F);
         if (!this.client.player.isInvisible()) {
             matrices.push();
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f * 10.0F));
-            this.renderArmHoldingItem(matrices, vertexConsumers, light, equipProgress, swingProgress, arm);
+            this.renderArmHoldingItem(matrices, entityRenderCommandQueue, light, equipProgress, swingProgress, arm);
             matrices.pop();
         }
 
@@ -196,12 +189,12 @@ public class HeldItemRenderer {
         matrices.translate(f * i, j - 0.3F * h, k);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(h * -45.0F));
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f * h * -30.0F));
-        this.renderFirstPersonMap(matrices, vertexConsumers, light, stack);
+        this.renderFirstPersonMap(matrices, entityRenderCommandQueue, light, stack);
         matrices.pop();
     }
 
     private void renderMapInBothHands(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float pitch, float equipProgress, float swingProgress
+        MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, float pitch, float equipProgress, float swingProgress
     ) {
         float f = MathHelper.sqrt(swingProgress);
         float g = -0.2F * MathHelper.sin(swingProgress * (float) Math.PI);
@@ -213,18 +206,18 @@ public class HeldItemRenderer {
         if (!this.client.player.isInvisible()) {
             matrices.push();
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
-            this.renderArm(matrices, vertexConsumers, light, Arm.RIGHT);
-            this.renderArm(matrices, vertexConsumers, light, Arm.LEFT);
+            this.renderArm(matrices, entityRenderCommandQueue, light, Arm.RIGHT);
+            this.renderArm(matrices, entityRenderCommandQueue, light, Arm.LEFT);
             matrices.pop();
         }
 
         float j = MathHelper.sin(f * (float) Math.PI);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(j * 20.0F));
         matrices.scale(2.0F, 2.0F, 2.0F);
-        this.renderFirstPersonMap(matrices, vertexConsumers, light, this.mainHand);
+        this.renderFirstPersonMap(matrices, entityRenderCommandQueue, light, this.mainHand);
     }
 
-    private void renderFirstPersonMap(MatrixStack matrices, VertexConsumerProvider vertexConsumerProvider, int swingProgress, ItemStack stack) {
+    private void renderFirstPersonMap(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int swingProgress, ItemStack stack) {
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
         matrices.scale(0.38F, 0.38F, 0.38F);
@@ -232,21 +225,22 @@ public class HeldItemRenderer {
         matrices.scale(0.0078125F, 0.0078125F, 0.0078125F);
         MapIdComponent mapIdComponent = stack.get(DataComponentTypes.MAP_ID);
         MapState mapState = FilledMapItem.getMapState(mapIdComponent, this.client.world);
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(mapState == null ? MAP_BACKGROUND : MAP_BACKGROUND_CHECKERBOARD);
-        Matrix4f matrix4f = matrices.peek().getPositionMatrix();
-        vertexConsumer.vertex(matrix4f, -7.0F, 135.0F, 0.0F).color(Colors.WHITE).texture(0.0F, 1.0F).light(swingProgress);
-        vertexConsumer.vertex(matrix4f, 135.0F, 135.0F, 0.0F).color(Colors.WHITE).texture(1.0F, 1.0F).light(swingProgress);
-        vertexConsumer.vertex(matrix4f, 135.0F, -7.0F, 0.0F).color(Colors.WHITE).texture(1.0F, 0.0F).light(swingProgress);
-        vertexConsumer.vertex(matrix4f, -7.0F, -7.0F, 0.0F).color(Colors.WHITE).texture(0.0F, 0.0F).light(swingProgress);
+        RenderLayer renderLayer = mapState == null ? MAP_BACKGROUND : MAP_BACKGROUND_CHECKERBOARD;
+        entityRenderCommandQueue.method_73483(matrices, renderLayer, (entry, vertexConsumer) -> {
+            vertexConsumer.vertex(entry, -7.0F, 135.0F, 0.0F).color(Colors.WHITE).texture(0.0F, 1.0F).light(swingProgress);
+            vertexConsumer.vertex(entry, 135.0F, 135.0F, 0.0F).color(Colors.WHITE).texture(1.0F, 1.0F).light(swingProgress);
+            vertexConsumer.vertex(entry, 135.0F, -7.0F, 0.0F).color(Colors.WHITE).texture(1.0F, 0.0F).light(swingProgress);
+            vertexConsumer.vertex(entry, -7.0F, -7.0F, 0.0F).color(Colors.WHITE).texture(0.0F, 0.0F).light(swingProgress);
+        });
         if (mapState != null) {
             MapRenderer mapRenderer = this.client.getMapRenderer();
             mapRenderer.update(mapIdComponent, mapState, this.mapRenderState);
-            mapRenderer.draw(this.mapRenderState, matrices, this.client.gameRenderer.getEntityRenderCommandQueue(), false, swingProgress);
+            mapRenderer.draw(this.mapRenderState, matrices, entityRenderCommandQueue, false, swingProgress);
         }
     }
 
     private void renderArmHoldingItem(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float equipProgress, float swingProgress, Arm arm
+        MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, float equipProgress, float swingProgress, Arm arm
     ) {
         boolean bl = arm != Arm.LEFT;
         float f = bl ? 1.0F : -1.0F;
@@ -271,11 +265,11 @@ public class HeldItemRenderer {
         Identifier identifier = abstractClientPlayerEntity.getSkinTextures().texture();
         if (bl) {
             playerEntityRenderer.renderRightArm(
-                matrices, vertexConsumers, light, identifier, abstractClientPlayerEntity.isPartVisible(PlayerModelPart.RIGHT_SLEEVE)
+                matrices, entityRenderCommandQueue, light, identifier, abstractClientPlayerEntity.isPartVisible(PlayerModelPart.RIGHT_SLEEVE)
             );
         } else {
             playerEntityRenderer.renderLeftArm(
-                matrices, vertexConsumers, light, identifier, abstractClientPlayerEntity.isPartVisible(PlayerModelPart.LEFT_SLEEVE)
+                matrices, entityRenderCommandQueue, light, identifier, abstractClientPlayerEntity.isPartVisible(PlayerModelPart.LEFT_SLEEVE)
             );
         }
     }
@@ -337,7 +331,7 @@ public class HeldItemRenderer {
         matrices.translate(i * 0.56F, -0.52F + equipProgress * -0.6F, -0.72F);
     }
 
-    public void renderItem(float tickProgress, MatrixStack matrices, VertexConsumerProvider.Immediate vertexConsumers, ClientPlayerEntity player, int light) {
+    public void renderItem(float tickProgress, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, ClientPlayerEntity player, int light) {
         float f = player.getHandSwingProgress(tickProgress);
         Hand hand = MoreObjects.firstNonNull(player.preferredHand, Hand.MAIN_HAND);
         float g = player.getLerpedPitch(tickProgress);
@@ -349,17 +343,17 @@ public class HeldItemRenderer {
         if (handRenderType.renderMainHand) {
             float j = hand == Hand.MAIN_HAND ? f : 0.0F;
             float k = 1.0F - MathHelper.lerp(tickProgress, this.lastEquipProgressMainHand, this.equipProgressMainHand);
-            this.renderFirstPersonItem(player, tickProgress, g, Hand.MAIN_HAND, j, this.mainHand, k, matrices, vertexConsumers, light);
+            this.renderFirstPersonItem(player, tickProgress, g, Hand.MAIN_HAND, j, this.mainHand, k, matrices, entityRenderCommandQueue, light);
         }
 
         if (handRenderType.renderOffHand) {
             float l = hand == Hand.OFF_HAND ? f : 0.0F;
             float m = 1.0F - MathHelper.lerp(tickProgress, this.lastEquipProgressOffHand, this.equipProgressOffHand);
-            this.renderFirstPersonItem(player, tickProgress, g, Hand.OFF_HAND, l, this.offHand, m, matrices, vertexConsumers, light);
+            this.renderFirstPersonItem(player, tickProgress, g, Hand.OFF_HAND, l, this.offHand, m, matrices, entityRenderCommandQueue, light);
         }
 
         this.client.gameRenderer.getEntityRenderDispatcher().render();
-        vertexConsumers.draw();
+        this.client.getBufferBuilders().getEntityVertexConsumers().draw();
     }
 
     @VisibleForTesting
@@ -402,7 +396,7 @@ public class HeldItemRenderer {
         ItemStack item,
         float equipProgress,
         MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int light
     ) {
         if (!player.isUsingSpyglass()) {
@@ -411,13 +405,13 @@ public class HeldItemRenderer {
             matrices.push();
             if (item.isEmpty()) {
                 if (bl && !player.isInvisible()) {
-                    this.renderArmHoldingItem(matrices, vertexConsumers, light, equipProgress, swingProgress, arm);
+                    this.renderArmHoldingItem(matrices, entityRenderCommandQueue, light, equipProgress, swingProgress, arm);
                 }
             } else if (item.contains(DataComponentTypes.MAP_ID)) {
                 if (bl && this.offHand.isEmpty()) {
-                    this.renderMapInBothHands(matrices, vertexConsumers, light, pitch, equipProgress, swingProgress);
+                    this.renderMapInBothHands(matrices, entityRenderCommandQueue, light, pitch, equipProgress, swingProgress);
                 } else {
-                    this.renderMapInOneHand(matrices, vertexConsumers, light, equipProgress, arm, swingProgress, item);
+                    this.renderMapInOneHand(matrices, entityRenderCommandQueue, light, equipProgress, arm, swingProgress, item);
                 }
             } else if (item.isOf(Items.CROSSBOW)) {
                 boolean bl2 = CrossbowItem.isCharged(item);
@@ -458,7 +452,7 @@ public class HeldItemRenderer {
                     item,
                     bl3 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
                     matrices,
-                    vertexConsumers,
+                    entityRenderCommandQueue,
                     light
                 );
             } else {
@@ -550,7 +544,7 @@ public class HeldItemRenderer {
                     item,
                     bl4 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
                     matrices,
-                    vertexConsumers,
+                    entityRenderCommandQueue,
                     light
                 );
             }

@@ -40,7 +40,7 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
             for (BlockBox blockBox : this.structureBoundingBoxes.get(registryKey).values()) {
                 if (blockPos.isWithinDistance(blockBox.getCenter(), 500.0)) {
                     VertexRendering.drawBox(
-                        matrices,
+                        matrices.peek(),
                         vertexConsumer,
                         blockBox.getMinX() - cameraX,
                         blockBox.getMinY() - cameraY,
@@ -67,7 +67,7 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
                 if (blockPos.isWithinDistance(blockBox2.getCenter(), 500.0)) {
                     if (piece.isStart()) {
                         VertexRendering.drawBox(
-                            matrices,
+                            matrices.peek(),
                             vertexConsumer,
                             blockBox2.getMinX() - cameraX,
                             blockBox2.getMinY() - cameraY,
@@ -85,7 +85,7 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
                         );
                     } else {
                         VertexRendering.drawBox(
-                            matrices,
+                            matrices.peek(),
                             vertexConsumer,
                             blockBox2.getMinX() - cameraX,
                             blockBox2.getMinY() - cameraY,

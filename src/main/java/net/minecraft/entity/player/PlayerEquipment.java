@@ -12,8 +12,8 @@ public class PlayerEquipment extends EntityEquipment {
     }
 
     @Override
-    public ItemStack put(EquipmentSlot slot, ItemStack stack) {
-        return slot == EquipmentSlot.MAINHAND ? this.player.getInventory().setSelectedStack(stack) : super.put(slot, stack);
+    public ItemStack put(EquipmentSlot slot, ItemStack itemStack) {
+        return slot == EquipmentSlot.MAINHAND ? this.player.getInventory().setSelectedStack(itemStack) : super.put(slot, itemStack);
     }
 
     @Override

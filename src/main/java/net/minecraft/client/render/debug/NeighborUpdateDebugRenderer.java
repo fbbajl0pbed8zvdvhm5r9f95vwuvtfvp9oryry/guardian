@@ -61,7 +61,9 @@ public class NeighborUpdateDebugRenderer implements DebugRenderer.Renderer {
                             .contract(0.0025 * m)
                             .offset(blockPos.getX(), blockPos.getY(), blockPos.getZ())
                             .offset(-cameraX, -cameraY, -cameraZ);
-                        VertexRendering.drawBox(matrices, vertexConsumer, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, 1.0F, 1.0F, 1.0F, 1.0F);
+                        VertexRendering.drawBox(
+                            matrices.peek(), vertexConsumer, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, 1.0F, 1.0F, 1.0F, 1.0F
+                        );
                         map.put(blockPos, integer);
                     }
                 }

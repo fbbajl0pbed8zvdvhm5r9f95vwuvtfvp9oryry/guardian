@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.hud.spectator;
 
-import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -93,9 +92,8 @@ public class TeamTeleportSpectatorMenu implements SpectatorMenuCommandGroup, Spe
                 return Optional.empty();
             }
 
-            GameProfile gameProfile = list.get(Random.create().nextInt(list.size())).getProfile();
-            Supplier<SkinTextures> supplier = client.getSkinProvider().getSkinTexturesSupplier(gameProfile);
-            return Optional.of(new TeamTeleportSpectatorMenu.TeleportToSpecificTeamCommand(team, list, supplier));
+            PlayerListEntry playerListEntry2 = list.get(Random.create().nextInt(list.size()));
+            return Optional.of(new TeamTeleportSpectatorMenu.TeleportToSpecificTeamCommand(team, list, playerListEntry2::getSkinTextures));
         }
 
         @Override

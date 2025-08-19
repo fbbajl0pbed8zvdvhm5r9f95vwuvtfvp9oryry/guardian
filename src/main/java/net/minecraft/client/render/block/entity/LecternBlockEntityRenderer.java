@@ -1,13 +1,14 @@
 package net.minecraft.client.render.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LecternBlock;
 import net.minecraft.block.entity.LecternBlockEntity;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.texture.SpriteHolder;
@@ -31,7 +32,14 @@ public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBl
     }
 
     public void render(
-        LecternBlockEntity lecternBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+        LecternBlockEntity lecternBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         BlockState blockState = lecternBlockEntity.getCachedState();
         if (blockState.get(LecternBlock.HAS_BOOK)) {
@@ -41,10 +49,18 @@ public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBl
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-g));
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(67.5F));
             matrixStack.translate(0.0F, -0.125F, 0.0F);
-            this.book.setAngles(this.bookModelState);
-            VertexConsumer vertexConsumer = EnchantingTableBlockEntityRenderer.BOOK_TEXTURE
-                .getVertexConsumer(this.spriteHolder, vertexConsumerProvider, RenderLayer::getEntitySolid);
-            this.book.render(matrixStack, vertexConsumer, i, j);
+            entityRenderCommandQueue.method_73490(
+                this.book,
+                this.bookModelState,
+                matrixStack,
+                EnchantingTableBlockEntityRenderer.BOOK_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
+                i,
+                j,
+                -1,
+                this.spriteHolder.getSprite(EnchantingTableBlockEntityRenderer.BOOK_TEXTURE),
+                0,
+                record
+            );
             matrixStack.pop();
         }
     }

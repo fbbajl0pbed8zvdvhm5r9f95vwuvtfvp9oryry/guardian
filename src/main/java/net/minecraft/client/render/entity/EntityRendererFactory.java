@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11786;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.model.ModelPart;
@@ -36,6 +37,7 @@ public interface EntityRendererFactory<T extends Entity> {
         private final TextRenderer textRenderer;
         private final EquipmentRenderer equipmentRenderer;
         private final AtlasManager field_61799;
+        private final class_11786 field_62255;
 
         public Context(
             EntityRenderManager renderDispatcher,
@@ -46,7 +48,8 @@ public interface EntityRendererFactory<T extends Entity> {
             LoadedEntityModels entityModels,
             EquipmentModelLoader equipmentModelLoader,
             AtlasManager atlasManager,
-            TextRenderer textRenderer
+            TextRenderer textRenderer,
+            class_11786 lvt10
         ) {
             this.renderDispatcher = renderDispatcher;
             this.itemModelManager = itemRenderer;
@@ -57,6 +60,7 @@ public interface EntityRendererFactory<T extends Entity> {
             this.equipmentModelLoader = equipmentModelLoader;
             this.textRenderer = textRenderer;
             this.field_61799 = atlasManager;
+            this.field_62255 = lvt10;
             this.equipmentRenderer = new EquipmentRenderer(equipmentModelLoader, atlasManager.getAtlasTexture(Atlases.ARMOR_TRIMS));
         }
 
@@ -106,6 +110,10 @@ public interface EntityRendererFactory<T extends Entity> {
 
         public TextRenderer getTextRenderer() {
             return this.textRenderer;
+        }
+
+        public class_11786 method_73540() {
+            return this.field_62255;
         }
     }
 }

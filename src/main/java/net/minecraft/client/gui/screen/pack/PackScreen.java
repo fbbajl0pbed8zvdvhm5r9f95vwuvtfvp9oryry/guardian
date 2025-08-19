@@ -26,7 +26,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.NoticeScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -113,20 +112,18 @@ public class PackScreen extends Screen {
             ButtonWidget.builder(OPEN_FOLDER, button -> Util.getOperatingSystem().open(this.file)).tooltip(Tooltip.of(FOLDER_INFO)).build()
         );
         this.doneButton = directionalLayoutWidget2.add(ButtonWidget.builder(ScreenTexts.DONE, button -> this.close()).build());
-        this.refresh();
         this.layout.forEachChild(element -> {
             ClickableWidget var10000 = this.addDrawableChild(element);
         });
         this.refreshWidgetPositions();
+        this.refresh();
     }
 
     @Override
     protected void refreshWidgetPositions() {
         this.layout.refreshPositions();
-        this.availablePackList.position(200, this.layout);
-        this.availablePackList.setX(this.width / 2 - 15 - 200);
-        this.selectedPackList.position(200, this.layout);
-        this.selectedPackList.setX(this.width / 2 + 15);
+        this.availablePackList.method_73369(200, this.layout.getContentHeight(), this.width / 2 - 15 - 200, this.layout.getHeaderHeight());
+        this.selectedPackList.method_73369(200, this.layout.getContentHeight(), this.width / 2 + 15, this.layout.getHeaderHeight());
     }
 
     @Override
@@ -147,29 +144,10 @@ public class PackScreen extends Screen {
         }
     }
 
-    private void updatePackLists() {
-        this.updatePackList(this.selectedPackList, this.organizer.getEnabledPacks());
-        this.updatePackList(this.availablePackList, this.organizer.getDisabledPacks());
+    private void updatePackLists(@Nullable ResourcePackOrganizer.AbstractPack abstractPack) {
+        this.selectedPackList.method_73445(this.organizer.getEnabledPacks(), abstractPack);
+        this.availablePackList.method_73445(this.organizer.getDisabledPacks(), abstractPack);
         this.doneButton.active = !this.selectedPackList.children().isEmpty();
-    }
-
-    private void updatePackList(PackListWidget widget, Stream<ResourcePackOrganizer.Pack> packs) {
-        widget.children().clear();
-        PackListWidget.ResourcePackEntry resourcePackEntry = widget.getSelectedOrNull();
-        String string = resourcePackEntry == null ? "" : resourcePackEntry.getName();
-        widget.setSelected(null);
-        packs.forEach(pack -> {
-            PackListWidget.ResourcePackEntry resourcePackEntryx = new PackListWidget.ResourcePackEntry(this.client, widget, pack);
-            widget.children().add(resourcePackEntryx);
-            if (pack.getName().equals(string)) {
-                widget.setSelected(resourcePackEntryx);
-            }
-        });
-    }
-
-    public void switchFocusedList(PackListWidget listWidget) {
-        PackListWidget packListWidget = this.selectedPackList == listWidget ? this.availablePackList : this.selectedPackList;
-        this.switchFocus(GuiNavigationPath.of(packListWidget.getFirst(), packListWidget, this));
     }
 
     public void clearSelection() {
@@ -179,7 +157,7 @@ public class PackScreen extends Screen {
 
     private void refresh() {
         this.organizer.refresh();
-        this.updatePackLists();
+        this.updatePackLists(null);
         this.refreshTimeout = 0L;
         this.iconTextures.clear();
     }

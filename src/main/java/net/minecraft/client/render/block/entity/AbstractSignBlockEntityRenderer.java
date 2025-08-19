@@ -1,6 +1,7 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractSignBlock;
@@ -12,14 +13,16 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.OrderedText;
 import net.minecraft.util.DyeColor;
+import net.minecraft.util.Unit;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -51,34 +54,53 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
     protected abstract void applyTransforms(MatrixStack matrices, float blockRotationDegrees, BlockState state);
 
     public void render(
-        SignBlockEntity signBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+        SignBlockEntity signBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         BlockState blockState = signBlockEntity.getCachedState();
         AbstractSignBlock abstractSignBlock = (AbstractSignBlock)blockState.getBlock();
         Model.SinglePartModel singlePartModel = this.getModel(blockState, abstractSignBlock.getWoodType());
-        this.render(signBlockEntity, matrixStack, vertexConsumerProvider, i, j, blockState, abstractSignBlock, abstractSignBlock.getWoodType(), singlePartModel);
+        this.render(
+            signBlockEntity,
+            matrixStack,
+            i,
+            j,
+            blockState,
+            abstractSignBlock,
+            abstractSignBlock.getWoodType(),
+            singlePartModel,
+            record,
+            entityRenderCommandQueue
+        );
     }
 
     private void render(
         SignBlockEntity blockEntity,
         MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        int light,
-        int overlay,
-        BlockState state,
-        AbstractSignBlock block,
+        int i,
+        int j,
+        BlockState blockState,
+        AbstractSignBlock abstractSignBlock,
         WoodType woodType,
-        Model.SinglePartModel singlePartModel
+        Model.SinglePartModel singlePartModel,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         matrices.push();
-        this.applyTransforms(matrices, -block.getRotationDegrees(state), state);
-        this.renderSign(matrices, vertexConsumers, light, overlay, woodType, singlePartModel);
+        this.applyTransforms(matrices, -abstractSignBlock.getRotationDegrees(blockState), blockState);
+        this.renderSign(matrices, i, j, woodType, singlePartModel, record, entityRenderCommandQueue);
         this.renderText(
             blockEntity.getPos(),
             blockEntity.getFrontText(),
             matrices,
-            vertexConsumers,
-            light,
+            entityRenderCommandQueue,
+            i,
             blockEntity.getTextLineHeight(),
             blockEntity.getMaxTextWidth(),
             true
@@ -87,8 +109,8 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
             blockEntity.getPos(),
             blockEntity.getBackText(),
             matrices,
-            vertexConsumers,
-            light,
+            entityRenderCommandQueue,
+            i,
             blockEntity.getTextLineHeight(),
             blockEntity.getMaxTextWidth(),
             false
@@ -97,14 +119,22 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
     }
 
     protected void renderSign(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumerProvider, int light, int overlay, WoodType woodType, Model.SinglePartModel singlePartModel
+        MatrixStack matrices,
+        int i,
+        int j,
+        WoodType woodType,
+        Model.SinglePartModel singlePartModel,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         matrices.push();
         float f = this.getSignScale();
         matrices.scale(f, -f, -f);
         SpriteIdentifier spriteIdentifier = this.getTextureId(woodType);
-        VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(this.field_61778, vertexConsumerProvider, singlePartModel::getLayer);
-        singlePartModel.render(matrices, vertexConsumer, light, overlay);
+        RenderLayer renderLayer = spriteIdentifier.getRenderLayer(singlePartModel::getLayer);
+        entityRenderCommandQueue.method_73490(
+            singlePartModel, Unit.INSTANCE, matrices, renderLayer, i, j, -1, this.field_61778.getSprite(spriteIdentifier), 0, record
+        );
         matrices.pop();
     }
 
@@ -112,7 +142,7 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         BlockPos pos,
         SignText text,
         MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int light,
         int textLineHeight,
         int maxTextWidth,
@@ -142,23 +172,9 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         for (int o = 0; o < 4; o++) {
             OrderedText orderedText = orderedTexts[o];
             float f = -this.textRenderer.getWidth(orderedText) / 2;
-            if (bl) {
-                this.textRenderer.drawWithOutline(orderedText, f, o * textLineHeight - j, k, i, matrices.peek().getPositionMatrix(), vertexConsumers, l);
-            } else {
-                this.textRenderer
-                    .draw(
-                        orderedText,
-                        f,
-                        o * textLineHeight - j,
-                        k,
-                        false,
-                        matrices.peek().getPositionMatrix(),
-                        vertexConsumers,
-                        TextRenderer.TextLayerType.POLYGON_OFFSET,
-                        0,
-                        l
-                    );
-            }
+            entityRenderCommandQueue.method_73478(
+                matrices, f, o * textLineHeight - j, orderedText, false, TextRenderer.TextLayerType.POLYGON_OFFSET, l, k, 0, bl ? i : 0
+            );
         }
 
         matrices.pop();

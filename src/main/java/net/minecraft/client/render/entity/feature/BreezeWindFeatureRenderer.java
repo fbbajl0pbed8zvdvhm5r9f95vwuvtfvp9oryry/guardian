@@ -28,9 +28,19 @@ public class BreezeWindFeatureRenderer extends FeatureRenderer<BreezeEntityRende
         MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, BreezeEntityRenderState breezeEntityRenderState, float f, float g
     ) {
         RenderLayer renderLayer = RenderLayer.getBreezeWind(TEXTURE, this.getXOffset(breezeEntityRenderState.age) % 1.0F, 0.0F);
-        entityRenderCommandQueue.pushModel(
-            this.model, breezeEntityRenderState, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, -1, null, breezeEntityRenderState.outlineColor, 1
-        );
+        entityRenderCommandQueue.method_73529(1)
+            .method_73490(
+                this.model,
+                breezeEntityRenderState,
+                matrixStack,
+                renderLayer,
+                i,
+                OverlayTexture.DEFAULT_UV,
+                -1,
+                null,
+                breezeEntityRenderState.outlineColor,
+                null
+            );
     }
 
     private float getXOffset(float tickProgress) {

@@ -1,29 +1,25 @@
 package net.minecraft.client.render.entity.command;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11788;
+import net.minecraft.class_11791;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.state.EntityHitboxAndView;
 import net.minecraft.client.render.entity.state.EntityRenderState;
-import net.minecraft.client.render.entity.state.FallingBlockEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
@@ -33,247 +29,112 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueue {
-    private final List<BatchingEntityRenderCommandQueue.ShadowPiecesCommand> shadowPiecesCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.FireCommand> fireCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.LabelCommand> seeThroughLabelCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.LabelCommand> labelCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.TextCommand> textCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.DebugHitboxCommand> debugHitboxCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.LeashCommand> leashCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.BlockCommand> blockCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.FallingBlockCommand> fallingBlockCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.BlockStateModelCommand> blockStateModelCommands = new ArrayList<>();
-    private final List<BatchingEntityRenderCommandQueue.ItemCommand> itemCommands = new ArrayList<>();
-    private final Int2ObjectAVLTreeMap<Map<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>>> modelCommands = new Int2ObjectAVLTreeMap<>();
-    private final List<BatchingEntityRenderCommandQueue.class_11744<?>> field_62045 = new ArrayList<>();
-    private final Set<BatchingEntityRenderCommandQueue.RenderLayerAndOrder> renderLayerOrders = new ObjectOpenHashSet<>();
-    private final Map<RenderLayer, List<BatchingEntityRenderCommandQueue.CustomCommand>> customCommands = new HashMap<>();
-    private final Set<RenderLayer> renderLayers = new ObjectOpenHashSet<>();
+    private final Int2ObjectAVLTreeMap<class_11788> field_62244 = new Int2ObjectAVLTreeMap<>();
 
-    @Override
-    public void pushDebugHitbox(MatrixStack matrices, EntityRenderState renderState, EntityHitboxAndView hitboxAndView) {
-        this.debugHitboxCommands
-            .add(new BatchingEntityRenderCommandQueue.DebugHitboxCommand(new Matrix4f(matrices.peek().getPositionMatrix()), renderState, hitboxAndView));
+    public class_11788 method_73529(int i) {
+        return this.field_62244.computeIfAbsent(i, ix -> new class_11788(this));
     }
 
     @Override
-    public void pushShadowPieces(MatrixStack matrices, float shadowRadius, List<EntityRenderState.ShadowPiece> pieces) {
-        MatrixStack.Entry entry = matrices.peek();
-        this.shadowPiecesCommands.add(new BatchingEntityRenderCommandQueue.ShadowPiecesCommand(new Matrix4f(entry.getPositionMatrix()), shadowRadius, pieces));
+    public void method_73487(MatrixStack matrixStack, EntityRenderState entityRenderState, EntityHitboxAndView entityHitboxAndView) {
+        this.method_73529(0).method_73487(matrixStack, entityRenderState, entityHitboxAndView);
     }
 
     @Override
-    public void pushLabel(MatrixStack matrices, @Nullable Vec3d pos, Text label, boolean notSneaking, int light, double squaredDistanceToCamera) {
-        if (pos != null) {
-            int i = "deadmau5".equals(label.getString()) ? -10 : 0;
-            MinecraftClient minecraftClient = MinecraftClient.getInstance();
-            matrices.push();
-            matrices.translate(pos.x, pos.y + 0.5, pos.z);
-            matrices.multiply(minecraftClient.getEntityRenderDispatcher().getRotation());
-            matrices.scale(0.025F, -0.025F, 0.025F);
-            Matrix4f matrix4f = new Matrix4f(matrices.peek().getPositionMatrix());
-            float f = -minecraftClient.textRenderer.getWidth(label) / 2.0F;
-            int j = (int)(minecraftClient.options.getTextBackgroundOpacity(0.25F) * 255.0F) << 24;
-            if (notSneaking) {
-                this.labelCommands
-                    .add(
-                        new BatchingEntityRenderCommandQueue.LabelCommand(
-                            matrix4f, f, i, label, LightmapTextureManager.applyEmission(light, 2), -1, 0, squaredDistanceToCamera
-                        )
-                    );
-                this.seeThroughLabelCommands
-                    .add(new BatchingEntityRenderCommandQueue.LabelCommand(matrix4f, f, i, label, light, -2130706433, j, squaredDistanceToCamera));
-            } else {
-                this.labelCommands
-                    .add(new BatchingEntityRenderCommandQueue.LabelCommand(matrix4f, f, i, label, light, -2130706433, j, squaredDistanceToCamera));
-            }
-
-            matrices.pop();
-        }
+    public void method_73479(MatrixStack matrixStack, float f, List<EntityRenderState.ShadowPiece> list) {
+        this.method_73529(0).method_73479(matrixStack, f, list);
     }
 
     @Override
-    public void pushText(
-        MatrixStack matrices,
-        float x,
-        float y,
-        OrderedText text,
-        boolean dropShadow,
-        TextRenderer.TextLayerType layerType,
-        int light,
-        int color,
-        int backgroundColor
+    public void method_73482(MatrixStack matrixStack, @Nullable Vec3d vec3d, Text text, boolean bl, int i, double d) {
+        this.method_73529(0).method_73482(matrixStack, vec3d, text, bl, i, d);
+    }
+
+    @Override
+    public void method_73478(
+        MatrixStack matrixStack, float f, float g, OrderedText orderedText, boolean bl, TextRenderer.TextLayerType textLayerType, int i, int j, int k, int l
     ) {
-        this.textCommands
-            .add(
-                new BatchingEntityRenderCommandQueue.TextCommand(
-                    new Matrix4f(matrices.peek().getPositionMatrix()), x, y, text, dropShadow, layerType, light, color, backgroundColor
-                )
-            );
+        this.method_73529(0).method_73478(matrixStack, f, g, orderedText, bl, textLayerType, i, j, k, l);
     }
 
     @Override
-    public void pushFire(MatrixStack matrices, EntityRenderState renderState, Quaternionf rotation) {
-        this.fireCommands.add(new BatchingEntityRenderCommandQueue.FireCommand(matrices.peek().copy(), renderState, rotation));
+    public void method_73488(MatrixStack matrixStack, EntityRenderState entityRenderState, Quaternionf quaternionf) {
+        this.method_73529(0).method_73488(matrixStack, entityRenderState, quaternionf);
     }
 
     @Override
-    public void pushLeash(MatrixStack matrices, EntityRenderState.LeashData data) {
-        this.leashCommands.add(new BatchingEntityRenderCommandQueue.LeashCommand(new Matrix4f(matrices.peek().getPositionMatrix()), data));
+    public void method_73486(MatrixStack matrixStack, EntityRenderState.LeashData leashData) {
+        this.method_73529(0).method_73486(matrixStack, leashData);
     }
 
     @Override
-    public <S> void pushModel(
+    public <S> void method_73490(
         Model<? super S> model,
-        S state,
-        MatrixStack matrices,
+        S object,
+        MatrixStack matrixStack,
         RenderLayer renderLayer,
-        int light,
-        int overlay,
-        int tintedColor,
+        int i,
+        int j,
+        int k,
         @Nullable Sprite sprite,
-        int outlineColor,
-        int order
+        int l,
+        @Nullable ModelCommandRenderer.class_11792 record
     ) {
-        BatchingEntityRenderCommandQueue.ModelCommand<S> modelCommand = new BatchingEntityRenderCommandQueue.ModelCommand<>(
-            matrices.peek().copy(), model, state, light, overlay, tintedColor, sprite, outlineColor
-        );
-        if (renderLayer.method_73243().getBlendFunction().isEmpty()) {
-            this.modelCommands.computeIfAbsent(order, orderx -> new HashMap<>()).computeIfAbsent(renderLayer, layer -> new ArrayList<>()).add(modelCommand);
-        } else {
-            Vector3f vector3f = matrices.peek().getPositionMatrix().transformPosition(new Vector3f());
-            this.field_62045.add(new BatchingEntityRenderCommandQueue.class_11744<>(modelCommand, renderLayer, order, vector3f));
-        }
+        this.method_73529(0).method_73490(model, object, matrixStack, renderLayer, i, j, k, sprite, l, record);
     }
 
     @Override
-    public void pushBlock(MatrixStack matrices, BlockState state, int light, int overlay) {
-        this.blockCommands.add(new BatchingEntityRenderCommandQueue.BlockCommand(matrices.peek().copy(), state, light, overlay));
+    public void method_73494(
+        ModelPart modelPart, MatrixStack matrixStack, RenderLayer renderLayer, int i, int j, @Nullable Sprite sprite, boolean bl, boolean bl2, int k
+    ) {
+        this.method_73529(0).method_73494(modelPart, matrixStack, renderLayer, i, j, sprite, bl, bl2, k);
     }
 
     @Override
-    public void pushFallingBlock(MatrixStack matrices, FallingBlockEntityRenderState renderState) {
-        this.fallingBlockCommands.add(new BatchingEntityRenderCommandQueue.FallingBlockCommand(new Matrix4f(matrices.peek().getPositionMatrix()), renderState));
+    public void method_73481(MatrixStack matrixStack, BlockState blockState, int i, int j) {
+        this.method_73529(0).method_73481(matrixStack, blockState, i, j);
     }
 
     @Override
-    public void pushBlockStateModel(MatrixStack matrices, RenderLayer renderLayer, BlockStateModel model, float r, float g, float b, int light, int overlay) {
-        this.blockStateModelCommands
-            .add(new BatchingEntityRenderCommandQueue.BlockStateModelCommand(matrices.peek().copy(), renderLayer, model, r, g, b, light, overlay));
+    public void method_73485(MatrixStack matrixStack, class_11791 blockRenderView) {
+        this.method_73529(0).method_73485(matrixStack, blockRenderView);
     }
 
     @Override
-    public void pushItem(MatrixStack matrices, ItemRenderState renderState, int light, int overlay) {
-        this.itemCommands.add(new BatchingEntityRenderCommandQueue.ItemCommand(matrices.peek().copy(), renderState, light, overlay));
+    public void method_73484(MatrixStack matrixStack, RenderLayer renderLayer, BlockStateModel blockStateModel, float f, float g, float h, int i, int j) {
+        this.method_73529(0).method_73484(matrixStack, renderLayer, blockStateModel, f, g, h, i, j);
     }
 
     @Override
-    public void pushCustom(MatrixStack matrices, RenderLayer renderLayer, EntityRenderCommandQueue.Custom vertices) {
-        List<BatchingEntityRenderCommandQueue.CustomCommand> list = this.customCommands.computeIfAbsent(renderLayer, layer -> new ArrayList<>());
-        list.add(new BatchingEntityRenderCommandQueue.CustomCommand(matrices.peek().copy(), vertices));
+    public void method_73480(
+        MatrixStack matrixStack,
+        ItemDisplayContext itemDisplayContext,
+        int i,
+        int j,
+        int[] is,
+        List<BakedQuad> list,
+        RenderLayer renderLayer,
+        ItemRenderState.Glint glint
+    ) {
+        this.method_73529(0).method_73480(matrixStack, itemDisplayContext, i, j, is, list, renderLayer, glint);
     }
 
-    public List<BatchingEntityRenderCommandQueue.ShadowPiecesCommand> shadowPiecesCommands() {
-        return this.shadowPiecesCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.FireCommand> fireCommands() {
-        return this.fireCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.LabelCommand> seeThroughLabelCommands() {
-        return this.seeThroughLabelCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.LabelCommand> labelCommands() {
-        return this.labelCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.TextCommand> textCommands() {
-        return this.textCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.DebugHitboxCommand> debugHitboxCommands() {
-        return this.debugHitboxCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.LeashCommand> leashCommands() {
-        return this.leashCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.BlockCommand> blockCommands() {
-        return this.blockCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.FallingBlockCommand> fallingBlockCommands() {
-        return this.fallingBlockCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.BlockStateModelCommand> blockStateModelCommands() {
-        return this.blockStateModelCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.ItemCommand> itemCommands() {
-        return this.itemCommands;
-    }
-
-    public Int2ObjectAVLTreeMap<Map<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>>> modelCommands() {
-        return this.modelCommands;
-    }
-
-    public List<BatchingEntityRenderCommandQueue.class_11744<?>> method_73245() {
-        return this.field_62045;
-    }
-
-    public Map<RenderLayer, List<BatchingEntityRenderCommandQueue.CustomCommand>> customCommands() {
-        return this.customCommands;
+    @Override
+    public void method_73483(MatrixStack matrixStack, RenderLayer renderLayer, EntityRenderCommandQueue.Custom custom) {
+        this.method_73529(0).method_73483(matrixStack, renderLayer, custom);
     }
 
     public void clear() {
-        this.shadowPiecesCommands.clear();
-        this.fireCommands.clear();
-        this.labelCommands.clear();
-        this.seeThroughLabelCommands.clear();
-        this.textCommands.clear();
-        this.debugHitboxCommands.clear();
-        this.leashCommands.clear();
-        this.blockCommands.clear();
-        this.fallingBlockCommands.clear();
-        this.blockStateModelCommands.clear();
-        this.itemCommands.clear();
-        this.field_62045.clear();
-
-        for (it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry<Map<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>>> entry : this.modelCommands
-            .int2ObjectEntrySet()) {
-            int i = entry.getIntKey();
-
-            for (Entry<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>> entry2 : entry.getValue().entrySet()) {
-                List<BatchingEntityRenderCommandQueue.ModelCommand<?>> list = entry2.getValue();
-                if (!list.isEmpty()) {
-                    this.renderLayerOrders.add(new BatchingEntityRenderCommandQueue.RenderLayerAndOrder(entry2.getKey(), i));
-                    list.clear();
-                }
-            }
-        }
-
-        for (Entry<RenderLayer, List<BatchingEntityRenderCommandQueue.CustomCommand>> entry3 : this.customCommands.entrySet()) {
-            if (!entry3.getValue().isEmpty()) {
-                this.renderLayers.add(entry3.getKey());
-                entry3.getValue().clear();
-            }
-        }
+        this.field_62244.values().forEach(class_11788::method_73527);
     }
 
     public void onNextFrame() {
-        this.modelCommands.int2ObjectEntrySet().removeIf(entry -> {
-            int i = entry.getIntKey();
-            Map<RenderLayer, List<BatchingEntityRenderCommandQueue.ModelCommand<?>>> map = entry.getValue();
-            map.keySet().removeIf(layer -> !this.renderLayerOrders.contains(new BatchingEntityRenderCommandQueue.RenderLayerAndOrder(layer, i)));
-            return map.isEmpty();
-        });
-        this.renderLayerOrders.clear();
-        this.customCommands.keySet().removeIf(layer -> !this.renderLayers.contains(layer));
-        this.renderLayers.clear();
+        this.field_62244.values().removeIf(lvt0 -> !lvt0.method_73526());
+        this.field_62244.values().forEach(class_11788::method_73528);
+    }
+
+    public Int2ObjectAVLTreeMap<class_11788> method_73532() {
+        return this.field_62244;
     }
 
     @Environment(EnvType.CLIENT)
@@ -295,15 +156,20 @@ public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueu
     }
 
     @Environment(EnvType.CLIENT)
-    public record FallingBlockCommand(Matrix4f pose, FallingBlockEntityRenderState renderState) {
-    }
-
-    @Environment(EnvType.CLIENT)
     public record FireCommand(MatrixStack.Entry pose, EntityRenderState renderState, Quaternionf rotation) {
     }
 
     @Environment(EnvType.CLIENT)
-    public record ItemCommand(MatrixStack.Entry pose, ItemRenderState state, int lightCoords, int overlayCoords) {
+    public record ItemCommand(
+        MatrixStack.Entry pose,
+        ItemDisplayContext displayContext,
+        int lightCoords,
+        int overlayCoords,
+        int[] tintLayers,
+        List<BakedQuad> quads,
+        RenderLayer renderType,
+        ItemRenderState.Glint foilType
+    ) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -316,12 +182,16 @@ public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueu
 
     @Environment(EnvType.CLIENT)
     public record ModelCommand<S>(
-        MatrixStack.Entry pose, Model<? super S> model, S state, int lightCoords, int overlayCoords, int tintedColor, @Nullable Sprite sprite, int outlineColor
+        MatrixStack.Entry pose,
+        Model<? super S> model,
+        S state,
+        int lightCoords,
+        int overlayCoords,
+        int tintedColor,
+        @Nullable Sprite sprite,
+        int outlineColor,
+        @Nullable ModelCommandRenderer.class_11792 crumblingOverlay
     ) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    record RenderLayerAndOrder(RenderLayer renderType, int order) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -338,12 +208,30 @@ public class BatchingEntityRenderCommandQueue implements EntityRenderCommandQueu
         TextRenderer.TextLayerType displayMode,
         int lightCoords,
         int color,
-        int backgroundColor
+        int backgroundColor,
+        int outlineColor
     ) {
     }
 
     @Environment(EnvType.CLIENT)
-    public record class_11744<S>(BatchingEntityRenderCommandQueue.ModelCommand<S> modelSubmit, RenderLayer renderType, int order, Vector3f position) {
+    public record class_11744<S>(BatchingEntityRenderCommandQueue.ModelCommand<S> modelSubmit, RenderLayer renderType, Vector3f position) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record class_11789(
+        MatrixStack.Entry pose,
+        ModelPart modelPart,
+        int lightCoords,
+        int overlayCoords,
+        @Nullable Sprite sprite,
+        boolean sheeted,
+        boolean hasFoil,
+        int tintedColor
+    ) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record class_11790(Matrix4f pose, class_11791 movingBlockRenderState) {
     }
 }
 

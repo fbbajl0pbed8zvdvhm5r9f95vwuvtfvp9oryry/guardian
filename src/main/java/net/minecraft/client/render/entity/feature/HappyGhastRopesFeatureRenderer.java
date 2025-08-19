@@ -36,14 +36,15 @@ public class HappyGhastRopesFeatureRenderer<M extends HappyGhastEntityModel> ext
     ) {
         if (happyGhastEntityRenderState.hasRopes && happyGhastEntityRenderState.harnessStack.isIn(ItemTags.HARNESSES)) {
             HappyGhastEntityModel happyGhastEntityModel = happyGhastEntityRenderState.baby ? this.babyModel : this.model;
-            entityRenderCommandQueue.pushModel(
+            entityRenderCommandQueue.method_73489(
                 happyGhastEntityModel,
                 happyGhastEntityRenderState,
                 matrixStack,
                 this.renderLayer,
                 i,
                 OverlayTexture.DEFAULT_UV,
-                happyGhastEntityRenderState.outlineColor
+                happyGhastEntityRenderState.outlineColor,
+                null
             );
         }
     }

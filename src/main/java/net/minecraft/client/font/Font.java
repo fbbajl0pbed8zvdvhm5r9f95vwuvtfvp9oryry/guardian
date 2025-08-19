@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11759;
 
 @Environment(EnvType.CLIENT)
 public interface Font extends AutoCloseable {
@@ -14,7 +15,7 @@ public interface Font extends AutoCloseable {
     }
 
     @Nullable
-    default Glyph.BakeableGlyph getGlyph(int codePoint) {
+    default class_11759 getGlyph(int codePoint) {
         return null;
     }
 

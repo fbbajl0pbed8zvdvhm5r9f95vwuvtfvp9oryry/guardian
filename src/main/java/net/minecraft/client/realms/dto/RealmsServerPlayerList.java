@@ -6,8 +6,6 @@ import com.google.common.collect.ImmutableMap.Builder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
-import com.mojang.authlib.yggdrasil.ProfileResult;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.realms.util.JsonUtils;
+import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
@@ -24,11 +23,11 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsServerPlayerList extends ValueObject {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public Map<Long, List<ProfileResult>> serverIdToPlayers = Map.of();
+    public Map<Long, List<ProfileComponent>> serverIdToPlayers = Map.of();
 
     public static RealmsServerPlayerList parse(String json) {
         RealmsServerPlayerList realmsServerPlayerList = new RealmsServerPlayerList();
-        Builder<Long, List<ProfileResult>> builder = ImmutableMap.builder();
+        Builder<Long, List<ProfileComponent>> builder = ImmutableMap.builder();
 
         try {
             JsonObject jsonObject = JsonHelper.deserialize(json);
@@ -36,7 +35,7 @@ public class RealmsServerPlayerList extends ValueObject {
                 for (JsonElement jsonElement : jsonObject.getAsJsonArray("lists")) {
                     JsonObject jsonObject2 = jsonElement.getAsJsonObject();
                     String string = JsonUtils.getNullableStringOr("playerList", jsonObject2, null);
-                    List<ProfileResult> list;
+                    List<ProfileComponent> list;
                     if (string != null) {
                         JsonElement jsonElement2 = LenientJsonParser.parse(string);
                         if (jsonElement2.isJsonArray()) {
@@ -59,22 +58,14 @@ public class RealmsServerPlayerList extends ValueObject {
         return realmsServerPlayerList;
     }
 
-    private static List<ProfileResult> parsePlayers(JsonArray jsonArray) {
-        List<ProfileResult> list = new ArrayList<>(jsonArray.size());
-        MinecraftSessionService minecraftSessionService = MinecraftClient.getInstance().getSessionService();
+    private static List<ProfileComponent> parsePlayers(JsonArray jsonArray) {
+        List<ProfileComponent> list = new ArrayList<>(jsonArray.size());
 
         for (JsonElement jsonElement : jsonArray) {
             if (jsonElement.isJsonObject()) {
                 UUID uUID = JsonUtils.getUuidOr("playerId", jsonElement.getAsJsonObject(), null);
                 if (uUID != null && !MinecraftClient.getInstance().uuidEquals(uUID)) {
-                    try {
-                        ProfileResult profileResult = minecraftSessionService.fetchProfile(uUID, false);
-                        if (profileResult != null) {
-                            list.add(profileResult);
-                        }
-                    } catch (Exception exception) {
-                        LOGGER.error("Could not get name for {}", uUID, exception);
-                    }
+                    list.add(ProfileComponent.method_73312(uUID));
                 }
             }
         }
@@ -82,8 +73,8 @@ public class RealmsServerPlayerList extends ValueObject {
         return list;
     }
 
-    public List<ProfileResult> get(long serverId) {
-        List<ProfileResult> list = this.serverIdToPlayers.get(serverId);
+    public List<ProfileComponent> get(long serverId) {
+        List<ProfileComponent> list = this.serverIdToPlayers.get(serverId);
         return list != null ? list : List.of();
     }
 }

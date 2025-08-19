@@ -6,17 +6,18 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11786;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.texture.SpriteHolder;
@@ -43,6 +44,7 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
     private final ItemRenderer itemRenderer;
     private final EntityRenderManager entityRenderDispatcher;
     private final SpriteHolder spriteHolder;
+    private final class_11786 field_62250;
 
     public BlockEntityRenderManager(
         TextRenderer textRenderer,
@@ -51,7 +53,8 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         ItemModelManager itemModelManager,
         ItemRenderer itemRenderer,
         EntityRenderManager entityRenderDispatcher,
-        SpriteHolder spriteHolder
+        SpriteHolder spriteHolder,
+        class_11786 lvt8
     ) {
         this.itemRenderer = itemRenderer;
         this.itemModelManager = itemModelManager;
@@ -60,6 +63,7 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         this.entityModelsGetter = entityModelsGetter;
         this.blockRenderManager = blockRenderManager;
         this.spriteHolder = spriteHolder;
+        this.field_62250 = lvt8;
     }
 
     @Nullable
@@ -76,13 +80,22 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         this.crosshairTarget = crosshairTarget;
     }
 
-    public <E extends BlockEntity> void render(E blockEntity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
+    public <E extends BlockEntity> void render(
+        E blockEntity,
+        float tickProgress,
+        MatrixStack matrices,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
+    ) {
         BlockEntityRenderer<E> blockEntityRenderer = this.get(blockEntity);
         if (blockEntityRenderer != null) {
             if (blockEntity.hasWorld() && blockEntity.getType().supports(blockEntity.getCachedState())) {
                 if (blockEntityRenderer.isInRenderDistance(blockEntity, this.camera.getPos())) {
                     try {
-                        render(blockEntityRenderer, blockEntity, tickProgress, matrices, vertexConsumers, this.camera.getPos());
+                        Vec3d vec3d = this.camera.getPos();
+                        World world = blockEntity.getWorld();
+                        int i = world != null ? WorldRenderer.getLightmapCoordinates(world, blockEntity.getPos()) : 15728880;
+                        blockEntityRenderer.render(blockEntity, tickProgress, matrices, i, OverlayTexture.DEFAULT_UV, vec3d, record, entityRenderCommandQueue);
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.create(throwable, "Rendering Block Entity");
                         CrashReportSection crashReportSection = crashReport.addElement("Block Entity Details");
@@ -92,20 +105,6 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
                 }
             }
         }
-    }
-
-    private static <T extends BlockEntity> void render(
-        BlockEntityRenderer<T> renderer, T blockEntity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, Vec3d cameraPos
-    ) {
-        World world = blockEntity.getWorld();
-        int i;
-        if (world != null) {
-            i = WorldRenderer.getLightmapCoordinates(world, blockEntity.getPos());
-        } else {
-            i = LightmapTextureManager.MAX_LIGHT_COORDINATE;
-        }
-
-        renderer.render(blockEntity, tickProgress, matrices, vertexConsumers, i, OverlayTexture.DEFAULT_UV, cameraPos);
     }
 
     public void setWorld(@Nullable World world) {
@@ -125,7 +124,8 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
             this.entityRenderDispatcher,
             this.entityModelsGetter.get(),
             this.textRenderer,
-            this.spriteHolder
+            this.spriteHolder,
+            this.field_62250
         );
         this.renderers = BlockEntityRendererFactories.reload(context);
     }

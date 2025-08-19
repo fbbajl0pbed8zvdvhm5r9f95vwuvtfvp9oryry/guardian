@@ -27,14 +27,15 @@ public class LlamaSpitEntityRenderer extends EntityRenderer<LlamaSpitEntity, Lla
         matrixStack.translate(0.0F, 0.15F, 0.0F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(llamaSpitEntityRenderState.yaw - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(llamaSpitEntityRenderState.pitch));
-        entityRenderCommandQueue.pushModel(
+        entityRenderCommandQueue.method_73489(
             this.model,
             llamaSpitEntityRenderState,
             matrixStack,
             this.model.getLayer(TEXTURE),
             llamaSpitEntityRenderState.light,
             OverlayTexture.DEFAULT_UV,
-            llamaSpitEntityRenderState.outlineColor
+            llamaSpitEntityRenderState.outlineColor,
+            null
         );
         matrixStack.pop();
         super.render(llamaSpitEntityRenderState, matrixStack, entityRenderCommandQueue);

@@ -7,8 +7,8 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
@@ -36,14 +36,19 @@ public class BannerModelRenderer implements SpecialModelRenderer<BannerPatternsC
         @Nullable BannerPatternsComponent bannerPatternsComponent,
         ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         int j,
         boolean bl
     ) {
         this.blockEntityRenderer
             .renderAsItem(
-                matrixStack, vertexConsumerProvider, i, j, this.baseColor, Objects.requireNonNullElse(bannerPatternsComponent, BannerPatternsComponent.DEFAULT)
+                matrixStack,
+                entityRenderCommandQueue,
+                i,
+                j,
+                this.baseColor,
+                Objects.requireNonNullElse(bannerPatternsComponent, BannerPatternsComponent.DEFAULT)
             );
     }
 

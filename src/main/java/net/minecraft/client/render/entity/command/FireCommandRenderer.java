@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity.command;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11788;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
@@ -16,8 +17,8 @@ import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
 public class FireCommandRenderer {
-    public void render(BatchingEntityRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers, AtlasManager atlasManager) {
-        for (BatchingEntityRenderCommandQueue.FireCommand fireCommand : queue.fireCommands()) {
+    public void render(class_11788 queue, VertexConsumerProvider.Immediate vertexConsumers, AtlasManager atlasManager) {
+        for (BatchingEntityRenderCommandQueue.FireCommand fireCommand : queue.method_73507()) {
             this.render(fireCommand.pose(), vertexConsumers, fireCommand.renderState(), fireCommand.rotation(), atlasManager);
         }
     }

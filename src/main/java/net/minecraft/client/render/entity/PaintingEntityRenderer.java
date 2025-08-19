@@ -110,7 +110,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
         Sprite sprite,
         Sprite sprite2
     ) {
-        entityRenderCommandQueue.pushCustom(matrixStack, renderLayer, (entry, vertexConsumer) -> {
+        entityRenderCommandQueue.method_73483(matrixStack, renderLayer, (entry, vertexConsumer) -> {
             float f = -i / 2.0F;
             float g = -j / 2.0F;
             float h = 0.03125F;

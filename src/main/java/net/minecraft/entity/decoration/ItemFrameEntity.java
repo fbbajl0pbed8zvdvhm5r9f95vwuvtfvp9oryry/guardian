@@ -104,11 +104,14 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     protected Box calculateBoundingBox(BlockPos pos, Direction side) {
         float f = 0.46875F;
         Vec3d vec3d = Vec3d.ofCenter(pos).offset(side, -0.46875);
+        boolean bl = this.containsMap();
+        float g = bl ? 1.0F : 0.75F;
+        float h = bl ? 1.0F : 0.75F;
         Direction.Axis axis = side.getAxis();
-        double d = axis == Direction.Axis.X ? 0.0625 : 0.75;
-        double e = axis == Direction.Axis.Y ? 0.0625 : 0.75;
-        double g = axis == Direction.Axis.Z ? 0.0625 : 0.75;
-        return Box.of(vec3d, d, e, g);
+        double d = axis == Direction.Axis.X ? 0.0625 : g;
+        double e = axis == Direction.Axis.Y ? 0.0625 : h;
+        double i = axis == Direction.Axis.Z ? 0.0625 : g;
+        return Box.of(vec3d, d, e, i);
     }
 
     @Override
@@ -123,7 +126,15 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
         BlockState blockState = this.getEntityWorld().getBlockState(this.attachedBlockPos.offset(this.getHorizontalFacing().getOpposite()));
         return blockState.isSolid() || this.getHorizontalFacing().getAxis().isHorizontal() && AbstractRedstoneGateBlock.isRedstoneGate(blockState)
-            ? this.getEntityWorld().getOtherEntities(this, this.getBoundingBox(), PREDICATE).isEmpty()
+            ? this.getEntityWorld()
+                .getOtherEntities(
+                    this,
+                    this.getBoundingBox(),
+                    PREDICATE.and(
+                        entity -> !(entity instanceof ItemFrameEntity itemFrameEntity && itemFrameEntity.getHorizontalFacing() != this.getHorizontalFacing())
+                    )
+                )
+                .isEmpty()
             : false;
     }
 

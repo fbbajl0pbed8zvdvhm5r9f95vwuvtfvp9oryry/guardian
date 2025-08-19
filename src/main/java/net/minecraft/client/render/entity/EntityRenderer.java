@@ -107,7 +107,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     public void render(S renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
         if (renderState.leashDatas != null) {
             for (EntityRenderState.LeashData leashData : renderState.leashDatas) {
-                queue.pushLeash(matrices, leashData);
+                queue.method_73486(matrices, leashData);
             }
         }
 
@@ -129,7 +129,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
     protected void renderLabelIfPresent(S state, MatrixStack matrices, EntityRenderCommandQueue queue) {
         if (state.displayName != null) {
-            queue.pushLabel(matrices, state.nameLabelPos, state.displayName, !state.sneaking, state.light, state.squaredDistanceToCamera);
+            queue.method_73482(matrices, state.nameLabelPos, state.displayName, !state.sneaking, state.light, state.squaredDistanceToCamera);
         }
     }
 

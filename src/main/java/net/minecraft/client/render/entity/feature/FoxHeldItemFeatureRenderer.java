@@ -52,7 +52,7 @@ public class FoxHeldItemFeatureRenderer extends FeatureRenderer<FoxEntityRenderS
                 matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90.0F));
             }
 
-            entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+            itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

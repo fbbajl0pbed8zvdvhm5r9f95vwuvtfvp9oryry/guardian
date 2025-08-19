@@ -52,7 +52,7 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
         HeadFeatureRenderer.translate(matrices, HeadFeatureRenderer.HeadTransformation.DEFAULT);
         boolean bl = arm == Arm.LEFT;
         matrices.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
-        entityRenderCommandQueue.pushItem(matrices, itemRenderState, light, OverlayTexture.DEFAULT_UV);
+        itemRenderState.render(matrices, entityRenderCommandQueue, light, OverlayTexture.DEFAULT_UV);
         matrices.pop();
     }
 }

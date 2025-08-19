@@ -13,7 +13,7 @@ import net.minecraft.item.CrossbowItem;
 public abstract class IllagerEntityRenderer<T extends IllagerEntity, S extends IllagerEntityRenderState> extends MobEntityRenderer<T, S, IllagerEntityModel<S>> {
     protected IllagerEntityRenderer(EntityRendererFactory.Context ctx, IllagerEntityModel<S> model, float shadowRadius) {
         super(ctx, model, shadowRadius);
-        this.addFeature(new HeadFeatureRenderer<>(this, ctx.getEntityModels()));
+        this.addFeature(new HeadFeatureRenderer<>(this, ctx.getEntityModels(), ctx.method_73540()));
     }
 
     public void updateRenderState(T illagerEntity, S illagerEntityRenderState, float f) {

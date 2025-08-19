@@ -53,6 +53,7 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
     public final boolean pvp = this.parseBoolean("pvp", true);
     public final boolean allowFlight = this.parseBoolean("allow-flight", false);
     public final String motd = this.getString("motd", "A Minecraft Server");
+    public final boolean field_62063 = this.parseBoolean("enable-code-of-conduct", false);
     public final String bugReportLink = this.getString("bug-report-link", "");
     public final boolean forceGameMode = this.parseBoolean("force-gamemode", false);
     public final boolean enforceWhitelist = this.parseBoolean("enforce-whitelist", false);

@@ -9,7 +9,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.json.Transformation;
@@ -108,9 +108,9 @@ public class ItemRenderState {
         }
     }
 
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+    public void render(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay) {
         for (int i = 0; i < this.layerCount; i++) {
-            this.layers[i].render(matrices, vertexConsumers, light, overlay);
+            this.layers[i].render(matrices, entityRenderCommandQueue, light, overlay);
         }
     }
 
@@ -219,15 +219,23 @@ public class ItemRenderState {
             return this.tints;
         }
 
-        void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
+        void render(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay) {
             matrices.push();
             this.transform.apply(ItemRenderState.this.displayContext.isLeftHand(), matrices.peek());
             if (this.specialModelType != null) {
                 this.specialModelType
-                    .render(this.data, ItemRenderState.this.displayContext, matrices, vertexConsumers, light, overlay, this.glint != ItemRenderState.Glint.NONE);
+                    .render(
+                        this.data,
+                        ItemRenderState.this.displayContext,
+                        matrices,
+                        entityRenderCommandQueue,
+                        light,
+                        overlay,
+                        this.glint != ItemRenderState.Glint.NONE
+                    );
             } else if (this.renderLayer != null) {
-                ItemRenderer.renderItem(
-                    ItemRenderState.this.displayContext, matrices, vertexConsumers, light, overlay, this.tints, this.quads, this.renderLayer, this.glint
+                entityRenderCommandQueue.method_73480(
+                    matrices, ItemRenderState.this.displayContext, light, overlay, this.tints, this.quads, this.renderLayer, this.glint
                 );
             }
 

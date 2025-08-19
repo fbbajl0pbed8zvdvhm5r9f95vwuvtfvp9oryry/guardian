@@ -67,27 +67,14 @@ public class EnderPearlEntity extends ThrownItemEntity {
     @Override
     public Entity getOwner() {
         return this.owner != null && this.getEntityWorld() instanceof ServerWorld serverWorld
-            ? this.owner.resolve(uuid -> resolveOwner(serverWorld, uuid), Entity.class)
+            ? this.owner.method_73298(serverWorld, Entity.class)
             : super.getOwner();
     }
 
     @Nullable
-    private static Entity resolveOwner(ServerWorld world, UUID uuid) {
-        Entity entity = world.getEntity(uuid);
-        if (entity != null) {
-            return entity;
-        }
-
-        for (ServerWorld serverWorld : world.getServer().getWorlds()) {
-            if (serverWorld != world) {
-                entity = serverWorld.getEntity(uuid);
-                if (entity != null) {
-                    return entity;
-                }
-            }
-        }
-
-        return world.getServer().getPlayerManager().getPlayer(uuid);
+    private static Entity method_73304(ServerWorld serverWorld, UUID uUID) {
+        Entity entity = serverWorld.method_73284(uUID);
+        return entity != null ? entity : serverWorld.getServer().getPlayerManager().getPlayer(uUID);
     }
 
     @Override
@@ -175,7 +162,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             int i = ChunkSectionPos.getSectionCoordFloored(this.getPos().getX());
             int j = ChunkSectionPos.getSectionCoordFloored(this.getPos().getZ());
-            Entity entity = this.owner != null ? resolveOwner(serverWorld, this.owner.getUuid()) : null;
+            Entity entity = this.owner != null ? method_73304(serverWorld, this.owner.getUuid()) : null;
             if (entity instanceof ServerPlayerEntity serverPlayerEntity
                 && !entity.isAlive()
                 && !serverPlayerEntity.notInAnyWorld

@@ -61,7 +61,7 @@ public class TntEntity extends Entity implements Ownable {
         this.lastX = x;
         this.lastY = y;
         this.lastZ = z;
-        this.causingEntity = igniter != null ? new LazyEntityReference<>(igniter) : null;
+        this.causingEntity = LazyEntityReference.method_73299(igniter);
     }
 
     @Override
@@ -149,7 +149,7 @@ public class TntEntity extends Entity implements Ownable {
 
     @Nullable
     public LivingEntity getOwner() {
-        return LazyEntityReference.resolve(this.causingEntity, this.getEntityWorld(), LivingEntity.class);
+        return LazyEntityReference.method_73301(this.causingEntity, this.getEntityWorld());
     }
 
     @Override

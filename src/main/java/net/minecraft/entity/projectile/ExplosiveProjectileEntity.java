@@ -172,9 +172,9 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     }
 
     @Override
-    protected void onDeflected(@Nullable Entity deflector, boolean fromAttack) {
-        super.onDeflected(deflector, fromAttack);
-        if (fromAttack) {
+    protected void onDeflected(boolean bl) {
+        super.onDeflected(bl);
+        if (bl) {
             this.accelerationPower = 0.1;
         } else {
             this.accelerationPower *= 0.5;

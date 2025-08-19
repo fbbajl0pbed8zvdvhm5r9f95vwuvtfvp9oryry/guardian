@@ -12,20 +12,21 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11759;
 import net.minecraft.util.dynamic.Codecs;
 
 @Environment(EnvType.CLIENT)
 public class SpaceFont implements Font {
-    private final Int2ObjectMap<Glyph.EmptyGlyph> codePointsToGlyphs;
+    private final Int2ObjectMap<EmptyBakedGlyph> codePointsToGlyphs;
 
     public SpaceFont(Map<Integer, Float> codePointsToAdvances) {
         this.codePointsToGlyphs = new Int2ObjectOpenHashMap<>(codePointsToAdvances.size());
-        codePointsToAdvances.forEach((codePoint, glyph) -> this.codePointsToGlyphs.put(codePoint.intValue(), () -> glyph));
+        codePointsToAdvances.forEach((codePoint, glyph) -> this.codePointsToGlyphs.put(codePoint.intValue(), new EmptyBakedGlyph(glyph)));
     }
 
     @Nullable
     @Override
-    public Glyph.BakeableGlyph getGlyph(int codePoint) {
+    public class_11759 getGlyph(int codePoint) {
         return this.codePointsToGlyphs.get(codePoint);
     }
 

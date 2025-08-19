@@ -179,7 +179,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     }
 
     public void setOwner(@Nullable LivingEntity entity) {
-        this.ownerReference = entity != null ? new LazyEntityReference<>(entity) : null;
+        this.ownerReference = LazyEntityReference.method_73299(entity);
     }
 
     public void setTame(boolean tame) {

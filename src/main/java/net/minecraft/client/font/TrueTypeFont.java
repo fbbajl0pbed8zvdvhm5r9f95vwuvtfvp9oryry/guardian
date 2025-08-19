@@ -10,6 +10,8 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11759;
+import net.minecraft.class_11768;
 import net.minecraft.client.texture.NativeImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -62,28 +64,28 @@ public class TrueTypeFont implements Font {
 
     @Nullable
     @Override
-    public Glyph.BakeableGlyph getGlyph(int codePoint) {
+    public class_11759 getGlyph(int codePoint) {
         TrueTypeFont.LazyGlyph lazyGlyph = this.container.get(codePoint);
         return lazyGlyph != null ? this.getOrLoadGlyph(codePoint, lazyGlyph) : null;
     }
 
-    private Glyph.BakeableGlyph getOrLoadGlyph(int codePoint, TrueTypeFont.LazyGlyph glyph) {
-        Glyph.BakeableGlyph bakeableGlyph = glyph.glyph;
-        if (bakeableGlyph == null) {
+    private class_11759 getOrLoadGlyph(int codePoint, TrueTypeFont.LazyGlyph glyph) {
+        class_11759 lvt3 = glyph.glyph;
+        if (lvt3 == null) {
             FT_Face fT_Face = this.getInfo();
             synchronized (fT_Face) {
-                bakeableGlyph = glyph.glyph;
-                if (bakeableGlyph == null) {
-                    bakeableGlyph = this.loadGlyph(codePoint, fT_Face, glyph.index);
-                    glyph.glyph = bakeableGlyph;
+                lvt3 = glyph.glyph;
+                if (lvt3 == null) {
+                    lvt3 = this.loadGlyph(codePoint, fT_Face, glyph.index);
+                    glyph.glyph = lvt3;
                 }
             }
         }
 
-        return bakeableGlyph;
+        return lvt3;
     }
 
-    private Glyph.BakeableGlyph loadGlyph(int codePoint, FT_Face face, int index) {
+    private class_11759 loadGlyph(int codePoint, FT_Face face, int index) {
         int i = FreeType.FT_Load_Glyph(face, index, 4194312);
         if (i != 0) {
             FreeTypeUtil.checkFatalError(i, String.format(Locale.ROOT, "Loading glyph U+%06X", codePoint));
@@ -100,7 +102,7 @@ public class TrueTypeFont implements Font {
         int k = fT_GlyphSlot.bitmap_top();
         int l = fT_Bitmap.width();
         int m = fT_Bitmap.rows();
-        return l > 0 && m > 0 ? new TrueTypeFont.TtfGlyph(j, k, l, m, f, index) : () -> f / this.oversample;
+        return l > 0 && m > 0 ? new TrueTypeFont.TtfGlyph(j, k, l, m, f, index) : new EmptyBakedGlyph(f / this.oversample);
     }
 
     FT_Face getInfo() {
@@ -134,7 +136,7 @@ public class TrueTypeFont implements Font {
     static class LazyGlyph {
         final int index;
         @Nullable
-        volatile Glyph.BakeableGlyph glyph;
+        volatile class_11759 glyph;
 
         LazyGlyph(int index) {
             this.index = index;
@@ -142,31 +144,32 @@ public class TrueTypeFont implements Font {
     }
 
     @Environment(EnvType.CLIENT)
-    class TtfGlyph implements Glyph.BakeableGlyph {
+    class TtfGlyph implements class_11759 {
         final int width;
         final int height;
         final float bearingX;
         final float ascent;
-        private final float advance;
+        private final Glyph field_62081;
         final int glyphIndex;
 
         TtfGlyph(final float bearingX, final float ascent, final int width, final int height, final float advance, final int glyphIndex) {
             this.width = width;
             this.height = height;
-            this.advance = advance / TrueTypeFont.this.oversample;
+            this.field_62081 = Glyph.method_73329(advance);
             this.bearingX = bearingX / TrueTypeFont.this.oversample;
             this.ascent = ascent / TrueTypeFont.this.oversample;
             this.glyphIndex = glyphIndex;
         }
 
         @Override
-        public float getAdvance() {
-            return this.advance;
+        public Glyph method_73331() {
+            return this.field_62081;
         }
 
         @Override
-        public BakedGlyph bake(GlyphBaker baker) {
-            return baker.bake(
+        public class_11768 method_73332(class_11759.class_11760 lvt1) {
+            return lvt1.method_73334(
+                this.field_62081,
                 new RenderableGlyph() {
                     @Override
                     public int getWidth() {

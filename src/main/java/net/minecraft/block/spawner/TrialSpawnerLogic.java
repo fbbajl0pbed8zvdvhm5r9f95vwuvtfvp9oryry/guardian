@@ -278,7 +278,7 @@ public final class TrialSpawnerLogic {
     }
 
     private static boolean shouldRemoveMobFromData(ServerWorld world, BlockPos pos, UUID uuid) {
-        Entity entity = world.getEntity(uuid);
+        Entity entity = world.method_66347(uuid);
         return entity == null
             || !entity.isAlive()
             || !entity.getEntityWorld().getRegistryKey().equals(world.getRegistryKey())

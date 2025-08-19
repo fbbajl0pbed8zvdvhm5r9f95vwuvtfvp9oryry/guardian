@@ -49,7 +49,7 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
         matrixStack.multiply(this.dispatcher.getRotation());
         float s = 0.3F;
         matrixStack.scale(0.3F, 0.3F, 0.3F);
-        entityRenderCommandQueue.pushCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
+        entityRenderCommandQueue.method_73483(matrixStack, LAYER, (entry, vertexConsumer) -> {
             vertex(vertexConsumer, entry, -0.5F, -0.25F, p, 255, r, f, j, experienceOrbEntityRenderState.light);
             vertex(vertexConsumer, entry, 0.5F, -0.25F, p, 255, r, g, j, experienceOrbEntityRenderState.light);
             vertex(vertexConsumer, entry, 0.5F, 0.75F, p, 255, r, g, h, experienceOrbEntityRenderState.light);

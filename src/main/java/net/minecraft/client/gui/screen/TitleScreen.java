@@ -152,7 +152,9 @@ public class TitleScreen extends Screen {
     private int addDevelopmentWidgets(int y, int spacingY) {
         if (SharedConstants.isDevelopment) {
             this.addDrawableChild(
-                ButtonWidget.builder(Text.literal("Create Test World"), button -> CreateWorldScreen.showTestWorld(this.client, this))
+                ButtonWidget.builder(
+                        Text.literal("Create Test World"), button -> CreateWorldScreen.showTestWorld(this.client, () -> this.client.setScreen(this))
+                    )
                     .dimensions(this.width / 2 - 100, y += spacingY, 200, 20)
                     .build()
             );
@@ -346,6 +348,11 @@ public class TitleScreen extends Screen {
         }
 
         this.client.setScreen(this);
+    }
+
+    @Override
+    public boolean method_73339() {
+        return true;
     }
 }
 

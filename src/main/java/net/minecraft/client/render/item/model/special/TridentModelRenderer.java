@@ -4,13 +4,12 @@ import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.TridentEntityModel;
-import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
+import net.minecraft.util.Unit;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -22,11 +21,12 @@ public class TridentModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
+    public void render(
+        ItemDisplayContext displayContext, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, boolean glint
+    ) {
         matrices.push();
         matrices.scale(1.0F, -1.0F, -1.0F);
-        VertexConsumer vertexConsumer = ItemRenderer.getItemGlintConsumer(vertexConsumers, this.model.getLayer(TridentEntityModel.TEXTURE), false, glint);
-        this.model.render(matrices, vertexConsumer, light, overlay);
+        entityRenderCommandQueue.method_73489(this.model, Unit.INSTANCE, matrices, this.model.getLayer(TridentEntityModel.TEXTURE), light, overlay, 0, null);
         matrices.pop();
     }
 

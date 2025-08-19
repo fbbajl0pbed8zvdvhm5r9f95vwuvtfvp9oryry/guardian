@@ -41,7 +41,7 @@ public class IronGolemFlowerFeatureRenderer extends FeatureRenderer<IronGolemEnt
             matrixStack.scale(0.5F, 0.5F, 0.5F);
             matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F));
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
-            entityRenderCommandQueue.pushBlock(matrixStack, Blocks.POPPY.getDefaultState(), i, OverlayTexture.DEFAULT_UV);
+            entityRenderCommandQueue.method_73481(matrixStack, Blocks.POPPY.getDefaultState(), i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

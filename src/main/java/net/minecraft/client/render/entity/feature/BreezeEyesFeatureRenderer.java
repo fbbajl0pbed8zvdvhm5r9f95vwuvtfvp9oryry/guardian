@@ -27,9 +27,19 @@ public class BreezeEyesFeatureRenderer extends FeatureRenderer<BreezeEntityRende
     public void render(
         MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, BreezeEntityRenderState breezeEntityRenderState, float f, float g
     ) {
-        entityRenderCommandQueue.pushModel(
-            this.field_61803, breezeEntityRenderState, matrixStack, TEXTURE, i, OverlayTexture.DEFAULT_UV, -1, null, breezeEntityRenderState.outlineColor, 1
-        );
+        entityRenderCommandQueue.method_73529(1)
+            .method_73490(
+                this.field_61803,
+                breezeEntityRenderState,
+                matrixStack,
+                TEXTURE,
+                i,
+                OverlayTexture.DEFAULT_UV,
+                -1,
+                null,
+                breezeEntityRenderState.outlineColor,
+                null
+            );
     }
 }
 

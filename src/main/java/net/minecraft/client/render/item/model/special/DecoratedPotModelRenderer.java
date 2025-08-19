@@ -7,8 +7,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.Sherds;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.DecoratedPotBlockEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemDisplayContext;
@@ -32,12 +32,12 @@ public class DecoratedPotModelRenderer implements SpecialModelRenderer<Sherds> {
         @Nullable Sherds sherds,
         ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         int j,
         boolean bl
     ) {
-        this.blockEntityRenderer.renderAsItem(matrixStack, vertexConsumerProvider, i, j, Objects.requireNonNullElse(sherds, Sherds.DEFAULT));
+        this.blockEntityRenderer.render(matrixStack, entityRenderCommandQueue, i, j, Objects.requireNonNullElse(sherds, Sherds.DEFAULT));
     }
 
     @Override

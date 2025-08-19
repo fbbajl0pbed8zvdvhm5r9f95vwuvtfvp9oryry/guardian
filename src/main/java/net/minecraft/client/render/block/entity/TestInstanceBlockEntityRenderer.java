@@ -1,9 +1,11 @@
 package net.minecraft.client.render.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 
@@ -21,13 +23,14 @@ public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<Test
         TestInstanceBlockEntity testInstanceBlockEntity,
         float f,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
         int i,
         int j,
-        Vec3d vec3d
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
-        this.beaconBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, vertexConsumerProvider, i, j, vec3d);
-        this.structureBlockBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, vertexConsumerProvider, i, j, vec3d);
+        this.beaconBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, i, j, vec3d, record, entityRenderCommandQueue);
+        this.structureBlockBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, i, j, vec3d, record, entityRenderCommandQueue);
     }
 
     @Override

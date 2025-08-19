@@ -2026,7 +2026,7 @@ public class ServerPlayNetworkHandler
                 this.disconnect(PlayerPublicKey.EXPIRED_PUBLIC_KEY_TEXT);
             } else {
                 try {
-                    SignatureVerifier signatureVerifier = this.server.getServicesSignatureVerifier();
+                    SignatureVerifier signatureVerifier = this.server.method_73550().serviceSignatureVerifier();
                     if (signatureVerifier == null) {
                         LOGGER.warn("Ignoring chat session from {} due to missing Services public key", this.player.getGameProfile().getName());
                         return;

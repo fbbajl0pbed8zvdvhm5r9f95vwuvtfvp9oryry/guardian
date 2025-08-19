@@ -36,7 +36,7 @@ public interface ShapeContext {
             true,
             player != null ? player.getY() : -Double.MAX_VALUE,
             player instanceof LivingEntity livingEntity ? livingEntity.getMainHandStack() : ItemStack.EMPTY,
-            player instanceof LivingEntity livingEntity2 ? state -> livingEntity2.canWalkOnFluid(state) : state -> false,
+            false,
             player
         );
     }
@@ -47,7 +47,7 @@ public interface ShapeContext {
             true,
             entity != null ? y : -Double.MAX_VALUE,
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandStack() : ItemStack.EMPTY,
-            entity instanceof LivingEntity livingEntity2 ? state -> livingEntity2.canWalkOnFluid(state) : state -> false,
+            false,
             entity
         );
     }
@@ -57,6 +57,8 @@ public interface ShapeContext {
     boolean isAbove(VoxelShape shape, BlockPos pos, boolean defaultValue);
 
     boolean isHolding(Item item);
+
+    boolean method_73328();
 
     boolean canWalkOnFluid(FluidState stateAbove, FluidState state);
 

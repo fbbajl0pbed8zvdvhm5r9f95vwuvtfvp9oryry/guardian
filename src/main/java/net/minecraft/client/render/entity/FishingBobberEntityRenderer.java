@@ -38,7 +38,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         matrixStack.push();
         matrixStack.scale(0.5F, 0.5F, 0.5F);
         matrixStack.multiply(this.dispatcher.getRotation());
-        entityRenderCommandQueue.pushCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
+        entityRenderCommandQueue.method_73483(matrixStack, LAYER, (entry, vertexConsumer) -> {
             vertex(vertexConsumer, entry, fishingBobberEntityState.light, 0.0F, 0, 0, 1);
             vertex(vertexConsumer, entry, fishingBobberEntityState.light, 1.0F, 0, 1, 1);
             vertex(vertexConsumer, entry, fishingBobberEntityState.light, 1.0F, 1, 1, 0);
@@ -48,7 +48,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         float f = (float)fishingBobberEntityState.pos.x;
         float g = (float)fishingBobberEntityState.pos.y;
         float h = (float)fishingBobberEntityState.pos.z;
-        entityRenderCommandQueue.pushCustom(matrixStack, RenderLayer.getLines(), (entry, vertexConsumer) -> {
+        entityRenderCommandQueue.method_73483(matrixStack, RenderLayer.getLines(), (entry, vertexConsumer) -> {
             int i = 16;
 
             for (int j = 0; j < 16; j++) {

@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_413$class_4192$class_11770;
+import net.minecraft.class_413$class_4192$class_11771;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.gl.RenderPipelines;
@@ -72,18 +74,18 @@ public class CustomizeFlatLevelScreen extends Screen {
         DirectionalLayoutWidget directionalLayoutWidget2 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(8));
         DirectionalLayoutWidget directionalLayoutWidget3 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(8));
         this.widgetButtonRemoveLayer = directionalLayoutWidget2.add(
-            ButtonWidget.builder(Text.translatable("createWorld.customize.flat.removeLayer"), button -> {
-                if (this.hasLayerSelected()) {
-                    List<FlatChunkGeneratorLayer> list = this.config.getLayers();
-                    int i = this.layers.children().indexOf(this.layers.getSelectedOrNull());
-                    int j = list.size() - i - 1;
-                    list.remove(j);
-                    this.layers.setSelected(list.isEmpty() ? null : this.layers.children().get(Math.min(i, list.size() - 1)));
-                    this.config.updateLayerBlocks();
-                    this.layers.updateLayers();
-                    this.updateRemoveLayerButton();
-                }
-            }).build()
+            ButtonWidget.builder(
+                    Text.translatable("createWorld.customize.flat.removeLayer"),
+                    button -> {
+                        if (this.layers != null
+                            && this.layers.getSelectedOrNull() instanceof CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry superflatLayerEntry
+                            )
+                         {
+                            this.layers.method_73411(superflatLayerEntry);
+                        }
+                    }
+                )
+                .build()
         );
         directionalLayoutWidget2.add(ButtonWidget.builder(Text.translatable("createWorld.customize.presets"), button -> {
             this.client.setScreen(new PresetsScreen(this));
@@ -121,7 +123,7 @@ public class CustomizeFlatLevelScreen extends Screen {
     }
 
     private boolean hasLayerSelected() {
-        return this.layers != null && this.layers.getSelectedOrNull() != null;
+        return this.layers != null && this.layers.getSelectedOrNull() instanceof CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry;
     }
 
     @Override
@@ -130,78 +132,80 @@ public class CustomizeFlatLevelScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class SuperflatLayersListWidget extends AlwaysSelectedEntryListWidget<CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry> {
-        private static final Text LAYER_MATERIAL_TEXT = Text.translatable("createWorld.customize.flat.tile").formatted(Formatting.UNDERLINE);
-        private static final Text HEIGHT_TEXT = Text.translatable("createWorld.customize.flat.height").formatted(Formatting.UNDERLINE);
+    class SuperflatLayersListWidget extends AlwaysSelectedEntryListWidget<class_413$class_4192$class_11770> {
+        static final Text LAYER_MATERIAL_TEXT = Text.translatable("createWorld.customize.flat.tile").formatted(Formatting.UNDERLINE);
+        static final Text HEIGHT_TEXT = Text.translatable("createWorld.customize.flat.height").formatted(Formatting.UNDERLINE);
 
         public SuperflatLayersListWidget() {
-            super(
-                CustomizeFlatLevelScreen.this.client, CustomizeFlatLevelScreen.this.width, CustomizeFlatLevelScreen.this.height - 103, 43, 24, (int)(9.0 * 1.5)
-            );
+            super(CustomizeFlatLevelScreen.this.client, CustomizeFlatLevelScreen.this.width, CustomizeFlatLevelScreen.this.height - 103, 43, 24);
+            this.method_73410();
+        }
 
-            for (int i = 0; i < CustomizeFlatLevelScreen.this.config.getLayers().size(); i++) {
-                this.addEntry(new CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry());
+        private void method_73410() {
+            this.method_73370(new class_413$class_4192$class_11771(CustomizeFlatLevelScreen.this.textRenderer), (int)(9.0 * 1.5));
+            List<FlatChunkGeneratorLayer> list = CustomizeFlatLevelScreen.this.config.getLayers().reversed();
+
+            for (int i = 0; i < list.size(); i++) {
+                this.addEntry(new CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry(list.get(i), i));
             }
         }
 
-        public void setSelected(@Nullable CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry superflatLayerEntry) {
-            super.setSelected(superflatLayerEntry);
+        public void setSelected(@Nullable class_413$class_4192$class_11770 entry) {
+            super.setSelected(entry);
             CustomizeFlatLevelScreen.this.updateRemoveLayerButton();
         }
 
         public void updateLayers() {
             int i = this.children().indexOf(this.getSelectedOrNull());
             this.clearEntries();
-
-            for (int j = 0; j < CustomizeFlatLevelScreen.this.config.getLayers().size(); j++) {
-                this.addEntry(new CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry());
-            }
-
-            List<CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry> list = this.children();
+            this.method_73410();
+            List<class_413$class_4192$class_11770> list = this.children();
             if (i >= 0 && i < list.size()) {
                 this.setSelected(list.get(i));
             }
         }
 
-        @Override
-        protected void renderHeader(DrawContext context, int x, int y) {
-            context.drawTextWithShadow(CustomizeFlatLevelScreen.this.textRenderer, LAYER_MATERIAL_TEXT, x, y, Colors.WHITE);
-            context.drawTextWithShadow(
-                CustomizeFlatLevelScreen.this.textRenderer,
-                HEIGHT_TEXT,
-                x + this.getRowWidth() - CustomizeFlatLevelScreen.this.textRenderer.getWidth(HEIGHT_TEXT) - 8,
-                y,
-                Colors.WHITE
-            );
+        void method_73411(CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry superflatLayerEntry) {
+            List<FlatChunkGeneratorLayer> list = CustomizeFlatLevelScreen.this.config.getLayers();
+            int i = this.children().indexOf(superflatLayerEntry);
+            this.removeEntry(superflatLayerEntry);
+            list.remove(superflatLayerEntry.field_62150);
+            this.setSelected(list.isEmpty() ? null : this.children().get(Math.min(i, list.size())));
+            CustomizeFlatLevelScreen.this.config.updateLayerBlocks();
+            this.updateLayers();
+            CustomizeFlatLevelScreen.this.updateRemoveLayerButton();
         }
 
         @Environment(EnvType.CLIENT)
-        class SuperflatLayerEntry extends AlwaysSelectedEntryListWidget.Entry<CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry> {
+        class SuperflatLayerEntry extends class_413$class_4192$class_11770 {
+            final FlatChunkGeneratorLayer field_62150;
+            private final int field_62151;
+
+            public SuperflatLayerEntry(final FlatChunkGeneratorLayer flatChunkGeneratorLayer, final int i) {
+                this.field_62150 = flatChunkGeneratorLayer;
+                this.field_62151 = i;
+            }
+
             @Override
-            public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-            ) {
-                FlatChunkGeneratorLayer flatChunkGeneratorLayer = CustomizeFlatLevelScreen.this.config
-                    .getLayers()
-                    .get(CustomizeFlatLevelScreen.this.config.getLayers().size() - index - 1);
-                BlockState blockState = flatChunkGeneratorLayer.getBlockState();
+            public void render(DrawContext context, int index, int y, boolean bl, float f) {
+                BlockState blockState = this.field_62150.getBlockState();
                 ItemStack itemStack = this.createItemStackFor(blockState);
-                this.renderIcon(context, x, y, itemStack);
-                int i = y + entryHeight / 2 - 9 / 2;
-                context.drawTextWithShadow(CustomizeFlatLevelScreen.this.textRenderer, itemStack.getName(), x + 18 + 5, i, Colors.WHITE);
+                this.renderIcon(context, this.method_73380(), this.method_73382(), itemStack);
+                int i = this.method_73385() - 9 / 2;
+                context.drawTextWithShadow(CustomizeFlatLevelScreen.this.textRenderer, itemStack.getName(), this.method_73380() + 18 + 5, i, Colors.WHITE);
                 Text text;
-                if (index == 0) {
-                    text = Text.translatable("createWorld.customize.flat.layer.top", flatChunkGeneratorLayer.getThickness());
-                } else if (index == CustomizeFlatLevelScreen.this.config.getLayers().size() - 1) {
-                    text = Text.translatable("createWorld.customize.flat.layer.bottom", flatChunkGeneratorLayer.getThickness());
+                if (this.field_62151 == 0) {
+                    text = Text.translatable("createWorld.customize.flat.layer.top", this.field_62150.getThickness());
+                } else if (this.field_62151 == CustomizeFlatLevelScreen.this.config.getLayers().size() - 1) {
+                    text = Text.translatable("createWorld.customize.flat.layer.bottom", this.field_62150.getThickness());
                 } else {
-                    text = Text.translatable("createWorld.customize.flat.layer", flatChunkGeneratorLayer.getThickness());
+                    text = Text.translatable("createWorld.customize.flat.layer", this.field_62150.getThickness());
                 }
 
                 context.drawTextWithShadow(
                     CustomizeFlatLevelScreen.this.textRenderer,
                     text,
-                    x + entryWidth - CustomizeFlatLevelScreen.this.textRenderer.getWidth(text) - 8,
+                    this.method_73389() - CustomizeFlatLevelScreen.this.textRenderer.getWidth(text),
                     i,
                     Colors.WHITE
                 );
@@ -222,11 +226,14 @@ public class CustomizeFlatLevelScreen extends Screen {
 
             @Override
             public Text getNarration() {
-                FlatChunkGeneratorLayer flatChunkGeneratorLayer = CustomizeFlatLevelScreen.this.config
-                    .getLayers()
-                    .get(CustomizeFlatLevelScreen.this.config.getLayers().size() - SuperflatLayersListWidget.this.children().indexOf(this) - 1);
-                ItemStack itemStack = this.createItemStackFor(flatChunkGeneratorLayer.getBlockState());
-                return !itemStack.isEmpty() ? Text.translatable("narrator.select", itemStack.getName()) : ScreenTexts.EMPTY;
+                ItemStack itemStack = this.createItemStackFor(this.field_62150.getBlockState());
+                return !itemStack.isEmpty()
+                    ? ScreenTexts.joinSentences(
+                        Text.translatable("narrator.select", itemStack.getName()),
+                        CustomizeFlatLevelScreen.SuperflatLayersListWidget.HEIGHT_TEXT,
+                        Text.literal(String.valueOf(this.field_62150.getThickness()))
+                    )
+                    : ScreenTexts.EMPTY;
             }
 
             @Override

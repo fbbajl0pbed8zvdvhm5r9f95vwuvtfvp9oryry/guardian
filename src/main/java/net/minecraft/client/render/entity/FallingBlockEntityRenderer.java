@@ -25,11 +25,11 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
     }
 
     public void render(FallingBlockEntityRenderState fallingBlockEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
-        BlockState blockState = fallingBlockEntityRenderState.blockState;
+        BlockState blockState = fallingBlockEntityRenderState.field_62257.field_62247;
         if (blockState.getRenderType() == BlockRenderType.MODEL) {
             matrixStack.push();
             matrixStack.translate(-0.5, 0.0, -0.5);
-            entityRenderCommandQueue.pushFallingBlock(matrixStack, fallingBlockEntityRenderState);
+            entityRenderCommandQueue.method_73485(matrixStack, fallingBlockEntityRenderState.field_62257);
             matrixStack.pop();
             super.render(fallingBlockEntityRenderState, matrixStack, entityRenderCommandQueue);
         }
@@ -42,11 +42,11 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
     public void updateRenderState(FallingBlockEntity fallingBlockEntity, FallingBlockEntityRenderState fallingBlockEntityRenderState, float f) {
         super.updateRenderState(fallingBlockEntity, fallingBlockEntityRenderState, f);
         BlockPos blockPos = BlockPos.ofFloored(fallingBlockEntity.getX(), fallingBlockEntity.getBoundingBox().maxY, fallingBlockEntity.getZ());
-        fallingBlockEntityRenderState.fallingBlockPos = fallingBlockEntity.getFallingBlockPos();
-        fallingBlockEntityRenderState.currentPos = blockPos;
-        fallingBlockEntityRenderState.blockState = fallingBlockEntity.getBlockState();
-        fallingBlockEntityRenderState.biome = fallingBlockEntity.getEntityWorld().getBiome(blockPos);
-        fallingBlockEntityRenderState.world = fallingBlockEntity.getEntityWorld();
+        fallingBlockEntityRenderState.field_62257.field_62245 = fallingBlockEntity.getFallingBlockPos();
+        fallingBlockEntityRenderState.field_62257.field_62246 = blockPos;
+        fallingBlockEntityRenderState.field_62257.field_62247 = fallingBlockEntity.getBlockState();
+        fallingBlockEntityRenderState.field_62257.field_62248 = fallingBlockEntity.getEntityWorld().getBiome(blockPos);
+        fallingBlockEntityRenderState.field_62257.field_62249 = fallingBlockEntity.getEntityWorld();
     }
 }
 

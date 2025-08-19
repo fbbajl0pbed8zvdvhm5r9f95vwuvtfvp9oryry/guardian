@@ -5,10 +5,12 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.block.entity.CopperGolemStatueBlockEntity;
 import net.minecraft.block.entity.ViewerCountManager;
+import net.minecraft.block.enums.ChestType;
 import net.minecraft.entity.AnimationState;
 import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.EntityData;
@@ -48,7 +50,6 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
 
@@ -192,7 +193,9 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     public void tick() {
         super.tick();
         if (this.getEntityWorld().isClient()) {
-            this.clientTick();
+            if (!this.isAiDisabled()) {
+                this.clientTick();
+            }
         } else {
             this.serverTick((ServerWorld)this.getEntityWorld(), this.getEntityWorld().getRandom(), this.getEntityWorld().getTimeOfDay());
         }
@@ -200,20 +203,19 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
 
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
-        World world = this.getEntityWorld();
-        if (world.isClient()) {
-            return ActionResult.SUCCESS;
-        }
-
         ItemStack itemStack = player.getStackInHand(hand);
         if (itemStack.isEmpty()) {
             ItemStack itemStack2 = this.getMainHandStack();
             if (!itemStack2.isEmpty()) {
-                this.swingHand(Hand.MAIN_HAND);
                 TargetUtil.give(this, itemStack2, player.getPos());
                 this.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
                 return ActionResult.SUCCESS;
             }
+        }
+
+        World world = this.getEntityWorld();
+        if (world.isClient()) {
+            return ActionResult.CONSUME;
         }
 
         if (itemStack.isOf(Items.SHEARS) && this.isShearable()) {
@@ -229,7 +231,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
                 world.syncWorldEvent(this, WorldEvents.BLOCK_WAXED, this.getBlockPos(), 0);
                 this.nextOxidationAge = -2L;
                 this.eat(player, hand, itemStack);
-                return ActionResult.SUCCESS;
+                return ActionResult.SUCCESS_SERVER;
             }
 
             if (itemStack.isIn(ItemTags.AXES) && this.nextOxidationAge == -2L) {
@@ -237,7 +239,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
                 world.syncWorldEvent(this, WorldEvents.WAX_REMOVED, this.getBlockPos(), 0);
                 this.nextOxidationAge = -1L;
                 itemStack.damage(1, player, hand.method_73186());
-                return ActionResult.SUCCESS;
+                return ActionResult.SUCCESS_SERVER;
             }
 
             if (itemStack.isIn(ItemTags.AXES)) {
@@ -248,7 +250,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
                     this.nextOxidationAge = -1L;
                     this.dataTracker.set(OXIDATION_LEVEL, oxidationLevel.getDecreased(), true);
                     itemStack.damage(1, player, hand.method_73186());
-                    return ActionResult.SUCCESS;
+                    return ActionResult.SUCCESS_SERVER;
                 }
             }
 
@@ -281,9 +283,9 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
         return world.getBlockState(blockPos).isOf(Blocks.AIR) && blockPos.toCenterPos().isWithinRangeOf(this.getPos().add(0.0, 0.5, 0.0), 0.15, 0.2);
     }
 
-    private void turnIntoStatue(ServerWorld world) {
+    private void turnIntoStatue(ServerWorld serverWorld) {
         BlockPos blockPos = this.getBlockPos();
-        world.setBlockState(
+        serverWorld.setBlockState(
             blockPos,
             Blocks.OXIDIZED_COPPER_GOLEM_STATUE
                 .getDefaultState()
@@ -294,11 +296,11 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
                 .with(CopperGolemStatueBlock.FACING, Direction.fromHorizontalDegrees(this.getYaw())),
             Block.NOTIFY_ALL
         );
-        if (world.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
+        if (serverWorld.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
             copperGolemStatueBlockEntity.copyDataFrom(this);
-            this.dropAllForeignEquipment(world);
+            this.dropAllForeignEquipment(serverWorld);
             this.discard();
-            world.playSound(null, this.getBlockPos(), SoundEvents.ENTITY_COPPER_GOLEM_BECOME_STATUE, SoundCategory.BLOCKS);
+            this.playSoundIfNotSilent(SoundEvents.ENTITY_COPPER_GOLEM_BECOME_STATUE);
         }
     }
 
@@ -354,25 +356,27 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
         }
     }
 
-    public void onSpawn(WorldAccess world, Oxidizable.OxidationLevel oxidationLevel) {
+    public void onSpawn(Oxidizable.OxidationLevel oxidationLevel) {
         this.setOxidationLevel(oxidationLevel);
-        this.playSpawnSound(world);
+        this.playSpawnSound();
         this.getBrain().remember(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS, 60);
     }
 
     @Nullable
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        this.playSpawnSound(world);
+        this.playSpawnSound();
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 
-    public void playSpawnSound(WorldAccess world) {
-        world.playSound(null, this.getBlockPos(), SoundEvents.ENTITY_COPPER_GOLEM_SPAWN, SoundCategory.NEUTRAL);
+    public void playSpawnSound() {
+        this.playSoundIfNotSilent(SoundEvents.ENTITY_COPPER_GOLEM_SPAWN);
     }
 
     private void playSpinHeadSound() {
-        this.getEntityWorld().playSoundClient(this.getX(), this.getY(), this.getZ(), this.getSpinHeadSound(), this.getSoundCategory(), 1.0F, 1.0F, false);
+        if (!this.isSilent()) {
+            this.getEntityWorld().playSoundClient(this.getX(), this.getY(), this.getZ(), this.getSpinHeadSound(), this.getSoundCategory(), 1.0F, 1.0F, false);
+        }
     }
 
     @Override
@@ -401,7 +405,15 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
 
     @Override
     public boolean isViewingContainerAt(ViewerCountManager viewerCountManager, BlockPos pos) {
-        return this.targetContainer != null && this.targetContainer.equals(pos);
+        if (this.targetContainer == null) {
+            return false;
+        }
+
+        BlockState blockState = this.getEntityWorld().getBlockState(this.targetContainer);
+        return this.targetContainer.equals(pos)
+            || blockState.getBlock() instanceof ChestBlock
+                && blockState.get(ChestBlock.CHEST_TYPE) != ChestType.SINGLE
+                && ChestBlock.getPosInFrontOf(this.targetContainer, blockState).equals(pos);
     }
 
     @Override

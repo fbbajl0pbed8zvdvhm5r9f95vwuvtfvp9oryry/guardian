@@ -41,8 +41,12 @@ public class ItemStackWidget extends ClickableWidget {
         }
 
         if (this.hasTooltip && this.isSelected()) {
-            context.drawItemTooltip(this.client.textRenderer, this.stack, mouseX, mouseY);
+            this.method_73392(context, mouseX, mouseY);
         }
+    }
+
+    protected void method_73392(DrawContext drawContext, int i, int j) {
+        drawContext.drawItemTooltip(this.client.textRenderer, this.stack, i, j);
     }
 
     @Override

@@ -181,7 +181,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.GREEN_STAINED_GLASS,
                 Blocks.RED_STAINED_GLASS,
                 Blocks.BLACK_STAINED_GLASS,
-                Blocks.TINTED_GLASS
+                Blocks.TINTED_GLASS,
+                Blocks.BARRIER
             );
         this.builder(BlockTags.UNDERWATER_BONEMEALS).add(Blocks.SEAGRASS).addTag(BlockTags.CORALS).addTag(BlockTags.WALL_CORALS);
         this.builder(BlockTags.BAMBOO_PLANTABLE_ON)

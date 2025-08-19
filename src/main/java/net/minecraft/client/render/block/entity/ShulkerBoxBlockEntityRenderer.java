@@ -1,6 +1,7 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.ShulkerBoxBlock;
@@ -9,8 +10,8 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
@@ -41,7 +42,14 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
     }
 
     public void render(
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+        ShulkerBoxBlockEntity shulkerBoxBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         Direction direction = shulkerBoxBlockEntity.getCachedState().get(ShulkerBoxBlock.FACING, Direction.UP);
         DyeColor dyeColor = shulkerBoxBlockEntity.getColor();
@@ -53,23 +61,34 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         }
 
         float g = shulkerBoxBlockEntity.getAnimationProgress(f);
-        this.render(matrixStack, vertexConsumerProvider, i, j, direction, g, spriteIdentifier);
+        this.render(matrixStack, entityRenderCommandQueue, i, j, direction, g, record, spriteIdentifier);
     }
 
     public void render(
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumerProvider,
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int light,
         int overlay,
         Direction facing,
         float openness,
-        SpriteIdentifier textureId
+        @Nullable ModelCommandRenderer.class_11792 record,
+        SpriteIdentifier spriteIdentifier
     ) {
-        matrices.push();
-        this.setTransforms(matrices, facing, openness);
-        VertexConsumer vertexConsumer = textureId.getVertexConsumer(this.field_61794, vertexConsumerProvider, this.model::getLayer);
-        this.model.render(matrices, vertexConsumer, light, overlay);
-        matrices.pop();
+        matrixStack.push();
+        this.setTransforms(matrixStack, facing, openness);
+        entityRenderCommandQueue.method_73490(
+            this.model,
+            openness,
+            matrixStack,
+            spriteIdentifier.getRenderLayer(this.model::getLayer),
+            light,
+            overlay,
+            -1,
+            this.field_61794.getSprite(spriteIdentifier),
+            0,
+            record
+        );
+        matrixStack.pop();
     }
 
     private void setTransforms(MatrixStack matrices, Direction facing, float openness) {

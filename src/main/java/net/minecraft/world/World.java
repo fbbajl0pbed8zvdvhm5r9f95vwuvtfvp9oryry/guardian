@@ -78,13 +78,12 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.entity.EntityLookup;
-import net.minecraft.world.entity.EntityQueriable;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
 import net.minecraft.world.tick.TickManager;
 
-public abstract class World implements WorldAccess, EntityQueriable<Entity>, AutoCloseable {
+public abstract class World implements WorldAccess, AutoCloseable {
     public static final Codec<RegistryKey<World>> CODEC = RegistryKey.createCodec(RegistryKeys.WORLD);
     public static final RegistryKey<World> OVERWORLD = RegistryKey.of(RegistryKeys.WORLD, Identifier.ofVanilla("overworld"));
     public static final RegistryKey<World> NETHER = RegistryKey.of(RegistryKeys.WORLD, Identifier.ofVanilla("the_nether"));
@@ -921,8 +920,18 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
     public abstract Entity getEntityById(int id);
 
     @Nullable
-    public Entity getEntity(UUID uUID) {
+    public Entity method_66347(UUID uUID) {
         return this.getEntityLookup().get(uUID);
+    }
+
+    @Nullable
+    public Entity method_73284(UUID uUID) {
+        return this.method_66347(uUID);
+    }
+
+    @Nullable
+    public PlayerEntity method_73285(UUID uUID) {
+        return this.getPlayerByUuid(uUID);
     }
 
     public abstract Collection<EnderDragonPart> getEnderDragonParts();

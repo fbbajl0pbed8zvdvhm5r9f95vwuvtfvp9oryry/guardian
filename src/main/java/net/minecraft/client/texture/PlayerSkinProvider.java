@@ -8,7 +8,6 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.SignatureState;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTextures;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import com.mojang.authlib.properties.Property;
 import com.mojang.logging.LogUtils;
@@ -26,6 +25,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.SkinTextures;
+import net.minecraft.util.ApiServices;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Nullables;
 import net.minecraft.util.Util;
@@ -34,14 +34,14 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class PlayerSkinProvider {
     static final Logger LOGGER = LogUtils.getLogger();
-    private final MinecraftSessionService sessionService;
+    private final ApiServices field_62263;
     private final LoadingCache<PlayerSkinProvider.Key, CompletableFuture<Optional<SkinTextures>>> cache;
     private final PlayerSkinProvider.FileCache skinCache;
     private final PlayerSkinProvider.FileCache capeCache;
     private final PlayerSkinProvider.FileCache elytraCache;
 
-    public PlayerSkinProvider(Path directory, final MinecraftSessionService sessionService, final Executor executor) {
-        this.sessionService = sessionService;
+    public PlayerSkinProvider(Path directory, final ApiServices apiServices, final Executor executor) {
+        this.field_62263 = apiServices;
         this.skinCache = new PlayerSkinProvider.FileCache(directory, Type.SKIN);
         this.capeCache = new PlayerSkinProvider.FileCache(directory, Type.CAPE);
         this.elytraCache = new PlayerSkinProvider.FileCache(directory, Type.ELYTRA);
@@ -56,7 +56,7 @@ public class PlayerSkinProvider {
                                     return MinecraftProfileTextures.EMPTY;
                                 }
 
-                                MinecraftProfileTextures minecraftProfileTextures = sessionService.unpackTextures(property);
+                                MinecraftProfileTextures minecraftProfileTextures = apiServices.sessionService().unpackTextures(property);
                                 if (minecraftProfileTextures.signatureState() == SignatureState.INVALID) {
                                     PlayerSkinProvider.LOGGER
                                         .warn("Profile contained invalid signature for textures property (profile id: {})", key.profileId());
@@ -77,24 +77,20 @@ public class PlayerSkinProvider {
             );
     }
 
-    public Supplier<SkinTextures> getSkinTexturesSupplier(GameProfile profile) {
-        CompletableFuture<Optional<SkinTextures>> completableFuture = this.fetchSkinTextures(profile);
-        SkinTextures skinTextures = DefaultSkinHelper.getSkinTextures(profile);
-        return () -> completableFuture.getNow(Optional.empty()).orElse(skinTextures);
-    }
-
-    public SkinTextures getSkinTextures(GameProfile profile) {
-        SkinTextures skinTextures = this.getSkinTextures(profile, null);
-        return skinTextures != null ? skinTextures : DefaultSkinHelper.getSkinTextures(profile);
-    }
-
-    @Nullable
-    public SkinTextures getSkinTextures(GameProfile profile, @Nullable SkinTextures fallback) {
-        return this.fetchSkinTextures(profile).getNow(Optional.empty()).orElse(fallback);
+    public Supplier<SkinTextures> method_73544(GameProfile gameProfile, boolean bl) {
+        CompletableFuture<Optional<SkinTextures>> completableFuture = this.fetchSkinTextures(gameProfile);
+        SkinTextures skinTextures = DefaultSkinHelper.getSkinTextures(gameProfile);
+        Optional<SkinTextures> optional = completableFuture.getNow(null);
+        if (optional != null) {
+            SkinTextures skinTextures2 = optional.filter(skinTexturesx -> !bl || skinTexturesx.secure()).orElse(skinTextures);
+            return () -> skinTextures2;
+        } else {
+            return () -> completableFuture.getNow(Optional.empty()).filter(skinTexturesxx -> !bl || skinTexturesxx.secure()).orElse(skinTextures);
+        }
     }
 
     public CompletableFuture<Optional<SkinTextures>> fetchSkinTextures(GameProfile profile) {
-        Property property = this.sessionService.getPackedTextures(profile);
+        Property property = this.field_62263.sessionService().getPackedTextures(profile);
         return this.cache.getUnchecked(new PlayerSkinProvider.Key(profile.getId(), property));
     }
 

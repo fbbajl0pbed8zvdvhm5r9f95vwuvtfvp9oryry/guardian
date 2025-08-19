@@ -3,6 +3,7 @@ package net.minecraft.client.gui.hud.spectator;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -30,8 +31,8 @@ public class TeleportSpectatorMenu implements SpectatorMenuCommandGroup, Spectat
         this.elements = entries.stream()
             .filter(entry -> entry.getGameMode() != GameMode.SPECTATOR)
             .sorted(ORDERING)
-            .map(entry -> new TeleportToSpecificPlayerSpectatorCommand(entry.getProfile()))
-            .toList();
+            .map(TeleportToSpecificPlayerSpectatorCommand::new)
+            .collect(Collectors.toUnmodifiableList());
     }
 
     @Override

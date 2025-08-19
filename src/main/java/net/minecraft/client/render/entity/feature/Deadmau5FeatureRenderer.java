@@ -27,14 +27,15 @@ public class Deadmau5FeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
     ) {
         if ("deadmau5".equals(playerEntityRenderState.name) && !playerEntityRenderState.invisible) {
             int j = LivingEntityRenderer.getOverlay(playerEntityRenderState, 0.0F);
-            entityRenderCommandQueue.pushModel(
+            entityRenderCommandQueue.method_73489(
                 this.model,
                 playerEntityRenderState,
                 matrixStack,
                 RenderLayer.getEntitySolid(playerEntityRenderState.skinTextures.texture()),
                 i,
                 j,
-                playerEntityRenderState.outlineColor
+                playerEntityRenderState.outlineColor,
+                null
             );
         }
     }

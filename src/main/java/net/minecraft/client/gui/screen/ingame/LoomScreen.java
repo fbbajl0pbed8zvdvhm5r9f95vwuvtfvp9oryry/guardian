@@ -18,6 +18,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.BannerItem;
+import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.screen.LoomScreenHandler;
@@ -134,18 +135,21 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
 
                     int t = n + q * 14;
                     int u = o + p * 14;
+                    RegistryEntry<BannerPattern> registryEntry = list.get(s);
                     boolean bl = mouseX >= t && mouseY >= u && mouseX < t + 14 && mouseY < u + 14;
                     Identifier identifier2;
                     if (s == this.handler.getSelectedPattern()) {
                         identifier2 = PATTERN_SELECTED_TEXTURE;
                     } else if (bl) {
                         identifier2 = PATTERN_HIGHLIGHTED_TEXTURE;
+                        DyeColor dyeColor2 = ((DyeItem)this.dye.getItem()).getColor();
+                        context.drawTooltip(Text.translatable(registryEntry.value().translationKey() + "." + dyeColor2.getId()), mouseX, mouseY);
                     } else {
                         identifier2 = PATTERN_TEXTURE;
                     }
 
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, t, u, 14, 14);
-                    Sprite sprite = context.method_72741(TexturedRenderLayers.getBannerPatternTextureId(list.get(s)));
+                    Sprite sprite = context.method_72741(TexturedRenderLayers.getBannerPatternTextureId(registryEntry));
                     this.drawBanner(context, t, u, sprite);
                 }
             }

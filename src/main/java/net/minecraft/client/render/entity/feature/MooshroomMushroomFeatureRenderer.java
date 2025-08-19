@@ -75,11 +75,11 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
         BlockStateModel mushroomModel
     ) {
         if (renderAsModel) {
-            entityRenderCommandQueue.pushBlockStateModel(
+            entityRenderCommandQueue.method_73484(
                 matrices, RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE), mushroomModel, 0.0F, 0.0F, 0.0F, light, overlay
             );
         } else {
-            entityRenderCommandQueue.pushBlock(matrices, blockState, light, overlay);
+            entityRenderCommandQueue.method_73481(matrices, blockState, light, overlay);
         }
     }
 }

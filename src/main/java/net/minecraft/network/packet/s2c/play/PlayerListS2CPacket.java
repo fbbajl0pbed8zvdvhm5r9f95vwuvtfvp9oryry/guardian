@@ -22,6 +22,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Nullables;
+import net.minecraft.util.Util;
 import net.minecraft.world.GameMode;
 
 public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
@@ -104,15 +105,16 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     public enum Action {
-        ADD_PLAYER((serialized, buf) -> {
-            GameProfile gameProfile = new GameProfile(serialized.profileId, buf.readString(16));
-            gameProfile.getProperties().putAll(PacketCodecs.PROPERTY_MAP.decode(buf));
-            serialized.gameProfile = gameProfile;
-        }, (buf, entry) -> {
-            GameProfile gameProfile = Objects.requireNonNull(entry.profile());
-            buf.writeString(gameProfile.getName(), 16);
-            PacketCodecs.PROPERTY_MAP.encode(buf, gameProfile.getProperties());
-        }),
+        ADD_PLAYER(
+            (serialized, buf) -> serialized.gameProfile = Util.method_73261(
+                serialized.profileId, PacketCodecs.field_62276.decode(buf), PacketCodecs.PROPERTY_MAP.decode(buf)
+            ),
+            (buf, entry) -> {
+                GameProfile gameProfile = Objects.requireNonNull(entry.profile());
+                PacketCodecs.field_62276.encode(buf, gameProfile.getName());
+                PacketCodecs.PROPERTY_MAP.encode(buf, gameProfile.getProperties());
+            }
+        ),
         INITIALIZE_CHAT(
             (serialized, buf) -> serialized.session = buf.readNullable(PublicPlayerSession.Serialized::fromBuf),
             (buf, entry) -> buf.writeNullable(entry.chatSession, PublicPlayerSession.Serialized::write)

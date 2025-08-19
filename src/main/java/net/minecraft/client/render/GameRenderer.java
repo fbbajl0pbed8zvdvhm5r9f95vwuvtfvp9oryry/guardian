@@ -160,13 +160,21 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         AtlasManager atlasManager = client.getAtlasManager();
         this.entityRenderCommandQueue = new BatchingEntityRenderCommandQueue();
         this.entityRenderDispatcher = new EntityRenderDispatcher(
-            this.entityRenderCommandQueue, blockRenderManager, immediate, atlasManager, buffers.getOutlineVertexConsumers(), client.textRenderer
+            this.entityRenderCommandQueue,
+            blockRenderManager,
+            immediate,
+            atlasManager,
+            buffers.getOutlineVertexConsumers(),
+            buffers.getEffectVertexConsumers(),
+            client.textRenderer
         );
         this.guiRenderer = new GuiRenderer(
             this.guiState,
             immediate,
+            this.entityRenderCommandQueue,
+            this.entityRenderDispatcher,
             List.of(
-                new EntityGuiElementRenderer(immediate, client.getEntityRenderDispatcher(), this.entityRenderDispatcher),
+                new EntityGuiElementRenderer(immediate, client.getEntityRenderDispatcher()),
                 new PlayerSkinGuiElementRenderer(immediate),
                 new BookModelGuiElementRenderer(immediate),
                 new BannerResultGuiElementRenderer(immediate, atlasManager),
@@ -440,6 +448,8 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
 
     private void renderHand(float tickProgress, boolean sleeping, Matrix4f positionMatrix) {
         if (!this.renderingPanorama) {
+            this.entityRenderDispatcher.render();
+            this.buffers.getEntityVertexConsumers().draw();
             MatrixStack matrixStack = new MatrixStack();
             matrixStack.push();
             matrixStack.multiplyPositionMatrix(positionMatrix.invert(new Matrix4f()));
@@ -459,7 +469,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                     .renderItem(
                         tickProgress,
                         matrixStack,
-                        this.buffers.getEntityVertexConsumers(),
+                        this.client.gameRenderer.getEntityRenderCommandQueue(),
                         this.client.player,
                         this.client.getEntityRenderDispatcher().getLight(this.client.player, tickProgress)
                     );
@@ -734,7 +744,8 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.renderHand(f, bl3, matrix4f3);
         profiler.swap("screen effects");
         VertexConsumerProvider.Immediate immediate = this.buffers.getEntityVertexConsumers();
-        this.overlayRenderer.renderOverlays(bl3, f);
+        this.overlayRenderer.renderOverlays(bl3, f, this.entityRenderCommandQueue);
+        this.entityRenderDispatcher.render();
         immediate.draw();
         profiler.pop();
         RenderSystem.setShaderFog(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));

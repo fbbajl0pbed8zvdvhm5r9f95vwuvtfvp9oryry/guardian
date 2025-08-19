@@ -12,6 +12,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.block.WireOrientation;
@@ -40,21 +41,24 @@ public class FrostedIceBlock extends IceBlock {
 
     @Override
     protected void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if ((random.nextInt(3) == 0 || this.canMelt(world, pos, 4))
-            && world.getLightLevel(pos) > 11 - state.get(AGE) - state.getOpacity()
-            && this.increaseAge(state, world, pos)) {
-            BlockPos.Mutable mutable = new BlockPos.Mutable();
+        if (random.nextInt(3) == 0 || this.canMelt(world, pos, 4)) {
+            int i = world.getRegistryKey() == World.END ? world.getLightLevel(LightType.BLOCK, pos) : world.getLightLevel(pos);
+            if (i > 11 - state.get(AGE) - state.getOpacity() && this.increaseAge(state, world, pos)) {
+                BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-            for (Direction direction : Direction.values()) {
-                mutable.set(pos, direction);
-                BlockState blockState = world.getBlockState(mutable);
-                if (blockState.isOf(this) && !this.increaseAge(blockState, world, mutable)) {
-                    world.scheduleBlockTick(mutable, this, MathHelper.nextInt(random, 20, 40));
+                for (Direction direction : Direction.values()) {
+                    mutable.set(pos, direction);
+                    BlockState blockState = world.getBlockState(mutable);
+                    if (blockState.isOf(this) && !this.increaseAge(blockState, world, mutable)) {
+                        world.scheduleBlockTick(mutable, this, MathHelper.nextInt(random, 20, 40));
+                    }
                 }
+
+                return;
             }
-        } else {
-            world.scheduleBlockTick(pos, this, MathHelper.nextInt(random, 20, 40));
         }
+
+        world.scheduleBlockTick(pos, this, MathHelper.nextInt(random, 20, 40));
     }
 
     private boolean increaseAge(BlockState state, World world, BlockPos pos) {

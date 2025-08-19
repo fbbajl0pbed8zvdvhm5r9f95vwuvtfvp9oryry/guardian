@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11786;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
@@ -56,6 +57,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
     public final GameOptions gameOptions;
     private final Supplier<LoadedEntityModels> entityModelsGetter;
     private final EquipmentModelLoader equipmentModelLoader;
+    private final class_11786 field_62254;
 
     public <E extends Entity> int getLight(E entity, float tickProgress) {
         return this.getRenderer(entity).getLight(entity, tickProgress);
@@ -72,12 +74,14 @@ public class EntityRenderManager implements SynchronousResourceReloader {
         TextRenderer textRenderer,
         GameOptions gameOptions,
         Supplier<LoadedEntityModels> entityModelsGetter,
-        EquipmentModelLoader equipmentModelLoader
+        EquipmentModelLoader equipmentModelLoader,
+        class_11786 lvt12
     ) {
         this.textureManager = textureManager;
         this.itemModelManager = itemModelManager;
         this.mapRenderer = mapRenderer;
         this.atlasManager = atlasManager;
+        this.field_62254 = lvt12;
         this.heldItemRenderer = new HeldItemRenderer(client, this, itemRenderer, itemModelManager);
         this.blockRenderManager = blockRenderManager;
         this.textRenderer = textRenderer;
@@ -148,7 +152,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
             matrices.translate(d, e, f);
             entityRenderer.render(renderState, matrices, queue);
             if (renderState.onFire) {
-                queue.pushFire(matrices, renderState, MathHelper.rotateAround(MathHelper.Y_AXIS, this.rotation, new Quaternionf()));
+                queue.method_73488(matrices, renderState, MathHelper.rotateAround(MathHelper.Y_AXIS, this.rotation, new Quaternionf()));
             }
 
             if (renderState instanceof PlayerEntityRenderState) {
@@ -156,7 +160,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
             }
 
             if (this.gameOptions.getEntityShadows().getValue() && !renderState.invisible && !renderState.shadowPieces.isEmpty()) {
-                queue.pushShadowPieces(matrices, renderState.shadowRadius, renderState.shadowPieces);
+                queue.method_73479(matrices, renderState.shadowRadius, renderState.shadowPieces);
             }
 
             if (!(renderState instanceof PlayerEntityRenderState)) {
@@ -164,7 +168,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
             }
 
             if (renderState.hitbox != null) {
-                queue.pushDebugHitbox(matrices, renderState, renderState.hitbox);
+                queue.method_73487(matrices, renderState, renderState.hitbox);
             }
 
             matrices.pop();
@@ -214,7 +218,8 @@ public class EntityRenderManager implements SynchronousResourceReloader {
             this.entityModelsGetter.get(),
             this.equipmentModelLoader,
             this.atlasManager,
-            this.textRenderer
+            this.textRenderer,
+            this.field_62254
         );
         this.renderers = EntityRenderers.reloadEntityRenderers(context);
         this.modelRenderers = EntityRenderers.reloadPlayerRenderers(context);

@@ -49,7 +49,7 @@ public record VanillaHarvestLootTableGenerator(RegistryWrapper.WrapperLookup reg
                 )
                 .pool(
                     LootPool.builder()
-                        .with(ItemEntry.builder(Items.SWEET_BERRIES).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 3.0F))))
+                        .with(ItemEntry.builder(Items.SWEET_BERRIES).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0F, 2.0F))))
                 )
         );
         lootTableBiConsumer.accept(

@@ -67,14 +67,15 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
         }
 
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        entityRenderCommandQueue.pushModel(
+        entityRenderCommandQueue.method_73489(
             this.model,
             minecartEntityRenderState,
             matrixStack,
             this.model.getLayer(TEXTURE),
             minecartEntityRenderState.light,
             OverlayTexture.DEFAULT_UV,
-            minecartEntityRenderState.outlineColor
+            minecartEntityRenderState.outlineColor,
+            null
         );
         matrixStack.pop();
     }
@@ -165,7 +166,7 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
     }
 
     protected void renderBlock(S state, BlockState blockState, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light) {
-        entityRenderCommandQueue.pushBlock(matrices, blockState, light, OverlayTexture.DEFAULT_UV);
+        entityRenderCommandQueue.method_73481(matrices, blockState, light, OverlayTexture.DEFAULT_UV);
     }
 
     protected Box getBoundingBox(T abstractMinecartEntity) {

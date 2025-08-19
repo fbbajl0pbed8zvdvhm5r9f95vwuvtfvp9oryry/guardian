@@ -25,8 +25,15 @@ public class LeashKnotEntityRenderer extends EntityRenderer<LeashKnotEntity, Ent
     public void render(EntityRenderState renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
         matrices.push();
         matrices.scale(-1.0F, -1.0F, 1.0F);
-        queue.pushModel(
-            this.field_53192, renderState, matrices, this.field_53192.getLayer(TEXTURE), renderState.light, OverlayTexture.DEFAULT_UV, renderState.outlineColor
+        queue.method_73489(
+            this.field_53192,
+            renderState,
+            matrices,
+            this.field_53192.getLayer(TEXTURE),
+            renderState.light,
+            OverlayTexture.DEFAULT_UV,
+            renderState.outlineColor,
+            null
         );
         matrices.pop();
         super.render(renderState, matrices, queue);

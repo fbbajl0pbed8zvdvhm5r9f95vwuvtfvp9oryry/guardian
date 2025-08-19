@@ -6,12 +6,10 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.ShieldEntityModel;
-import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
@@ -43,7 +41,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         @Nullable ComponentMap componentMap,
         ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         int j,
         boolean bl
@@ -56,19 +54,14 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         matrixStack.push();
         matrixStack.scale(1.0F, -1.0F, -1.0F);
         SpriteIdentifier spriteIdentifier = bl2 ? ModelBaker.SHIELD_BASE : ModelBaker.SHIELD_BASE_NO_PATTERN;
-        VertexConsumer vertexConsumer = this.spriteHolder
-            .getSprite(spriteIdentifier)
-            .getTextureSpecificVertexConsumer(
-                ItemRenderer.getItemGlintConsumer(
-                    vertexConsumerProvider, this.model.getLayer(spriteIdentifier.getAtlasId()), itemDisplayContext == ItemDisplayContext.GUI, bl
-                )
-            );
-        this.model.getHandle().render(matrixStack, vertexConsumer, i, j);
+        entityRenderCommandQueue.method_73491(
+            this.model.getHandle(), matrixStack, this.model.getLayer(spriteIdentifier.getAtlasId()), i, j, this.spriteHolder.getSprite(spriteIdentifier)
+        );
         if (bl2) {
             BannerBlockEntityRenderer.renderCanvas(
                 this.spriteHolder,
                 matrixStack,
-                vertexConsumerProvider,
+                entityRenderCommandQueue,
                 i,
                 j,
                 this.model.getPlate(),
@@ -80,7 +73,9 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
                 false
             );
         } else {
-            this.model.getPlate().render(matrixStack, vertexConsumer, i, j);
+            entityRenderCommandQueue.method_73491(
+                this.model.getPlate(), matrixStack, this.model.getLayer(spriteIdentifier.getAtlasId()), i, j, this.spriteHolder.getSprite(spriteIdentifier)
+            );
         }
 
         matrixStack.pop();

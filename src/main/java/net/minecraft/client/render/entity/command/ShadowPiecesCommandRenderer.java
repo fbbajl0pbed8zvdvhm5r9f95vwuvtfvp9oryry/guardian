@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity.command;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11788;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -18,10 +19,10 @@ import org.joml.Vector3f;
 public class ShadowPiecesCommandRenderer {
     private static final RenderLayer renderLayer = RenderLayer.getEntityShadow(Identifier.ofVanilla("textures/misc/shadow.png"));
 
-    public void render(BatchingEntityRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers) {
+    public void render(class_11788 queue, VertexConsumerProvider.Immediate vertexConsumers) {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(renderLayer);
 
-        for (BatchingEntityRenderCommandQueue.ShadowPiecesCommand shadowPiecesCommand : queue.shadowPiecesCommands()) {
+        for (BatchingEntityRenderCommandQueue.ShadowPiecesCommand shadowPiecesCommand : queue.method_73505()) {
             for (EntityRenderState.ShadowPiece shadowPiece : shadowPiecesCommand.pieces()) {
                 Box box = shadowPiece.shapeBelow().getBoundingBox();
                 float f = shadowPiece.relativeX() + (float)box.minX;

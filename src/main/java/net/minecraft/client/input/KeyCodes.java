@@ -8,5 +8,9 @@ public class KeyCodes {
     public static boolean isToggle(int keyCode) {
         return keyCode == 257 || keyCode == 32 || keyCode == 335;
     }
+
+    public static boolean method_73408(int i) {
+        return i == 257 || i == 335;
+    }
 }
 

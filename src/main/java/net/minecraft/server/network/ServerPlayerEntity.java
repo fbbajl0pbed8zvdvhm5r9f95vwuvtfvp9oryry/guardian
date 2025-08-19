@@ -370,7 +370,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.server = server;
         this.textStream = server.createFilterer(this);
         this.interactionManager = server.getPlayerInteractionManager(this);
-        this.interactionManager.setGameMode(this.getServerGameMode(null), null);
+        this.interactionManager.method_73286(this.getServerGameMode(null), null);
         this.recipeBook = new ServerRecipeBook((key, adder) -> server.getRecipeManager().forEachRecipeDisplay(key, adder));
         this.statHandler = server.getPlayerManager().createStatHandler(this);
         this.advancementTracker = server.getPlayerManager().getAdvancementTracker(this);
@@ -400,7 +400,8 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.respawn = view.read("respawn", ServerPlayerEntity.Respawn.CODEC).orElse(null);
         this.spawnExtraParticlesOnFall = view.getBoolean("spawn_extra_particles_on_fall", false);
         this.startRaidPos = view.read("raid_omen_position", BlockPos.CODEC).orElse(null);
-        this.interactionManager.setGameMode(this.getServerGameMode(gameModeFromData(view, "playerGameType")), gameModeFromData(view, "previousPlayerGameType"));
+        this.interactionManager
+            .method_73286(this.getServerGameMode(gameModeFromData(view, "playerGameType")), gameModeFromData(view, "previousPlayerGameType"));
     }
 
     @Override
@@ -1444,7 +1445,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     public void copyFrom(ServerPlayerEntity oldPlayer, boolean alive) {
         this.sculkShriekerWarningManager = oldPlayer.sculkShriekerWarningManager;
         this.session = oldPlayer.session;
-        this.interactionManager.setGameMode(oldPlayer.interactionManager.getGameMode(), oldPlayer.interactionManager.getPreviousGameMode());
+        this.interactionManager.method_73286(oldPlayer.interactionManager.getGameMode(), oldPlayer.interactionManager.getPreviousGameMode());
         this.sendAbilitiesUpdate();
         if (alive) {
             this.getAttributes().setBaseFrom(oldPlayer.getAttributes());

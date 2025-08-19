@@ -7,7 +7,6 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.CapeFeatureRenderer;
@@ -68,7 +67,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         this.addFeature(new StuckArrowsFeatureRenderer<>(this, ctx));
         this.addFeature(new Deadmau5FeatureRenderer(this, ctx.getEntityModels()));
         this.addFeature(new CapeFeatureRenderer(this, ctx.getEntityModels(), ctx.getEquipmentModelLoader()));
-        this.addFeature(new HeadFeatureRenderer<>(this, ctx.getEntityModels()));
+        this.addFeature(new HeadFeatureRenderer<>(this, ctx.getEntityModels(), ctx.method_73540()));
         this.addFeature(new ElytraFeatureRenderer<>(this, ctx.getEntityModels(), ctx.getEquipmentRenderer()));
         this.addFeature(new ShoulderParrotFeatureRenderer(this, ctx.getEntityModels()));
         this.addFeature(new TridentRiptideFeatureRenderer(this, ctx.getEntityModels()));
@@ -153,7 +152,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
     ) {
         matrixStack.push();
         if (playerEntityRenderState.playerName != null) {
-            entityRenderCommandQueue.pushLabel(
+            entityRenderCommandQueue.method_73482(
                 matrixStack,
                 playerEntityRenderState.nameLabelPos,
                 playerEntityRenderState.playerName,
@@ -165,7 +164,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         }
 
         if (playerEntityRenderState.displayName != null) {
-            entityRenderCommandQueue.pushLabel(
+            entityRenderCommandQueue.method_73482(
                 matrixStack,
                 playerEntityRenderState.nameLabelPos,
                 playerEntityRenderState.displayName,
@@ -273,25 +272,32 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         return entityType == EntityType.PARROT ? nbtCompound.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.RED_BLUE) : null;
     }
 
-    public void renderRightArm(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, Identifier skinTexture, boolean sleeveVisible) {
-        this.renderArm(matrices, vertexConsumers, light, skinTexture, this.model.rightArm, sleeveVisible);
+    public void renderRightArm(
+        MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, Identifier skinTexture, boolean sleeveVisible
+    ) {
+        this.renderArm(matrices, entityRenderCommandQueue, light, skinTexture, this.model.rightArm, sleeveVisible);
     }
 
-    public void renderLeftArm(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, Identifier skinTexture, boolean sleeveVisible) {
-        this.renderArm(matrices, vertexConsumers, light, skinTexture, this.model.leftArm, sleeveVisible);
+    public void renderLeftArm(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, Identifier skinTexture, boolean sleeveVisible) {
+        this.renderArm(matrices, entityRenderCommandQueue, light, skinTexture, this.model.leftArm, sleeveVisible);
     }
 
     private void renderArm(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, Identifier skinTexture, ModelPart arm, boolean sleeveVisible
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
+        int light,
+        Identifier skinTexture,
+        ModelPart modelPart,
+        boolean sleeveVisible
     ) {
         PlayerEntityModel playerEntityModel = this.getModel();
-        arm.resetTransform();
-        arm.visible = true;
+        modelPart.resetTransform();
+        modelPart.visible = true;
         playerEntityModel.leftSleeve.visible = sleeveVisible;
         playerEntityModel.rightSleeve.visible = sleeveVisible;
         playerEntityModel.leftArm.roll = -0.1F;
         playerEntityModel.rightArm.roll = 0.1F;
-        arm.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(skinTexture)), light, OverlayTexture.DEFAULT_UV);
+        entityRenderCommandQueue.method_73491(modelPart, matrixStack, RenderLayer.getEntityTranslucent(skinTexture), light, OverlayTexture.DEFAULT_UV, null);
     }
 
     protected void setupTransforms(PlayerEntityRenderState playerEntityRenderState, MatrixStack matrixStack, float f, float g) {

@@ -40,28 +40,30 @@ public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEnt
         matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.cos(f * 0.1F) * 180.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(f * 0.15F) * 360.0F));
         matrixStack.scale(-0.5F, -0.5F, 0.5F);
-        entityRenderCommandQueue.pushModel(
+        entityRenderCommandQueue.method_73489(
             this.model,
             shulkerBulletEntityRenderState,
             matrixStack,
             this.model.getLayer(TEXTURE),
             shulkerBulletEntityRenderState.light,
             OverlayTexture.DEFAULT_UV,
-            shulkerBulletEntityRenderState.outlineColor
+            shulkerBulletEntityRenderState.outlineColor,
+            null
         );
         matrixStack.scale(1.5F, 1.5F, 1.5F);
-        entityRenderCommandQueue.pushModel(
-            this.model,
-            shulkerBulletEntityRenderState,
-            matrixStack,
-            LAYER,
-            shulkerBulletEntityRenderState.light,
-            OverlayTexture.DEFAULT_UV,
-            654311423,
-            null,
-            shulkerBulletEntityRenderState.outlineColor,
-            1
-        );
+        entityRenderCommandQueue.method_73529(1)
+            .method_73490(
+                this.model,
+                shulkerBulletEntityRenderState,
+                matrixStack,
+                LAYER,
+                shulkerBulletEntityRenderState.light,
+                OverlayTexture.DEFAULT_UV,
+                654311423,
+                null,
+                shulkerBulletEntityRenderState.outlineColor,
+                null
+            );
         matrixStack.pop();
         super.render(shulkerBulletEntityRenderState, matrixStack, entityRenderCommandQueue);
     }

@@ -696,6 +696,10 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return false;
     }
 
+    public boolean method_73339() {
+        return this.shouldCloseOnEsc();
+    }
+
     @Override
     public ScreenRect getNavigationFocus() {
         return new ScreenRect(0, 0, this.width, this.height);

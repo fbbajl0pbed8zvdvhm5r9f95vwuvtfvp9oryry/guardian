@@ -5,12 +5,10 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.minecraft.BanDetails;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.minecraft.UserApiService.UserFlag;
 import com.mojang.authlib.minecraft.UserApiService.UserProperties;
 import com.mojang.authlib.yggdrasil.ProfileActionType;
-import com.mojang.authlib.yggdrasil.ServicesKeyType;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.systems.GpuDevice;
@@ -48,6 +46,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11755;
+import net.minecraft.class_11784;
+import net.minecraft.class_11786;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -84,6 +85,7 @@ import net.minecraft.client.gui.screen.advancement.AdvancementsScreen;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.multiplayer.SocialInteractionsScreen;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
 import net.minecraft.client.item.ItemModelManager;
@@ -104,6 +106,7 @@ import net.minecraft.client.option.Perspective;
 import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsPeriodicCheckers;
+import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.BufferBuilderStorage;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.MapRenderer;
@@ -164,7 +167,6 @@ import net.minecraft.client.util.WindowProvider;
 import net.minecraft.client.util.tracy.TracyFrameCapturer;
 import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.dialog.Dialogs;
 import net.minecraft.dialog.type.Dialog;
@@ -173,7 +175,6 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.ClientConnection;
-import net.minecraft.network.encryption.SignatureVerifier;
 import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientTickEndC2SPacket;
@@ -373,8 +374,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final PeriodicNotificationManager regionalComplianciesManager = new PeriodicNotificationManager(
         REGIONAL_COMPLIANCIES_ID, MinecraftClient::isCountrySetTo
     );
-    private final YggdrasilAuthenticationService authenticationService;
-    private final MinecraftSessionService sessionService;
     private final UserApiService userApiService;
     private final CompletableFuture<UserProperties> userPropertiesFuture;
     private final PlayerSkinProvider skinProvider;
@@ -391,6 +390,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final ProfileKeys profileKeys;
     private final RealmsPeriodicCheckers realmsPeriodicCheckers;
     private final QuickPlayLogger quickPlayLogger;
+    private final ApiServices field_62106;
+    private final class_11786 field_62107;
     @Nullable
     public ClientPlayerInteractionManager interactionManager;
     /**
@@ -499,15 +500,17 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.defaultResourcePack = defaultClientResourcePackProvider.getResourcePack();
         this.networkProxy = args.network.netProxy;
         this.offlineDeveloperMode = args.game.offlineDeveloperMode;
-        this.authenticationService = this.offlineDeveloperMode
+        YggdrasilAuthenticationService yggdrasilAuthenticationService = this.offlineDeveloperMode
             ? YggdrasilAuthenticationService.createOffline(this.networkProxy)
             : new YggdrasilAuthenticationService(this.networkProxy);
-        this.sessionService = this.authenticationService.createMinecraftSessionService();
+        this.field_62106 = ApiServices.create(yggdrasilAuthenticationService, this.runDirectory);
         this.session = args.network.session;
         this.gameProfileFuture = this.offlineDeveloperMode
             ? CompletableFuture.completedFuture(null)
-            : CompletableFuture.supplyAsync(() -> this.sessionService.fetchProfile(this.session.getUuidOrNull(), true), Util.getDownloadWorkerExecutor());
-        this.userApiService = this.createUserApiService(this.authenticationService, args);
+            : CompletableFuture.supplyAsync(
+                () -> this.field_62106.sessionService().fetchProfile(this.session.getUuidOrNull(), true), Util.getDownloadWorkerExecutor()
+            );
+        this.userApiService = this.createUserApiService(yggdrasilAuthenticationService, args);
         this.userPropertiesFuture = CompletableFuture.supplyAsync(() -> {
             try {
                 return this.userApiService.fetchProperties();
@@ -595,7 +598,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.textureManager);
         this.shaderLoader = new ShaderLoader(this.textureManager, this::onShaderResourceReloadFailure);
         this.resourceManager.registerReloader(this.shaderLoader);
-        this.skinProvider = new PlayerSkinProvider(file.toPath().resolve("skins"), this.sessionService, this);
+        this.skinProvider = new PlayerSkinProvider(file.toPath().resolve("skins"), this.field_62106, this);
         this.levelStorage = new LevelStorage(path.resolve("saves"), path.resolve("backups"), this.symlinkFinder, this.dataFixer);
         this.commandHistoryManager = new CommandHistoryManager(path);
         this.musicTracker = new MusicTracker(this);
@@ -617,7 +620,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         RenderSystem.setupDefaultState();
         this.window.setPhase("Post startup");
         this.blockColors = BlockColors.create();
-        this.bakedModelManager = new BakedModelManager(this.blockColors, this.atlasManager);
+        class_11755 lvt9 = new class_11784(this, this.field_62106.profileResolver());
+        this.field_62107 = new class_11786(this.skinProvider, lvt9);
+        this.bakedModelManager = new BakedModelManager(this.blockColors, this.atlasManager, this.field_62107);
         this.resourceManager.registerReloader(this.bakedModelManager);
         EquipmentModelLoader equipmentModelLoader = new EquipmentModelLoader();
         this.resourceManager.registerReloader(equipmentModelLoader);
@@ -658,7 +663,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.textRenderer,
             this.options,
             this.bakedModelManager.getEntityModelsSupplier(),
-            equipmentModelLoader
+            equipmentModelLoader,
+            this.field_62107
         );
         this.resourceManager.registerReloader(this.entityRenderManager);
         this.blockEntityRenderManager = new BlockEntityRenderManager(
@@ -668,7 +674,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.itemModelManager,
             this.itemRenderer,
             this.entityRenderManager,
-            this.atlasManager
+            this.atlasManager,
+            this.field_62107
         );
         this.resourceManager.registerReloader(this.blockEntityRenderManager);
         this.particleManager = new ParticleManager(this.world);
@@ -709,7 +716,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 if (!list.isEmpty()) {
                     stringBuilder.append("\n\nReported GL debug messages:\n").append(String.join("\n", list));
                 }
-            } catch (Throwable var13) {
+            } catch (Throwable var15) {
             }
 
             this.window.setWindowedSize(this.framebuffer.textureWidth, this.framebuffer.textureHeight);
@@ -1224,6 +1231,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             screen.init(this, this.window.getScaledWidth(), this.window.getScaledHeight());
             this.skipGameRender = false;
         } else {
+            if (this.world != null) {
+                KeyBinding.method_73359();
+            }
+
             this.soundManager.resumeAll();
             this.mouse.lockCursor();
         }
@@ -2078,11 +2089,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         try {
             session.backupLevelDataFile(saveLoader.combinedDynamicRegistries().getCombinedRegistryManager(), saveLoader.saveProperties());
-            ApiServices apiServices = ApiServices.create(this.authenticationService, this.runDirectory);
-            ProfileComponent.method_72519(apiServices, this);
             ChunkLoadProgress chunkLoadProgress = ChunkLoadProgress.compose(clientChunkLoadProgress, LoggingChunkLoadProgress.withPlayer());
             this.server = MinecraftServer.startServer(
-                thread -> new IntegratedServer(thread, this, session, dataPackManager, saveLoader, apiServices, chunkLoadProgress)
+                thread -> new IntegratedServer(thread, this, session, dataPackManager, saveLoader, this.field_62106, chunkLoadProgress)
             );
             clientChunkLoadProgress.setChunkLoadMap(this.server.createChunkLoadMap(i));
             this.integratedServerRunning = true;
@@ -2125,9 +2134,28 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     public void joinWorld(ClientWorld world) {
         this.world = world;
         this.setWorld(world);
-        if (!this.integratedServerRunning) {
-            ApiServices apiServices = ApiServices.create(this.authenticationService, this.runDirectory);
-            ProfileComponent.method_72519(apiServices, this);
+    }
+
+    public void method_73360(Text text) {
+        boolean bl = this.isInSingleplayer();
+        ServerInfo serverInfo = this.getCurrentServerEntry();
+        if (this.world != null) {
+            this.world.disconnect(text);
+        }
+
+        if (bl) {
+            this.disconnectWithSavingScreen();
+        } else {
+            this.disconnectWithProgressScreen();
+        }
+
+        TitleScreen titleScreen = new TitleScreen();
+        if (bl) {
+            this.setScreen(titleScreen);
+        } else if (serverInfo != null && serverInfo.isRealm()) {
+            this.setScreen(new RealmsMainScreen(titleScreen));
+        } else {
+            this.setScreen(new MultiplayerScreen(titleScreen));
         }
     }
 
@@ -2162,7 +2190,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.disconnecting = true;
 
         try {
-            this.reset(disconnectionScreen);
+            this.setScreenAndRender(disconnectionScreen);
             if (this.world != null) {
                 if (integratedServer != null) {
                     Profiler profiler = Profilers.get();
@@ -2185,8 +2213,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         } finally {
             this.disconnecting = false;
         }
-
-        ProfileComponent.method_72521();
     }
 
     public void onDisconnected() {
@@ -2210,7 +2236,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.disconnecting = true;
 
         try {
-            this.reset(reconfigurationScreen);
+            this.setScreenAndRender(reconfigurationScreen);
             this.inGameHud.clear();
             this.world = null;
             this.setWorld(null);
@@ -2218,19 +2244,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         } finally {
             this.disconnecting = false;
         }
-
-        ProfileComponent.method_72521();
-    }
-
-    private void reset(Screen resettingScreen) {
-        Profiler profiler = Profilers.get();
-        profiler.push("forcedTick");
-        this.soundManager.stopAll();
-        this.setCameraEntity(null);
-        this.integratedServerConnection = null;
-        this.setScreen(resettingScreen);
-        this.render(false);
-        profiler.pop();
     }
 
     public void setScreenAndRender(Screen screen) {
@@ -2241,6 +2254,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     }
 
     private void setWorld(@Nullable ClientWorld world) {
+        this.soundManager.stopAll();
+        this.setCameraEntity(null);
+        this.integratedServerConnection = null;
         this.worldRenderer.setWorld(world);
         this.particleManager.setWorld(world);
         this.blockEntityRenderManager.setWorld(world);
@@ -2584,8 +2600,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    public MinecraftSessionService getSessionService() {
-        return this.sessionService;
+    public ApiServices method_73361() {
+        return this.field_62106;
     }
 
     public PlayerSkinProvider getSkinProvider() {
@@ -2829,15 +2845,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.getProfileKeys().fetchKeyPair();
     }
 
-    @Nullable
-    public SignatureVerifier getServicesSignatureVerifier() {
-        return SignatureVerifier.create(this.authenticationService.getServicesKeySet(), ServicesKeyType.PROFILE_KEY);
-    }
-
-    public boolean providesProfileKeys() {
-        return !this.authenticationService.getServicesKeySet().keys(ServicesKeyType.PROFILE_KEY).isEmpty();
-    }
-
     public GuiNavigationType getNavigationType() {
         return this.navigationType;
     }
@@ -2874,6 +2881,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.symlinkFinder;
     }
 
+    public class_11786 method_73362() {
+        return this.field_62107;
+    }
+
     private float getTargetMillisPerTick(float millis) {
         if (this.world != null) {
             TickManager tickManager = this.world.getTickManager();
@@ -2887,6 +2898,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public ItemModelManager getItemModelManager() {
         return this.itemModelManager;
+    }
+
+    public boolean method_73363() {
+        return (this.currentScreen == null || this.currentScreen.method_73339()) && !this.disconnecting;
     }
 
     @Nullable

@@ -7,7 +7,7 @@ import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class EndLightFlashManager {
-    private static final float field_62031 = 0.1F;
+    public static final int field_62214 = 30;
     private static final int INTERVAL = 600;
     private static final int MAX_START_TIME = 200;
     private static final int MIN_DURATION = 100;
@@ -58,8 +58,8 @@ public class EndLightFlashManager {
         return MathHelper.lerp(tickProgress, this.lastSkyFactor, this.nextSkyFactor);
     }
 
-    public boolean shouldPlayFlashSound() {
-        return this.nextSkyFactor > 0.1F && this.lastSkyFactor <= 0.1F;
+    public boolean method_73475() {
+        return this.nextSkyFactor > 0.0F && this.lastSkyFactor <= 0.0F;
     }
 }
 

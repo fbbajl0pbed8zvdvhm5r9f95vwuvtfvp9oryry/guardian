@@ -211,14 +211,6 @@ public class Item implements ToggleableFeature, ItemConvertible {
     }
 
     /**
-     * Processes the components applied to an item stack of this item.
-     * 
-     * <p>This is only used in vanilla to process player head component data.
-     */
-    public void postProcessComponents(ItemStack stack) {
-    }
-
-    /**
      * {@return whether a player can break a block while holding the item}
      * 
      * <p>This is to check whether the player can start breaking the block in the

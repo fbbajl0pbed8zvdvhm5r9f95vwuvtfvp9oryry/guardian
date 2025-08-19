@@ -1,6 +1,5 @@
 package net.minecraft.client.font;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -20,18 +19,8 @@ public interface Glyph {
         return 1.0F;
     }
 
-    @Environment(EnvType.CLIENT)
-    interface BakeableGlyph extends Glyph {
-        @Nullable
-        BakedGlyph bake(GlyphBaker baker);
-    }
-
-    @Environment(EnvType.CLIENT)
-    interface EmptyGlyph extends Glyph.BakeableGlyph {
-        @Override
-        default BakedGlyph bake(GlyphBaker baker) {
-            return EmptyBakedGlyph.INSTANCE;
-        }
+    static Glyph method_73329(float f) {
+        return () -> f;
     }
 }
 

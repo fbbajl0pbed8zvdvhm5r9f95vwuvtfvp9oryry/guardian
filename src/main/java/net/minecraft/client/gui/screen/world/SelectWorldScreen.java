@@ -1,17 +1,30 @@
 package net.minecraft.client.gui.screen.world;
 
 import com.mojang.logging.LogUtils;
+import java.io.IOException;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.class_528$class_11780;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
+import net.minecraft.client.gui.widget.GridWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.gui.widget.TextWidget;
+import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.resource.DataConfiguration;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
+import net.minecraft.util.path.PathUtil;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.gen.GeneratorOptions;
+import net.minecraft.world.gen.WorldPresets;
+import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.slf4j.Logger;
 
@@ -20,64 +33,129 @@ public class SelectWorldScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final GeneratorOptions DEBUG_GENERATOR_OPTIONS = new GeneratorOptions("test1".hashCode(), true, false);
     protected final Screen parent;
+    private final ThreePartsLayoutWidget field_62187 = new ThreePartsLayoutWidget(this, 8 + 9 + 8 + 20 + 4, 60);
     private ButtonWidget deleteButton;
     private ButtonWidget selectButton;
     private ButtonWidget editButton;
     private ButtonWidget recreateButton;
+    @Nullable
     protected TextFieldWidget searchBox;
+    @Nullable
     private WorldListWidget levelList;
 
-    public SelectWorldScreen(Screen parent) {
+    public SelectWorldScreen(Screen screen) {
         super(Text.translatable("selectWorld.title"));
-        this.parent = parent;
+        this.parent = screen;
     }
 
     @Override
     protected void init() {
-        this.searchBox = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 22, 200, 20, this.searchBox, Text.translatable("selectWorld.search"));
-        this.searchBox.setChangedListener(search -> this.levelList.setSearch(search));
-        this.addSelectableChild(this.searchBox);
-        this.levelList = this.addDrawableChild(
-            new WorldListWidget(this, this.client, this.width, this.height - 112, 48, 36, this.searchBox.getText(), this.levelList)
+        DirectionalLayoutWidget directionalLayoutWidget = this.field_62187.addHeader(DirectionalLayoutWidget.vertical().spacing(4));
+        directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
+        directionalLayoutWidget.add(new TextWidget(this.title, this.textRenderer));
+        DirectionalLayoutWidget directionalLayoutWidget2 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(4));
+        this.searchBox = directionalLayoutWidget2.add(
+            new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 22, 200, 20, this.searchBox, Text.translatable("selectWorld.search"))
         );
-        this.selectButton = this.addDrawableChild(
-            ButtonWidget.builder(LevelSummary.SELECT_WORLD_TEXT, button -> this.levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::play))
-                .dimensions(this.width / 2 - 154, this.height - 52, 150, 20)
-                .build()
+        this.searchBox.setChangedListener(string -> {
+            if (this.levelList != null) {
+                this.levelList.setSearch(string);
+            }
+        });
+        Consumer<WorldListWidget.WorldEntry> consumer = WorldListWidget.WorldEntry::play;
+        this.levelList = this.field_62187
+            .addBody(
+                new class_528$class_11780(this.client, this)
+                    .method_73456(this.width)
+                    .method_73461(this.field_62187.getContentHeight())
+                    .method_73458(this.searchBox.getText())
+                    .method_73457(this.levelList)
+                    .method_73459(this::worldSelected)
+                    .method_73462(consumer)
+                    .method_73460()
+            );
+        GridWidget gridWidget = this.field_62187.addFooter(new GridWidget().setColumnSpacing(8).setRowSpacing(4));
+        gridWidget.getMainPositioner().alignHorizontalCenter();
+        GridWidget.Adder adder = gridWidget.createAdder(4);
+        this.selectButton = adder.add(
+            ButtonWidget.builder(LevelSummary.SELECT_WORLD_TEXT, buttonWidget -> this.levelList.getSelectedAsOptional().ifPresent(consumer)).build(), 2
         );
-        this.addDrawableChild(
-            ButtonWidget.builder(Text.translatable("selectWorld.create"), button -> CreateWorldScreen.show(this.client, this))
-                .dimensions(this.width / 2 + 4, this.height - 52, 150, 20)
-                .build()
+        adder.add(
+            ButtonWidget.builder(Text.translatable("selectWorld.create"), button -> CreateWorldScreen.show(this.client, this.levelList::method_73451)).build(),
+            2
         );
-        this.editButton = this.addDrawableChild(
+        this.editButton = adder.add(
             ButtonWidget.builder(
                     Text.translatable("selectWorld.edit"), button -> this.levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::edit)
                 )
-                .dimensions(this.width / 2 - 154, this.height - 28, 72, 20)
+                .width(71)
                 .build()
         );
-        this.deleteButton = this.addDrawableChild(
+        this.deleteButton = adder.add(
             ButtonWidget.builder(
                     Text.translatable("selectWorld.delete"),
                     button -> this.levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::deleteIfConfirmed)
                 )
-                .dimensions(this.width / 2 - 76, this.height - 28, 72, 20)
+                .width(71)
                 .build()
         );
-        this.recreateButton = this.addDrawableChild(
+        this.recreateButton = adder.add(
             ButtonWidget.builder(
                     Text.translatable("selectWorld.recreate"), button -> this.levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::recreate)
                 )
-                .dimensions(this.width / 2 + 4, this.height - 28, 72, 20)
+                .width(71)
                 .build()
         );
-        this.addDrawableChild(
-            ButtonWidget.builder(ScreenTexts.BACK, button -> this.client.setScreen(this.parent))
-                .dimensions(this.width / 2 + 82, this.height - 28, 72, 20)
-                .build()
-        );
+        adder.add(ButtonWidget.builder(ScreenTexts.BACK, button -> this.client.setScreen(this.parent)).width(71).build());
+        this.field_62187.forEachChild(element -> {
+            ClickableWidget var10000 = this.addDrawableChild(element);
+        });
+        this.refreshWidgetPositions();
         this.worldSelected(null);
+    }
+
+    private ButtonWidget method_73450() {
+        return ButtonWidget.builder(
+                Text.literal("DEBUG recreate"),
+                buttonWidget -> {
+                    try {
+                        String string = "DEBUG world";
+                        if (!this.levelList.children().isEmpty()) {
+                            WorldListWidget.Entry entry = this.levelList.children().getFirst();
+                            if (entry instanceof WorldListWidget.WorldEntry worldEntry && worldEntry.getLevelDisplayName().equals("DEBUG world")) {
+                                worldEntry.delete();
+                            }
+                        }
+
+                        LevelInfo levelInfo = new LevelInfo(
+                            "DEBUG world",
+                            GameMode.SPECTATOR,
+                            false,
+                            Difficulty.NORMAL,
+                            true,
+                            new GameRules(DataConfiguration.SAFE_MODE.enabledFeatures()),
+                            DataConfiguration.SAFE_MODE
+                        );
+                        String string2 = PathUtil.getNextUniqueName(this.client.getLevelStorage().getSavesDirectory(), "DEBUG world", "");
+                        this.client
+                            .createIntegratedServerLoader()
+                            .createAndStart(string2, levelInfo, DEBUG_GENERATOR_OPTIONS, WorldPresets::createDemoOptions, this);
+                    } catch (IOException iOException) {
+                        LOGGER.error("Failed to recreate the debug world", iOException);
+                    }
+                }
+            )
+            .width(72)
+            .build();
+    }
+
+    @Override
+    protected void refreshWidgetPositions() {
+        if (this.levelList != null) {
+            this.levelList.position(this.width, this.field_62187);
+        }
+
+        this.field_62187.refreshPositions();
     }
 
     @Override
@@ -88,13 +166,6 @@ public class SelectWorldScreen extends Screen {
     @Override
     public void close() {
         this.client.setScreen(this.parent);
-    }
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        super.render(context, mouseX, mouseY, deltaTicks);
-        this.searchBox.render(context, mouseX, mouseY, deltaTicks);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 8, Colors.WHITE);
     }
 
     public void worldSelected(@Nullable LevelSummary levelSummary) {

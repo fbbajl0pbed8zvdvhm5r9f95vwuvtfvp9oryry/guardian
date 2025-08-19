@@ -26,14 +26,15 @@ public class TridentRiptideFeatureRenderer extends FeatureRenderer<PlayerEntityR
         MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
     ) {
         if (playerEntityRenderState.usingRiptide) {
-            entityRenderCommandQueue.pushModel(
+            entityRenderCommandQueue.method_73489(
                 this.model,
                 playerEntityRenderState,
                 matrixStack,
                 this.model.getLayer(TEXTURE),
                 i,
                 OverlayTexture.DEFAULT_UV,
-                playerEntityRenderState.outlineColor
+                playerEntityRenderState.outlineColor,
+                null
             );
         }
     }

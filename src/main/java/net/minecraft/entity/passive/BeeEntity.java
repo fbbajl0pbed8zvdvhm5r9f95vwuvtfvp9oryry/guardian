@@ -360,7 +360,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     }
 
     public static boolean isNightOrRaining(World world) {
-        return world.getDimension().hasSkyLight() && (world.isNight() || world.isRaining());
+        return world.getDimension().hasSkyLight() && world.getRegistryKey() != World.END && (world.isNight() || world.isRaining());
     }
 
     public void setCannotEnterHiveTicks(int cannotEnterHiveTicks) {

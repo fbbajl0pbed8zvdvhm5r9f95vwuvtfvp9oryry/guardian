@@ -46,7 +46,9 @@ public abstract class StuckObjectsFeatureRenderer<M extends PlayerEntityModel, S
         float j = (float)(Math.atan2(directionX, g) * 180.0F / (float)Math.PI);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(h - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(j));
-        entityRenderCommandQueue.pushModel(this.model, this.field_61808, matrixStack, this.model.getLayer(this.texture), light, OverlayTexture.DEFAULT_UV, i);
+        entityRenderCommandQueue.method_73489(
+            this.model, this.field_61808, matrixStack, this.model.getLayer(this.texture), light, OverlayTexture.DEFAULT_UV, i, null
+        );
     }
 
     public void render(

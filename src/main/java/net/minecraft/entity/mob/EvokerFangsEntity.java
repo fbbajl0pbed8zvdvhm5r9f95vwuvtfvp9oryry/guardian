@@ -46,12 +46,12 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     }
 
     public void setOwner(@Nullable LivingEntity owner) {
-        this.owner = owner != null ? new LazyEntityReference<>(owner) : null;
+        this.owner = LazyEntityReference.method_73299(owner);
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        return LazyEntityReference.resolve(this.owner, this.getEntityWorld(), LivingEntity.class);
+        return LazyEntityReference.method_73301(this.owner, this.getEntityWorld());
     }
 
     @Override

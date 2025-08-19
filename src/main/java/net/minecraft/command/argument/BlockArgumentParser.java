@@ -48,7 +48,7 @@ public class BlockArgumentParser {
         (block, property, value) -> Text.stringifiedTranslatable("argument.block.property.invalid", block, value, property)
     );
     public static final Dynamic2CommandExceptionType EMPTY_PROPERTY_EXCEPTION = new Dynamic2CommandExceptionType(
-        (block, property) -> Text.stringifiedTranslatable("argument.block.property.novalue", block, property)
+        (object, object2) -> Text.stringifiedTranslatable("argument.block.property.novalue", object2, object)
     );
     public static final SimpleCommandExceptionType UNCLOSED_PROPERTIES_EXCEPTION = new SimpleCommandExceptionType(
         Text.translatable("argument.block.property.unclosed")

@@ -186,7 +186,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
 
         if (this.world instanceof ServerWorld serverWorld && this.creakingPuppet.right().isPresent()) {
             UUID uUID = this.creakingPuppet.right().get();
-            if (serverWorld.getEntity(uUID) instanceof CreakingEntity creakingEntity2) {
+            if (serverWorld.method_66347(uUID) instanceof CreakingEntity creakingEntity2) {
                 this.setCreakingPuppet(creakingEntity2);
                 return Optional.of(creakingEntity2);
             } else {

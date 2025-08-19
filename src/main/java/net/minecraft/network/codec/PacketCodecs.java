@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -43,6 +42,7 @@ import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.LenientJsonParser;
+import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.collection.IndexedIterable;
 import net.minecraft.util.math.ColorHelper;
@@ -368,21 +368,10 @@ public interface PacketCodecs {
             }
         }
     };
-    PacketCodec<ByteBuf, GameProfile> GAME_PROFILE = new PacketCodec<ByteBuf, GameProfile>() {
-        public GameProfile decode(ByteBuf byteBuf) {
-            UUID uUID = Uuids.PACKET_CODEC.decode(byteBuf);
-            String string = StringEncoding.decode(byteBuf, 16);
-            GameProfile gameProfile = new GameProfile(uUID, string);
-            gameProfile.getProperties().putAll(PacketCodecs.PROPERTY_MAP.decode(byteBuf));
-            return gameProfile;
-        }
-
-        public void encode(ByteBuf byteBuf, GameProfile gameProfile) {
-            Uuids.PACKET_CODEC.encode(byteBuf, gameProfile.getId());
-            StringEncoding.encode(byteBuf, gameProfile.getName(), 16);
-            PacketCodecs.PROPERTY_MAP.encode(byteBuf, gameProfile.getProperties());
-        }
-    };
+    PacketCodec<ByteBuf, String> field_62276 = string(16);
+    PacketCodec<ByteBuf, GameProfile> GAME_PROFILE = PacketCodec.tuple(
+        Uuids.PACKET_CODEC, GameProfile::getId, field_62276, GameProfile::getName, PROPERTY_MAP, GameProfile::getProperties, Util::method_73261
+    );
     PacketCodec<ByteBuf, Integer> RGB = new PacketCodec<ByteBuf, Integer>() {
         public Integer decode(ByteBuf byteBuf) {
             return ColorHelper.getArgb(byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF);

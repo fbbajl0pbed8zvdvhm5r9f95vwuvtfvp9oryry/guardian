@@ -134,6 +134,11 @@ public class MathHelper {
         return value > i ? i + 1 : i;
     }
 
+    public static long method_73296(double d) {
+        long l = (long)d;
+        return d > l ? l + 1L : l;
+    }
+
     public static int clamp(int value, int min, int max) {
         return Math.min(Math.max(value, min), max);
     }
@@ -167,15 +172,7 @@ public class MathHelper {
     }
 
     public static double absMax(double a, double b) {
-        if (a < 0.0) {
-            a = -a;
-        }
-
-        if (b < 0.0) {
-            b = -b;
-        }
-
-        return Math.max(a, b);
+        return Math.max(Math.abs(a), Math.abs(b));
     }
 
     public static int floorDiv(int dividend, int divisor) {

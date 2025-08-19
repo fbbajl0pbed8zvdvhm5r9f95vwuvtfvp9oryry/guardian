@@ -1,5 +1,7 @@
 package net.minecraft.network.state;
 
+import net.minecraft.class_11751;
+import net.minecraft.class_11752;
 import net.minecraft.network.NetworkPhase;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ClientConfigurationPacketListener;
@@ -48,6 +50,7 @@ public class ConfigurationStates {
             .add(CommonPackets.RESOURCE_PACK, ResourcePackStatusC2SPacket.CODEC)
             .add(ConfigPackets.SELECT_KNOWN_PACKS_C2S, SelectKnownPacksC2SPacket.CODEC)
             .add(CommonPackets.CUSTOM_CLICK_ACTION, CustomClickActionC2SPacket.CODEC)
+            .add(ConfigPackets.ACCEPT_CODE_OF_CONDUCT, class_11752.field_62061)
     );
     public static final NetworkState<ServerConfigurationPacketListener> C2S = C2S_FACTORY.bind(PacketByteBuf::new);
     public static final NetworkStateFactory<ClientConfigurationPacketListener, PacketByteBuf> S2C_FACTORY = NetworkStateBuilder.s2c(
@@ -71,6 +74,7 @@ public class ConfigurationStates {
             .add(CommonPackets.SERVER_LINKS, ServerLinksS2CPacket.CODEC)
             .add(CommonPackets.CLEAR_DIALOG, ClearDialogS2CPacket.CODEC)
             .add(CommonPackets.SHOW_DIALOG, ShowDialogS2CPacket.CODEC)
+            .add(ConfigPackets.CODE_OF_CONDUCT, class_11751.field_62057)
     );
     public static final NetworkState<ClientConfigurationPacketListener> S2C = S2C_FACTORY.bind(PacketByteBuf::new);
 }

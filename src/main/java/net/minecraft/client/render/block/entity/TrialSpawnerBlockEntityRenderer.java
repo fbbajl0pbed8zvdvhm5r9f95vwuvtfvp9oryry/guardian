@@ -1,12 +1,14 @@
 package net.minecraft.client.render.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.TrialSpawnerBlockEntity;
 import net.minecraft.block.spawner.TrialSpawnerData;
 import net.minecraft.block.spawner.TrialSpawnerLogic;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
@@ -24,10 +26,11 @@ public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<Tria
         TrialSpawnerBlockEntity trialSpawnerBlockEntity,
         float f,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
         int i,
         int j,
-        Vec3d vec3d
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         World world = trialSpawnerBlockEntity.getWorld();
         if (world != null) {
@@ -38,7 +41,7 @@ public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<Tria
                 MobSpawnerBlockEntityRenderer.render(
                     f,
                     matrixStack,
-                    vertexConsumerProvider,
+                    entityRenderCommandQueue,
                     entity,
                     this.entityRenderDispatcher,
                     trialSpawnerData.getLastDisplayEntityRotation(),

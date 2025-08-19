@@ -2,6 +2,7 @@ package net.minecraft.client.render.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11786;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
@@ -27,7 +28,8 @@ public interface BlockEntityRendererFactory<T extends BlockEntity> {
         EntityRenderManager entityRenderDispatcher,
         LoadedEntityModels loadedEntityModels,
         TextRenderer textRenderer,
-        SpriteHolder materials
+        SpriteHolder materials,
+        class_11786 playerSkinRenderCache
     ) {
         public ModelPart getLayerModelPart(EntityModelLayer modelLayer) {
             return this.loadedEntityModels.getModelPart(modelLayer);

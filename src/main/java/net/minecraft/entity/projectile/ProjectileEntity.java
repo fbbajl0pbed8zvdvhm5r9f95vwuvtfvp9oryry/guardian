@@ -55,13 +55,13 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     }
 
     public void setOwner(@Nullable Entity owner) {
-        this.setOwner(owner != null ? new LazyEntityReference<>(owner) : null);
+        this.setOwner(LazyEntityReference.method_73299(owner));
     }
 
     @Nullable
     @Override
     public Entity getOwner() {
-        return LazyEntityReference.resolve(this.owner, this.getEntityWorld(), Entity.class);
+        return LazyEntityReference.method_73297(this.owner, this.getEntityWorld());
     }
 
     /**
@@ -273,7 +273,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
             Entity entity = entityHitResult.getEntity();
             ProjectileDeflection projectileDeflection = entity.getProjectileDeflection(this);
             if (projectileDeflection != ProjectileDeflection.NONE) {
-                if (entity != this.lastDeflectedEntity && this.deflect(projectileDeflection, entity, this.getOwner(), false)) {
+                if (entity != this.lastDeflectedEntity && this.deflect(projectileDeflection, entity, this.owner, false)) {
                     this.lastDeflectedEntity = entity;
                 }
 
@@ -281,7 +281,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
             }
         } else if (this.deflectsAgainstWorldBorder() && hitResult instanceof BlockHitResult blockHitResult && blockHitResult.isAgainstWorldBorder()) {
             ProjectileDeflection projectileDeflection2 = ProjectileDeflection.SIMPLE;
-            if (this.deflect(projectileDeflection2, null, this.getOwner(), false)) {
+            if (this.deflect(projectileDeflection2, null, this.owner, false)) {
                 this.setVelocity(this.getVelocity().multiply(0.2));
                 return projectileDeflection2;
             }
@@ -295,17 +295,19 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
         return false;
     }
 
-    public boolean deflect(ProjectileDeflection deflection, @Nullable Entity deflector, @Nullable Entity owner, boolean fromAttack) {
+    public boolean deflect(
+        ProjectileDeflection deflection, @Nullable Entity deflector, @Nullable LazyEntityReference<Entity> lazyEntityReference, boolean fromAttack
+    ) {
         deflection.deflect(this, deflector, this.random);
         if (!this.getEntityWorld().isClient()) {
-            this.setOwner(owner);
-            this.onDeflected(deflector, fromAttack);
+            this.setOwner(lazyEntityReference);
+            this.onDeflected(fromAttack);
         }
 
         return true;
     }
 
-    protected void onDeflected(@Nullable Entity deflector, boolean fromAttack) {
+    protected void onDeflected(boolean bl) {
     }
 
     protected void onBroken(Item item) {
@@ -317,7 +319,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
             EntityHitResult entityHitResult = (EntityHitResult)hitResult;
             Entity entity = entityHitResult.getEntity();
             if (entity.getType().isIn(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof ProjectileEntity projectileEntity) {
-                projectileEntity.deflect(ProjectileDeflection.REDIRECTED, this.getOwner(), this.getOwner(), true);
+                projectileEntity.deflect(ProjectileDeflection.REDIRECTED, this.getOwner(), this.owner, true);
             }
 
             this.onEntityHit(entityHitResult);

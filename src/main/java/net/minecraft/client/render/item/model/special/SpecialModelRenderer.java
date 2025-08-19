@@ -5,7 +5,8 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.class_11786;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
@@ -19,7 +20,7 @@ public interface SpecialModelRenderer<T> {
         @Nullable T data,
         ItemDisplayContext displayContext,
         MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int light,
         int overlay,
         boolean glint
@@ -36,8 +37,11 @@ public interface SpecialModelRenderer<T> {
 
         SpriteHolder materials();
 
+        class_11786 playerSkinRenderCache();
+
         @Environment(EnvType.CLIENT)
-        record class_11696(LoadedEntityModels entityModelSet, SpriteHolder materials) implements SpecialModelRenderer.BakeContext {
+        record class_11696(LoadedEntityModels entityModelSet, SpriteHolder materials, class_11786 playerSkinRenderCache)
+            implements SpecialModelRenderer.BakeContext {
         }
     }
 

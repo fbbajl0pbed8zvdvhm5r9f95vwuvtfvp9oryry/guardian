@@ -33,14 +33,13 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11767;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.BakedGlyph;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.MappableRingBuffer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.ScreenRect;
-import net.minecraft.client.gui.render.state.GlyphEffectGuiElementRenderState;
 import net.minecraft.client.gui.render.state.GlyphGuiElementRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.ItemGuiElementRenderState;
@@ -54,6 +53,8 @@ import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.EntityRenderDispatcher;
 import net.minecraft.client.render.item.KeyedItemRenderState;
 import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.BufferAllocator;
@@ -100,6 +101,8 @@ public class GuiRenderer implements AutoCloseable {
     private final ProjectionMatrix2 guiProjectionMatrix = new ProjectionMatrix2("gui", 1000.0F, 11000.0F, true);
     private final ProjectionMatrix2 itemsProjectionMatrix = new ProjectionMatrix2("items", -1000.0F, 1000.0F, true);
     private final VertexConsumerProvider.Immediate vertexConsumers;
+    private final EntityRenderCommandQueue field_62147;
+    private final EntityRenderDispatcher field_62148;
     private final Map<Class<? extends SpecialGuiElementRenderState>, SpecialGuiElementRenderer<?>> specialElementRenderers;
     @Nullable
     private GpuTexture itemAtlasTexture;
@@ -122,12 +125,20 @@ public class GuiRenderer implements AutoCloseable {
     @Nullable
     private BufferBuilder buffer = null;
 
-    public GuiRenderer(GuiRenderState state, VertexConsumerProvider.Immediate vertexConsumers, List<SpecialGuiElementRenderer<?>> specialElementRenderers) {
+    public GuiRenderer(
+        GuiRenderState state,
+        VertexConsumerProvider.Immediate vertexConsumers,
+        EntityRenderCommandQueue entityRenderCommandQueue,
+        EntityRenderDispatcher entityRenderDispatcher,
+        List<SpecialGuiElementRenderer<?>> list
+    ) {
         this.state = state;
         this.vertexConsumers = vertexConsumers;
+        this.field_62147 = entityRenderCommandQueue;
+        this.field_62148 = entityRenderDispatcher;
         Builder<Class<? extends SpecialGuiElementRenderState>, SpecialGuiElementRenderer<?>> builder = ImmutableMap.builder();
 
-        for (SpecialGuiElementRenderer<?> specialGuiElementRenderer : specialElementRenderers) {
+        for (SpecialGuiElementRenderer<?> specialGuiElementRenderer : list) {
             builder.put((Class<? extends SpecialGuiElementRenderState>)specialGuiElementRenderer.getElementClass(), specialGuiElementRenderer);
         }
 
@@ -282,16 +293,18 @@ public class GuiRenderer implements AutoCloseable {
             final ScreenRect screenRect = state.clipBounds;
             state.prepare().draw(new TextRenderer.GlyphDrawer() {
                 @Override
-                public void drawGlyph(BakedGlyph.DrawnGlyph glyph) {
-                    if (glyph.glyph().getTexture() != null) {
-                        GuiRenderer.this.state.addPreparedTextElement(new GlyphGuiElementRenderState(matrix3x2f, glyph, screenRect));
-                    }
+                public void drawGlyph(class_11767 glyph) {
+                    this.method_73409(glyph);
                 }
 
                 @Override
-                public void drawRectangle(BakedGlyph bakedGlyph, BakedGlyph.Rectangle rect) {
-                    if (bakedGlyph.getTexture() != null) {
-                        GuiRenderer.this.state.addPreparedTextElement(new GlyphEffectGuiElementRenderState(matrix3x2f, bakedGlyph, rect, screenRect));
+                public void drawRectangle(class_11767 bakedGlyph) {
+                    this.method_73409(bakedGlyph);
+                }
+
+                private void method_73409(class_11767 lvt1) {
+                    if (lvt1.textureView() != null) {
+                        GuiRenderer.this.state.addPreparedTextElement(new GlyphGuiElementRenderState(matrix3x2f, lvt1, screenRect));
                     }
                 }
             });
@@ -407,7 +420,8 @@ public class GuiRenderer implements AutoCloseable {
         }
 
         RenderSystem.enableScissorForRenderTypeDraws(x, this.itemAtlasTexture.getHeight(0) - y - scale, scale, scale);
-        state.render(matrices, this.vertexConsumers, 15728880, OverlayTexture.DEFAULT_UV);
+        state.render(matrices, this.field_62147, 15728880, OverlayTexture.DEFAULT_UV);
+        this.field_62148.render();
         this.vertexConsumers.draw();
         RenderSystem.disableScissorForRenderTypeDraws();
         matrices.pop();

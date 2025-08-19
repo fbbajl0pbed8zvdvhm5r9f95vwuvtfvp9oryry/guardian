@@ -49,7 +49,7 @@ public class TntMinecartEntityRenderer extends AbstractMinecartEntityRenderer<Tn
             j = OverlayTexture.DEFAULT_UV;
         }
 
-        entityRenderCommandQueue.pushBlock(matrices, state, i, j);
+        entityRenderCommandQueue.method_73481(matrices, state, i, j);
     }
 
     public TntMinecartEntityRenderState createRenderState() {

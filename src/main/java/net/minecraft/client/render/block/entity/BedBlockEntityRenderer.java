@@ -1,6 +1,7 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -18,8 +19,8 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -27,6 +28,7 @@ import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Unit;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
@@ -88,7 +90,14 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
     }
 
     public void render(
-        BedBlockEntity bedBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+        BedBlockEntity bedBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         World world = bedBlockEntity.getWorld();
         if (world != null) {
@@ -107,37 +116,49 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
             int k = propertySource.apply(new LightmapCoordinatesRetriever<>()).get(i);
             this.renderPart(
                 matrixStack,
-                vertexConsumerProvider,
+                entityRenderCommandQueue,
                 blockState.get(BedBlock.PART) == BedPart.HEAD ? this.bedHead : this.bedFoot,
                 blockState.get(BedBlock.FACING),
                 spriteIdentifier,
                 k,
                 j,
-                false
+                false,
+                record
             );
         }
     }
 
-    public void renderAsItem(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, SpriteIdentifier textureId) {
-        this.renderPart(matrices, vertexConsumers, this.bedHead, Direction.SOUTH, textureId, light, overlay, false);
-        this.renderPart(matrices, vertexConsumers, this.bedFoot, Direction.SOUTH, textureId, light, overlay, true);
+    public void renderAsItem(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, SpriteIdentifier textureId) {
+        this.renderPart(matrices, entityRenderCommandQueue, this.bedHead, Direction.SOUTH, textureId, light, overlay, false, null);
+        this.renderPart(matrices, entityRenderCommandQueue, this.bedFoot, Direction.SOUTH, textureId, light, overlay, true, null);
     }
 
     private void renderPart(
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumerProvider,
+        MatrixStack matrixStack,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         Model.SinglePartModel singlePartModel,
         Direction direction,
-        SpriteIdentifier sprite,
+        SpriteIdentifier spriteIdentifier,
         int light,
         int overlay,
-        boolean isFoot
+        boolean isFoot,
+        @Nullable ModelCommandRenderer.class_11792 record
     ) {
-        matrices.push();
-        setTransforms(matrices, isFoot, direction);
-        VertexConsumer vertexConsumer = sprite.getVertexConsumer(this.field_61780, vertexConsumerProvider, RenderLayer::getEntitySolid);
-        singlePartModel.render(matrices, vertexConsumer, light, overlay);
-        matrices.pop();
+        matrixStack.push();
+        setTransforms(matrixStack, isFoot, direction);
+        entityRenderCommandQueue.method_73490(
+            singlePartModel,
+            Unit.INSTANCE,
+            matrixStack,
+            spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid),
+            light,
+            overlay,
+            -1,
+            this.field_61780.getSprite(spriteIdentifier),
+            0,
+            record
+        );
+        matrixStack.pop();
     }
 
     private static void setTransforms(MatrixStack matrices, boolean isFoot, Direction direction) {

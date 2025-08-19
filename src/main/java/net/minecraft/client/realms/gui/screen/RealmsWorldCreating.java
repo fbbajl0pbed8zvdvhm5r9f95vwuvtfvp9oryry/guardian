@@ -41,7 +41,7 @@ public class RealmsWorldCreating {
     ) {
         CreateWorldScreen.show(
             client,
-            parent,
+            () -> client.setScreen(parent),
             (screen, dynamicRegistries, levelProperties, dataPackTempDir) -> {
                 Path path;
                 try {

@@ -1,12 +1,13 @@
 package net.minecraft.client.render.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.spawner.MobSpawnerLogic;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -24,7 +25,14 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
     }
 
     public void render(
-        MobSpawnerBlockEntity mobSpawnerBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+        MobSpawnerBlockEntity mobSpawnerBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         World world = mobSpawnerBlockEntity.getWorld();
         if (world != null) {
@@ -34,7 +42,7 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
                 render(
                     f,
                     matrixStack,
-                    vertexConsumerProvider,
+                    entityRenderCommandQueue,
                     entity,
                     this.entityRenderDispatcher,
                     mobSpawnerLogic.getLastRotation(),
@@ -47,7 +55,7 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
     public static void render(
         float tickProgress,
         MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         Entity entity,
         EntityRenderManager entityRenderManager,
         double d,
@@ -67,7 +75,7 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-30.0F));
         matrices.scale(f, f, f);
         EntityRenderState entityRenderState = entityRenderManager.getAndUpdateRenderState(entity, tickProgress);
-        entityRenderManager.render(entityRenderState, 0.0, 0.0, 0.0, matrices, MinecraftClient.getInstance().gameRenderer.getEntityRenderCommandQueue());
+        entityRenderManager.render(entityRenderState, 0.0, 0.0, 0.0, matrices, entityRenderCommandQueue);
         matrices.pop();
     }
 }

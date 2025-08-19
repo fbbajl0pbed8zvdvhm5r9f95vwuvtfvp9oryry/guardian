@@ -28,8 +28,8 @@ import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
@@ -134,20 +134,21 @@ public class CopperGolemBrain {
     }
 
     private static MoveItemsTask.InteractionCallback createInteractionCallback(CopperGolemState state, @Nullable SoundEvent soundEvent) {
-        return (entity, storage, interactionTicks) -> {
-            if (storage.blockEntity() instanceof ChestBlockEntity chestBlockEntity && entity instanceof CopperGolemEntity copperGolemEntity) {
+        return (pathAwareEntity, storage, interactionTicks) -> {
+            if (pathAwareEntity instanceof CopperGolemEntity copperGolemEntity) {
+                Inventory inventory = storage.inventory();
                 if (interactionTicks == 1) {
-                    chestBlockEntity.onOpen(copperGolemEntity);
+                    inventory.onOpen(copperGolemEntity);
                     copperGolemEntity.setTargetContainerPos(storage.pos());
                     copperGolemEntity.setState(state);
                 }
 
                 if (interactionTicks == 9 && soundEvent != null) {
-                    copperGolemEntity.getEntityWorld().playSound(null, copperGolemEntity.getBlockPos(), soundEvent, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                    copperGolemEntity.playSoundIfNotSilent(soundEvent);
                 }
 
                 if (interactionTicks == 60) {
-                    chestBlockEntity.onClose(copperGolemEntity);
+                    inventory.onClose(copperGolemEntity);
                     copperGolemEntity.resetTargetContainerPos();
                 }
             }

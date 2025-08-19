@@ -311,8 +311,8 @@ public record PackVersion(int major, int minor) implements Comparable<PackVersio
             if (i < min || i > max) {
                 return "Pack declared support for versions " + min + " to " + max + " but declared main format is " + i;
             } else {
-                return i < 16
-                    ? "Multi-version packs cannot support minimum version of less than 16, since this will leave versions in range unable to load pack."
+                return i < 15
+                    ? "Multi-version packs cannot support minimum version of less than 15, since this will leave versions in range unable to load pack."
                     : null;
             }
         }

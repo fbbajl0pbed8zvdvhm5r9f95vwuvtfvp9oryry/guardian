@@ -21,18 +21,19 @@ public abstract class EnergySwirlOverlayFeatureRenderer<S extends EntityRenderSt
         if (this.shouldRender(state)) {
             float f = state.age;
             M entityModel = this.getEnergySwirlModel();
-            queue.pushModel(
-                entityModel,
-                state,
-                matrices,
-                RenderLayer.getEnergySwirl(this.getEnergySwirlTexture(), this.getEnergySwirlX(f) % 1.0F, f * 0.01F % 1.0F),
-                light,
-                OverlayTexture.DEFAULT_UV,
-                -8355712,
-                null,
-                state.outlineColor,
-                1
-            );
+            queue.method_73529(1)
+                .method_73490(
+                    entityModel,
+                    state,
+                    matrices,
+                    RenderLayer.getEnergySwirl(this.getEnergySwirlTexture(), this.getEnergySwirlX(f) % 1.0F, f * 0.01F % 1.0F),
+                    light,
+                    OverlayTexture.DEFAULT_UV,
+                    -8355712,
+                    null,
+                    state.outlineColor,
+                    null
+                );
         }
     }
 

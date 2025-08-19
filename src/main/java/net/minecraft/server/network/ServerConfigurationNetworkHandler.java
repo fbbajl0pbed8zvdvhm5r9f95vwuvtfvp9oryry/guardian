@@ -3,10 +3,14 @@ package net.minecraft.server.network;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import javax.annotation.Nullable;
+import net.minecraft.class_11752;
+import net.minecraft.class_11754;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.NetworkThreadUtils;
@@ -103,6 +107,22 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     }
 
     private void queueSendResourcePackTask() {
+        Map<String, String> map = this.server.method_73282();
+        if (!map.isEmpty()) {
+            this.tasks.add(new class_11754(() -> {
+                String string = map.get(this.syncedOptions.language().toLowerCase(Locale.ROOT));
+                if (string == null) {
+                    string = map.get("en_us");
+                }
+
+                if (string == null) {
+                    string = map.values().iterator().next();
+                }
+
+                return string;
+            }));
+        }
+
         this.server.getResourcePackProperties().ifPresent(properties -> this.tasks.add(new SendResourcePackTask(properties)));
     }
 
@@ -128,6 +148,11 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
 
         this.synchronizedRegistriesTask.onSelectKnownPacks(packet.knownPacks(), this::sendPacket);
         this.onTaskFinished(SynchronizeRegistriesTask.KEY);
+    }
+
+    @Override
+    public void method_73259(class_11752 record) {
+        this.onTaskFinished(class_11754.field_62064);
     }
 
     @Override

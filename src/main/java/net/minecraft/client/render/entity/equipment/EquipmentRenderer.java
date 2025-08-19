@@ -76,13 +76,11 @@ public class EquipmentRenderer {
                     Identifier identifier2 = layer.usePlayerTexture() && identifier != null
                         ? identifier
                         : this.layerTextures.apply(new EquipmentRenderer.LayerTextureKey(layerType, layer));
-                    entityRenderCommandQueue.pushModel(
-                        model, object, matrixStack, RenderLayer.getArmorCutoutNoCull(identifier2), i, OverlayTexture.DEFAULT_UV, n, null, j, m++
-                    );
+                    entityRenderCommandQueue.method_73529(m++)
+                        .method_73490(model, object, matrixStack, RenderLayer.getArmorCutoutNoCull(identifier2), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
                     if (bl) {
-                        entityRenderCommandQueue.pushModel(
-                            model, object, matrixStack, RenderLayer.getArmorEntityGlint(), i, OverlayTexture.DEFAULT_UV, n, null, j, m++
-                        );
+                        entityRenderCommandQueue.method_73529(m++)
+                            .method_73490(model, object, matrixStack, RenderLayer.getArmorEntityGlint(), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
                     }
 
                     bl = false;
@@ -93,7 +91,8 @@ public class EquipmentRenderer {
             if (armorTrim != null) {
                 Sprite sprite = this.trimSprites.apply(new EquipmentRenderer.TrimSpriteKey(armorTrim, layerType, assetKey));
                 RenderLayer renderLayer = TexturedRenderLayers.getArmorTrims(armorTrim.pattern().value().decal());
-                entityRenderCommandQueue.pushModel(model, object, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, -1, sprite, j, m++);
+                entityRenderCommandQueue.method_73529(m++)
+                    .method_73490(model, object, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, -1, sprite, j, null);
             }
         }
     }

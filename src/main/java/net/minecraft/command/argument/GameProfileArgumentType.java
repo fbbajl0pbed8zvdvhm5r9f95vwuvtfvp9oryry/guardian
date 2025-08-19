@@ -60,7 +60,7 @@ public class GameProfileArgumentType implements ArgumentType<GameProfileArgument
 
             String string = reader.getString().substring(i, reader.getCursor());
             return source -> {
-                Optional<PlayerConfigEntry> optional = source.getServer().getNameToIdCache().findByName(string);
+                Optional<PlayerConfigEntry> optional = source.getServer().method_73550().nameToIdCache().findByName(string);
                 return Collections.singleton(optional.orElseThrow(UNKNOWN_PLAYER_EXCEPTION::create));
             };
         }

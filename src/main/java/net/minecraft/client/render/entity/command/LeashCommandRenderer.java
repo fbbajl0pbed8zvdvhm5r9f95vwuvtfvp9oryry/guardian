@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity.command;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11788;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -15,8 +16,8 @@ public class LeashCommandRenderer {
     private static final int field_61845 = 24;
     private static final float field_61846 = 0.05F;
 
-    public void render(BatchingEntityRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers) {
-        for (BatchingEntityRenderCommandQueue.LeashCommand leashCommand : queue.leashCommands()) {
+    public void render(class_11788 queue, VertexConsumerProvider.Immediate vertexConsumers) {
+        for (BatchingEntityRenderCommandQueue.LeashCommand leashCommand : queue.method_73517()) {
             render(leashCommand.pose(), vertexConsumers, leashCommand.leashState());
         }
     }

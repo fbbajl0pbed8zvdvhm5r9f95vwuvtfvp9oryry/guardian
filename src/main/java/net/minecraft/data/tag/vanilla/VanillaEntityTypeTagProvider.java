@@ -223,7 +223,6 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
             );
         this.builder(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)
             .add(EntityType.PLAYER)
-            .add(EntityType.GUARDIAN)
             .add(EntityType.ELDER_GUARDIAN)
             .add(EntityType.COD)
             .add(EntityType.PUFFERFISH)

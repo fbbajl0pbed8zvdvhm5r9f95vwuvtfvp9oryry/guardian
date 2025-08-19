@@ -1,12 +1,15 @@
 package net.minecraft.client.render.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BrushableBlockEntity;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
@@ -17,14 +20,21 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class BrushableBlockEntityRenderer implements BlockEntityRenderer<BrushableBlockEntity> {
-    private final ItemRenderer itemRenderer;
+    private final ItemModelManager field_62251;
 
     public BrushableBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this.itemRenderer = context.itemRenderer();
+        this.field_62251 = context.itemModelManager();
     }
 
     public void render(
-        BrushableBlockEntity brushableBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+        BrushableBlockEntity brushableBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         if (brushableBlockEntity.getWorld() != null) {
             int k = brushableBlockEntity.getCachedState().get(Properties.DUSTED);
@@ -47,17 +57,9 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
                             brushableBlockEntity.getCachedState(),
                             brushableBlockEntity.getPos().offset(direction)
                         );
-                        this.itemRenderer
-                            .renderItem(
-                                itemStack,
-                                ItemDisplayContext.FIXED,
-                                l,
-                                OverlayTexture.DEFAULT_UV,
-                                matrixStack,
-                                vertexConsumerProvider,
-                                brushableBlockEntity.getWorld(),
-                                0
-                            );
+                        ItemRenderState itemRenderState = new ItemRenderState();
+                        this.field_62251.clearAndUpdate(itemRenderState, itemStack, ItemDisplayContext.FIXED, brushableBlockEntity.getWorld(), null, 0);
+                        itemRenderState.render(matrixStack, entityRenderCommandQueue, l, OverlayTexture.DEFAULT_UV);
                         matrixStack.pop();
                     }
                 }

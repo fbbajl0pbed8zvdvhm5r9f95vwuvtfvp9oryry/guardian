@@ -5397,7 +5397,6 @@ public class Blocks {
     );
     public static final Block FLETCHING_TABLE = register(
         "fletching_table",
-        FletchingTableBlock::new,
         AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).instrument(NoteBlockInstrument.BASS).strength(2.5F).sounds(BlockSoundGroup.WOOD).burnable()
     );
     public static final Block GRINDSTONE = register(
@@ -6456,12 +6455,7 @@ public class Blocks {
         settings -> new OxidizableCopperChestBlock(
             Oxidizable.OxidationLevel.UNAFFECTED, SoundEvents.BLOCK_COPPER_CHEST_OPEN, SoundEvents.BLOCK_COPPER_CHEST_CLOSE, settings
         ),
-        AbstractBlock.Settings.create()
-            .mapColor(COPPER_BLOCK.getDefaultMapColor())
-            .strength(3.0F, 6.0F)
-            .resistance(2.5F)
-            .sounds(BlockSoundGroup.COPPER)
-            .requiresTool()
+        AbstractBlock.Settings.create().mapColor(COPPER_BLOCK.getDefaultMapColor()).strength(3.0F, 6.0F).sounds(BlockSoundGroup.COPPER).requiresTool()
     );
     public static final Block EXPOSED_COPPER_CHEST = register(
         "exposed_copper_chest",

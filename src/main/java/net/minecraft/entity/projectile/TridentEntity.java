@@ -134,7 +134,7 @@ public class TridentEntity extends PersistentProjectileEntity {
             }
         }
 
-        this.deflect(ProjectileDeflection.SIMPLE, entity, this.getOwner(), false);
+        this.deflect(ProjectileDeflection.SIMPLE, entity, this.owner, false);
         this.setVelocity(this.getVelocity().multiply(0.02, 0.2, 0.02));
         this.playSound(SoundEvents.ITEM_TRIDENT_HIT, 1.0F, 1.0F);
     }

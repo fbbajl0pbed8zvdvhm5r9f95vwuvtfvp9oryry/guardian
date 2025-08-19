@@ -12,7 +12,10 @@ import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
 public class TextWidget extends AbstractTextWidget {
-    private float horizontalAlignment = 0.5F;
+    private int field_62122 = 0;
+    private int field_62123 = 0;
+    private boolean field_62124 = true;
+    private TextWidget.class_11764 field_62125 = TextWidget.class_11764.CLAMPED;
 
     public TextWidget(Text message, TextRenderer textRenderer) {
         this(0, 0, textRenderer.getWidth(message.asOrderedText()), 9, message, textRenderer);
@@ -32,39 +35,68 @@ public class TextWidget extends AbstractTextWidget {
         return this;
     }
 
-    private TextWidget align(float horizontalAlignment) {
-        this.horizontalAlignment = horizontalAlignment;
+    @Override
+    public void setMessage(Text message) {
+        super.setMessage(message);
+        this.field_62124 = true;
+    }
+
+    public TextWidget method_73396(int i) {
+        return this.method_73395(i, TextWidget.class_11764.CLAMPED);
+    }
+
+    public TextWidget method_73395(int i, TextWidget.class_11764 enum_) {
+        this.field_62122 = i;
+        this.field_62125 = enum_;
         return this;
     }
 
-    public TextWidget alignLeft() {
-        return this.align(0.0F);
-    }
+    @Override
+    public int getWidth() {
+        if (this.field_62122 > 0) {
+            if (this.field_62124) {
+                this.field_62123 = Math.min(this.field_62122, this.getTextRenderer().getWidth(this.getMessage().asOrderedText()));
+                this.field_62124 = false;
+            }
 
-    public TextWidget alignCenter() {
-        return this.align(0.5F);
-    }
-
-    public TextWidget alignRight() {
-        return this.align(1.0F);
+            return this.field_62123;
+        } else {
+            return super.getWidth();
+        }
     }
 
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         Text text = this.getMessage();
         TextRenderer textRenderer = this.getTextRenderer();
-        int i = this.getWidth();
+        int i = this.field_62122 > 0 ? this.field_62122 : this.getWidth();
         int j = textRenderer.getWidth(text);
-        int k = this.getX() + Math.round(this.horizontalAlignment * (i - j));
+        int k = this.getX();
         int l = this.getY() + (this.getHeight() - 9) / 2;
-        OrderedText orderedText = j > i ? this.trim(text, i) : text.asOrderedText();
-        context.drawTextWithShadow(textRenderer, orderedText, k, l, this.getTextColor());
+        boolean bl = j > i;
+        if (bl) {
+            switch (this.field_62125) {
+                case CLAMPED:
+                    context.drawTextWithShadow(textRenderer, this.trim(text, i), k, l, this.getTextColor());
+                    break;
+                case SCROLLING:
+                    this.drawScrollableText(context, textRenderer, 2, this.getTextColor());
+            }
+        } else {
+            context.drawTextWithShadow(textRenderer, text.asOrderedText(), k, l, this.getTextColor());
+        }
     }
 
     private OrderedText trim(Text text, int width) {
         TextRenderer textRenderer = this.getTextRenderer();
         StringVisitable stringVisitable = textRenderer.trimToWidth(text, width - textRenderer.getWidth(ScreenTexts.ELLIPSIS));
         return Language.getInstance().reorder(StringVisitable.concat(stringVisitable, ScreenTexts.ELLIPSIS));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum class_11764 {
+        CLAMPED,
+        SCROLLING;
     }
 }
 

@@ -26,14 +26,15 @@ public abstract class ProjectileEntityRenderer<T extends PersistentProjectileEnt
         matrixStack.push();
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(projectileEntityRenderState.yaw - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(projectileEntityRenderState.pitch));
-        entityRenderCommandQueue.pushModel(
+        entityRenderCommandQueue.method_73489(
             this.model,
             projectileEntityRenderState,
             matrixStack,
             RenderLayer.getEntityCutout(this.getTexture(projectileEntityRenderState)),
             projectileEntityRenderState.light,
             OverlayTexture.DEFAULT_UV,
-            projectileEntityRenderState.outlineColor
+            projectileEntityRenderState.outlineColor,
+            null
         );
         matrixStack.pop();
         super.render(projectileEntityRenderState, matrixStack, entityRenderCommandQueue);

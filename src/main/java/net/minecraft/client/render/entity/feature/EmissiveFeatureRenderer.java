@@ -42,18 +42,19 @@ public class EmissiveFeatureRenderer<S extends LivingEntityRenderState, M extend
             if (!(h <= 1.0E-5F)) {
                 int j = ColorHelper.getWhite(h);
                 RenderLayer renderLayer = this.renderLayerFunction.apply(this.textureFunction.apply(livingEntityRenderState));
-                entityRenderCommandQueue.pushModel(
-                    this.model,
-                    livingEntityRenderState,
-                    matrixStack,
-                    renderLayer,
-                    i,
-                    LivingEntityRenderer.getOverlay(livingEntityRenderState, 0.0F),
-                    j,
-                    null,
-                    livingEntityRenderState.outlineColor,
-                    1
-                );
+                entityRenderCommandQueue.method_73529(1)
+                    .method_73490(
+                        this.model,
+                        livingEntityRenderState,
+                        matrixStack,
+                        renderLayer,
+                        i,
+                        LivingEntityRenderer.getOverlay(livingEntityRenderState, 0.0F),
+                        j,
+                        null,
+                        livingEntityRenderState.outlineColor,
+                        null
+                    );
             }
         }
     }

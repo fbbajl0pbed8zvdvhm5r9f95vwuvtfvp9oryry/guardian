@@ -33,7 +33,7 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity, Lig
 
         float h = f;
         float j = g;
-        entityRenderCommandQueue.pushCustom(matrixStack, RenderLayer.getLightning(), (entry, vertexConsumer) -> {
+        entityRenderCommandQueue.method_73483(matrixStack, RenderLayer.getLightning(), (entry, vertexConsumer) -> {
             Matrix4f matrix4f = entry.getPositionMatrix();
 
             for (int i = 0; i < 4; i++) {

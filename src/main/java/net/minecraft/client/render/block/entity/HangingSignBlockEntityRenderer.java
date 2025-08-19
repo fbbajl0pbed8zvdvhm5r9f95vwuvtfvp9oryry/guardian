@@ -15,10 +15,10 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.texture.SpriteHolder;
@@ -26,6 +26,7 @@ import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.Unit;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
@@ -103,7 +104,7 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
     public static void renderAsItem(
         SpriteHolder spriteHolder,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         int j,
         Model.SinglePartModel singlePartModel,
@@ -112,8 +113,18 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
         matrixStack.push();
         setAngles(matrixStack, 0.0F);
         matrixStack.scale(1.0F, -1.0F, -1.0F);
-        VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(spriteHolder, vertexConsumerProvider, singlePartModel::getLayer);
-        singlePartModel.render(matrixStack, vertexConsumer, i, j);
+        entityRenderCommandQueue.method_73490(
+            singlePartModel,
+            Unit.INSTANCE,
+            matrixStack,
+            spriteIdentifier.getRenderLayer(singlePartModel::getLayer),
+            i,
+            j,
+            -1,
+            spriteHolder.getSprite(spriteIdentifier),
+            OverlayTexture.DEFAULT_UV,
+            null
+        );
         matrixStack.pop();
     }
 

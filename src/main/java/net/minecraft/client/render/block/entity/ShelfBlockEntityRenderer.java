@@ -1,11 +1,13 @@
 package net.minecraft.client.render.block.entity;
 
 import it.unimi.dsi.fastutil.HashCommon;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.ShelfBlock;
 import net.minecraft.block.entity.ShelfBlockEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -28,7 +30,14 @@ public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockE
     }
 
     public void render(
-        ShelfBlockEntity shelfBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+        ShelfBlockEntity shelfBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         Direction direction = shelfBlockEntity.getCachedState().get(ShelfBlock.FACING);
         DefaultedList<ItemStack> defaultedList = shelfBlockEntity.getHeldStacks();
@@ -38,7 +47,7 @@ public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockE
         for (int l = 0; l < defaultedList.size(); l++) {
             ItemStack itemStack = defaultedList.get(l);
             if (!itemStack.isEmpty()) {
-                this.renderItem(shelfBlockEntity, matrixStack, vertexConsumerProvider, i, j, l, g, itemStack, k);
+                this.renderItem(shelfBlockEntity, matrixStack, entityRenderCommandQueue, i, j, l, g, itemStack, k);
             }
         }
     }
@@ -46,7 +55,7 @@ public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockE
     private void renderItem(
         ShelfBlockEntity entity,
         MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int light,
         int overlay,
         int itemIndex,
@@ -55,25 +64,25 @@ public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockE
         int i
     ) {
         float g = (itemIndex - 1) * 0.3125F;
-        Boolean boolean_ = entity.getCachedState().get(ShelfBlock.field_61997, false);
-        Vec3d vec3d = new Vec3d(g, boolean_ ? -0.125 : 0.0, -0.25);
+        boolean bl = entity.method_73326();
+        Vec3d vec3d = new Vec3d(g, bl ? -0.125 : 0.0, -0.25);
         matrices.push();
         matrices.translate(0.5F, 0.5F, 0.5F);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f));
         matrices.translate(vec3d);
         matrices.scale(0.25F, 0.25F, 0.25F);
-        if (!boolean_) {
+        if (!bl) {
             Box box = this.itemRenderer.method_73248(itemStack, ItemDisplayContext.ON_SHELF, entity.getWorld(), entity, i + itemIndex);
-            matrices.translate(0.0, -(box.minY + box.maxY) / 2.0, 0.0);
+            matrices.translate(0.0, -(box.maxY - box.minY) / 2.0, 0.0);
         }
 
         this.itemRenderer
-            .renderItem(
+            .method_73541(
                 HeldItemContext.method_73190(entity, vec3d.rotateY(f * (float) (Math.PI / 180.0))),
                 itemStack,
                 ItemDisplayContext.ON_SHELF,
                 matrices,
-                vertexConsumers,
+                entityRenderCommandQueue,
                 entity.getWorld(),
                 light,
                 overlay,

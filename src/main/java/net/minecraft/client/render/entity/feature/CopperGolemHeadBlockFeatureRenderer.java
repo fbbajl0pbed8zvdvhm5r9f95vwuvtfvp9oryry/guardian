@@ -5,8 +5,10 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractBannerBlock;
 import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
@@ -34,13 +36,15 @@ public class CopperGolemHeadBlockFeatureRenderer<S extends EntityRenderState, M 
             BlockState blockState = optional.get();
             matrices.push();
             this.matrixTransformer.accept(blockState, matrices);
-            if (blockState.getBlock() instanceof AbstractSkullBlock) {
+            if (blockState.getBlock() instanceof AbstractSkullBlock || blockState.getBlock() instanceof AbstractBannerBlock) {
                 matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180.0F));
+            } else if (blockState.getBlock() instanceof CopperGolemStatueBlock) {
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
             } else {
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
             }
 
-            queue.pushBlock(matrices, blockState, light, OverlayTexture.DEFAULT_UV);
+            queue.method_73481(matrices, blockState, light, OverlayTexture.DEFAULT_UV);
             matrices.pop();
         }
     }

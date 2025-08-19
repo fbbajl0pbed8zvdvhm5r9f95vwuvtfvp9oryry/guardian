@@ -6,6 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ButtonTextures;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
@@ -16,7 +18,7 @@ import net.minecraft.util.Identifier;
  */
 @Environment(EnvType.CLIENT)
 public abstract class TextIconButtonWidget extends ButtonWidget {
-    protected final Identifier texture;
+    protected final ButtonTextures texture;
     protected final int textureWidth;
     protected final int textureHeight;
 
@@ -26,14 +28,19 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         Text message,
         int textureWidth,
         int textureHeight,
-        Identifier texture,
+        ButtonTextures buttonTextures,
         ButtonWidget.PressAction onPress,
+        @Nullable Text text,
         @Nullable ButtonWidget.NarrationSupplier narrationSupplier
     ) {
         super(0, 0, width, height, message, onPress, narrationSupplier == null ? DEFAULT_NARRATION_SUPPLIER : narrationSupplier);
+        if (text != null) {
+            this.setTooltip(Tooltip.of(text));
+        }
+
         this.textureWidth = textureWidth;
         this.textureHeight = textureHeight;
-        this.texture = texture;
+        this.texture = buttonTextures;
     }
 
     public static TextIconButtonWidget.Builder builder(Text text, ButtonWidget.PressAction onPress, boolean hideLabel) {
@@ -48,11 +55,13 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         private int width = 150;
         private int height = 20;
         @Nullable
-        private Identifier texture;
+        private ButtonTextures texture;
         private int textureWidth;
         private int textureHeight;
         @Nullable
-        ButtonWidget.NarrationSupplier narrationSupplier;
+        private Text field_62121;
+        @Nullable
+        private ButtonWidget.NarrationSupplier narrationSupplier;
 
         public Builder(Text text, ButtonWidget.PressAction onPress, boolean hideText) {
             this.text = text;
@@ -72,9 +81,21 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         }
 
         public TextIconButtonWidget.Builder texture(Identifier texture, int width, int height) {
-            this.texture = texture;
+            this.texture = new ButtonTextures(texture);
             this.textureWidth = width;
             this.textureHeight = height;
+            return this;
+        }
+
+        public TextIconButtonWidget.Builder method_73394(ButtonTextures buttonTextures, int i, int j) {
+            this.texture = buttonTextures;
+            this.textureWidth = i;
+            this.textureHeight = j;
+            return this;
+        }
+
+        public TextIconButtonWidget.Builder method_73393() {
+            this.field_62121 = this.text;
             return this;
         }
 
@@ -89,10 +110,26 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             } else {
                 return this.hideText
                     ? new TextIconButtonWidget.IconOnly(
-                        this.width, this.height, this.text, this.textureWidth, this.textureHeight, this.texture, this.onPress, this.narrationSupplier
+                        this.width,
+                        this.height,
+                        this.text,
+                        this.textureWidth,
+                        this.textureHeight,
+                        this.texture,
+                        this.onPress,
+                        this.field_62121,
+                        this.narrationSupplier
                     )
                     : new TextIconButtonWidget.WithText(
-                        this.width, this.height, this.text, this.textureWidth, this.textureHeight, this.texture, this.onPress, this.narrationSupplier
+                        this.width,
+                        this.height,
+                        this.text,
+                        this.textureWidth,
+                        this.textureHeight,
+                        this.texture,
+                        this.onPress,
+                        this.field_62121,
+                        this.narrationSupplier
                     );
             }
         }
@@ -106,11 +143,12 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             Text text,
             int k,
             int l,
-            Identifier identifier,
+            ButtonTextures buttonTextures,
             ButtonWidget.PressAction pressAction,
+            @Nullable Text text2,
             @Nullable ButtonWidget.NarrationSupplier narrationSupplier
         ) {
-            super(i, j, text, k, l, identifier, pressAction, narrationSupplier);
+            super(i, j, text, k, l, buttonTextures, pressAction, text2, narrationSupplier);
         }
 
         @Override
@@ -118,7 +156,9 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             super.renderWidget(context, mouseX, mouseY, deltaTicks);
             int i = this.getX() + this.getWidth() / 2 - this.textureWidth / 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, i, j, this.textureWidth, this.textureHeight, this.alpha);
+            context.drawGuiTexture(
+                RenderPipelines.GUI_TEXTURED, this.texture.get(this.isNarratable(), this.isSelected()), i, j, this.textureWidth, this.textureHeight, this.alpha
+            );
         }
 
         @Override
@@ -134,11 +174,12 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             Text text,
             int k,
             int l,
-            Identifier identifier,
+            ButtonTextures buttonTextures,
             ButtonWidget.PressAction pressAction,
+            @Nullable Text text2,
             @Nullable ButtonWidget.NarrationSupplier narrationSupplier
         ) {
-            super(i, j, text, k, l, identifier, pressAction, narrationSupplier);
+            super(i, j, text, k, l, buttonTextures, pressAction, text2, narrationSupplier);
         }
 
         @Override
@@ -146,7 +187,9 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             super.renderWidget(context, mouseX, mouseY, deltaTicks);
             int i = this.getX() + this.getWidth() - this.textureWidth - 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, i, j, this.textureWidth, this.textureHeight, this.alpha);
+            context.drawGuiTexture(
+                RenderPipelines.GUI_TEXTURED, this.texture.get(this.isNarratable(), this.isSelected()), i, j, this.textureWidth, this.textureHeight, this.alpha
+            );
         }
 
         @Override

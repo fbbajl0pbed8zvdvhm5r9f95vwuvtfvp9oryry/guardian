@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11786;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderState;
@@ -31,7 +32,12 @@ public interface ItemModel {
 
     @Environment(EnvType.CLIENT)
     record BakeContext(
-        Baker blockModelBaker, LoadedEntityModels entityModelSet, SpriteHolder materials, ItemModel missingItemModel, @Nullable ContextSwapper contextSwapper
+        Baker blockModelBaker,
+        LoadedEntityModels entityModelSet,
+        SpriteHolder materials,
+        class_11786 playerSkinRenderCache,
+        ItemModel missingItemModel,
+        @Nullable ContextSwapper contextSwapper
     ) implements SpecialModelRenderer.BakeContext {
     }
 

@@ -45,14 +45,15 @@ public class WitherSkullEntityRenderer extends EntityRenderer<WitherSkullEntity,
     public void render(WitherSkullEntityRenderState witherSkullEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
         matrixStack.push();
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        entityRenderCommandQueue.pushModel(
+        entityRenderCommandQueue.method_73489(
             this.model,
             witherSkullEntityRenderState.field_61825,
             matrixStack,
             this.model.getLayer(this.getTexture(witherSkullEntityRenderState)),
             witherSkullEntityRenderState.light,
             OverlayTexture.DEFAULT_UV,
-            witherSkullEntityRenderState.outlineColor
+            witherSkullEntityRenderState.outlineColor,
+            null
         );
         matrixStack.pop();
         super.render(witherSkullEntityRenderState, matrixStack, entityRenderCommandQueue);

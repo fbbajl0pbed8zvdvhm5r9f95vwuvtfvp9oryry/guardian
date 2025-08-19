@@ -1843,6 +1843,7 @@ public class ItemGroups {
                     entries.add(Items.CAVE_SPIDER_SPAWN_EGG);
                     entries.add(Items.CHICKEN_SPAWN_EGG);
                     entries.add(Items.COD_SPAWN_EGG);
+                    entries.add(Items.COPPER_GOLEM_SPAWN_EGG);
                     entries.add(Items.COW_SPAWN_EGG);
                     entries.add(Items.CREAKING_SPAWN_EGG);
                     entries.add(Items.CREEPER_SPAWN_EGG);
@@ -1864,7 +1865,6 @@ public class ItemGroups {
                     entries.add(Items.HORSE_SPAWN_EGG);
                     entries.add(Items.HUSK_SPAWN_EGG);
                     entries.add(Items.IRON_GOLEM_SPAWN_EGG);
-                    entries.add(Items.COPPER_GOLEM_SPAWN_EGG);
                     entries.add(Items.LLAMA_SPAWN_EGG);
                     entries.add(Items.MAGMA_CUBE_SPAWN_EGG);
                     entries.add(Items.MOOSHROOM_SPAWN_EGG);

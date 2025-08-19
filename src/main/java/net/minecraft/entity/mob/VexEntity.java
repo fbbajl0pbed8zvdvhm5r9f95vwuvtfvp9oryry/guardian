@@ -169,7 +169,7 @@ public class VexEntity extends HostileEntity implements Ownable {
     }
 
     public void setOwner(MobEntity owner) {
-        this.owner = new LazyEntityReference<>(owner);
+        this.owner = LazyEntityReference.method_73299(owner);
     }
 
     public void setLifeTicks(int lifeTicks) {

@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ItemEntityRenderState;
 import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
@@ -76,7 +75,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             ItemRenderState itemRenderState = itemStackEntityRenderState.itemRenderState;
             float f = (float)box.getLengthZ();
             if (f > 0.0625F) {
-                entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+                itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
 
                 for (int k = 1; k < j; k++) {
                     matrixStack.push();
@@ -84,13 +83,13 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float h = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float l = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     matrixStack.translate(g, h, l);
-                    entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+                    itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
                     matrixStack.pop();
                 }
             } else {
                 float m = f * 1.5F;
                 matrixStack.translate(0.0F, 0.0F, -(m * (j - 1) / 2.0F));
-                entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+                itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
                 matrixStack.translate(0.0F, 0.0F, m);
 
                 for (int n = 1; n < j; n++) {
@@ -98,7 +97,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float o = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float p = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     matrixStack.translate(o, p, 0.0F);
-                    entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+                    itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
                     matrixStack.pop();
                     matrixStack.translate(0.0F, 0.0F, m);
                 }
@@ -106,7 +105,9 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         }
     }
 
-    public static void renderStack(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, ItemStackEntityRenderState state, Random random) {
+    public static void renderStack(
+        MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, ItemStackEntityRenderState state, Random random
+    ) {
         Box box = state.itemRenderState.getModelBoundingBox();
         int i = state.renderedAmount;
         if (i != 0) {
@@ -114,7 +115,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             ItemRenderState itemRenderState = state.itemRenderState;
             float f = (float)box.getLengthZ();
             if (f > 0.0625F) {
-                itemRenderState.render(matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
+                itemRenderState.render(matrices, entityRenderCommandQueue, light, OverlayTexture.DEFAULT_UV);
 
                 for (int j = 1; j < i; j++) {
                     matrices.push();
@@ -122,13 +123,13 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float h = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float k = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     matrices.translate(g, h, k);
-                    itemRenderState.render(matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
+                    itemRenderState.render(matrices, entityRenderCommandQueue, light, OverlayTexture.DEFAULT_UV);
                     matrices.pop();
                 }
             } else {
                 float l = f * 1.5F;
                 matrices.translate(0.0F, 0.0F, -(l * (i - 1) / 2.0F));
-                itemRenderState.render(matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
+                itemRenderState.render(matrices, entityRenderCommandQueue, light, OverlayTexture.DEFAULT_UV);
                 matrices.translate(0.0F, 0.0F, l);
 
                 for (int m = 1; m < i; m++) {
@@ -136,7 +137,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float n = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float o = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     matrices.translate(n, o, 0.0F);
-                    itemRenderState.render(matrices, vertexConsumers, light, OverlayTexture.DEFAULT_UV);
+                    itemRenderState.render(matrices, entityRenderCommandQueue, light, OverlayTexture.DEFAULT_UV);
                     matrices.pop();
                     matrices.translate(0.0F, 0.0F, l);
                 }

@@ -95,7 +95,7 @@ public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
         double g = d + 1.0 + 4.0 * dilation;
         double h = e + 1.0 + 4.0 * dilation;
         double i = f + 1.0 + 4.0 * dilation;
-        VertexRendering.drawBox(matrices, vertexConsumers.getBuffer(RenderLayer.getLines()), d, e, f, g, h, i, red, green, blue, 0.4F);
+        VertexRendering.drawBox(matrices.peek(), vertexConsumers.getBuffer(RenderLayer.getLines()), d, e, f, g, h, i, red, green, blue, 0.4F);
         DebugRenderer.drawVoxelShapeOutlines(
             matrices,
             vertexConsumers.getBuffer(RenderLayer.getLines()),

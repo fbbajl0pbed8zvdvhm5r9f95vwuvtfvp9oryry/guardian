@@ -1,16 +1,11 @@
 package net.minecraft.client.network;
 
-import com.google.common.base.Suppliers;
 import com.mojang.authlib.GameProfile;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.PlayerSkinProvider;
-import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.SkinTextures;
 import net.minecraft.network.encryption.PlayerPublicKey;
 import net.minecraft.network.encryption.PublicPlayerSession;
@@ -22,7 +17,8 @@ import net.minecraft.world.GameMode;
 @Environment(EnvType.CLIENT)
 public class PlayerListEntry {
     private final GameProfile profile;
-    private final Supplier<SkinTextures> texturesSupplier;
+    @Nullable
+    private Supplier<SkinTextures> texturesSupplier;
     private GameMode gameMode = GameMode.DEFAULT;
     private int latency;
     @Nullable
@@ -36,20 +32,12 @@ public class PlayerListEntry {
     public PlayerListEntry(GameProfile profile, boolean secureChatEnforced) {
         this.profile = profile;
         this.messageVerifier = getInitialVerifier(secureChatEnforced);
-        Supplier<Supplier<SkinTextures>> supplier = Suppliers.memoize(() -> texturesSupplier(profile));
-        this.texturesSupplier = () -> supplier.get().get();
     }
 
     private static Supplier<SkinTextures> texturesSupplier(GameProfile profile) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        PlayerSkinProvider playerSkinProvider = minecraftClient.getSkinProvider();
-        CompletableFuture<Optional<SkinTextures>> completableFuture = playerSkinProvider.fetchSkinTextures(profile);
         boolean bl = !minecraftClient.uuidEquals(profile.getId());
-        SkinTextures skinTextures = DefaultSkinHelper.getSkinTextures(profile);
-        return () -> {
-            SkinTextures skinTextures2 = completableFuture.getNow(Optional.empty()).orElse(skinTextures);
-            return bl && !skinTextures2.secure() ? skinTextures : skinTextures2;
-        };
+        return minecraftClient.getSkinProvider().method_73544(profile, bl);
     }
 
     public GameProfile getProfile() {
@@ -100,6 +88,10 @@ public class PlayerListEntry {
     }
 
     public SkinTextures getSkinTextures() {
+        if (this.texturesSupplier == null) {
+            this.texturesSupplier = texturesSupplier(this.profile);
+        }
+
         return this.texturesSupplier.get();
     }
 

@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11786;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -14,6 +15,7 @@ import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.ModelWithHead;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.RotationAxis;
 
@@ -23,15 +25,19 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
     private static final float field_53210 = 1.1875F;
     private final HeadFeatureRenderer.HeadTransformation headTransformation;
     private final Function<SkullBlock.SkullType, SkullBlockEntityModel> headModels;
+    private final class_11786 field_62256;
 
-    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, LoadedEntityModels models) {
-        this(context, models, HeadFeatureRenderer.HeadTransformation.DEFAULT);
+    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, LoadedEntityModels models, class_11786 lvt3) {
+        this(context, models, lvt3, HeadFeatureRenderer.HeadTransformation.DEFAULT);
     }
 
-    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, LoadedEntityModels models, HeadFeatureRenderer.HeadTransformation headTransformation) {
+    public HeadFeatureRenderer(
+        FeatureRendererContext<S, M> context, LoadedEntityModels models, class_11786 lvt3, HeadFeatureRenderer.HeadTransformation headTransformation
+    ) {
         super(context);
         this.headTransformation = headTransformation;
         this.headModels = Util.memoize(type -> SkullBlockEntityRenderer.getModels(models, type));
+        this.field_62256 = lvt3;
     }
 
     public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
@@ -47,8 +53,9 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
                 matrixStack.translate(-0.5, 0.0, -0.5);
                 SkullBlock.SkullType skullType = livingEntityRenderState.wearingSkullType;
                 SkullBlockEntityModel skullBlockEntityModel = this.headModels.apply(skullType);
-                RenderLayer renderLayer = SkullBlockEntityRenderer.getRenderLayer(skullType, livingEntityRenderState.wearingSkullProfile);
+                RenderLayer renderLayer = this.method_73542(livingEntityRenderState, skullType);
                 SkullBlockEntityRenderer.method_72958(
+                    null,
                     180.0F,
                     livingEntityRenderState.headItemAnimationProgress,
                     matrixStack,
@@ -60,11 +67,22 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
                 );
             } else {
                 translate(matrixStack, this.headTransformation);
-                entityRenderCommandQueue.pushItem(matrixStack, livingEntityRenderState.headItemRenderState, i, OverlayTexture.DEFAULT_UV);
+                livingEntityRenderState.headItemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
             }
 
             matrixStack.pop();
         }
+    }
+
+    private RenderLayer method_73542(LivingEntityRenderState livingEntityRenderState, SkullBlock.SkullType skullType) {
+        if (skullType == SkullBlock.Type.PLAYER) {
+            ProfileComponent profileComponent = livingEntityRenderState.wearingSkullProfile;
+            if (profileComponent != null) {
+                return this.field_62256.method_73495(profileComponent).method_73504();
+            }
+        }
+
+        return SkullBlockEntityRenderer.getCutoutRenderLayer(skullType, null);
     }
 
     public static void translate(MatrixStack matrices, HeadFeatureRenderer.HeadTransformation transformation) {

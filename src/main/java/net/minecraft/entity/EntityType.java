@@ -365,7 +365,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         "cod", EntityType.Builder.create(CodEntity::new, SpawnGroup.WATER_AMBIENT).dimensions(0.5F, 0.3F).eyeHeight(0.195F).maxTrackingRange(4)
     );
     public static final EntityType<CopperGolemEntity> COPPER_GOLEM = register(
-        "copper_golem", EntityType.Builder.create(CopperGolemEntity::new, SpawnGroup.MISC).dimensions(0.875F, 1.0F).eyeHeight(0.8125F).maxTrackingRange(10)
+        "copper_golem", EntityType.Builder.create(CopperGolemEntity::new, SpawnGroup.MISC).dimensions(0.6F, 1.01F).eyeHeight(0.8125F).maxTrackingRange(10)
     );
     public static final EntityType<CommandBlockMinecartEntity> COMMAND_BLOCK_MINECART = register(
         "command_block_minecart",
@@ -477,7 +477,6 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(16.0F, 8.0F)
             .passengerAttachments(3.0F)
             .maxTrackingRange(10)
-            .notAllowedInPeaceful()
     );
     public static final EntityType<EnderPearlEntity> ENDER_PEARL = register(
         "ender_pearl",

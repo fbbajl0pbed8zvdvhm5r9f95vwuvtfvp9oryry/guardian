@@ -135,14 +135,14 @@ public class RealmsRegionPreferenceScreen extends Screen {
             }
 
             @Override
-            public void render(
-                DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-            ) {
-                context.drawTextWithShadow(RealmsRegionPreferenceScreen.this.textRenderer, this.name, x + 5, y + 2, Colors.WHITE);
+            public void render(DrawContext context, int index, int y, boolean bl, float f) {
+                context.drawTextWithShadow(
+                    RealmsRegionPreferenceScreen.this.textRenderer, this.name, this.method_73380() + 5, this.method_73382() + 2, Colors.WHITE
+                );
                 if (this.region.region() != null && RealmsRegionPreferenceScreen.this.availableRegions.containsKey(this.region.region())) {
                     ServiceQuality serviceQuality = RealmsRegionPreferenceScreen.this.availableRegions
                         .getOrDefault(this.region.region(), ServiceQuality.UNKNOWN);
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, serviceQuality.getIcon(), x + entryWidth - 18, y + 2, 10, 8);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, serviceQuality.getIcon(), this.method_73389() - 18, this.method_73382() + 2, 10, 8);
                 }
             }
 

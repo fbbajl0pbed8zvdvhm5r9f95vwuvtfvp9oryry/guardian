@@ -31,7 +31,7 @@ public class CopperGolemEntityRenderer extends MobEntityRenderer<CopperGolemEnti
                 (state, tickProgress) -> 1.0F,
                 new CopperGolemEntityModel(context.getPart(EntityModelLayers.COPPER_GOLEM)),
                 RenderLayer::getEyes,
-                true
+                false
             )
         );
         this.addFeature(new HeldItemFeatureRenderer<>(this));

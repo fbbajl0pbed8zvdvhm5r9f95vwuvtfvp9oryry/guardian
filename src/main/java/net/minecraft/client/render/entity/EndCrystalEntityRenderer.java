@@ -32,14 +32,15 @@ public class EndCrystalEntityRenderer extends EntityRenderer<EndCrystalEntity, E
         matrixStack.push();
         matrixStack.scale(2.0F, 2.0F, 2.0F);
         matrixStack.translate(0.0F, -0.5F, 0.0F);
-        entityRenderCommandQueue.pushModel(
+        entityRenderCommandQueue.method_73489(
             this.model,
             endCrystalEntityRenderState,
             matrixStack,
             END_CRYSTAL,
             endCrystalEntityRenderState.light,
             OverlayTexture.DEFAULT_UV,
-            endCrystalEntityRenderState.outlineColor
+            endCrystalEntityRenderState.outlineColor,
+            null
         );
         matrixStack.pop();
         Vec3d vec3d = endCrystalEntityRenderState.beamOffset;

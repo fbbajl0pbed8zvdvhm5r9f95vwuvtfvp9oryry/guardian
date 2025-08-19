@@ -33,7 +33,7 @@ public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntityRenderS
             EntityModel<SheepEntityRenderState> entityModel = sheepEntityRenderState.baby ? this.babyWoolModel : this.woolModel;
             if (sheepEntityRenderState.invisible) {
                 if (sheepEntityRenderState.hasOutline()) {
-                    entityRenderCommandQueue.pushModel(
+                    entityRenderCommandQueue.method_73490(
                         entityModel,
                         sheepEntityRenderState,
                         matrixStack,
@@ -43,7 +43,7 @@ public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntityRenderS
                         -16777216,
                         null,
                         sheepEntityRenderState.outlineColor,
-                        0
+                        null
                     );
                 }
             } else {

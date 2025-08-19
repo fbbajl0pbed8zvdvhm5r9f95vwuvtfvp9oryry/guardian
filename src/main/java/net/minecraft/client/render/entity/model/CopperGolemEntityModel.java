@@ -3,9 +3,11 @@ package net.minecraft.client.render.entity.model;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractBannerBlock;
 import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -32,6 +34,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
     private final ModelPart head;
     private final ModelPart body;
     private final ModelPart rightArm;
+    private final ModelPart field_62210;
     private final Animation walkingWithoutItemAnimation;
     private final Animation walkingWithItemAnimation;
     private final Animation spinHeadAnimation;
@@ -45,6 +48,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         this.body = modelPart.getChild(EntityModelPartNames.BODY);
         this.head = this.body.getChild(EntityModelPartNames.HEAD);
         this.rightArm = this.body.getChild(EntityModelPartNames.RIGHT_ARM);
+        this.field_62210 = this.body.getChild(EntityModelPartNames.LEFT_ARM);
         this.walkingWithoutItemAnimation = CopperGolemAnimations.WALKING_WITHOUT_ITEM.createAnimation(modelPart);
         this.walkingWithItemAnimation = CopperGolemAnimations.WALKING_WITH_ITEM.createAnimation(modelPart);
         this.spinHeadAnimation = CopperGolemAnimations.SPIN_HEAD.createAnimation(modelPart);
@@ -218,7 +222,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         ModelPartData modelPartData2 = modelPartData.addChild(
             EntityModelPartNames.BODY,
             ModelPartBuilder.create().uv(0, 15).cuboid(-4.0F, -6.0F, -3.0F, 8.0F, 6.0F, 6.0F, new Dilation(0.0F)),
-            ModelTransform.origin(-1.0F, -5.0F, 0.0F)
+            ModelTransform.origin(0.0F, -5.0F, 0.0F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.HEAD,
@@ -256,7 +260,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         modelPartData5.addChild(
             "right_leg_r1",
             ModelPartBuilder.create().uv(0, 27).cuboid(-2.0F, -2.5F, -2.0F, 4.0F, 5.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.of(-0.65F, 2.0F, 0.01F, 0.0F, 0.0F, 0.2618F)
+            ModelTransform.of(0.35F, 2.0F, 0.01F, 0.0F, 0.0F, 0.2618F)
         );
         ModelPartData modelPartData6 = modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG, ModelPartBuilder.create(), ModelTransform.origin(1.0F, -5.0F, 0.0F)
@@ -264,7 +268,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         modelPartData6.addChild(
             "left_leg_r1",
             ModelPartBuilder.create().uv(16, 27).cuboid(-2.0F, -2.5F, -2.0F, 4.0F, 5.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.of(0.65F, 2.0F, 0.0F, 0.0F, 0.0F, -0.2618F)
+            ModelTransform.of(1.65F, 2.0F, 0.0F, 0.0F, 0.0F, -0.2618F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }
@@ -286,12 +290,13 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         super.setAngles(copperGolemEntityRenderState);
         this.head.pitch = copperGolemEntityRenderState.pitch * (float) (Math.PI / 180.0);
         this.head.yaw = copperGolemEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
-        if (copperGolemEntityRenderState.rightHandItemState.isEmpty()) {
+        if (copperGolemEntityRenderState.rightHandItemState.isEmpty() && copperGolemEntityRenderState.leftHandItemState.isEmpty()) {
             this.walkingWithoutItemAnimation
                 .applyWalking(copperGolemEntityRenderState.limbSwingAnimationProgress, copperGolemEntityRenderState.limbSwingAmplitude, 2.0F, 2.5F);
         } else {
             this.walkingWithItemAnimation
                 .applyWalking(copperGolemEntityRenderState.limbSwingAnimationProgress, copperGolemEntityRenderState.limbSwingAmplitude, 2.0F, 2.5F);
+            this.method_73467();
         }
 
         this.spinHeadAnimation.apply(copperGolemEntityRenderState.spinHeadAnimationState, copperGolemEntityRenderState.age);
@@ -304,9 +309,10 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
     public void setArmAngle(CopperGolemEntityRenderState copperGolemEntityRenderState, Arm arm, MatrixStack matrixStack) {
         this.root.applyTransform(matrixStack);
         this.body.applyTransform(matrixStack);
-        this.rightArm.applyTransform(matrixStack);
+        ModelPart modelPart = arm == Arm.RIGHT ? this.rightArm : this.field_62210;
+        modelPart.applyTransform(matrixStack);
         if (copperGolemEntityRenderState.copperGolemState.equals(CopperGolemState.IDLE)) {
-            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F));
+            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(arm == Arm.RIGHT ? -90.0F : 90.0F));
             matrixStack.translate(0.0F, 0.0F, 0.125F);
         } else {
             matrixStack.scale(0.55F, 0.55F, 0.55F);
@@ -321,6 +327,10 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         if (state.getBlock() instanceof AbstractSkullBlock) {
             matrices.scale(1.001F, 1.001F, 1.001F);
             matrices.translate(-0.5, 0.8125, 0.4325);
+        } else if (state.getBlock() instanceof AbstractBannerBlock) {
+            matrices.translate(-0.5, 0.0, 0.5);
+        } else if (state.getBlock() instanceof CopperGolemStatueBlock) {
+            matrices.translate(0.5, -1.5625, 0.5);
         } else {
             matrices.scale(0.999F, 0.999F, 0.999F);
             matrices.translate(0.5, 0.0, -0.5);
@@ -331,6 +341,15 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         } else {
             matrices.translate(0.0, 0.0625, 0.0);
         }
+    }
+
+    private void method_73467() {
+        this.rightArm.pitch = Math.min(this.rightArm.pitch, -0.87266463F);
+        this.field_62210.pitch = Math.min(this.field_62210.pitch, -0.87266463F);
+        this.rightArm.yaw = Math.min(this.rightArm.yaw, -0.1134464F);
+        this.field_62210.yaw = Math.max(this.field_62210.yaw, 0.1134464F);
+        this.rightArm.roll = Math.min(this.rightArm.roll, -0.064577185F);
+        this.field_62210.roll = Math.max(this.field_62210.roll, 0.064577185F);
     }
 }
 

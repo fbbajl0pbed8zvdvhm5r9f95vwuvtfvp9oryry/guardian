@@ -46,7 +46,7 @@ public class SkullBlockEntity extends BlockEntity {
     @Override
     protected void readData(ReadView view) {
         super.readData(view);
-        this.setOwner(view.read("profile", ProfileComponent.CODEC).orElse(null));
+        this.owner = view.read("profile", ProfileComponent.CODEC).orElse(null);
         this.noteBlockSound = view.read("note_block_sound", Identifier.CODEC).orElse(null);
         this.customName = tryParseCustomName(view, "custom_name");
     }
@@ -83,29 +83,10 @@ public class SkullBlockEntity extends BlockEntity {
         return this.createComponentlessNbt(registries);
     }
 
-    public void setOwner(@Nullable ProfileComponent profile) {
-        synchronized (this) {
-            this.owner = profile;
-        }
-
-        this.loadOwnerProperties();
-    }
-
-    private void loadOwnerProperties() {
-        if (this.owner != null && !this.owner.isCompleted()) {
-            this.owner.getFuture().thenAcceptAsync(owner -> {
-                this.owner = owner;
-                this.markDirty();
-            }, ProfileComponent.field_61352);
-        } else {
-            this.markDirty();
-        }
-    }
-
     @Override
     protected void readComponents(ComponentsAccess components) {
         super.readComponents(components);
-        this.setOwner(components.get(DataComponentTypes.PROFILE));
+        this.owner = components.get(DataComponentTypes.PROFILE);
         this.noteBlockSound = components.get(DataComponentTypes.NOTE_BLOCK_SOUND);
         this.customName = components.get(DataComponentTypes.CUSTOM_NAME);
     }

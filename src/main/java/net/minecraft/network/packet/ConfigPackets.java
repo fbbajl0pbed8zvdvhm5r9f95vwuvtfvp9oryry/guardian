@@ -1,5 +1,7 @@
 package net.minecraft.network.packet;
 
+import net.minecraft.class_11751;
+import net.minecraft.class_11752;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.listener.ClientConfigurationPacketListener;
 import net.minecraft.network.listener.ServerConfigurationPacketListener;
@@ -13,11 +15,13 @@ import net.minecraft.network.packet.s2c.config.SelectKnownPacksS2CPacket;
 import net.minecraft.util.Identifier;
 
 public class ConfigPackets {
+    public static final PacketType<class_11751> CODE_OF_CONDUCT = s2c("code_of_conduct");
     public static final PacketType<ReadyS2CPacket> FINISH_CONFIGURATION_S2C = s2c("finish_configuration");
     public static final PacketType<DynamicRegistriesS2CPacket> REGISTRY_DATA = s2c("registry_data");
-    public static final PacketType<FeaturesS2CPacket> UPDATE_ENABLED_FEATURES = s2c("update_enabled_features");
-    public static final PacketType<SelectKnownPacksS2CPacket> SELECT_KNOWN_PACKS_S2C = s2c("select_known_packs");
     public static final PacketType<ResetChatS2CPacket> RESET_CHAT = s2c("reset_chat");
+    public static final PacketType<SelectKnownPacksS2CPacket> SELECT_KNOWN_PACKS_S2C = s2c("select_known_packs");
+    public static final PacketType<FeaturesS2CPacket> UPDATE_ENABLED_FEATURES = s2c("update_enabled_features");
+    public static final PacketType<class_11752> ACCEPT_CODE_OF_CONDUCT = c2s("accept_code_of_conduct");
     public static final PacketType<ReadyC2SPacket> FINISH_CONFIGURATION_C2S = c2s("finish_configuration");
     public static final PacketType<SelectKnownPacksC2SPacket> SELECT_KNOWN_PACKS_C2S = c2s("select_known_packs");
 

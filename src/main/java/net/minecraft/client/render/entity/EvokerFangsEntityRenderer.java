@@ -29,14 +29,15 @@ public class EvokerFangsEntityRenderer extends EntityRenderer<EvokerFangsEntity,
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F - evokerFangsEntityRenderState.yaw));
             matrixStack.scale(-1.0F, -1.0F, 1.0F);
             matrixStack.translate(0.0F, -1.501F, 0.0F);
-            entityRenderCommandQueue.pushModel(
+            entityRenderCommandQueue.method_73489(
                 this.model,
                 evokerFangsEntityRenderState,
                 matrixStack,
                 this.model.getLayer(TEXTURE),
                 evokerFangsEntityRenderState.light,
                 OverlayTexture.DEFAULT_UV,
-                evokerFangsEntityRenderState.outlineColor
+                evokerFangsEntityRenderState.outlineColor,
+                null
             );
             matrixStack.pop();
             super.render(evokerFangsEntityRenderState, matrixStack, entityRenderCommandQueue);

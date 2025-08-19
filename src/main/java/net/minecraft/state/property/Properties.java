@@ -184,7 +184,6 @@ public class Properties {
      * A property that specifies if a block is waterlogged.
      */
     public static final BooleanProperty WATERLOGGED = BooleanProperty.of("waterlogged");
-    public static final BooleanProperty field_61998 = BooleanProperty.of("align_items_to_bottom");
     /**
      *  A property that specifies the axis a block is oriented to.
      * 

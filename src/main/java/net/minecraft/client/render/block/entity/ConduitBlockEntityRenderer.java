@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.ConduitBlockEntity;
@@ -12,9 +13,10 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
@@ -79,16 +81,24 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
     }
 
     public void render(
-        ConduitBlockEntity conduitBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d
+        ConduitBlockEntity conduitBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         float g = conduitBlockEntity.ticks + f;
         if (!conduitBlockEntity.isActive()) {
             float h = conduitBlockEntity.getRotation(0.0F);
-            VertexConsumer vertexConsumer = BASE_TEXTURE.getVertexConsumer(this.field_61785, vertexConsumerProvider, RenderLayer::getEntitySolid);
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
             matrixStack.multiply(new Quaternionf().rotationY(h * (float) (Math.PI / 180.0)));
-            this.conduitShell.render(matrixStack, vertexConsumer, i, j);
+            entityRenderCommandQueue.method_73491(
+                this.conduitShell, matrixStack, BASE_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid), i, j, this.field_61785.getSprite(BASE_TEXTURE)
+            );
             matrixStack.pop();
         } else {
             float k = conduitBlockEntity.getRotation(f) * (180.0F / (float)Math.PI);
@@ -98,8 +108,9 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             matrixStack.translate(0.5F, 0.3F + l * 0.2F, 0.5F);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F).normalize();
             matrixStack.multiply(new Quaternionf().rotationAxis(k * (float) (Math.PI / 180.0), vector3f));
-            this.conduit
-                .render(matrixStack, CAGE_TEXTURE.getVertexConsumer(this.field_61785, vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull), i, j);
+            entityRenderCommandQueue.method_73491(
+                this.conduit, matrixStack, CAGE_TEXTURE.getRenderLayer(RenderLayer::getEntityCutoutNoCull), i, j, this.field_61785.getSprite(CAGE_TEXTURE)
+            );
             matrixStack.pop();
             int m = conduitBlockEntity.ticks / 66 % 3;
             matrixStack.push();
@@ -110,15 +121,16 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
                 matrixStack.multiply(new Quaternionf().rotationZ((float) (Math.PI / 2)));
             }
 
-            VertexConsumer vertexConsumer2 = (m == 1 ? WIND_VERTICAL_TEXTURE : WIND_TEXTURE)
-                .getVertexConsumer(this.field_61785, vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull);
-            this.conduitWind.render(matrixStack, vertexConsumer2, i, j);
+            SpriteIdentifier spriteIdentifier = m == 1 ? WIND_VERTICAL_TEXTURE : WIND_TEXTURE;
+            RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutoutNoCull);
+            Sprite sprite = this.field_61785.getSprite(spriteIdentifier);
+            entityRenderCommandQueue.method_73491(this.conduitWind, matrixStack, renderLayer, i, j, sprite);
             matrixStack.pop();
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
             matrixStack.scale(0.875F, 0.875F, 0.875F);
             matrixStack.multiply(new Quaternionf().rotationXYZ((float) Math.PI, 0.0F, (float) Math.PI));
-            this.conduitWind.render(matrixStack, vertexConsumer2, i, j);
+            entityRenderCommandQueue.method_73491(this.conduitWind, matrixStack, renderLayer, i, j, sprite);
             matrixStack.pop();
             Camera camera = this.dispatcher.camera;
             matrixStack.push();
@@ -128,14 +140,15 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             matrixStack.multiply(new Quaternionf().rotationYXZ(n * (float) (Math.PI / 180.0), camera.getPitch() * (float) (Math.PI / 180.0), (float) Math.PI));
             float o = 1.3333334F;
             matrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
-            this.conduitEye
-                .render(
-                    matrixStack,
-                    (conduitBlockEntity.isEyeOpen() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE)
-                        .getVertexConsumer(this.field_61785, vertexConsumerProvider, RenderLayer::getEntityCutoutNoCull),
-                    i,
-                    j
-                );
+            SpriteIdentifier spriteIdentifier2 = conduitBlockEntity.isEyeOpen() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
+            entityRenderCommandQueue.method_73491(
+                this.conduitEye,
+                matrixStack,
+                spriteIdentifier2.getRenderLayer(RenderLayer::getEntityCutoutNoCull),
+                i,
+                j,
+                this.field_61785.getSprite(spriteIdentifier2)
+            );
             matrixStack.pop();
         }
     }

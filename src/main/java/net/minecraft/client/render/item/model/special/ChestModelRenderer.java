@@ -8,9 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.model.ChestBlockModel;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
@@ -42,10 +41,21 @@ public class ChestModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        VertexConsumer vertexConsumer = this.textureId.getVertexConsumer(this.spriteHolder, vertexConsumers, RenderLayer::getEntitySolid);
-        this.model.setAngles(this.openness);
-        this.model.render(matrices, vertexConsumer, light, overlay);
+    public void render(
+        ItemDisplayContext displayContext, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, boolean glint
+    ) {
+        entityRenderCommandQueue.method_73490(
+            this.model,
+            this.openness,
+            matrices,
+            this.textureId.getRenderLayer(RenderLayer::getEntitySolid),
+            light,
+            overlay,
+            -1,
+            this.spriteHolder.getSprite(this.textureId),
+            0,
+            null
+        );
     }
 
     @Override

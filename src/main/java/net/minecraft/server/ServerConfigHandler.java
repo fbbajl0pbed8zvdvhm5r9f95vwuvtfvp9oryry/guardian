@@ -49,7 +49,7 @@ public class ServerConfigHandler {
     private static void lookupProfile(MinecraftServer server, Collection<String> bannedPlayers, ProfileLookupCallback callback) {
         String[] strings = bannedPlayers.stream().filter(playerName -> !StringHelper.isEmpty(playerName)).toArray(String[]::new);
         if (server.isOnlineMode()) {
-            server.getGameProfileRepo().findProfilesByNames(strings, callback);
+            server.method_73550().profileRepository().findProfilesByNames(strings, callback);
         } else {
             for (String string : strings) {
                 callback.onProfileLookupSucceeded(Uuids.getOfflinePlayerProfile(string));
@@ -74,7 +74,7 @@ public class ServerConfigHandler {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
-                        server.getNameToIdCache().add(profile);
+                        server.method_73550().nameToIdCache().add(profile);
                         String[] strings = map.get(profile.getName().toLowerCase(Locale.ROOT));
                         if (strings == null) {
                             ServerConfigHandler.LOGGER.warn("Could not convert user banlist entry for {}", profile.getName());
@@ -164,7 +164,7 @@ public class ServerConfigHandler {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
-                        server.getNameToIdCache().add(profile);
+                        server.method_73550().nameToIdCache().add(profile);
                         operatorList.add(new OperatorEntry(new PlayerConfigEntry(profile), server.getOpPermissionLevel(), false));
                     }
 
@@ -208,7 +208,7 @@ public class ServerConfigHandler {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
-                        server.getNameToIdCache().add(profile);
+                        server.method_73550().nameToIdCache().add(profile);
                         whitelist.add(new WhitelistEntry(new PlayerConfigEntry(profile)));
                     }
 
@@ -239,7 +239,7 @@ public class ServerConfigHandler {
     @Nullable
     public static UUID getPlayerUuidByName(final MinecraftServer server, String name) {
         if (!StringHelper.isEmpty(name) && name.length() <= 16) {
-            Optional<UUID> optional = server.getNameToIdCache().findByName(name).map(PlayerConfigEntry::id);
+            Optional<UUID> optional = server.method_73550().nameToIdCache().findByName(name).map(PlayerConfigEntry::id);
             if (optional.isPresent()) {
                 return optional.get();
             } else if (!server.isSingleplayer() && server.isOnlineMode()) {
@@ -247,7 +247,7 @@ public class ServerConfigHandler {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
-                        server.getNameToIdCache().add(profile);
+                        server.method_73550().nameToIdCache().add(profile);
                         list.add(profile);
                     }
 
@@ -293,7 +293,7 @@ public class ServerConfigHandler {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.getNameToIdCache().add(gameProfile);
+                        minecraftServer.method_73550().nameToIdCache().add(gameProfile);
                         UUID uUID = gameProfile.getId();
                         this.convertPlayerFile(file2, this.getPlayerFileName(gameProfile.getName()), uUID.toString());
                     }

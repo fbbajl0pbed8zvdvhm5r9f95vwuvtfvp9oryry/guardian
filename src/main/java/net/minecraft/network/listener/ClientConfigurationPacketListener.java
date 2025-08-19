@@ -1,5 +1,6 @@
 package net.minecraft.network.listener;
 
+import net.minecraft.class_11751;
 import net.minecraft.network.NetworkPhase;
 import net.minecraft.network.packet.s2c.config.DynamicRegistriesS2CPacket;
 import net.minecraft.network.packet.s2c.config.FeaturesS2CPacket;
@@ -12,6 +13,8 @@ public interface ClientConfigurationPacketListener extends ClientCommonPacketLis
     default NetworkPhase getPhase() {
         return NetworkPhase.CONFIGURATION;
     }
+
+    void method_73257(class_11751 record);
 
     void onReady(ReadyS2CPacket packet);
 

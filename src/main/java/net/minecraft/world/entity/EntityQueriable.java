@@ -5,6 +5,6 @@ import javax.annotation.Nullable;
 
 public interface EntityQueriable<IdentifiedType extends UniquelyIdentifiable> {
     @Nullable
-    IdentifiedType getEntity(UUID uuid);
+    IdentifiedType lookup(UUID uUID);
 }
 

@@ -60,6 +60,11 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     }
 
     @Override
+    public boolean method_73339() {
+        return false;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.loading != null) {

@@ -17,7 +17,7 @@ public class WanderingTraderEntityRenderer extends MobEntityRenderer<WanderingTr
 
     public WanderingTraderEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new VillagerResemblingModel(context.getPart(EntityModelLayers.WANDERING_TRADER)), 0.5F);
-        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels()));
+        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels(), context.method_73540()));
         this.addFeature(new VillagerHeldItemFeatureRenderer<>(this));
     }
 

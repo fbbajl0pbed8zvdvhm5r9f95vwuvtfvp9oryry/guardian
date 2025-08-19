@@ -7,8 +7,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.jtracy.DiscontinuousFrame;
 import com.mojang.jtracy.TracyClient;
@@ -60,7 +58,6 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.QueryableServer;
 import net.minecraft.network.encryption.NetworkEncryptionException;
 import net.minecraft.network.encryption.NetworkEncryptionUtils;
-import net.minecraft.network.encryption.SignatureVerifier;
 import net.minecraft.network.message.MessageDecorator;
 import net.minecraft.network.message.MessageType;
 import net.minecraft.network.packet.PacketType;
@@ -110,7 +107,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ModStatus;
-import net.minecraft.util.NameToIdCache;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.TickDurationMonitor;
 import net.minecraft.util.TimeHelper;
@@ -1377,6 +1373,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.demo = demo;
     }
 
+    public Map<String, String> method_73282() {
+        return Map.of();
+    }
+
     public Optional<MinecraftServer.ServerResourcePackProperties> getResourcePackProperties() {
         return Optional.empty();
     }
@@ -1540,21 +1540,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.playerIdleTimeout = playerIdleTimeout;
     }
 
-    public MinecraftSessionService getSessionService() {
-        return this.apiServices.sessionService();
-    }
-
-    @Nullable
-    public SignatureVerifier getServicesSignatureVerifier() {
-        return this.apiServices.serviceSignatureVerifier();
-    }
-
-    public GameProfileRepository getGameProfileRepo() {
-        return this.apiServices.profileRepository();
-    }
-
-    public NameToIdCache getNameToIdCache() {
-        return this.apiServices.nameToIdCache();
+    public ApiServices method_73550() {
+        return this.apiServices;
     }
 
     @Nullable

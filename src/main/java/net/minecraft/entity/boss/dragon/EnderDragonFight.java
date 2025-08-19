@@ -463,7 +463,7 @@ public class EnderDragonFight {
             this.generateEndPortal(true);
         } else {
             this.countAliveCrystals();
-            if (this.world.getEntity(this.dragonUuid) instanceof EnderDragonEntity enderDragonEntity) {
+            if (this.world.method_66347(this.dragonUuid) instanceof EnderDragonEntity enderDragonEntity) {
                 enderDragonEntity.crystalDestroyed(this.world, enderCrystal, enderCrystal.getBlockPos(), source);
             }
         }

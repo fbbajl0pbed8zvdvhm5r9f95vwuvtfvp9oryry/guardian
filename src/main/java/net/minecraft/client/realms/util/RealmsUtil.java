@@ -1,6 +1,5 @@
 package net.minecraft.client.realms.util;
 
-import com.mojang.authlib.yggdrasil.ProfileResult;
 import com.mojang.logging.LogUtils;
 import java.util.Date;
 import java.util.UUID;
@@ -10,6 +9,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11786;
 import net.minecraft.class_4448$class_11539;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -17,8 +17,7 @@ import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.exception.RealmsServiceException;
-import net.minecraft.client.util.DefaultSkinHelper;
-import net.minecraft.client.util.SkinTextures;
+import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
@@ -56,12 +55,8 @@ public class RealmsUtil {
     }
 
     public static void drawPlayerHead(DrawContext context, int x, int y, int size, UUID playerUuid) {
-        MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        ProfileResult profileResult = minecraftClient.getSessionService().fetchProfile(playerUuid, false);
-        SkinTextures skinTextures = profileResult != null
-            ? minecraftClient.getSkinProvider().getSkinTextures(profileResult.profile())
-            : DefaultSkinHelper.getSkinTextures(playerUuid);
-        PlayerSkinDrawer.draw(context, skinTextures, x, y, size);
+        class_11786.class_11787 lvt5 = MinecraftClient.getInstance().method_73362().method_73495(ProfileComponent.method_73312(playerUuid));
+        PlayerSkinDrawer.draw(context, lvt5.method_73503(), x, y, size);
     }
 
     public static <T> CompletableFuture<T> method_72217(class_4448$class_11539<T> lvt0, @Nullable Consumer<RealmsServiceException> consumer) {

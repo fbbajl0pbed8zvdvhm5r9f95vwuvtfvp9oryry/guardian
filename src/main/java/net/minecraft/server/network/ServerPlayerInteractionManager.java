@@ -20,6 +20,7 @@ import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.TriState;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -35,7 +36,7 @@ public class ServerPlayerInteractionManager {
     private GameMode gameMode = GameMode.DEFAULT;
     @Nullable
     private GameMode previousGameMode;
-    private boolean field_61979;
+    private TriState field_61979 = TriState.DEFAULT;
     private boolean mining;
     private int startMiningTime;
     private BlockPos miningPos = BlockPos.ORIGIN;
@@ -60,7 +61,9 @@ public class ServerPlayerInteractionManager {
             return false;
         }
 
-        this.setGameMode(gameMode, this.gameMode);
+        boolean bl = this.player.getAbilities().flying;
+        this.setGameMode(gameMode, this.gameMode, this.field_61979);
+        this.field_61979 = bl ? TriState.TRUE : TriState.FALSE;
         this.player.sendAbilitiesUpdate();
         this.world.getServer().getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_GAME_MODE, this.player));
         this.world.updateSleepingPlayers();
@@ -71,13 +74,15 @@ public class ServerPlayerInteractionManager {
         return true;
     }
 
-    protected void setGameMode(GameMode gameMode, @Nullable GameMode previousGameMode) {
+    protected void method_73286(GameMode gameMode, @Nullable GameMode gameMode2) {
+        this.setGameMode(gameMode, gameMode2, TriState.DEFAULT);
+    }
+
+    protected void setGameMode(GameMode gameMode, @Nullable GameMode previousGameMode, TriState triState) {
         this.previousGameMode = previousGameMode;
         this.gameMode = gameMode;
         PlayerAbilities playerAbilities = this.player.getAbilities();
-        boolean bl = playerAbilities.flying;
-        gameMode.method_73194(playerAbilities, this.field_61979);
-        this.field_61979 = bl;
+        gameMode.method_73194(playerAbilities, triState);
     }
 
     public GameMode getGameMode() {

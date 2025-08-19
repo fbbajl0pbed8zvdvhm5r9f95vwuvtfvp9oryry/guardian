@@ -77,14 +77,15 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntityRenderSt
         Cracks.CrackLevel crackLevel = Cracks.WOLF_ARMOR.getCrackLevel(stack);
         if (crackLevel != Cracks.CrackLevel.NONE) {
             Identifier identifier = CRACK_TEXTURES.get(crackLevel);
-            entityRenderCommandQueue.pushModel(
+            entityRenderCommandQueue.method_73489(
                 model,
                 wolfEntityRenderState,
                 matrices,
                 RenderLayer.createArmorTranslucent(identifier),
                 light,
                 OverlayTexture.DEFAULT_UV,
-                wolfEntityRenderState.outlineColor
+                wolfEntityRenderState.outlineColor,
+                null
             );
         }
     }

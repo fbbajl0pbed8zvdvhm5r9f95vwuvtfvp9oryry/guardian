@@ -1800,7 +1800,7 @@ public class Items {
         "enchanted_book",
         new Item.Settings()
             .maxCount(1)
-            .rarity(Rarity.UNCOMMON)
+            .rarity(Rarity.RARE)
             .component(DataComponentTypes.STORED_ENCHANTMENTS, ItemEnchantmentsComponent.DEFAULT)
             .component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)
     );

@@ -368,7 +368,7 @@ public class Raid {
                         this.status = Raid.Status.VICTORY;
 
                         for (UUID uUID : this.heroesOfTheVillage) {
-                            Entity entity = world.getEntity(uUID);
+                            Entity entity = world.method_66347(uUID);
                             if (entity instanceof LivingEntity livingEntity && !entity.isSpectator()) {
                                 livingEntity.addStatusEffect(
                                     new StatusEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE, 48000, this.raidOmenLevel - 1, false, false, true)
@@ -451,7 +451,7 @@ public class Raid {
                     || this.center.getSquaredDistance(blockPos) >= 12544.0) {
                     set.add(raiderEntity);
                 } else if (raiderEntity.age > 600) {
-                    if (world.getEntity(raiderEntity.getUuid()) == null) {
+                    if (world.method_66347(raiderEntity.getUuid()) == null) {
                         set.add(raiderEntity);
                     }
 

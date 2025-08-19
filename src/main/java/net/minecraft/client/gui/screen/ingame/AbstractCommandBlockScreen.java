@@ -46,27 +46,7 @@ public abstract class AbstractCommandBlockScreen extends Screen {
 
     @Override
     protected void init() {
-        this.doneButton = this.addDrawableChild(
-            ButtonWidget.builder(ScreenTexts.DONE, button -> this.commitAndClose())
-                .dimensions(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20)
-                .build()
-        );
-        this.cancelButton = this.addDrawableChild(
-            ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.close()).dimensions(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20).build()
-        );
         boolean bl = this.getCommandExecutor().isTrackingOutput();
-        this.toggleTrackingOutputButton = this.addDrawableChild(
-            CyclingButtonWidget.onOffBuilder(Text.literal("O"), Text.literal("X"))
-                .initially(bl)
-                .omitKeyText()
-                .build(
-                    this.width / 2 + 150 - 20, this.getTrackOutputButtonHeight(), 20, 20, Text.translatable("advMode.trackOutput"), (button, trackOutput) -> {
-                        CommandBlockExecutor commandBlockExecutor = this.getCommandExecutor();
-                        commandBlockExecutor.setTrackOutput(trackOutput);
-                        this.setPreviousOutputText(trackOutput);
-                    }
-                )
-        );
         this.consoleCommandTextField = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20, Text.translatable("advMode.command")) {
             @Override
             protected MutableText getNarrationMessage() {
@@ -83,12 +63,36 @@ public abstract class AbstractCommandBlockScreen extends Screen {
         this.previousOutputTextField.setEditable(false);
         this.previousOutputTextField.setText("-");
         this.addSelectableChild(this.previousOutputTextField);
+        this.toggleTrackingOutputButton = this.addDrawableChild(
+            CyclingButtonWidget.onOffBuilder(Text.literal("O"), Text.literal("X"))
+                .initially(bl)
+                .omitKeyText()
+                .build(
+                    this.width / 2 + 150 - 20, this.getTrackOutputButtonHeight(), 20, 20, Text.translatable("advMode.trackOutput"), (button, trackOutput) -> {
+                        CommandBlockExecutor commandBlockExecutor = this.getCommandExecutor();
+                        commandBlockExecutor.setTrackOutput(trackOutput);
+                        this.setPreviousOutputText(trackOutput);
+                    }
+                )
+        );
+        this.method_73426();
+        this.doneButton = this.addDrawableChild(
+            ButtonWidget.builder(ScreenTexts.DONE, button -> this.commitAndClose())
+                .dimensions(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20)
+                .build()
+        );
+        this.cancelButton = this.addDrawableChild(
+            ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.close()).dimensions(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20).build()
+        );
         this.commandSuggestor = new ChatInputSuggestor(
             this.client, this, this.consoleCommandTextField, this.textRenderer, true, true, 0, 7, false, Integer.MIN_VALUE
         );
         this.commandSuggestor.setWindowActive(true);
         this.commandSuggestor.refresh();
         this.setPreviousOutputText(bl);
+    }
+
+    protected void method_73426() {
     }
 
     @Override

@@ -105,7 +105,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
     @Override
     protected void refreshWidgetPositions() {
-        this.templateList.setDimensions(this.width, this.height - this.layout.getFooterHeight() - this.getTemplateListTop());
+        this.templateList.position(this.width, this.layout);
         this.layout.refreshPositions();
     }
 
@@ -357,14 +357,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
             context.drawTexture(
                 RenderPipelines.GUI_TEXTURED,
                 RealmsTextureManager.getTextureId(this.mTemplate.id, this.mTemplate.image),
-                x + 1,
-                y + 1 + 1,
+                this.method_73380() + 1,
+                this.method_73382() + 1 + 1,
                 0.0F,
                 0.0F,
                 38,
@@ -372,30 +370,34 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 38,
                 38
             );
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, RealmsSelectWorldTemplateScreen.SLOT_FRAME_TEXTURE, x, y + 1, 40, 40);
+            context.drawGuiTexture(
+                RenderPipelines.GUI_TEXTURED, RealmsSelectWorldTemplateScreen.SLOT_FRAME_TEXTURE, this.method_73380(), this.method_73382() + 1, 40, 40
+            );
             int i = 5;
             int j = RealmsSelectWorldTemplateScreen.this.textRenderer.getWidth(this.mTemplate.version);
             if (this.infoButton != null) {
-                this.infoButton.setPosition(x + entryWidth - j - this.infoButton.getWidth() - 10, y);
-                this.infoButton.render(context, mouseX, mouseY, tickProgress);
+                this.infoButton.setPosition(this.method_73389() - j - this.infoButton.getWidth() - 10, this.method_73382());
+                this.infoButton.render(context, index, y, f);
             }
 
             if (this.trailerButton != null) {
-                this.trailerButton.setPosition(x + entryWidth - j - this.trailerButton.getWidth() * 2 - 15, y);
-                this.trailerButton.render(context, mouseX, mouseY, tickProgress);
+                this.trailerButton.setPosition(this.method_73389() - j - this.trailerButton.getWidth() * 2 - 15, this.method_73382());
+                this.trailerButton.render(context, index, y, f);
             }
 
-            int k = x + 45 + 20;
-            int l = y + 5;
+            int k = this.method_73380() + 45 + 20;
+            int l = this.method_73382() + 5;
             context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.name, k, l, Colors.WHITE);
-            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.version, x + entryWidth - j - 5, l, RealmsScreen.GRAY);
+            context.drawTextWithShadow(
+                RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.version, this.method_73389() - j - 5, l, RealmsScreen.GRAY
+            );
             context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.author, k, l + 9 + 5, Colors.LIGHT_GRAY);
             if (!this.mTemplate.recommendedPlayers.isBlank()) {
                 context.drawTextWithShadow(
                     RealmsSelectWorldTemplateScreen.this.textRenderer,
                     this.mTemplate.recommendedPlayers,
                     k,
-                    y + entryHeight - 9 / 2 - 5,
+                    this.method_73386() - 9 / 2 - 5,
                     RealmsScreen.DARK_GRAY
                 );
             }

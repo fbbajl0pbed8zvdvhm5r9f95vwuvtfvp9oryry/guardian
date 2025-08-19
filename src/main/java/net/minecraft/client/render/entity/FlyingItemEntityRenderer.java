@@ -38,9 +38,7 @@ public class FlyingItemEntityRenderer<T extends Entity & FlyingItemEntity> exten
         matrixStack.push();
         matrixStack.scale(this.scale, this.scale, this.scale);
         matrixStack.multiply(this.dispatcher.getRotation());
-        entityRenderCommandQueue.pushItem(
-            matrixStack, flyingItemEntityRenderState.itemRenderState, flyingItemEntityRenderState.light, OverlayTexture.DEFAULT_UV
-        );
+        flyingItemEntityRenderState.itemRenderState.render(matrixStack, entityRenderCommandQueue, flyingItemEntityRenderState.light, OverlayTexture.DEFAULT_UV);
         matrixStack.pop();
         super.render(flyingItemEntityRenderState, matrixStack, entityRenderCommandQueue);
     }

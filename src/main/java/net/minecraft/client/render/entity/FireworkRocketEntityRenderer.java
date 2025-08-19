@@ -31,7 +31,7 @@ public class FireworkRocketEntityRenderer extends EntityRenderer<FireworkRocketE
             matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
         }
 
-        entityRenderCommandQueue.pushItem(matrixStack, fireworkRocketEntityRenderState.stack, fireworkRocketEntityRenderState.light, OverlayTexture.DEFAULT_UV);
+        fireworkRocketEntityRenderState.stack.render(matrixStack, entityRenderCommandQueue, fireworkRocketEntityRenderState.light, OverlayTexture.DEFAULT_UV);
         matrixStack.pop();
         super.render(fireworkRocketEntityRenderState, matrixStack, entityRenderCommandQueue);
     }

@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -1009,7 +1010,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     private void addPlayer(ServerPlayerEntity player) {
-        Entity entity = this.getEntity(player.getUuid());
+        Entity entity = this.method_66347(player.getUuid());
         if (entity != null) {
             LOGGER.warn("Force-added player with duplicate UUID {}", player.getUuid());
             entity.detach();
@@ -1409,6 +1410,32 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     @Override
     public Entity getEntityById(int id) {
         return this.getEntityLookup().get(id);
+    }
+
+    @Nullable
+    @Override
+    public Entity method_73284(UUID uUID) {
+        Entity entity = this.method_66347(uUID);
+        if (entity != null) {
+            return entity;
+        }
+
+        for (ServerWorld serverWorld : this.getServer().getWorlds()) {
+            if (serverWorld != this) {
+                Entity entity2 = serverWorld.method_66347(uUID);
+                if (entity2 != null) {
+                    return entity2;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    @Nullable
+    @Override
+    public PlayerEntity method_73285(UUID uUID) {
+        return this.getServer().getPlayerManager().getPlayer(uUID);
     }
 
     @Deprecated

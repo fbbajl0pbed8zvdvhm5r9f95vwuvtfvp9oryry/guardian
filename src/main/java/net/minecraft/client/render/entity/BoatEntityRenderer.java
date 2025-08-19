@@ -41,8 +41,15 @@ public class BoatEntityRenderer extends AbstractBoatEntityRenderer {
     @Override
     protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light) {
         if (!state.submergedInWater) {
-            entityRenderCommandQueue.pushModel(
-                this.waterMaskModel, Unit.INSTANCE, matrices, this.waterMaskModel.getLayer(this.texture), light, OverlayTexture.DEFAULT_UV, state.outlineColor
+            entityRenderCommandQueue.method_73489(
+                this.waterMaskModel,
+                Unit.INSTANCE,
+                matrices,
+                this.waterMaskModel.getLayer(this.texture),
+                light,
+                OverlayTexture.DEFAULT_UV,
+                state.outlineColor,
+                null
             );
         }
     }

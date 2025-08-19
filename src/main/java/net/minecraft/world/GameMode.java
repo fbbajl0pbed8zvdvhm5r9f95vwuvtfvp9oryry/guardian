@@ -10,6 +10,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.TriState;
 import net.minecraft.util.function.ValueLists;
 import org.jetbrains.annotations.Contract;
 
@@ -62,15 +63,17 @@ public enum GameMode implements StringIdentifiable {
     }
 
     public void setAbilities(PlayerAbilities abilities) {
-        this.method_73194(abilities, false);
+        this.method_73194(abilities, TriState.DEFAULT);
     }
 
-    public void method_73194(PlayerAbilities playerAbilities, boolean bl) {
+    public void method_73194(PlayerAbilities playerAbilities, TriState triState) {
         if (this == CREATIVE) {
             playerAbilities.allowFlying = true;
             playerAbilities.creativeMode = true;
             playerAbilities.invulnerable = true;
-            playerAbilities.flying = bl;
+            if (triState != TriState.DEFAULT) {
+                playerAbilities.flying = triState == TriState.TRUE;
+            }
         } else if (this == SPECTATOR) {
             playerAbilities.allowFlying = true;
             playerAbilities.creativeMode = false;

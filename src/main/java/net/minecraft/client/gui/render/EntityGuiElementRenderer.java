@@ -15,14 +15,10 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class EntityGuiElementRenderer extends SpecialGuiElementRenderer<EntityGuiElementRenderState> {
     private final EntityRenderManager entityRenderDispatcher;
-    private final EntityRenderDispatcher renderCommandRenderer;
 
-    public EntityGuiElementRenderer(
-        VertexConsumerProvider.Immediate vertexConsumers, EntityRenderManager entityRenderDispatcher, EntityRenderDispatcher renderCommandRenderer
-    ) {
+    public EntityGuiElementRenderer(VertexConsumerProvider.Immediate vertexConsumers, EntityRenderManager entityRenderDispatcher) {
         super(vertexConsumers);
         this.entityRenderDispatcher = entityRenderDispatcher;
-        this.renderCommandRenderer = renderCommandRenderer;
     }
 
     @Override
@@ -40,8 +36,9 @@ public class EntityGuiElementRenderer extends SpecialGuiElementRenderer<EntityGu
             this.entityRenderDispatcher.setRotation(quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI));
         }
 
-        this.entityRenderDispatcher.render(entityGuiElementRenderState.renderState(), 0.0, 0.0, 0.0, matrixStack, this.renderCommandRenderer.getQueue());
-        this.renderCommandRenderer.render();
+        EntityRenderDispatcher entityRenderDispatcher = MinecraftClient.getInstance().gameRenderer.getEntityRenderDispatcher();
+        this.entityRenderDispatcher.render(entityGuiElementRenderState.renderState(), 0.0, 0.0, 0.0, matrixStack, entityRenderDispatcher.getQueue());
+        entityRenderDispatcher.render();
     }
 
     @Override

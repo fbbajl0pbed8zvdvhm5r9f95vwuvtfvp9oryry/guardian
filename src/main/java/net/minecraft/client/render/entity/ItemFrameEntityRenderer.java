@@ -74,7 +74,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             BlockStateModel blockStateModel = this.blockRenderManager.getModel(blockState);
             matrixStack.push();
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
-            entityRenderCommandQueue.pushBlockStateModel(
+            entityRenderCommandQueue.method_73484(
                 matrixStack,
                 RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE),
                 blockStateModel,
@@ -107,7 +107,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(itemFrameEntityRenderState.rotation * 360.0F / 8.0F));
             int m = this.getLight(itemFrameEntityRenderState.glow, LightmapTextureManager.MAX_LIGHT_COORDINATE, itemFrameEntityRenderState.light);
             matrixStack.scale(0.5F, 0.5F, 0.5F);
-            entityRenderCommandQueue.pushItem(matrixStack, itemFrameEntityRenderState.itemRenderState, m, OverlayTexture.DEFAULT_UV);
+            itemFrameEntityRenderState.itemRenderState.render(matrixStack, entityRenderCommandQueue, m, OverlayTexture.DEFAULT_UV);
         }
 
         matrixStack.pop();

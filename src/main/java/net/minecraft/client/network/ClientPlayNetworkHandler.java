@@ -836,7 +836,6 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         Set<PositionFlag> set = PositionFlag.combine(PositionFlag.DELTA, PositionFlag.method_73097(packet.relativeY(), packet.relativeX()));
         EntityPosition entityPosition = EntityPosition.fromEntity(playerEntity);
         EntityPosition entityPosition2 = EntityPosition.apply(entityPosition, entityPosition.withRotation(packet.yRot(), packet.xRot()), set);
-        playerEntity.setVelocity(entityPosition2.deltaMovement());
         playerEntity.setYaw(entityPosition2.yaw());
         playerEntity.setPitch(entityPosition2.pitch());
         playerEntity.updateLastAngles();
@@ -1634,7 +1633,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             levelLoadingScreen.init(this.chunkLoadProgress, reason);
         } else {
             this.client.inGameHud.getChatHud().setScreen();
-            this.client.setScreen(new LevelLoadingScreen(this.chunkLoadProgress, reason));
+            this.client.setScreenAndRender(new LevelLoadingScreen(this.chunkLoadProgress, reason));
         }
     }
 
@@ -2047,7 +2046,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     private void setPublicSession(PlayerListS2CPacket.Entry receivedEntry, PlayerListEntry currentEntry) {
         GameProfile gameProfile = currentEntry.getProfile();
-        SignatureVerifier signatureVerifier = this.client.getServicesSignatureVerifier();
+        SignatureVerifier signatureVerifier = this.client.method_73361().serviceSignatureVerifier();
         if (signatureVerifier == null) {
             LOGGER.warn("Ignoring chat session from {} due to missing Services public key", gameProfile.getName());
             currentEntry.resetSession(this.isSecureChatEnforced());
@@ -2068,7 +2067,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     private boolean isSecureChatEnforced() {
-        return this.client.providesProfileKeys() && this.secureChatEnforced;
+        return this.client.method_73361().providesProfileKeys() && this.secureChatEnforced;
     }
 
     @Override
@@ -2623,6 +2622,17 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     public Map<UUID, PlayerListEntry> getSeenPlayers() {
         return this.seenPlayers;
+    }
+
+    @Nullable
+    public PlayerListEntry method_73471(String string) {
+        for (PlayerListEntry playerListEntry : this.playerListEntries.values()) {
+            if (playerListEntry.getProfile().getName().equalsIgnoreCase(string)) {
+                return playerListEntry;
+            }
+        }
+
+        return null;
     }
 
     public GameProfile getProfile() {

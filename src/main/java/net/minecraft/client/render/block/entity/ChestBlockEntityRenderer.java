@@ -1,6 +1,7 @@
 package net.minecraft.client.render.block.entity;
 
 import java.util.Calendar;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractChestBlock;
@@ -14,10 +15,11 @@ import net.minecraft.block.entity.LidOpenable;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.model.ChestBlockModel;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -48,7 +50,16 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
     }
 
     @Override
-    public void render(T entity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Vec3d cameraPos) {
+    public void render(
+        T entity,
+        float tickProgress,
+        MatrixStack matrices,
+        int i,
+        int light,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
+    ) {
         World world = entity.getWorld();
         boolean bl = world != null;
         BlockState blockState = bl ? entity.getCachedState() : Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.SOUTH);
@@ -70,26 +81,22 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
             float g = propertySource.apply(ChestBlock.getAnimationProgressRetriever(entity)).get(tickProgress);
             g = 1.0F - g;
             g = 1.0F - g * g * g;
-            int i = propertySource.apply(new LightmapCoordinatesRetriever<>()).applyAsInt(light);
+            int j = propertySource.apply(new LightmapCoordinatesRetriever<>()).applyAsInt(i);
             SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getChestTextureId(entity, chestType, this.christmas);
-            VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(this.field_61784, vertexConsumers, RenderLayer::getEntityCutout);
+            RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutout);
+            Sprite sprite = this.field_61784.getSprite(spriteIdentifier);
             if (bl2) {
                 if (chestType == ChestType.LEFT) {
-                    this.render(matrices, vertexConsumer, this.doubleChestLeft, g, i, overlay);
+                    entityRenderCommandQueue.method_73490(this.doubleChestLeft, g, matrices, renderLayer, i, light, -1, sprite, 0, record);
                 } else {
-                    this.render(matrices, vertexConsumer, this.doubleChestRight, g, i, overlay);
+                    entityRenderCommandQueue.method_73490(this.doubleChestRight, g, matrices, renderLayer, i, light, -1, sprite, 0, record);
                 }
             } else {
-                this.render(matrices, vertexConsumer, this.singleChest, g, i, overlay);
+                entityRenderCommandQueue.method_73490(this.singleChest, g, matrices, renderLayer, j, light, -1, sprite, 0, record);
             }
 
             matrices.pop();
         }
-    }
-
-    private void render(MatrixStack matrices, VertexConsumer vertices, ChestBlockModel model, float animationProgress, int light, int overlay) {
-        model.setAngles(animationProgress);
-        model.render(matrices, vertices, light, overlay);
     }
 }
 

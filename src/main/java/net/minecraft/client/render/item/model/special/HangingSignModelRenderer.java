@@ -9,8 +9,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.WoodType;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.HangingSignBlockEntityRenderer;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -31,8 +31,10 @@ public class HangingSignModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        HangingSignBlockEntityRenderer.renderAsItem(this.spriteHolder, matrices, vertexConsumers, light, overlay, this.model, this.texture);
+    public void render(
+        ItemDisplayContext displayContext, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, boolean glint
+    ) {
+        HangingSignBlockEntityRenderer.renderAsItem(this.spriteHolder, matrices, entityRenderCommandQueue, light, overlay, this.model, this.texture);
     }
 
     @Override

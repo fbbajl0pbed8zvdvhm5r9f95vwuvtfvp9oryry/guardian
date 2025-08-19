@@ -310,7 +310,11 @@ public class Keyboard {
             case 294:
                 if (this.client.currentScreen instanceof DebugOptionsScreen) {
                     this.client.currentScreen.close();
-                } else {
+                } else if (this.client.method_73363()) {
+                    if (this.client.currentScreen != null) {
+                        this.client.currentScreen.close();
+                    }
+
                     this.client.setScreen(new DebugOptionsScreen());
                 }
 

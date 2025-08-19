@@ -206,7 +206,8 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
 
                 try {
                     ProfileResult profileResult = ServerLoginNetworkHandler.this.server
-                        .getSessionService()
+                        .method_73550()
+                        .sessionService()
                         .hasJoinedServer(stringx, string, this.getClientAddress());
                     if (profileResult != null) {
                         GameProfile gameProfile = profileResult.profile();

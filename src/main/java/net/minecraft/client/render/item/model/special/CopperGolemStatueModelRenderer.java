@@ -5,35 +5,36 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11783;
 import net.minecraft.block.Oxidizable;
-import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.model.CopperGolemEntityModel;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.CopperGolemOxidationLevels;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Direction;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRenderer {
-    private final CopperGolemEntityModel model;
+    private final class_11783 model;
     private final Identifier texture;
 
-    public CopperGolemStatueModelRenderer(CopperGolemEntityModel model, Identifier texture) {
+    public CopperGolemStatueModelRenderer(class_11783 model, Identifier texture) {
         this.model = model;
         this.texture = texture;
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(this.texture));
+    public void render(
+        ItemDisplayContext displayContext, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, boolean glint
+    ) {
         this.setAngles(matrices);
-        this.model.render(matrices, vertexConsumer, light, OverlayTexture.DEFAULT_UV);
+        entityRenderCommandQueue.method_73490(
+            this.model, Direction.SOUTH, matrices, RenderLayer.getEntityCutoutNoCull(this.texture), light, overlay, -1, null, 0, null
+        );
     }
 
     @Override
@@ -44,8 +45,8 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
     }
 
     private void setAngles(MatrixStack matrices) {
-        matrices.translate(0.5F, 0.0F, 0.5F);
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+        matrices.translate(0.5F, 1.5F, 0.5F);
+        matrices.scale(-1.0F, -1.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -66,8 +67,8 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
 
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
-            CopperGolemEntityModel copperGolemEntityModel = new CopperGolemEntityModel(context.entityModelSet().getModelPart(EntityModelLayers.COPPER_GOLEM));
-            return new CopperGolemStatueModelRenderer(copperGolemEntityModel, this.texture);
+            class_11783 model = new class_11783(context.entityModelSet().getModelPart(EntityModelLayers.COPPER_GOLEM));
+            return new CopperGolemStatueModelRenderer(model, this.texture);
         }
     }
 }

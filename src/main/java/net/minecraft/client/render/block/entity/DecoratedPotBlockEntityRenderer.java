@@ -3,6 +3,7 @@ package net.minecraft.client.render.block.entity;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DecoratedPotPatterns;
@@ -17,12 +18,13 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -119,10 +121,11 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         DecoratedPotBlockEntity decoratedPotBlockEntity,
         float f,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
         int i,
         int j,
-        Vec3d vec3d
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
     ) {
         matrixStack.push();
         Direction direction = decoratedPotBlockEntity.getHorizontalFacing();
@@ -148,36 +151,47 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
             }
         }
 
-        this.render(matrixStack, vertexConsumerProvider, i, j, decoratedPotBlockEntity.getSherds());
+        this.render(matrixStack, entityRenderCommandQueue, i, j, decoratedPotBlockEntity.getSherds());
         matrixStack.pop();
     }
 
-    public void renderAsItem(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Sherds sherds) {
-        this.render(matrices, vertexConsumers, light, overlay, sherds);
-    }
-
-    private void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int light, int overlay, Sherds sherds) {
-        VertexConsumer vertexConsumer = TexturedRenderLayers.DECORATED_POT_BASE
-            .getVertexConsumer(this.field_61787, vertexConsumerProvider, RenderLayer::getEntitySolid);
-        this.neck.render(matrixStack, vertexConsumer, light, overlay);
-        this.top.render(matrixStack, vertexConsumer, light, overlay);
-        this.bottom.render(matrixStack, vertexConsumer, light, overlay);
-        this.renderDecoratedSide(this.front, this.field_61787, matrixStack, vertexConsumerProvider, light, overlay, getTextureIdFromSherd(sherds.front()));
-        this.renderDecoratedSide(this.back, this.field_61787, matrixStack, vertexConsumerProvider, light, overlay, getTextureIdFromSherd(sherds.back()));
-        this.renderDecoratedSide(this.left, this.field_61787, matrixStack, vertexConsumerProvider, light, overlay, getTextureIdFromSherd(sherds.left()));
-        this.renderDecoratedSide(this.right, this.field_61787, matrixStack, vertexConsumerProvider, light, overlay, getTextureIdFromSherd(sherds.right()));
-    }
-
-    private void renderDecoratedSide(
-        ModelPart part,
-        SpriteHolder spriteHolder,
-        MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
-        int i,
-        int j,
-        SpriteIdentifier spriteIdentifier
-    ) {
-        part.render(matrixStack, spriteIdentifier.getVertexConsumer(spriteHolder, vertexConsumerProvider, RenderLayer::getEntitySolid), i, j);
+    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, Sherds sherds) {
+        RenderLayer renderLayer = TexturedRenderLayers.DECORATED_POT_BASE.getRenderLayer(RenderLayer::getEntitySolid);
+        Sprite sprite = this.field_61787.getSprite(TexturedRenderLayers.DECORATED_POT_BASE);
+        entityRenderCommandQueue.method_73491(this.neck, matrixStack, renderLayer, light, overlay, sprite);
+        entityRenderCommandQueue.method_73491(this.top, matrixStack, renderLayer, light, overlay, sprite);
+        entityRenderCommandQueue.method_73491(this.bottom, matrixStack, renderLayer, light, overlay, sprite);
+        SpriteIdentifier spriteIdentifier = getTextureIdFromSherd(sherds.front());
+        entityRenderCommandQueue.method_73491(
+            this.front, matrixStack, spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.field_61787.getSprite(spriteIdentifier)
+        );
+        SpriteIdentifier spriteIdentifier2 = getTextureIdFromSherd(sherds.back());
+        entityRenderCommandQueue.method_73491(
+            this.back,
+            matrixStack,
+            spriteIdentifier2.getRenderLayer(RenderLayer::getEntitySolid),
+            light,
+            overlay,
+            this.field_61787.getSprite(spriteIdentifier2)
+        );
+        SpriteIdentifier spriteIdentifier3 = getTextureIdFromSherd(sherds.left());
+        entityRenderCommandQueue.method_73491(
+            this.left,
+            matrixStack,
+            spriteIdentifier3.getRenderLayer(RenderLayer::getEntitySolid),
+            light,
+            overlay,
+            this.field_61787.getSprite(spriteIdentifier3)
+        );
+        SpriteIdentifier spriteIdentifier4 = getTextureIdFromSherd(sherds.right());
+        entityRenderCommandQueue.method_73491(
+            this.right,
+            matrixStack,
+            spriteIdentifier4.getRenderLayer(RenderLayer::getEntitySolid),
+            light,
+            overlay,
+            this.field_61787.getSprite(spriteIdentifier4)
+        );
     }
 
     public void collectVertices(Set<Vector3f> vertices) {

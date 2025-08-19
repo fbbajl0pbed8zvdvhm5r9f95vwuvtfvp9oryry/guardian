@@ -38,7 +38,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     private final String translationKey;
     private final InputUtil.Key defaultKey;
     private final String category;
-    private InputUtil.Key boundKey;
+    protected InputUtil.Key boundKey;
     private boolean pressed;
     private int timesPressed;
 
@@ -67,6 +67,14 @@ public class KeyBinding implements Comparable<KeyBinding> {
     public static void unpressAll() {
         for (KeyBinding keyBinding : KEYS_BY_ID.values()) {
             keyBinding.reset();
+        }
+    }
+
+    public static void method_73359() {
+        for (KeyBinding keyBinding : KEYS_BY_ID.values()) {
+            if (keyBinding instanceof StickyKeyBinding stickyKeyBinding && stickyKeyBinding.method_73364()) {
+                stickyKeyBinding.setPressed(true);
+            }
         }
     }
 

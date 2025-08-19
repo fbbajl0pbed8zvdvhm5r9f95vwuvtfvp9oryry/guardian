@@ -627,12 +627,12 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
 
     @Nullable
     public LivingEntity getAttacker() {
-        return LazyEntityReference.resolve(this.attackerReference, this.getEntityWorld(), LivingEntity.class);
+        return LazyEntityReference.method_73301(this.attackerReference, this.getEntityWorld());
     }
 
     @Nullable
     public PlayerEntity getAttackingPlayer() {
-        return LazyEntityReference.resolve(this.attackingPlayer, this.getEntityWorld(), PlayerEntity.class);
+        return LazyEntityReference.method_73302(this.attackingPlayer, this.getEntityWorld());
     }
 
     @Override
@@ -645,11 +645,11 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     public void setAttacking(PlayerEntity attackingPlayer, int playerHitTimer) {
-        this.setAttacking(new LazyEntityReference<>(attackingPlayer), playerHitTimer);
+        this.setAttacking(LazyEntityReference.method_73299(attackingPlayer), playerHitTimer);
     }
 
     public void setAttacking(UUID attackingPlayer, int playerHitTimer) {
-        this.setAttacking(new LazyEntityReference<>(attackingPlayer), playerHitTimer);
+        this.setAttacking(LazyEntityReference.method_73300(attackingPlayer), playerHitTimer);
     }
 
     private void setAttacking(LazyEntityReference<PlayerEntity> attackingPlayer, int playerHitTimer) {
@@ -658,7 +658,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     public void setAttacker(@Nullable LivingEntity attacker) {
-        this.attackerReference = attacker != null ? new LazyEntityReference<>(attacker) : null;
+        this.attackerReference = LazyEntityReference.method_73299(attacker);
         this.lastAttackedTime = this.age;
     }
 
@@ -1444,7 +1444,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             }
         }
 
-        return LazyEntityReference.resolve(this.attackingPlayer, this.getEntityWorld(), PlayerEntity.class);
+        return LazyEntityReference.method_73302(this.attackingPlayer, this.getEntityWorld());
     }
 
     protected void takeShieldHit(ServerWorld world, LivingEntity attacker) {
@@ -2013,9 +2013,9 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     @Nullable
     public LivingEntity getPrimeAdversary() {
         if (this.attackingPlayer != null) {
-            return this.attackingPlayer.resolve(this.getEntityWorld(), PlayerEntity.class);
+            return this.attackingPlayer.method_73298(this.getEntityWorld(), PlayerEntity.class);
         } else {
-            return this.attackerReference != null ? this.attackerReference.resolve(this.getEntityWorld(), LivingEntity.class) : null;
+            return this.attackerReference != null ? this.attackerReference.method_73298(this.getEntityWorld(), LivingEntity.class) : null;
         }
     }
 

@@ -24,14 +24,15 @@ public class WindChargeEntityRenderer extends EntityRenderer<AbstractWindChargeE
 
     @Override
     public void render(EntityRenderState renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
-        queue.pushModel(
+        queue.method_73489(
             this.model,
             renderState,
             matrices,
             RenderLayer.getBreezeWind(TEXTURE, this.getXOffset(renderState.age) % 1.0F, 0.0F),
             renderState.light,
             OverlayTexture.DEFAULT_UV,
-            renderState.outlineColor
+            renderState.outlineColor,
+            null
         );
         super.render(renderState, matrices, queue);
     }

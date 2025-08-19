@@ -472,7 +472,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             }
         } else {
             entity.setFireTicks(j);
-            this.deflect(ProjectileDeflection.SIMPLE, entity, this.getOwner(), false);
+            this.deflect(ProjectileDeflection.SIMPLE, entity, this.owner, false);
             this.setVelocity(this.getVelocity().multiply(0.2));
             if (this.getEntityWorld() instanceof ServerWorld serverWorld3 && this.getVelocity().lengthSquared() < 1.0E-7) {
                 if (this.pickupType == PersistentProjectileEntity.PickupPermission.ALLOWED) {
@@ -534,6 +534,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         );
     }
 
+    @Nullable
     @Override
     public ItemStack getWeaponStack() {
         return this.weapon;

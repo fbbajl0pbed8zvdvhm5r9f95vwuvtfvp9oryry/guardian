@@ -267,7 +267,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     }
 
     private boolean isUnchanged(World world, MoveItemsTask.Storage storage) {
-        return storage.blockEntity.equals(world.getBlockEntity(storage.pos)) && storage.state.getBlock().equals(world.getBlockState(storage.pos).getBlock());
+        return storage.blockEntity.equals(world.getBlockEntity(storage.pos));
     }
 
     private List<MoveItemsTask.Storage> getContainerStorages(MoveItemsTask.Storage storage, World world) {

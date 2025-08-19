@@ -66,7 +66,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private ButtonWidget playButton;
     @Nullable
     private TabNavigationWidget tabNavigation;
-    private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
+    final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
 
     public RealmsConfigureWorldScreen(RealmsMainScreen parent, long serverId, @Nullable RealmsServer server, @Nullable RealmsRegionDataList regionDataList) {
         super(Text.empty());

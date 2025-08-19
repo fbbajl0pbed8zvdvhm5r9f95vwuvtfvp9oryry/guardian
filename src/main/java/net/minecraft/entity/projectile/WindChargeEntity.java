@@ -5,6 +5,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.ProjectileDeflection;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -47,8 +48,10 @@ public class WindChargeEntity extends AbstractWindChargeEntity {
     }
 
     @Override
-    public boolean deflect(ProjectileDeflection deflection, @Nullable Entity deflector, @Nullable Entity owner, boolean fromAttack) {
-        return this.deflectCooldown > 0 ? false : super.deflect(deflection, deflector, owner, fromAttack);
+    public boolean deflect(
+        ProjectileDeflection deflection, @Nullable Entity deflector, @Nullable LazyEntityReference<Entity> lazyEntityReference, boolean fromAttack
+    ) {
+        return this.deflectCooldown > 0 ? false : super.deflect(deflection, deflector, lazyEntityReference, fromAttack);
     }
 
     @Override

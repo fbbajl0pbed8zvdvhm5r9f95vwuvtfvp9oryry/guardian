@@ -401,7 +401,7 @@ public class FoxEntity extends AnimalEntity {
     }
 
     void trust(LivingEntity entity) {
-        this.trust(new LazyEntityReference<>(entity));
+        this.trust(LazyEntityReference.method_73299(entity));
     }
 
     private void trust(LazyEntityReference<LivingEntity> entity) {
@@ -832,7 +832,7 @@ public class FoxEntity extends AnimalEntity {
             ServerWorld serverWorld = castToServerWorld(FoxEntity.this.getEntityWorld());
 
             for (LazyEntityReference<LivingEntity> lazyEntityReference : FoxEntity.this.getTrustedEntities().toList()) {
-                LivingEntity livingEntity = lazyEntityReference.resolve(serverWorld, LivingEntity.class);
+                LivingEntity livingEntity = lazyEntityReference.method_73298(serverWorld, LivingEntity.class);
                 if (livingEntity != null) {
                     this.friend = livingEntity;
                     this.offender = livingEntity.getAttacker();

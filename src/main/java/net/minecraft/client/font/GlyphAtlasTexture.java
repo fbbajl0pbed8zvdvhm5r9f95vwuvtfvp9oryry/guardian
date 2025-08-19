@@ -32,27 +32,28 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
     }
 
     @Nullable
-    public BakedGlyph bake(RenderableGlyph glyph) {
-        if (glyph.hasColor() != this.hasColor) {
+    public BakedGlyph bake(Glyph glyph, RenderableGlyph renderableGlyph) {
+        if (renderableGlyph.hasColor() != this.hasColor) {
             return null;
         } else {
-            GlyphAtlasTexture.Slot slot = this.rootSlot.findSlotFor(glyph);
+            GlyphAtlasTexture.Slot slot = this.rootSlot.findSlotFor(renderableGlyph);
             if (slot != null && this.glTexture != null && this.glTextureView != null) {
-                glyph.upload(slot.x, slot.y, this.glTexture);
+                renderableGlyph.upload(slot.x, slot.y, this.glTexture);
                 float f = 256.0F;
                 float g = 256.0F;
                 float h = 0.01F;
                 return new BakedGlyph(
+                    glyph,
                     this.textRenderLayers,
                     this.glTextureView,
                     (slot.x + 0.01F) / 256.0F,
-                    (slot.x - 0.01F + glyph.getWidth()) / 256.0F,
+                    (slot.x - 0.01F + renderableGlyph.getWidth()) / 256.0F,
                     (slot.y + 0.01F) / 256.0F,
-                    (slot.y - 0.01F + glyph.getHeight()) / 256.0F,
-                    glyph.getXMin(),
-                    glyph.getXMax(),
-                    glyph.getYMin(),
-                    glyph.getYMax()
+                    (slot.y - 0.01F + renderableGlyph.getHeight()) / 256.0F,
+                    renderableGlyph.getXMin(),
+                    renderableGlyph.getXMax(),
+                    renderableGlyph.getYMin(),
+                    renderableGlyph.getYMax()
                 );
             } else {
                 return null;

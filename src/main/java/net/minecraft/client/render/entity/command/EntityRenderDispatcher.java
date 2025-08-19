@@ -2,6 +2,8 @@ package net.minecraft.client.render.entity.command;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11788;
+import net.minecraft.class_11793;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.OutlineVertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -15,10 +17,12 @@ public class EntityRenderDispatcher {
     private final VertexConsumerProvider.Immediate vertexConsumers;
     private final AtlasManager atlasManager;
     private final OutlineVertexConsumerProvider outlineVertexConsumers;
+    private final VertexConsumerProvider.Immediate field_62258;
     private final TextRenderer textRenderer;
     private final ShadowPiecesCommandRenderer shadowPiecesCommandRenderer = new ShadowPiecesCommandRenderer();
     private final FireCommandRenderer fireCommandRenderer = new FireCommandRenderer();
-    private final ModelCommandRenderer modelCommandRenderer = new ModelCommandRenderer();
+    private final ModelCommandRenderer field_62259 = new ModelCommandRenderer();
+    private final class_11793 field_62260 = new class_11793();
     private final LabelCommandRenderer labelCommandRenderer = new LabelCommandRenderer();
     private final TextCommandRenderer textCommandRenderer = new TextCommandRenderer();
     private final DebugHitboxCommandRenderer debugHitboxCommandRenderer = new DebugHitboxCommandRenderer();
@@ -33,6 +37,7 @@ public class EntityRenderDispatcher {
         VertexConsumerProvider.Immediate vertexConsumers,
         AtlasManager atlasManager,
         OutlineVertexConsumerProvider outlineVertexConsumers,
+        VertexConsumerProvider.Immediate immediate,
         TextRenderer textRenderer
     ) {
         this.queue = queue;
@@ -40,20 +45,25 @@ public class EntityRenderDispatcher {
         this.vertexConsumers = vertexConsumers;
         this.atlasManager = atlasManager;
         this.outlineVertexConsumers = outlineVertexConsumers;
+        this.field_62258 = immediate;
         this.textRenderer = textRenderer;
     }
 
     public void render() {
-        this.shadowPiecesCommandRenderer.render(this.queue, this.vertexConsumers);
-        this.modelCommandRenderer.render(this.queue, this.vertexConsumers, this.outlineVertexConsumers);
-        this.fireCommandRenderer.render(this.queue, this.vertexConsumers, this.atlasManager);
-        this.labelCommandRenderer.render(this.queue, this.vertexConsumers, this.textRenderer);
-        this.textCommandRenderer.render(this.queue, this.vertexConsumers);
-        this.debugHitboxCommandRenderer.render(this.queue, this.vertexConsumers);
-        this.leashCommandRenderer.render(this.queue, this.vertexConsumers);
-        this.itemCommandRenderer.render(this.queue, this.vertexConsumers);
-        this.fallingBlockCommandRenderer.render(this.queue, this.vertexConsumers, this.blockRenderManager);
-        this.customCommandRenderer.render(this.queue, this.vertexConsumers);
+        for (class_11788 lvt2 : this.queue.method_73532().values()) {
+            this.shadowPiecesCommandRenderer.render(lvt2, this.vertexConsumers);
+            this.field_62259.render(lvt2, this.vertexConsumers, this.outlineVertexConsumers, this.field_62258);
+            this.field_62260.method_73543(lvt2, this.vertexConsumers);
+            this.fireCommandRenderer.render(lvt2, this.vertexConsumers, this.atlasManager);
+            this.labelCommandRenderer.render(lvt2, this.vertexConsumers, this.textRenderer);
+            this.textCommandRenderer.render(lvt2, this.vertexConsumers);
+            this.debugHitboxCommandRenderer.render(lvt2, this.vertexConsumers);
+            this.leashCommandRenderer.render(lvt2, this.vertexConsumers);
+            this.itemCommandRenderer.render(lvt2, this.vertexConsumers);
+            this.fallingBlockCommandRenderer.render(lvt2, this.vertexConsumers, this.blockRenderManager);
+            this.customCommandRenderer.render(lvt2, this.vertexConsumers);
+        }
+
         this.queue.clear();
     }
 

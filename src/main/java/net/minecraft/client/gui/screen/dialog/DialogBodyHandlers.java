@@ -81,7 +81,12 @@ public class DialogBodyHandlers {
                 directionalLayoutWidget.add(itemStackWidget);
                 directionalLayoutWidget.add(
                     new NarratedMultilineTextWidget(
-                            plainMessageDialogBody.width(), plainMessageDialogBody.contents(), dialogScreen.getTextRenderer(), false, false, 4
+                            plainMessageDialogBody.width(),
+                            plainMessageDialogBody.contents(),
+                            dialogScreen.getTextRenderer(),
+                            false,
+                            NarratedMultilineTextWidget.class_11763.NEVER,
+                            4
                         )
                         .setStyleConfig(true, style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style))
                 );
@@ -106,7 +111,12 @@ public class DialogBodyHandlers {
     static class PlainMessageDialogBodyHandler implements DialogBodyHandler<PlainMessageDialogBody> {
         public Widget createWidget(DialogScreen<?> dialogScreen, PlainMessageDialogBody plainMessageDialogBody) {
             return new NarratedMultilineTextWidget(
-                    plainMessageDialogBody.width(), plainMessageDialogBody.contents(), dialogScreen.getTextRenderer(), false, false, 4
+                    plainMessageDialogBody.width(),
+                    plainMessageDialogBody.contents(),
+                    dialogScreen.getTextRenderer(),
+                    false,
+                    NarratedMultilineTextWidget.class_11763.NEVER,
+                    4
                 )
                 .setStyleConfig(true, style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style))
                 .setCentered(true);

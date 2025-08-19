@@ -31,7 +31,7 @@ public class DolphinHeldItemFeatureRenderer extends FeatureRenderer<DolphinEntit
                 matrixStack.translate(0.0F, 1.0F + k * 0.8F, -1.0F + k * 0.2F);
             }
 
-            entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+            itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

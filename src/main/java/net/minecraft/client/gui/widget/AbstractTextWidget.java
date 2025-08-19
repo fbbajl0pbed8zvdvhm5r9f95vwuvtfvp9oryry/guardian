@@ -33,5 +33,11 @@ public abstract class AbstractTextWidget extends ClickableWidget {
     protected final int getTextColor() {
         return ColorHelper.withAlpha(this.alpha, this.textColor);
     }
+
+    @Override
+    public void setMessage(Text message) {
+        super.setMessage(message);
+        this.setWidth(this.getTextRenderer().getWidth(message.asOrderedText()));
+    }
 }
 

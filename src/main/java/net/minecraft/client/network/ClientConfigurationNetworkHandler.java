@@ -7,6 +7,9 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11751;
+import net.minecraft.class_11752;
+import net.minecraft.class_11777;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.screen.Screen;
@@ -35,6 +38,7 @@ import net.minecraft.resource.LifecycledResourceManager;
 import net.minecraft.resource.ResourceFactory;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
+import net.minecraft.text.Text;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -113,6 +117,24 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
 
         try (LifecycledResourceManager lifecycledResourceManager = this.dataPackManager.createResourceManager()) {
             return opener.apply(lifecycledResourceManager);
+        }
+    }
+
+    @Override
+    public void method_73257(class_11751 record) {
+        String string = record.codeOfConduct();
+        if (this.serverInfo != null && this.serverInfo.method_73472(string)) {
+            this.sendPacket(class_11752.field_62060);
+        } else {
+            Screen screen = this.client.currentScreen;
+            this.client.execute(() -> this.client.setScreen(new class_11777(this.serverInfo, string, bl -> {
+                if (bl) {
+                    this.sendPacket(class_11752.field_62060);
+                    this.client.setScreen(screen);
+                } else {
+                    this.client.method_73360(Text.translatable("multiplayer.disconnect.code_of_conduct"));
+                }
+            })));
         }
     }
 

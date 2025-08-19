@@ -69,7 +69,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
         adder.add(EmptyWidget.ofHeight(2));
         adder.add(new TextWidget(REGION_PREFERENCE_TEXT, screen.getTextRenderer()));
         AxisGridWidget axisGridWidget = new AxisGridWidget(0, 0, 212, 9, AxisGridWidget.DisplayAxis.HORIZONTAL);
-        this.regionText = axisGridWidget.add(new TextWidget(192, 9, Text.empty(), screen.getTextRenderer()).alignLeft());
+        this.regionText = axisGridWidget.add(new TextWidget(192, 9, Text.empty(), screen.getTextRenderer()));
         this.serviceQualityIcon = axisGridWidget.add(IconWidget.create(10, 8, ServiceQuality.UNKNOWN.getIcon()));
         adder.add(axisGridWidget);
         adder.add(

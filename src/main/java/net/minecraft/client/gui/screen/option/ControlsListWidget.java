@@ -2,22 +2,17 @@ package net.minecraft.client.gui.screen.option;
 
 import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.Selectable;
-import net.minecraft.client.gui.navigation.GuiNavigation;
-import net.minecraft.client.gui.navigation.GuiNavigationPath;
-import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ElementListWidget;
+import net.minecraft.client.gui.widget.NarratedMultilineTextWidget;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -71,51 +66,33 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
 
     @Environment(EnvType.CLIENT)
     public class CategoryEntry extends ControlsListWidget.Entry {
-        final Text text;
-        private final int textWidth;
+        private final NarratedMultilineTextWidget field_62179;
 
         public CategoryEntry(final Text text) {
-            this.text = text;
-            this.textWidth = ControlsListWidget.this.client.textRenderer.getWidth(this.text);
-        }
-
-        @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
-            context.drawTextWithShadow(
+            this.field_62179 = new NarratedMultilineTextWidget(
+                ControlsListWidget.this.getRowWidth(),
+                text,
                 ControlsListWidget.this.client.textRenderer,
-                this.text,
-                ControlsListWidget.this.width / 2 - this.textWidth / 2,
-                y + entryHeight - 9 - 1,
-                Colors.WHITE
+                false,
+                NarratedMultilineTextWidget.class_11763.ON_FOCUS,
+                4
             );
         }
 
-        @Nullable
         @Override
-        public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
-            return null;
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+            this.field_62179.setPosition(ControlsListWidget.this.width / 2 - this.field_62179.getWidth() / 2, this.method_73386() - 9 - 1);
+            this.field_62179.render(context, index, y, f);
         }
 
         @Override
         public List<? extends Element> children() {
-            return Collections.emptyList();
+            return List.of(this.field_62179);
         }
 
         @Override
         public List<? extends Selectable> selectableChildren() {
-            return ImmutableList.of(new Selectable() {
-                @Override
-                public Selectable.SelectionType getType() {
-                    return Selectable.SelectionType.HOVERED;
-                }
-
-                @Override
-                public void appendNarrations(NarrationMessageBuilder builder) {
-                    builder.put(NarrationPart.TITLE, CategoryEntry.this.text);
-                }
-            });
+            return List.of(this.field_62179);
         }
 
         @Override
@@ -160,21 +137,21 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
             int i = ControlsListWidget.this.getScrollbarX() - this.resetButton.getWidth() - 10;
-            int j = y - 2;
+            int j = this.method_73382() - 2;
             this.resetButton.setPosition(i, j);
-            this.resetButton.render(context, mouseX, mouseY, tickProgress);
+            this.resetButton.render(context, index, y, f);
             int k = i - 5 - this.editButton.getWidth();
             this.editButton.setPosition(k, j);
-            this.editButton.render(context, mouseX, mouseY, tickProgress);
-            context.drawTextWithShadow(ControlsListWidget.this.client.textRenderer, this.bindingName, x, y + entryHeight / 2 - 9 / 2, Colors.WHITE);
+            this.editButton.render(context, index, y, f);
+            context.drawTextWithShadow(
+                ControlsListWidget.this.client.textRenderer, this.bindingName, this.method_73380(), this.method_73385() - 9 / 2, Colors.WHITE
+            );
             if (this.duplicate) {
                 int l = 3;
                 int m = this.editButton.getX() - 6;
-                context.fill(m, y - 1, m + 3, y + entryHeight, Colors.RED);
+                context.fill(m, this.method_73382() - 1, m + 3, this.method_73386(), Colors.RED);
             }
         }
 

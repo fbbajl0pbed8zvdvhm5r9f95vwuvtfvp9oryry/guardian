@@ -24,16 +24,16 @@ public class ResourcePackOrganizer {
     final List<ResourcePackProfile> enabledPacks;
     final List<ResourcePackProfile> disabledPacks;
     final Function<ResourcePackProfile, Identifier> iconIdSupplier;
-    final Runnable updateCallback;
+    final Consumer<ResourcePackOrganizer.AbstractPack> updateCallback;
     private final Consumer<ResourcePackManager> applier;
 
     public ResourcePackOrganizer(
-        Runnable updateCallback,
+        Consumer<ResourcePackOrganizer.AbstractPack> consumer,
         Function<ResourcePackProfile, Identifier> iconIdSupplier,
         ResourcePackManager resourcePackManager,
         Consumer<ResourcePackManager> applier
     ) {
-        this.updateCallback = updateCallback;
+        this.updateCallback = consumer;
         this.iconIdSupplier = iconIdSupplier;
         this.resourcePackManager = resourcePackManager;
         this.enabledPacks = Lists.newArrayList(resourcePackManager.getEnabledProfiles());
@@ -70,7 +70,7 @@ public class ResourcePackOrganizer {
     }
 
     @Environment(EnvType.CLIENT)
-    abstract class AbstractPack implements ResourcePackOrganizer.Pack {
+    public abstract class AbstractPack implements ResourcePackOrganizer.Pack {
         private final ResourcePackProfile profile;
 
         public AbstractPack(final ResourcePackProfile profile) {
@@ -124,7 +124,7 @@ public class ResourcePackOrganizer {
         protected void toggle() {
             this.getCurrentList().remove(this.profile);
             this.profile.getInitialPosition().insert(this.getOppositeList(), this.profile, ResourcePackProfile::getPosition, true);
-            ResourcePackOrganizer.this.updateCallback.run();
+            ResourcePackOrganizer.this.updateCallback.accept(this);
             ResourcePackOrganizer.this.refreshEnabledProfiles();
             this.toggleHighContrastOption();
         }
@@ -141,7 +141,7 @@ public class ResourcePackOrganizer {
             int i = list.indexOf(this.profile);
             list.remove(i);
             list.add(i + offset, this.profile);
-            ResourcePackOrganizer.this.updateCallback.run();
+            ResourcePackOrganizer.this.updateCallback.accept(this);
         }
 
         @Override

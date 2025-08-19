@@ -1,22 +1,16 @@
 package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11786;
 import net.minecraft.block.SkullBlock;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
-import net.minecraft.client.texture.PlayerSkinProvider;
-import net.minecraft.client.util.DefaultSkinHelper;
-import net.minecraft.client.util.SkinTextures;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ProfileComponent;
@@ -25,30 +19,26 @@ import net.minecraft.item.ItemStack;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerHeadModelRenderer.Data> {
-    private final Map<ProfileComponent, PlayerHeadModelRenderer.Data> profileCache = new HashMap<>();
-    private final PlayerSkinProvider playerSkinProvider;
+public class PlayerHeadModelRenderer implements SpecialModelRenderer<class_11786.class_11787> {
+    private final class_11786 field_62262;
     private final SkullBlockEntityModel model;
-    private final PlayerHeadModelRenderer.Data data;
 
-    PlayerHeadModelRenderer(PlayerSkinProvider playerSkinProvider, SkullBlockEntityModel model, PlayerHeadModelRenderer.Data data) {
-        this.playerSkinProvider = playerSkinProvider;
+    PlayerHeadModelRenderer(class_11786 lvt1, SkullBlockEntityModel model) {
+        this.field_62262 = lvt1;
         this.model = model;
-        this.data = data;
     }
 
     public void render(
-        @Nullable PlayerHeadModelRenderer.Data data,
+        @Nullable class_11786.class_11787 lvt1,
         ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
+        EntityRenderCommandQueue entityRenderCommandQueue,
         int i,
         int j,
         boolean bl
     ) {
-        PlayerHeadModelRenderer.Data data2 = Objects.requireNonNullElse(data, this.data);
-        RenderLayer renderLayer = data2.layer();
-        SkullBlockEntityRenderer.renderSkull(null, 180.0F, 0.0F, matrixStack, vertexConsumerProvider, i, this.model, renderLayer);
+        RenderLayer renderLayer = lvt1 != null ? lvt1.method_73504() : class_11786.field_62215;
+        SkullBlockEntityRenderer.method_72958(null, 180.0F, 0.0F, matrixStack, entityRenderCommandQueue, i, this.model, renderLayer, 0);
     }
 
     @Override
@@ -60,38 +50,9 @@ public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerHeadM
     }
 
     @Nullable
-    public PlayerHeadModelRenderer.Data getData(ItemStack itemStack) {
+    public class_11786.class_11787 getData(ItemStack itemStack) {
         ProfileComponent profileComponent = itemStack.get(DataComponentTypes.PROFILE);
-        if (profileComponent == null) {
-            return null;
-        }
-
-        PlayerHeadModelRenderer.Data data = this.profileCache.get(profileComponent);
-        if (data != null) {
-            return data;
-        }
-
-        ProfileComponent profileComponent2 = profileComponent.resolve();
-        return profileComponent2 != null ? this.createData(profileComponent2) : null;
-    }
-
-    @Nullable
-    private PlayerHeadModelRenderer.Data createData(ProfileComponent profileComponent) {
-        SkinTextures skinTextures = this.playerSkinProvider.getSkinTextures(profileComponent.gameProfile(), null);
-        if (skinTextures != null) {
-            PlayerHeadModelRenderer.Data data = PlayerHeadModelRenderer.Data.of(skinTextures);
-            this.profileCache.put(profileComponent, data);
-            return data;
-        } else {
-            return null;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record Data(RenderLayer layer) {
-        static PlayerHeadModelRenderer.Data of(SkinTextures textures) {
-            return new PlayerHeadModelRenderer.Data(SkullBlockEntityRenderer.getTranslucentRenderLayer(textures.texture()));
-        }
+        return profileComponent == null ? null : this.field_62262.method_73495(profileComponent);
     }
 
     @Environment(EnvType.CLIENT)
@@ -107,11 +68,7 @@ public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerHeadM
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
             SkullBlockEntityModel skullBlockEntityModel = SkullBlockEntityRenderer.getModels(context.entityModelSet(), SkullBlock.Type.PLAYER);
-            return skullBlockEntityModel == null
-                ? null
-                : new PlayerHeadModelRenderer(
-                    MinecraftClient.getInstance().getSkinProvider(), skullBlockEntityModel, PlayerHeadModelRenderer.Data.of(DefaultSkinHelper.getSteve())
-                );
+            return skullBlockEntityModel == null ? null : new PlayerHeadModelRenderer(context.playerSkinRenderCache(), skullBlockEntityModel);
         }
     }
 }

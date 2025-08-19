@@ -1,158 +1,97 @@
 package net.minecraft.component.type;
 
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.PropertyMap;
-import com.mojang.authlib.yggdrasil.ProfileResult;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
-import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionStage;
-import java.util.concurrent.Executor;
-import javax.annotation.Nullable;
+import net.minecraft.class_11755;
+import net.minecraft.class_9296$class_11756;
+import net.minecraft.class_9296$class_11758;
+import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.util.ApiServices;
-import net.minecraft.util.StringHelper;
-import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.dynamic.Codecs;
 
-public record ProfileComponent(Optional<String> name, Optional<UUID> uuid, PropertyMap properties, GameProfile gameProfile) {
-    @Nullable
-    private static volatile ProfileComponent.class_11579 field_61353;
-    @Nullable
-    private static volatile Executor field_61354;
-    public static final Executor field_61352 = runnable -> {
-        Executor executor = field_61354;
-        if (executor != null) {
-            executor.execute(runnable);
-        }
-    };
-    private static final Codec<ProfileComponent> BASE_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codecs.PLAYER_NAME.optionalFieldOf("name").forGetter(ProfileComponent::name),
-                Uuids.INT_STREAM_CODEC.optionalFieldOf("id").forGetter(ProfileComponent::uuid),
-                Codecs.GAME_PROFILE_PROPERTY_MAP.optionalFieldOf("properties", new PropertyMap()).forGetter(ProfileComponent::properties)
-            )
-            .apply(instance, ProfileComponent::new)
-    );
-    public static final Codec<ProfileComponent> CODEC = Codec.withAlternative(
-        BASE_CODEC, Codecs.PLAYER_NAME, name -> new ProfileComponent(Optional.of(name), Optional.empty(), new PropertyMap())
-    );
-    public static final PacketCodec<ByteBuf, ProfileComponent> PACKET_CODEC = PacketCodec.tuple(
-        PacketCodecs.string(16).collect(PacketCodecs::optional),
-        ProfileComponent::name,
-        Uuids.PACKET_CODEC.collect(PacketCodecs::optional),
-        ProfileComponent::uuid,
-        PacketCodecs.PROPERTY_MAP,
-        ProfileComponent::properties,
-        ProfileComponent::new
-    );
+public abstract sealed class ProfileComponent implements TooltipAppender permits class_9296$class_11758, class_9296$class_11756 {
+    public static final Codec<ProfileComponent> CODEC = Codec.either(Codecs.field_62070, ProfileComponent.class_11757.field_62074)
+        .xmap(ProfileComponent::method_73308, ProfileComponent::method_73305);
+    public static final PacketCodec<ByteBuf, ProfileComponent> PACKET_CODEC = PacketCodecs.either(
+            PacketCodecs.GAME_PROFILE, ProfileComponent.class_11757.field_62075
+        )
+        .xmap(ProfileComponent::method_73308, ProfileComponent::method_73305);
+    protected final GameProfile field_62071;
 
-    public ProfileComponent(Optional<String> name, Optional<UUID> uuid, PropertyMap properties) {
-        this(name, uuid, properties, createProfile(uuid, name, properties));
+    private static ProfileComponent method_73308(Either<GameProfile, ProfileComponent.class_11757> either) {
+        return either.map(
+            gameProfile -> new class_9296$class_11758(Either.left(gameProfile)),
+            record -> record.properties.isEmpty() && record.id.isPresent() != record.name.isPresent()
+                ? record.name
+                    .<ProfileComponent>map(string -> new class_9296$class_11756(Either.left(string)))
+                    .orElseGet(() -> new class_9296$class_11756(Either.right(record.id.get())))
+                : new class_9296$class_11758(Either.right(record))
+        );
     }
 
-    public ProfileComponent(GameProfile gameProfile) {
-        this(Optional.of(gameProfile.getName()), Optional.of(gameProfile.getId()), gameProfile.getProperties(), gameProfile);
+    public static ProfileComponent method_73307(GameProfile gameProfile) {
+        return new class_9296$class_11758(Either.left(gameProfile));
     }
 
-    @Nullable
-    public ProfileComponent resolve() {
-        if (this.isCompleted()) {
-            return this;
-        }
-
-        Optional<GameProfile> optional = this.method_72522().getNow(null);
-        return optional != null ? this.resolve(optional) : null;
+    public static ProfileComponent method_73312(UUID uUID) {
+        return new class_9296$class_11756(Either.right(uUID));
     }
 
-    public CompletableFuture<ProfileComponent> getFuture() {
-        return this.isCompleted() ? CompletableFuture.completedFuture(this) : this.method_72522().thenApply(this::resolve);
+    protected abstract Either<GameProfile, ProfileComponent.class_11757> method_73305();
+
+    protected ProfileComponent(GameProfile gameProfile) {
+        this.field_62071 = gameProfile;
     }
 
-    private CompletableFuture<Optional<GameProfile>> method_72522() {
-        ProfileComponent.class_11579 lvt1 = field_61353;
-        return lvt1 == null ? CompletableFuture.completedFuture(Optional.empty()) : lvt1.method_72523(this);
+    public abstract CompletableFuture<GameProfile> method_73306(class_11755 var1);
+
+    public GameProfile method_73313() {
+        return this.field_62071;
     }
 
-    private ProfileComponent resolve(Optional<GameProfile> profile) {
-        return new ProfileComponent(profile.orElseGet(() -> createProfile(this.uuid, this.name)));
+    static GameProfile method_73311(Optional<String> optional, Optional<UUID> optional2) {
+        String string = optional.orElse("");
+        UUID uUID = optional2.orElseGet(() -> Uuids.getOfflinePlayerUuid(string));
+        return new GameProfile(uUID, string);
     }
 
-    private static GameProfile createProfile(Optional<UUID> uuid, Optional<String> name) {
-        return new GameProfile(uuid.orElse(Util.NIL_UUID), name.orElse(""));
-    }
+    public abstract Optional<String> method_73317();
 
-    private static GameProfile createProfile(Optional<UUID> uuid, Optional<String> name, PropertyMap properties) {
-        GameProfile gameProfile = createProfile(uuid, name);
-        gameProfile.getProperties().putAll(properties);
-        return gameProfile;
-    }
+    protected record class_11757(Optional<String> name, Optional<UUID> id, PropertyMap properties) {
+        private static final Codec<ProfileComponent.class_11757> field_62076 = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Codecs.PLAYER_NAME.optionalFieldOf("name").forGetter(ProfileComponent.class_11757::name),
+                    Uuids.INT_STREAM_CODEC.optionalFieldOf("id").forGetter(ProfileComponent.class_11757::id),
+                    Codecs.GAME_PROFILE_PROPERTY_MAP.optionalFieldOf("properties", new PropertyMap()).forGetter(ProfileComponent.class_11757::properties)
+                )
+                .apply(instance, ProfileComponent.class_11757::new)
+        );
+        public static final Codec<ProfileComponent.class_11757> field_62074 = Codec.withAlternative(
+            field_62076, Codecs.PLAYER_NAME, string -> new ProfileComponent.class_11757(Optional.of(string), Optional.empty(), new PropertyMap())
+        );
+        public static final PacketCodec<ByteBuf, ProfileComponent.class_11757> field_62075 = PacketCodec.tuple(
+            PacketCodecs.field_62276.collect(PacketCodecs::optional),
+            ProfileComponent.class_11757::name,
+            Uuids.PACKET_CODEC.collect(PacketCodecs::optional),
+            ProfileComponent.class_11757::id,
+            PacketCodecs.PROPERTY_MAP,
+            ProfileComponent.class_11757::properties,
+            ProfileComponent.class_11757::new
+        );
 
-    public boolean isCompleted() {
-        return !this.properties.isEmpty() ? true : this.uuid.isPresent() == this.name.isPresent();
-    }
-
-    public static void method_72519(ApiServices apiServices, Executor executor) {
-        field_61353 = new ProfileComponent.class_11579(apiServices);
-        field_61354 = executor;
-    }
-
-    public static void method_72521() {
-        field_61353 = null;
-        field_61354 = null;
-    }
-
-    public static class class_11579 {
-        private final LoadingCache<String, CompletableFuture<Optional<GameProfile>>> field_61355;
-        final LoadingCache<UUID, CompletableFuture<Optional<GameProfile>>> field_61356;
-
-        class_11579(final ApiServices apiServices) {
-            this.field_61356 = CacheBuilder.newBuilder()
-                .expireAfterAccess(Duration.ofMinutes(10L))
-                .maximumSize(256L)
-                .build(new CacheLoader<UUID, CompletableFuture<Optional<GameProfile>>>() {
-                    public CompletableFuture<Optional<GameProfile>> load(UUID uUID) {
-                        return CompletableFuture.supplyAsync(() -> {
-                            ProfileResult profileResult = apiServices.sessionService().fetchProfile(uUID, true);
-                            return Optional.ofNullable(profileResult).map(ProfileResult::profile);
-                        }, Util.getMainWorkerExecutor().named("fetchProfile"));
-                    }
-                });
-            this.field_61355 = CacheBuilder.newBuilder()
-                .expireAfterAccess(Duration.ofMinutes(10L))
-                .maximumSize(256L)
-                .build(
-                    new CacheLoader<String, CompletableFuture<Optional<GameProfile>>>() {
-                        public CompletableFuture<Optional<GameProfile>> load(String string) {
-                            return apiServices.nameToIdCache()
-                                .findByNameAsync(string)
-                                .thenCompose(
-                                    optional -> optional.<CompletionStage<Optional<GameProfile>>>map(
-                                            playerConfigEntry -> class_11579.this.field_61356.getUnchecked(playerConfigEntry.id())
-                                        )
-                                        .orElseGet(() -> CompletableFuture.completedFuture(Optional.empty()))
-                                );
-                        }
-                    }
-                );
-        }
-
-        CompletableFuture<Optional<GameProfile>> method_72523(ProfileComponent profileComponent) {
-            if (profileComponent.uuid().isPresent()) {
-                return this.field_61356.getUnchecked(profileComponent.uuid().get());
-            }
-
-            String string = profileComponent.name().orElseThrow();
-            return StringHelper.isValidPlayerName(string) ? this.field_61355.getUnchecked(string) : CompletableFuture.completedFuture(Optional.empty());
+        private GameProfile method_73321() {
+            GameProfile gameProfile = ProfileComponent.method_73311(this.name, this.id);
+            gameProfile.getProperties().putAll(this.properties);
+            return gameProfile;
         }
     }
 }

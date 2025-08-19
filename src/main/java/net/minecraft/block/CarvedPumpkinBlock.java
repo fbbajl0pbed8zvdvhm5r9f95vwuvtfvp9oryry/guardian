@@ -94,7 +94,7 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
             if (copperGolemEntity != null) {
                 spawnEntity(world, result3, copperGolemEntity, result3.translate(0, 0, 0).getBlockPos());
                 this.replaceCopperBlockWithChest(world, result3);
-                copperGolemEntity.onSpawn(world, this.getOxidationLevel(result3));
+                copperGolemEntity.onSpawn(this.getOxidationLevel(result3));
             }
         }
     }

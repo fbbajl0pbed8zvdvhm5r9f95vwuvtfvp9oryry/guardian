@@ -23,12 +23,12 @@ public class VertexRendering {
         });
     }
 
-    public static void drawBox(MatrixStack matrices, VertexConsumer vertexConsumers, Box box, float red, float green, float blue, float alpha) {
-        drawBox(matrices, vertexConsumers, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, red, green, blue, alpha, red, green, blue);
+    public static void drawBox(MatrixStack.Entry entry, VertexConsumer vertexConsumers, Box box, float red, float green, float blue, float alpha) {
+        drawBox(entry, vertexConsumers, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, red, green, blue, alpha, red, green, blue);
     }
 
     public static void drawBox(
-        MatrixStack matrices,
+        MatrixStack.Entry entry,
         VertexConsumer vertexConsumers,
         double x1,
         double y1,
@@ -41,11 +41,11 @@ public class VertexRendering {
         float blue,
         float alpha
     ) {
-        drawBox(matrices, vertexConsumers, x1, y1, z1, x2, y2, z2, red, green, blue, alpha, red, green, blue);
+        drawBox(entry, vertexConsumers, x1, y1, z1, x2, y2, z2, red, green, blue, alpha, red, green, blue);
     }
 
     public static void drawBox(
-        MatrixStack matrices,
+        MatrixStack.Entry entry,
         VertexConsumer vertexConsumers,
         double x1,
         double y1,
@@ -61,7 +61,6 @@ public class VertexRendering {
         float yAxisGreen,
         float zAxisBlue
     ) {
-        MatrixStack.Entry entry = matrices.peek();
         float f = (float)x1;
         float g = (float)y1;
         float h = (float)z1;
@@ -159,7 +158,7 @@ public class VertexRendering {
     }
 
     public static void drawSide(
-        MatrixStack matrices,
+        Matrix4f matrix4f,
         VertexConsumer vertexConsumers,
         Direction side,
         float minX,
@@ -173,7 +172,6 @@ public class VertexRendering {
         float blue,
         float alpha
     ) {
-        Matrix4f matrix4f = matrices.peek().getPositionMatrix();
         switch (side) {
             case DOWN:
                 vertexConsumers.vertex(matrix4f, minX, minY, minZ).color(red, green, blue, alpha);

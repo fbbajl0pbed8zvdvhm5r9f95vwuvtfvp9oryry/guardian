@@ -5,14 +5,12 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.AxisGridWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
-import net.minecraft.client.gui.widget.EmptyWidget;
-import net.minecraft.client.gui.widget.SimplePositioningWidget;
+import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.LanServerQueryManager;
@@ -23,17 +21,15 @@ import net.minecraft.client.option.ServerList;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class MultiplayerScreen extends Screen {
-    public static final int field_41849 = 308;
-    public static final int field_41850 = 100;
-    public static final int field_41851 = 74;
-    public static final int field_41852 = 64;
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int field_41850 = 100;
+    private static final int field_41851 = 74;
+    private final ThreePartsLayoutWidget field_62178 = new ThreePartsLayoutWidget(this, 33, 60);
     private final MultiplayerServerListPinger serverListPinger = new MultiplayerServerListPinger();
     private final Screen parent;
     protected MultiplayerServerListWidget serverListWidget;
@@ -45,7 +41,6 @@ public class MultiplayerScreen extends Screen {
     private LanServerQueryManager.LanServerEntryList lanServers;
     @Nullable
     private LanServerQueryManager.LanServerDetector lanServerDetector;
-    private boolean initialized;
 
     public MultiplayerScreen(Screen parent) {
         super(Text.translatable("multiplayer.title"));
@@ -54,36 +49,39 @@ public class MultiplayerScreen extends Screen {
 
     @Override
     protected void init() {
-        if (this.initialized) {
-            this.serverListWidget.setDimensionsAndPosition(this.width, this.height - 64 - 32, 0, 32);
-        } else {
-            this.initialized = true;
-            this.serverList = new ServerList(this.client);
-            this.serverList.loadFile();
-            this.lanServers = new LanServerQueryManager.LanServerEntryList();
+        this.field_62178.addHeader(this.title, this.textRenderer);
+        this.serverList = new ServerList(this.client);
+        this.serverList.loadFile();
+        this.lanServers = new LanServerQueryManager.LanServerEntryList();
 
-            try {
-                this.lanServerDetector = new LanServerQueryManager.LanServerDetector(this.lanServers);
-                this.lanServerDetector.start();
-            } catch (Exception exception) {
-                LOGGER.warn("Unable to start LAN server detection: {}", exception.getMessage());
-            }
-
-            this.serverListWidget = new MultiplayerServerListWidget(this, this.client, this.width, this.height - 64 - 32, 32, 36);
-            this.serverListWidget.setServers(this.serverList);
+        try {
+            this.lanServerDetector = new LanServerQueryManager.LanServerDetector(this.lanServers);
+            this.lanServerDetector.start();
+        } catch (Exception exception) {
+            LOGGER.warn("Unable to start LAN server detection: {}", exception.getMessage());
         }
 
-        this.addDrawableChild(this.serverListWidget);
-        this.buttonJoin = this.addDrawableChild(ButtonWidget.builder(Text.translatable("selectServer.select"), button -> this.connect()).width(100).build());
-        ButtonWidget buttonWidget = this.addDrawableChild(ButtonWidget.builder(Text.translatable("selectServer.direct"), button -> {
+        this.serverListWidget = this.field_62178
+            .addBody(
+                new MultiplayerServerListWidget(this, this.client, this.width, this.field_62178.getContentHeight(), this.field_62178.getHeaderHeight(), 36)
+            );
+        this.serverListWidget.setServers(this.serverList);
+        DirectionalLayoutWidget directionalLayoutWidget = this.field_62178.addFooter(DirectionalLayoutWidget.vertical().spacing(4));
+        directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
+        DirectionalLayoutWidget directionalLayoutWidget2 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(4));
+        DirectionalLayoutWidget directionalLayoutWidget3 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(4));
+        this.buttonJoin = directionalLayoutWidget2.add(
+            ButtonWidget.builder(Text.translatable("selectServer.select"), button -> this.connect()).width(100).build()
+        );
+        directionalLayoutWidget2.add(ButtonWidget.builder(Text.translatable("selectServer.direct"), button -> {
             this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "", ServerInfo.ServerType.OTHER);
             this.client.setScreen(new DirectConnectScreen(this, this::directConnect, this.selectedEntry));
         }).width(100).build());
-        ButtonWidget buttonWidget2 = this.addDrawableChild(ButtonWidget.builder(Text.translatable("selectServer.add"), button -> {
+        directionalLayoutWidget2.add(ButtonWidget.builder(Text.translatable("selectServer.add"), button -> {
             this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "", ServerInfo.ServerType.OTHER);
             this.client.setScreen(new AddServerScreen(this, this::addEntry, this.selectedEntry));
         }).width(100).build());
-        this.buttonEdit = this.addDrawableChild(ButtonWidget.builder(Text.translatable("selectServer.edit"), button -> {
+        this.buttonEdit = directionalLayoutWidget3.add(ButtonWidget.builder(Text.translatable("selectServer.edit"), button -> {
             MultiplayerServerListWidget.Entry entry = this.serverListWidget.getSelectedOrNull();
             if (entry instanceof MultiplayerServerListWidget.ServerEntry) {
                 ServerInfo serverInfo = ((MultiplayerServerListWidget.ServerEntry)entry).getServer();
@@ -92,7 +90,7 @@ public class MultiplayerScreen extends Screen {
                 this.client.setScreen(new AddServerScreen(this, this::editEntry, this.selectedEntry));
             }
         }).width(74).build());
-        this.buttonDelete = this.addDrawableChild(ButtonWidget.builder(Text.translatable("selectServer.delete"), button -> {
+        this.buttonDelete = directionalLayoutWidget3.add(ButtonWidget.builder(Text.translatable("selectServer.delete"), button -> {
             MultiplayerServerListWidget.Entry entry = this.serverListWidget.getSelectedOrNull();
             if (entry instanceof MultiplayerServerListWidget.ServerEntry) {
                 String string = ((MultiplayerServerListWidget.ServerEntry)entry).getServer().name;
@@ -105,24 +103,21 @@ public class MultiplayerScreen extends Screen {
                 }
             }
         }).width(74).build());
-        ButtonWidget buttonWidget3 = this.addDrawableChild(
-            ButtonWidget.builder(Text.translatable("selectServer.refresh"), button -> this.refresh()).width(74).build()
-        );
-        ButtonWidget buttonWidget4 = this.addDrawableChild(ButtonWidget.builder(ScreenTexts.BACK, button -> this.close()).width(74).build());
-        DirectionalLayoutWidget directionalLayoutWidget = DirectionalLayoutWidget.vertical();
-        AxisGridWidget axisGridWidget = directionalLayoutWidget.add(new AxisGridWidget(308, 20, AxisGridWidget.DisplayAxis.HORIZONTAL));
-        axisGridWidget.add(this.buttonJoin);
-        axisGridWidget.add(buttonWidget);
-        axisGridWidget.add(buttonWidget2);
-        directionalLayoutWidget.add(EmptyWidget.ofHeight(4));
-        AxisGridWidget axisGridWidget2 = directionalLayoutWidget.add(new AxisGridWidget(308, 20, AxisGridWidget.DisplayAxis.HORIZONTAL));
-        axisGridWidget2.add(this.buttonEdit);
-        axisGridWidget2.add(this.buttonDelete);
-        axisGridWidget2.add(buttonWidget3);
-        axisGridWidget2.add(buttonWidget4);
-        directionalLayoutWidget.refreshPositions();
-        SimplePositioningWidget.setPos(directionalLayoutWidget, 0, this.height - 64, this.width, 64);
+        directionalLayoutWidget3.add(ButtonWidget.builder(Text.translatable("selectServer.refresh"), button -> this.refresh()).width(74).build());
+        directionalLayoutWidget3.add(ButtonWidget.builder(ScreenTexts.BACK, button -> this.close()).width(74).build());
+        this.field_62178.forEachChild(element -> {
+            ClickableWidget var10000 = this.addDrawableChild(element);
+        });
+        this.refreshWidgetPositions();
         this.updateButtonActivationStates();
+    }
+
+    @Override
+    protected void refreshWidgetPositions() {
+        this.field_62178.refreshPositions();
+        if (this.serverListWidget != null) {
+            this.serverListWidget.position(this.width, this.field_62178);
+        }
     }
 
     @Override
@@ -219,29 +214,15 @@ public class MultiplayerScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (super.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
-        }
-
-        if (keyCode == GLFW.GLFW_KEY_F5) {
+        } else if (keyCode == GLFW.GLFW_KEY_F5) {
             this.refresh();
             return true;
-        }
-
-        if (this.serverListWidget.getSelectedOrNull() != null) {
-            if (KeyCodes.isToggle(keyCode)) {
-                this.connect();
-                return true;
-            } else {
-                return this.serverListWidget.keyPressed(keyCode, scanCode, modifiers);
-            }
+        } else if (this.serverListWidget.getSelectedOrNull() != null && KeyCodes.isToggle(keyCode)) {
+            this.connect();
+            return true;
         } else {
             return false;
         }
-    }
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        super.render(context, mouseX, mouseY, deltaTicks);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 20, Colors.WHITE);
     }
 
     public void connect() {
@@ -256,11 +237,6 @@ public class MultiplayerScreen extends Screen {
 
     private void connect(ServerInfo entry) {
         ConnectScreen.connect(this, this.client, ServerAddress.parse(entry.address), entry, false, null);
-    }
-
-    public void select(MultiplayerServerListWidget.Entry entry) {
-        this.serverListWidget.setSelected(entry);
-        this.updateButtonActivationStates();
     }
 
     protected void updateButtonActivationStates() {

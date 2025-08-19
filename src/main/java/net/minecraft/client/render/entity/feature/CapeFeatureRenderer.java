@@ -54,14 +54,15 @@ public class CapeFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState
                         matrixStack.translate(0.0F, -0.053125F, 0.06875F);
                     }
 
-                    entityRenderCommandQueue.pushModel(
+                    entityRenderCommandQueue.method_73489(
                         this.model,
                         playerEntityRenderState,
                         matrixStack,
                         RenderLayer.getEntitySolid(skinTextures.capeTexture()),
                         i,
                         OverlayTexture.DEFAULT_UV,
-                        playerEntityRenderState.outlineColor
+                        playerEntityRenderState.outlineColor,
+                        null
                     );
                     matrixStack.pop();
                 }

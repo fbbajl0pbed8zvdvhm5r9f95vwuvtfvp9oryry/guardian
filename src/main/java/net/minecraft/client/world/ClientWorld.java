@@ -21,6 +21,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.world.BiomeColors;
+import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -270,7 +271,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
 
         if (this.endLightFlashManager != null) {
             this.endLightFlashManager.tick(this.getTime());
-            if (this.endLightFlashManager.shouldPlayFlashSound()) {
+            if (this.endLightFlashManager.method_73475() && !(this.client.currentScreen instanceof CreditsScreen)) {
                 this.client
                     .getSoundManager()
                     .play(
@@ -281,7 +282,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
                             this.client.gameRenderer.getCamera(),
                             this.endLightFlashManager.getPitch(),
                             this.endLightFlashManager.getYaw()
-                        )
+                        ),
+                        30
                     );
             }
         }

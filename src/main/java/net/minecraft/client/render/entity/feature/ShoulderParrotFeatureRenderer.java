@@ -56,14 +56,15 @@ public class ShoulderParrotFeatureRenderer extends FeatureRenderer<PlayerEntityR
         parrotEntityRenderState.limbSwingAmplitude = state.limbSwingAmplitude;
         parrotEntityRenderState.relativeHeadYaw = headYaw;
         parrotEntityRenderState.pitch = headPitch;
-        entityRenderCommandQueue.pushModel(
+        entityRenderCommandQueue.method_73489(
             this.model,
             parrotEntityRenderState,
             matrices,
             this.model.getLayer(ParrotEntityRenderer.getTexture(parrotVariant)),
             light,
             OverlayTexture.DEFAULT_UV,
-            state.outlineColor
+            state.outlineColor,
+            null
         );
         matrices.pop();
     }

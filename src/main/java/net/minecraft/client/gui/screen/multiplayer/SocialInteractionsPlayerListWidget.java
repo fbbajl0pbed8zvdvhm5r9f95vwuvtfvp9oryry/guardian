@@ -101,7 +101,7 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
                             this.parent,
                             gameProfile.getId(),
                             gameProfile.getName(),
-                            this.client.getSkinProvider().getSkinTexturesSupplier(gameProfile),
+                            this.client.getSkinProvider().method_73544(gameProfile, true),
                             true
                         );
                         socialInteractionsPlayerListEntryx.setOffline(true);

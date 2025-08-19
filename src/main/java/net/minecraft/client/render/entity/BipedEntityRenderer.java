@@ -33,7 +33,7 @@ public abstract class BipedEntityRenderer<T extends MobEntity, S extends BipedEn
         EntityRendererFactory.Context context, M model, M babyModel, float scale, HeadFeatureRenderer.HeadTransformation headTransformation
     ) {
         super(context, model, babyModel, scale);
-        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels(), headTransformation));
+        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels(), context.method_73540(), headTransformation));
         this.addFeature(new ElytraFeatureRenderer<>(this, context.getEntityModels(), context.getEquipmentRenderer()));
         this.addFeature(new HeldItemFeatureRenderer<>(this));
     }

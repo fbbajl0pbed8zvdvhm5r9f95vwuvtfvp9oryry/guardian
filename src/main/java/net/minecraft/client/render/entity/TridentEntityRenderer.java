@@ -33,18 +33,19 @@ public class TridentEntityRenderer extends EntityRenderer<TridentEntity, Trident
         List<RenderLayer> list = ItemRenderer.method_72988(this.model.getLayer(TEXTURE), false, tridentEntityRenderState.enchanted);
 
         for (int i = 0; i < list.size(); i++) {
-            entityRenderCommandQueue.pushModel(
-                this.model,
-                Unit.INSTANCE,
-                matrixStack,
-                list.get(i),
-                tridentEntityRenderState.light,
-                OverlayTexture.DEFAULT_UV,
-                -1,
-                null,
-                tridentEntityRenderState.outlineColor,
-                i
-            );
+            entityRenderCommandQueue.method_73529(i)
+                .method_73490(
+                    this.model,
+                    Unit.INSTANCE,
+                    matrixStack,
+                    list.get(i),
+                    tridentEntityRenderState.light,
+                    OverlayTexture.DEFAULT_UV,
+                    -1,
+                    null,
+                    tridentEntityRenderState.outlineColor,
+                    null
+                );
         }
 
         matrixStack.pop();

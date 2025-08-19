@@ -124,7 +124,7 @@ public class LightmapTextureManager implements AutoCloseable {
                 if (clientWorld.getDimensionEffects().hasAlternateSkyColor()) {
                     vector3f = new Vector3f(0.99F, 1.12F, 1.0F);
                     EndLightFlashManager endLightFlashManager = clientWorld.getEndLightFlashManager();
-                    if (endLightFlashManager != null) {
+                    if (endLightFlashManager != null && !this.client.options.getHideLightningFlashes().getValue()) {
                         g = endLightFlashManager.getSkyFactor(tickProgress);
                     } else {
                         g = 0.0F;

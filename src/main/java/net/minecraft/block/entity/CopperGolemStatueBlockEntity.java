@@ -16,7 +16,6 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.storage.NbtWriteView;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
 import org.slf4j.Logger;
 
 public class CopperGolemStatueBlockEntity extends BlockEntity {
@@ -56,20 +55,20 @@ public class CopperGolemStatueBlockEntity extends BlockEntity {
                 typedEntityData.applyToEntity(copperGolemEntity);
             }
 
-            return this.setupEntity(state, copperGolemEntity, this.world);
+            return this.setupEntity(state, copperGolemEntity);
         } else {
             return null;
         }
     }
 
-    private CopperGolemEntity setupEntity(BlockState state, CopperGolemEntity entity, World world) {
+    private CopperGolemEntity setupEntity(BlockState state, CopperGolemEntity entity) {
         BlockPos blockPos = this.getPos();
         entity.refreshPositionAndAngles(
             blockPos.toCenterPos().x, blockPos.getY(), blockPos.toCenterPos().z, state.get(CopperGolemStatueBlock.FACING).getPositiveHorizontalDegrees(), 0.0F
         );
         entity.headYaw = entity.getYaw();
         entity.bodyYaw = entity.getYaw();
-        entity.playSpawnSound(world);
+        entity.playSpawnSound();
         return entity;
     }
 

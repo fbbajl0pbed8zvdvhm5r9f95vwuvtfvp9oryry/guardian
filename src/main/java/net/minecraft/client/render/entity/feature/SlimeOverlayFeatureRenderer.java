@@ -28,31 +28,33 @@ public class SlimeOverlayFeatureRenderer extends FeatureRenderer<SlimeEntityRend
         if (!slimeEntityRenderState.invisible || bl) {
             int j = LivingEntityRenderer.getOverlay(slimeEntityRenderState, 0.0F);
             if (bl) {
-                entityRenderCommandQueue.pushModel(
-                    this.model,
-                    slimeEntityRenderState,
-                    matrixStack,
-                    RenderLayer.getOutline(SlimeEntityRenderer.TEXTURE),
-                    i,
-                    j,
-                    -1,
-                    null,
-                    slimeEntityRenderState.outlineColor,
-                    1
-                );
+                entityRenderCommandQueue.method_73529(1)
+                    .method_73490(
+                        this.model,
+                        slimeEntityRenderState,
+                        matrixStack,
+                        RenderLayer.getOutline(SlimeEntityRenderer.TEXTURE),
+                        i,
+                        j,
+                        -1,
+                        null,
+                        slimeEntityRenderState.outlineColor,
+                        null
+                    );
             } else {
-                entityRenderCommandQueue.pushModel(
-                    this.model,
-                    slimeEntityRenderState,
-                    matrixStack,
-                    RenderLayer.getEntityTranslucent(SlimeEntityRenderer.TEXTURE),
-                    i,
-                    j,
-                    -1,
-                    null,
-                    slimeEntityRenderState.outlineColor,
-                    1
-                );
+                entityRenderCommandQueue.method_73529(1)
+                    .method_73490(
+                        this.model,
+                        slimeEntityRenderState,
+                        matrixStack,
+                        RenderLayer.getEntityTranslucent(SlimeEntityRenderer.TEXTURE),
+                        i,
+                        j,
+                        -1,
+                        null,
+                        slimeEntityRenderState.outlineColor,
+                        null
+                    );
             }
         }
     }

@@ -134,10 +134,10 @@ public class DebugOptionsScreen extends Screen {
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
-            context.drawCenteredTextWithShadow(DebugOptionsScreen.this.client.textRenderer, this.label, x + entryWidth / 2, y + 5, Colors.WHITE);
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+            context.drawCenteredTextWithShadow(
+                DebugOptionsScreen.this.client.textRenderer, this.label, this.method_73380() + this.method_73387() / 2, this.method_73382() + 5, Colors.WHITE
+            );
         }
 
         @Override
@@ -238,24 +238,24 @@ public class DebugOptionsScreen extends Screen {
         }
 
         @Override
-        public void render(
-            DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
-        ) {
-            context.drawTextWithShadow(DebugOptionsScreen.this.client.textRenderer, this.renderedLabel, x, y + 5, this.canShow ? Colors.WHITE : Colors.GRAY);
-            int i = x + entryWidth - this.neverButton.getWidth() - this.inF3Button.getWidth() - this.alwaysOnButton.getWidth();
-            if (!this.canShow && hovered && mouseX < i) {
-                context.drawTooltip(DebugOptionsScreen.NOT_ALLOWED_TEXT, mouseX, mouseY);
+        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+            int i = this.method_73380();
+            int j = this.method_73382();
+            context.drawTextWithShadow(DebugOptionsScreen.this.client.textRenderer, this.renderedLabel, i, j + 5, this.canShow ? Colors.WHITE : Colors.GRAY);
+            int k = i + this.method_73387() - this.neverButton.getWidth() - this.inF3Button.getWidth() - this.alwaysOnButton.getWidth();
+            if (!this.canShow && bl && index < k) {
+                context.drawTooltip(DebugOptionsScreen.NOT_ALLOWED_TEXT, index, y);
             }
 
-            this.neverButton.setX(i);
+            this.neverButton.setX(k);
             this.inF3Button.setX(this.neverButton.getX() + this.neverButton.getWidth());
             this.alwaysOnButton.setX(this.inF3Button.getX() + this.inF3Button.getWidth());
-            this.alwaysOnButton.setY(y);
-            this.inF3Button.setY(y);
-            this.neverButton.setY(y);
-            this.alwaysOnButton.render(context, mouseX, mouseY, tickProgress);
-            this.inF3Button.render(context, mouseX, mouseY, tickProgress);
-            this.neverButton.render(context, mouseX, mouseY, tickProgress);
+            this.alwaysOnButton.setY(j);
+            this.inF3Button.setY(j);
+            this.neverButton.setY(j);
+            this.alwaysOnButton.render(context, index, y, f);
+            this.inF3Button.render(context, index, y, f);
+            this.neverButton.render(context, index, y, f);
         }
 
         @Override

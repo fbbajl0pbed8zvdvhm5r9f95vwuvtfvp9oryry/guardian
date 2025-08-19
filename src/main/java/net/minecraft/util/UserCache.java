@@ -28,7 +28,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
@@ -42,7 +41,6 @@ public class UserCache implements NameToIdCache {
     private boolean offlineMode = true;
     private final Map<String, UserCache.Entry> byName = new ConcurrentHashMap<>();
     private final Map<UUID, UserCache.Entry> byUuid = new ConcurrentHashMap<>();
-    private final Map<String, CompletableFuture<Optional<PlayerConfigEntry>>> pendingRequests = new ConcurrentHashMap<>();
     private final GameProfileRepository profileRepository;
     private final Gson gson = new GsonBuilder().create();
     private final File cacheFile;
@@ -130,21 +128,6 @@ public class UserCache implements NameToIdCache {
         }
 
         return optional;
-    }
-
-    @Override
-    public CompletableFuture<Optional<PlayerConfigEntry>> findByNameAsync(String name) {
-        CompletableFuture<Optional<PlayerConfigEntry>> completableFuture = this.pendingRequests.get(name);
-        if (completableFuture != null) {
-            return completableFuture;
-        }
-
-        CompletableFuture<Optional<PlayerConfigEntry>> completableFuture2 = CompletableFuture.supplyAsync(
-            () -> this.findByName(name), Util.getMainWorkerExecutor().named("getProfile")
-        );
-        this.pendingRequests.put(name, completableFuture2);
-        completableFuture2.whenComplete((player, throwable) -> this.pendingRequests.remove(name, completableFuture2));
-        return completableFuture2;
     }
 
     @Override

@@ -140,7 +140,7 @@ class WorldScreenOptionGrid {
 
         WorldScreenOptionGrid.Option build(WorldScreenOptionGrid.Builder gridBuilder, GridWidget gridWidget, int row) {
             gridBuilder.incrementRows();
-            TextWidget textWidget = new TextWidget(this.text, MinecraftClient.getInstance().textRenderer).alignLeft();
+            TextWidget textWidget = new TextWidget(this.text, MinecraftClient.getInstance().textRenderer);
             gridWidget.add(textWidget, gridBuilder.rows, row, gridWidget.copyPositioner().relative(0.0F, 0.5F).marginLeft(gridBuilder.marginLeft));
             Optional<WorldScreenOptionGrid.TooltipBoxDisplay> optional = gridBuilder.tooltipBoxDisplay;
             CyclingButtonWidget.Builder<Boolean> builder = CyclingButtonWidget.onOffBuilder(this.getter.getAsBoolean());

@@ -52,6 +52,7 @@ import net.minecraft.client.render.entity.EntityRenderStates;
 import net.minecraft.client.render.entity.command.BatchingEntityRenderCommandQueue;
 import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.command.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.util.Handle;
@@ -603,7 +604,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 immediate.drawCurrentLayer();
                 this.checkEmpty(matrixStack);
                 profiler.swap("blockentities");
-                this.renderBlockEntities(matrixStack, immediate, immediate2, camera, f);
+                this.renderBlockEntities(matrixStack, camera, f);
                 this.entityRenderDispatcher.render();
                 immediate.drawCurrentLayer();
                 this.checkEmpty(matrixStack);
@@ -784,42 +785,24 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private void renderBlockEntities(
-        MatrixStack matrices,
-        VertexConsumerProvider.Immediate entityVertexConsumers,
-        VertexConsumerProvider.Immediate effectVertexConsumers,
-        Camera camera,
-        float tickProgress
-    ) {
+    private void renderBlockEntities(MatrixStack matrices, Camera camera, float f) {
         Vec3d vec3d = camera.getPos();
         double d = vec3d.getX();
         double e = vec3d.getY();
-        double f = vec3d.getZ();
+        double g = vec3d.getZ();
 
         for (ChunkBuilder.BuiltChunk builtChunk : this.builtChunks) {
             List<BlockEntity> list = builtChunk.getCurrentRenderData().getBlockEntities();
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getPos();
-                    VertexConsumerProvider vertexConsumerProvider = entityVertexConsumers;
                     matrices.push();
-                    matrices.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
+                    matrices.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     SortedSet<BlockBreakingInfo> sortedSet = this.blockBreakingProgressions.get(blockPos.asLong());
-                    if (sortedSet != null && !sortedSet.isEmpty()) {
-                        int i = sortedSet.last().getStage();
-                        if (i >= 0) {
-                            MatrixStack.Entry entry = matrices.peek();
-                            VertexConsumer vertexConsumer = new OverlayVertexConsumer(
-                                effectVertexConsumers.getBuffer(ModelBaker.BLOCK_DESTRUCTION_RENDER_LAYERS.get(i)), entry, 1.0F
-                            );
-                            vertexConsumerProvider = renderLayer -> {
-                                VertexConsumer vertexConsumer2 = entityVertexConsumers.getBuffer(renderLayer);
-                                return renderLayer.hasCrumbling() ? VertexConsumers.union(vertexConsumer, vertexConsumer2) : vertexConsumer2;
-                            };
-                        }
-                    }
-
-                    this.blockEntityRenderManager.render(blockEntity, tickProgress, matrices, vertexConsumerProvider);
+                    ModelCommandRenderer.class_11792 record = sortedSet != null && !sortedSet.isEmpty()
+                        ? new ModelCommandRenderer.class_11792(sortedSet.last().getStage(), matrices.peek())
+                        : null;
+                    this.blockEntityRenderManager.render(blockEntity, f, matrices, record, this.entityRenderCommandQueue);
                     matrices.pop();
                 }
             }
@@ -834,8 +817,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             } else {
                 BlockPos blockPos2 = blockEntity2.getPos();
                 matrices.push();
-                matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
-                this.blockEntityRenderManager.render(blockEntity2, tickProgress, matrices, entityVertexConsumers);
+                matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
+                this.blockEntityRenderManager.render(blockEntity2, f, matrices, null, this.entityRenderCommandQueue);
                 matrices.pop();
             }
         }

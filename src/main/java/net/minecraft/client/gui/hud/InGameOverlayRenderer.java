@@ -12,6 +12,8 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteHolder;
@@ -56,7 +58,7 @@ public class InGameOverlayRenderer {
         }
     }
 
-    public void renderOverlays(boolean sleeping, float tickProgress) {
+    public void renderOverlays(boolean sleeping, float tickProgress, EntityRenderCommandQueue entityRenderCommandQueue) {
         MatrixStack matrixStack = new MatrixStack();
         PlayerEntity playerEntity = this.client.player;
         if (this.client.options.getPerspective().isFirstPerson() && !sleeping) {
@@ -80,11 +82,11 @@ public class InGameOverlayRenderer {
         }
 
         if (!this.client.options.hudHidden) {
-            this.renderFloatingItem(matrixStack, tickProgress);
+            this.renderFloatingItem(matrixStack, tickProgress, entityRenderCommandQueue);
         }
     }
 
-    private void renderFloatingItem(MatrixStack matrices, float tickProgress) {
+    private void renderFloatingItem(MatrixStack matrices, float tickProgress, EntityRenderCommandQueue entityRenderCommandQueue) {
         if (this.floatingItem != null && this.floatingItemTimer > 0) {
             int i = 40 - this.floatingItemTimer;
             float f = (i + tickProgress) / 40.0F;
@@ -103,18 +105,9 @@ public class InGameOverlayRenderer {
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(6.0F * MathHelper.cos(f * 8.0F)));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(6.0F * MathHelper.cos(f * 8.0F)));
             this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
-            this.client
-                .getItemRenderer()
-                .renderItem(
-                    this.floatingItem,
-                    ItemDisplayContext.FIXED,
-                    LightmapTextureManager.MAX_LIGHT_COORDINATE,
-                    OverlayTexture.DEFAULT_UV,
-                    matrices,
-                    this.vertexConsumers,
-                    this.client.world,
-                    0
-                );
+            ItemRenderState itemRenderState = new ItemRenderState();
+            this.client.getItemModelManager().clearAndUpdate(itemRenderState, this.floatingItem, ItemDisplayContext.FIXED, this.client.world, null, 0);
+            itemRenderState.render(matrices, entityRenderCommandQueue, 15728880, OverlayTexture.DEFAULT_UV);
             matrices.pop();
         }
     }

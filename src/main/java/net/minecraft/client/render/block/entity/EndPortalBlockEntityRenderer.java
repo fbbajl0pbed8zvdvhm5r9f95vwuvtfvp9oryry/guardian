@@ -1,11 +1,13 @@
 package net.minecraft.client.render.block.entity;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
@@ -20,9 +22,19 @@ public class EndPortalBlockEntityRenderer<T extends EndPortalBlockEntity> implem
     public EndPortalBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
     }
 
-    public void render(T endPortalBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j, Vec3d vec3d) {
-        Matrix4f matrix4f = matrixStack.peek().getPositionMatrix();
-        this.renderSides(endPortalBlockEntity, matrix4f, vertexConsumerProvider.getBuffer(this.getLayer()));
+    public void render(
+        T endPortalBlockEntity,
+        float f,
+        MatrixStack matrixStack,
+        int i,
+        int j,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.class_11792 record,
+        EntityRenderCommandQueue entityRenderCommandQueue
+    ) {
+        entityRenderCommandQueue.method_73483(
+            matrixStack, this.getLayer(), (entry, vertexConsumer) -> this.renderSides(endPortalBlockEntity, entry.getPositionMatrix(), vertexConsumer)
+        );
     }
 
     private void renderSides(T entity, Matrix4f matrix, VertexConsumer vertexConsumer) {

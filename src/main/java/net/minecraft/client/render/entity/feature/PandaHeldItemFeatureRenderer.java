@@ -30,7 +30,7 @@ public class PandaHeldItemFeatureRenderer extends FeatureRenderer<PandaEntityRen
 
             matrixStack.push();
             matrixStack.translate(0.1F, j, h);
-            entityRenderCommandQueue.pushItem(matrixStack, itemRenderState, i, OverlayTexture.DEFAULT_UV);
+            itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
             matrixStack.pop();
         }
     }

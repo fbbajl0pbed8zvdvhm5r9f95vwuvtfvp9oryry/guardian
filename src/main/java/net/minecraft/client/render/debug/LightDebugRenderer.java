@@ -110,7 +110,21 @@ public class LightDebugRenderer implements DebugRenderer.Renderer {
         float f = (float)(ChunkSectionPos.getBlockCoord(x) - cameraX);
         float g = (float)(ChunkSectionPos.getBlockCoord(y) - cameraY);
         float h = (float)(ChunkSectionPos.getBlockCoord(z) - cameraZ);
-        VertexRendering.drawSide(matrices, vertexConsumer, direction, f, g, h, f + 16.0F, g + 16.0F, h + 16.0F, color.x(), color.y(), color.z(), color.w());
+        VertexRendering.drawSide(
+            matrices.peek().getPositionMatrix(),
+            vertexConsumer,
+            direction,
+            f,
+            g,
+            h,
+            f + 16.0F,
+            g + 16.0F,
+            h + 16.0F,
+            color.x(),
+            color.y(),
+            color.z(),
+            color.w()
+        );
     }
 
     private static void drawEdge(

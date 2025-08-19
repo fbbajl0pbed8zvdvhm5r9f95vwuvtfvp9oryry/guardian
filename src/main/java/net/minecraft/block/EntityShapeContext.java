@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -13,7 +12,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.CollisionView;
 
 public class EntityShapeContext implements ShapeContext {
-    protected static final ShapeContext ABSENT = new EntityShapeContext(false, false, -Double.MAX_VALUE, ItemStack.EMPTY, fluidState -> false, null) {
+    protected static final ShapeContext ABSENT = new EntityShapeContext(false, false, -Double.MAX_VALUE, ItemStack.EMPTY, false, null) {
         @Override
         public boolean isAbove(VoxelShape shape, BlockPos pos, boolean defaultValue) {
             return defaultValue;
@@ -23,18 +22,16 @@ public class EntityShapeContext implements ShapeContext {
     private final double minY;
     private final boolean placement;
     private final ItemStack heldItem;
-    private final Predicate<FluidState> walkOnFluidPredicate;
+    private final boolean field_62080;
     @Nullable
     private final Entity entity;
 
-    protected EntityShapeContext(
-        boolean descending, boolean placement, double minY, ItemStack heldItem, Predicate<FluidState> walkOnFluidPredicate, @Nullable Entity entity
-    ) {
+    protected EntityShapeContext(boolean descending, boolean placement, double minY, ItemStack heldItem, boolean bl, @Nullable Entity entity) {
         this.descending = descending;
         this.placement = placement;
         this.minY = minY;
         this.heldItem = heldItem;
-        this.walkOnFluidPredicate = walkOnFluidPredicate;
+        this.field_62080 = bl;
         this.entity = entity;
     }
 
@@ -45,7 +42,7 @@ public class EntityShapeContext implements ShapeContext {
             placement,
             entity.getY(),
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandStack() : ItemStack.EMPTY,
-            collidesWithFluid ? state -> true : (entity instanceof LivingEntity livingEntity2 ? state -> livingEntity2.canWalkOnFluid(state) : state -> false),
+            collidesWithFluid,
             entity
         );
     }
@@ -56,8 +53,15 @@ public class EntityShapeContext implements ShapeContext {
     }
 
     @Override
+    public boolean method_73328() {
+        return this.field_62080;
+    }
+
+    @Override
     public boolean canWalkOnFluid(FluidState stateAbove, FluidState state) {
-        return this.walkOnFluidPredicate.test(state) && !stateAbove.getFluid().matchesType(state.getFluid());
+        return !(this.entity instanceof LivingEntity livingEntity)
+            ? false
+            : livingEntity.canWalkOnFluid(state) && !stateAbove.getFluid().matchesType(state.getFluid());
     }
 
     @Override

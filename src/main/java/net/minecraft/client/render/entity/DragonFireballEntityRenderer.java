@@ -31,7 +31,7 @@ public class DragonFireballEntityRenderer extends EntityRenderer<DragonFireballE
         matrices.push();
         matrices.scale(2.0F, 2.0F, 2.0F);
         matrices.multiply(this.dispatcher.getRotation());
-        queue.pushCustom(matrices, LAYER, (entry, vertexConsumer) -> {
+        queue.method_73483(matrices, LAYER, (entry, vertexConsumer) -> {
             produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 0, 0, 1);
             produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 0, 1, 1);
             produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 1, 1, 0);
