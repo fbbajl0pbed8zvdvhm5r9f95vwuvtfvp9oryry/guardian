@@ -10,7 +10,7 @@ import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ItemFrameEntityRenderState;
 import net.minecraft.client.render.model.BlockStateManagers;
 import net.minecraft.client.render.model.BlockStateModel;
@@ -49,8 +49,8 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             : super.getBlockLight(itemFrameEntity, blockPos);
     }
 
-    public void render(ItemFrameEntityRenderState itemFrameEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
-        super.render(itemFrameEntityRenderState, matrixStack, entityRenderCommandQueue);
+    public void render(ItemFrameEntityRenderState itemFrameEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+        super.render(itemFrameEntityRenderState, matrixStack, orderedRenderCommandQueue);
         matrixStack.push();
         Direction direction = itemFrameEntityRenderState.facing;
         Vec3d vec3d = this.getPositionOffset(itemFrameEntityRenderState);
@@ -74,7 +74,7 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             BlockStateModel blockStateModel = this.blockRenderManager.getModel(blockState);
             matrixStack.push();
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
-            entityRenderCommandQueue.method_73484(
+            orderedRenderCommandQueue.submitBlockStateModel(
                 matrixStack,
                 RenderLayer.getEntitySolidZOffsetForward(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE),
                 blockStateModel,
@@ -82,7 +82,8 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
                 1.0F,
                 1.0F,
                 itemFrameEntityRenderState.light,
-                OverlayTexture.DEFAULT_UV
+                OverlayTexture.DEFAULT_UV,
+                itemFrameEntityRenderState.outlineColor
             );
             matrixStack.pop();
         }
@@ -102,12 +103,13 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             matrixStack.translate(-64.0F, -64.0F, 0.0F);
             matrixStack.translate(0.0F, 0.0F, -1.0F);
             int l = this.getLight(itemFrameEntityRenderState.glow, LightmapTextureManager.MAX_SKY_LIGHT_COORDINATE | 210, itemFrameEntityRenderState.light);
-            this.mapRenderer.draw(itemFrameEntityRenderState.mapRenderState, matrixStack, entityRenderCommandQueue, true, l);
+            this.mapRenderer.draw(itemFrameEntityRenderState.mapRenderState, matrixStack, orderedRenderCommandQueue, true, l);
         } else if (!itemFrameEntityRenderState.itemRenderState.isEmpty()) {
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(itemFrameEntityRenderState.rotation * 360.0F / 8.0F));
             int m = this.getLight(itemFrameEntityRenderState.glow, LightmapTextureManager.MAX_LIGHT_COORDINATE, itemFrameEntityRenderState.light);
             matrixStack.scale(0.5F, 0.5F, 0.5F);
-            itemFrameEntityRenderState.itemRenderState.render(matrixStack, entityRenderCommandQueue, m, OverlayTexture.DEFAULT_UV);
+            itemFrameEntityRenderState.itemRenderState
+                .render(matrixStack, orderedRenderCommandQueue, m, OverlayTexture.DEFAULT_UV, itemFrameEntityRenderState.outlineColor);
         }
 
         matrixStack.pop();

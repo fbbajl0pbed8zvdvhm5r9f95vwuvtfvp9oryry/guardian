@@ -70,7 +70,7 @@ public class MultilineTextWidget extends AbstractTextWidget {
 
     @Override
     public int getHeight() {
-        return this.cacheKeyToText.map(this.getCacheKey()).count() * 9;
+        return this.cacheKeyToText.map(this.getCacheKey()).getLineCount() * 9;
     }
 
     @Override
@@ -82,9 +82,9 @@ public class MultilineTextWidget extends AbstractTextWidget {
         int l = this.getTextColor();
         if (this.centered) {
             int m = i + this.getWidth() / 2;
-            multilineText.method_73212(context, MultilineText.class_11735.CENTER, m, j, k, true, l);
+            multilineText.draw(context, MultilineText.Alignment.CENTER, m, j, k, true, l);
         } else {
-            multilineText.method_73212(context, MultilineText.class_11735.LEFT, i, j, k, true, l);
+            multilineText.draw(context, MultilineText.Alignment.LEFT, i, j, k, true, l);
         }
 
         if (this.allowHoverEvents) {
@@ -103,9 +103,9 @@ public class MultilineTextWidget extends AbstractTextWidget {
         int k = 9;
         if (this.centered) {
             int l = i + this.getWidth() / 2;
-            return multilineText.getStyleAtCentered(MultilineText.class_11735.CENTER, l, j, k, mouseX, mouseY);
+            return multilineText.getStyleAt(MultilineText.Alignment.CENTER, l, j, k, mouseX, mouseY);
         } else {
-            return multilineText.getStyleAtCentered(MultilineText.class_11735.LEFT, i, j, k, mouseX, mouseY);
+            return multilineText.getStyleAt(MultilineText.Alignment.LEFT, i, j, k, mouseX, mouseY);
         }
     }
 

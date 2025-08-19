@@ -34,14 +34,14 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class PlayerSkinProvider {
     static final Logger LOGGER = LogUtils.getLogger();
-    private final ApiServices field_62263;
+    private final ApiServices apiServices;
     private final LoadingCache<PlayerSkinProvider.Key, CompletableFuture<Optional<SkinTextures>>> cache;
     private final PlayerSkinProvider.FileCache skinCache;
     private final PlayerSkinProvider.FileCache capeCache;
     private final PlayerSkinProvider.FileCache elytraCache;
 
     public PlayerSkinProvider(Path directory, final ApiServices apiServices, final Executor executor) {
-        this.field_62263 = apiServices;
+        this.apiServices = apiServices;
         this.skinCache = new PlayerSkinProvider.FileCache(directory, Type.SKIN);
         this.capeCache = new PlayerSkinProvider.FileCache(directory, Type.CAPE);
         this.elytraCache = new PlayerSkinProvider.FileCache(directory, Type.ELYTRA);
@@ -77,20 +77,20 @@ public class PlayerSkinProvider {
             );
     }
 
-    public Supplier<SkinTextures> method_73544(GameProfile gameProfile, boolean bl) {
-        CompletableFuture<Optional<SkinTextures>> completableFuture = this.fetchSkinTextures(gameProfile);
-        SkinTextures skinTextures = DefaultSkinHelper.getSkinTextures(gameProfile);
+    public Supplier<SkinTextures> supplySkinTextures(GameProfile profile, boolean requireSecure) {
+        CompletableFuture<Optional<SkinTextures>> completableFuture = this.fetchSkinTextures(profile);
+        SkinTextures skinTextures = DefaultSkinHelper.getSkinTextures(profile);
         Optional<SkinTextures> optional = completableFuture.getNow(null);
         if (optional != null) {
-            SkinTextures skinTextures2 = optional.filter(skinTexturesx -> !bl || skinTexturesx.secure()).orElse(skinTextures);
+            SkinTextures skinTextures2 = optional.filter(skinTexturesx -> !requireSecure || skinTexturesx.secure()).orElse(skinTextures);
             return () -> skinTextures2;
         } else {
-            return () -> completableFuture.getNow(Optional.empty()).filter(skinTexturesxx -> !bl || skinTexturesxx.secure()).orElse(skinTextures);
+            return () -> completableFuture.getNow(Optional.empty()).filter(skinTexturesxx -> !requireSecure || skinTexturesxx.secure()).orElse(skinTextures);
         }
     }
 
     public CompletableFuture<Optional<SkinTextures>> fetchSkinTextures(GameProfile profile) {
-        Property property = this.field_62263.sessionService().getPackedTextures(profile);
+        Property property = this.apiServices.sessionService().getPackedTextures(profile);
         return this.cache.getUnchecked(new PlayerSkinProvider.Key(profile.getId(), property));
     }
 

@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.PandaEntityModel;
 import net.minecraft.client.render.entity.state.PandaEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
@@ -17,7 +17,7 @@ public class PandaHeldItemFeatureRenderer extends FeatureRenderer<PandaEntityRen
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, PandaEntityRenderState pandaEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, PandaEntityRenderState pandaEntityRenderState, float f, float g
     ) {
         ItemRenderState itemRenderState = pandaEntityRenderState.itemRenderState;
         if (!itemRenderState.isEmpty() && pandaEntityRenderState.sitting && !pandaEntityRenderState.scaredByThunderstorm) {
@@ -30,7 +30,7 @@ public class PandaHeldItemFeatureRenderer extends FeatureRenderer<PandaEntityRen
 
             matrixStack.push();
             matrixStack.translate(0.1F, j, h);
-            itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
+            itemRenderState.render(matrixStack, orderedRenderCommandQueue, i, OverlayTexture.DEFAULT_UV, pandaEntityRenderState.outlineColor);
             matrixStack.pop();
         }
     }

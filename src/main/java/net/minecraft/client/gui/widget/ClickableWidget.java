@@ -130,7 +130,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        if (!this.isNarratable()) {
+        if (!this.isInteractable()) {
             return false;
         }
 
@@ -173,7 +173,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     @Nullable
     @Override
     public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
-        if (!this.isNarratable()) {
+        if (!this.isInteractable()) {
             return null;
         } else {
             return !this.isFocused() ? GuiNavigationPath.of(this) : null;
@@ -182,7 +182,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.isNarratable() && this.method_72102(mouseX, mouseY);
+        return this.isInteractable() && this.method_72102(mouseX, mouseY);
     }
 
     public void playDownSound(SoundManager soundManager) {
@@ -232,7 +232,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     }
 
     @Override
-    public boolean isNarratable() {
+    public boolean isInteractable() {
         return this.visible && this.active;
     }
 

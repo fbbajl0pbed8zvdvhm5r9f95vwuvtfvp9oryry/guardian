@@ -10,7 +10,7 @@ import net.minecraft.client.gui.navigation.Navigable;
 public interface Selectable extends Navigable, Narratable {
     Selectable.SelectionType getType();
 
-    default boolean isNarratable() {
+    default boolean isInteractable() {
         return true;
     }
 

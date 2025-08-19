@@ -95,7 +95,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
         }
 
         private void method_73358(RealmsServer realmsServer) {
-            this.method_73370(new class_4406$class_11762(RealmsPlayerTab.this, RealmsPlayerTab.this.field_62101), (int)(9.0F * 1.5F));
+            this.addEntry(new class_4406$class_11762(RealmsPlayerTab.this, RealmsPlayerTab.this.field_62101), (int)(9.0F * 1.5F));
 
             for (RealmsPlayerTab.InvitedObjectSelectionListEntry invitedObjectSelectionListEntry : realmsServer.players
                 .stream()
@@ -245,7 +245,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             int i;
             if (!this.playerInfo.isAccepted()) {
                 i = -6250336;
@@ -255,19 +255,19 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
                 i = Colors.WHITE;
             }
 
-            int l = this.method_73385() - 16;
-            RealmsUtil.drawPlayerHead(context, this.method_73380(), l, 32, this.playerInfo.getUuid());
-            int m = this.method_73385() - 9 / 2;
-            context.drawTextWithShadow(RealmsPlayerTab.this.field_62101, this.playerInfo.getName(), this.method_73380() + 8 + 32, m, i);
-            int n = this.method_73385() - 10;
-            int o = this.method_73389() - this.uninviteButton.getWidth();
+            int l = this.getContentMiddleY() - 16;
+            RealmsUtil.drawPlayerHead(context, this.getContentX(), l, 32, this.playerInfo.getUuid());
+            int m = this.getContentMiddleY() - 9 / 2;
+            context.drawTextWithShadow(RealmsPlayerTab.this.field_62101, this.playerInfo.getName(), this.getContentX() + 8 + 32, m, i);
+            int n = this.getContentMiddleY() - 10;
+            int o = this.getContentRightEnd() - this.uninviteButton.getWidth();
             this.uninviteButton.setPosition(o, n);
-            this.uninviteButton.render(context, index, y, f);
+            this.uninviteButton.render(context, mouseX, mouseY, deltaTicks);
             int p = o - this.getOpButton().getWidth() - 8;
             this.opButton.setPosition(p, n);
-            this.opButton.render(context, index, y, f);
+            this.opButton.render(context, mouseX, mouseY, deltaTicks);
             this.deopButton.setPosition(p, n);
-            this.deopButton.render(context, index, y, f);
+            this.deopButton.render(context, mouseX, mouseY, deltaTicks);
         }
     }
 }

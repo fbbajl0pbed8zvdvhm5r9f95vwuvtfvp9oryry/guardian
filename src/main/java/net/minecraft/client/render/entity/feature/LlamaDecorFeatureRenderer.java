@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -33,20 +33,20 @@ public class LlamaDecorFeatureRenderer extends FeatureRenderer<LlamaEntityRender
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, LlamaEntityRenderState llamaEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, LlamaEntityRenderState llamaEntityRenderState, float f, float g
     ) {
         ItemStack itemStack = llamaEntityRenderState.bodyArmor;
         EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
         if (equippableComponent != null && equippableComponent.assetId().isPresent()) {
-            this.render(matrixStack, entityRenderCommandQueue, llamaEntityRenderState, itemStack, equippableComponent.assetId().get(), i);
+            this.render(matrixStack, orderedRenderCommandQueue, llamaEntityRenderState, itemStack, equippableComponent.assetId().get(), i);
         } else if (llamaEntityRenderState.trader) {
-            this.render(matrixStack, entityRenderCommandQueue, llamaEntityRenderState, ItemStack.EMPTY, EquipmentAssetKeys.TRADER_LLAMA, i);
+            this.render(matrixStack, orderedRenderCommandQueue, llamaEntityRenderState, ItemStack.EMPTY, EquipmentAssetKeys.TRADER_LLAMA, i);
         }
     }
 
     private void render(
         MatrixStack matrices,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         LlamaEntityRenderState state,
         ItemStack stack,
         RegistryKey<EquipmentAsset> registryKey,
@@ -55,7 +55,15 @@ public class LlamaDecorFeatureRenderer extends FeatureRenderer<LlamaEntityRender
         LlamaEntityModel llamaEntityModel = state.baby ? this.babyModel : this.model;
         this.equipmentRenderer
             .render(
-                EquipmentModel.LayerType.LLAMA_BODY, registryKey, llamaEntityModel, state, stack, matrices, entityRenderCommandQueue, light, state.outlineColor
+                EquipmentModel.LayerType.LLAMA_BODY,
+                registryKey,
+                llamaEntityModel,
+                state,
+                stack,
+                matrices,
+                orderedRenderCommandQueue,
+                light,
+                state.outlineColor
             );
     }
 }

@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EndermanEntityModel;
 import net.minecraft.client.render.entity.state.EndermanEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -24,7 +24,7 @@ public class EndermanBlockFeatureRenderer extends FeatureRenderer<EndermanEntity
 
     public void render(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         EndermanEntityRenderState endermanEntityRenderState,
         float f,
@@ -40,7 +40,7 @@ public class EndermanBlockFeatureRenderer extends FeatureRenderer<EndermanEntity
             float h = 0.5F;
             matrixStack.scale(-0.5F, -0.5F, 0.5F);
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
-            entityRenderCommandQueue.method_73481(matrixStack, blockState, i, OverlayTexture.DEFAULT_UV);
+            orderedRenderCommandQueue.submitBlock(matrixStack, blockState, i, OverlayTexture.DEFAULT_UV, endermanEntityRenderState.outlineColor);
             matrixStack.pop();
         }
     }

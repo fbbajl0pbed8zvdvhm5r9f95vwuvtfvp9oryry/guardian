@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.BoatEntityModel;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
@@ -39,9 +39,9 @@ public class BoatEntityRenderer extends AbstractBoatEntityRenderer {
     }
 
     @Override
-    protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light) {
+    protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light) {
         if (!state.submergedInWater) {
-            entityRenderCommandQueue.method_73489(
+            orderedRenderCommandQueue.submitModel(
                 this.waterMaskModel,
                 Unit.INSTANCE,
                 matrices,

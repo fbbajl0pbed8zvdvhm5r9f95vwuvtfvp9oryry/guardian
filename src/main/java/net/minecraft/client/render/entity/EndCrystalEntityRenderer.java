@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EndCrystalEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;
@@ -28,11 +28,11 @@ public class EndCrystalEntityRenderer extends EntityRenderer<EndCrystalEntity, E
         this.model = new EndCrystalEntityModel(context.getPart(EntityModelLayers.END_CRYSTAL));
     }
 
-    public void render(EndCrystalEntityRenderState endCrystalEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(EndCrystalEntityRenderState endCrystalEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         matrixStack.push();
         matrixStack.scale(2.0F, 2.0F, 2.0F);
         matrixStack.translate(0.0F, -0.5F, 0.0F);
-        entityRenderCommandQueue.method_73489(
+        orderedRenderCommandQueue.submitModel(
             this.model,
             endCrystalEntityRenderState,
             matrixStack,
@@ -51,11 +51,11 @@ public class EndCrystalEntityRenderer extends EntityRenderer<EndCrystalEntity, E
             float i = (float)vec3d.z;
             matrixStack.translate(vec3d);
             EnderDragonEntityRenderer.renderCrystalBeam(
-                -g, -h + f, -i, endCrystalEntityRenderState.age, matrixStack, entityRenderCommandQueue, endCrystalEntityRenderState.light
+                -g, -h + f, -i, endCrystalEntityRenderState.age, matrixStack, orderedRenderCommandQueue, endCrystalEntityRenderState.light
             );
         }
 
-        super.render(endCrystalEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(endCrystalEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     public static float getYOffset(float f) {

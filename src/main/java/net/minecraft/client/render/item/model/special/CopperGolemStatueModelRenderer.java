@@ -5,10 +5,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11783;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.block.entity.model.CopperGolemStatueModel;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.CopperGolemOxidationLevels;
@@ -19,22 +19,18 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRenderer {
-    private final class_11783 model;
+    private final CopperGolemStatueModel model;
     private final Identifier texture;
 
-    public CopperGolemStatueModelRenderer(class_11783 model, Identifier texture) {
+    public CopperGolemStatueModelRenderer(CopperGolemStatueModel model, Identifier texture) {
         this.model = model;
         this.texture = texture;
     }
 
     @Override
-    public void render(
-        ItemDisplayContext displayContext, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, boolean glint
-    ) {
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
         this.setAngles(matrices);
-        entityRenderCommandQueue.method_73490(
-            this.model, Direction.SOUTH, matrices, RenderLayer.getEntityCutoutNoCull(this.texture), light, overlay, -1, null, 0, null
-        );
+        queue.submitModel(this.model, Direction.SOUTH, matrices, RenderLayer.getEntityCutoutNoCull(this.texture), light, overlay, -1, null, 0, null);
     }
 
     @Override
@@ -67,8 +63,8 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
 
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
-            class_11783 model = new class_11783(context.entityModelSet().getModelPart(EntityModelLayers.COPPER_GOLEM));
-            return new CopperGolemStatueModelRenderer(model, this.texture);
+            CopperGolemStatueModel copperGolemStatueModel = new CopperGolemStatueModel(context.entityModelSet().getModelPart(EntityModelLayers.COPPER_GOLEM));
+            return new CopperGolemStatueModelRenderer(copperGolemStatueModel, this.texture);
         }
     }
 }

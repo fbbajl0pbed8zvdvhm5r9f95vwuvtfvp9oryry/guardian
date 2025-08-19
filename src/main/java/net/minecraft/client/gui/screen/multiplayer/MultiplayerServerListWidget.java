@@ -164,16 +164,16 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            context.drawTextWithShadow(this.client.textRenderer, TITLE_TEXT, this.method_73380() + 32 + 3, this.method_73382() + 1, Colors.WHITE);
-            context.drawTextWithShadow(this.client.textRenderer, this.server.getMotd(), this.method_73380() + 32 + 3, this.method_73382() + 12, Colors.GRAY);
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            context.drawTextWithShadow(this.client.textRenderer, TITLE_TEXT, this.getContentX() + 32 + 3, this.getContentY() + 1, Colors.WHITE);
+            context.drawTextWithShadow(this.client.textRenderer, this.server.getMotd(), this.getContentX() + 32 + 3, this.getContentY() + 12, Colors.GRAY);
             if (this.client.options.hideServerAddress) {
                 context.drawTextWithShadow(
-                    this.client.textRenderer, HIDDEN_ADDRESS_TEXT, this.method_73380() + 32 + 3, this.method_73382() + 12 + 11, Colors.GRAY
+                    this.client.textRenderer, HIDDEN_ADDRESS_TEXT, this.getContentX() + 32 + 3, this.getContentY() + 12 + 11, Colors.GRAY
                 );
             } else {
                 context.drawTextWithShadow(
-                    this.client.textRenderer, this.server.getAddressPort(), this.method_73380() + 32 + 3, this.method_73382() + 12 + 11, Colors.GRAY
+                    this.client.textRenderer, this.server.getAddressPort(), this.getContentX() + 32 + 3, this.getContentY() + 12 + 11, Colors.GRAY
                 );
             }
         }
@@ -211,8 +211,8 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         private final MinecraftClient client = MinecraftClient.getInstance();
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            int i = this.method_73385() - 9 / 2;
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            int i = this.getContentMiddleY() - 9 / 2;
             context.drawTextWithShadow(
                 this.client.textRenderer,
                 MultiplayerServerListWidget.LAN_SCANNING_TEXT,
@@ -266,7 +266,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             if (this.server.getStatus() == ServerInfo.Status.INITIAL) {
                 this.server.setStatus(ServerInfo.Status.PINGING);
                 this.server.label = ScreenTexts.EMPTY;
@@ -303,14 +303,14 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                     );
             }
 
-            context.drawTextWithShadow(this.client.textRenderer, this.server.name, this.method_73380() + 32 + 3, this.method_73382() + 1, Colors.WHITE);
-            List<OrderedText> list = this.client.textRenderer.wrapLines(this.server.label, this.method_73387() - 32 - 2);
+            context.drawTextWithShadow(this.client.textRenderer, this.server.name, this.getContentX() + 32 + 3, this.getContentY() + 1, Colors.WHITE);
+            List<OrderedText> list = this.client.textRenderer.wrapLines(this.server.label, this.getContentWidth() - 32 - 2);
 
             for (int i = 0; i < Math.min(list.size(), 2); i++) {
-                context.drawTextWithShadow(this.client.textRenderer, list.get(i), this.method_73380() + 32 + 3, this.method_73382() + 12 + 9 * i, -8355712);
+                context.drawTextWithShadow(this.client.textRenderer, list.get(i), this.getContentX() + 32 + 3, this.getContentY() + 12 + 9 * i, -8355712);
             }
 
-            this.draw(context, this.method_73380(), this.method_73382(), this.icon.getTextureId());
+            this.draw(context, this.getContentX(), this.getContentY(), this.icon.getTextureId());
             int j = MultiplayerServerListWidget.this.children().indexOf(this);
             if (this.server.getStatus() == ServerInfo.Status.PINGING) {
                 int k = (int)(Util.getMeasuringTimeMs() / 100L + j * 2 & 7L);
@@ -326,9 +326,9 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 };
             }
 
-            int l = this.method_73389() - 10 - 5;
+            int l = this.getContentRightEnd() - 10 - 5;
             if (this.statusIconTexture != null) {
-                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.statusIconTexture, l, this.method_73382(), 10, 8);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.statusIconTexture, l, this.getContentY(), 10, 8);
             }
 
             byte[] bs = this.server.getFavicon();
@@ -346,30 +346,27 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 : this.server.playerCountLabel;
             int m = this.client.textRenderer.getWidth(text);
             int n = l - m - 5;
-            context.drawTextWithShadow(this.client.textRenderer, text, n, this.method_73382() + 1, Colors.GRAY);
-            if (this.statusTooltipText != null && index >= l && index <= l + 10 && y >= this.method_73382() && y <= this.method_73382() + 8) {
-                context.drawTooltip(this.statusTooltipText, index, y);
-            } else if (this.playerListSummary != null && index >= n && index <= n + m && y >= this.method_73382() && y <= this.method_73382() - 1 + 9) {
-                context.drawTooltip(Lists.transform(this.playerListSummary, Text::asOrderedText), index, y);
+            context.drawTextWithShadow(this.client.textRenderer, text, n, this.getContentY() + 1, Colors.GRAY);
+            if (this.statusTooltipText != null && mouseX >= l && mouseX <= l + 10 && mouseY >= this.getContentY() && mouseY <= this.getContentY() + 8) {
+                context.drawTooltip(this.statusTooltipText, mouseX, mouseY);
+            } else if (this.playerListSummary != null && mouseX >= n && mouseX <= n + m && mouseY >= this.getContentY() && mouseY <= this.getContentY() - 1 + 9
+                )
+             {
+                context.drawTooltip(Lists.transform(this.playerListSummary, Text::asOrderedText), mouseX, mouseY);
             }
 
-            if (this.client.options.getTouchscreen().getValue() || bl) {
-                context.fill(this.method_73380(), this.method_73382(), this.method_73380() + 32, this.method_73382() + 32, -1601138544);
-                int o = index - this.method_73380();
-                int p = y - this.method_73382();
+            if (this.client.options.getTouchscreen().getValue() || hovered) {
+                context.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
+                int o = mouseX - this.getContentX();
+                int p = mouseY - this.getContentY();
                 if (this.canConnect()) {
                     if (o < 32 && o > 16) {
                         context.drawGuiTexture(
-                            RenderPipelines.GUI_TEXTURED,
-                            MultiplayerServerListWidget.JOIN_HIGHLIGHTED_TEXTURE,
-                            this.method_73380(),
-                            this.method_73382(),
-                            32,
-                            32
+                            RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                         );
                     } else {
                         context.drawGuiTexture(
-                            RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                         );
                     }
                 }
@@ -379,14 +376,14 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                         context.drawGuiTexture(
                             RenderPipelines.GUI_TEXTURED,
                             MultiplayerServerListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE,
-                            this.method_73380(),
-                            this.method_73382(),
+                            this.getContentX(),
+                            this.getContentY(),
                             32,
                             32
                         );
                     } else {
                         context.drawGuiTexture(
-                            RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_UP_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_UP_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                         );
                     }
                 }
@@ -396,14 +393,14 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                         context.drawGuiTexture(
                             RenderPipelines.GUI_TEXTURED,
                             MultiplayerServerListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE,
-                            this.method_73380(),
-                            this.method_73382(),
+                            this.getContentX(),
+                            this.getContentY(),
                             32,
                             32
                         );
                     } else {
                         context.drawGuiTexture(
-                            RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_DOWN_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_DOWN_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                         );
                     }
                 }
@@ -492,7 +489,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         private void swapEntries(int i, int j) {
             this.screen.getServerList().swapEntries(i, j);
-            this.screen.serverListWidget.method_73368(i, j);
+            this.screen.serverListWidget.swapEntriesOnPositions(i, j);
         }
 
         @Override

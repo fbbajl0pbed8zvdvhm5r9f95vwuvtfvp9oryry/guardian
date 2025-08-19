@@ -176,9 +176,9 @@ public class AbuseReportReasonScreen extends Screen {
             }
 
             @Override
-            public void render(DrawContext context, int index, int y, boolean bl, float f) {
-                int i = this.method_73380() + 1;
-                int j = this.method_73382() + (this.method_73384() - 9) / 2 + 1;
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+                int i = this.getContentX() + 1;
+                int j = this.getContentY() + (this.getContentHeight() - 9) / 2 + 1;
                 context.drawTextWithShadow(AbuseReportReasonScreen.this.textRenderer, this.reason.getText(), i, j, Colors.WHITE);
             }
 

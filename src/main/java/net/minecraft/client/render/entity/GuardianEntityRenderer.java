@@ -9,7 +9,7 @@ import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.GuardianEntityModel;
@@ -62,8 +62,8 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         return new Vec3d(d, e, f);
     }
 
-    public void render(GuardianEntityRenderState guardianEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
-        super.render(guardianEntityRenderState, matrixStack, entityRenderCommandQueue);
+    public void render(GuardianEntityRenderState guardianEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+        super.render(guardianEntityRenderState, matrixStack, orderedRenderCommandQueue);
         Vec3d vec3d = guardianEntityRenderState.beamTargetPos;
         if (vec3d != null) {
             float f = guardianEntityRenderState.beamTicks * 0.5F % 1.0F;
@@ -71,7 +71,7 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
             matrixStack.translate(0.0F, guardianEntityRenderState.standingEyeHeight, 0.0F);
             renderBeam(
                 matrixStack,
-                entityRenderCommandQueue,
+                orderedRenderCommandQueue,
                 vec3d.subtract(guardianEntityRenderState.cameraPosVec),
                 guardianEntityRenderState.beamTicks,
                 guardianEntityRenderState.beamProgress,
@@ -81,7 +81,7 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         }
     }
 
-    private static void renderBeam(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, Vec3d vec3d, float beamTicks, float f, float g) {
+    private static void renderBeam(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, Vec3d vec3d, float beamTicks, float f, float g) {
         float h = (float)(vec3d.length() + 1.0);
         vec3d = vec3d.normalize();
         float i = (float)Math.acos(vec3d.y);
@@ -116,7 +116,7 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         float jb = 0.4999F;
         float kb = -1.0F + g;
         float lb = kb + h * 2.5F;
-        entityRenderCommandQueue.method_73483(matrixStack, LAYER, (entry, vertexConsumer) -> {
+        orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
             vertex(vertexConsumer, entry, z, hb, ab, m, n, o, 0.4999F, lb);
             vertex(vertexConsumer, entry, z, 0.0F, ab, m, n, o, 0.4999F, kb);
             vertex(vertexConsumer, entry, bb, 0.0F, cb, m, n, o, 0.0F, kb);

@@ -17,13 +17,13 @@ class class_447$class_4200$class_4199$class_11775 extends ItemStackWidget {
 
     @Override
     protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, StatsScreen.SLOT_TEXTURE, this.field_62170.method_73380(), this.field_62170.method_73382(), 18, 18);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, StatsScreen.SLOT_TEXTURE, this.field_62170.getContentX(), this.field_62170.getContentY(), 18, 18);
         super.renderWidget(context, mouseX, mouseY, deltaTicks);
     }
 
     @Override
     protected void method_73392(DrawContext drawContext, int i, int j) {
-        super.method_73392(drawContext, this.field_62170.method_73380() + 18, this.field_62170.method_73382() + 18);
+        super.method_73392(drawContext, this.field_62170.getContentX() + 18, this.field_62170.getContentY() + 18);
     }
 }
 

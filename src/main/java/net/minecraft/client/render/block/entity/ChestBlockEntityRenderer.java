@@ -16,8 +16,8 @@ import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.model.ChestBlockModel;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteHolder;
@@ -54,11 +54,11 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
         T entity,
         float tickProgress,
         MatrixStack matrices,
-        int i,
         int light,
-        Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        int overlay,
+        Vec3d cameraPos,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         World world = entity.getWorld();
         boolean bl = world != null;
@@ -81,18 +81,22 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
             float g = propertySource.apply(ChestBlock.getAnimationProgressRetriever(entity)).get(tickProgress);
             g = 1.0F - g;
             g = 1.0F - g * g * g;
-            int j = propertySource.apply(new LightmapCoordinatesRetriever<>()).applyAsInt(i);
+            int i = propertySource.apply(new LightmapCoordinatesRetriever<>()).applyAsInt(light);
             SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getChestTextureId(entity, chestType, this.christmas);
             RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutout);
             Sprite sprite = this.field_61784.getSprite(spriteIdentifier);
             if (bl2) {
                 if (chestType == ChestType.LEFT) {
-                    entityRenderCommandQueue.method_73490(this.doubleChestLeft, g, matrices, renderLayer, i, light, -1, sprite, 0, record);
+                    orderedRenderCommandQueue.submitModel(
+                        this.doubleChestLeft, g, matrices, renderLayer, light, overlay, -1, sprite, 0, crumblingOverlayCommand
+                    );
                 } else {
-                    entityRenderCommandQueue.method_73490(this.doubleChestRight, g, matrices, renderLayer, i, light, -1, sprite, 0, record);
+                    orderedRenderCommandQueue.submitModel(
+                        this.doubleChestRight, g, matrices, renderLayer, light, overlay, -1, sprite, 0, crumblingOverlayCommand
+                    );
                 }
             } else {
-                entityRenderCommandQueue.method_73490(this.singleChest, g, matrices, renderLayer, j, light, -1, sprite, 0, record);
+                orderedRenderCommandQueue.submitModel(this.singleChest, g, matrices, renderLayer, i, overlay, -1, sprite, 0, crumblingOverlayCommand);
             }
 
             matrices.pop();

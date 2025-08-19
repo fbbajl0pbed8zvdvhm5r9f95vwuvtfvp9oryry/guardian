@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11786;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
@@ -16,7 +15,7 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModelLoader;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -24,6 +23,7 @@ import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.texture.AtlasManager;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
@@ -57,7 +57,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
     public final GameOptions gameOptions;
     private final Supplier<LoadedEntityModels> entityModelsGetter;
     private final EquipmentModelLoader equipmentModelLoader;
-    private final class_11786 field_62254;
+    private final PlayerSkinCache field_62254;
 
     public <E extends Entity> int getLight(E entity, float tickProgress) {
         return this.getRenderer(entity).getLight(entity, tickProgress);
@@ -75,13 +75,13 @@ public class EntityRenderManager implements SynchronousResourceReloader {
         GameOptions gameOptions,
         Supplier<LoadedEntityModels> entityModelsGetter,
         EquipmentModelLoader equipmentModelLoader,
-        class_11786 lvt12
+        PlayerSkinCache playerSkinCache
     ) {
         this.textureManager = textureManager;
         this.itemModelManager = itemModelManager;
         this.mapRenderer = mapRenderer;
         this.atlasManager = atlasManager;
-        this.field_62254 = lvt12;
+        this.field_62254 = playerSkinCache;
         this.heldItemRenderer = new HeldItemRenderer(client, this, itemRenderer, itemModelManager);
         this.blockRenderManager = blockRenderManager;
         this.textRenderer = textRenderer;
@@ -140,7 +140,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
         }
     }
 
-    public <S extends EntityRenderState> void render(S renderState, double x, double y, double z, MatrixStack matrices, EntityRenderCommandQueue queue) {
+    public <S extends EntityRenderState> void render(S renderState, double x, double y, double z, MatrixStack matrices, OrderedRenderCommandQueue queue) {
         EntityRenderer<?, ? super S> entityRenderer = this.getRenderer(renderState);
 
         try {
@@ -152,7 +152,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
             matrices.translate(d, e, f);
             entityRenderer.render(renderState, matrices, queue);
             if (renderState.onFire) {
-                queue.method_73488(matrices, renderState, MathHelper.rotateAround(MathHelper.Y_AXIS, this.rotation, new Quaternionf()));
+                queue.submitFire(matrices, renderState, MathHelper.rotateAround(MathHelper.Y_AXIS, this.rotation, new Quaternionf()));
             }
 
             if (renderState instanceof PlayerEntityRenderState) {
@@ -160,7 +160,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
             }
 
             if (this.gameOptions.getEntityShadows().getValue() && !renderState.invisible && !renderState.shadowPieces.isEmpty()) {
-                queue.method_73479(matrices, renderState.shadowRadius, renderState.shadowPieces);
+                queue.submitShadowPieces(matrices, renderState.shadowRadius, renderState.shadowPieces);
             }
 
             if (!(renderState instanceof PlayerEntityRenderState)) {
@@ -168,7 +168,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
             }
 
             if (renderState.hitbox != null) {
-                queue.method_73487(matrices, renderState, renderState.hitbox);
+                queue.submitDebugHitbox(matrices, renderState, renderState.hitbox);
             }
 
             matrices.pop();

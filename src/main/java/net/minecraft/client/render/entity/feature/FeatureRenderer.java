@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
@@ -24,14 +24,14 @@ public abstract class FeatureRenderer<S extends EntityRenderState, M extends Ent
         Model<? super S> model,
         Identifier texture,
         MatrixStack matrices,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int light,
         S state,
         int color,
         int i
     ) {
         if (!state.invisible) {
-            renderModel(model, texture, matrices, entityRenderCommandQueue, light, state, color, i);
+            renderModel(model, texture, matrices, orderedRenderCommandQueue, light, state, color, i);
         }
     }
 
@@ -39,14 +39,14 @@ public abstract class FeatureRenderer<S extends EntityRenderState, M extends Ent
         Model<? super S> model,
         Identifier identifier,
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int light,
         S state,
         int color,
         int i
     ) {
-        entityRenderCommandQueue.method_73529(i)
-            .method_73490(
+        orderedRenderCommandQueue.getBatchingQueue(i)
+            .submitModel(
                 model,
                 state,
                 matrixStack,
@@ -64,6 +64,6 @@ public abstract class FeatureRenderer<S extends EntityRenderState, M extends Ent
         return this.context.getModel();
     }
 
-    public abstract void render(MatrixStack matrices, EntityRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance);
+    public abstract void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance);
 }
 

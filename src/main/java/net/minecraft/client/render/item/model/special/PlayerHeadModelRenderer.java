@@ -5,12 +5,12 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11786;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ProfileComponent;
@@ -19,26 +19,26 @@ import net.minecraft.item.ItemStack;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class PlayerHeadModelRenderer implements SpecialModelRenderer<class_11786.class_11787> {
-    private final class_11786 field_62262;
+public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerSkinCache.Entry> {
+    private final PlayerSkinCache playerSkinCache;
     private final SkullBlockEntityModel model;
 
-    PlayerHeadModelRenderer(class_11786 lvt1, SkullBlockEntityModel model) {
-        this.field_62262 = lvt1;
+    PlayerHeadModelRenderer(PlayerSkinCache playerSkinCache, SkullBlockEntityModel model) {
+        this.playerSkinCache = playerSkinCache;
         this.model = model;
     }
 
     public void render(
-        @Nullable class_11786.class_11787 lvt1,
+        @Nullable PlayerSkinCache.Entry entry,
         ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         int j,
         boolean bl
     ) {
-        RenderLayer renderLayer = lvt1 != null ? lvt1.method_73504() : class_11786.field_62215;
-        SkullBlockEntityRenderer.method_72958(null, 180.0F, 0.0F, matrixStack, entityRenderCommandQueue, i, this.model, renderLayer, 0);
+        RenderLayer renderLayer = entry != null ? entry.getRenderLayer() : PlayerSkinCache.DEFAULT_RENDER_LAYER;
+        SkullBlockEntityRenderer.method_72958(null, 180.0F, 0.0F, matrixStack, orderedRenderCommandQueue, i, this.model, renderLayer, 0);
     }
 
     @Override
@@ -50,9 +50,9 @@ public class PlayerHeadModelRenderer implements SpecialModelRenderer<class_11786
     }
 
     @Nullable
-    public class_11786.class_11787 getData(ItemStack itemStack) {
+    public PlayerSkinCache.Entry getData(ItemStack itemStack) {
         ProfileComponent profileComponent = itemStack.get(DataComponentTypes.PROFILE);
-        return profileComponent == null ? null : this.field_62262.method_73495(profileComponent);
+        return profileComponent == null ? null : this.playerSkinCache.get(profileComponent);
     }
 
     @Environment(EnvType.CLIENT)

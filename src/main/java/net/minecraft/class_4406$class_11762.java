@@ -34,7 +34,7 @@ class class_4406$class_11762 extends class_4406$class_11761 {
     }
 
     @Override
-    public void render(DrawContext context, int index, int y, boolean bl, float f) {
+    public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
         String string = this.field_62102.serverData.players != null ? Integer.toString(this.field_62102.serverData.players.size()) : "0";
         if (!string.equals(this.field_62104)) {
             this.field_62104 = string;
@@ -46,7 +46,7 @@ class class_4406$class_11762 extends class_4406$class_11761 {
             .setPosition(
                 this.getX() + this.getWidth() / 2 - this.field_62103.getWidth(this.field_62105.getMessage()) / 2, this.getY() + this.getHeight() / 2 - 9 / 2
             );
-        this.field_62105.render(context, index, y, f);
+        this.field_62105.render(context, mouseX, mouseY, deltaTicks);
     }
 
     @Override

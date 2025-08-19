@@ -18,17 +18,17 @@ import net.minecraft.util.math.MathHelper;
 public interface MultilineText {
     MultilineText EMPTY = new MultilineText() {
         @Override
-        public int method_73212(DrawContext drawContext, MultilineText.class_11735 enum_, int i, int j, int k, boolean bl, int l) {
-            return j;
+        public int draw(DrawContext context, MultilineText.Alignment alignment, int x, int y, int lineHeight, boolean bl, int color) {
+            return y;
         }
 
         @Override
-        public Style getStyleAtCentered(MultilineText.class_11735 enum_, int y, int i, int j, double d, double e) {
+        public Style getStyleAt(MultilineText.Alignment alignment, int baseX, int baseY, int lineHeight, double mouseX, double mouseY) {
             return null;
         }
 
         @Override
-        public int count() {
+        public int getLineCount() {
             return 0;
         }
 
@@ -60,32 +60,32 @@ public interface MultilineText {
                 private Language language;
 
                 @Override
-                public int method_73212(DrawContext drawContext, MultilineText.class_11735 enum_, int i, int j, int k, boolean bl, int l) {
-                    int m = j;
+                public int draw(DrawContext context, MultilineText.Alignment alignment, int x, int y, int lineHeight, boolean bl, int color) {
+                    int i = y;
 
                     for (MultilineText.Line line : this.getLines()) {
-                        int n = enum_.method_73214(i, line.width);
-                        drawContext.drawTextWithShadow(renderer, line.text, n, m, l);
-                        m += k;
+                        int j = alignment.getAdjustedX(x, line.width);
+                        context.drawTextWithShadow(renderer, line.text, j, i, color);
+                        i += lineHeight;
                     }
 
-                    return m;
+                    return i;
                 }
 
                 @Nullable
                 @Override
-                public Style getStyleAtCentered(MultilineText.class_11735 enum_, int y, int i, int j, double d, double e) {
+                public Style getStyleAt(MultilineText.Alignment alignment, int baseX, int baseY, int lineHeight, double mouseX, double mouseY) {
                     List<MultilineText.Line> list = this.getLines();
-                    int k = MathHelper.floor((e - i) / j);
-                    if (k >= 0 && k < list.size()) {
-                        MultilineText.Line line = list.get(k);
-                        int l = enum_.method_73214(y, line.width);
-                        if (d < l) {
+                    int i = MathHelper.floor((mouseY - baseY) / lineHeight);
+                    if (i >= 0 && i < list.size()) {
+                        MultilineText.Line line = list.get(i);
+                        int j = alignment.getAdjustedX(baseX, line.width);
+                        if (mouseX < j) {
                             return null;
                         }
 
-                        int m = MathHelper.floor(d - l);
-                        return renderer.getTextHandler().getStyleAt(line.text, m);
+                        int k = MathHelper.floor(mouseX - j);
+                        return renderer.getTextHandler().getStyleAt(line.text, k);
                     } else {
                         return null;
                     }
@@ -126,7 +126,7 @@ public interface MultilineText {
                 }
 
                 @Override
-                public int count() {
+                public int getLineCount() {
                     return this.getLines().size();
                 }
 
@@ -137,41 +137,41 @@ public interface MultilineText {
             };
     }
 
-    int method_73212(DrawContext drawContext, MultilineText.class_11735 enum_, int i, int j, int k, boolean bl, int l);
+    int draw(DrawContext context, MultilineText.Alignment alignment, int x, int y, int lineHeight, boolean bl, int color);
 
     @Nullable
-    Style getStyleAtCentered(MultilineText.class_11735 enum_, int y, int i, int j, double d, double e);
+    Style getStyleAt(MultilineText.Alignment alignment, int baseX, int baseY, int lineHeight, double mouseX, double mouseY);
 
-    int count();
+    int getLineCount();
 
     int getMaxWidth();
 
     @Environment(EnvType.CLIENT)
-    record Line(OrderedText text, int width) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    enum class_11735 {
+    enum Alignment {
         LEFT {
             @Override
-            int method_73214(int i, int j) {
-                return i;
+            int getAdjustedX(int x, int width) {
+                return x;
             }
         },
         CENTER {
             @Override
-            int method_73214(int i, int j) {
-                return i - j / 2;
+            int getAdjustedX(int x, int width) {
+                return x - width / 2;
             }
         },
         RIGHT {
             @Override
-            int method_73214(int i, int j) {
-                return i - j;
+            int getAdjustedX(int x, int width) {
+                return x - width;
             }
         };
 
-        abstract int method_73214(int i, int j);
+        abstract int getAdjustedX(int x, int width);
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Line(OrderedText text, int width) {
     }
 }
 

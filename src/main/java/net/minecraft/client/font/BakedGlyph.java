@@ -5,18 +5,15 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11767;
-import net.minecraft.class_11768;
-import net.minecraft.class_11769;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.text.Style;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class BakedGlyph implements class_11768, class_11769 {
+public class BakedGlyph implements net.minecraft.client.info.BakedGlyph, EffectGlyph {
     public static final float Z_OFFSET = 0.001F;
-    private final Glyph field_62142;
+    private final GlyphMetrics glyph;
     final TextRenderLayerSet textRenderLayers;
     @Nullable
     final GpuTextureView gpuTexture;
@@ -30,29 +27,29 @@ public class BakedGlyph implements class_11768, class_11769 {
     private final float maxY;
 
     public BakedGlyph(
-        Glyph glyph,
-        TextRenderLayerSet textRenderLayerSet,
+        GlyphMetrics glyph,
+        TextRenderLayerSet textRenderLayers,
         @Nullable GpuTextureView gpuTextureView,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        float l,
-        float m
+        float minU,
+        float maxU,
+        float minV,
+        float maxV,
+        float minX,
+        float maxX,
+        float minY,
+        float maxY
     ) {
-        this.field_62142 = glyph;
-        this.textRenderLayers = textRenderLayerSet;
+        this.glyph = glyph;
+        this.textRenderLayers = textRenderLayers;
         this.gpuTexture = gpuTextureView;
-        this.minU = f;
-        this.maxU = g;
-        this.minV = h;
-        this.maxV = i;
-        this.minX = j;
-        this.maxX = k;
-        this.minY = l;
-        this.maxY = m;
+        this.minU = minU;
+        this.maxU = maxU;
+        this.minV = minV;
+        this.maxV = maxV;
+        this.minX = minX;
+        this.maxX = maxX;
+        this.minY = minY;
+        this.maxY = maxY;
     }
 
     float getEffectiveMinX(BakedGlyph.DrawnGlyph glyph) {
@@ -163,22 +160,23 @@ public class BakedGlyph implements class_11768, class_11769 {
     }
 
     @Override
-    public Glyph method_73398() {
-        return this.field_62142;
+    public GlyphMetrics glyph() {
+        return this.glyph;
     }
 
     @Override
-    public class_11767 method_73399(float f, float g, int i, int j, Style style, float h, float k) {
-        return new BakedGlyph.DrawnGlyph(f, g, i, j, this, style, h, k);
+    public TextDrawable create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+        return new BakedGlyph.DrawnGlyph(x, y, color, shadowColor, this, style, boldOffset, shadowOffset);
     }
 
     @Override
-    public class_11767 method_73406(float f, float g, float h, float i, float j, int k, int l, float m) {
-        return new BakedGlyph.Rectangle(this, f, g, h, i, j, k, l, m);
+    public TextDrawable create(float minX, float minY, float maxX, float maxY, float depth, int color, int shadowColor, float shadowOffset) {
+        return new BakedGlyph.Rectangle(this, minX, minY, maxX, maxY, depth, color, shadowColor, shadowOffset);
     }
 
     @Environment(EnvType.CLIENT)
-    record DrawnGlyph(float x, float y, int color, int shadowColor, BakedGlyph glyph, Style style, float boldOffset, float shadowOffset) implements class_11767 {
+    record DrawnGlyph(float x, float y, int color, int shadowColor, BakedGlyph glyph, Style style, float boldOffset, float shadowOffset)
+        implements TextDrawable {
         @Override
         public float getEffectiveMinX() {
             return this.glyph.getEffectiveMinX(this);
@@ -204,13 +202,13 @@ public class BakedGlyph implements class_11768, class_11769 {
         }
 
         @Override
-        public void method_73403(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
-            this.glyph.draw(this, matrix4f, vertexConsumer, i, bl);
+        public void render(Matrix4f matrix4f, VertexConsumer consumer, int LIGHT, boolean noDepth) {
+            this.glyph.draw(this, matrix4f, consumer, LIGHT, noDepth);
         }
 
         @Override
-        public RenderLayer method_73401(TextRenderer.TextLayerType textLayerType) {
-            return this.glyph.textRenderLayers.getRenderLayer(textLayerType);
+        public RenderLayer getRenderLayer(TextRenderer.TextLayerType type) {
+            return this.glyph.textRenderLayers.getRenderLayer(type);
         }
 
         @Nullable
@@ -220,14 +218,14 @@ public class BakedGlyph implements class_11768, class_11769 {
         }
 
         @Override
-        public RenderPipeline method_73400() {
+        public RenderPipeline getPipeline() {
             return this.glyph.textRenderLayers.guiPipeline();
         }
     }
 
     @Environment(EnvType.CLIENT)
     record Rectangle(BakedGlyph glyph, float minX, float minY, float maxX, float maxY, float zIndex, int color, int shadowColor, float shadowOffset)
-        implements class_11767 {
+        implements TextDrawable {
         @Override
         public float getEffectiveMinX() {
             return this.minX;
@@ -253,13 +251,13 @@ public class BakedGlyph implements class_11768, class_11769 {
         }
 
         @Override
-        public void method_73403(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
-            this.glyph.drawRectangle(this, matrix4f, vertexConsumer, i, false);
+        public void render(Matrix4f matrix4f, VertexConsumer consumer, int LIGHT, boolean noDepth) {
+            this.glyph.drawRectangle(this, matrix4f, consumer, LIGHT, false);
         }
 
         @Override
-        public RenderLayer method_73401(TextRenderer.TextLayerType textLayerType) {
-            return this.glyph.textRenderLayers.getRenderLayer(textLayerType);
+        public RenderLayer getRenderLayer(TextRenderer.TextLayerType type) {
+            return this.glyph.textRenderLayers.getRenderLayer(type);
         }
 
         @Nullable
@@ -269,7 +267,7 @@ public class BakedGlyph implements class_11768, class_11769 {
         }
 
         @Override
-        public RenderPipeline method_73400() {
+        public RenderPipeline getPipeline() {
             return this.glyph.textRenderLayers.guiPipeline();
         }
     }

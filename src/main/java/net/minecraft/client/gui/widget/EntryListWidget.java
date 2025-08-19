@@ -33,9 +33,9 @@ import net.minecraft.util.Identifier;
 public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extends ContainerWidget {
     private static final Identifier MENU_LIST_BACKGROUND_TEXTURE = Identifier.ofVanilla("textures/gui/menu_list_background.png");
     private static final Identifier INWORLD_MENU_LIST_BACKGROUND_TEXTURE = Identifier.ofVanilla("textures/gui/inworld_menu_list_background.png");
-    private static final int field_62110 = 2;
+    private static final int SPACER_HEIGHT = 2;
     protected final MinecraftClient client;
-    protected final int field_62109;
+    protected final int itemHeight;
     private final List<E> children = new EntryListWidget.Entries();
     protected boolean centerListVertically = true;
     @Nullable
@@ -43,10 +43,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     @Nullable
     private E hoveredEntry;
 
-    public EntryListWidget(MinecraftClient client, int i, int j, int k, int itemHeight) {
-        super(0, k, i, j, ScreenTexts.EMPTY);
+    public EntryListWidget(MinecraftClient client, int width, int height, int y, int itemHeight) {
+        super(0, y, width, height, ScreenTexts.EMPTY);
         this.client = client;
-        this.field_62109 = itemHeight;
+        this.itemHeight = itemHeight;
     }
 
     /**
@@ -60,10 +60,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     public void setSelected(@Nullable E entry) {
         this.selected = entry;
         if (entry != null) {
-            boolean bl = entry.method_73382() < this.getY();
-            boolean bl2 = entry.method_73386() > this.getBottom();
+            boolean bl = entry.getContentY() < this.getY();
+            boolean bl2 = entry.getContentBottomEnd() > this.getBottom();
             if (this.client.getNavigationType().isKeyboard() || bl || bl2) {
-                this.method_73377(entry);
+                this.scrollTo(entry);
             }
         }
     }
@@ -78,15 +78,15 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return Collections.unmodifiableList(this.children);
     }
 
-    protected void method_73372(Comparator<E> comparator) {
+    protected void sort(Comparator<E> comparator) {
         this.children.sort(comparator);
-        this.method_73367();
+        this.recalculateAllChildrenPositions();
     }
 
-    protected void method_73368(int i, int j) {
-        Collections.swap(this.children, i, j);
-        this.method_73367();
-        this.method_73377(this.children.get(j));
+    protected void swapEntriesOnPositions(int pos1, int pos2) {
+        Collections.swap(this.children, pos1, pos2);
+        this.recalculateAllChildrenPositions();
+        this.scrollTo(this.children.get(pos2));
     }
 
     protected void clearEntries() {
@@ -94,9 +94,9 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.selected = null;
     }
 
-    protected void method_73374(E entry) {
-        this.children.removeIf(entry2 -> entry2 != entry);
-        if (this.selected != entry) {
+    protected void clearEntriesExcept(E entryToKeep) {
+        this.children.removeIf(entry -> entry != entryToKeep);
+        if (this.selected != entryToKeep) {
             this.setSelected(null);
         }
     }
@@ -109,12 +109,12 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
     }
 
-    private int method_73376() {
+    private int getYOfFirstEntry() {
         return this.getY() + 2;
     }
 
-    public int method_73378() {
-        int i = this.method_73376() - (int)this.getScrollY();
+    public int getYOfNextEntry() {
+        int i = this.getYOfFirstEntry() - (int)this.getScrollY();
 
         for (E entry : this.children) {
             i += entry.getHeight();
@@ -124,38 +124,38 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected int addEntry(E entry) {
-        return this.method_73370(entry, this.field_62109);
+        return this.addEntry(entry, this.itemHeight);
     }
 
-    protected int method_73370(E entry, int i) {
+    protected int addEntry(E entry, int entryHeight) {
         entry.setX(this.getRowLeft());
-        entry.method_73381(this.getRowWidth());
-        entry.setY(this.method_73378());
-        entry.method_73383(i);
+        entry.setWidth(this.getRowWidth());
+        entry.setY(this.getYOfNextEntry());
+        entry.setHeight(entryHeight);
         this.children.add(entry);
         return this.children.size() - 1;
     }
 
     protected void addEntryToTop(E entry) {
-        this.method_73375(entry, this.field_62109);
+        this.addEntryToTop(entry, this.itemHeight);
     }
 
-    protected void method_73375(E entry, int i) {
+    protected void addEntryToTop(E entry, int entryHeight) {
         double d = this.getMaxScrollY() - this.getScrollY();
-        entry.method_73383(i);
+        entry.setHeight(entryHeight);
         this.children.addFirst(entry);
-        this.method_73367();
+        this.recalculateAllChildrenPositions();
         this.setScrollY(this.getMaxScrollY() - d);
     }
 
-    private void method_73367() {
-        int i = this.method_73376() - (int)this.getScrollY();
+    private void recalculateAllChildrenPositions() {
+        int i = this.getYOfFirstEntry() - (int)this.getScrollY();
 
         for (E entry : this.children) {
             entry.setY(i);
             i += entry.getHeight();
             entry.setX(this.getRowLeft());
-            entry.method_73381(this.getRowWidth());
+            entry.setWidth(this.getRowWidth());
         }
     }
 
@@ -169,7 +169,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         return this.children().size();
     }
 
-    protected boolean method_73379() {
+    protected boolean isEntrySelectionAllowed() {
         return true;
     }
 
@@ -189,15 +189,15 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     public void position(int width, int height, int y) {
-        this.method_73369(width, height, 0, y);
+        this.position(width, height, 0, y);
     }
 
-    public void method_73369(int i, int j, int k, int l) {
-        this.setDimensions(i, j);
-        this.setPosition(k, l);
-        this.method_73367();
+    public void position(int width, int height, int x, int y) {
+        this.setDimensions(width, height);
+        this.setPosition(x, y);
+        this.recalculateAllChildrenPositions();
         if (this.getSelectedOrNull() != null) {
-            this.method_73377(this.getSelectedOrNull());
+            this.scrollTo(this.getSelectedOrNull());
         }
 
         this.refreshScroll();
@@ -252,7 +252,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         context.enableScissor(this.getX(), this.getY(), this.getRight(), this.getBottom());
     }
 
-    protected void method_73377(E entry) {
+    protected void scrollTo(E entry) {
         int i = entry.getY() - this.getY() - 2;
         if (i < 0) {
             this.scroll(i);
@@ -286,12 +286,12 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     @Override
     public void setScrollY(double scrollY) {
         super.setScrollY(scrollY);
-        this.method_73367();
+        this.recalculateAllChildrenPositions();
     }
 
     @Override
     protected double getDeltaYPerScroll() {
-        return this.field_62109 / 2.0;
+        return this.itemHeight / 2.0;
     }
 
     @Override
@@ -372,7 +372,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected void renderEntry(DrawContext context, int mouseX, int mouseY, float delta, E entry) {
-        if (this.method_73379() && this.getSelectedOrNull() == entry) {
+        if (this.isEntrySelectionAllowed() && this.getSelectedOrNull() == entry) {
             int i = this.isFocused() ? -1 : -8355712;
             this.drawSelectionHighlight(context, entry, i);
         }
@@ -380,13 +380,13 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         entry.render(context, mouseX, mouseY, Objects.equals(this.hoveredEntry, entry), delta);
     }
 
-    protected void drawSelectionHighlight(DrawContext context, EntryListWidget.Entry<?> entry, int i) {
-        int j = entry.getX();
-        int k = entry.getY();
-        int l = j + entry.getWidth();
-        int m = k + entry.getHeight();
-        context.fill(j, k, l, m, i);
-        context.fill(j + 1, k + 1, l - 1, m - 1, Colors.BLACK);
+    protected void drawSelectionHighlight(DrawContext context, EntryListWidget.Entry<?> entry, int color) {
+        int i = entry.getX();
+        int j = entry.getY();
+        int k = i + entry.getWidth();
+        int l = j + entry.getHeight();
+        context.fill(i, j, k, l, color);
+        context.fill(i + 1, j + 1, k - 1, l - 1, Colors.BLACK);
     }
 
     public int getRowLeft() {
@@ -419,14 +419,14 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
     }
 
-    protected void method_73373(List<E> list) {
-        list.forEach(this::removeEntry);
+    protected void removeEntries(List<E> entries) {
+        entries.forEach(this::removeEntry);
     }
 
     protected void removeEntry(E entry) {
         boolean bl = this.children.remove(entry);
         if (bl) {
-            this.method_73367();
+            this.recalculateAllChildrenPositions();
             if (entry == this.getSelectedOrNull()) {
                 this.setSelected(null);
             }
@@ -483,11 +483,11 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     @Environment(EnvType.CLIENT)
     protected abstract static class Entry<E extends EntryListWidget.Entry<E>> implements Element, Widget {
-        public static final int field_62115 = 2;
-        private int field_62111 = 0;
-        private int field_62112 = 0;
-        private int field_62113 = 0;
-        private int field_62114;
+        public static final int PADDING = 2;
+        private int x = 0;
+        private int y = 0;
+        private int width = 0;
+        private int height;
         @Deprecated
         EntryListWidget<E> parentList;
 
@@ -502,11 +502,8 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
         /**
          * Renders an entry in a list.
-         * 
-         * @param index the index of the entry
-         * @param y the Y coordinate of the entry
          */
-        public abstract void render(DrawContext context, int index, int y, boolean bl, float f);
+        public abstract void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks);
 
         @Override
         public boolean isMouseOver(double mouseX, double mouseY) {
@@ -515,72 +512,72 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
         @Override
         public void setX(int x) {
-            this.field_62111 = x;
+            this.x = x;
         }
 
         @Override
         public void setY(int y) {
-            this.field_62112 = y;
+            this.y = y;
         }
 
-        public void method_73381(int i) {
-            this.field_62113 = i;
+        public void setWidth(int width) {
+            this.width = width;
         }
 
-        public void method_73383(int i) {
-            this.field_62114 = i;
+        public void setHeight(int height) {
+            this.height = height;
         }
 
-        public int method_73380() {
+        public int getContentX() {
             return this.getX() + 2;
         }
 
-        public int method_73382() {
+        public int getContentY() {
             return this.getY() + 2;
         }
 
-        public int method_73384() {
+        public int getContentHeight() {
             return this.getHeight() - 4;
         }
 
-        public int method_73385() {
-            return this.method_73382() + this.method_73384() / 2;
+        public int getContentMiddleY() {
+            return this.getContentY() + this.getContentHeight() / 2;
         }
 
-        public int method_73386() {
-            return this.method_73382() + this.method_73384();
+        public int getContentBottomEnd() {
+            return this.getContentY() + this.getContentHeight();
         }
 
-        public int method_73387() {
+        public int getContentWidth() {
             return this.getWidth() - 4;
         }
 
-        public int method_73388() {
-            return this.method_73380() + this.method_73387() / 2;
+        public int getContentMiddleX() {
+            return this.getContentX() + this.getContentWidth() / 2;
         }
 
-        public int method_73389() {
-            return this.method_73380() + this.method_73387();
+        public int getContentRightEnd() {
+            return this.getContentX() + this.getContentWidth();
         }
 
         @Override
         public int getX() {
-            return this.field_62111;
+            return this.x;
         }
 
         @Override
         public int getY() {
-            return this.field_62112;
+            return this.y;
         }
 
         @Override
         public int getWidth() {
-            return this.field_62113;
+            return this.width;
         }
 
         @Override
         public int getHeight() {
-            return this.field_62114;
+            return this.height;
         }
 
         @Override

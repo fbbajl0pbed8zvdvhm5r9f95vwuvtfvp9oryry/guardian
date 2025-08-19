@@ -6,7 +6,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.PaintingEntityRenderState;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
@@ -29,10 +29,10 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
 
     public PaintingEntityRenderer(EntityRendererFactory.Context context) {
         super(context);
-        this.field_61801 = context.method_72980(Atlases.PAINTINGS);
+        this.field_61801 = context.getSpriteAtlasTexture(Atlases.PAINTINGS);
     }
 
-    public void render(PaintingEntityRenderState paintingEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(PaintingEntityRenderState paintingEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         PaintingVariant paintingVariant = paintingEntityRenderState.variant;
         if (paintingVariant != null) {
             matrixStack.push();
@@ -41,7 +41,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
             Sprite sprite2 = this.field_61801.getSprite(field_61800);
             this.renderPainting(
                 matrixStack,
-                entityRenderCommandQueue,
+                orderedRenderCommandQueue,
                 RenderLayer.getEntitySolidZOffsetForward(sprite2.getAtlasId()),
                 paintingEntityRenderState.lightmapCoordinates,
                 paintingVariant.width(),
@@ -50,7 +50,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
                 sprite2
             );
             matrixStack.pop();
-            super.render(paintingEntityRenderState, matrixStack, entityRenderCommandQueue);
+            super.render(paintingEntityRenderState, matrixStack, orderedRenderCommandQueue);
         }
     }
 
@@ -102,7 +102,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
 
     private void renderPainting(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         RenderLayer renderLayer,
         int[] is,
         int i,
@@ -110,7 +110,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
         Sprite sprite,
         Sprite sprite2
     ) {
-        entityRenderCommandQueue.method_73483(matrixStack, renderLayer, (entry, vertexConsumer) -> {
+        orderedRenderCommandQueue.submitCustom(matrixStack, renderLayer, (entry, vertexConsumer) -> {
             float f = -i / 2.0F;
             float g = -j / 2.0F;
             float h = 0.03125F;

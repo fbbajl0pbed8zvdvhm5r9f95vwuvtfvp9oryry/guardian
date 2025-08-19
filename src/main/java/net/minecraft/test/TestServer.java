@@ -1,6 +1,7 @@
 package net.minecraft.test;
 
 import com.google.common.base.Stopwatch;
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.yggdrasil.ServicesKeySet;
 import com.mojang.brigadier.StringReader;
 import com.mojang.logging.LogUtils;
@@ -8,15 +9,16 @@ import com.mojang.serialization.Lifecycle;
 import java.net.Proxy;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import java.util.stream.Stream.Builder;
 import javax.annotation.Nullable;
-import net.minecraft.class_6306$class_11706;
-import net.minecraft.class_6306$class_11794;
 import net.minecraft.command.argument.RegistrySelectorArgumentType;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.registry.CombinedDynamicRegistries;
@@ -31,6 +33,7 @@ import net.minecraft.resource.DataPackSettings;
 import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
+import net.minecraft.server.GameProfileResolver;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.PlayerManager;
@@ -40,6 +43,7 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.NameToIdCache;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
@@ -65,7 +69,7 @@ public class TestServer extends MinecraftServer {
     private static final int RESULT_STRING_LOG_INTERVAL = 20;
     private static final int TEST_POS_XZ_RANGE = 14999992;
     private static final ApiServices NONE_API_SERVICES = new ApiServices(
-        null, ServicesKeySet.EMPTY, null, new class_6306$class_11706(), new class_6306$class_11794()
+        null, ServicesKeySet.EMPTY, null, new TestServer.DummyNameToIdCache(), new TestServer.DummyGameProfileResolver()
     );
     private static final FeatureSet ENABLED_FEATURES = FeatureFlags.FEATURE_MANAGER
         .getFeatureSet()
@@ -326,8 +330,47 @@ public class TestServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isHost(PlayerConfigEntry playerConfigEntry) {
+    public boolean isHost(PlayerConfigEntry player) {
         return false;
+    }
+
+    static class DummyGameProfileResolver implements GameProfileResolver {
+        @Override
+        public Optional<GameProfile> getProfileByName(String name) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<GameProfile> getProfileById(UUID id) {
+            return Optional.empty();
+        }
+    }
+
+    static class DummyNameToIdCache implements NameToIdCache {
+        private final Set<PlayerConfigEntry> players = new HashSet<>();
+
+        @Override
+        public void add(PlayerConfigEntry player) {
+            this.players.add(player);
+        }
+
+        @Override
+        public Optional<PlayerConfigEntry> findByName(String name) {
+            return this.players.stream().filter(player -> player.name().equals(name)).findFirst().or(() -> Optional.of(PlayerConfigEntry.fromNickname(name)));
+        }
+
+        @Override
+        public Optional<PlayerConfigEntry> getByUuid(UUID uuid) {
+            return this.players.stream().filter(player -> player.id().equals(uuid)).findFirst();
+        }
+
+        @Override
+        public void setOfflineMode(boolean offlineMode) {
+        }
+
+        @Override
+        public void save() {
+        }
     }
 }
 

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.HappyGhastEntityModel;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -28,7 +28,7 @@ public class HappyGhastRopesFeatureRenderer<M extends HappyGhastEntityModel> ext
 
     public void render(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         HappyGhastEntityRenderState happyGhastEntityRenderState,
         float f,
@@ -36,7 +36,7 @@ public class HappyGhastRopesFeatureRenderer<M extends HappyGhastEntityModel> ext
     ) {
         if (happyGhastEntityRenderState.hasRopes && happyGhastEntityRenderState.harnessStack.isIn(ItemTags.HARNESSES)) {
             HappyGhastEntityModel happyGhastEntityModel = happyGhastEntityRenderState.baby ? this.babyModel : this.model;
-            entityRenderCommandQueue.method_73489(
+            orderedRenderCommandQueue.submitModel(
                 happyGhastEntityModel,
                 happyGhastEntityRenderState,
                 matrixStack,

@@ -220,8 +220,8 @@ public class Codecs {
                 ? DataResult.success(name)
                 : DataResult.error(() -> "Player name contained disallowed characters: '" + name + "'")
         );
-    public static final Codec<GameProfile> field_62069 = method_73295(Uuids.CODEC);
-    public static final Codec<GameProfile> field_62070 = method_73295(Uuids.INT_STREAM_CODEC);
+    public static final Codec<GameProfile> GAME_PROFILE_CODEC = createGameProfileCodec(Uuids.CODEC);
+    public static final Codec<GameProfile> INT_STREAM_UUID_GAME_PROFILE_CODEC = createGameProfileCodec(Uuids.INT_STREAM_CODEC);
     public static final Codec<String> NON_EMPTY_STRING = Codec.STRING
         .validate(string -> string.isEmpty() ? DataResult.error(() -> "Expected non-empty string") : DataResult.success(string));
     public static final Codec<Integer> CODEPOINT = Codec.STRING.comapFlatMap(string -> {
@@ -534,14 +534,14 @@ public class Codecs {
         return codec.xmap(OPTIONAL_OF_LONG_TO_OPTIONAL_LONG, OPTIONAL_LONG_TO_OPTIONAL_OF_LONG);
     }
 
-    private static Codec<GameProfile> method_73295(Codec<UUID> codec) {
+    private static Codec<GameProfile> createGameProfileCodec(Codec<UUID> uuidCodec) {
         return RecordCodecBuilder.create(
             instance -> instance.group(
-                    codec.fieldOf("id").forGetter(GameProfile::getId),
+                    uuidCodec.fieldOf("id").forGetter(GameProfile::getId),
                     PLAYER_NAME.fieldOf("name").forGetter(GameProfile::getName),
                     GAME_PROFILE_PROPERTY_MAP.optionalFieldOf("properties", new PropertyMap()).forGetter(GameProfile::getProperties)
                 )
-                .apply(instance, Util::method_73261)
+                .apply(instance, Util::createGameProfile)
         );
     }
 

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.BoatEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -20,7 +20,7 @@ public abstract class AbstractBoatEntityRenderer extends EntityRenderer<Abstract
         this.shadowRadius = 0.8F;
     }
 
-    public void render(BoatEntityRenderState boatEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(BoatEntityRenderState boatEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         matrixStack.push();
         matrixStack.translate(0.0F, 0.375F, 0.0F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - boatEntityRenderState.yaw));
@@ -38,7 +38,7 @@ public abstract class AbstractBoatEntityRenderer extends EntityRenderer<Abstract
 
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
-        entityRenderCommandQueue.method_73489(
+        orderedRenderCommandQueue.submitModel(
             this.getModel(),
             boatEntityRenderState,
             matrixStack,
@@ -48,12 +48,12 @@ public abstract class AbstractBoatEntityRenderer extends EntityRenderer<Abstract
             boatEntityRenderState.outlineColor,
             null
         );
-        this.renderWaterMask(boatEntityRenderState, matrixStack, entityRenderCommandQueue, boatEntityRenderState.light);
+        this.renderWaterMask(boatEntityRenderState, matrixStack, orderedRenderCommandQueue, boatEntityRenderState.light);
         matrixStack.pop();
-        super.render(boatEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(boatEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
-    protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light) {
+    protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light) {
     }
 
     protected abstract EntityModel<BoatEntityRenderState> getModel();

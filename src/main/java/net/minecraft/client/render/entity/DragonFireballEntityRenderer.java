@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.DragonFireballEntity;
@@ -27,11 +27,11 @@ public class DragonFireballEntityRenderer extends EntityRenderer<DragonFireballE
     }
 
     @Override
-    public void render(EntityRenderState renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
         matrices.push();
         matrices.scale(2.0F, 2.0F, 2.0F);
         matrices.multiply(this.dispatcher.getRotation());
-        queue.method_73483(matrices, LAYER, (entry, vertexConsumer) -> {
+        queue.submitCustom(matrices, LAYER, (entry, vertexConsumer) -> {
             produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 0, 0, 1);
             produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 0, 1, 1);
             produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 1, 1, 0);

@@ -65,7 +65,7 @@ public class RealmsServerPlayerList extends ValueObject {
             if (jsonElement.isJsonObject()) {
                 UUID uUID = JsonUtils.getUuidOr("playerId", jsonElement.getAsJsonObject(), null);
                 if (uUID != null && !MinecraftClient.getInstance().uuidEquals(uUID)) {
-                    list.add(ProfileComponent.method_73312(uUID));
+                    list.add(ProfileComponent.ofDynamic(uUID));
                 }
             }
         }

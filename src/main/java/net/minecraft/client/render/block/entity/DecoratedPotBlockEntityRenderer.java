@@ -18,8 +18,8 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -124,8 +124,8 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         matrixStack.push();
         Direction direction = decoratedPotBlockEntity.getHorizontalFacing();
@@ -151,22 +151,22 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
             }
         }
 
-        this.render(matrixStack, entityRenderCommandQueue, i, j, decoratedPotBlockEntity.getSherds());
+        this.render(matrixStack, orderedRenderCommandQueue, i, j, decoratedPotBlockEntity.getSherds());
         matrixStack.pop();
     }
 
-    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, Sherds sherds) {
+    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int light, int overlay, Sherds sherds) {
         RenderLayer renderLayer = TexturedRenderLayers.DECORATED_POT_BASE.getRenderLayer(RenderLayer::getEntitySolid);
         Sprite sprite = this.field_61787.getSprite(TexturedRenderLayers.DECORATED_POT_BASE);
-        entityRenderCommandQueue.method_73491(this.neck, matrixStack, renderLayer, light, overlay, sprite);
-        entityRenderCommandQueue.method_73491(this.top, matrixStack, renderLayer, light, overlay, sprite);
-        entityRenderCommandQueue.method_73491(this.bottom, matrixStack, renderLayer, light, overlay, sprite);
+        orderedRenderCommandQueue.submitModelPart(this.neck, matrixStack, renderLayer, light, overlay, sprite);
+        orderedRenderCommandQueue.submitModelPart(this.top, matrixStack, renderLayer, light, overlay, sprite);
+        orderedRenderCommandQueue.submitModelPart(this.bottom, matrixStack, renderLayer, light, overlay, sprite);
         SpriteIdentifier spriteIdentifier = getTextureIdFromSherd(sherds.front());
-        entityRenderCommandQueue.method_73491(
+        orderedRenderCommandQueue.submitModelPart(
             this.front, matrixStack, spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.field_61787.getSprite(spriteIdentifier)
         );
         SpriteIdentifier spriteIdentifier2 = getTextureIdFromSherd(sherds.back());
-        entityRenderCommandQueue.method_73491(
+        orderedRenderCommandQueue.submitModelPart(
             this.back,
             matrixStack,
             spriteIdentifier2.getRenderLayer(RenderLayer::getEntitySolid),
@@ -175,7 +175,7 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
             this.field_61787.getSprite(spriteIdentifier2)
         );
         SpriteIdentifier spriteIdentifier3 = getTextureIdFromSherd(sherds.left());
-        entityRenderCommandQueue.method_73491(
+        orderedRenderCommandQueue.submitModelPart(
             this.left,
             matrixStack,
             spriteIdentifier3.getRenderLayer(RenderLayer::getEntitySolid),
@@ -184,7 +184,7 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
             this.field_61787.getSprite(spriteIdentifier3)
         );
         SpriteIdentifier spriteIdentifier4 = getTextureIdFromSherd(sherds.right());
-        entityRenderCommandQueue.method_73491(
+        orderedRenderCommandQueue.submitModelPart(
             this.right,
             matrixStack,
             spriteIdentifier4.getRenderLayer(RenderLayer::getEntitySolid),

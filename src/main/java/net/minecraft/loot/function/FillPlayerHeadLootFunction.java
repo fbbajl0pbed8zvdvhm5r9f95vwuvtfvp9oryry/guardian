@@ -39,7 +39,7 @@ public class FillPlayerHeadLootFunction extends ConditionalLootFunction {
     @Override
     public ItemStack process(ItemStack stack, LootContext context) {
         if (stack.isOf(Items.PLAYER_HEAD) && context.get(this.entity.getParameter()) instanceof PlayerEntity playerEntity) {
-            stack.set(DataComponentTypes.PROFILE, ProfileComponent.method_73307(playerEntity.getGameProfile()));
+            stack.set(DataComponentTypes.PROFILE, ProfileComponent.ofStatic(playerEntity.getGameProfile()));
         }
 
         return stack;

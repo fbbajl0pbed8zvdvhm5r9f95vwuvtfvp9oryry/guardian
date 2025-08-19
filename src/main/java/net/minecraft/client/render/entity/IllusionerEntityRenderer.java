@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -26,14 +26,14 @@ public class IllusionerEntityRenderer extends IllagerEntityRenderer<IllusionerEn
             new HeldItemFeatureRenderer<IllusionerEntityRenderState, IllagerEntityModel<IllusionerEntityRenderState>>(this) {
                 public void render(
                     MatrixStack matrixStack,
-                    EntityRenderCommandQueue entityRenderCommandQueue,
+                    OrderedRenderCommandQueue orderedRenderCommandQueue,
                     int i,
                     IllusionerEntityRenderState illusionerEntityRenderState,
                     float f,
                     float g
                 ) {
                     if (illusionerEntityRenderState.spellcasting || illusionerEntityRenderState.attacking) {
-                        super.render(matrixStack, entityRenderCommandQueue, i, illusionerEntityRenderState, f, g);
+                        super.render(matrixStack, orderedRenderCommandQueue, i, illusionerEntityRenderState, f, g);
                     }
                 }
             }
@@ -56,7 +56,7 @@ public class IllusionerEntityRenderer extends IllagerEntityRenderer<IllusionerEn
         illusionerEntityRenderState.spellcasting = illusionerEntity.isSpellcasting();
     }
 
-    public void render(IllusionerEntityRenderState illusionerEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(IllusionerEntityRenderState illusionerEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         if (illusionerEntityRenderState.invisible) {
             Vec3d[] vec3ds = illusionerEntityRenderState.mirrorCopyOffsets;
 
@@ -67,11 +67,11 @@ public class IllusionerEntityRenderer extends IllagerEntityRenderer<IllusionerEn
                     vec3ds[i].y + MathHelper.cos(i + illusionerEntityRenderState.age * 0.75F) * 0.0125,
                     vec3ds[i].z + MathHelper.cos(i + illusionerEntityRenderState.age * 0.7F) * 0.025
                 );
-                super.render(illusionerEntityRenderState, matrixStack, entityRenderCommandQueue);
+                super.render(illusionerEntityRenderState, matrixStack, orderedRenderCommandQueue);
                 matrixStack.pop();
             }
         } else {
-            super.render(illusionerEntityRenderState, matrixStack, entityRenderCommandQueue);
+            super.render(illusionerEntityRenderState, matrixStack, orderedRenderCommandQueue);
         }
     }
 

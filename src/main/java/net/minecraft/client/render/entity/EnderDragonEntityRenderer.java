@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.EnderDragonEntityRenderState;
 import net.minecraft.client.render.entity.state.EntityHitbox;
@@ -48,7 +48,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         this.model = new DragonEntityModel(context.getPart(EntityModelLayers.ENDER_DRAGON));
     }
 
-    public void render(EnderDragonEntityRenderState enderDragonEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(EnderDragonEntityRenderState enderDragonEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         matrixStack.push();
         float f = enderDragonEntityRenderState.getLerpedFrame(7).yRot();
         float g = (float)(enderDragonEntityRenderState.getLerpedFrame(5).y() - enderDragonEntityRenderState.getLerpedFrame(10).y());
@@ -60,8 +60,8 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         int i = OverlayTexture.getUv(0.0F, enderDragonEntityRenderState.hurt);
         if (enderDragonEntityRenderState.ticksSinceDeath > 0.0F) {
             int j = ColorHelper.getWhite(enderDragonEntityRenderState.ticksSinceDeath / 200.0F);
-            entityRenderCommandQueue.method_73529(0)
-                .method_73490(
+            orderedRenderCommandQueue.getBatchingQueue(0)
+                .submitModel(
                     this.model,
                     enderDragonEntityRenderState,
                     matrixStack,
@@ -73,8 +73,8 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
                     enderDragonEntityRenderState.outlineColor,
                     null
                 );
-            entityRenderCommandQueue.method_73529(1)
-                .method_73490(
+            orderedRenderCommandQueue.getBatchingQueue(1)
+                .submitModel(
                     this.model,
                     enderDragonEntityRenderState,
                     matrixStack,
@@ -87,8 +87,8 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
                     null
                 );
         } else {
-            entityRenderCommandQueue.method_73529(0)
-                .method_73490(
+            orderedRenderCommandQueue.getBatchingQueue(0)
+                .submitModel(
                     this.model,
                     enderDragonEntityRenderState,
                     matrixStack,
@@ -102,7 +102,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
                 );
         }
 
-        entityRenderCommandQueue.method_73489(
+        orderedRenderCommandQueue.submitModel(
             this.model,
             enderDragonEntityRenderState,
             matrixStack,
@@ -116,8 +116,8 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
             float h = enderDragonEntityRenderState.ticksSinceDeath / 200.0F;
             matrixStack.push();
             matrixStack.translate(0.0F, -1.0F, -2.0F);
-            renderDeathAnimation(matrixStack, h, entityRenderCommandQueue, RenderLayer.getDragonRays());
-            renderDeathAnimation(matrixStack, h, entityRenderCommandQueue, RenderLayer.getDragonRaysDepth());
+            renderDeathAnimation(matrixStack, h, orderedRenderCommandQueue, RenderLayer.getDragonRays());
+            renderDeathAnimation(matrixStack, h, orderedRenderCommandQueue, RenderLayer.getDragonRaysDepth());
             matrixStack.pop();
         }
 
@@ -129,18 +129,18 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
                 (float)enderDragonEntityRenderState.crystalBeamPos.z,
                 enderDragonEntityRenderState.age,
                 matrixStack,
-                entityRenderCommandQueue,
+                orderedRenderCommandQueue,
                 enderDragonEntityRenderState.light
             );
         }
 
-        super.render(enderDragonEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(enderDragonEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     private static void renderDeathAnimation(
-        MatrixStack matrices, float animationProgress, EntityRenderCommandQueue entityRenderCommandQueue, RenderLayer renderLayer
+        MatrixStack matrices, float animationProgress, OrderedRenderCommandQueue orderedRenderCommandQueue, RenderLayer renderLayer
     ) {
-        entityRenderCommandQueue.method_73483(
+        orderedRenderCommandQueue.submitCustom(
             matrices,
             renderLayer,
             (entry, vertexConsumer) -> {
@@ -185,7 +185,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
     }
 
     public static void renderCrystalBeam(
-        float dx, float dy, float dz, float tickProgress, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light
+        float dx, float dy, float dz, float tickProgress, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light
     ) {
         float f = MathHelper.sqrt(dx * dx + dz * dz);
         float g = MathHelper.sqrt(dx * dx + dy * dy + dz * dz);
@@ -195,7 +195,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         matrices.multiply(RotationAxis.POSITIVE_X.rotation((float)(-Math.atan2(f, dy)) - (float) (Math.PI / 2)));
         float h = 0.0F - tickProgress * 0.01F;
         float i = g / 32.0F - tickProgress * 0.01F;
-        entityRenderCommandQueue.method_73483(
+        orderedRenderCommandQueue.submitCustom(
             matrices,
             CRYSTAL_BEAM_LAYER,
             (entry, vertexConsumer) -> {

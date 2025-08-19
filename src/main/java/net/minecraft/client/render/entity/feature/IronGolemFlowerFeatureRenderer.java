@@ -6,7 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.IronGolemEntityModel;
 import net.minecraft.client.render.entity.state.IronGolemEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -25,7 +25,7 @@ public class IronGolemFlowerFeatureRenderer extends FeatureRenderer<IronGolemEnt
 
     public void render(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         IronGolemEntityRenderState ironGolemEntityRenderState,
         float f,
@@ -41,7 +41,9 @@ public class IronGolemFlowerFeatureRenderer extends FeatureRenderer<IronGolemEnt
             matrixStack.scale(0.5F, 0.5F, 0.5F);
             matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F));
             matrixStack.translate(-0.5F, -0.5F, -0.5F);
-            entityRenderCommandQueue.method_73481(matrixStack, Blocks.POPPY.getDefaultState(), i, OverlayTexture.DEFAULT_UV);
+            orderedRenderCommandQueue.submitBlock(
+                matrixStack, Blocks.POPPY.getDefaultState(), i, OverlayTexture.DEFAULT_UV, ironGolemEntityRenderState.outlineColor
+            );
             matrixStack.pop();
         }
     }

@@ -15,7 +15,7 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -87,7 +87,7 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
     public static void renderAsItem(
         SpriteHolder spriteHolder,
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int light,
         int overlay,
         Model.SinglePartModel singlePartModel,
@@ -95,7 +95,7 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
     ) {
         matrixStack.push();
         setTransformsForItem(matrixStack);
-        entityRenderCommandQueue.method_73490(
+        orderedRenderCommandQueue.submitModel(
             singlePartModel,
             Unit.INSTANCE,
             matrixStack,

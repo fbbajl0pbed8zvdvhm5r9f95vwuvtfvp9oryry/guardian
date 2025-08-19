@@ -42,7 +42,7 @@ public class LoadingWidget extends ClickableWidget {
     }
 
     @Override
-    public boolean isNarratable() {
+    public boolean isInteractable() {
         return false;
     }
 

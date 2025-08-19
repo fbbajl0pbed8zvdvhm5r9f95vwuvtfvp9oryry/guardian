@@ -282,7 +282,7 @@ public class TextFieldWidget extends ClickableWidget {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.isNarratable() && this.isFocused()) {
+        if (this.isInteractable() && this.isFocused()) {
             switch (keyCode) {
                 case 259:
                     if (this.editable) {
@@ -356,7 +356,7 @@ public class TextFieldWidget extends ClickableWidget {
     }
 
     public boolean isActive() {
-        return this.isNarratable() && this.isFocused() && this.isEditable();
+        return this.isInteractable() && this.isFocused() && this.isEditable();
     }
 
     @Override
@@ -391,7 +391,7 @@ public class TextFieldWidget extends ClickableWidget {
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.isVisible()) {
             if (this.drawsBackground()) {
-                Identifier identifier = TEXTURES.get(this.isNarratable(), this.isFocused());
+                Identifier identifier = TEXTURES.get(this.isInteractable(), this.isFocused());
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.getWidth(), this.getHeight());
             }
 

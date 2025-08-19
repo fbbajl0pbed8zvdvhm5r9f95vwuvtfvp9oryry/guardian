@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -17,12 +17,12 @@ public abstract class EnergySwirlOverlayFeatureRenderer<S extends EntityRenderSt
     }
 
     @Override
-    public void render(MatrixStack matrices, EntityRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance) {
+    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance) {
         if (this.shouldRender(state)) {
             float f = state.age;
             M entityModel = this.getEnergySwirlModel();
-            queue.method_73529(1)
-                .method_73490(
+            queue.getBatchingQueue(1)
+                .submitModel(
                     entityModel,
                     state,
                     matrices,

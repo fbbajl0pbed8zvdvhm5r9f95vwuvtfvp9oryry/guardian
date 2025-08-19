@@ -31,7 +31,6 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11769;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.texture.AtlasManager;
@@ -354,7 +353,7 @@ public class FontManager implements ResourceReloader, AutoCloseable {
         @Nullable
         private volatile FontManager.Fonts.Cached cached;
         @Nullable
-        private volatile class_11769 glyph;
+        private volatile EffectGlyph rectangle;
 
         Fonts(final boolean advanceValidating) {
             this.advanceValidating = advanceValidating;
@@ -362,7 +361,7 @@ public class FontManager implements ResourceReloader, AutoCloseable {
 
         public void clear() {
             this.cached = null;
-            this.glyph = null;
+            this.rectangle = null;
         }
 
         @Override
@@ -391,14 +390,14 @@ public class FontManager implements ResourceReloader, AutoCloseable {
         }
 
         @Override
-        public class_11769 method_73366() {
-            class_11769 lvt1 = this.glyph;
-            if (lvt1 == null) {
-                lvt1 = FontManager.this.getStorageInternal(StyleSpriteSource.DEFAULT.id()).getRectangleBakedGlyph();
-                this.glyph = lvt1;
+        public EffectGlyph getRectangleGlyph() {
+            EffectGlyph effectGlyph = this.rectangle;
+            if (effectGlyph == null) {
+                effectGlyph = FontManager.this.getStorageInternal(StyleSpriteSource.DEFAULT.id()).getRectangleBakedGlyph();
+                this.rectangle = effectGlyph;
             }
 
-            return lvt1;
+            return effectGlyph;
         }
 
         @Environment(EnvType.CLIENT)

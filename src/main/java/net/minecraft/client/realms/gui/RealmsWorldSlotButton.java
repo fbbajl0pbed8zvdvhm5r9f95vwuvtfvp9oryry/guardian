@@ -73,8 +73,8 @@ public class RealmsWorldSlotButton extends ButtonWidget {
     }
 
     @Override
-    public boolean isNarratable() {
-        return this.state.action != RealmsWorldSlotButton.Action.NOTHING && super.isNarratable();
+    public boolean isInteractable() {
+        return this.state.action != RealmsWorldSlotButton.Action.NOTHING && super.isInteractable();
     }
 
     @Override

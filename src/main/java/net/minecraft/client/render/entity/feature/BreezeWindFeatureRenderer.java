@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.BreezeEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -25,11 +25,11 @@ public class BreezeWindFeatureRenderer extends FeatureRenderer<BreezeEntityRende
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, BreezeEntityRenderState breezeEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, BreezeEntityRenderState breezeEntityRenderState, float f, float g
     ) {
         RenderLayer renderLayer = RenderLayer.getBreezeWind(TEXTURE, this.getXOffset(breezeEntityRenderState.age) % 1.0F, 0.0F);
-        entityRenderCommandQueue.method_73529(1)
-            .method_73490(
+        orderedRenderCommandQueue.getBatchingQueue(1)
+            .submitModel(
                 this.model,
                 breezeEntityRenderState,
                 matrixStack,

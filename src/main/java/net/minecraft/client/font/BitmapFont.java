@@ -17,8 +17,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11759;
-import net.minecraft.class_11768;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
@@ -42,7 +40,7 @@ public class BitmapFont implements Font {
 
     @Nullable
     @Override
-    public class_11759 getGlyph(int codePoint) {
+    public Glyph getGlyph(int codePoint) {
         return this.glyphs.get(codePoint);
     }
 
@@ -52,17 +50,17 @@ public class BitmapFont implements Font {
     }
 
     @Environment(EnvType.CLIENT)
-    record BitmapFontGlyph(float scaleFactor, NativeImage image, int x, int y, int width, int height, int advance, int ascent) implements class_11759 {
+    record BitmapFontGlyph(float scaleFactor, NativeImage image, int x, int y, int width, int height, int advance, int ascent) implements Glyph {
         @Override
-        public Glyph method_73331() {
-            return Glyph.method_73329(this.advance);
+        public GlyphMetrics getMetrics() {
+            return GlyphMetrics.empty(this.advance);
         }
 
         @Override
-        public class_11768 method_73332(class_11759.class_11760 lvt1) {
-            return lvt1.method_73334(
-                this.method_73331(),
-                new RenderableGlyph() {
+        public net.minecraft.client.info.BakedGlyph bake(Glyph.AbstractGlyphBaker abstractGlyphBaker) {
+            return abstractGlyphBaker.bake(
+                this.getMetrics(),
+                new UploadableGlyph() {
                     @Override
                     public float getOversample() {
                         return 1.0F / BitmapFontGlyph.this.scaleFactor;

@@ -368,9 +368,9 @@ public interface PacketCodecs {
             }
         }
     };
-    PacketCodec<ByteBuf, String> field_62276 = string(16);
+    PacketCodec<ByteBuf, String> PLAYER_NAME = string(16);
     PacketCodec<ByteBuf, GameProfile> GAME_PROFILE = PacketCodec.tuple(
-        Uuids.PACKET_CODEC, GameProfile::getId, field_62276, GameProfile::getName, PROPERTY_MAP, GameProfile::getProperties, Util::method_73261
+        Uuids.PACKET_CODEC, GameProfile::getId, PLAYER_NAME, GameProfile::getName, PROPERTY_MAP, GameProfile::getProperties, Util::createGameProfile
     );
     PacketCodec<ByteBuf, Integer> RGB = new PacketCodec<ByteBuf, Integer>() {
         public Integer decode(ByteBuf byteBuf) {

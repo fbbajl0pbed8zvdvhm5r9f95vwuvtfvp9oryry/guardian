@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.CowEntityModel;
 import net.minecraft.client.render.entity.state.MooshroomEntityRenderState;
 import net.minecraft.client.render.model.BlockStateModel;
@@ -25,7 +25,7 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
 
     public void render(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         MooshroomEntityRenderState mooshroomEntityRenderState,
         float f,
@@ -42,7 +42,7 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-48.0F));
                 matrixStack.scale(-1.0F, -1.0F, 1.0F);
                 matrixStack.translate(-0.5F, -0.5F, -0.5F);
-                this.renderMushroom(matrixStack, entityRenderCommandQueue, i, bl, blockState, j, blockStateModel);
+                this.renderMushroom(matrixStack, orderedRenderCommandQueue, i, bl, mooshroomEntityRenderState.outlineColor, blockState, j, blockStateModel);
                 matrixStack.pop();
                 matrixStack.push();
                 matrixStack.translate(0.2F, -0.35F, 0.5F);
@@ -51,7 +51,7 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-48.0F));
                 matrixStack.scale(-1.0F, -1.0F, 1.0F);
                 matrixStack.translate(-0.5F, -0.5F, -0.5F);
-                this.renderMushroom(matrixStack, entityRenderCommandQueue, i, bl, blockState, j, blockStateModel);
+                this.renderMushroom(matrixStack, orderedRenderCommandQueue, i, bl, mooshroomEntityRenderState.outlineColor, blockState, j, blockStateModel);
                 matrixStack.pop();
                 matrixStack.push();
                 this.getContextModel().getHead().applyTransform(matrixStack);
@@ -59,7 +59,7 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-78.0F));
                 matrixStack.scale(-1.0F, -1.0F, 1.0F);
                 matrixStack.translate(-0.5F, -0.5F, -0.5F);
-                this.renderMushroom(matrixStack, entityRenderCommandQueue, i, bl, blockState, j, blockStateModel);
+                this.renderMushroom(matrixStack, orderedRenderCommandQueue, i, bl, mooshroomEntityRenderState.outlineColor, blockState, j, blockStateModel);
                 matrixStack.pop();
             }
         }
@@ -67,19 +67,20 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
 
     private void renderMushroom(
         MatrixStack matrices,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int light,
         boolean renderAsModel,
+        int i,
         BlockState blockState,
-        int overlay,
-        BlockStateModel mushroomModel
+        int j,
+        BlockStateModel blockStateModel
     ) {
         if (renderAsModel) {
-            entityRenderCommandQueue.method_73484(
-                matrices, RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE), mushroomModel, 0.0F, 0.0F, 0.0F, light, overlay
+            orderedRenderCommandQueue.submitBlockStateModel(
+                matrices, RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE), blockStateModel, 0.0F, 0.0F, 0.0F, light, j, i
             );
         } else {
-            entityRenderCommandQueue.method_73481(matrices, blockState, light, overlay);
+            orderedRenderCommandQueue.submitBlock(matrices, blockState, light, j, i);
         }
     }
 }

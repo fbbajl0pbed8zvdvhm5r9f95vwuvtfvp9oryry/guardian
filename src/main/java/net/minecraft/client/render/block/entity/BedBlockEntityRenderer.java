@@ -19,8 +19,8 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -96,8 +96,8 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         World world = bedBlockEntity.getWorld();
         if (world != null) {
@@ -116,37 +116,37 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
             int k = propertySource.apply(new LightmapCoordinatesRetriever<>()).get(i);
             this.renderPart(
                 matrixStack,
-                entityRenderCommandQueue,
+                orderedRenderCommandQueue,
                 blockState.get(BedBlock.PART) == BedPart.HEAD ? this.bedHead : this.bedFoot,
                 blockState.get(BedBlock.FACING),
                 spriteIdentifier,
                 k,
                 j,
                 false,
-                record
+                crumblingOverlayCommand
             );
         }
     }
 
-    public void renderAsItem(MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, SpriteIdentifier textureId) {
-        this.renderPart(matrices, entityRenderCommandQueue, this.bedHead, Direction.SOUTH, textureId, light, overlay, false, null);
-        this.renderPart(matrices, entityRenderCommandQueue, this.bedFoot, Direction.SOUTH, textureId, light, overlay, true, null);
+    public void renderAsItem(MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light, int overlay, SpriteIdentifier textureId) {
+        this.renderPart(matrices, orderedRenderCommandQueue, this.bedHead, Direction.SOUTH, textureId, light, overlay, false, null);
+        this.renderPart(matrices, orderedRenderCommandQueue, this.bedFoot, Direction.SOUTH, textureId, light, overlay, true, null);
     }
 
     private void renderPart(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         Model.SinglePartModel singlePartModel,
         Direction direction,
         SpriteIdentifier spriteIdentifier,
         int light,
         int overlay,
         boolean isFoot,
-        @Nullable ModelCommandRenderer.class_11792 record
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         matrixStack.push();
         setTransforms(matrixStack, isFoot, direction);
-        entityRenderCommandQueue.method_73490(
+        orderedRenderCommandQueue.submitModel(
             singlePartModel,
             Unit.INSTANCE,
             matrixStack,
@@ -156,7 +156,7 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
             -1,
             this.field_61780.getSprite(spriteIdentifier),
             0,
-            record
+            crumblingOverlayCommand
         );
         matrixStack.pop();
     }

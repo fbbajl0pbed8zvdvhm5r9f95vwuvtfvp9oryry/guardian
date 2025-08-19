@@ -5,27 +5,25 @@ import it.unimi.dsi.fastutil.ints.IntSets;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11759;
-import net.minecraft.class_11768;
 
 @Environment(EnvType.CLIENT)
 public class BlankFont implements Font {
-    private static final class_11759 field_62129 = new class_11759() {
+    private static final Glyph MISSING = new Glyph() {
         @Override
-        public Glyph method_73331() {
+        public GlyphMetrics getMetrics() {
             return BuiltinEmptyGlyph.MISSING;
         }
 
         @Override
-        public class_11768 method_73332(class_11759.class_11760 lvt1) {
-            return lvt1.method_73333();
+        public net.minecraft.client.info.BakedGlyph bake(Glyph.AbstractGlyphBaker abstractGlyphBaker) {
+            return abstractGlyphBaker.getBlankGlyph();
         }
     };
 
     @Nullable
     @Override
-    public class_11759 getGlyph(int codePoint) {
-        return field_62129;
+    public Glyph getGlyph(int codePoint) {
+        return MISSING;
     }
 
     @Override

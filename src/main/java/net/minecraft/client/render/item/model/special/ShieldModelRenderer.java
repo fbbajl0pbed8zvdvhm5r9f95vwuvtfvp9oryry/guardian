@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.ShieldEntityModel;
 import net.minecraft.client.render.model.ModelBaker;
@@ -41,7 +41,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         @Nullable ComponentMap componentMap,
         ItemDisplayContext itemDisplayContext,
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         int j,
         boolean bl
@@ -54,14 +54,14 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         matrixStack.push();
         matrixStack.scale(1.0F, -1.0F, -1.0F);
         SpriteIdentifier spriteIdentifier = bl2 ? ModelBaker.SHIELD_BASE : ModelBaker.SHIELD_BASE_NO_PATTERN;
-        entityRenderCommandQueue.method_73491(
+        orderedRenderCommandQueue.submitModelPart(
             this.model.getHandle(), matrixStack, this.model.getLayer(spriteIdentifier.getAtlasId()), i, j, this.spriteHolder.getSprite(spriteIdentifier)
         );
         if (bl2) {
             BannerBlockEntityRenderer.renderCanvas(
                 this.spriteHolder,
                 matrixStack,
-                entityRenderCommandQueue,
+                orderedRenderCommandQueue,
                 i,
                 j,
                 this.model.getPlate(),
@@ -73,7 +73,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
                 false
             );
         } else {
-            entityRenderCommandQueue.method_73491(
+            orderedRenderCommandQueue.submitModelPart(
                 this.model.getPlate(), matrixStack, this.model.getLayer(spriteIdentifier.getAtlasId()), i, j, this.spriteHolder.getSprite(spriteIdentifier)
             );
         }

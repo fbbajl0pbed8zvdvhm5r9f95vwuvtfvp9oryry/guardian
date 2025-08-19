@@ -37,11 +37,11 @@ public abstract class SliderWidget extends ClickableWidget {
     }
 
     private Identifier getTexture() {
-        return this.isNarratable() && this.isFocused() && !this.sliderFocused ? HIGHLIGHTED_TEXTURE : TEXTURE;
+        return this.isInteractable() && this.isFocused() && !this.sliderFocused ? HIGHLIGHTED_TEXTURE : TEXTURE;
     }
 
     private Identifier getHandleTexture() {
-        return !this.isNarratable() || !this.hovered && !this.sliderFocused ? HANDLE_TEXTURE : HANDLE_HIGHLIGHTED_TEXTURE;
+        return !this.isInteractable() || !this.hovered && !this.sliderFocused ? HANDLE_TEXTURE : HANDLE_HIGHLIGHTED_TEXTURE;
     }
 
     @Override

@@ -26,7 +26,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11753;
 import net.minecraft.command.CommandExecutionContext;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.PermissionLevelPredicate;
@@ -143,7 +142,7 @@ public class CommandManager {
         RandomCommand.register(this.dispatcher);
         ReloadCommand.register(this.dispatcher);
         RecipeCommand.register(this.dispatcher);
-        class_11753.method_73262(this.dispatcher);
+        FetchProfileCommand.register(this.dispatcher);
         ReturnCommand.register(this.dispatcher);
         RideCommand.register(this.dispatcher);
         RotateCommand.register(this.dispatcher);

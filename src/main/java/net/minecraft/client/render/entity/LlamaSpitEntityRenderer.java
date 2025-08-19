@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LlamaSpitEntityModel;
 import net.minecraft.client.render.entity.state.LlamaSpitEntityRenderState;
@@ -22,12 +22,12 @@ public class LlamaSpitEntityRenderer extends EntityRenderer<LlamaSpitEntity, Lla
         this.model = new LlamaSpitEntityModel(context.getPart(EntityModelLayers.LLAMA_SPIT));
     }
 
-    public void render(LlamaSpitEntityRenderState llamaSpitEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(LlamaSpitEntityRenderState llamaSpitEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         matrixStack.push();
         matrixStack.translate(0.0F, 0.15F, 0.0F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(llamaSpitEntityRenderState.yaw - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(llamaSpitEntityRenderState.pitch));
-        entityRenderCommandQueue.method_73489(
+        orderedRenderCommandQueue.submitModel(
             this.model,
             llamaSpitEntityRenderState,
             matrixStack,
@@ -38,7 +38,7 @@ public class LlamaSpitEntityRenderer extends EntityRenderer<LlamaSpitEntity, Lla
             null
         );
         matrixStack.pop();
-        super.render(llamaSpitEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(llamaSpitEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     public LlamaSpitEntityRenderState createRenderState() {

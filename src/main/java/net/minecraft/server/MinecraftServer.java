@@ -1373,7 +1373,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.demo = demo;
     }
 
-    public Map<String, String> method_73282() {
+    public Map<String, String> getCodeOfConductLanguages() {
         return Map.of();
     }
 
@@ -1540,7 +1540,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.playerIdleTimeout = playerIdleTimeout;
     }
 
-    public ApiServices method_73550() {
+    public ApiServices getApiServices() {
         return this.apiServices;
     }
 
@@ -1876,12 +1876,12 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return this.tickTimes;
     }
 
-    public int getPermissionLevel(PlayerConfigEntry playerConfigEntry) {
-        if (this.getPlayerManager().isOperator(playerConfigEntry)) {
-            OperatorEntry operatorEntry = this.getPlayerManager().getOpList().get(playerConfigEntry);
+    public int getPermissionLevel(PlayerConfigEntry player) {
+        if (this.getPlayerManager().isOperator(player)) {
+            OperatorEntry operatorEntry = this.getPlayerManager().getOpList().get(player);
             if (operatorEntry != null) {
                 return operatorEntry.getPermissionLevel();
-            } else if (this.isHost(playerConfigEntry)) {
+            } else if (this.isHost(player)) {
                 return 4;
             } else if (this.isSingleplayer()) {
                 return this.getPlayerManager().areCheatsAllowed() ? 4 : 0;
@@ -1893,7 +1893,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
     }
 
-    public abstract boolean isHost(PlayerConfigEntry playerConfigEntry);
+    public abstract boolean isHost(PlayerConfigEntry player);
 
     public void dumpProperties(Path file) throws IOException {
     }

@@ -79,7 +79,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Nullable
     private SampleSubscriptionTracker subscriptionTracker;
     private final ServerLinks serverLinks;
-    private final Map<String, String> field_62062;
+    private final Map<String, String> codeOfConductLanguages;
 
     public MinecraftDedicatedServer(
         Thread serverThread,
@@ -96,13 +96,13 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.filterer = AbstractTextFilterer.createTextFilter(propertiesLoader.getPropertiesHandler());
         this.serverLinks = loadServerLinks(propertiesLoader);
         if (propertiesLoader.getPropertiesHandler().field_62063) {
-            this.field_62062 = method_73283();
+            this.codeOfConductLanguages = loadCodeOfConductLanguages();
         } else {
-            this.field_62062 = Map.of();
+            this.codeOfConductLanguages = Map.of();
         }
     }
 
-    private static Map<String, String> method_73283() {
+    private static Map<String, String> loadCodeOfConductLanguages() {
         Path path = Path.of("codeofconduct");
         if (!Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
             throw new IllegalArgumentException("Code of Conduct folder does not exist: " + path);
@@ -580,7 +580,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public boolean isHost(PlayerConfigEntry playerConfigEntry) {
+    public boolean isHost(PlayerConfigEntry player) {
         return false;
     }
 
@@ -671,8 +671,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public Map<String, String> method_73282() {
-        return this.field_62062;
+    public Map<String, String> getCodeOfConductLanguages() {
+        return this.codeOfConductLanguages;
     }
 }
 

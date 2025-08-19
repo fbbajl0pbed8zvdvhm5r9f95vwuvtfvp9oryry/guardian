@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentModelLoader;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -43,7 +43,7 @@ public class CapeFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
     ) {
         if (!playerEntityRenderState.invisible && playerEntityRenderState.capeVisible) {
             SkinTextures skinTextures = playerEntityRenderState.skinTextures;
@@ -54,7 +54,7 @@ public class CapeFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState
                         matrixStack.translate(0.0F, -0.053125F, 0.06875F);
                     }
 
-                    entityRenderCommandQueue.method_73489(
+                    orderedRenderCommandQueue.submitModel(
                         this.model,
                         playerEntityRenderState,
                         matrixStack,

@@ -4,13 +4,13 @@ import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11786;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.model.Baker;
 import net.minecraft.client.render.model.ResolvableModel;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemDisplayContext;
@@ -35,7 +35,7 @@ public interface ItemModel {
         Baker blockModelBaker,
         LoadedEntityModels entityModelSet,
         SpriteHolder materials,
-        class_11786 playerSkinRenderCache,
+        PlayerSkinCache playerSkinRenderCache,
         ItemModel missingItemModel,
         @Nullable ContextSwapper contextSwapper
     ) implements SpecialModelRenderer.BakeContext {

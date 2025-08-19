@@ -5,8 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
@@ -28,8 +28,8 @@ public class EndGatewayBlockEntityRenderer extends EndPortalBlockEntityRenderer<
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         if (endGatewayBlockEntity.isRecentlyGenerated() || endGatewayBlockEntity.needsCooldownBeforeTeleporting()) {
             float g = endGatewayBlockEntity.isRecentlyGenerated()
@@ -40,10 +40,10 @@ public class EndGatewayBlockEntityRenderer extends EndPortalBlockEntityRenderer<
             int k = MathHelper.floor(g * d);
             int l = endGatewayBlockEntity.isRecentlyGenerated() ? DyeColor.MAGENTA.getEntityColor() : DyeColor.PURPLE.getEntityColor();
             long m = endGatewayBlockEntity.getWorld().getTime();
-            BeaconBlockEntityRenderer.renderBeam(matrixStack, entityRenderCommandQueue, BEAM_TEXTURE, f, g, m, -k, k * 2, l, 0.15F, 0.175F);
+            BeaconBlockEntityRenderer.renderBeam(matrixStack, orderedRenderCommandQueue, BEAM_TEXTURE, f, g, m, -k, k * 2, l, 0.15F, 0.175F);
         }
 
-        super.render(endGatewayBlockEntity, f, matrixStack, i, j, vec3d, record, entityRenderCommandQueue);
+        super.render(endGatewayBlockEntity, f, matrixStack, i, j, vec3d, crumblingOverlayCommand, orderedRenderCommandQueue);
     }
 
     @Override

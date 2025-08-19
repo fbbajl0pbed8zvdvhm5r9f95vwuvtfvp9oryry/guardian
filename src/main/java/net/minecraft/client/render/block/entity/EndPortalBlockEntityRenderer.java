@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
@@ -29,10 +29,10 @@ public class EndPortalBlockEntityRenderer<T extends EndPortalBlockEntity> implem
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
-        entityRenderCommandQueue.method_73483(
+        orderedRenderCommandQueue.submitCustom(
             matrixStack, this.getLayer(), (entry, vertexConsumer) -> this.renderSides(endPortalBlockEntity, entry.getPositionMatrix(), vertexConsumer)
         );
     }

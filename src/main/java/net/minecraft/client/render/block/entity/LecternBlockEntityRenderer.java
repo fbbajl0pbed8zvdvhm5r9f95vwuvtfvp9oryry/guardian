@@ -7,8 +7,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.LecternBlock;
 import net.minecraft.block.entity.LecternBlockEntity;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.texture.SpriteHolder;
@@ -38,8 +38,8 @@ public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBl
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         BlockState blockState = lecternBlockEntity.getCachedState();
         if (blockState.get(LecternBlock.HAS_BOOK)) {
@@ -49,7 +49,7 @@ public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBl
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-g));
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(67.5F));
             matrixStack.translate(0.0F, -0.125F, 0.0F);
-            entityRenderCommandQueue.method_73490(
+            orderedRenderCommandQueue.submitModel(
                 this.book,
                 this.bookModelState,
                 matrixStack,
@@ -59,7 +59,7 @@ public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBl
                 -1,
                 this.spriteHolder.getSprite(EnchantingTableBlockEntityRenderer.BOOK_TEXTURE),
                 0,
-                record
+                crumblingOverlayCommand
             );
             matrixStack.pop();
         }

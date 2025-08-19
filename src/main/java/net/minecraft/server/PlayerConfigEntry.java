@@ -34,7 +34,7 @@ public record PlayerConfigEntry(UUID id, String name) {
         object.addProperty("name", this.name());
     }
 
-    public static PlayerConfigEntry method_72371(String nickname) {
+    public static PlayerConfigEntry fromNickname(String nickname) {
         UUID uUID = Uuids.getOfflinePlayerUuid(nickname);
         return new PlayerConfigEntry(uUID, nickname);
     }

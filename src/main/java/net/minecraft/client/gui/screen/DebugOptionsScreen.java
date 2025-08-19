@@ -134,9 +134,9 @@ public class DebugOptionsScreen extends Screen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             context.drawCenteredTextWithShadow(
-                DebugOptionsScreen.this.client.textRenderer, this.label, this.method_73380() + this.method_73387() / 2, this.method_73382() + 5, Colors.WHITE
+                DebugOptionsScreen.this.client.textRenderer, this.label, this.getContentX() + this.getContentWidth() / 2, this.getContentY() + 5, Colors.WHITE
             );
         }
 
@@ -238,13 +238,13 @@ public class DebugOptionsScreen extends Screen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            int i = this.method_73380();
-            int j = this.method_73382();
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            int i = this.getContentX();
+            int j = this.getContentY();
             context.drawTextWithShadow(DebugOptionsScreen.this.client.textRenderer, this.renderedLabel, i, j + 5, this.canShow ? Colors.WHITE : Colors.GRAY);
-            int k = i + this.method_73387() - this.neverButton.getWidth() - this.inF3Button.getWidth() - this.alwaysOnButton.getWidth();
-            if (!this.canShow && bl && index < k) {
-                context.drawTooltip(DebugOptionsScreen.NOT_ALLOWED_TEXT, index, y);
+            int k = i + this.getContentWidth() - this.neverButton.getWidth() - this.inF3Button.getWidth() - this.alwaysOnButton.getWidth();
+            if (!this.canShow && hovered && mouseX < k) {
+                context.drawTooltip(DebugOptionsScreen.NOT_ALLOWED_TEXT, mouseX, mouseY);
             }
 
             this.neverButton.setX(k);
@@ -253,9 +253,9 @@ public class DebugOptionsScreen extends Screen {
             this.alwaysOnButton.setY(j);
             this.inF3Button.setY(j);
             this.neverButton.setY(j);
-            this.alwaysOnButton.render(context, index, y, f);
-            this.inF3Button.render(context, index, y, f);
-            this.neverButton.render(context, index, y, f);
+            this.alwaysOnButton.render(context, mouseX, mouseY, deltaTicks);
+            this.inF3Button.render(context, mouseX, mouseY, deltaTicks);
+            this.neverButton.render(context, mouseX, mouseY, deltaTicks);
         }
 
         @Override

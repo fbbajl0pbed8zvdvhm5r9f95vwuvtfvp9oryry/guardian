@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11786;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.client.font.TextRenderer;
@@ -15,11 +14,12 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderManager;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.resource.ResourceManager;
@@ -44,7 +44,7 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
     private final ItemRenderer itemRenderer;
     private final EntityRenderManager entityRenderDispatcher;
     private final SpriteHolder spriteHolder;
-    private final class_11786 field_62250;
+    private final PlayerSkinCache playerSkinCache;
 
     public BlockEntityRenderManager(
         TextRenderer textRenderer,
@@ -54,7 +54,7 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         ItemRenderer itemRenderer,
         EntityRenderManager entityRenderDispatcher,
         SpriteHolder spriteHolder,
-        class_11786 lvt8
+        PlayerSkinCache playerSkinCache
     ) {
         this.itemRenderer = itemRenderer;
         this.itemModelManager = itemModelManager;
@@ -63,7 +63,7 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         this.entityModelsGetter = entityModelsGetter;
         this.blockRenderManager = blockRenderManager;
         this.spriteHolder = spriteHolder;
-        this.field_62250 = lvt8;
+        this.playerSkinCache = playerSkinCache;
     }
 
     @Nullable
@@ -84,8 +84,8 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         E blockEntity,
         float tickProgress,
         MatrixStack matrices,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue queue
     ) {
         BlockEntityRenderer<E> blockEntityRenderer = this.get(blockEntity);
         if (blockEntityRenderer != null) {
@@ -95,7 +95,7 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
                         Vec3d vec3d = this.camera.getPos();
                         World world = blockEntity.getWorld();
                         int i = world != null ? WorldRenderer.getLightmapCoordinates(world, blockEntity.getPos()) : 15728880;
-                        blockEntityRenderer.render(blockEntity, tickProgress, matrices, i, OverlayTexture.DEFAULT_UV, vec3d, record, entityRenderCommandQueue);
+                        blockEntityRenderer.render(blockEntity, tickProgress, matrices, i, OverlayTexture.DEFAULT_UV, vec3d, crumblingOverlayCommand, queue);
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.create(throwable, "Rendering Block Entity");
                         CrashReportSection crashReportSection = crashReport.addElement("Block Entity Details");
@@ -125,7 +125,7 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
             this.entityModelsGetter.get(),
             this.textRenderer,
             this.spriteHolder,
-            this.field_62250
+            this.playerSkinCache
         );
         this.renderers = BlockEntityRendererFactories.reload(context);
     }

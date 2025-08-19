@@ -80,9 +80,9 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            this.field_62179.setPosition(ControlsListWidget.this.width / 2 - this.field_62179.getWidth() / 2, this.method_73386() - 9 - 1);
-            this.field_62179.render(context, index, y, f);
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            this.field_62179.setPosition(ControlsListWidget.this.width / 2 - this.field_62179.getWidth() / 2, this.getContentBottomEnd() - 9 - 1);
+            this.field_62179.render(context, mouseX, mouseY, deltaTicks);
         }
 
         @Override
@@ -137,21 +137,21 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             int i = ControlsListWidget.this.getScrollbarX() - this.resetButton.getWidth() - 10;
-            int j = this.method_73382() - 2;
+            int j = this.getContentY() - 2;
             this.resetButton.setPosition(i, j);
-            this.resetButton.render(context, index, y, f);
+            this.resetButton.render(context, mouseX, mouseY, deltaTicks);
             int k = i - 5 - this.editButton.getWidth();
             this.editButton.setPosition(k, j);
-            this.editButton.render(context, index, y, f);
+            this.editButton.render(context, mouseX, mouseY, deltaTicks);
             context.drawTextWithShadow(
-                ControlsListWidget.this.client.textRenderer, this.bindingName, this.method_73380(), this.method_73385() - 9 / 2, Colors.WHITE
+                ControlsListWidget.this.client.textRenderer, this.bindingName, this.getContentX(), this.getContentMiddleY() - 9 / 2, Colors.WHITE
             );
             if (this.duplicate) {
                 int l = 3;
                 int m = this.editButton.getX() - 6;
-                context.fill(m, this.method_73382() - 1, m + 3, this.method_73386(), Colors.RED);
+                context.fill(m, this.getContentY() - 1, m + 3, this.getContentBottomEnd(), Colors.RED);
             }
         }
 

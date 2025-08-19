@@ -520,9 +520,9 @@ public class Util {
         return (int)Math.max(Math.min((long)current + (current >> 1), 2147483639L), min);
     }
 
-    public static GameProfile method_73261(UUID uUID, String string, PropertyMap propertyMap) {
-        GameProfile gameProfile = new GameProfile(uUID, string);
-        gameProfile.getProperties().putAll(propertyMap);
+    public static GameProfile createGameProfile(UUID uuid, String name, PropertyMap properties) {
+        GameProfile gameProfile = new GameProfile(uuid, name);
+        gameProfile.getProperties().putAll(properties);
         return gameProfile;
     }
 

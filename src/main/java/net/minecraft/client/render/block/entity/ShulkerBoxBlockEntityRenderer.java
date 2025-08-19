@@ -10,8 +10,8 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
@@ -48,8 +48,8 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         Direction direction = shulkerBoxBlockEntity.getCachedState().get(ShulkerBoxBlock.FACING, Direction.UP);
         DyeColor dyeColor = shulkerBoxBlockEntity.getColor();
@@ -61,22 +61,22 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         }
 
         float g = shulkerBoxBlockEntity.getAnimationProgress(f);
-        this.render(matrixStack, entityRenderCommandQueue, i, j, direction, g, record, spriteIdentifier);
+        this.render(matrixStack, orderedRenderCommandQueue, i, j, direction, g, crumblingOverlayCommand, spriteIdentifier);
     }
 
     public void render(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int light,
         int overlay,
         Direction facing,
         float openness,
-        @Nullable ModelCommandRenderer.class_11792 record,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
         SpriteIdentifier spriteIdentifier
     ) {
         matrixStack.push();
         this.setTransforms(matrixStack, facing, openness);
-        entityRenderCommandQueue.method_73490(
+        orderedRenderCommandQueue.submitModel(
             this.model,
             openness,
             matrixStack,
@@ -86,7 +86,7 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
             -1,
             this.field_61794.getSprite(spriteIdentifier),
             0,
-            record
+            crumblingOverlayCommand
         );
         matrixStack.pop();
     }

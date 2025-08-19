@@ -227,7 +227,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             super(
                 bl -> {
                     if (bl) {
-                        client.method_73360(DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
+                        client.disconnect(DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
                     } else {
                         client.setScreen(mutableObject.getValue());
                     }

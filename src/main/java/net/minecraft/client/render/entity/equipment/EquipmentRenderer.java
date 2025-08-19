@@ -10,7 +10,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
@@ -44,11 +44,11 @@ public class EquipmentRenderer {
         S object,
         ItemStack itemStack,
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         int j
     ) {
-        this.render(layerType, assetKey, model, object, itemStack, matrixStack, entityRenderCommandQueue, i, null, j, 1);
+        this.render(layerType, assetKey, model, object, itemStack, matrixStack, orderedRenderCommandQueue, i, null, j, 1);
     }
 
     public <S> void render(
@@ -58,7 +58,7 @@ public class EquipmentRenderer {
         S object,
         ItemStack itemStack,
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         @Nullable Identifier identifier,
         int j,
@@ -76,11 +76,11 @@ public class EquipmentRenderer {
                     Identifier identifier2 = layer.usePlayerTexture() && identifier != null
                         ? identifier
                         : this.layerTextures.apply(new EquipmentRenderer.LayerTextureKey(layerType, layer));
-                    entityRenderCommandQueue.method_73529(m++)
-                        .method_73490(model, object, matrixStack, RenderLayer.getArmorCutoutNoCull(identifier2), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
+                    orderedRenderCommandQueue.getBatchingQueue(m++)
+                        .submitModel(model, object, matrixStack, RenderLayer.getArmorCutoutNoCull(identifier2), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
                     if (bl) {
-                        entityRenderCommandQueue.method_73529(m++)
-                            .method_73490(model, object, matrixStack, RenderLayer.getArmorEntityGlint(), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
+                        orderedRenderCommandQueue.getBatchingQueue(m++)
+                            .submitModel(model, object, matrixStack, RenderLayer.getArmorEntityGlint(), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
                     }
 
                     bl = false;
@@ -91,8 +91,8 @@ public class EquipmentRenderer {
             if (armorTrim != null) {
                 Sprite sprite = this.trimSprites.apply(new EquipmentRenderer.TrimSpriteKey(armorTrim, layerType, assetKey));
                 RenderLayer renderLayer = TexturedRenderLayers.getArmorTrims(armorTrim.pattern().value().decal());
-                entityRenderCommandQueue.method_73529(m++)
-                    .method_73490(model, object, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, -1, sprite, j, null);
+                orderedRenderCommandQueue.getBatchingQueue(m++)
+                    .submitModel(model, object, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, -1, sprite, j, null);
             }
         }
     }

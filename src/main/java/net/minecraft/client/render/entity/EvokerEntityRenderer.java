@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -22,14 +22,14 @@ public class EvokerEntityRenderer<T extends SpellcastingIllagerEntity> extends I
             new HeldItemFeatureRenderer<EvokerEntityRenderState, IllagerEntityModel<EvokerEntityRenderState>>(this) {
                 public void render(
                     MatrixStack matrixStack,
-                    EntityRenderCommandQueue entityRenderCommandQueue,
+                    OrderedRenderCommandQueue orderedRenderCommandQueue,
                     int i,
                     EvokerEntityRenderState evokerEntityRenderState,
                     float f,
                     float g
                 ) {
                     if (evokerEntityRenderState.spellcasting) {
-                        super.render(matrixStack, entityRenderCommandQueue, i, evokerEntityRenderState, f, g);
+                        super.render(matrixStack, orderedRenderCommandQueue, i, evokerEntityRenderState, f, g);
                     }
                 }
             }

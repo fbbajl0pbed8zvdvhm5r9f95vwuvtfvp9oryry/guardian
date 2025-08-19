@@ -7,7 +7,7 @@ import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.FishingBobberEntityState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
@@ -33,12 +33,12 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         return super.shouldRender(fishingBobberEntity, frustum, d, e, f) && fishingBobberEntity.getPlayerOwner() != null;
     }
 
-    public void render(FishingBobberEntityState fishingBobberEntityState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(FishingBobberEntityState fishingBobberEntityState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         matrixStack.push();
         matrixStack.push();
         matrixStack.scale(0.5F, 0.5F, 0.5F);
         matrixStack.multiply(this.dispatcher.getRotation());
-        entityRenderCommandQueue.method_73483(matrixStack, LAYER, (entry, vertexConsumer) -> {
+        orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
             vertex(vertexConsumer, entry, fishingBobberEntityState.light, 0.0F, 0, 0, 1);
             vertex(vertexConsumer, entry, fishingBobberEntityState.light, 1.0F, 0, 1, 1);
             vertex(vertexConsumer, entry, fishingBobberEntityState.light, 1.0F, 1, 1, 0);
@@ -48,7 +48,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         float f = (float)fishingBobberEntityState.pos.x;
         float g = (float)fishingBobberEntityState.pos.y;
         float h = (float)fishingBobberEntityState.pos.z;
-        entityRenderCommandQueue.method_73483(matrixStack, RenderLayer.getLines(), (entry, vertexConsumer) -> {
+        orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayer.getLines(), (entry, vertexConsumer) -> {
             int i = 16;
 
             for (int j = 0; j < 16; j++) {
@@ -59,7 +59,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
             }
         });
         matrixStack.pop();
-        super.render(fishingBobberEntityState, matrixStack, entityRenderCommandQueue);
+        super.render(fishingBobberEntityState, matrixStack, orderedRenderCommandQueue);
     }
 
     public static Arm getArmHoldingRod(PlayerEntity player) {

@@ -1,0 +1,73 @@
+package net.minecraft.client.render.command;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.render.OutlineVertexConsumerProvider;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.texture.AtlasManager;
+
+@Environment(EnvType.CLIENT)
+public class RenderDispatcher {
+    private final OrderedRenderCommandQueueImpl queue;
+    private final BlockRenderManager blockRenderManager;
+    private final VertexConsumerProvider.Immediate vertexConsumers;
+    private final AtlasManager atlasManager;
+    private final OutlineVertexConsumerProvider outlineVertexConsumers;
+    private final VertexConsumerProvider.Immediate crumblingOverlayVertexConsumers;
+    private final TextRenderer textRenderer;
+    private final ShadowPiecesCommandRenderer shadowPiecesCommandRenderer = new ShadowPiecesCommandRenderer();
+    private final FireCommandRenderer fireCommandRenderer = new FireCommandRenderer();
+    private final ModelCommandRenderer modelCommandRenderer = new ModelCommandRenderer();
+    private final ModelPartCommandRenderer modelPartCommandRenderer = new ModelPartCommandRenderer();
+    private final LabelCommandRenderer labelCommandRenderer = new LabelCommandRenderer();
+    private final TextCommandRenderer textCommandRenderer = new TextCommandRenderer();
+    private final DebugHitboxCommandRenderer debugHitboxCommandRenderer = new DebugHitboxCommandRenderer();
+    private final LeashCommandRenderer leashCommandRenderer = new LeashCommandRenderer();
+    private final ItemCommandRenderer itemCommandRenderer = new ItemCommandRenderer();
+    private final CustomCommandRenderer customCommandRenderer = new CustomCommandRenderer();
+    private final FallingBlockCommandRenderer fallingBlockCommandRenderer = new FallingBlockCommandRenderer();
+
+    public RenderDispatcher(
+        OrderedRenderCommandQueueImpl queue,
+        BlockRenderManager blockRenderManager,
+        VertexConsumerProvider.Immediate vertexConsumers,
+        AtlasManager atlasManager,
+        OutlineVertexConsumerProvider outlineVertexConsumers,
+        VertexConsumerProvider.Immediate crumblingOverlayVertexConsumers,
+        TextRenderer textRenderer
+    ) {
+        this.queue = queue;
+        this.blockRenderManager = blockRenderManager;
+        this.vertexConsumers = vertexConsumers;
+        this.atlasManager = atlasManager;
+        this.outlineVertexConsumers = outlineVertexConsumers;
+        this.crumblingOverlayVertexConsumers = crumblingOverlayVertexConsumers;
+        this.textRenderer = textRenderer;
+    }
+
+    public void render() {
+        for (BatchingRenderCommandQueue batchingRenderCommandQueue : this.queue.getBatchingQueues().values()) {
+            this.shadowPiecesCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
+            this.modelCommandRenderer
+                .render(batchingRenderCommandQueue, this.vertexConsumers, this.outlineVertexConsumers, this.crumblingOverlayVertexConsumers);
+            this.modelPartCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
+            this.fireCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.atlasManager);
+            this.labelCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.textRenderer);
+            this.textCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
+            this.debugHitboxCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
+            this.leashCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
+            this.itemCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.outlineVertexConsumers);
+            this.fallingBlockCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.blockRenderManager, this.outlineVertexConsumers);
+            this.customCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
+        }
+
+        this.queue.clear();
+    }
+
+    public OrderedRenderCommandQueueImpl getQueue() {
+        return this.queue;
+    }
+}
+

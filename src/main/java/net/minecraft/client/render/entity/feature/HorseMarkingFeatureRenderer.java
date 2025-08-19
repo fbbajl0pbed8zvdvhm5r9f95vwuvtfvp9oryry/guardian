@@ -5,8 +5,8 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.HorseEntityModel;
 import net.minecraft.client.render.entity.state.HorseEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -36,12 +36,12 @@ public class HorseMarkingFeatureRenderer extends FeatureRenderer<HorseEntityRend
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, HorseEntityRenderState horseEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, HorseEntityRenderState horseEntityRenderState, float f, float g
     ) {
         Identifier identifier = TEXTURES.get(horseEntityRenderState.marking);
         if (identifier != INVISIBLE_ID && !horseEntityRenderState.invisible) {
-            entityRenderCommandQueue.method_73529(1)
-                .method_73490(
+            orderedRenderCommandQueue.getBatchingQueue(1)
+                .submitModel(
                     this.getContextModel(),
                     horseEntityRenderState,
                     matrixStack,

@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.ElytraEntityModel;
@@ -32,7 +32,7 @@ public class ElytraFeatureRenderer<S extends BipedEntityRenderState, M extends E
         this.equipmentRenderer = equipmentRenderer;
     }
 
-    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S bipedEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S bipedEntityRenderState, float f, float g) {
         ItemStack itemStack = bipedEntityRenderState.equippedChestStack;
         EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
         if (equippableComponent != null && !equippableComponent.assetId().isEmpty()) {
@@ -48,7 +48,7 @@ public class ElytraFeatureRenderer<S extends BipedEntityRenderState, M extends E
                     bipedEntityRenderState,
                     itemStack,
                     matrixStack,
-                    entityRenderCommandQueue,
+                    orderedRenderCommandQueue,
                     i,
                     identifier,
                     bipedEntityRenderState.outlineColor,

@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -39,20 +39,20 @@ public abstract class StuckObjectsFeatureRenderer<M extends PlayerEntityModel, S
     protected abstract int getObjectCount(PlayerEntityRenderState playerRenderState);
 
     private void renderObject(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int light, float f, float directionX, float directionY, int i
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int light, float f, float directionX, float directionY, int i
     ) {
         float g = MathHelper.sqrt(f * f + directionY * directionY);
         float h = (float)(Math.atan2(f, directionY) * 180.0F / (float)Math.PI);
         float j = (float)(Math.atan2(directionX, g) * 180.0F / (float)Math.PI);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(h - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(j));
-        entityRenderCommandQueue.method_73489(
+        orderedRenderCommandQueue.submitModel(
             this.model, this.field_61808, matrixStack, this.model.getLayer(this.texture), light, OverlayTexture.DEFAULT_UV, i, null
         );
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
     ) {
         int j = this.getObjectCount(playerEntityRenderState);
         if (j > 0) {
@@ -86,7 +86,7 @@ public abstract class StuckObjectsFeatureRenderer<M extends PlayerEntityModel, S
                     MathHelper.lerp(m, cuboid.minZ, cuboid.maxZ) / 16.0F
                 );
                 this.renderObject(
-                    matrixStack, entityRenderCommandQueue, i, -(h * 2.0F - 1.0F), -(l * 2.0F - 1.0F), -(m * 2.0F - 1.0F), playerEntityRenderState.outlineColor
+                    matrixStack, orderedRenderCommandQueue, i, -(h * 2.0F - 1.0F), -(l * 2.0F - 1.0F), -(m * 2.0F - 1.0F), playerEntityRenderState.outlineColor
                 );
                 matrixStack.pop();
             }

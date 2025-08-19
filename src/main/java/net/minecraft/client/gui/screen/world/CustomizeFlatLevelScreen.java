@@ -142,7 +142,7 @@ public class CustomizeFlatLevelScreen extends Screen {
         }
 
         private void method_73410() {
-            this.method_73370(new class_413$class_4192$class_11771(CustomizeFlatLevelScreen.this.textRenderer), (int)(9.0 * 1.5));
+            this.addEntry(new class_413$class_4192$class_11771(CustomizeFlatLevelScreen.this.textRenderer), (int)(9.0 * 1.5));
             List<FlatChunkGeneratorLayer> list = CustomizeFlatLevelScreen.this.config.getLayers().reversed();
 
             for (int i = 0; i < list.size(); i++) {
@@ -187,12 +187,12 @@ public class CustomizeFlatLevelScreen extends Screen {
             }
 
             @Override
-            public void render(DrawContext context, int index, int y, boolean bl, float f) {
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
                 BlockState blockState = this.field_62150.getBlockState();
                 ItemStack itemStack = this.createItemStackFor(blockState);
-                this.renderIcon(context, this.method_73380(), this.method_73382(), itemStack);
-                int i = this.method_73385() - 9 / 2;
-                context.drawTextWithShadow(CustomizeFlatLevelScreen.this.textRenderer, itemStack.getName(), this.method_73380() + 18 + 5, i, Colors.WHITE);
+                this.renderIcon(context, this.getContentX(), this.getContentY(), itemStack);
+                int i = this.getContentMiddleY() - 9 / 2;
+                context.drawTextWithShadow(CustomizeFlatLevelScreen.this.textRenderer, itemStack.getName(), this.getContentX() + 18 + 5, i, Colors.WHITE);
                 Text text;
                 if (this.field_62151 == 0) {
                     text = Text.translatable("createWorld.customize.flat.layer.top", this.field_62150.getThickness());
@@ -205,7 +205,7 @@ public class CustomizeFlatLevelScreen extends Screen {
                 context.drawTextWithShadow(
                     CustomizeFlatLevelScreen.this.textRenderer,
                     text,
-                    this.method_73389() - CustomizeFlatLevelScreen.this.textRenderer.getWidth(text),
+                    this.getContentRightEnd() - CustomizeFlatLevelScreen.this.textRenderer.getWidth(text),
                     i,
                     Colors.WHITE
                 );

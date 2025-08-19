@@ -157,7 +157,13 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             int i = this.getX() + this.getWidth() / 2 - this.textureWidth / 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
             context.drawGuiTexture(
-                RenderPipelines.GUI_TEXTURED, this.texture.get(this.isNarratable(), this.isSelected()), i, j, this.textureWidth, this.textureHeight, this.alpha
+                RenderPipelines.GUI_TEXTURED,
+                this.texture.get(this.isInteractable(), this.isSelected()),
+                i,
+                j,
+                this.textureWidth,
+                this.textureHeight,
+                this.alpha
             );
         }
 
@@ -188,7 +194,13 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             int i = this.getX() + this.getWidth() - this.textureWidth - 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
             context.drawGuiTexture(
-                RenderPipelines.GUI_TEXTURED, this.texture.get(this.isNarratable(), this.isSelected()), i, j, this.textureWidth, this.textureHeight, this.alpha
+                RenderPipelines.GUI_TEXTURED,
+                this.texture.get(this.isInteractable(), this.isSelected()),
+                i,
+                j,
+                this.textureWidth,
+                this.textureHeight,
+                this.alpha
             );
         }
 

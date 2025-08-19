@@ -123,11 +123,11 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            this.drawName(context, this.method_73382(), this.method_73380());
-            this.toggleButton.setX(this.method_73389() - 45);
-            this.toggleButton.setY(this.method_73382());
-            this.toggleButton.render(context, index, y, f);
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            this.drawName(context, this.getContentY(), this.getContentX());
+            this.toggleButton.setX(this.getContentRightEnd() - 45);
+            this.toggleButton.setY(this.getContentY());
+            this.toggleButton.render(context, mouseX, mouseY, deltaTicks);
         }
     }
 
@@ -154,11 +154,11 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            this.drawName(context, this.method_73382(), this.method_73380());
-            this.valueWidget.setX(this.method_73389() - 45);
-            this.valueWidget.setY(this.method_73382());
-            this.valueWidget.render(context, index, y, f);
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            this.drawName(context, this.getContentY(), this.getContentX());
+            this.valueWidget.setX(this.getContentRightEnd() - 45);
+            this.valueWidget.setY(this.getContentY());
+            this.valueWidget.render(context, mouseX, mouseY, deltaTicks);
         }
     }
 
@@ -202,9 +202,9 @@ public class EditGameRulesScreen extends Screen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             context.drawCenteredTextWithShadow(
-                EditGameRulesScreen.this.client.textRenderer, this.name, this.method_73388(), this.method_73382() + 5, Colors.WHITE
+                EditGameRulesScreen.this.client.textRenderer, this.name, this.getContentMiddleX(), this.getContentY() + 5, Colors.WHITE
             );
         }
 

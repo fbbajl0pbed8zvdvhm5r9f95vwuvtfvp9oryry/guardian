@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
 
 @Environment(EnvType.CLIENT)
-public enum BuiltinEmptyGlyph implements Glyph {
+public enum BuiltinEmptyGlyph implements GlyphMetrics {
     WHITE(() -> createRectImage(5, 8, (x, y) -> -1)),
     MISSING(() -> {
         int i = 5;
@@ -45,10 +45,10 @@ public enum BuiltinEmptyGlyph implements Glyph {
     }
 
     @Nullable
-    public BakedGlyph method_73407(GlyphBaker glyphBaker) {
+    public BakedGlyph bake(GlyphBaker glyphBaker) {
         return glyphBaker.bake(
             this,
-            new RenderableGlyph() {
+            new UploadableGlyph() {
                 @Override
                 public int getWidth() {
                     return BuiltinEmptyGlyph.this.image.getWidth();

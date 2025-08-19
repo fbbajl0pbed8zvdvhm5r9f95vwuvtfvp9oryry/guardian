@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.TropicalFishColorFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -47,12 +47,14 @@ public class TropicalFishEntityRenderer
         tropicalFishEntityRenderState.patternColor = tropicalFishEntity.getPatternColor().getEntityColor();
     }
 
-    public void render(TropicalFishEntityRenderState tropicalFishEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(
+        TropicalFishEntityRenderState tropicalFishEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+    ) {
         this.model = switch (tropicalFishEntityRenderState.variety.getSize()) {
             case SMALL -> this.smallModel;
             case LARGE -> this.largeModel;
         };
-        super.render(tropicalFishEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(tropicalFishEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     protected int getMixColor(TropicalFishEntityRenderState tropicalFishEntityRenderState) {

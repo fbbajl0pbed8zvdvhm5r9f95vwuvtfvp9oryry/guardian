@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.WolfEntityModel;
 import net.minecraft.client.render.entity.state.WolfEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -20,13 +20,13 @@ public class WolfCollarFeatureRenderer extends FeatureRenderer<WolfEntityRenderS
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, WolfEntityRenderState wolfEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, WolfEntityRenderState wolfEntityRenderState, float f, float g
     ) {
         DyeColor dyeColor = wolfEntityRenderState.collarColor;
         if (dyeColor != null && !wolfEntityRenderState.invisible) {
             int j = dyeColor.getEntityColor();
-            entityRenderCommandQueue.method_73529(1)
-                .method_73490(
+            orderedRenderCommandQueue.getBatchingQueue(1)
+                .submitModel(
                     this.getContextModel(),
                     wolfEntityRenderState,
                     matrixStack,

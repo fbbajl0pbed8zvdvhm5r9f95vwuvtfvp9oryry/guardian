@@ -11,8 +11,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexRendering;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -32,11 +32,11 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
         T entity,
         float tickProgress,
         MatrixStack matrices,
-        int i,
         int light,
-        Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        int overlay,
+        Vec3d cameraPos,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         if (MinecraftClient.getInstance().player.isCreativeLevelTwoOp() || MinecraftClient.getInstance().player.isSpectator()) {
             StructureBoxRendering.RenderMode renderMode = entity.getRenderMode();
@@ -49,7 +49,7 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
                     float g = 0.9F;
                     float h = 0.5F;
                     BlockPos blockPos2 = blockPos.add(vec3i);
-                    entityRenderCommandQueue.method_73483(
+                    orderedRenderCommandQueue.submitCustom(
                         matrices,
                         RenderLayer.getLines(),
                         (entry, vertexConsumer) -> VertexRendering.drawBox(
@@ -71,7 +71,7 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
                         )
                     );
                     if (renderMode == StructureBoxRendering.RenderMode.BOX_AND_INVISIBLE_BLOCKS && entity.getWorld() != null) {
-                        this.renderInvisibleBlocks(entity, entity.getWorld(), blockPos, vec3i, entityRenderCommandQueue, matrices);
+                        this.renderInvisibleBlocks(entity, entity.getWorld(), blockPos, vec3i, orderedRenderCommandQueue, matrices);
                     }
                 }
             }
@@ -79,11 +79,11 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
     }
 
     private void renderInvisibleBlocks(
-        T entity, BlockView world, BlockPos pos, Vec3i vec3i, EntityRenderCommandQueue entityRenderCommandQueue, MatrixStack matrices
+        T entity, BlockView world, BlockPos pos, Vec3i vec3i, OrderedRenderCommandQueue orderedRenderCommandQueue, MatrixStack matrices
     ) {
         BlockPos blockPos = entity.getPos();
         BlockPos blockPos2 = blockPos.add(pos);
-        entityRenderCommandQueue.method_73483(matrices, RenderLayer.getLines(), (entry, vertexConsumer) -> {
+        orderedRenderCommandQueue.submitCustom(matrices, RenderLayer.getLines(), (entry, vertexConsumer) -> {
             for (BlockPos blockPos3 : BlockPos.iterate(blockPos2, blockPos2.add(vec3i).add(-1, -1, -1))) {
                 BlockState blockState = world.getBlockState(blockPos3);
                 boolean bl = blockState.isAir();

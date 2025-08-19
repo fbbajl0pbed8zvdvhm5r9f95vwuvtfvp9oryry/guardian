@@ -6,7 +6,6 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11786;
 import net.minecraft.class_5598$class_11652;
 import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.block.BlockState;
@@ -15,13 +14,14 @@ import net.minecraft.block.WallSkullBlock;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.DragonHeadEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.PiglinHeadEntityModel;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.ProfileComponent;
@@ -43,7 +43,7 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         map.put(SkullBlock.Type.PIGLIN, Identifier.ofVanilla("textures/entity/piglin/piglin.png"));
         map.put(SkullBlock.Type.PLAYER, DefaultSkinHelper.getTexture());
     });
-    private final class_11786 field_62253;
+    private final PlayerSkinCache skinCache;
 
     @Nullable
     public static SkullBlockEntityModel getModels(LoadedEntityModels models, SkullBlock.SkullType type) {
@@ -64,7 +64,7 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
 
     public SkullBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
         LoadedEntityModels loadedEntityModels = context.loadedEntityModels();
-        this.field_62253 = context.playerSkinRenderCache();
+        this.skinCache = context.playerSkinRenderCache();
         this.models = Util.memoize(type -> getModels(loadedEntityModels, type));
     }
 
@@ -75,8 +75,8 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         float g = skullBlockEntity.getPoweredTicks(f);
         BlockState blockState = skullBlockEntity.getCachedState();
@@ -87,41 +87,41 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         SkullBlock.SkullType skullType = ((AbstractSkullBlock)blockState.getBlock()).getSkullType();
         SkullBlockEntityModel skullBlockEntityModel = this.models.apply(skullType);
         RenderLayer renderLayer = this.renderSkull(skullType, skullBlockEntity);
-        method_72958(direction, h, g, matrixStack, entityRenderCommandQueue, i, skullBlockEntityModel, renderLayer, 0);
+        method_72958(direction, h, g, matrixStack, orderedRenderCommandQueue, i, skullBlockEntityModel, renderLayer, 0);
     }
 
     public static void method_72958(
         @Nullable Direction direction,
         float f,
         float g,
-        MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
         int i,
         SkullBlockEntityModel skullBlockEntityModel,
         RenderLayer renderLayer,
         int j
     ) {
-        matrixStack.push();
+        matrices.push();
         if (direction == null) {
-            matrixStack.translate(0.5F, 0.0F, 0.5F);
+            matrices.translate(0.5F, 0.0F, 0.5F);
         } else {
             float h = 0.25F;
-            matrixStack.translate(0.5F - direction.getOffsetX() * 0.25F, 0.25F, 0.5F - direction.getOffsetZ() * 0.25F);
+            matrices.translate(0.5F - direction.getOffsetX() * 0.25F, 0.25F, 0.5F - direction.getOffsetZ() * 0.25F);
         }
 
-        matrixStack.scale(-1.0F, -1.0F, 1.0F);
+        matrices.scale(-1.0F, -1.0F, 1.0F);
         class_5598$class_11652 lvt9 = new class_5598$class_11652();
         lvt9.field_61681 = g;
         lvt9.field_61682 = f;
-        entityRenderCommandQueue.method_73489(skullBlockEntityModel, lvt9, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, j, null);
-        matrixStack.pop();
+        queue.submitModel(skullBlockEntityModel, lvt9, matrices, renderLayer, i, OverlayTexture.DEFAULT_UV, j, null);
+        matrices.pop();
     }
 
     private RenderLayer renderSkull(SkullBlock.SkullType skullType, SkullBlockEntity skullBlockEntity) {
         if (skullType == SkullBlock.Type.PLAYER) {
             ProfileComponent profileComponent = skullBlockEntity.getOwner();
             if (profileComponent != null) {
-                return this.field_62253.method_73495(profileComponent).method_73504();
+                return this.skinCache.get(profileComponent).getRenderLayer();
             }
         }
 

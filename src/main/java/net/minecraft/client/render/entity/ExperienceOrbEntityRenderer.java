@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ExperienceOrbEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -29,7 +29,7 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
     }
 
     public void render(
-        ExperienceOrbEntityRenderState experienceOrbEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue
+        ExperienceOrbEntityRenderState experienceOrbEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         matrixStack.push();
         int i = experienceOrbEntityRenderState.size;
@@ -49,14 +49,14 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
         matrixStack.multiply(this.dispatcher.getRotation());
         float s = 0.3F;
         matrixStack.scale(0.3F, 0.3F, 0.3F);
-        entityRenderCommandQueue.method_73483(matrixStack, LAYER, (entry, vertexConsumer) -> {
+        orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
             vertex(vertexConsumer, entry, -0.5F, -0.25F, p, 255, r, f, j, experienceOrbEntityRenderState.light);
             vertex(vertexConsumer, entry, 0.5F, -0.25F, p, 255, r, g, j, experienceOrbEntityRenderState.light);
             vertex(vertexConsumer, entry, 0.5F, 0.75F, p, 255, r, g, h, experienceOrbEntityRenderState.light);
             vertex(vertexConsumer, entry, -0.5F, 0.75F, p, 255, r, f, h, experienceOrbEntityRenderState.light);
         });
         matrixStack.pop();
-        super.render(experienceOrbEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(experienceOrbEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     private static void vertex(

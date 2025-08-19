@@ -10,7 +10,7 @@ import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -30,7 +30,7 @@ public class CopperGolemHeadBlockFeatureRenderer<S extends EntityRenderState, M 
     }
 
     @Override
-    public void render(MatrixStack matrices, EntityRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance) {
+    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, S state, float limbAngle, float limbDistance) {
         Optional<BlockState> optional = this.state.apply(state);
         if (!optional.isEmpty()) {
             BlockState blockState = optional.get();
@@ -44,7 +44,7 @@ public class CopperGolemHeadBlockFeatureRenderer<S extends EntityRenderState, M 
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
             }
 
-            queue.method_73481(matrices, blockState, light, OverlayTexture.DEFAULT_UV);
+            queue.submitBlock(matrices, blockState, light, OverlayTexture.DEFAULT_UV, state.outlineColor);
             matrices.pop();
         }
     }

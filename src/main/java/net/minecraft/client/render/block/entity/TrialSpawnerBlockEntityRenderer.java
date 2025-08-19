@@ -6,9 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.TrialSpawnerBlockEntity;
 import net.minecraft.block.spawner.TrialSpawnerData;
 import net.minecraft.block.spawner.TrialSpawnerLogic;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderManager;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
@@ -29,8 +29,8 @@ public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<Tria
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         World world = trialSpawnerBlockEntity.getWorld();
         if (world != null) {
@@ -41,7 +41,7 @@ public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<Tria
                 MobSpawnerBlockEntityRenderer.render(
                     f,
                     matrixStack,
-                    entityRenderCommandQueue,
+                    orderedRenderCommandQueue,
                     entity,
                     this.entityRenderDispatcher,
                     trialSpawnerData.getLastDisplayEntityRotation(),

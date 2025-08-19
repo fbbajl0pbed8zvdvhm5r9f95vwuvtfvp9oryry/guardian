@@ -4,8 +4,8 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -36,14 +36,14 @@ public class EmissiveFeatureRenderer<S extends LivingEntityRenderState, M extend
         this.ignoresInvisibility = ignoresInvisibility;
     }
 
-    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
         if (!livingEntityRenderState.invisible || this.ignoresInvisibility) {
             float h = this.animationAlphaAdjuster.apply(livingEntityRenderState, livingEntityRenderState.age);
             if (!(h <= 1.0E-5F)) {
                 int j = ColorHelper.getWhite(h);
                 RenderLayer renderLayer = this.renderLayerFunction.apply(this.textureFunction.apply(livingEntityRenderState));
-                entityRenderCommandQueue.method_73529(1)
-                    .method_73490(
+                orderedRenderCommandQueue.getBatchingQueue(1)
+                    .submitModel(
                         this.model,
                         livingEntityRenderState,
                         matrixStack,

@@ -28,7 +28,7 @@ public class TexturedButtonWidget extends ButtonWidget {
 
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        Identifier identifier = this.textures.get(this.isNarratable(), this.isSelected());
+        Identifier identifier = this.textures.get(this.isInteractable(), this.isSelected());
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
     }
 }

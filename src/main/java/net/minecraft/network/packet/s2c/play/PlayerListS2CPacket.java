@@ -106,12 +106,12 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
 
     public enum Action {
         ADD_PLAYER(
-            (serialized, buf) -> serialized.gameProfile = Util.method_73261(
-                serialized.profileId, PacketCodecs.field_62276.decode(buf), PacketCodecs.PROPERTY_MAP.decode(buf)
+            (serialized, buf) -> serialized.gameProfile = Util.createGameProfile(
+                serialized.profileId, PacketCodecs.PLAYER_NAME.decode(buf), PacketCodecs.PROPERTY_MAP.decode(buf)
             ),
             (buf, entry) -> {
                 GameProfile gameProfile = Objects.requireNonNull(entry.profile());
-                PacketCodecs.field_62276.encode(buf, gameProfile.getName());
+                PacketCodecs.PLAYER_NAME.encode(buf, gameProfile.getName());
                 PacketCodecs.PROPERTY_MAP.encode(buf, gameProfile.getProperties());
             }
         ),

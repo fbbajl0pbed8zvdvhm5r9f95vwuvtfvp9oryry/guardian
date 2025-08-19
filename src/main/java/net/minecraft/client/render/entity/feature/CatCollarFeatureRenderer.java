@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.CatEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -24,13 +24,13 @@ public class CatCollarFeatureRenderer extends FeatureRenderer<CatEntityRenderSta
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, CatEntityRenderState catEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, CatEntityRenderState catEntityRenderState, float f, float g
     ) {
         DyeColor dyeColor = catEntityRenderState.collarColor;
         if (dyeColor != null) {
             int j = dyeColor.getEntityColor();
             CatEntityModel catEntityModel = catEntityRenderState.baby ? this.babyModel : this.model;
-            render(catEntityModel, SKIN, matrixStack, entityRenderCommandQueue, i, catEntityRenderState, j, 1);
+            render(catEntityModel, SKIN, matrixStack, orderedRenderCommandQueue, i, catEntityRenderState, j, 1);
         }
     }
 }

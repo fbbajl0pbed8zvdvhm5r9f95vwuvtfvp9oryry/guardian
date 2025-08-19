@@ -69,7 +69,7 @@ public class UserCache implements NameToIdCache {
     }
 
     private Optional<PlayerConfigEntry> getOfflinePlayerProfile(String string) {
-        return this.offlineMode ? Optional.of(PlayerConfigEntry.method_72371(string)) : Optional.empty();
+        return this.offlineMode ? Optional.of(PlayerConfigEntry.fromNickname(string)) : Optional.empty();
     }
 
     @Override

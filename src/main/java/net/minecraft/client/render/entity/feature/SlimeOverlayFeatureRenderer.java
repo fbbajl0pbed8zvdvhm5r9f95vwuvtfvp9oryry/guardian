@@ -3,9 +3,9 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.SlimeEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.SlimeEntityModel;
@@ -22,14 +22,14 @@ public class SlimeOverlayFeatureRenderer extends FeatureRenderer<SlimeEntityRend
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, SlimeEntityRenderState slimeEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, SlimeEntityRenderState slimeEntityRenderState, float f, float g
     ) {
         boolean bl = slimeEntityRenderState.hasOutline() && slimeEntityRenderState.invisible;
         if (!slimeEntityRenderState.invisible || bl) {
             int j = LivingEntityRenderer.getOverlay(slimeEntityRenderState, 0.0F);
             if (bl) {
-                entityRenderCommandQueue.method_73529(1)
-                    .method_73490(
+                orderedRenderCommandQueue.getBatchingQueue(1)
+                    .submitModel(
                         this.model,
                         slimeEntityRenderState,
                         matrixStack,
@@ -42,8 +42,8 @@ public class SlimeOverlayFeatureRenderer extends FeatureRenderer<SlimeEntityRend
                         null
                     );
             } else {
-                entityRenderCommandQueue.method_73529(1)
-                    .method_73490(
+                orderedRenderCommandQueue.getBatchingQueue(1)
+                    .submitModel(
                         this.model,
                         slimeEntityRenderState,
                         matrixStack,

@@ -78,7 +78,7 @@ public class TaskScreen extends Screen {
 
         int i = 150;
         int j = 20;
-        int k = this.description != null ? this.description.count() : 1;
+        int k = this.description != null ? this.description.getLineCount() : 1;
         int l = Math.max(k, 5) * 9;
         int m = Math.min(120 + l, this.height - 40);
         this.button = this.addDrawableChild(
@@ -103,7 +103,7 @@ public class TaskScreen extends Screen {
             String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
             context.drawCenteredTextWithShadow(this.textRenderer, string, this.width / 2, 120, Colors.LIGHT_GRAY);
         } else {
-            this.description.method_73212(context, MultilineText.class_11735.CENTER, this.width / 2, 120, 9, true, -1);
+            this.description.draw(context, MultilineText.Alignment.CENTER, this.width / 2, 120, 9, true, -1);
         }
     }
 

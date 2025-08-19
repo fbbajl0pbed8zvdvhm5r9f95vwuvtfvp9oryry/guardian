@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.ModelWithHat;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
@@ -52,7 +52,7 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
         this.field_61810 = entityModel2;
     }
 
-    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
         if (!livingEntityRenderState.invisible) {
             VillagerData villagerData = livingEntityRenderState.getVillagerData();
             if (villagerData != null) {
@@ -65,15 +65,15 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
                 boolean bl = hatType2 == VillagerResourceMetadata.HatType.NONE
                     || hatType2 == VillagerResourceMetadata.HatType.PARTIAL && hatType != VillagerResourceMetadata.HatType.FULL;
                 M entityModel2 = livingEntityRenderState.baby ? this.field_61810 : this.field_61809;
-                renderModel(bl ? entityModel : entityModel2, identifier, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 1);
+                renderModel(bl ? entityModel : entityModel2, identifier, matrixStack, orderedRenderCommandQueue, i, livingEntityRenderState, -1, 1);
                 if (!registryEntry2.matchesKey(VillagerProfession.NONE) && !livingEntityRenderState.baby) {
                     Identifier identifier2 = this.getTexture("profession", registryEntry2);
-                    renderModel(entityModel, identifier2, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 2);
+                    renderModel(entityModel, identifier2, matrixStack, orderedRenderCommandQueue, i, livingEntityRenderState, -1, 2);
                     if (!registryEntry2.matchesKey(VillagerProfession.NITWIT)) {
                         Identifier identifier3 = this.getTexture(
                             "profession_level", LEVEL_TO_ID.get(MathHelper.clamp(villagerData.level(), 1, LEVEL_TO_ID.size()))
                         );
-                        renderModel(entityModel, identifier3, matrixStack, entityRenderCommandQueue, i, livingEntityRenderState, -1, 3);
+                        renderModel(entityModel, identifier3, matrixStack, orderedRenderCommandQueue, i, livingEntityRenderState, -1, 3);
                     }
                 }
             }

@@ -102,7 +102,7 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
     }
 
     protected void draw(DrawContext context, int x, int y, int width, int height) {
-        Identifier identifier = TEXTURES.get(this.isNarratable(), this.isFocused());
+        Identifier identifier = TEXTURES.get(this.isInteractable(), this.isFocused());
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, x, y, width, height);
     }
 

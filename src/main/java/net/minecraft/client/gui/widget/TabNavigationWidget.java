@@ -81,7 +81,7 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
     @Override
     public void setFocused(@Nullable Element focused) {
         super.setFocused(focused);
-        if (focused instanceof TabButtonWidget tabButtonWidget && tabButtonWidget.isNarratable()) {
+        if (focused instanceof TabButtonWidget tabButtonWidget && tabButtonWidget.isInteractable()) {
             this.tabManager.setCurrentTab(tabButtonWidget.getTab(), true);
         }
     }
@@ -192,7 +192,7 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
     public void selectTab(int index, boolean clickSound) {
         if (this.isFocused()) {
             this.setFocused(this.tabButtons.get(index));
-        } else if (this.tabButtons.get(index).isNarratable()) {
+        } else if (this.tabButtons.get(index).isInteractable()) {
             this.tabManager.setCurrentTab(this.tabs.get(index), clickSound);
         }
     }

@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -22,8 +22,8 @@ public class SkeletonOverlayFeatureRenderer<S extends SkeletonEntityRenderState,
         this.model = new SkeletonEntityModel<>(loader.getModelPart(layer));
     }
 
-    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S skeletonEntityRenderState, float f, float g) {
-        render(this.model, this.texture, matrixStack, entityRenderCommandQueue, i, skeletonEntityRenderState, -1, 1);
+    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S skeletonEntityRenderState, float f, float g) {
+        render(this.model, this.texture, matrixStack, orderedRenderCommandQueue, i, skeletonEntityRenderState, -1, 1);
     }
 }
 

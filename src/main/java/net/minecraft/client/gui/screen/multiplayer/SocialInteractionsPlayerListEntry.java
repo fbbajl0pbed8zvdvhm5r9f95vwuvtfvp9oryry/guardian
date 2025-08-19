@@ -160,18 +160,18 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
     }
 
     @Override
-    public void render(DrawContext context, int index, int y, boolean bl, float f) {
-        int i = this.method_73380() + 4;
-        int j = this.method_73382() + (this.method_73384() - 24) / 2;
+    public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        int i = this.getContentX() + 4;
+        int j = this.getContentY() + (this.getContentHeight() - 24) / 2;
         int k = i + 24 + 4;
         Text text = this.getStatusText();
         int l;
         if (text == ScreenTexts.EMPTY) {
-            context.fill(this.method_73380(), this.method_73382(), this.method_73389(), this.method_73386(), GRAY_COLOR);
-            l = this.method_73382() + (this.method_73384() - 9) / 2;
+            context.fill(this.getContentX(), this.getContentY(), this.getContentRightEnd(), this.getContentBottomEnd(), GRAY_COLOR);
+            l = this.getContentY() + (this.getContentHeight() - 9) / 2;
         } else {
-            context.fill(this.method_73380(), this.method_73382(), this.method_73389(), this.method_73386(), DARK_GRAY_COLOR);
-            l = this.method_73382() + (this.method_73384() - (9 + 9)) / 2;
+            context.fill(this.getContentX(), this.getContentY(), this.getContentRightEnd(), this.getContentBottomEnd(), DARK_GRAY_COLOR);
+            l = this.getContentY() + (this.getContentHeight() - (9 + 9)) / 2;
             context.drawTextWithShadow(this.client.textRenderer, text, k, l + 12, LIGHT_GRAY_COLOR);
         }
 
@@ -182,17 +182,17 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         }
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
-            float g = this.timeCounter;
-            this.hideButton.setX(this.method_73380() + (this.method_73387() - this.hideButton.getWidth() - 4) - 20 - 4);
-            this.hideButton.setY(this.method_73382() + (this.method_73384() - this.hideButton.getHeight()) / 2);
-            this.hideButton.render(context, index, y, f);
-            this.showButton.setX(this.method_73380() + (this.method_73387() - this.showButton.getWidth() - 4) - 20 - 4);
-            this.showButton.setY(this.method_73382() + (this.method_73384() - this.showButton.getHeight()) / 2);
-            this.showButton.render(context, index, y, f);
-            this.reportButton.setX(this.method_73380() + (this.method_73387() - this.showButton.getWidth() - 4));
-            this.reportButton.setY(this.method_73382() + (this.method_73384() - this.showButton.getHeight()) / 2);
-            this.reportButton.render(context, index, y, f);
-            if (g == this.timeCounter) {
+            float f = this.timeCounter;
+            this.hideButton.setX(this.getContentX() + (this.getContentWidth() - this.hideButton.getWidth() - 4) - 20 - 4);
+            this.hideButton.setY(this.getContentY() + (this.getContentHeight() - this.hideButton.getHeight()) / 2);
+            this.hideButton.render(context, mouseX, mouseY, deltaTicks);
+            this.showButton.setX(this.getContentX() + (this.getContentWidth() - this.showButton.getWidth() - 4) - 20 - 4);
+            this.showButton.setY(this.getContentY() + (this.getContentHeight() - this.showButton.getHeight()) / 2);
+            this.showButton.render(context, mouseX, mouseY, deltaTicks);
+            this.reportButton.setX(this.getContentX() + (this.getContentWidth() - this.showButton.getWidth() - 4));
+            this.reportButton.setY(this.getContentY() + (this.getContentHeight() - this.showButton.getHeight()) / 2);
+            this.reportButton.render(context, mouseX, mouseY, deltaTicks);
+            if (f == this.timeCounter) {
                 this.timeCounter = 0.0F;
             }
         }

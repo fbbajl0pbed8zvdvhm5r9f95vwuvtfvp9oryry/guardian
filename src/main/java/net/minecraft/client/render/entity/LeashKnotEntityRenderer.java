@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LeashKnotEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -22,10 +22,10 @@ public class LeashKnotEntityRenderer extends EntityRenderer<LeashKnotEntity, Ent
     }
 
     @Override
-    public void render(EntityRenderState renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
         matrices.push();
         matrices.scale(-1.0F, -1.0F, 1.0F);
-        queue.method_73489(
+        queue.submitModel(
             this.field_53192,
             renderState,
             matrices,

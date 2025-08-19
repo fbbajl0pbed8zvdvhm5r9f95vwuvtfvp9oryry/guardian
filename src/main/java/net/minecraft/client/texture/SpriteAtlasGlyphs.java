@@ -7,12 +7,12 @@ import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11767;
-import net.minecraft.class_11768;
-import net.minecraft.client.font.Glyph;
+import net.minecraft.client.font.GlyphMetrics;
 import net.minecraft.client.font.GlyphProvider;
+import net.minecraft.client.font.TextDrawable;
 import net.minecraft.client.font.TextRenderLayerSet;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.info.BakedGlyph;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.text.Style;
@@ -24,7 +24,7 @@ import org.joml.Matrix4f;
 public class SpriteAtlasGlyphs {
     private static final float field_62130 = 8.0F;
     private static final float field_62131 = 8.0F;
-    static final Glyph field_62132 = Glyph.method_73329(8.0F);
+    static final GlyphMetrics EMPTY_SPRITE_METRICS = GlyphMetrics.empty(8.0F);
     final SpriteAtlasTexture atlasTexture;
     final TextRenderLayerSet renderLayerSet;
     private final GlyphProvider missingGlyphProvider;
@@ -48,16 +48,23 @@ public class SpriteAtlasGlyphs {
 
     private GlyphProvider createFixedGlyphProvider(final Sprite sprite) {
         return new SpriteAtlasGlyphs.FixedGlyphProvider(
-            new class_11768() {
+            new BakedGlyph() {
                 @Override
-                public Glyph method_73398() {
-                    return SpriteAtlasGlyphs.field_62132;
+                public GlyphMetrics glyph() {
+                    return SpriteAtlasGlyphs.EMPTY_SPRITE_METRICS;
                 }
 
                 @Override
-                public class_11767 method_73399(float f, float g, int i, int j, Style style, float h, float k) {
-                    return new SpriteAtlasGlyphs.class_11765(
-                        SpriteAtlasGlyphs.this.renderLayerSet, SpriteAtlasGlyphs.this.atlasTexture.getGlTextureView(), sprite, f, g, i, j, k
+                public TextDrawable create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+                    return new SpriteAtlasGlyphs.Glyph(
+                        SpriteAtlasGlyphs.this.renderLayerSet,
+                        SpriteAtlasGlyphs.this.atlasTexture.getGlTextureView(),
+                        sprite,
+                        x,
+                        y,
+                        color,
+                        shadowColor,
+                        shadowOffset
                     );
                 }
             }
@@ -65,53 +72,52 @@ public class SpriteAtlasGlyphs {
     }
 
     @Environment(EnvType.CLIENT)
-    record FixedGlyphProvider(class_11768 glyph) implements GlyphProvider {
+    record FixedGlyphProvider(BakedGlyph glyph) implements GlyphProvider {
         @Override
-        public class_11768 get(int codePoint) {
+        public BakedGlyph get(int codePoint) {
             return this.glyph;
         }
 
         @Override
-        public class_11768 getObfuscated(Random random, int width) {
+        public BakedGlyph getObfuscated(Random random, int width) {
             return this.glyph;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record class_11765(
-        TextRenderLayerSet renderTypes, GpuTextureView textureView, Sprite sprite, float x, float y, int color, int shadowColor, float shadowOffset
-    ) implements class_11767 {
+    record Glyph(TextRenderLayerSet renderTypes, GpuTextureView textureView, Sprite sprite, float x, float y, int color, int shadowColor, float shadowOffset)
+        implements TextDrawable {
         @Override
-        public void method_73403(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
+        public void render(Matrix4f matrix4f, VertexConsumer consumer, int LIGHT, boolean noDepth) {
             float f = 0.0F;
             if (this.shadowColor != 0) {
-                this.method_73402(matrix4f, vertexConsumer, i, this.x + this.shadowOffset, this.y + this.shadowOffset, 0.0F, this.shadowColor);
-                if (!bl) {
+                this.draw(matrix4f, consumer, LIGHT, this.x + this.shadowOffset, this.y + this.shadowOffset, 0.0F, this.shadowColor);
+                if (!noDepth) {
                     f += 0.03F;
                 }
             }
 
-            this.method_73402(matrix4f, vertexConsumer, i, this.x, this.y, f, this.color);
+            this.draw(matrix4f, consumer, LIGHT, this.x, this.y, f, this.color);
         }
 
-        private void method_73402(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, float f, float g, float h, int j) {
-            float k = f + this.getEffectiveMinX();
-            float l = f + this.getEffectiveMaxX();
-            float m = g + this.getEffectiveMinY();
-            float n = g + this.getEffectiveMaxY();
-            vertexConsumer.vertex(matrix4f, k, m, h).texture(this.sprite.getMinU(), this.sprite.getMinV()).color(j).light(i);
-            vertexConsumer.vertex(matrix4f, k, n, h).texture(this.sprite.getMinU(), this.sprite.getMaxV()).color(j).light(i);
-            vertexConsumer.vertex(matrix4f, l, n, h).texture(this.sprite.getMaxU(), this.sprite.getMaxV()).color(j).light(i);
-            vertexConsumer.vertex(matrix4f, l, m, h).texture(this.sprite.getMaxU(), this.sprite.getMinV()).color(j).light(i);
-        }
-
-        @Override
-        public RenderLayer method_73401(TextRenderer.TextLayerType textLayerType) {
-            return this.renderTypes.getRenderLayer(textLayerType);
+        private void draw(Matrix4f matrix, VertexConsumer vertexConsumers, int light, float x, float y, float z, int color) {
+            float f = x + this.getEffectiveMinX();
+            float g = x + this.getEffectiveMaxX();
+            float h = y + this.getEffectiveMinY();
+            float i = y + this.getEffectiveMaxY();
+            vertexConsumers.vertex(matrix, f, h, z).texture(this.sprite.getMinU(), this.sprite.getMinV()).color(color).light(light);
+            vertexConsumers.vertex(matrix, f, i, z).texture(this.sprite.getMinU(), this.sprite.getMaxV()).color(color).light(light);
+            vertexConsumers.vertex(matrix, g, i, z).texture(this.sprite.getMaxU(), this.sprite.getMaxV()).color(color).light(light);
+            vertexConsumers.vertex(matrix, g, h, z).texture(this.sprite.getMaxU(), this.sprite.getMinV()).color(color).light(light);
         }
 
         @Override
-        public RenderPipeline method_73400() {
+        public RenderLayer getRenderLayer(TextRenderer.TextLayerType type) {
+            return this.renderTypes.getRenderLayer(type);
+        }
+
+        @Override
+        public RenderPipeline getPipeline() {
             return this.renderTypes.guiPipeline();
         }
 

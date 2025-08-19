@@ -12,7 +12,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.EntityHitbox;
 import net.minecraft.client.render.entity.state.EntityHitboxAndView;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -104,10 +104,10 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return state.positionOffset != null ? state.positionOffset : Vec3d.ZERO;
     }
 
-    public void render(S renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
+    public void render(S renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
         if (renderState.leashDatas != null) {
             for (EntityRenderState.LeashData leashData : renderState.leashDatas) {
-                queue.method_73486(matrices, leashData);
+                queue.submitLeash(matrices, leashData);
             }
         }
 
@@ -127,9 +127,9 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return this.textRenderer;
     }
 
-    protected void renderLabelIfPresent(S state, MatrixStack matrices, EntityRenderCommandQueue queue) {
+    protected void renderLabelIfPresent(S state, MatrixStack matrices, OrderedRenderCommandQueue queue) {
         if (state.displayName != null) {
-            queue.method_73482(matrices, state.nameLabelPos, state.displayName, !state.sneaking, state.light, state.squaredDistanceToCamera);
+            queue.submitLabel(matrices, state.nameLabelPos, state.displayName, !state.sneaking, state.light, state.squaredDistanceToCamera);
         }
     }
 

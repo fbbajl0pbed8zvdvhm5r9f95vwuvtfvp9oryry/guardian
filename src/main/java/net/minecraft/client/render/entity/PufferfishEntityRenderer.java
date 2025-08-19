@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LargePufferfishEntityModel;
@@ -40,13 +40,13 @@ public class PufferfishEntityRenderer extends MobEntityRenderer<PufferfishEntity
         return 0.1F + 0.1F * pufferfishEntityRenderState.puffState;
     }
 
-    public void render(PufferfishEntityRenderState pufferfishEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(PufferfishEntityRenderState pufferfishEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         this.model = switch (pufferfishEntityRenderState.puffState) {
             case 0 -> this.smallModel;
             case 1 -> this.mediumModel;
             default -> this.largeModel;
         };
-        super.render(pufferfishEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(pufferfishEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     public void updateRenderState(PufferfishEntity pufferfishEntity, PufferfishEntityRenderState pufferfishEntityRenderState, float f) {

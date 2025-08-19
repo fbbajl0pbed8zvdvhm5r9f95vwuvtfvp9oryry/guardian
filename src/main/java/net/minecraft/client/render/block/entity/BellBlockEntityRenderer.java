@@ -8,8 +8,8 @@ import net.minecraft.block.entity.BellBlockEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.model.BellBlockModel;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
@@ -35,15 +35,15 @@ public class BellBlockEntityRenderer implements BlockEntityRenderer<BellBlockEnt
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         this.field_61782.field_61662 = bellBlockEntity.ringTicks + f;
         this.field_61782.field_61663 = bellBlockEntity.ringing ? bellBlockEntity.lastSideHit : null;
         this.bellBody.setAngles(this.field_61782);
         RenderLayer renderLayer = BELL_BODY_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid);
-        entityRenderCommandQueue.method_73490(
-            this.bellBody, this.field_61782, matrixStack, renderLayer, i, j, -1, this.field_61781.getSprite(BELL_BODY_TEXTURE), 0, record
+        orderedRenderCommandQueue.submitModel(
+            this.bellBody, this.field_61782, matrixStack, renderLayer, i, j, -1, this.field_61781.getSprite(BELL_BODY_TEXTURE), 0, crumblingOverlayCommand
         );
     }
 }

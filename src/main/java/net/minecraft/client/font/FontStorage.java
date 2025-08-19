@@ -16,10 +16,6 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11759;
-import net.minecraft.class_11767;
-import net.minecraft.class_11768;
-import net.minecraft.class_11769;
 import net.minecraft.text.Style;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
@@ -27,27 +23,27 @@ import net.minecraft.util.math.random.Random;
 @Environment(EnvType.CLIENT)
 public class FontStorage implements AutoCloseable {
     private static final float MAX_ADVANCE = 32.0F;
-    private static final class_11768 field_62135 = new class_11768() {
+    private static final net.minecraft.client.info.BakedGlyph MISSING_GLYPH = new net.minecraft.client.info.BakedGlyph() {
         @Override
-        public Glyph method_73398() {
+        public GlyphMetrics glyph() {
             return BuiltinEmptyGlyph.MISSING;
         }
 
         @Nullable
         @Override
-        public class_11767 method_73399(float f, float g, int i, int j, Style style, float h, float k) {
+        public TextDrawable create(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
             return null;
         }
     };
     final GlyphBaker glyphBaker;
-    final class_11759.class_11760 field_62136 = new class_11759.class_11760() {
+    final Glyph.AbstractGlyphBaker abstractBaker = new Glyph.AbstractGlyphBaker() {
         @Override
-        public class_11768 method_73334(Glyph glyph, RenderableGlyph renderableGlyph) {
-            return Objects.requireNonNullElse(FontStorage.this.glyphBaker.bake(glyph, renderableGlyph), FontStorage.this.blankBakedGlyph);
+        public net.minecraft.client.info.BakedGlyph bake(GlyphMetrics metrics, UploadableGlyph renderable) {
+            return Objects.requireNonNullElse(FontStorage.this.glyphBaker.bake(metrics, renderable), FontStorage.this.blankBakedGlyph);
         }
 
         @Override
-        public class_11768 method_73333() {
+        public net.minecraft.client.info.BakedGlyph getBlankGlyph() {
             return FontStorage.this.blankBakedGlyph;
         }
     };
@@ -56,11 +52,11 @@ public class FontStorage implements AutoCloseable {
     private final Int2ObjectMap<IntList> charactersByWidth = new Int2ObjectOpenHashMap<>();
     private final GlyphContainer<FontStorage.GlyphPair> bakedGlyphCache = new GlyphContainer<>(FontStorage.GlyphPair[]::new, FontStorage.GlyphPair[][]::new);
     private final IntFunction<FontStorage.GlyphPair> findGlyph = this::findGlyph;
-    class_11768 blankBakedGlyph = field_62135;
-    private final Supplier<class_11768> field_62137 = () -> this.blankBakedGlyph;
-    private final FontStorage.GlyphPair blankBakedGlyphPair = new FontStorage.GlyphPair(this.field_62137, this.field_62137);
+    net.minecraft.client.info.BakedGlyph blankBakedGlyph = MISSING_GLYPH;
+    private final Supplier<net.minecraft.client.info.BakedGlyph> blankGlyphSupplier = () -> this.blankBakedGlyph;
+    private final FontStorage.GlyphPair blankBakedGlyphPair = new FontStorage.GlyphPair(this.blankGlyphSupplier, this.blankGlyphSupplier);
     @Nullable
-    private class_11769 whiteRectangleBakedGlyph;
+    private EffectGlyph whiteRectangleBakedGlyph;
     private final GlyphProvider anyGlyphs = new FontStorage.Glyphs(false);
     private final GlyphProvider advanceValidatingGlyphs = new FontStorage.Glyphs(true);
 
@@ -83,8 +79,8 @@ public class FontStorage implements AutoCloseable {
         this.glyphBaker.clear();
         this.bakedGlyphCache.clear();
         this.charactersByWidth.clear();
-        this.blankBakedGlyph = Objects.requireNonNull(BuiltinEmptyGlyph.MISSING.method_73407(this.glyphBaker));
-        this.whiteRectangleBakedGlyph = BuiltinEmptyGlyph.WHITE.method_73407(this.glyphBaker);
+        this.blankBakedGlyph = Objects.requireNonNull(BuiltinEmptyGlyph.MISSING.bake(this.glyphBaker));
+        this.whiteRectangleBakedGlyph = BuiltinEmptyGlyph.WHITE.bake(this.glyphBaker);
     }
 
     private List<Font> applyFilters(List<Font.FontFilterPair> allFonts, Set<FontFilterType> activeFilters) {
@@ -101,11 +97,11 @@ public class FontStorage implements AutoCloseable {
         Set<Font> set = Sets.newHashSet();
         intSet.forEach(codePoint -> {
             for (Font font : list) {
-                class_11759 lvt6 = font.getGlyph(codePoint);
-                if (lvt6 != null) {
+                Glyph glyph = font.getGlyph(codePoint);
+                if (glyph != null) {
                     set.add(font);
-                    if (lvt6.method_73331() != BuiltinEmptyGlyph.MISSING) {
-                        this.charactersByWidth.computeIfAbsent(MathHelper.ceil(lvt6.method_73331().getAdvance(false)), i -> new IntArrayList()).add(codePoint);
+                    if (glyph.getMetrics() != BuiltinEmptyGlyph.MISSING) {
+                        this.charactersByWidth.computeIfAbsent(MathHelper.ceil(glyph.getMetrics().getAdvance(false)), i -> new IntArrayList()).add(codePoint);
                     }
                     break;
                 }
@@ -119,7 +115,7 @@ public class FontStorage implements AutoCloseable {
         this.glyphBaker.close();
     }
 
-    private static boolean isAdvanceInvalid(Glyph glyph) {
+    private static boolean isAdvanceInvalid(GlyphMetrics glyph) {
         float f = glyph.getAdvance(false);
         if (!(f < 0.0F) && !(f > 32.0F)) {
             float g = glyph.getAdvance(true);
@@ -135,40 +131,40 @@ public class FontStorage implements AutoCloseable {
      * @apiNote Call {@link #getGlyph} instead, as that method provides caching.
      */
     private FontStorage.GlyphPair findGlyph(int codePoint) {
-        FontStorage.class_11766 supplier = null;
+        FontStorage.LazyBakedGlyph lazyBakedGlyph = null;
 
         for (Font font : this.availableFonts) {
-            class_11759 lvt5 = font.getGlyph(codePoint);
-            if (lvt5 != null) {
-                if (supplier == null) {
-                    supplier = new FontStorage.class_11766(lvt5);
+            Glyph glyph = font.getGlyph(codePoint);
+            if (glyph != null) {
+                if (lazyBakedGlyph == null) {
+                    lazyBakedGlyph = new FontStorage.LazyBakedGlyph(glyph);
                 }
 
-                if (!isAdvanceInvalid(lvt5.method_73331())) {
-                    if (supplier.field_62140 == lvt5) {
-                        return new FontStorage.GlyphPair(supplier, supplier);
+                if (!isAdvanceInvalid(glyph.getMetrics())) {
+                    if (lazyBakedGlyph.glyph == glyph) {
+                        return new FontStorage.GlyphPair(lazyBakedGlyph, lazyBakedGlyph);
                     }
 
-                    return new FontStorage.GlyphPair(supplier, new FontStorage.class_11766(lvt5));
+                    return new FontStorage.GlyphPair(lazyBakedGlyph, new FontStorage.LazyBakedGlyph(glyph));
                 }
             }
         }
 
-        return supplier != null ? new FontStorage.GlyphPair(supplier, this.field_62137) : this.blankBakedGlyphPair;
+        return lazyBakedGlyph != null ? new FontStorage.GlyphPair(lazyBakedGlyph, this.blankGlyphSupplier) : this.blankBakedGlyphPair;
     }
 
     FontStorage.GlyphPair getBaked(int codePoint) {
         return this.bakedGlyphCache.computeIfAbsent(codePoint, this.findGlyph);
     }
 
-    public class_11768 getObfuscatedBakedGlyph(Random random, int width) {
+    public net.minecraft.client.info.BakedGlyph getObfuscatedBakedGlyph(Random random, int width) {
         IntList intList = this.charactersByWidth.get(width);
         return intList != null && !intList.isEmpty()
             ? this.getBaked(intList.getInt(random.nextInt(intList.size()))).advanceValidating().get()
             : this.blankBakedGlyph;
     }
 
-    public class_11769 getRectangleBakedGlyph() {
+    public EffectGlyph getRectangleBakedGlyph() {
         return Objects.requireNonNull(this.whiteRectangleBakedGlyph);
     }
 
@@ -177,8 +173,8 @@ public class FontStorage implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record GlyphPair(Supplier<class_11768> any, Supplier<class_11768> advanceValidating) {
-        Supplier<class_11768> get(boolean advanceValidating) {
+    record GlyphPair(Supplier<net.minecraft.client.info.BakedGlyph> any, Supplier<net.minecraft.client.info.BakedGlyph> advanceValidating) {
+        Supplier<net.minecraft.client.info.BakedGlyph> get(boolean advanceValidating) {
             return advanceValidating ? this.advanceValidating : this.any;
         }
     }
@@ -192,32 +188,32 @@ public class FontStorage implements AutoCloseable {
         }
 
         @Override
-        public class_11768 get(int codePoint) {
+        public net.minecraft.client.info.BakedGlyph get(int codePoint) {
             return FontStorage.this.getBaked(codePoint).get(this.advanceValidating).get();
         }
 
         @Override
-        public class_11768 getObfuscated(Random random, int width) {
+        public net.minecraft.client.info.BakedGlyph getObfuscated(Random random, int width) {
             return FontStorage.this.getObfuscatedBakedGlyph(random, width);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class class_11766 implements Supplier<class_11768> {
-        final class_11759 field_62140;
+    class LazyBakedGlyph implements Supplier<net.minecraft.client.info.BakedGlyph> {
+        final Glyph glyph;
         @Nullable
-        private class_11768 field_62141;
+        private net.minecraft.client.info.BakedGlyph baked;
 
-        class_11766(final class_11759 lvt2) {
-            this.field_62140 = lvt2;
+        LazyBakedGlyph(final Glyph glyph) {
+            this.glyph = glyph;
         }
 
-        public class_11768 get() {
-            if (this.field_62141 == null) {
-                this.field_62141 = this.field_62140.method_73332(FontStorage.this.field_62136);
+        public net.minecraft.client.info.BakedGlyph get() {
+            if (this.baked == null) {
+                this.baked = this.glyph.bake(FontStorage.this.abstractBaker);
             }
 
-            return this.field_62141;
+            return this.baked;
         }
     }
 }

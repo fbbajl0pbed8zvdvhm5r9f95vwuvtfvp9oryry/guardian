@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.WindChargeEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -23,8 +23,8 @@ public class WindChargeEntityRenderer extends EntityRenderer<AbstractWindChargeE
     }
 
     @Override
-    public void render(EntityRenderState renderState, MatrixStack matrices, EntityRenderCommandQueue queue) {
-        queue.method_73489(
+    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+        queue.submitModel(
             this.model,
             renderState,
             matrices,

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.ModelWithArms;
 import net.minecraft.client.render.entity.model.ModelWithHead;
@@ -26,7 +26,12 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
     }
 
     protected void renderItem(
-        S playerEntityRenderState, ItemRenderState itemRenderState, Arm arm, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i
+        S playerEntityRenderState,
+        ItemRenderState itemRenderState,
+        Arm arm,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        int i
     ) {
         if (!itemRenderState.isEmpty()) {
             Hand hand = arm == playerEntityRenderState.mainArm ? Hand.MAIN_HAND : Hand.OFF_HAND;
@@ -34,14 +39,14 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
                 && playerEntityRenderState.activeHand == hand
                 && playerEntityRenderState.handSwingProgress < 1.0E-5F
                 && !playerEntityRenderState.spyglassState.isEmpty()) {
-                this.renderSpyglass(playerEntityRenderState.spyglassState, arm, matrixStack, entityRenderCommandQueue, i);
+                this.renderSpyglass(playerEntityRenderState, arm, matrixStack, orderedRenderCommandQueue, i);
             } else {
-                super.renderItem(playerEntityRenderState, itemRenderState, arm, matrixStack, entityRenderCommandQueue, i);
+                super.renderItem(playerEntityRenderState, itemRenderState, arm, matrixStack, orderedRenderCommandQueue, i);
             }
         }
     }
 
-    private void renderSpyglass(ItemRenderState itemRenderState, Arm arm, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light) {
+    private void renderSpyglass(S playerEntityRenderState, Arm arm, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light) {
         matrices.push();
         this.getContextModel().getRootPart().applyTransform(matrices);
         ModelPart modelPart = this.getContextModel().getHead();
@@ -52,7 +57,8 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
         HeadFeatureRenderer.translate(matrices, HeadFeatureRenderer.HeadTransformation.DEFAULT);
         boolean bl = arm == Arm.LEFT;
         matrices.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
-        itemRenderState.render(matrices, entityRenderCommandQueue, light, OverlayTexture.DEFAULT_UV);
+        playerEntityRenderState.spyglassState
+            .render(matrices, orderedRenderCommandQueue, light, OverlayTexture.DEFAULT_UV, playerEntityRenderState.outlineColor);
         matrices.pop();
     }
 }

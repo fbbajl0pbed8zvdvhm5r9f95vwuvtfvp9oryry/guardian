@@ -284,39 +284,39 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            int i = this.method_73385();
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            int i = this.getContentMiddleY();
             int j = i - 9 - 2;
             int k = i + 2;
             int l = this.mBackup.isUploadedVersion() ? RealmsScreen.GREEN : Colors.WHITE;
             context.drawTextWithShadow(
                 RealmsBackupScreen.this.textRenderer,
                 Text.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentation(this.mBackup.lastModifiedDate)),
-                this.method_73380(),
+                this.getContentX(),
                 j,
                 l
             );
             context.drawTextWithShadow(
                 RealmsBackupScreen.this.textRenderer,
                 this.getMediumDatePresentation(this.mBackup.lastModifiedDate),
-                this.method_73380(),
+                this.getContentX(),
                 k,
                 RealmsScreen.DARK_GRAY
             );
             int m = 0;
-            int n = this.method_73385() - 10;
+            int n = this.getContentMiddleY() - 10;
             if (this.restoreButton != null) {
                 m += this.restoreButton.getWidth() + 8;
-                this.restoreButton.setX(this.method_73389() - m);
+                this.restoreButton.setX(this.getContentRightEnd() - m);
                 this.restoreButton.setY(n);
-                this.restoreButton.render(context, index, y, f);
+                this.restoreButton.render(context, mouseX, mouseY, deltaTicks);
             }
 
             if (this.changesButton != null) {
                 m += this.changesButton.getWidth() + 8;
-                this.changesButton.setX(this.method_73389() - m);
+                this.changesButton.setX(this.getContentRightEnd() - m);
                 this.changesButton.setY(n);
-                this.changesButton.render(context, index, y, f);
+                this.changesButton.render(context, mouseX, mouseY, deltaTicks);
             }
         }
 

@@ -22,7 +22,6 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11786;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.color.block.BlockColors;
@@ -36,6 +35,7 @@ import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.model.json.GeneratedItemModel;
 import net.minecraft.client.render.model.json.JsonUnbakedModel;
 import net.minecraft.client.texture.AtlasManager;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteLoader;
@@ -60,7 +60,7 @@ public class BakedModelManager implements ResourceReloader {
     private Map<Identifier, ItemModel> bakedItemModels = Map.of();
     private Map<Identifier, ItemAsset.Properties> itemProperties = Map.of();
     private final AtlasManager field_61870;
-    private final class_11786 field_62266;
+    private final PlayerSkinCache field_62266;
     private final BlockModels blockModelCache;
     private final BlockColors colorMap;
     private LoadedEntityModels entityModels = LoadedEntityModels.EMPTY;
@@ -68,10 +68,10 @@ public class BakedModelManager implements ResourceReloader {
     private ModelBaker.BlockItemModels missingModels;
     private Object2IntMap<BlockState> modelGroups = Object2IntMaps.emptyMap();
 
-    public BakedModelManager(BlockColors blockColors, AtlasManager atlasManager, class_11786 lvt3) {
+    public BakedModelManager(BlockColors blockColors, AtlasManager atlasManager, PlayerSkinCache playerSkinCache) {
         this.colorMap = blockColors;
         this.field_61870 = atlasManager;
-        this.field_62266 = lvt3;
+        this.field_62266 = playerSkinCache;
         this.blockModelCache = new BlockModels(this);
     }
 

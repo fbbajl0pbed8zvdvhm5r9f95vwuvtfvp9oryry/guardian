@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.TntEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.TntEntity;
@@ -16,7 +16,7 @@ public class TntEntityRenderer extends EntityRenderer<TntEntity, TntEntityRender
         this.shadowRadius = 0.5F;
     }
 
-    public void render(TntEntityRenderState tntEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(TntEntityRenderState tntEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         matrixStack.push();
         matrixStack.translate(0.0F, 0.5F, 0.0F);
         float f = tntEntityRenderState.fuse;
@@ -34,12 +34,17 @@ public class TntEntityRenderer extends EntityRenderer<TntEntity, TntEntityRender
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
         if (tntEntityRenderState.blockState != null) {
             TntMinecartEntityRenderer.renderFlashingBlock(
-                tntEntityRenderState.blockState, matrixStack, entityRenderCommandQueue, tntEntityRenderState.light, (int)f / 5 % 2 == 0
+                tntEntityRenderState.blockState,
+                matrixStack,
+                orderedRenderCommandQueue,
+                tntEntityRenderState.light,
+                (int)f / 5 % 2 == 0,
+                tntEntityRenderState.outlineColor
             );
         }
 
         matrixStack.pop();
-        super.render(tntEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(tntEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     public TntEntityRenderState createRenderState() {

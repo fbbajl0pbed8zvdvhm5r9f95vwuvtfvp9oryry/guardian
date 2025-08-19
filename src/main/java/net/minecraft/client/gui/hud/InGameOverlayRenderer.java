@@ -12,7 +12,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.texture.Sprite;
@@ -58,7 +58,7 @@ public class InGameOverlayRenderer {
         }
     }
 
-    public void renderOverlays(boolean sleeping, float tickProgress, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void renderOverlays(boolean sleeping, float tickProgress, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         MatrixStack matrixStack = new MatrixStack();
         PlayerEntity playerEntity = this.client.player;
         if (this.client.options.getPerspective().isFirstPerson() && !sleeping) {
@@ -82,11 +82,11 @@ public class InGameOverlayRenderer {
         }
 
         if (!this.client.options.hudHidden) {
-            this.renderFloatingItem(matrixStack, tickProgress, entityRenderCommandQueue);
+            this.renderFloatingItem(matrixStack, tickProgress, orderedRenderCommandQueue);
         }
     }
 
-    private void renderFloatingItem(MatrixStack matrices, float tickProgress, EntityRenderCommandQueue entityRenderCommandQueue) {
+    private void renderFloatingItem(MatrixStack matrices, float tickProgress, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         if (this.floatingItem != null && this.floatingItemTimer > 0) {
             int i = 40 - this.floatingItemTimer;
             float f = (i + tickProgress) / 40.0F;
@@ -107,7 +107,7 @@ public class InGameOverlayRenderer {
             this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
             ItemRenderState itemRenderState = new ItemRenderState();
             this.client.getItemModelManager().clearAndUpdate(itemRenderState, this.floatingItem, ItemDisplayContext.FIXED, this.client.world, null, 0);
-            itemRenderState.render(matrices, entityRenderCommandQueue, 15728880, OverlayTexture.DEFAULT_UV);
+            itemRenderState.render(matrices, orderedRenderCommandQueue, 15728880, OverlayTexture.DEFAULT_UV, 0);
             matrices.pop();
         }
     }

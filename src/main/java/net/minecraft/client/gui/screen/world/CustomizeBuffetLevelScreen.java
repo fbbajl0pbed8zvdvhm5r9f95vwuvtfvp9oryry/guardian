@@ -128,9 +128,9 @@ public class CustomizeBuffetLevelScreen extends Screen {
             }
 
             @Override
-            public void render(DrawContext context, int index, int y, boolean bl, float f) {
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
                 context.drawTextWithShadow(
-                    CustomizeBuffetLevelScreen.this.textRenderer, this.text, this.method_73380() + 5, this.method_73382() + 2, Colors.WHITE
+                    CustomizeBuffetLevelScreen.this.textRenderer, this.text, this.getContentX() + 5, this.getContentY() + 2, Colors.WHITE
                 );
             }
 

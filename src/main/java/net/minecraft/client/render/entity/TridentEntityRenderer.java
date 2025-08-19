@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.TridentEntityModel;
 import net.minecraft.client.render.entity.state.TridentEntityRenderState;
@@ -26,15 +26,15 @@ public class TridentEntityRenderer extends EntityRenderer<TridentEntity, Trident
         this.model = new TridentEntityModel(context.getPart(EntityModelLayers.TRIDENT));
     }
 
-    public void render(TridentEntityRenderState tridentEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(TridentEntityRenderState tridentEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         matrixStack.push();
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(tridentEntityRenderState.yaw - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(tridentEntityRenderState.pitch + 90.0F));
         List<RenderLayer> list = ItemRenderer.method_72988(this.model.getLayer(TEXTURE), false, tridentEntityRenderState.enchanted);
 
         for (int i = 0; i < list.size(); i++) {
-            entityRenderCommandQueue.method_73529(i)
-                .method_73490(
+            orderedRenderCommandQueue.getBatchingQueue(i)
+                .submitModel(
                     this.model,
                     Unit.INSTANCE,
                     matrixStack,
@@ -49,7 +49,7 @@ public class TridentEntityRenderer extends EntityRenderer<TridentEntity, Trident
         }
 
         matrixStack.pop();
-        super.render(tridentEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(tridentEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     public TridentEntityRenderState createRenderState() {

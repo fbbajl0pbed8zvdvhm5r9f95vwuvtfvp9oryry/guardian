@@ -7,8 +7,8 @@ import net.minecraft.block.entity.BrushableBlockEntity;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -33,8 +33,8 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         if (brushableBlockEntity.getWorld() != null) {
             int k = brushableBlockEntity.getCachedState().get(Properties.DUSTED);
@@ -59,7 +59,7 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
                         );
                         ItemRenderState itemRenderState = new ItemRenderState();
                         this.field_62251.clearAndUpdate(itemRenderState, itemStack, ItemDisplayContext.FIXED, brushableBlockEntity.getWorld(), null, 0);
-                        itemRenderState.render(matrixStack, entityRenderCommandQueue, l, OverlayTexture.DEFAULT_UV);
+                        itemRenderState.render(matrixStack, orderedRenderCommandQueue, l, OverlayTexture.DEFAULT_UV, 0);
                         matrixStack.pop();
                     }
                 }

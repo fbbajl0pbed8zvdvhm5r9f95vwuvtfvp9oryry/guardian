@@ -153,9 +153,9 @@ public class ExperimentalWarningScreen extends Screen {
             }
 
             @Override
-            public void render(DrawContext context, int index, int y, boolean bl, float f) {
-                context.drawTextWithShadow(DetailsScreen.this.client.textRenderer, this.displayName, this.method_73380(), this.method_73382(), Colors.WHITE);
-                this.multilineDetails.method_73212(context, MultilineText.class_11735.LEFT, this.method_73380(), this.method_73382() + 12, 9, true, -1);
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+                context.drawTextWithShadow(DetailsScreen.this.client.textRenderer, this.displayName, this.getContentX(), this.getContentY(), Colors.WHITE);
+                this.multilineDetails.draw(context, MultilineText.Alignment.LEFT, this.getContentX(), this.getContentY() + 12, 9, true, -1);
             }
 
             @Override

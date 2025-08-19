@@ -90,7 +90,7 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
     }
 
     @Override
-    protected boolean method_73379() {
+    protected boolean isEntrySelectionAllowed() {
         return false;
     }
 

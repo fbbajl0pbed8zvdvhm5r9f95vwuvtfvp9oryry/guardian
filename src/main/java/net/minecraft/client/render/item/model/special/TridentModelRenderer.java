@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.TridentEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
@@ -21,12 +21,10 @@ public class TridentModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(
-        ItemDisplayContext displayContext, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay, boolean glint
-    ) {
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
         matrices.push();
         matrices.scale(1.0F, -1.0F, -1.0F);
-        entityRenderCommandQueue.method_73489(this.model, Unit.INSTANCE, matrices, this.model.getLayer(TridentEntityModel.TEXTURE), light, overlay, 0, null);
+        queue.submitModel(this.model, Unit.INSTANCE, matrices, this.model.getLayer(TridentEntityModel.TEXTURE), light, overlay, 0, null);
         matrices.pop();
     }
 

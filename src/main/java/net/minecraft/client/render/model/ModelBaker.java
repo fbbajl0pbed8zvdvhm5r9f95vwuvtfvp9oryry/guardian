@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11786;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.ItemAsset;
 import net.minecraft.client.render.RenderLayer;
@@ -21,6 +20,7 @@ import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.model.ItemModel;
 import net.minecraft.client.render.item.model.MissingItemModel;
 import net.minecraft.client.render.model.json.ModelTransformation;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
@@ -57,7 +57,7 @@ public class ModelBaker {
     static final Logger LOGGER = LogUtils.getLogger();
     private final LoadedEntityModels entityModels;
     private final SpriteHolder field_61869;
-    private final class_11786 field_62265;
+    private final PlayerSkinCache field_62265;
     private final Map<BlockState, BlockStateModel.UnbakedGrouped> blockModels;
     private final Map<Identifier, ItemAsset> itemAssets;
     final Map<Identifier, BakedSimpleModel> simpleModels;
@@ -66,7 +66,7 @@ public class ModelBaker {
     public ModelBaker(
         LoadedEntityModels entityModels,
         SpriteHolder spriteHolder,
-        class_11786 lvt3,
+        PlayerSkinCache playerSkinCache,
         Map<BlockState, BlockStateModel.UnbakedGrouped> map,
         Map<Identifier, ItemAsset> map2,
         Map<Identifier, BakedSimpleModel> map3,
@@ -74,7 +74,7 @@ public class ModelBaker {
     ) {
         this.entityModels = entityModels;
         this.field_61869 = spriteHolder;
-        this.field_62265 = lvt3;
+        this.field_62265 = playerSkinCache;
         this.blockModels = map;
         this.itemAssets = map2;
         this.simpleModels = map3;

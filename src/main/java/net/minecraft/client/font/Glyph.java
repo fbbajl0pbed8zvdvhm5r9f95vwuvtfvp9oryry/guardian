@@ -5,22 +5,15 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Glyph {
-    float getAdvance();
+    GlyphMetrics getMetrics();
 
-    default float getAdvance(boolean bold) {
-        return this.getAdvance() + (bold ? this.getBoldOffset() : 0.0F);
-    }
+    net.minecraft.client.info.BakedGlyph bake(Glyph.AbstractGlyphBaker abstractGlyphBaker);
 
-    default float getBoldOffset() {
-        return 1.0F;
-    }
+    @Environment(EnvType.CLIENT)
+    interface AbstractGlyphBaker {
+        net.minecraft.client.info.BakedGlyph bake(GlyphMetrics metrics, UploadableGlyph renderable);
 
-    default float getShadowOffset() {
-        return 1.0F;
-    }
-
-    static Glyph method_73329(float f) {
-        return () -> f;
+        net.minecraft.client.info.BakedGlyph getBlankGlyph();
     }
 }
 

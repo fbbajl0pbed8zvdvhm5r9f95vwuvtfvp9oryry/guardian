@@ -110,7 +110,7 @@ public class GameMenuScreen extends Screen {
                         button.active = false;
                         this.client
                             .getAbuseReportContext()
-                            .tryShowDraftScreen(this.client, this, () -> this.client.method_73360(ClientWorld.QUITTING_MULTIPLAYER_TEXT), true);
+                            .tryShowDraftScreen(this.client, this, () -> this.client.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT), true);
                     }
                 )
                 .width(204)

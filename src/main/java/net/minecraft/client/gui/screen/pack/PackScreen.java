@@ -122,8 +122,8 @@ public class PackScreen extends Screen {
     @Override
     protected void refreshWidgetPositions() {
         this.layout.refreshPositions();
-        this.availablePackList.method_73369(200, this.layout.getContentHeight(), this.width / 2 - 15 - 200, this.layout.getHeaderHeight());
-        this.selectedPackList.method_73369(200, this.layout.getContentHeight(), this.width / 2 + 15, this.layout.getHeaderHeight());
+        this.availablePackList.position(200, this.layout.getContentHeight(), this.width / 2 - 15 - 200, this.layout.getHeaderHeight());
+        this.selectedPackList.position(200, this.layout.getContentHeight(), this.width / 2 + 15, this.layout.getHeaderHeight());
     }
 
     @Override

@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -22,14 +22,14 @@ public class VindicatorEntityRenderer extends IllagerEntityRenderer<VindicatorEn
             new HeldItemFeatureRenderer<IllagerEntityRenderState, IllagerEntityModel<IllagerEntityRenderState>>(this) {
                 public void render(
                     MatrixStack matrixStack,
-                    EntityRenderCommandQueue entityRenderCommandQueue,
+                    OrderedRenderCommandQueue orderedRenderCommandQueue,
                     int i,
                     IllagerEntityRenderState illagerEntityRenderState,
                     float f,
                     float g
                 ) {
                     if (illagerEntityRenderState.attacking) {
-                        super.render(matrixStack, entityRenderCommandQueue, i, illagerEntityRenderState, f, g);
+                        super.render(matrixStack, orderedRenderCommandQueue, i, illagerEntityRenderState, f, g);
                     }
                 }
             }

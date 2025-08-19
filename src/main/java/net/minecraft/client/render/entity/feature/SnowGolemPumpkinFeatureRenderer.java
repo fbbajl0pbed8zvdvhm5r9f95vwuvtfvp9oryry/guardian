@@ -7,8 +7,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.SnowGolemEntityModel;
 import net.minecraft.client.render.entity.state.SnowGolemEntityRenderState;
 import net.minecraft.client.render.model.BlockStateModel;
@@ -29,7 +29,7 @@ public class SnowGolemPumpkinFeatureRenderer extends FeatureRenderer<SnowGolemEn
 
     public void render(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         SnowGolemEntityRenderState snowGolemEntityRenderState,
         float f,
@@ -50,7 +50,9 @@ public class SnowGolemPumpkinFeatureRenderer extends FeatureRenderer<SnowGolemEn
                 RenderLayer renderLayer = snowGolemEntityRenderState.hasOutline() && snowGolemEntityRenderState.invisible
                     ? RenderLayer.getOutline(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
                     : RenderLayers.getEntityBlockLayer(blockState);
-                entityRenderCommandQueue.method_73484(matrixStack, renderLayer, blockStateModel, 0.0F, 0.0F, 0.0F, i, j);
+                orderedRenderCommandQueue.submitBlockStateModel(
+                    matrixStack, renderLayer, blockStateModel, 0.0F, 0.0F, 0.0F, i, j, snowGolemEntityRenderState.outlineColor
+                );
                 matrixStack.pop();
             }
         }

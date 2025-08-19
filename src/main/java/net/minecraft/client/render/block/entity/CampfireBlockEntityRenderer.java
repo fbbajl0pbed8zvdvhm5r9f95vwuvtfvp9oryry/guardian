@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.entity.CampfireBlockEntity;
 import net.minecraft.client.item.ItemModelManager;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -33,8 +33,8 @@ public class CampfireBlockEntityRenderer implements BlockEntityRenderer<Campfire
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         Direction direction = campfireBlockEntity.getCachedState().get(CampfireBlock.FACING);
         DefaultedList<ItemStack> defaultedList = campfireBlockEntity.getItemsBeingCooked();
@@ -53,7 +53,7 @@ public class CampfireBlockEntityRenderer implements BlockEntityRenderer<Campfire
                 matrixStack.scale(0.375F, 0.375F, 0.375F);
                 ItemRenderState itemRenderState = new ItemRenderState();
                 this.field_62252.clearAndUpdate(itemRenderState, itemStack, ItemDisplayContext.FIXED, campfireBlockEntity.getWorld(), null, k + l);
-                itemRenderState.render(matrixStack, entityRenderCommandQueue, i, j);
+                itemRenderState.render(matrixStack, orderedRenderCommandQueue, i, j, 0);
                 matrixStack.pop();
             }
         }

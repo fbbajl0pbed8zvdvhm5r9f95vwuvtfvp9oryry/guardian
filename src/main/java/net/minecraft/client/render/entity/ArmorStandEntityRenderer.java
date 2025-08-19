@@ -4,7 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.ElytraFeatureRenderer;
 import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
@@ -39,7 +39,7 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
         );
         this.addFeature(new HeldItemFeatureRenderer<>(this));
         this.addFeature(new ElytraFeatureRenderer<>(this, context.getEntityModels(), context.getEquipmentRenderer()));
-        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels(), context.method_73540()));
+        this.addFeature(new HeadFeatureRenderer<>(this, context.getEntityModels(), context.getPlayerSkinCache()));
     }
 
     public Identifier getTexture(ArmorStandEntityRenderState armorStandEntityRenderState) {
@@ -67,9 +67,9 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
         armorStandEntityRenderState.timeSinceLastHit = (float)(armorStandEntity.getEntityWorld().getTime() - armorStandEntity.lastHitTime) + f;
     }
 
-    public void render(ArmorStandEntityRenderState armorStandEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(ArmorStandEntityRenderState armorStandEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         this.model = armorStandEntityRenderState.small ? this.smallModel : this.mainModel;
-        super.render(armorStandEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(armorStandEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     protected void setupTransforms(ArmorStandEntityRenderState armorStandEntityRenderState, MatrixStack matrixStack, float f, float g) {

@@ -6,9 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.VaultBlockEntity;
 import net.minecraft.block.vault.VaultClientData;
 import net.minecraft.client.item.ItemModelManager;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.ItemEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -36,8 +36,8 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         if (VaultBlockEntity.Client.hasDisplayItem(vaultBlockEntity.getSharedData())) {
             World world = vaultBlockEntity.getWorld();
@@ -54,7 +54,7 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
                         RotationAxis.POSITIVE_Y
                             .rotationDegrees(MathHelper.lerpAngleDegrees(f, vaultClientData.getLastDisplayRotation(), vaultClientData.getDisplayRotation()))
                     );
-                    ItemEntityRenderer.renderStack(matrixStack, entityRenderCommandQueue, i, this.itemRenderState, this.random);
+                    ItemEntityRenderer.renderStack(matrixStack, orderedRenderCommandQueue, i, this.itemRenderState, this.random);
                     matrixStack.pop();
                 }
             }

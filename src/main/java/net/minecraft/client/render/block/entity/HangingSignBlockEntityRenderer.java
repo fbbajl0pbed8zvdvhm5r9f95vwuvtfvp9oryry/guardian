@@ -18,7 +18,7 @@ import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.texture.SpriteHolder;
@@ -104,7 +104,7 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
     public static void renderAsItem(
         SpriteHolder spriteHolder,
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         int j,
         Model.SinglePartModel singlePartModel,
@@ -113,7 +113,7 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
         matrixStack.push();
         setAngles(matrixStack, 0.0F);
         matrixStack.scale(1.0F, -1.0F, -1.0F);
-        entityRenderCommandQueue.method_73490(
+        orderedRenderCommandQueue.submitModel(
             singlePartModel,
             Unit.INSTANCE,
             matrixStack,

@@ -12,8 +12,8 @@ import net.minecraft.client.gui.render.state.special.OversizedItemGuiElementRend
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.command.BatchingEntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.EntityRenderDispatcher;
+import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
+import net.minecraft.client.render.command.RenderDispatcher;
 import net.minecraft.client.render.item.KeyedItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 
@@ -62,10 +62,10 @@ public class OversizedItemGuiElementRenderer extends SpecialGuiElementRenderer<O
             MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
         }
 
-        EntityRenderDispatcher entityRenderDispatcher = MinecraftClient.getInstance().gameRenderer.getEntityRenderDispatcher();
-        BatchingEntityRenderCommandQueue batchingEntityRenderCommandQueue = entityRenderDispatcher.getQueue();
-        keyedItemRenderState.render(matrixStack, batchingEntityRenderCommandQueue, 15728880, OverlayTexture.DEFAULT_UV);
-        entityRenderDispatcher.render();
+        RenderDispatcher renderDispatcher = MinecraftClient.getInstance().gameRenderer.getEntityRenderDispatcher();
+        OrderedRenderCommandQueueImpl orderedRenderCommandQueueImpl = renderDispatcher.getQueue();
+        keyedItemRenderState.render(matrixStack, orderedRenderCommandQueueImpl, 15728880, OverlayTexture.DEFAULT_UV, 0);
+        renderDispatcher.render();
         this.modelKey = keyedItemRenderState.getModelKey();
     }
 

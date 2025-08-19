@@ -1,7 +1,5 @@
 package net.minecraft.network.state;
 
-import net.minecraft.class_11751;
-import net.minecraft.class_11752;
 import net.minecraft.network.NetworkPhase;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ClientConfigurationPacketListener;
@@ -16,6 +14,7 @@ import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
+import net.minecraft.network.packet.c2s.config.AcceptCodeOfConductS2CPacket;
 import net.minecraft.network.packet.c2s.config.ReadyC2SPacket;
 import net.minecraft.network.packet.c2s.config.SelectKnownPacksC2SPacket;
 import net.minecraft.network.packet.s2c.common.ClearDialogS2CPacket;
@@ -37,6 +36,7 @@ import net.minecraft.network.packet.s2c.config.FeaturesS2CPacket;
 import net.minecraft.network.packet.s2c.config.ReadyS2CPacket;
 import net.minecraft.network.packet.s2c.config.ResetChatS2CPacket;
 import net.minecraft.network.packet.s2c.config.SelectKnownPacksS2CPacket;
+import net.minecraft.server.CodeOfConduct;
 
 public class ConfigurationStates {
     public static final NetworkStateFactory<ServerConfigurationPacketListener, PacketByteBuf> C2S_FACTORY = NetworkStateBuilder.c2s(
@@ -50,7 +50,7 @@ public class ConfigurationStates {
             .add(CommonPackets.RESOURCE_PACK, ResourcePackStatusC2SPacket.CODEC)
             .add(ConfigPackets.SELECT_KNOWN_PACKS_C2S, SelectKnownPacksC2SPacket.CODEC)
             .add(CommonPackets.CUSTOM_CLICK_ACTION, CustomClickActionC2SPacket.CODEC)
-            .add(ConfigPackets.ACCEPT_CODE_OF_CONDUCT, class_11752.field_62061)
+            .add(ConfigPackets.ACCEPT_CODE_OF_CONDUCT, AcceptCodeOfConductS2CPacket.CODEC)
     );
     public static final NetworkState<ServerConfigurationPacketListener> C2S = C2S_FACTORY.bind(PacketByteBuf::new);
     public static final NetworkStateFactory<ClientConfigurationPacketListener, PacketByteBuf> S2C_FACTORY = NetworkStateBuilder.s2c(
@@ -74,7 +74,7 @@ public class ConfigurationStates {
             .add(CommonPackets.SERVER_LINKS, ServerLinksS2CPacket.CODEC)
             .add(CommonPackets.CLEAR_DIALOG, ClearDialogS2CPacket.CODEC)
             .add(CommonPackets.SHOW_DIALOG, ShowDialogS2CPacket.CODEC)
-            .add(ConfigPackets.CODE_OF_CONDUCT, class_11751.field_62057)
+            .add(ConfigPackets.CODE_OF_CONDUCT, CodeOfConduct.CODEC)
     );
     public static final NetworkState<ClientConfigurationPacketListener> S2C = S2C_FACTORY.bind(PacketByteBuf::new);
 }

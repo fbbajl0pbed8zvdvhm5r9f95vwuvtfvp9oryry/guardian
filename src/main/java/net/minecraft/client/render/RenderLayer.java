@@ -900,7 +900,7 @@ public abstract class RenderLayer extends RenderPhase {
         return false;
     }
 
-    public abstract RenderPipeline method_73243();
+    public abstract RenderPipeline getRenderPipeline();
 
     public boolean hasCrumbling() {
         return this.hasCrumbling;
@@ -970,7 +970,7 @@ public abstract class RenderLayer extends RenderPhase {
         }
 
         @Override
-        public RenderPipeline method_73243() {
+        public RenderPipeline getRenderPipeline() {
             return this.pipeline;
         }
 

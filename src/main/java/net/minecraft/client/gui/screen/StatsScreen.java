@@ -235,20 +235,20 @@ public class StatsScreen extends Screen {
             }
 
             @Override
-            public void render(DrawContext context, int index, int y, boolean bl, float f) {
-                context.drawTextWithShadow(StatsScreen.this.textRenderer, this.entityTypeName, this.method_73380() + 2, this.method_73382() + 1, Colors.WHITE);
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+                context.drawTextWithShadow(StatsScreen.this.textRenderer, this.entityTypeName, this.getContentX() + 2, this.getContentY() + 1, Colors.WHITE);
                 context.drawTextWithShadow(
                     StatsScreen.this.textRenderer,
                     this.killedText,
-                    this.method_73380() + 2 + 10,
-                    this.method_73382() + 1 + 9,
+                    this.getContentX() + 2 + 10,
+                    this.getContentY() + 1 + 9,
                     this.killedAny ? Colors.ALTERNATE_WHITE : Colors.GRAY
                 );
                 context.drawTextWithShadow(
                     StatsScreen.this.textRenderer,
                     this.killedByText,
-                    this.method_73380() + 2 + 10,
-                    this.method_73382() + 1 + 9 * 2,
+                    this.getContentX() + 2 + 10,
+                    this.getContentY() + 1 + 9 * 2,
                     this.killedByAny ? Colors.ALTERNATE_WHITE : Colors.GRAY
                 );
             }
@@ -300,14 +300,14 @@ public class StatsScreen extends Screen {
             }
 
             @Override
-            public void render(DrawContext context, int index, int y, boolean bl, float f) {
-                int i = this.method_73385() - 9 / 2;
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+                int i = this.getContentMiddleY() - 9 / 2;
                 int j = GeneralStatsListWidget.this.children().indexOf(this);
                 int k = j % 2 == 0 ? Colors.WHITE : Colors.ALTERNATE_WHITE;
-                context.drawTextWithShadow(StatsScreen.this.textRenderer, this.displayName, this.method_73380() + 2, i, k);
+                context.drawTextWithShadow(StatsScreen.this.textRenderer, this.displayName, this.getContentX() + 2, i, k);
                 String string = this.getFormatted();
                 context.drawTextWithShadow(
-                    StatsScreen.this.textRenderer, string, this.method_73389() - StatsScreen.this.textRenderer.getWidth(string) - 4, i, k
+                    StatsScreen.this.textRenderer, string, this.getContentRightEnd() - StatsScreen.this.textRenderer.getWidth(string) - 4, i, k
                 );
             }
 
@@ -424,7 +424,7 @@ public class StatsScreen extends Screen {
         protected void method_73423(Comparator<StatsScreen.ItemStatsListWidget.Entry> comparator) {
             List<StatsScreen.ItemStatsListWidget.Entry> list = this.method_73424();
             list.sort(comparator);
-            this.method_73374(this.children().getFirst());
+            this.clearEntriesExcept(this.children().getFirst());
 
             for (StatsScreen.ItemStatsListWidget.Entry entry : list) {
                 this.addEntry(entry);
@@ -460,9 +460,9 @@ public class StatsScreen extends Screen {
             }
 
             @Override
-            public void render(DrawContext context, int index, int y, boolean bl, float f) {
-                this.field_62169.setPosition(this.method_73380(), this.method_73382());
-                this.field_62169.render(context, index, y, f);
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+                this.field_62169.setPosition(this.getContentX(), this.getContentY());
+                this.field_62169.render(context, mouseX, mouseY, deltaTicks);
                 StatsScreen.ItemStatsListWidget itemStatsListWidget = ItemStatsListWidget.this;
                 int i = itemStatsListWidget.children().indexOf(this);
 
@@ -474,15 +474,15 @@ public class StatsScreen extends Screen {
                         stat = null;
                     }
 
-                    this.render(context, stat, this.method_73380() + ItemStatsListWidget.this.getIconX(j), this.method_73385() - 9 / 2, i % 2 == 0);
+                    this.render(context, stat, this.getContentX() + ItemStatsListWidget.this.getIconX(j), this.getContentMiddleY() - 9 / 2, i % 2 == 0);
                 }
 
                 for (int k = 0; k < itemStatsListWidget.itemStatTypes.size(); k++) {
                     this.render(
                         context,
                         itemStatsListWidget.itemStatTypes.get(k).getOrCreateStat(this.item),
-                        this.method_73380() + ItemStatsListWidget.this.getIconX(k + itemStatsListWidget.blockStatTypes.size()),
-                        this.method_73385() - 9 / 2,
+                        this.getContentX() + ItemStatsListWidget.this.getIconX(k + itemStatsListWidget.blockStatTypes.size()),
+                        this.getContentMiddleY() - 9 / 2,
                         i % 2 == 0
                     );
                 }

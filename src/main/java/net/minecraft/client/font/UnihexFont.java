@@ -21,8 +21,6 @@ import java.util.zip.ZipInputStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11759;
-import net.minecraft.class_11768;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.FixedBufferInputStream;
@@ -48,7 +46,7 @@ public class UnihexFont implements Font {
 
     @Nullable
     @Override
-    public class_11759 getGlyph(int codePoint) {
+    public Glyph getGlyph(int codePoint) {
         return this.glyphs.get(codePoint);
     }
 
@@ -428,14 +426,14 @@ public class UnihexFont implements Font {
     }
 
     @Environment(EnvType.CLIENT)
-    record UnicodeTextureGlyph(UnihexFont.BitmapGlyph contents, int left, int right) implements class_11759 {
+    record UnicodeTextureGlyph(UnihexFont.BitmapGlyph contents, int left, int right) implements Glyph {
         public int width() {
             return this.right - this.left + 1;
         }
 
         @Override
-        public Glyph method_73331() {
-            return new Glyph() {
+        public GlyphMetrics getMetrics() {
+            return new GlyphMetrics() {
                 @Override
                 public float getAdvance() {
                     return UnicodeTextureGlyph.this.width() / 2 + 1;
@@ -454,10 +452,10 @@ public class UnihexFont implements Font {
         }
 
         @Override
-        public class_11768 method_73332(class_11759.class_11760 lvt1) {
-            return lvt1.method_73334(
-                this.method_73331(),
-                new RenderableGlyph() {
+        public net.minecraft.client.info.BakedGlyph bake(Glyph.AbstractGlyphBaker abstractGlyphBaker) {
+            return abstractGlyphBaker.bake(
+                this.getMetrics(),
+                new UploadableGlyph() {
                     @Override
                     public float getOversample() {
                         return 2.0F;

@@ -13,8 +13,8 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
@@ -87,8 +87,8 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         float g = conduitBlockEntity.ticks + f;
         if (!conduitBlockEntity.isActive()) {
@@ -96,7 +96,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
             matrixStack.multiply(new Quaternionf().rotationY(h * (float) (Math.PI / 180.0)));
-            entityRenderCommandQueue.method_73491(
+            orderedRenderCommandQueue.submitModelPart(
                 this.conduitShell, matrixStack, BASE_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid), i, j, this.field_61785.getSprite(BASE_TEXTURE)
             );
             matrixStack.pop();
@@ -108,7 +108,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             matrixStack.translate(0.5F, 0.3F + l * 0.2F, 0.5F);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F).normalize();
             matrixStack.multiply(new Quaternionf().rotationAxis(k * (float) (Math.PI / 180.0), vector3f));
-            entityRenderCommandQueue.method_73491(
+            orderedRenderCommandQueue.submitModelPart(
                 this.conduit, matrixStack, CAGE_TEXTURE.getRenderLayer(RenderLayer::getEntityCutoutNoCull), i, j, this.field_61785.getSprite(CAGE_TEXTURE)
             );
             matrixStack.pop();
@@ -124,13 +124,13 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             SpriteIdentifier spriteIdentifier = m == 1 ? WIND_VERTICAL_TEXTURE : WIND_TEXTURE;
             RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutoutNoCull);
             Sprite sprite = this.field_61785.getSprite(spriteIdentifier);
-            entityRenderCommandQueue.method_73491(this.conduitWind, matrixStack, renderLayer, i, j, sprite);
+            orderedRenderCommandQueue.submitModelPart(this.conduitWind, matrixStack, renderLayer, i, j, sprite);
             matrixStack.pop();
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
             matrixStack.scale(0.875F, 0.875F, 0.875F);
             matrixStack.multiply(new Quaternionf().rotationXYZ((float) Math.PI, 0.0F, (float) Math.PI));
-            entityRenderCommandQueue.method_73491(this.conduitWind, matrixStack, renderLayer, i, j, sprite);
+            orderedRenderCommandQueue.submitModelPart(this.conduitWind, matrixStack, renderLayer, i, j, sprite);
             matrixStack.pop();
             Camera camera = this.dispatcher.camera;
             matrixStack.push();
@@ -141,7 +141,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             float o = 1.3333334F;
             matrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
             SpriteIdentifier spriteIdentifier2 = conduitBlockEntity.isEyeOpen() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
-            entityRenderCommandQueue.method_73491(
+            orderedRenderCommandQueue.submitModelPart(
                 this.conduitEye,
                 matrixStack,
                 spriteIdentifier2.getRenderLayer(RenderLayer::getEntityCutoutNoCull),

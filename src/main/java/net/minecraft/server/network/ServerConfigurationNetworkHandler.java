@@ -9,8 +9,6 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import javax.annotation.Nullable;
-import net.minecraft.class_11752;
-import net.minecraft.class_11754;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.NetworkThreadUtils;
@@ -21,6 +19,7 @@ import net.minecraft.network.packet.BrandCustomPayload;
 import net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
+import net.minecraft.network.packet.c2s.config.AcceptCodeOfConductS2CPacket;
 import net.minecraft.network.packet.c2s.config.ReadyC2SPacket;
 import net.minecraft.network.packet.c2s.config.SelectKnownPacksC2SPacket;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
@@ -107,9 +106,9 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     }
 
     private void queueSendResourcePackTask() {
-        Map<String, String> map = this.server.method_73282();
+        Map<String, String> map = this.server.getCodeOfConductLanguages();
         if (!map.isEmpty()) {
-            this.tasks.add(new class_11754(() -> {
+            this.tasks.add(new SendCodeOfConductTask(() -> {
                 String string = map.get(this.syncedOptions.language().toLowerCase(Locale.ROOT));
                 if (string == null) {
                     string = map.get("en_us");
@@ -151,8 +150,8 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     }
 
     @Override
-    public void method_73259(class_11752 record) {
-        this.onTaskFinished(class_11754.field_62064);
+    public void onAcceptCodeOfConduct(AcceptCodeOfConductS2CPacket packet) {
+        this.onTaskFinished(SendCodeOfConductTask.KEY);
     }
 
     @Override

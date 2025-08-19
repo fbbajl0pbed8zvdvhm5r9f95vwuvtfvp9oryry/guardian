@@ -277,8 +277,8 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isHost(PlayerConfigEntry playerConfigEntry) {
-        return this.getHostProfile() != null && playerConfigEntry.name().equalsIgnoreCase(this.getHostProfile().getName());
+    public boolean isHost(PlayerConfigEntry player) {
+        return this.getHostProfile() != null && player.name().equalsIgnoreCase(this.getHostProfile().getName());
     }
 
     @Override

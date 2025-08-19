@@ -12,7 +12,7 @@ import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.BlockRenderManager;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.ItemDisplayEntityRenderState;
@@ -70,16 +70,16 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         return renderState == null ? 0.0F : renderState.shadowStrength().lerp(displayEntityRenderState.lerpProgress);
     }
 
-    public void render(ST displayEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(ST displayEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         DisplayEntity.RenderState renderState = displayEntityRenderState.displayRenderState;
         if (renderState != null && displayEntityRenderState.canRender()) {
             float f = displayEntityRenderState.lerpProgress;
-            super.render(displayEntityRenderState, matrixStack, entityRenderCommandQueue);
+            super.render(displayEntityRenderState, matrixStack, orderedRenderCommandQueue);
             matrixStack.push();
             matrixStack.multiply(this.getBillboardRotation(renderState, displayEntityRenderState, new Quaternionf()));
             AffineTransformation affineTransformation = renderState.transformation().interpolate(f);
             matrixStack.multiplyPositionMatrix(affineTransformation.getMatrix());
-            this.render(displayEntityRenderState, matrixStack, entityRenderCommandQueue, displayEntityRenderState.light, f);
+            this.render(displayEntityRenderState, matrixStack, orderedRenderCommandQueue, displayEntityRenderState.light, f);
             matrixStack.pop();
         }
     }
@@ -111,7 +111,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         return entity.getLerpedPitch(deltaTicks);
     }
 
-    protected abstract void render(ST state, MatrixStack matrices, EntityRenderCommandQueue queue, int light, float tickProgress);
+    protected abstract void render(ST state, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, float tickProgress);
 
     public void updateRenderState(T displayEntity, ST displayEntityRenderState, float f) {
         super.updateRenderState(displayEntity, displayEntityRenderState, f);
@@ -143,11 +143,13 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         public void render(
             BlockDisplayEntityRenderState blockDisplayEntityRenderState,
             MatrixStack matrixStack,
-            EntityRenderCommandQueue entityRenderCommandQueue,
+            OrderedRenderCommandQueue orderedRenderCommandQueue,
             int i,
             float f
         ) {
-            entityRenderCommandQueue.method_73481(matrixStack, blockDisplayEntityRenderState.data.blockState(), i, OverlayTexture.DEFAULT_UV);
+            orderedRenderCommandQueue.submitBlock(
+                matrixStack, blockDisplayEntityRenderState.data.blockState(), i, OverlayTexture.DEFAULT_UV, blockDisplayEntityRenderState.outlineColor
+            );
         }
     }
 
@@ -179,13 +181,14 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         public void render(
             ItemDisplayEntityRenderState itemDisplayEntityRenderState,
             MatrixStack matrixStack,
-            EntityRenderCommandQueue entityRenderCommandQueue,
+            OrderedRenderCommandQueue orderedRenderCommandQueue,
             int i,
             float f
         ) {
             if (!itemDisplayEntityRenderState.itemRenderState.isEmpty()) {
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation((float) Math.PI));
-                itemDisplayEntityRenderState.itemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
+                itemDisplayEntityRenderState.itemRenderState
+                    .render(matrixStack, orderedRenderCommandQueue, i, OverlayTexture.DEFAULT_UV, itemDisplayEntityRenderState.outlineColor);
             }
         }
     }
@@ -227,7 +230,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         public void render(
             TextDisplayEntityRenderState textDisplayEntityRenderState,
             MatrixStack matrixStack,
-            EntityRenderCommandQueue entityRenderCommandQueue,
+            OrderedRenderCommandQueue orderedRenderCommandQueue,
             int i,
             float f
         ) {
@@ -257,7 +260,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
             int o = textLines.lines().size() * m - 1;
             matrix4f.translate(1.0F - n / 2.0F, -o, 0.0F);
             if (j != 0) {
-                entityRenderCommandQueue.method_73483(
+                orderedRenderCommandQueue.submitCustom(
                     matrixStack, bl ? RenderLayer.getTextBackgroundSeeThrough() : RenderLayer.getTextBackground(), (matricesEntry, vertexConsumer) -> {
                         vertexConsumer.vertex(matricesEntry, -1.0F, -1.0F, 0.0F).color(j).light(i);
                         vertexConsumer.vertex(matricesEntry, -1.0F, o, 0.0F).color(j).light(i);
@@ -273,7 +276,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
                     case RIGHT -> n - textLine.width();
                     case CENTER -> n / 2.0F - textLine.width() / 2.0F;
                 };
-                entityRenderCommandQueue.method_73478(
+                orderedRenderCommandQueue.submitText(
                     matrixStack,
                     p,
                     h,

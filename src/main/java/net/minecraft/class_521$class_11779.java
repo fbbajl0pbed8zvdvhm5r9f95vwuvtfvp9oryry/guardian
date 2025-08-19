@@ -19,8 +19,10 @@ public class class_521$class_11779 extends PackListWidget.class_11778 {
     }
 
     @Override
-    public void render(DrawContext context, int index, int y, boolean bl, float f) {
-        context.drawCenteredTextWithShadow(this.field_62182, this.field_62183, this.getX() + this.getWidth() / 2, this.method_73385() - 9 / 2, Colors.WHITE);
+    public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        context.drawCenteredTextWithShadow(
+            this.field_62182, this.field_62183, this.getX() + this.getWidth() / 2, this.getContentMiddleY() - 9 / 2, Colors.WHITE
+        );
     }
 
     @Override

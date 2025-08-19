@@ -12,7 +12,7 @@ import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
@@ -75,7 +75,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
     }
 
-    public void render(S livingEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(S livingEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         matrixStack.push();
         if (livingEntityRenderState.isInPose(EntityPose.SLEEPING)) {
             Direction direction = livingEntityRenderState.sleepingDirection;
@@ -98,7 +98,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             int i = getOverlay(livingEntityRenderState, this.getAnimationCounter(livingEntityRenderState));
             int j = bl2 ? 654311423 : Colors.WHITE;
             int k = ColorHelper.mix(j, this.getMixColor(livingEntityRenderState));
-            entityRenderCommandQueue.method_73490(
+            orderedRenderCommandQueue.submitModel(
                 this.model,
                 livingEntityRenderState,
                 matrixStack,
@@ -118,7 +118,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             for (FeatureRenderer<S, M> featureRenderer : this.features) {
                 featureRenderer.render(
                     matrixStack,
-                    entityRenderCommandQueue,
+                    orderedRenderCommandQueue,
                     livingEntityRenderState.light,
                     livingEntityRenderState,
                     livingEntityRenderState.relativeHeadYaw,
@@ -128,7 +128,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
 
         matrixStack.pop();
-        super.render(livingEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(livingEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     protected boolean shouldRenderFeatures(S state) {

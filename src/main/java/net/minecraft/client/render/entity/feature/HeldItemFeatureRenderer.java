@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.ModelWithArms;
 import net.minecraft.client.render.entity.state.ArmedEntityRenderState;
@@ -18,13 +18,13 @@ public class HeldItemFeatureRenderer<S extends ArmedEntityRenderState, M extends
         super(featureRendererContext);
     }
 
-    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S armedEntityRenderState, float f, float g) {
-        this.renderItem(armedEntityRenderState, armedEntityRenderState.rightHandItemState, Arm.RIGHT, matrixStack, entityRenderCommandQueue, i);
-        this.renderItem(armedEntityRenderState, armedEntityRenderState.leftHandItemState, Arm.LEFT, matrixStack, entityRenderCommandQueue, i);
+    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S armedEntityRenderState, float f, float g) {
+        this.renderItem(armedEntityRenderState, armedEntityRenderState.rightHandItemState, Arm.RIGHT, matrixStack, orderedRenderCommandQueue, i);
+        this.renderItem(armedEntityRenderState, armedEntityRenderState.leftHandItemState, Arm.LEFT, matrixStack, orderedRenderCommandQueue, i);
     }
 
     protected void renderItem(
-        S entityState, ItemRenderState itemRenderState, Arm arm, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light
+        S entityState, ItemRenderState itemRenderState, Arm arm, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light
     ) {
         if (!itemRenderState.isEmpty()) {
             matrices.push();
@@ -33,7 +33,7 @@ public class HeldItemFeatureRenderer<S extends ArmedEntityRenderState, M extends
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
             boolean bl = arm == Arm.LEFT;
             matrices.translate((bl ? -1 : 1) / 16.0F, 0.125F, -0.625F);
-            itemRenderState.render(matrices, entityRenderCommandQueue, light, OverlayTexture.DEFAULT_UV);
+            itemRenderState.render(matrices, orderedRenderCommandQueue, light, OverlayTexture.DEFAULT_UV, entityState.outlineColor);
             matrices.pop();
         }
     }

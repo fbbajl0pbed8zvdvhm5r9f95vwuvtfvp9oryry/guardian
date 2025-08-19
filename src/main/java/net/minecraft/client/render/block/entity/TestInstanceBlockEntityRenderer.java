@@ -4,8 +4,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 
@@ -26,11 +26,11 @@ public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<Test
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
-        this.beaconBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, i, j, vec3d, record, entityRenderCommandQueue);
-        this.structureBlockBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, i, j, vec3d, record, entityRenderCommandQueue);
+        this.beaconBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, i, j, vec3d, crumblingOverlayCommand, orderedRenderCommandQueue);
+        this.structureBlockBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, i, j, vec3d, crumblingOverlayCommand, orderedRenderCommandQueue);
     }
 
     @Override

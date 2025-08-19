@@ -4,7 +4,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.item.model.special.SpecialModelTypes;
 import net.minecraft.client.util.math.MatrixStack;
@@ -19,16 +19,14 @@ public class LoadedBlockEntityModels {
         this.renderers = renderers;
     }
 
-    public static LoadedBlockEntityModels fromModels(SpecialModelRenderer.BakeContext bakeContext) {
-        return new LoadedBlockEntityModels(SpecialModelTypes.buildBlockToModelTypeMap(bakeContext));
+    public static LoadedBlockEntityModels fromModels(SpecialModelRenderer.BakeContext context) {
+        return new LoadedBlockEntityModels(SpecialModelTypes.buildBlockToModelTypeMap(context));
     }
 
-    public void render(
-        Block block, ItemDisplayContext displayContext, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light, int overlay
-    ) {
+    public void render(Block block, ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay) {
         SpecialModelRenderer<?> specialModelRenderer = this.renderers.get(block);
         if (specialModelRenderer != null) {
-            specialModelRenderer.render(null, displayContext, matrices, entityRenderCommandQueue, light, overlay, false);
+            specialModelRenderer.render(null, displayContext, matrices, queue, light, overlay, false);
         }
     }
 }

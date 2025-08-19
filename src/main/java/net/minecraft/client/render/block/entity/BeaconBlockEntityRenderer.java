@@ -12,8 +12,8 @@ import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
@@ -37,29 +37,31 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
         T entity,
         float tickProgress,
         MatrixStack matrices,
-        int i,
         int light,
-        Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        int overlay,
+        Vec3d cameraPos,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         long l = entity.getWorld().getTime();
-        float f = (float)vec3d.subtract(entity.getPos().toCenterPos()).horizontalLength();
+        float f = (float)cameraPos.subtract(entity.getPos().toCenterPos()).horizontalLength();
         ClientPlayerEntity clientPlayerEntity = MinecraftClient.getInstance().player;
         float g = clientPlayerEntity != null && clientPlayerEntity.isUsingSpyglass() ? 1.0F : Math.max(1.0F, f / 96.0F);
         List<BeamEmitter.BeamSegment> list = entity.getBeamSegments();
-        int j = 0;
+        int i = 0;
 
-        for (int k = 0; k < list.size(); k++) {
-            BeamEmitter.BeamSegment beamSegment = list.get(k);
-            renderBeam(matrices, entityRenderCommandQueue, tickProgress, g, l, j, k == list.size() - 1 ? 2048 : beamSegment.getHeight(), beamSegment.getColor());
-            j += beamSegment.getHeight();
+        for (int j = 0; j < list.size(); j++) {
+            BeamEmitter.BeamSegment beamSegment = list.get(j);
+            renderBeam(
+                matrices, orderedRenderCommandQueue, tickProgress, g, l, i, j == list.size() - 1 ? 2048 : beamSegment.getHeight(), beamSegment.getColor()
+            );
+            i += beamSegment.getHeight();
         }
     }
 
     private static void renderBeam(
         MatrixStack matrices,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         float tickProgress,
         float scale,
         long worldTime,
@@ -67,12 +69,12 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
         int maxY,
         int color
     ) {
-        renderBeam(matrices, entityRenderCommandQueue, BEAM_TEXTURE, tickProgress, 1.0F, worldTime, yOffset, maxY, color, 0.2F * scale, 0.25F * scale);
+        renderBeam(matrices, orderedRenderCommandQueue, BEAM_TEXTURE, tickProgress, 1.0F, worldTime, yOffset, maxY, color, 0.2F * scale, 0.25F * scale);
     }
 
     public static void renderBeam(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         Identifier textureId,
         float tickProgress,
         float heightScale,
@@ -103,7 +105,7 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
         float s = 1.0F;
         float t = -1.0F + h;
         float u = maxY * heightScale * (0.5F / innerRadius) + t;
-        entityRenderCommandQueue.method_73483(
+        orderedRenderCommandQueue.submitCustom(
             matrixStack,
             RenderLayer.getBeaconBeam(textureId, false),
             (entry, vertexConsumer) -> renderBeamLayer(entry, vertexConsumer, color, yOffset, i, 0.0F, k, l, 0.0F, n, 0.0F, 0.0F, q, 0.0F, 1.0F, u, t)
@@ -121,7 +123,7 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
         s = 1.0F;
         t = -1.0F + h;
         u = maxY * heightScale + t;
-        entityRenderCommandQueue.method_73483(
+        orderedRenderCommandQueue.submitCustom(
             matrixStack,
             RenderLayer.getBeaconBeam(textureId, true),
             (entry, vertexConsumer) -> renderBeamLayer(

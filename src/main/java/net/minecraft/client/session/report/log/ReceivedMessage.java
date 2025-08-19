@@ -74,7 +74,7 @@ public interface ReceivedMessage extends ChatLogEntry {
     record ChatMessage(GameProfile profile, SignedMessage message, MessageTrustStatus trustStatus) implements ReceivedMessage {
         public static final MapCodec<ReceivedMessage.ChatMessage> CHAT_MESSAGE_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    Codecs.field_62069.fieldOf("profile").forGetter(ReceivedMessage.ChatMessage::profile),
+                    Codecs.GAME_PROFILE_CODEC.fieldOf("profile").forGetter(ReceivedMessage.ChatMessage::profile),
                     SignedMessage.CODEC.forGetter(ReceivedMessage.ChatMessage::message),
                     MessageTrustStatus.CODEC.optionalFieldOf("trust_level", MessageTrustStatus.SECURE).forGetter(ReceivedMessage.ChatMessage::trustStatus)
                 )

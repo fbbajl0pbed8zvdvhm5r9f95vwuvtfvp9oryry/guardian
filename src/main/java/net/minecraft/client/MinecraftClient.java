@@ -46,9 +46,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11755;
-import net.minecraft.class_11784;
-import net.minecraft.class_11786;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -93,6 +90,7 @@ import net.minecraft.client.network.ClientLoginNetworkHandler;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
+import net.minecraft.client.network.ClientPlayerProfileResolver;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.network.SocialInteractionsManager;
 import net.minecraft.client.network.message.MessageHandler;
@@ -149,6 +147,7 @@ import net.minecraft.client.sound.MusicTracker;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.MapTextureManager;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.PlayerSkinProvider;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.TextureManager;
@@ -196,6 +195,7 @@ import net.minecraft.resource.ResourcePackSource;
 import net.minecraft.resource.ResourceReload;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.GameProfileResolver;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.SaveLoader;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -390,8 +390,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final ProfileKeys profileKeys;
     private final RealmsPeriodicCheckers realmsPeriodicCheckers;
     private final QuickPlayLogger quickPlayLogger;
-    private final ApiServices field_62106;
-    private final class_11786 field_62107;
+    private final ApiServices apiServices;
+    private final PlayerSkinCache playerSkinCache;
     @Nullable
     public ClientPlayerInteractionManager interactionManager;
     /**
@@ -503,12 +503,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         YggdrasilAuthenticationService yggdrasilAuthenticationService = this.offlineDeveloperMode
             ? YggdrasilAuthenticationService.createOffline(this.networkProxy)
             : new YggdrasilAuthenticationService(this.networkProxy);
-        this.field_62106 = ApiServices.create(yggdrasilAuthenticationService, this.runDirectory);
+        this.apiServices = ApiServices.create(yggdrasilAuthenticationService, this.runDirectory);
         this.session = args.network.session;
         this.gameProfileFuture = this.offlineDeveloperMode
             ? CompletableFuture.completedFuture(null)
             : CompletableFuture.supplyAsync(
-                () -> this.field_62106.sessionService().fetchProfile(this.session.getUuidOrNull(), true), Util.getDownloadWorkerExecutor()
+                () -> this.apiServices.sessionService().fetchProfile(this.session.getUuidOrNull(), true), Util.getDownloadWorkerExecutor()
             );
         this.userApiService = this.createUserApiService(yggdrasilAuthenticationService, args);
         this.userPropertiesFuture = CompletableFuture.supplyAsync(() -> {
@@ -598,7 +598,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.textureManager);
         this.shaderLoader = new ShaderLoader(this.textureManager, this::onShaderResourceReloadFailure);
         this.resourceManager.registerReloader(this.shaderLoader);
-        this.skinProvider = new PlayerSkinProvider(file.toPath().resolve("skins"), this.field_62106, this);
+        this.skinProvider = new PlayerSkinProvider(file.toPath().resolve("skins"), this.apiServices, this);
         this.levelStorage = new LevelStorage(path.resolve("saves"), path.resolve("backups"), this.symlinkFinder, this.dataFixer);
         this.commandHistoryManager = new CommandHistoryManager(path);
         this.musicTracker = new MusicTracker(this);
@@ -620,9 +620,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         RenderSystem.setupDefaultState();
         this.window.setPhase("Post startup");
         this.blockColors = BlockColors.create();
-        class_11755 lvt9 = new class_11784(this, this.field_62106.profileResolver());
-        this.field_62107 = new class_11786(this.skinProvider, lvt9);
-        this.bakedModelManager = new BakedModelManager(this.blockColors, this.atlasManager, this.field_62107);
+        GameProfileResolver gameProfileResolver = new ClientPlayerProfileResolver(this, this.apiServices.profileResolver());
+        this.playerSkinCache = new PlayerSkinCache(this.skinProvider, gameProfileResolver);
+        this.bakedModelManager = new BakedModelManager(this.blockColors, this.atlasManager, this.playerSkinCache);
         this.resourceManager.registerReloader(this.bakedModelManager);
         EquipmentModelLoader equipmentModelLoader = new EquipmentModelLoader();
         this.resourceManager.registerReloader(equipmentModelLoader);
@@ -664,7 +664,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.options,
             this.bakedModelManager.getEntityModelsSupplier(),
             equipmentModelLoader,
-            this.field_62107
+            this.playerSkinCache
         );
         this.resourceManager.registerReloader(this.entityRenderManager);
         this.blockEntityRenderManager = new BlockEntityRenderManager(
@@ -675,7 +675,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.itemRenderer,
             this.entityRenderManager,
             this.atlasManager,
-            this.field_62107
+            this.playerSkinCache
         );
         this.resourceManager.registerReloader(this.blockEntityRenderManager);
         this.particleManager = new ParticleManager(this.world);
@@ -2091,7 +2091,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             session.backupLevelDataFile(saveLoader.combinedDynamicRegistries().getCombinedRegistryManager(), saveLoader.saveProperties());
             ChunkLoadProgress chunkLoadProgress = ChunkLoadProgress.compose(clientChunkLoadProgress, LoggingChunkLoadProgress.withPlayer());
             this.server = MinecraftServer.startServer(
-                thread -> new IntegratedServer(thread, this, session, dataPackManager, saveLoader, this.field_62106, chunkLoadProgress)
+                thread -> new IntegratedServer(thread, this, session, dataPackManager, saveLoader, this.apiServices, chunkLoadProgress)
             );
             clientChunkLoadProgress.setChunkLoadMap(this.server.createChunkLoadMap(i));
             this.integratedServerRunning = true;
@@ -2136,11 +2136,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.setWorld(world);
     }
 
-    public void method_73360(Text text) {
+    public void disconnect(Text reasonText) {
         boolean bl = this.isInSingleplayer();
         ServerInfo serverInfo = this.getCurrentServerEntry();
         if (this.world != null) {
-            this.world.disconnect(text);
+            this.world.disconnect(reasonText);
         }
 
         if (bl) {
@@ -2601,7 +2601,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     }
 
     public ApiServices method_73361() {
-        return this.field_62106;
+        return this.apiServices;
     }
 
     public PlayerSkinProvider getSkinProvider() {
@@ -2881,8 +2881,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.symlinkFinder;
     }
 
-    public class_11786 method_73362() {
-        return this.field_62107;
+    public PlayerSkinCache method_73362() {
+        return this.playerSkinCache;
     }
 
     private float getTargetMillisPerTick(float millis) {

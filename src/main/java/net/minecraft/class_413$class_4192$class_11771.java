@@ -18,15 +18,15 @@ class class_413$class_4192$class_11771 extends class_413$class_4192$class_11770 
     }
 
     @Override
-    public void render(DrawContext context, int index, int y, boolean bl, float f) {
+    public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
         context.drawTextWithShadow(
-            this.field_62149, CustomizeFlatLevelScreen.SuperflatLayersListWidget.LAYER_MATERIAL_TEXT, this.method_73380(), this.method_73382(), Colors.WHITE
+            this.field_62149, CustomizeFlatLevelScreen.SuperflatLayersListWidget.LAYER_MATERIAL_TEXT, this.getContentX(), this.getContentY(), Colors.WHITE
         );
         context.drawTextWithShadow(
             this.field_62149,
             CustomizeFlatLevelScreen.SuperflatLayersListWidget.HEIGHT_TEXT,
-            this.method_73389() - this.field_62149.getWidth(CustomizeFlatLevelScreen.SuperflatLayersListWidget.HEIGHT_TEXT),
-            this.method_73382(),
+            this.getContentRightEnd() - this.field_62149.getWidth(CustomizeFlatLevelScreen.SuperflatLayersListWidget.HEIGHT_TEXT),
+            this.getContentY(),
             Colors.WHITE
         );
     }

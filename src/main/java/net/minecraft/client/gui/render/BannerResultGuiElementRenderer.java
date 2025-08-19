@@ -8,8 +8,8 @@ import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
-import net.minecraft.client.render.entity.command.BatchingEntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.EntityRenderDispatcher;
+import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
+import net.minecraft.client.render.command.RenderDispatcher;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
@@ -31,12 +31,12 @@ public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<Ba
     protected void render(BannerResultGuiElementRenderState bannerResultGuiElementRenderState, MatrixStack matrixStack) {
         MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_FLAT);
         matrixStack.translate(0.0F, 0.25F, 0.0F);
-        EntityRenderDispatcher entityRenderDispatcher = MinecraftClient.getInstance().gameRenderer.getEntityRenderDispatcher();
-        BatchingEntityRenderCommandQueue batchingEntityRenderCommandQueue = entityRenderDispatcher.getQueue();
+        RenderDispatcher renderDispatcher = MinecraftClient.getInstance().gameRenderer.getEntityRenderDispatcher();
+        OrderedRenderCommandQueueImpl orderedRenderCommandQueueImpl = renderDispatcher.getQueue();
         BannerBlockEntityRenderer.renderCanvas(
             this.field_61624,
             matrixStack,
-            batchingEntityRenderCommandQueue,
+            orderedRenderCommandQueueImpl,
             15728880,
             OverlayTexture.DEFAULT_UV,
             bannerResultGuiElementRenderState.flag(),
@@ -45,7 +45,7 @@ public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<Ba
             bannerResultGuiElementRenderState.baseColor(),
             bannerResultGuiElementRenderState.resultBannerPatterns()
         );
-        entityRenderDispatcher.render();
+        renderDispatcher.render();
     }
 
     @Override

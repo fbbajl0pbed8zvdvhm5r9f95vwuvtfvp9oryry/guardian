@@ -630,7 +630,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         List<? extends Selectable> list = this.selectables
             .stream()
             .flatMap(selectable -> selectable.getNarratedParts().stream())
-            .filter(Selectable::isNarratable)
+            .filter(Selectable::isInteractable)
             .sorted(Comparator.comparingInt(Navigable::getNavigationOrder))
             .toList();
         Screen.SelectedElementNarrationData selectedElementNarrationData = findSelectedElementData(list, this.selected);

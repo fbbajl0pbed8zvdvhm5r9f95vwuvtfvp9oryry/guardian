@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LargeTropicalFishEntityModel;
@@ -40,7 +40,7 @@ public class TropicalFishColorFeatureRenderer extends FeatureRenderer<TropicalFi
 
     public void render(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         TropicalFishEntityRenderState tropicalFishEntityRenderState,
         float f,
@@ -67,7 +67,7 @@ public class TropicalFishColorFeatureRenderer extends FeatureRenderer<TropicalFi
             case BETTY -> BETTY_TEXTURE;
             case CLAYFISH -> CLAYFISH_TEXTURE;
         };
-        render(entityModel, identifier, matrixStack, entityRenderCommandQueue, i, tropicalFishEntityRenderState, tropicalFishEntityRenderState.patternColor, 1);
+        render(entityModel, identifier, matrixStack, orderedRenderCommandQueue, i, tropicalFishEntityRenderState, tropicalFishEntityRenderState.patternColor, 1);
     }
 }
 

@@ -3,8 +3,8 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.ParrotEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.ParrotEntityModel;
@@ -24,22 +24,22 @@ public class ShoulderParrotFeatureRenderer extends FeatureRenderer<PlayerEntityR
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
     ) {
         ParrotEntity.Variant variant = playerEntityRenderState.leftShoulderParrotVariant;
         if (variant != null) {
-            this.render(matrixStack, entityRenderCommandQueue, i, playerEntityRenderState, variant, f, g, true);
+            this.render(matrixStack, orderedRenderCommandQueue, i, playerEntityRenderState, variant, f, g, true);
         }
 
         ParrotEntity.Variant variant2 = playerEntityRenderState.rightShoulderParrotVariant;
         if (variant2 != null) {
-            this.render(matrixStack, entityRenderCommandQueue, i, playerEntityRenderState, variant2, f, g, false);
+            this.render(matrixStack, orderedRenderCommandQueue, i, playerEntityRenderState, variant2, f, g, false);
         }
     }
 
     private void render(
         MatrixStack matrices,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int light,
         PlayerEntityRenderState state,
         ParrotEntity.Variant parrotVariant,
@@ -56,7 +56,7 @@ public class ShoulderParrotFeatureRenderer extends FeatureRenderer<PlayerEntityR
         parrotEntityRenderState.limbSwingAmplitude = state.limbSwingAmplitude;
         parrotEntityRenderState.relativeHeadYaw = headYaw;
         parrotEntityRenderState.pitch = headPitch;
-        entityRenderCommandQueue.method_73489(
+        orderedRenderCommandQueue.submitModel(
             this.model,
             parrotEntityRenderState,
             matrices,

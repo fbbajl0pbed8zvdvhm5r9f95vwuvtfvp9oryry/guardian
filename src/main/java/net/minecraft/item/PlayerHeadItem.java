@@ -14,8 +14,8 @@ public class PlayerHeadItem extends VerticallyAttachableBlockItem {
     @Override
     public Text getName(ItemStack stack) {
         ProfileComponent profileComponent = stack.get(DataComponentTypes.PROFILE);
-        return profileComponent != null && profileComponent.method_73317().isPresent()
-            ? Text.translatable(this.translationKey + ".named", profileComponent.method_73317().get())
+        return profileComponent != null && profileComponent.getName().isPresent()
+            ? Text.translatable(this.translationKey + ".named", profileComponent.getName().get())
             : super.getName(stack);
     }
 }

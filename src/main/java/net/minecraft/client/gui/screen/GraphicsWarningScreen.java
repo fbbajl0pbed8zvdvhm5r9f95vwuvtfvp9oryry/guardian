@@ -45,7 +45,7 @@ public class GraphicsWarningScreen extends Screen {
         int i = 5 + this.buttonWidth + 5;
         int j = i * this.choiceButtons.size();
         this.lines = MultilineText.create(this.textRenderer, j, this.message.toArray(new Text[0]));
-        int k = this.lines.count() * 9;
+        int k = this.lines.getLineCount() * 9;
         this.linesY = (int)(this.height / 2.0 - k / 2.0);
         int l = this.linesY + k + 9 * 2;
         int m = (int)(this.width / 2.0 - j / 2.0);
@@ -60,7 +60,7 @@ public class GraphicsWarningScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, this.linesY - 9 * 2, Colors.WHITE);
-        this.lines.method_73212(context, MultilineText.class_11735.CENTER, this.width / 2, this.linesY, 9, true, -1);
+        this.lines.draw(context, MultilineText.Alignment.CENTER, this.width / 2, this.linesY, 9, true, -1);
     }
 
     @Override

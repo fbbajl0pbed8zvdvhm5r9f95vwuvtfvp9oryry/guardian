@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -26,11 +26,11 @@ public class SheepWoolUndercoatFeatureRenderer extends FeatureRenderer<SheepEnti
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, SheepEntityRenderState sheepEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, SheepEntityRenderState sheepEntityRenderState, float f, float g
     ) {
         if (!sheepEntityRenderState.invisible && (sheepEntityRenderState.isJeb() || sheepEntityRenderState.color != DyeColor.WHITE)) {
             EntityModel<SheepEntityRenderState> entityModel = sheepEntityRenderState.baby ? this.babyModel : this.model;
-            render(entityModel, TEXTURE, matrixStack, entityRenderCommandQueue, i, sheepEntityRenderState, sheepEntityRenderState.getRgbColor(), 1);
+            render(entityModel, TEXTURE, matrixStack, orderedRenderCommandQueue, i, sheepEntityRenderState, sheepEntityRenderState.getRgbColor(), 1);
         }
     }
 }

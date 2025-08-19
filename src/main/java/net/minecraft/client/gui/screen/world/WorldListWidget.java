@@ -222,7 +222,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             list.add(worldEntry2);
         }
 
-        this.method_73373(this.children().stream().filter(entry -> !list.contains(entry)).toList());
+        this.removeEntries(this.children().stream().filter(entry -> !list.contains(entry)).toList());
         list.forEach(entry -> {
             if (!this.children().contains(entry)) {
                 this.addEntry(entry);
@@ -302,9 +302,9 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             int i = (this.client.currentScreen.width - this.client.textRenderer.getWidth(LOADING_LIST_TEXT)) / 2;
-            int j = this.method_73382() + (this.method_73384() - 9) / 2;
+            int j = this.getContentY() + (this.getContentHeight() - 9) / 2;
             context.drawTextWithShadow(this.client.textRenderer, LOADING_LIST_TEXT, i, j, Colors.WHITE);
             String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
             int k = (this.client.currentScreen.width - this.client.textRenderer.getWidth(string)) / 2;
@@ -415,76 +415,76 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             int i = this.method_73466();
-            this.field_62206.setPosition(i, this.method_73382() + 1);
-            this.field_62206.render(context, index, y, f);
-            this.field_62207.setPosition(i, this.method_73382() + 9 + 3);
-            this.field_62207.render(context, index, y, f);
-            this.field_62208.setPosition(i, this.method_73382() + 9 + 9 + 3);
-            this.field_62208.render(context, index, y, f);
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, this.icon.getTextureId(), this.method_73380(), this.method_73382(), 0.0F, 0.0F, 32, 32, 32, 32);
-            if (this.field_62205.field_62188 == WorldListWidget.class_11781.SINGLEPLAYER && (this.client.options.getTouchscreen().getValue() || bl)) {
-                context.fill(this.method_73380(), this.method_73382(), this.method_73380() + 32, this.method_73382() + 32, -1601138544);
-                int j = index - this.method_73380();
-                boolean bl2 = j < 32;
-                Identifier identifier = bl2 ? WorldListWidget.JOIN_HIGHLIGHTED_TEXTURE : WorldListWidget.JOIN_TEXTURE;
-                Identifier identifier2 = bl2 ? WorldListWidget.WARNING_HIGHLIGHTED_TEXTURE : WorldListWidget.WARNING_TEXTURE;
-                Identifier identifier3 = bl2 ? WorldListWidget.ERROR_HIGHLIGHTED_TEXTURE : WorldListWidget.ERROR_TEXTURE;
-                Identifier identifier4 = bl2 ? WorldListWidget.MARKED_JOIN_HIGHLIGHTED_TEXTURE : WorldListWidget.MARKED_JOIN_TEXTURE;
+            this.field_62206.setPosition(i, this.getContentY() + 1);
+            this.field_62206.render(context, mouseX, mouseY, deltaTicks);
+            this.field_62207.setPosition(i, this.getContentY() + 9 + 3);
+            this.field_62207.render(context, mouseX, mouseY, deltaTicks);
+            this.field_62208.setPosition(i, this.getContentY() + 9 + 9 + 3);
+            this.field_62208.render(context, mouseX, mouseY, deltaTicks);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, this.icon.getTextureId(), this.getContentX(), this.getContentY(), 0.0F, 0.0F, 32, 32, 32, 32);
+            if (this.field_62205.field_62188 == WorldListWidget.class_11781.SINGLEPLAYER && (this.client.options.getTouchscreen().getValue() || hovered)) {
+                context.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
+                int j = mouseX - this.getContentX();
+                boolean bl = j < 32;
+                Identifier identifier = bl ? WorldListWidget.JOIN_HIGHLIGHTED_TEXTURE : WorldListWidget.JOIN_TEXTURE;
+                Identifier identifier2 = bl ? WorldListWidget.WARNING_HIGHLIGHTED_TEXTURE : WorldListWidget.WARNING_TEXTURE;
+                Identifier identifier3 = bl ? WorldListWidget.ERROR_HIGHLIGHTED_TEXTURE : WorldListWidget.ERROR_TEXTURE;
+                Identifier identifier4 = bl ? WorldListWidget.MARKED_JOIN_HIGHLIGHTED_TEXTURE : WorldListWidget.MARKED_JOIN_TEXTURE;
                 if (this.level instanceof LevelSummary.SymlinkLevelSummary || this.level instanceof LevelSummary.RecoveryWarning) {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.method_73380(), this.method_73382(), 32, 32);
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier4, this.method_73380(), this.method_73382(), 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier4, this.getContentX(), this.getContentY(), 32, 32);
                     return;
                 }
 
                 if (this.level.isLocked()) {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.method_73380(), this.method_73382(), 32, 32);
-                    if (bl2) {
-                        context.drawTooltip(this.client.textRenderer.wrapLines(WorldListWidget.LOCKED_TEXT, 175), index, y);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
+                    if (bl) {
+                        context.drawTooltip(this.client.textRenderer.wrapLines(WorldListWidget.LOCKED_TEXT, 175), mouseX, mouseY);
                     }
                 } else if (this.level.requiresConversion()) {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.method_73380(), this.method_73382(), 32, 32);
-                    if (bl2) {
-                        context.drawTooltip(this.client.textRenderer.wrapLines(WorldListWidget.CONVERSION_TOOLTIP, 175), index, y);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
+                    if (bl) {
+                        context.drawTooltip(this.client.textRenderer.wrapLines(WorldListWidget.CONVERSION_TOOLTIP, 175), mouseX, mouseY);
                     }
                 } else if (!this.level.isVersionAvailable()) {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.method_73380(), this.method_73382(), 32, 32);
-                    if (bl2) {
-                        context.drawTooltip(this.client.textRenderer.wrapLines(WorldListWidget.INCOMPATIBLE_TOOLTIP, 175), index, y);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
+                    if (bl) {
+                        context.drawTooltip(this.client.textRenderer.wrapLines(WorldListWidget.INCOMPATIBLE_TOOLTIP, 175), mouseX, mouseY);
                     }
                 } else if (this.level.shouldPromptBackup()) {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier4, this.method_73380(), this.method_73382(), 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier4, this.getContentX(), this.getContentY(), 32, 32);
                     if (this.level.wouldBeDowngraded()) {
-                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.method_73380(), this.method_73382(), 32, 32);
-                        if (bl2) {
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
+                        if (bl) {
                             context.drawTooltip(
                                 ImmutableList.of(
                                     WorldListWidget.FROM_NEWER_VERSION_FIRST_LINE.asOrderedText(),
                                     WorldListWidget.FROM_NEWER_VERSION_SECOND_LINE.asOrderedText()
                                 ),
-                                index,
-                                y
+                                mouseX,
+                                mouseY
                             );
                         }
                     } else if (!SharedConstants.getGameVersion().stable()) {
-                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, this.method_73380(), this.method_73382(), 32, 32);
-                        if (bl2) {
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, this.getContentX(), this.getContentY(), 32, 32);
+                        if (bl) {
                             context.drawTooltip(
                                 ImmutableList.of(WorldListWidget.SNAPSHOT_FIRST_LINE.asOrderedText(), WorldListWidget.SNAPSHOT_SECOND_LINE.asOrderedText()),
-                                index,
-                                y
+                                mouseX,
+                                mouseY
                             );
                         }
                     }
                 } else {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.method_73380(), this.method_73382(), 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getContentX(), this.getContentY(), 32, 32);
                 }
             }
         }
 
         private int method_73466() {
-            return this.method_73380() + 32 + 3;
+            return this.getContentX() + 32 + 3;
         }
 
         @Override

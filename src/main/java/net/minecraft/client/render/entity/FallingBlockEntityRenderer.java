@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.FallingBlockEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.FallingBlockEntity;
@@ -24,14 +24,16 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
             : fallingBlockEntity.getBlockState() != fallingBlockEntity.getEntityWorld().getBlockState(fallingBlockEntity.getBlockPos());
     }
 
-    public void render(FallingBlockEntityRenderState fallingBlockEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
-        BlockState blockState = fallingBlockEntityRenderState.field_62257.field_62247;
+    public void render(
+        FallingBlockEntityRenderState fallingBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+    ) {
+        BlockState blockState = fallingBlockEntityRenderState.movingBlockRenderState.blockState;
         if (blockState.getRenderType() == BlockRenderType.MODEL) {
             matrixStack.push();
             matrixStack.translate(-0.5, 0.0, -0.5);
-            entityRenderCommandQueue.method_73485(matrixStack, fallingBlockEntityRenderState.field_62257);
+            orderedRenderCommandQueue.submitMovingBlock(matrixStack, fallingBlockEntityRenderState.movingBlockRenderState);
             matrixStack.pop();
-            super.render(fallingBlockEntityRenderState, matrixStack, entityRenderCommandQueue);
+            super.render(fallingBlockEntityRenderState, matrixStack, orderedRenderCommandQueue);
         }
     }
 
@@ -42,11 +44,11 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
     public void updateRenderState(FallingBlockEntity fallingBlockEntity, FallingBlockEntityRenderState fallingBlockEntityRenderState, float f) {
         super.updateRenderState(fallingBlockEntity, fallingBlockEntityRenderState, f);
         BlockPos blockPos = BlockPos.ofFloored(fallingBlockEntity.getX(), fallingBlockEntity.getBoundingBox().maxY, fallingBlockEntity.getZ());
-        fallingBlockEntityRenderState.field_62257.field_62245 = fallingBlockEntity.getFallingBlockPos();
-        fallingBlockEntityRenderState.field_62257.field_62246 = blockPos;
-        fallingBlockEntityRenderState.field_62257.field_62247 = fallingBlockEntity.getBlockState();
-        fallingBlockEntityRenderState.field_62257.field_62248 = fallingBlockEntity.getEntityWorld().getBiome(blockPos);
-        fallingBlockEntityRenderState.field_62257.field_62249 = fallingBlockEntity.getEntityWorld();
+        fallingBlockEntityRenderState.movingBlockRenderState.fallingBlockPos = fallingBlockEntity.getFallingBlockPos();
+        fallingBlockEntityRenderState.movingBlockRenderState.entityBlockPos = blockPos;
+        fallingBlockEntityRenderState.movingBlockRenderState.blockState = fallingBlockEntity.getBlockState();
+        fallingBlockEntityRenderState.movingBlockRenderState.biome = fallingBlockEntity.getEntityWorld().getBiome(blockPos);
+        fallingBlockEntityRenderState.movingBlockRenderState.world = fallingBlockEntity.getEntityWorld();
     }
 }
 

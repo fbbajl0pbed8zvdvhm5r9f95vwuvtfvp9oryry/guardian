@@ -40,7 +40,7 @@ public class NoticeScreen extends Screen {
     protected void init() {
         super.init();
         this.noticeLines = MultilineText.create(this.textRenderer, this.notice, this.width - 50);
-        int i = this.noticeLines.count() * 9;
+        int i = this.noticeLines.getLineCount() * 9;
         int j = MathHelper.clamp(90 + i + 12, this.height / 6 + 96, this.height - 24);
         int k = 150;
         this.addDrawableChild(ButtonWidget.builder(this.buttonText, button -> this.actionHandler.run()).dimensions((this.width - 150) / 2, j, 150, 20).build());
@@ -50,7 +50,7 @@ public class NoticeScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 70, Colors.WHITE);
-        this.noticeLines.method_73212(context, MultilineText.class_11735.CENTER, this.width / 2, 90, 9, true, -1);
+        this.noticeLines.draw(context, MultilineText.Alignment.CENTER, this.width / 2, 90, 9, true, -1);
     }
 
     @Override

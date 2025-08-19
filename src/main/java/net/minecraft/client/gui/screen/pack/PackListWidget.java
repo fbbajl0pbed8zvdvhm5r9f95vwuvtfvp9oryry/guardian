@@ -63,7 +63,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     public void method_73445(Stream<ResourcePackOrganizer.Pack> stream, @Nullable ResourcePackOrganizer.AbstractPack abstractPack) {
         this.clearEntries();
         Text text = Text.empty().append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
-        this.method_73370(new class_521$class_11779(this, this.client.textRenderer, text), (int)(9.0F * 1.5F));
+        this.addEntry(new class_521$class_11779(this, this.client.textRenderer, text), (int)(9.0F * 1.5F));
         this.setSelected(null);
         stream.forEach(pack -> {
             PackListWidget.ResourcePackEntry resourcePackEntry = new PackListWidget.ResourcePackEntry(this.client, this, pack);
@@ -120,24 +120,24 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             ResourcePackCompatibility resourcePackCompatibility = this.pack.getCompatibility();
             if (!resourcePackCompatibility.isCompatible()) {
-                int i = this.method_73380() - 1;
-                int j = this.method_73382() - 1;
-                int k = this.method_73389() + 1;
-                int l = this.method_73386() + 1;
+                int i = this.getContentX() - 1;
+                int j = this.getContentY() - 1;
+                int k = this.getContentRightEnd() + 1;
+                int l = this.getContentBottomEnd() + 1;
                 context.fill(i, j, k, l, -8978432);
             }
 
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, this.pack.getIconId(), this.method_73380(), this.method_73382(), 0.0F, 0.0F, 32, 32, 32, 32);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, this.pack.getIconId(), this.getContentX(), this.getContentY(), 0.0F, 0.0F, 32, 32, 32, 32);
             OrderedText orderedText = this.displayName;
             MultilineText multilineText = this.description;
             if (this.isSelectable()
-                && (this.client.options.getTouchscreen().getValue() || bl || this.widget.getSelectedOrNull() == this && this.widget.isFocused())) {
-                context.fill(this.method_73380(), this.method_73382(), this.method_73380() + 32, this.method_73382() + 32, -1601138544);
-                int m = index - this.method_73380();
-                int n = y - this.method_73382();
+                && (this.client.options.getTouchscreen().getValue() || hovered || this.widget.getSelectedOrNull() == this && this.widget.isFocused())) {
+                context.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
+                int m = mouseX - this.getContentX();
+                int n = mouseY - this.getContentY();
                 if (!this.pack.getCompatibility().isCompatible()) {
                     orderedText = this.incompatibleText;
                     multilineText = this.compatibilityNotificationText;
@@ -146,20 +146,20 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                 if (this.pack.canBeEnabled()) {
                     if (m < 32) {
                         context.drawGuiTexture(
-                            RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_HIGHLIGHTED_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                            RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                         );
                     } else {
-                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_TEXTURE, this.method_73380(), this.method_73382(), 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_TEXTURE, this.getContentX(), this.getContentY(), 32, 32);
                     }
                 } else {
                     if (this.pack.canBeDisabled()) {
                         if (m < 16) {
                             context.drawGuiTexture(
-                                RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_HIGHLIGHTED_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                             );
                         } else {
                             context.drawGuiTexture(
-                                RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                             );
                         }
                     }
@@ -167,31 +167,29 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                     if (this.pack.canMoveTowardStart()) {
                         if (m < 32 && m > 16 && n < 16) {
                             context.drawGuiTexture(
-                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                             );
                         } else {
-                            context.drawGuiTexture(
-                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
-                            );
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_TEXTURE, this.getContentX(), this.getContentY(), 32, 32);
                         }
                     }
 
                     if (this.pack.canMoveTowardEnd()) {
                         if (m < 32 && m > 16 && n > 16) {
                             context.drawGuiTexture(
-                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                             );
                         } else {
                             context.drawGuiTexture(
-                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_TEXTURE, this.method_73380(), this.method_73382(), 32, 32
+                                RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_TEXTURE, this.getContentX(), this.getContentY(), 32, 32
                             );
                         }
                     }
                 }
             }
 
-            context.drawTextWithShadow(this.client.textRenderer, orderedText, this.method_73380() + 32 + 2, this.method_73382() + 1, -1);
-            multilineText.method_73212(context, MultilineText.class_11735.LEFT, this.method_73380() + 32 + 2, this.method_73382() + 12, 10, true, -8355712);
+            context.drawTextWithShadow(this.client.textRenderer, orderedText, this.getContentX() + 32 + 2, this.getContentY() + 1, -1);
+            multilineText.draw(context, MultilineText.Alignment.LEFT, this.getContentX() + 32 + 2, this.getContentY() + 12, 10, true, -8355712);
         }
 
         @Override

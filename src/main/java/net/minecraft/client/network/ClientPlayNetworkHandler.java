@@ -2625,9 +2625,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     @Nullable
-    public PlayerListEntry method_73471(String string) {
+    public PlayerListEntry getCaseInsensitivePlayerInfo(String name) {
         for (PlayerListEntry playerListEntry : this.playerListEntries.values()) {
-            if (playerListEntry.getProfile().getName().equalsIgnoreCase(string)) {
+            if (playerListEntry.getProfile().getName().equalsIgnoreCase(name)) {
                 return playerListEntry;
             }
         }

@@ -3,8 +3,8 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.Deadmau5EarsEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -23,11 +23,11 @@ public class Deadmau5FeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
     ) {
         if ("deadmau5".equals(playerEntityRenderState.name) && !playerEntityRenderState.invisible) {
             int j = LivingEntityRenderer.getOverlay(playerEntityRenderState, 0.0F);
-            entityRenderCommandQueue.method_73489(
+            orderedRenderCommandQueue.submitModel(
                 this.model,
                 playerEntityRenderState,
                 matrixStack,

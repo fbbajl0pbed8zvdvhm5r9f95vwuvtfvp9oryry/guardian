@@ -22,9 +22,9 @@ public final class class_528$class_11782 extends WorldListWidget.Entry {
     }
 
     @Override
-    public void render(DrawContext context, int index, int y, boolean bl, float f) {
-        this.field_62204.setPosition(this.method_73388() - this.field_62204.getWidth() / 2, this.method_73385() - this.field_62204.getHeight() / 2);
-        this.field_62204.render(context, index, y, f);
+    public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        this.field_62204.setPosition(this.getContentMiddleX() - this.field_62204.getWidth() / 2, this.getContentMiddleY() - this.field_62204.getHeight() / 2);
+        this.field_62204.render(context, mouseX, mouseY, deltaTicks);
     }
 }
 

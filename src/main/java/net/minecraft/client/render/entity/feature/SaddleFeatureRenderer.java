@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity.feature;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
@@ -52,7 +52,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
         this(context, equipmentRenderer, layerType, function, entityModel, entityModel2, 0);
     }
 
-    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
         ItemStack itemStack = this.saddleStackGetter.apply(livingEntityRenderState);
         EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
         if (equippableComponent != null && !equippableComponent.assetId().isEmpty()) {
@@ -65,7 +65,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
                     livingEntityRenderState,
                     itemStack,
                     matrixStack,
-                    entityRenderCommandQueue,
+                    orderedRenderCommandQueue,
                     i,
                     null,
                     livingEntityRenderState.outlineColor,

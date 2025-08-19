@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.LightningEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LightningEntity;
@@ -17,7 +17,7 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity, Lig
         super(context);
     }
 
-    public void render(LightningEntityRenderState lightningEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(LightningEntityRenderState lightningEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         float[] fs = new float[8];
         float[] gs = new float[8];
         float f = 0.0F;
@@ -33,7 +33,7 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity, Lig
 
         float h = f;
         float j = g;
-        entityRenderCommandQueue.method_73483(matrixStack, RenderLayer.getLightning(), (entry, vertexConsumer) -> {
+        orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayer.getLightning(), (entry, vertexConsumer) -> {
             Matrix4f matrix4f = entry.getPositionMatrix();
 
             for (int i = 0; i < 4; i++) {

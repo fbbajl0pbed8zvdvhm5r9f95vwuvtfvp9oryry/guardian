@@ -3,17 +3,17 @@ package net.minecraft.client.render.entity.feature;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11786;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.ModelWithHead;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.util.Util;
@@ -25,22 +25,25 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
     private static final float field_53210 = 1.1875F;
     private final HeadFeatureRenderer.HeadTransformation headTransformation;
     private final Function<SkullBlock.SkullType, SkullBlockEntityModel> headModels;
-    private final class_11786 field_62256;
+    private final PlayerSkinCache field_62256;
 
-    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, LoadedEntityModels models, class_11786 lvt3) {
-        this(context, models, lvt3, HeadFeatureRenderer.HeadTransformation.DEFAULT);
+    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, LoadedEntityModels models, PlayerSkinCache playerSkinCache) {
+        this(context, models, playerSkinCache, HeadFeatureRenderer.HeadTransformation.DEFAULT);
     }
 
     public HeadFeatureRenderer(
-        FeatureRendererContext<S, M> context, LoadedEntityModels models, class_11786 lvt3, HeadFeatureRenderer.HeadTransformation headTransformation
+        FeatureRendererContext<S, M> context,
+        LoadedEntityModels models,
+        PlayerSkinCache playerSkinCache,
+        HeadFeatureRenderer.HeadTransformation headTransformation
     ) {
         super(context);
         this.headTransformation = headTransformation;
         this.headModels = Util.memoize(type -> SkullBlockEntityRenderer.getModels(models, type));
-        this.field_62256 = lvt3;
+        this.field_62256 = playerSkinCache;
     }
 
-    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
+    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
         if (!livingEntityRenderState.headItemRenderState.isEmpty() || livingEntityRenderState.wearingSkullType != null) {
             matrixStack.push();
             matrixStack.scale(this.headTransformation.horizontalScale(), 1.0F, this.headTransformation.horizontalScale());
@@ -59,7 +62,7 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
                     180.0F,
                     livingEntityRenderState.headItemAnimationProgress,
                     matrixStack,
-                    entityRenderCommandQueue,
+                    orderedRenderCommandQueue,
                     i,
                     skullBlockEntityModel,
                     renderLayer,
@@ -67,7 +70,8 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
                 );
             } else {
                 translate(matrixStack, this.headTransformation);
-                livingEntityRenderState.headItemRenderState.render(matrixStack, entityRenderCommandQueue, i, OverlayTexture.DEFAULT_UV);
+                livingEntityRenderState.headItemRenderState
+                    .render(matrixStack, orderedRenderCommandQueue, i, OverlayTexture.DEFAULT_UV, livingEntityRenderState.outlineColor);
             }
 
             matrixStack.pop();
@@ -78,7 +82,7 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
         if (skullType == SkullBlock.Type.PLAYER) {
             ProfileComponent profileComponent = livingEntityRenderState.wearingSkullProfile;
             if (profileComponent != null) {
-                return this.field_62256.method_73495(profileComponent).method_73504();
+                return this.field_62256.get(profileComponent).getRenderLayer();
             }
         }
 

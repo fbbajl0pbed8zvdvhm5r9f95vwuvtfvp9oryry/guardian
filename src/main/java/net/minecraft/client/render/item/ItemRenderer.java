@@ -12,7 +12,7 @@ import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumers;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -31,7 +31,7 @@ public class ItemRenderer {
     public static final float field_60154 = 0.5F;
     public static final float field_60155 = 0.75F;
     public static final float field_60156 = 0.0078125F;
-    public static final int field_55295 = -1;
+    public static final int NO_TINT = -1;
     private final ItemModelManager itemModelManager;
     private final ItemRenderState itemRenderState = new ItemRenderState();
 
@@ -131,28 +131,28 @@ public class ItemRenderer {
         }
     }
 
-    public Box method_73248(ItemStack itemStack, ItemDisplayContext itemDisplayContext, @Nullable World world, @Nullable HeldItemContext heldItemContext, int i) {
-        this.itemModelManager.clearAndUpdate(this.itemRenderState, itemStack, itemDisplayContext, world, heldItemContext, i);
+    public Box getBox(ItemStack stack, ItemDisplayContext displayContext, @Nullable World world, @Nullable HeldItemContext heldContext, int seed) {
+        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, heldContext, seed);
         return this.itemRenderState.getModelBoundingBox();
     }
 
-    public void method_73541(
-        @Nullable HeldItemContext heldItemContext,
-        ItemStack itemStack,
-        ItemDisplayContext itemDisplayContext,
-        MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+    public void renderAbove(
+        @Nullable HeldItemContext itemContext,
+        ItemStack stack,
+        ItemDisplayContext displayContext,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         @Nullable World world,
-        int i,
-        int j,
-        int k
+        int light,
+        int overlay,
+        int outline
     ) {
         ItemRenderState itemRenderState = new ItemRenderState();
-        this.itemModelManager.clearAndUpdate(itemRenderState, itemStack, itemDisplayContext, world, heldItemContext, k);
+        this.itemModelManager.clearAndUpdate(itemRenderState, stack, displayContext, world, itemContext, outline);
         Box box = itemRenderState.getModelBoundingBox();
         double d = -box.minY;
-        matrixStack.translate(0.0, d, 0.0);
-        itemRenderState.render(matrixStack, entityRenderCommandQueue, i, j);
+        matrices.translate(0.0, d, 0.0);
+        itemRenderState.render(matrices, orderedRenderCommandQueue, light, overlay, 0);
     }
 }
 

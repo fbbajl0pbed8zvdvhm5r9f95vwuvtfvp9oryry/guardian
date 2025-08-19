@@ -550,7 +550,7 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     public void appendNarrations(NarrationMessageBuilder builder) {
         List<Selectable> list = Lists.newArrayList();
         this.recipesArea.forEachButton(button -> {
-            if (button.isNarratable()) {
+            if (button.isInteractable()) {
                 list.add(button);
             }
         });

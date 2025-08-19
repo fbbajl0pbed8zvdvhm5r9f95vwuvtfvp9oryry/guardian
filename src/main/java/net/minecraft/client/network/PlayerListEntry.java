@@ -37,7 +37,7 @@ public class PlayerListEntry {
     private static Supplier<SkinTextures> texturesSupplier(GameProfile profile) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         boolean bl = !minecraftClient.uuidEquals(profile.getId());
-        return minecraftClient.getSkinProvider().method_73544(profile, bl);
+        return minecraftClient.getSkinProvider().supplySkinTextures(profile, bl);
     }
 
     public GameProfile getProfile() {

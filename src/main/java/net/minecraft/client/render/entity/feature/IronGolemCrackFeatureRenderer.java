@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.IronGolemEntityModel;
 import net.minecraft.client.render.entity.state.IronGolemEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -28,7 +28,7 @@ public class IronGolemCrackFeatureRenderer extends FeatureRenderer<IronGolemEnti
 
     public void render(
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         IronGolemEntityRenderState ironGolemEntityRenderState,
         float f,
@@ -38,7 +38,7 @@ public class IronGolemCrackFeatureRenderer extends FeatureRenderer<IronGolemEnti
             Cracks.CrackLevel crackLevel = ironGolemEntityRenderState.crackLevel;
             if (crackLevel != Cracks.CrackLevel.NONE) {
                 Identifier identifier = CRACK_TEXTURES.get(crackLevel);
-                renderModel(this.getContextModel(), identifier, matrixStack, entityRenderCommandQueue, i, ironGolemEntityRenderState, -1, 1);
+                renderModel(this.getContextModel(), identifier, matrixStack, orderedRenderCommandQueue, i, ironGolemEntityRenderState, -1, 1);
             }
         }
     }

@@ -200,22 +200,22 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            int i = this.method_73380();
-            int j = this.method_73382();
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            int i = this.getContentX();
+            int j = this.getContentY();
             int k = i + 38;
             RealmsUtil.drawPlayerHead(context, i, j, 32, this.mPendingInvite.worldOwnerUuid);
             this.field_62095.setPosition(k, j + 1);
-            this.field_62095.renderWidget(context, index, y, i);
+            this.field_62095.renderWidget(context, mouseX, mouseY, i);
             this.field_62096.setPosition(k, j + 12);
-            this.field_62096.renderWidget(context, index, y, i);
+            this.field_62096.renderWidget(context, mouseX, mouseY, i);
             this.field_62097.setPosition(k, j + 24);
-            this.field_62097.renderWidget(context, index, y, i);
-            int l = j + this.method_73384() / 2 - 10;
-            this.field_62093.setPosition(i + this.method_73387() - 16 - 42, l);
-            this.field_62093.render(context, index, y, f);
-            this.field_62094.setPosition(i + this.method_73387() - 8 - 21, l);
-            this.field_62094.render(context, index, y, f);
+            this.field_62097.renderWidget(context, mouseX, mouseY, i);
+            int l = j + this.getContentHeight() / 2 - 10;
+            this.field_62093.setPosition(i + this.getContentWidth() - 16 - 42, l);
+            this.field_62093.render(context, mouseX, mouseY, deltaTicks);
+            this.field_62094.setPosition(i + this.getContentWidth() - 8 - 21, l);
+            this.field_62094.render(context, mouseX, mouseY, deltaTicks);
         }
 
         private void method_73350(boolean bl) {

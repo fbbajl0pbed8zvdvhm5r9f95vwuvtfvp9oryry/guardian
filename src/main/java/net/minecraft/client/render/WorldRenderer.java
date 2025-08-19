@@ -47,12 +47,12 @@ import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.client.render.chunk.ChunkRenderData;
 import net.minecraft.client.render.chunk.ChunkRendererRegionBuilder;
 import net.minecraft.client.render.chunk.NormalizedRelativePos;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
+import net.minecraft.client.render.command.RenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.EntityRenderStates;
-import net.minecraft.client.render.entity.command.BatchingEntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.EntityRenderDispatcher;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.util.Handle;
@@ -148,8 +148,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private BlockPos lastTranslucencySortCameraPos;
     private int chunkIndex;
     private final EntityRenderStates entityRenderStates;
-    private final BatchingEntityRenderCommandQueue entityRenderCommandQueue;
-    private final EntityRenderDispatcher entityRenderDispatcher;
+    private final OrderedRenderCommandQueueImpl entityRenderCommandQueue;
+    private final RenderDispatcher entityRenderDispatcher;
 
     public WorldRenderer(
         MinecraftClient client,
@@ -157,7 +157,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         BlockEntityRenderManager blockEntityRenderManager,
         BufferBuilderStorage bufferBuilders,
         EntityRenderStates entityRenderStates,
-        EntityRenderDispatcher entityRenderDispatcher
+        RenderDispatcher entityRenderDispatcher
     ) {
         this.client = client;
         this.entityRenderManager = entityRenderManager;
@@ -770,7 +770,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private void pushEntityRenders(MatrixStack matrices, Camera camera, EntityRenderStates renderStates, EntityRenderCommandQueue queue) {
+    private void pushEntityRenders(MatrixStack matrices, Camera camera, EntityRenderStates renderStates, OrderedRenderCommandQueue queue) {
         Vec3d vec3d = camera.getPos();
         double d = vec3d.getX();
         double e = vec3d.getY();
@@ -799,10 +799,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     matrices.push();
                     matrices.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     SortedSet<BlockBreakingInfo> sortedSet = this.blockBreakingProgressions.get(blockPos.asLong());
-                    ModelCommandRenderer.class_11792 record = sortedSet != null && !sortedSet.isEmpty()
-                        ? new ModelCommandRenderer.class_11792(sortedSet.last().getStage(), matrices.peek())
+                    ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand = sortedSet != null && !sortedSet.isEmpty()
+                        ? new ModelCommandRenderer.CrumblingOverlayCommand(sortedSet.last().getStage(), matrices.peek())
                         : null;
-                    this.blockEntityRenderManager.render(blockEntity, f, matrices, record, this.entityRenderCommandQueue);
+                    this.blockEntityRenderManager.render(blockEntity, f, matrices, crumblingOverlayCommand, this.entityRenderCommandQueue);
                     matrices.pop();
                 }
             }

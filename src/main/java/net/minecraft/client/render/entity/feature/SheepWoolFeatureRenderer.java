@@ -3,8 +3,8 @@ package net.minecraft.client.render.entity.feature;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
@@ -27,13 +27,13 @@ public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntityRenderS
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, SheepEntityRenderState sheepEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, SheepEntityRenderState sheepEntityRenderState, float f, float g
     ) {
         if (!sheepEntityRenderState.sheared) {
             EntityModel<SheepEntityRenderState> entityModel = sheepEntityRenderState.baby ? this.babyWoolModel : this.woolModel;
             if (sheepEntityRenderState.invisible) {
                 if (sheepEntityRenderState.hasOutline()) {
-                    entityRenderCommandQueue.method_73490(
+                    orderedRenderCommandQueue.submitModel(
                         entityModel,
                         sheepEntityRenderState,
                         matrixStack,
@@ -47,7 +47,7 @@ public class SheepWoolFeatureRenderer extends FeatureRenderer<SheepEntityRenderS
                     );
                 }
             } else {
-                render(entityModel, TEXTURE, matrixStack, entityRenderCommandQueue, i, sheepEntityRenderState, sheepEntityRenderState.getRgbColor(), 0);
+                render(entityModel, TEXTURE, matrixStack, orderedRenderCommandQueue, i, sheepEntityRenderState, sheepEntityRenderState.getRgbColor(), 0);
             }
         }
     }

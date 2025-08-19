@@ -18,7 +18,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11786;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -66,6 +65,7 @@ import net.minecraft.client.realms.util.RealmsPersistence;
 import net.minecraft.client.realms.util.RealmsServerFilterer;
 import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.sound.SoundEvents;
@@ -911,15 +911,20 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            this.renderStatusIcon(this.server, context, this.method_73389(), this.method_73382(), index, y);
-            RealmsUtil.drawPlayerHead(context, this.method_73380(), this.method_73382(), 32, this.server.ownerUUID);
-            this.drawServerNameAndVersion(context, this.method_73382(), this.method_73380(), this.method_73387(), -8355712, this.server);
-            this.drawDescription(context, this.method_73382(), this.method_73380(), this.method_73387(), this.server);
-            this.drawOwnerOrExpiredText(context, this.method_73382(), this.method_73380(), this.server);
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            this.renderStatusIcon(this.server, context, this.getContentRightEnd(), this.getContentY(), mouseX, mouseY);
+            RealmsUtil.drawPlayerHead(context, this.getContentX(), this.getContentY(), 32, this.server.ownerUUID);
+            this.drawServerNameAndVersion(context, this.getContentY(), this.getContentX(), this.getContentWidth(), -8355712, this.server);
+            this.drawDescription(context, this.getContentY(), this.getContentX(), this.getContentWidth(), this.server);
+            this.drawOwnerOrExpiredText(context, this.getContentY(), this.getContentX(), this.server);
             this.tooltip
                 .render(
-                    context, index, y, bl, this.isFocused(), new ScreenRect(this.method_73380(), this.method_73382(), this.method_73387(), this.method_73384())
+                    context,
+                    mouseX,
+                    mouseY,
+                    hovered,
+                    this.isFocused(),
+                    new ScreenRect(this.getContentX(), this.getContentY(), this.getContentWidth(), this.getContentHeight())
                 );
         }
 
@@ -986,7 +991,7 @@ public class RealmsMainScreen extends RealmsScreen {
         private void addVisitEntries(RealmsNotification.VisitUrl url, RealmsMainScreen mainScreen) {
             Text text = url.getDefaultMessage();
             int i = RealmsMainScreen.this.textRenderer.getWrappedLinesHeight(text, this.getRowWidth());
-            this.method_73370(RealmsMainScreen.this.new VisitUrlNotification(mainScreen, i, text, url), 48 + i);
+            this.addEntry(RealmsMainScreen.this.new VisitUrlNotification(mainScreen, i, text, url), 48 + i);
         }
     }
 
@@ -1010,31 +1015,33 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             if (this.server.state == RealmsServer.State.UNINITIALIZED) {
                 context.drawGuiTexture(
-                    RenderPipelines.GUI_TEXTURED, RealmsMainScreen.NEW_REALM_ICON_TEXTURE, this.method_73380() - 5, this.method_73385() - 10, 40, 20
+                    RenderPipelines.GUI_TEXTURED, RealmsMainScreen.NEW_REALM_ICON_TEXTURE, this.getContentX() - 5, this.getContentMiddleY() - 10, 40, 20
                 );
-                int i = this.method_73385() - 9 / 2;
+                int i = this.getContentMiddleY() - 9 / 2;
                 context.drawTextWithShadow(
-                    RealmsMainScreen.this.textRenderer, RealmsMainScreen.UNINITIALIZED_TEXT, this.method_73380() + 40 - 2, i, RealmsScreen.GREEN
+                    RealmsMainScreen.this.textRenderer, RealmsMainScreen.UNINITIALIZED_TEXT, this.getContentX() + 40 - 2, i, RealmsScreen.GREEN
                 );
             } else {
-                RealmsUtil.drawPlayerHead(context, this.method_73380(), this.method_73382(), 32, this.server.ownerUUID);
-                this.drawServerNameAndVersion(context, this.method_73382(), this.method_73380(), this.method_73387(), -1, this.server);
-                this.drawDescription(context, this.method_73382(), this.method_73380(), this.method_73387(), this.server);
-                this.drawOwnerOrExpiredText(context, this.method_73382(), this.method_73380(), this.server);
-                this.renderStatusIcon(this.server, context, this.method_73389(), this.method_73382(), index, y);
-                boolean bl2 = this.drawPlayers(context, this.method_73382(), this.method_73380(), this.method_73387(), this.method_73384(), index, y, f);
-                if (!bl2) {
+                RealmsUtil.drawPlayerHead(context, this.getContentX(), this.getContentY(), 32, this.server.ownerUUID);
+                this.drawServerNameAndVersion(context, this.getContentY(), this.getContentX(), this.getContentWidth(), -1, this.server);
+                this.drawDescription(context, this.getContentY(), this.getContentX(), this.getContentWidth(), this.server);
+                this.drawOwnerOrExpiredText(context, this.getContentY(), this.getContentX(), this.server);
+                this.renderStatusIcon(this.server, context, this.getContentRightEnd(), this.getContentY(), mouseX, mouseY);
+                boolean bl = this.drawPlayers(
+                    context, this.getContentY(), this.getContentX(), this.getContentWidth(), this.getContentHeight(), mouseX, mouseY, deltaTicks
+                );
+                if (!bl) {
                     this.tooltip
                         .render(
                             context,
-                            index,
-                            y,
-                            bl,
+                            mouseX,
+                            mouseY,
+                            hovered,
                             this.isFocused(),
-                            new ScreenRect(this.method_73380(), this.method_73382(), this.method_73387(), this.method_73384())
+                            new ScreenRect(this.getContentX(), this.getContentY(), this.getContentWidth(), this.getContentHeight())
                         );
                 }
             }
@@ -1048,20 +1055,20 @@ public class RealmsMainScreen extends RealmsScreen {
                 int k = top + height - 9 - 2;
                 int l = 9 * i + 3 * (i - 1);
                 int m = j - l;
-                List<class_11786.class_11787> list2;
+                List<PlayerSkinCache.Entry> list2;
                 if (mouseX >= m && mouseX <= j && mouseY >= k && mouseY <= k + 9) {
                     list2 = new ArrayList<>(i);
                 } else {
                     list2 = null;
                 }
 
-                class_11786 lvt16 = RealmsMainScreen.this.client.method_73362();
+                PlayerSkinCache playerSkinCache = RealmsMainScreen.this.client.method_73362();
 
                 for (ProfileComponent profileComponent : list) {
-                    class_11786.class_11787 lvt19 = lvt16.method_73495(profileComponent);
-                    PlayerSkinDrawer.draw(drawContext, lvt19.method_73503(), m, k, 9);
+                    PlayerSkinCache.Entry entry = playerSkinCache.get(profileComponent);
+                    PlayerSkinDrawer.draw(drawContext, entry.getTextures(), m, k, 9);
                     if (list2 != null) {
-                        list2.add(lvt19);
+                        list2.add(entry);
                     }
                 }
 
@@ -1149,22 +1156,27 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             context.drawGuiTexture(
-                RenderPipelines.GUI_TEXTURED, RealmsMainScreen.NEW_REALM_ICON_TEXTURE, this.method_73380() - 5, this.method_73385() - 10, 40, 20
+                RenderPipelines.GUI_TEXTURED, RealmsMainScreen.NEW_REALM_ICON_TEXTURE, this.getContentX() - 5, this.getContentMiddleY() - 10, 40, 20
             );
-            int i = this.method_73385() - 9 / 2;
-            context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, START_TEXT, this.method_73380() + 40 - 2, i - 5, RealmsScreen.GREEN);
+            int i = this.getContentMiddleY() - 9 / 2;
+            context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, START_TEXT, this.getContentX() + 40 - 2, i - 5, RealmsScreen.GREEN);
             context.drawTextWithShadow(
                 RealmsMainScreen.this.textRenderer,
                 Text.translatable("mco.snapshot.description", Objects.requireNonNullElse(this.server.name, "unknown server")),
-                this.method_73380() + 40 - 2,
+                this.getContentX() + 40 - 2,
                 i + 5,
                 Colors.GRAY
             );
             this.tooltip
                 .render(
-                    context, index, y, bl, this.isFocused(), new ScreenRect(this.method_73380(), this.method_73382(), this.method_73387(), this.method_73384())
+                    context,
+                    mouseX,
+                    mouseY,
+                    hovered,
+                    this.isFocused(),
+                    new ScreenRect(this.getContentX(), this.getContentY(), this.getContentWidth(), this.getContentHeight())
                 );
         }
 
@@ -1279,10 +1291,10 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(DrawContext context, int index, int y, boolean bl, float f) {
-            this.grid.setPosition(this.method_73380(), this.method_73382());
-            this.setWidth(this.method_73387() - 4);
-            this.gridChildren.forEach(clickableWidget -> clickableWidget.render(context, index, y, f));
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            this.grid.setPosition(this.getContentX(), this.getContentY());
+            this.setWidth(this.getContentWidth() - 4);
+            this.gridChildren.forEach(clickableWidget -> clickableWidget.render(context, mouseX, mouseY, deltaTicks));
         }
 
         @Override

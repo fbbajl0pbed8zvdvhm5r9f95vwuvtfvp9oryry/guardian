@@ -44,23 +44,23 @@ class class_447$class_4200$class_11773 extends class_447$class_4200$class_11772 
     }
 
     @Override
-    public void render(DrawContext context, int index, int y, boolean bl, float f) {
-        this.field_62161.setPosition(this.method_73380() + this.field_62154.getIconX(0) - 18, this.method_73382() + 1);
-        this.field_62161.render(context, index, y, f);
-        this.field_62162.setPosition(this.method_73380() + this.field_62154.getIconX(1) - 18, this.method_73382() + 1);
-        this.field_62162.render(context, index, y, f);
-        this.field_62163.setPosition(this.method_73380() + this.field_62154.getIconX(2) - 18, this.method_73382() + 1);
-        this.field_62163.render(context, index, y, f);
-        this.field_62164.setPosition(this.method_73380() + this.field_62154.getIconX(3) - 18, this.method_73382() + 1);
-        this.field_62164.render(context, index, y, f);
-        this.field_62165.setPosition(this.method_73380() + this.field_62154.getIconX(4) - 18, this.method_73382() + 1);
-        this.field_62165.render(context, index, y, f);
-        this.field_62166.setPosition(this.method_73380() + this.field_62154.getIconX(5) - 18, this.method_73382() + 1);
-        this.field_62166.render(context, index, y, f);
+    public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        this.field_62161.setPosition(this.getContentX() + this.field_62154.getIconX(0) - 18, this.getContentY() + 1);
+        this.field_62161.render(context, mouseX, mouseY, deltaTicks);
+        this.field_62162.setPosition(this.getContentX() + this.field_62154.getIconX(1) - 18, this.getContentY() + 1);
+        this.field_62162.render(context, mouseX, mouseY, deltaTicks);
+        this.field_62163.setPosition(this.getContentX() + this.field_62154.getIconX(2) - 18, this.getContentY() + 1);
+        this.field_62163.render(context, mouseX, mouseY, deltaTicks);
+        this.field_62164.setPosition(this.getContentX() + this.field_62154.getIconX(3) - 18, this.getContentY() + 1);
+        this.field_62164.render(context, mouseX, mouseY, deltaTicks);
+        this.field_62165.setPosition(this.getContentX() + this.field_62154.getIconX(4) - 18, this.getContentY() + 1);
+        this.field_62165.render(context, mouseX, mouseY, deltaTicks);
+        this.field_62166.setPosition(this.getContentX() + this.field_62154.getIconX(5) - 18, this.getContentY() + 1);
+        this.field_62166.render(context, mouseX, mouseY, deltaTicks);
         if (this.field_62154.selectedStatType != null) {
             int i = this.field_62154.getIconX(this.field_62154.getHeaderIndex(this.field_62154.selectedStatType)) - 36;
             Identifier identifier = this.field_62154.listOrder == 1 ? StatsScreen.SORT_UP_TEXTURE : StatsScreen.SORT_DOWN_TEXTURE;
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.method_73380() + i, this.method_73382() + 1, 18, 18);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getContentX() + i, this.getContentY() + 1, 18, 18);
         }
     }
 
@@ -92,7 +92,7 @@ class class_447$class_4200$class_11773 extends class_447$class_4200$class_11772 
 
         @Override
         public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-            Identifier identifier = this.textures.get(this.isNarratable(), this.isSelected());
+            Identifier identifier = this.textures.get(this.isInteractable(), this.isSelected());
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.field_62168, this.getX(), this.getY(), this.width, this.height);
         }

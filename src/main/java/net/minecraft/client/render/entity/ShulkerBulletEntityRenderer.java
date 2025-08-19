@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.ShulkerBulletEntityModel;
 import net.minecraft.client.render.entity.state.ShulkerBulletEntityRenderState;
@@ -31,7 +31,7 @@ public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEnt
     }
 
     public void render(
-        ShulkerBulletEntityRenderState shulkerBulletEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue
+        ShulkerBulletEntityRenderState shulkerBulletEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         matrixStack.push();
         float f = shulkerBulletEntityRenderState.age;
@@ -40,7 +40,7 @@ public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEnt
         matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.cos(f * 0.1F) * 180.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(f * 0.15F) * 360.0F));
         matrixStack.scale(-0.5F, -0.5F, 0.5F);
-        entityRenderCommandQueue.method_73489(
+        orderedRenderCommandQueue.submitModel(
             this.model,
             shulkerBulletEntityRenderState,
             matrixStack,
@@ -51,8 +51,8 @@ public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEnt
             null
         );
         matrixStack.scale(1.5F, 1.5F, 1.5F);
-        entityRenderCommandQueue.method_73529(1)
-            .method_73490(
+        orderedRenderCommandQueue.getBatchingQueue(1)
+            .submitModel(
                 this.model,
                 shulkerBulletEntityRenderState,
                 matrixStack,
@@ -65,7 +65,7 @@ public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEnt
                 null
             );
         matrixStack.pop();
-        super.render(shulkerBulletEntityRenderState, matrixStack, entityRenderCommandQueue);
+        super.render(shulkerBulletEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     public ShulkerBulletEntityRenderState createRenderState() {

@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -44,7 +44,7 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntityRenderSt
     }
 
     public void render(
-        MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, WolfEntityRenderState wolfEntityRenderState, float f, float g
+        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, WolfEntityRenderState wolfEntityRenderState, float f, float g
     ) {
         ItemStack itemStack = wolfEntityRenderState.bodyArmor;
         EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
@@ -58,17 +58,17 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntityRenderSt
                     wolfEntityRenderState,
                     itemStack,
                     matrixStack,
-                    entityRenderCommandQueue,
+                    orderedRenderCommandQueue,
                     i,
                     wolfEntityRenderState.outlineColor
                 );
-            this.renderCracks(matrixStack, entityRenderCommandQueue, i, itemStack, wolfEntityModel, wolfEntityRenderState);
+            this.renderCracks(matrixStack, orderedRenderCommandQueue, i, itemStack, wolfEntityModel, wolfEntityRenderState);
         }
     }
 
     private void renderCracks(
         MatrixStack matrices,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int light,
         ItemStack stack,
         Model<WolfEntityRenderState> model,
@@ -77,7 +77,7 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntityRenderSt
         Cracks.CrackLevel crackLevel = Cracks.WOLF_ARMOR.getCrackLevel(stack);
         if (crackLevel != Cracks.CrackLevel.NONE) {
             Identifier identifier = CRACK_TEXTURES.get(crackLevel);
-            entityRenderCommandQueue.method_73489(
+            orderedRenderCommandQueue.submitModel(
                 model,
                 wolfEntityRenderState,
                 matrices,

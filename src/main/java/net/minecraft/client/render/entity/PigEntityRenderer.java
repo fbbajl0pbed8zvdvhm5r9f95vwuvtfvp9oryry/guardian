@@ -5,7 +5,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BabyModelPair;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.feature.SaddleFeatureRenderer;
 import net.minecraft.client.render.entity.model.ColdPigEntityModel;
@@ -52,10 +52,10 @@ public class PigEntityRenderer extends MobEntityRenderer<PigEntity, PigEntityRen
         );
     }
 
-    public void render(PigEntityRenderState pigEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
+    public void render(PigEntityRenderState pigEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         if (pigEntityRenderState.variant != null) {
             this.model = this.modelPairs.get(pigEntityRenderState.variant.modelAndTexture().model()).get(pigEntityRenderState.baby);
-            super.render(pigEntityRenderState, matrixStack, entityRenderCommandQueue);
+            super.render(pigEntityRenderState, matrixStack, orderedRenderCommandQueue);
         }
     }
 

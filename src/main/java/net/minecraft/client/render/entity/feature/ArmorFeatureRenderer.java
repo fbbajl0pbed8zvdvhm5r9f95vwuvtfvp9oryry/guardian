@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.equipment.EquipmentModel;
 import net.minecraft.client.render.entity.equipment.EquipmentRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
@@ -47,15 +47,15 @@ public class ArmorFeatureRenderer<S extends BipedEntityRenderState, M extends Bi
         return component.assetId().isPresent() && component.slot() == slot;
     }
 
-    public void render(MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue, int i, S bipedEntityRenderState, float f, float g) {
-        this.renderArmor(matrixStack, entityRenderCommandQueue, bipedEntityRenderState.equippedChestStack, EquipmentSlot.CHEST, i, bipedEntityRenderState);
-        this.renderArmor(matrixStack, entityRenderCommandQueue, bipedEntityRenderState.equippedLegsStack, EquipmentSlot.LEGS, i, bipedEntityRenderState);
-        this.renderArmor(matrixStack, entityRenderCommandQueue, bipedEntityRenderState.equippedFeetStack, EquipmentSlot.FEET, i, bipedEntityRenderState);
-        this.renderArmor(matrixStack, entityRenderCommandQueue, bipedEntityRenderState.equippedHeadStack, EquipmentSlot.HEAD, i, bipedEntityRenderState);
+    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S bipedEntityRenderState, float f, float g) {
+        this.renderArmor(matrixStack, orderedRenderCommandQueue, bipedEntityRenderState.equippedChestStack, EquipmentSlot.CHEST, i, bipedEntityRenderState);
+        this.renderArmor(matrixStack, orderedRenderCommandQueue, bipedEntityRenderState.equippedLegsStack, EquipmentSlot.LEGS, i, bipedEntityRenderState);
+        this.renderArmor(matrixStack, orderedRenderCommandQueue, bipedEntityRenderState.equippedFeetStack, EquipmentSlot.FEET, i, bipedEntityRenderState);
+        this.renderArmor(matrixStack, orderedRenderCommandQueue, bipedEntityRenderState.equippedHeadStack, EquipmentSlot.HEAD, i, bipedEntityRenderState);
     }
 
     private void renderArmor(
-        MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, ItemStack stack, EquipmentSlot slot, int light, S bipedEntityRenderState
+        MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, ItemStack stack, EquipmentSlot slot, int light, S bipedEntityRenderState
     ) {
         EquippableComponent equippableComponent = stack.get(DataComponentTypes.EQUIPPABLE);
         if (equippableComponent != null && hasModel(equippableComponent, slot)) {
@@ -69,7 +69,7 @@ public class ArmorFeatureRenderer<S extends BipedEntityRenderState, M extends Bi
                     bipedEntityRenderState,
                     stack,
                     matrices,
-                    entityRenderCommandQueue,
+                    orderedRenderCommandQueue,
                     light,
                     bipedEntityRenderState.outlineColor
                 );

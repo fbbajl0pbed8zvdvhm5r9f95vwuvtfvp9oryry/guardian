@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.MapTextureManager;
 import net.minecraft.client.texture.Sprite;
@@ -32,8 +32,8 @@ public class MapRenderer {
         this.textureManager = textureManager;
     }
 
-    public void draw(MapRenderState state, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, boolean bl, int light) {
-        entityRenderCommandQueue.method_73483(matrices, RenderLayer.getText(state.texture), (entry, vertexConsumer) -> {
+    public void draw(MapRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, boolean bl, int light) {
+        queue.submitCustom(matrices, RenderLayer.getText(state.texture), (entry, vertexConsumer) -> {
             vertexConsumer.vertex(entry, 0.0F, 128.0F, -0.01F).color(Colors.WHITE).texture(0.0F, 1.0F).light(light);
             vertexConsumer.vertex(entry, 128.0F, 128.0F, -0.01F).color(Colors.WHITE).texture(1.0F, 1.0F).light(light);
             vertexConsumer.vertex(entry, 128.0F, 0.0F, -0.01F).color(Colors.WHITE).texture(1.0F, 0.0F).light(light);
@@ -51,7 +51,7 @@ public class MapRenderer {
                 Sprite sprite = decoration.sprite;
                 if (sprite != null) {
                     float f = i * -0.001F;
-                    entityRenderCommandQueue.method_73483(matrices, RenderLayer.getText(sprite.getAtlasId()), (entry, vertexConsumer) -> {
+                    queue.submitCustom(matrices, RenderLayer.getText(sprite.getAtlasId()), (entry, vertexConsumer) -> {
                         vertexConsumer.vertex(entry, -1.0F, 1.0F, f).color(Colors.WHITE).texture(sprite.getMinU(), sprite.getMinV()).light(light);
                         vertexConsumer.vertex(entry, 1.0F, 1.0F, f).color(Colors.WHITE).texture(sprite.getMaxU(), sprite.getMinV()).light(light);
                         vertexConsumer.vertex(entry, 1.0F, -1.0F, f).color(Colors.WHITE).texture(sprite.getMaxU(), sprite.getMaxV()).light(light);
@@ -68,8 +68,8 @@ public class MapRenderer {
                     matrices.translate(decoration.x / 2.0F + 64.0F - g * h / 2.0F, decoration.z / 2.0F + 64.0F + 4.0F, -0.025F);
                     matrices.scale(h, h, -1.0F);
                     matrices.translate(0.0F, 0.0F, 0.1F);
-                    entityRenderCommandQueue.method_73529(1)
-                        .method_73478(
+                    queue.getBatchingQueue(1)
+                        .submitText(
                             matrices, 0.0F, 0.0F, decoration.name.asOrderedText(), false, TextRenderer.TextLayerType.NORMAL, light, -1, Integer.MIN_VALUE, 0
                         );
                     matrices.pop();

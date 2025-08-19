@@ -135,7 +135,7 @@ public abstract class PlayerManager {
 
     public void onPlayerConnect(ClientConnection connection, ServerPlayerEntity player, ConnectedClientData clientData) {
         PlayerConfigEntry playerConfigEntry = player.getPlayerConfigEntry();
-        NameToIdCache nameToIdCache = this.server.method_73550().nameToIdCache();
+        NameToIdCache nameToIdCache = this.server.getApiServices().nameToIdCache();
         Optional<PlayerConfigEntry> optional = nameToIdCache.getByUuid(playerConfigEntry.id());
         String string = optional.map(PlayerConfigEntry::name).orElse(playerConfigEntry.name());
         nameToIdCache.add(playerConfigEntry);

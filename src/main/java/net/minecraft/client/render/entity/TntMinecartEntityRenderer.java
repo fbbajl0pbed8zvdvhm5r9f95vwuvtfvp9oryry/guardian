@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.TntMinecartEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
@@ -21,7 +21,7 @@ public class TntMinecartEntityRenderer extends AbstractMinecartEntityRenderer<Tn
         TntMinecartEntityRenderState tntMinecartEntityRenderState,
         BlockState blockState,
         MatrixStack matrixStack,
-        EntityRenderCommandQueue entityRenderCommandQueue,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i
     ) {
         float f = tntMinecartEntityRenderState.fuseTicks;
@@ -34,22 +34,24 @@ public class TntMinecartEntityRenderer extends AbstractMinecartEntityRenderer<Tn
             matrixStack.scale(h, h, h);
         }
 
-        renderFlashingBlock(blockState, matrixStack, entityRenderCommandQueue, i, f > -1.0F && (int)f / 5 % 2 == 0);
+        renderFlashingBlock(blockState, matrixStack, orderedRenderCommandQueue, i, f > -1.0F && (int)f / 5 % 2 == 0, tntMinecartEntityRenderState.outlineColor);
     }
 
     /**
      * Renders a given block state into the given buffers either normally or with a bright white overlay.
      * Used for rendering primed TNT either standalone or as part of a TNT minecart.
      */
-    public static void renderFlashingBlock(BlockState state, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int i, boolean bl) {
-        int j;
+    public static void renderFlashingBlock(
+        BlockState state, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, boolean bl, int j
+    ) {
+        int k;
         if (bl) {
-            j = OverlayTexture.packUv(OverlayTexture.getU(1.0F), 10);
+            k = OverlayTexture.packUv(OverlayTexture.getU(1.0F), 10);
         } else {
-            j = OverlayTexture.DEFAULT_UV;
+            k = OverlayTexture.DEFAULT_UV;
         }
 
-        entityRenderCommandQueue.method_73481(matrices, state, i, j);
+        orderedRenderCommandQueue.submitBlock(matrices, state, i, k, j);
     }
 
     public TntMinecartEntityRenderState createRenderState() {

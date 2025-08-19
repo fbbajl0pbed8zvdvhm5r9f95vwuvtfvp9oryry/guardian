@@ -3,10 +3,10 @@ package net.minecraft.client.gui.tooltip;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11786;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
+import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.util.Colors;
 
@@ -14,7 +14,7 @@ import net.minecraft.util.Colors;
 public class ProfilesTooltipComponent implements TooltipComponent {
     private static final int field_52140 = 10;
     private static final int field_52141 = 2;
-    private final List<class_11786.class_11787> profiles;
+    private final List<PlayerSkinCache.Entry> profiles;
 
     public ProfilesTooltipComponent(ProfilesTooltipComponent.ProfilesData data) {
         this.profiles = data.profiles();
@@ -25,16 +25,16 @@ public class ProfilesTooltipComponent implements TooltipComponent {
         return this.profiles.size() * 12 + 2;
     }
 
-    private static String method_73431(class_11786.class_11787 lvt0) {
-        return lvt0.method_73502().getName();
+    private static String method_73431(PlayerSkinCache.Entry entry) {
+        return entry.getProfile().getName();
     }
 
     @Override
     public int getWidth(TextRenderer textRenderer) {
         int i = 0;
 
-        for (class_11786.class_11787 lvt4 : this.profiles) {
-            int j = textRenderer.getWidth(method_73431(lvt4));
+        for (PlayerSkinCache.Entry entry : this.profiles) {
+            int j = textRenderer.getWidth(method_73431(entry));
             if (j > i) {
                 i = j;
             }
@@ -46,15 +46,15 @@ public class ProfilesTooltipComponent implements TooltipComponent {
     @Override
     public void drawItems(TextRenderer textRenderer, int x, int y, int width, int height, DrawContext context) {
         for (int i = 0; i < this.profiles.size(); i++) {
-            class_11786.class_11787 lvt8 = this.profiles.get(i);
+            PlayerSkinCache.Entry entry = this.profiles.get(i);
             int j = y + 2 + i * 12;
-            PlayerSkinDrawer.draw(context, lvt8.method_73503(), x + 2, j, 10);
-            context.drawTextWithShadow(textRenderer, method_73431(lvt8), x + 10 + 4, j + 2, Colors.WHITE);
+            PlayerSkinDrawer.draw(context, entry.getTextures(), x + 2, j, 10);
+            context.drawTextWithShadow(textRenderer, method_73431(entry), x + 10 + 4, j + 2, Colors.WHITE);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public record ProfilesData(List<class_11786.class_11787> profiles) implements TooltipData {
+    public record ProfilesData(List<PlayerSkinCache.Entry> profiles) implements TooltipData {
     }
 }
 

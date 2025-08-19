@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.MinecartEntityModel;
 import net.minecraft.client.render.entity.state.MinecartEntityRenderState;
@@ -32,8 +32,8 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
         this.model = new MinecartEntityModel(ctx.getPart(layer));
     }
 
-    public void render(S minecartEntityRenderState, MatrixStack matrixStack, EntityRenderCommandQueue entityRenderCommandQueue) {
-        super.render(minecartEntityRenderState, matrixStack, entityRenderCommandQueue);
+    public void render(S minecartEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+        super.render(minecartEntityRenderState, matrixStack, orderedRenderCommandQueue);
         matrixStack.push();
         long l = minecartEntityRenderState.hash;
         float f = (((float)(l >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
@@ -62,12 +62,12 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
             matrixStack.scale(0.75F, 0.75F, 0.75F);
             matrixStack.translate(-0.5F, (minecartEntityRenderState.blockOffset - 8) / 16.0F, 0.5F);
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
-            this.renderBlock(minecartEntityRenderState, blockState, matrixStack, entityRenderCommandQueue, minecartEntityRenderState.light);
+            this.renderBlock(minecartEntityRenderState, blockState, matrixStack, orderedRenderCommandQueue, minecartEntityRenderState.light);
             matrixStack.pop();
         }
 
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        entityRenderCommandQueue.method_73489(
+        orderedRenderCommandQueue.submitModel(
             this.model,
             minecartEntityRenderState,
             matrixStack,
@@ -165,8 +165,8 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
         }
     }
 
-    protected void renderBlock(S state, BlockState blockState, MatrixStack matrices, EntityRenderCommandQueue entityRenderCommandQueue, int light) {
-        entityRenderCommandQueue.method_73481(matrices, blockState, light, OverlayTexture.DEFAULT_UV);
+    protected void renderBlock(S state, BlockState blockState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light) {
+        orderedRenderCommandQueue.submitBlock(matrices, blockState, light, OverlayTexture.DEFAULT_UV, state.outlineColor);
     }
 
     protected Box getBoundingBox(T abstractMinecartEntity) {

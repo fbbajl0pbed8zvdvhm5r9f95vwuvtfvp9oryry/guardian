@@ -44,7 +44,7 @@ public class BackupPromptScreen extends Screen {
     protected void init() {
         super.init();
         this.wrappedText = MultilineText.create(this.textRenderer, this.subtitle, this.width - 50);
-        int i = (this.wrappedText.count() + 1) * 9;
+        int i = (this.wrappedText.getLineCount() + 1) * 9;
         this.eraseCacheCheckbox = CheckboxWidget.builder(Text.translatable("selectWorld.backupEraseCache"), this.textRenderer)
             .pos(this.width / 2 - 155 + 80, 76 + i)
             .build();
@@ -71,7 +71,7 @@ public class BackupPromptScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 50, Colors.WHITE);
-        this.wrappedText.method_73212(context, MultilineText.class_11735.CENTER, this.width / 2, 70, 9, true, -1);
+        this.wrappedText.draw(context, MultilineText.Alignment.CENTER, this.width / 2, 70, 9, true, -1);
     }
 
     @Override

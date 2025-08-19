@@ -42,9 +42,9 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
+import net.minecraft.client.render.command.RenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderStates;
-import net.minecraft.client.render.entity.command.BatchingEntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.EntityRenderDispatcher;
 import net.minecraft.client.render.fog.FogRenderer;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.texture.AtlasManager;
@@ -137,8 +137,8 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private final GuiRenderer guiRenderer;
     private final GuiRenderState guiState;
     private final EntityRenderStates entityRenderStates = new EntityRenderStates();
-    private final BatchingEntityRenderCommandQueue entityRenderCommandQueue;
-    private final EntityRenderDispatcher entityRenderDispatcher;
+    private final OrderedRenderCommandQueueImpl orderedRenderCommandQueue;
+    private final RenderDispatcher entityRenderDispatcher;
     @Nullable
     private Identifier postProcessorId;
     private boolean postProcessorEnabled;
@@ -158,9 +158,9 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.guiState = new GuiRenderState();
         VertexConsumerProvider.Immediate immediate = buffers.getEntityVertexConsumers();
         AtlasManager atlasManager = client.getAtlasManager();
-        this.entityRenderCommandQueue = new BatchingEntityRenderCommandQueue();
-        this.entityRenderDispatcher = new EntityRenderDispatcher(
-            this.entityRenderCommandQueue,
+        this.orderedRenderCommandQueue = new OrderedRenderCommandQueueImpl();
+        this.entityRenderDispatcher = new RenderDispatcher(
+            this.orderedRenderCommandQueue,
             blockRenderManager,
             immediate,
             atlasManager,
@@ -171,7 +171,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.guiRenderer = new GuiRenderer(
             this.guiState,
             immediate,
-            this.entityRenderCommandQueue,
+            this.orderedRenderCommandQueue,
             this.entityRenderDispatcher,
             List.of(
                 new EntityGuiElementRenderer(immediate, client.getEntityRenderDispatcher()),
@@ -199,11 +199,11 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.fogRenderer.close();
     }
 
-    public BatchingEntityRenderCommandQueue getEntityRenderCommandQueue() {
-        return this.entityRenderCommandQueue;
+    public OrderedRenderCommandQueueImpl getEntityRenderCommandQueue() {
+        return this.orderedRenderCommandQueue;
     }
 
-    public EntityRenderDispatcher getEntityRenderDispatcher() {
+    public RenderDispatcher getEntityRenderDispatcher() {
         return this.entityRenderDispatcher;
     }
 
@@ -601,7 +601,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             this.client.inGameHud.renderDeferredSubtitles();
             this.guiRenderer.render(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
             this.guiRenderer.incrementFrame();
-            this.entityRenderCommandQueue.onNextFrame();
+            this.orderedRenderCommandQueue.onNextFrame();
             this.pool.decrementLifespan();
         }
     }
@@ -744,7 +744,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.renderHand(f, bl3, matrix4f3);
         profiler.swap("screen effects");
         VertexConsumerProvider.Immediate immediate = this.buffers.getEntityVertexConsumers();
-        this.overlayRenderer.renderOverlays(bl3, f, this.entityRenderCommandQueue);
+        this.overlayRenderer.renderOverlays(bl3, f, this.orderedRenderCommandQueue);
         this.entityRenderDispatcher.render();
         immediate.draw();
         profiler.pop();

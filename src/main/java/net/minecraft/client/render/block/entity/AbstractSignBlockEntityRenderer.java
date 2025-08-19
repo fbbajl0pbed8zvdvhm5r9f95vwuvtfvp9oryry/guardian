@@ -14,8 +14,8 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.entity.command.EntityRenderCommandQueue;
-import net.minecraft.client.render.entity.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.ModelCommandRenderer;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -60,8 +60,8 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         int i,
         int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         BlockState blockState = signBlockEntity.getCachedState();
         AbstractSignBlock abstractSignBlock = (AbstractSignBlock)blockState.getBlock();
@@ -75,8 +75,8 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
             abstractSignBlock,
             abstractSignBlock.getWoodType(),
             singlePartModel,
-            record,
-            entityRenderCommandQueue
+            crumblingOverlayCommand,
+            orderedRenderCommandQueue
         );
     }
 
@@ -89,17 +89,17 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         AbstractSignBlock abstractSignBlock,
         WoodType woodType,
         Model.SinglePartModel singlePartModel,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         matrices.push();
         this.applyTransforms(matrices, -abstractSignBlock.getRotationDegrees(blockState), blockState);
-        this.renderSign(matrices, i, j, woodType, singlePartModel, record, entityRenderCommandQueue);
+        this.renderSign(matrices, i, j, woodType, singlePartModel, crumblingOverlayCommand, orderedRenderCommandQueue);
         this.renderText(
             blockEntity.getPos(),
             blockEntity.getFrontText(),
             matrices,
-            entityRenderCommandQueue,
+            orderedRenderCommandQueue,
             i,
             blockEntity.getTextLineHeight(),
             blockEntity.getMaxTextWidth(),
@@ -109,7 +109,7 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
             blockEntity.getPos(),
             blockEntity.getBackText(),
             matrices,
-            entityRenderCommandQueue,
+            orderedRenderCommandQueue,
             i,
             blockEntity.getTextLineHeight(),
             blockEntity.getMaxTextWidth(),
@@ -124,29 +124,22 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         int j,
         WoodType woodType,
         Model.SinglePartModel singlePartModel,
-        @Nullable ModelCommandRenderer.class_11792 record,
-        EntityRenderCommandQueue entityRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
     ) {
         matrices.push();
         float f = this.getSignScale();
         matrices.scale(f, -f, -f);
         SpriteIdentifier spriteIdentifier = this.getTextureId(woodType);
         RenderLayer renderLayer = spriteIdentifier.getRenderLayer(singlePartModel::getLayer);
-        entityRenderCommandQueue.method_73490(
-            singlePartModel, Unit.INSTANCE, matrices, renderLayer, i, j, -1, this.field_61778.getSprite(spriteIdentifier), 0, record
+        orderedRenderCommandQueue.submitModel(
+            singlePartModel, Unit.INSTANCE, matrices, renderLayer, i, j, -1, this.field_61778.getSprite(spriteIdentifier), 0, crumblingOverlayCommand
         );
         matrices.pop();
     }
 
     private void renderText(
-        BlockPos pos,
-        SignText text,
-        MatrixStack matrices,
-        EntityRenderCommandQueue entityRenderCommandQueue,
-        int light,
-        int textLineHeight,
-        int maxTextWidth,
-        boolean front
+        BlockPos pos, SignText text, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int textLineHeight, int maxTextWidth, boolean front
     ) {
         matrices.push();
         this.applyTextTransforms(matrices, front, this.getTextOffset());
@@ -172,9 +165,7 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         for (int o = 0; o < 4; o++) {
             OrderedText orderedText = orderedTexts[o];
             float f = -this.textRenderer.getWidth(orderedText) / 2;
-            entityRenderCommandQueue.method_73478(
-                matrices, f, o * textLineHeight - j, orderedText, false, TextRenderer.TextLayerType.POLYGON_OFFSET, l, k, 0, bl ? i : 0
-            );
+            queue.submitText(matrices, f, o * textLineHeight - j, orderedText, false, TextRenderer.TextLayerType.POLYGON_OFFSET, l, k, 0, bl ? i : 0);
         }
 
         matrices.pop();
