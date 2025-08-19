@@ -30,7 +30,7 @@ public class DolphinCarryingItemLayer extends RenderLayer<DolphinRenderState, Do
                 poseStack.translate(0.0F, 1.0F + k * 0.8F, -1.0F + k * 0.2F);
             }
 
-            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, dolphinRenderState.outlineColor);
             poseStack.popPose();
         }
     }

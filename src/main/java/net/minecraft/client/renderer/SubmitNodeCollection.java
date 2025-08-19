@@ -170,9 +170,9 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     }
 
     @Override
-    public void submitBlock(PoseStack poseStack, BlockState blockState, int i, int j) {
+    public void submitBlock(PoseStack poseStack, BlockState blockState, int i, int j, int k) {
         this.wasUsed = true;
-        this.blockSubmits.add(new SubmitNodeStorage.BlockSubmit(poseStack.last().copy(), blockState, i, j));
+        this.blockSubmits.add(new SubmitNodeStorage.BlockSubmit(poseStack.last().copy(), blockState, i, j, k));
         Minecraft.getInstance()
             .getModelManager()
             .specialBlockModelRenderer()
@@ -187,9 +187,9 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     }
 
     @Override
-    public void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel blockStateModel, float f, float g, float h, int i, int j) {
+    public void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel blockStateModel, float f, float g, float h, int i, int j, int k) {
         this.wasUsed = true;
-        this.blockModelSubmits.add(new SubmitNodeStorage.BlockModelSubmit(poseStack.last().copy(), renderType, blockStateModel, f, g, h, i, j));
+        this.blockModelSubmits.add(new SubmitNodeStorage.BlockModelSubmit(poseStack.last().copy(), renderType, blockStateModel, f, g, h, i, j, k));
     }
 
     @Override
@@ -198,13 +198,14 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         ItemDisplayContext itemDisplayContext,
         int i,
         int j,
+        int k,
         int[] is,
         List<BakedQuad> list,
         RenderType renderType,
         ItemStackRenderState.FoilType foilType
     ) {
         this.wasUsed = true;
-        this.itemSubmits.add(new SubmitNodeStorage.ItemSubmit(poseStack.last().copy(), itemDisplayContext, i, j, is, list, renderType, foilType));
+        this.itemSubmits.add(new SubmitNodeStorage.ItemSubmit(poseStack.last().copy(), itemDisplayContext, i, j, k, is, list, renderType, foilType));
     }
 
     @Override

@@ -49,7 +49,7 @@ public class FoxHeldItemLayer extends RenderLayer<FoxRenderState, FoxModel> {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             }
 
-            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, foxRenderState.outlineColor);
             poseStack.popPose();
         }
     }

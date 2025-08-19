@@ -75,7 +75,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             ItemStackRenderState itemStackRenderState = itemClusterRenderState.item;
             float f = (float)aABB.getZsize();
             if (f > 0.0625F) {
-                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
 
                 for (int k = 1; k < j; k++) {
                     poseStack.pushPose();
@@ -83,13 +83,13 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float h = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float l = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     poseStack.translate(g, h, l);
-                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
                     poseStack.popPose();
                 }
             } else {
                 float m = f * 1.5F;
                 poseStack.translate(0.0F, 0.0F, -(m * (j - 1) / 2.0F));
-                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
                 poseStack.translate(0.0F, 0.0F, m);
 
                 for (int n = 1; n < j; n++) {
@@ -97,7 +97,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float o = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float p = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     poseStack.translate(o, p, 0.0F);
-                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
                     poseStack.popPose();
                     poseStack.translate(0.0F, 0.0F, m);
                 }
@@ -115,7 +115,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             ItemStackRenderState itemStackRenderState = itemClusterRenderState.item;
             float f = (float)aABB.getZsize();
             if (f > 0.0625F) {
-                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
 
                 for (int k = 1; k < j; k++) {
                     poseStack.pushPose();
@@ -123,13 +123,13 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float h = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     float l = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
                     poseStack.translate(g, h, l);
-                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
                     poseStack.popPose();
                 }
             } else {
                 float m = f * 1.5F;
                 poseStack.translate(0.0F, 0.0F, -(m * (j - 1) / 2.0F));
-                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
                 poseStack.translate(0.0F, 0.0F, m);
 
                 for (int n = 1; n < j; n++) {
@@ -137,7 +137,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
                     float o = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float p = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     poseStack.translate(o, p, 0.0F);
-                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
                     poseStack.popPose();
                     poseStack.translate(0.0F, 0.0F, m);
                 }

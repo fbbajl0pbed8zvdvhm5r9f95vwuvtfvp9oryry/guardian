@@ -102,17 +102,18 @@ public interface OrderedSubmitNodeCollector {
         int k
     );
 
-    void submitBlock(PoseStack poseStack, BlockState blockState, int i, int j);
+    void submitBlock(PoseStack poseStack, BlockState blockState, int i, int j, int k);
 
     void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState);
 
-    void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel blockStateModel, float f, float g, float h, int i, int j);
+    void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel blockStateModel, float f, float g, float h, int i, int j, int k);
 
     void submitItem(
         PoseStack poseStack,
         ItemDisplayContext itemDisplayContext,
         int i,
         int j,
+        int k,
         int[] is,
         List<BakedQuad> list,
         RenderType renderType,

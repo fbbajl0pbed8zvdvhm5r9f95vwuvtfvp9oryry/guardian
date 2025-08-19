@@ -39,16 +39,14 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
                 && playerRenderState.useItemHand == interactionHand
                 && playerRenderState.attackTime < 1.0E-5F
                 && !playerRenderState.heldOnHead.isEmpty()) {
-                this.renderItemHeldToEye(playerRenderState.heldOnHead, humanoidArm, poseStack, submitNodeCollector, i);
+                this.renderItemHeldToEye(playerRenderState, humanoidArm, poseStack, submitNodeCollector, i);
             } else {
                 super.submitArmWithItem(playerRenderState, itemStackRenderState, humanoidArm, poseStack, submitNodeCollector, i);
             }
         }
     }
 
-    private void renderItemHeldToEye(
-        ItemStackRenderState itemStackRenderState, HumanoidArm humanoidArm, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i
-    ) {
+    private void renderItemHeldToEye(S playerRenderState, HumanoidArm humanoidArm, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i) {
         poseStack.pushPose();
         this.getParentModel().root().translateAndRotate(poseStack);
         ModelPart modelPart = this.getParentModel().getHead();
@@ -59,7 +57,7 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
         CustomHeadLayer.translateToHead(poseStack, CustomHeadLayer.Transforms.DEFAULT);
         boolean bl = humanoidArm == HumanoidArm.LEFT;
         poseStack.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
-        itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
+        playerRenderState.heldOnHead.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, playerRenderState.outlineColor);
         poseStack.popPose();
     }
 }

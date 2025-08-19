@@ -29,7 +29,8 @@ public class FireworkEntityRenderer extends EntityRenderer<FireworkRocketEntity,
             poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         }
 
-        fireworkRocketRenderState.item.submit(poseStack, submitNodeCollector, fireworkRocketRenderState.lightCoords, OverlayTexture.NO_OVERLAY);
+        fireworkRocketRenderState.item
+            .submit(poseStack, submitNodeCollector, fireworkRocketRenderState.lightCoords, OverlayTexture.NO_OVERLAY, fireworkRocketRenderState.outlineColor);
         poseStack.popPose();
         super.submit(fireworkRocketRenderState, poseStack, submitNodeCollector);
     }

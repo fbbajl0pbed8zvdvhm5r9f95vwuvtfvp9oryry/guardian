@@ -36,7 +36,7 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
                 poseStack.mulPose(Axis.YP.rotationDegrees(-48.0F));
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                this.submitMushroomBlock(poseStack, submitNodeCollector, i, bl, blockState, j, blockStateModel);
+                this.submitMushroomBlock(poseStack, submitNodeCollector, i, bl, mushroomCowRenderState.outlineColor, blockState, j, blockStateModel);
                 poseStack.popPose();
                 poseStack.pushPose();
                 poseStack.translate(0.2F, -0.35F, 0.5F);
@@ -45,7 +45,7 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
                 poseStack.mulPose(Axis.YP.rotationDegrees(-48.0F));
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                this.submitMushroomBlock(poseStack, submitNodeCollector, i, bl, blockState, j, blockStateModel);
+                this.submitMushroomBlock(poseStack, submitNodeCollector, i, bl, mushroomCowRenderState.outlineColor, blockState, j, blockStateModel);
                 poseStack.popPose();
                 poseStack.pushPose();
                 this.getParentModel().getHead().translateAndRotate(poseStack);
@@ -53,19 +53,19 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
                 poseStack.mulPose(Axis.YP.rotationDegrees(-78.0F));
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                this.submitMushroomBlock(poseStack, submitNodeCollector, i, bl, blockState, j, blockStateModel);
+                this.submitMushroomBlock(poseStack, submitNodeCollector, i, bl, mushroomCowRenderState.outlineColor, blockState, j, blockStateModel);
                 poseStack.popPose();
             }
         }
     }
 
     private void submitMushroomBlock(
-        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, boolean bl, BlockState blockState, int j, BlockStateModel blockStateModel
+        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, boolean bl, int j, BlockState blockState, int k, BlockStateModel blockStateModel
     ) {
         if (bl) {
-            submitNodeCollector.submitBlockModel(poseStack, RenderType.outline(TextureAtlas.LOCATION_BLOCKS), blockStateModel, 0.0F, 0.0F, 0.0F, i, j);
+            submitNodeCollector.submitBlockModel(poseStack, RenderType.outline(TextureAtlas.LOCATION_BLOCKS), blockStateModel, 0.0F, 0.0F, 0.0F, i, k, j);
         } else {
-            submitNodeCollector.submitBlock(poseStack, blockState, i, j);
+            submitNodeCollector.submitBlock(poseStack, blockState, i, k, j);
         }
     }
 }
