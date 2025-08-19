@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -34,7 +35,7 @@ public class ServerPlayerGameMode {
     private GameType gameModeForPlayer = GameType.DEFAULT_MODE;
     @Nullable
     private GameType previousGameModeForPlayer;
-    private boolean previousFlying;
+    private TriState previousFlying = TriState.DEFAULT;
     private boolean isDestroyingBlock;
     private int destroyProgressStart;
     private BlockPos destroyPos = BlockPos.ZERO;
@@ -54,7 +55,9 @@ public class ServerPlayerGameMode {
             return false;
         }
 
-        this.setGameModeForPlayer(gameType, this.gameModeForPlayer);
+        boolean bl = this.player.getAbilities().flying;
+        this.setGameModeForPlayer(gameType, this.gameModeForPlayer, this.previousFlying);
+        this.previousFlying = bl ? TriState.TRUE : TriState.FALSE;
         this.player.onUpdateAbilities();
         this.level
             .getServer()
@@ -69,12 +72,14 @@ public class ServerPlayerGameMode {
     }
 
     protected void setGameModeForPlayer(GameType gameType, @Nullable GameType gameType2) {
+        this.setGameModeForPlayer(gameType, gameType2, TriState.DEFAULT);
+    }
+
+    protected void setGameModeForPlayer(GameType gameType, @Nullable GameType gameType2, TriState triState) {
         this.previousGameModeForPlayer = gameType2;
         this.gameModeForPlayer = gameType;
         Abilities abilities = this.player.getAbilities();
-        boolean bl = abilities.flying;
-        gameType.updatePlayerAbilities(abilities, this.previousFlying);
-        this.previousFlying = bl;
+        gameType.updatePlayerAbilities(abilities, triState);
     }
 
     public GameType getGameModeForPlayer() {

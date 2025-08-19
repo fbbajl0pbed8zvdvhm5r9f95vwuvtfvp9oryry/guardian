@@ -19,12 +19,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
+import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.IdMap;
@@ -236,21 +236,16 @@ public interface ByteBufCodecs {
             }
         }
     };
-    StreamCodec<ByteBuf, GameProfile> GAME_PROFILE = new StreamCodec<ByteBuf, GameProfile>() {
-        public GameProfile decode(ByteBuf byteBuf) {
-            UUID uUID = UUIDUtil.STREAM_CODEC.decode(byteBuf);
-            String string = Utf8String.read(byteBuf, 16);
-            GameProfile gameProfile = new GameProfile(uUID, string);
-            gameProfile.getProperties().putAll(ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(byteBuf));
-            return gameProfile;
-        }
-
-        public void encode(ByteBuf byteBuf, GameProfile gameProfile) {
-            UUIDUtil.STREAM_CODEC.encode(byteBuf, gameProfile.getId());
-            Utf8String.write(byteBuf, gameProfile.getName(), 16);
-            ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(byteBuf, gameProfile.getProperties());
-        }
-    };
+    StreamCodec<ByteBuf, String> PLAYER_NAME = stringUtf8(16);
+    StreamCodec<ByteBuf, GameProfile> GAME_PROFILE = StreamCodec.composite(
+        UUIDUtil.STREAM_CODEC,
+        GameProfile::getId,
+        PLAYER_NAME,
+        GameProfile::getName,
+        GAME_PROFILE_PROPERTIES,
+        GameProfile::getProperties,
+        Util::createGameProfile
+    );
     StreamCodec<ByteBuf, Integer> RGB_COLOR = new StreamCodec<ByteBuf, Integer>() {
         public Integer decode(ByteBuf byteBuf) {
             return ARGB.color(byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF);

@@ -7,7 +7,6 @@ import com.mojang.authlib.exceptions.ForcedUsernameChangeException;
 import com.mojang.authlib.exceptions.InsufficientPrivilegesException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.exceptions.UserBannedException;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.security.PublicKey;
@@ -161,7 +160,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     @Nullable
     private Component authenticateServer(String string) {
         try {
-            this.getMinecraftSessionService().joinServer(this.minecraft.getUser().getProfileId(), this.minecraft.getUser().getAccessToken(), string);
+            this.minecraft.services().sessionService().joinServer(this.minecraft.getUser().getProfileId(), this.minecraft.getUser().getAccessToken(), string);
             return null;
         } catch (AuthenticationUnavailableException authenticationUnavailableException) {
             return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.serversUnavailable"));
@@ -174,10 +173,6 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         } catch (AuthenticationException authenticationException2) {
             return Component.translatable("disconnect.loginFailedInfo", authenticationException2.getMessage());
         }
-    }
-
-    private MinecraftSessionService getMinecraftSessionService() {
-        return this.minecraft.getMinecraftSessionService();
     }
 
     @Override

@@ -134,8 +134,10 @@ public class DebugOptionsScreen extends Screen {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            guiGraphics.drawCenteredString(DebugOptionsScreen.this.minecraft.font, this.category, k + l / 2, j + 5, -1);
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            guiGraphics.drawCenteredString(
+                DebugOptionsScreen.this.minecraft.font, this.category, this.getContentX() + this.getContentWidth() / 2, this.getContentY() + 5, -1
+            );
         }
 
         @Override
@@ -233,22 +235,24 @@ public class DebugOptionsScreen extends Screen {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            guiGraphics.drawString(DebugOptionsScreen.this.minecraft.font, this.name, k, j + 5, this.isAllowed ? -1 : -8355712);
-            int p = k + l - this.never.getWidth() - this.f3.getWidth() - this.always.getWidth();
-            if (!this.isAllowed && bl && n < p) {
-                guiGraphics.setTooltipForNextFrame(DebugOptionsScreen.NOT_ALLOWED_TOOLTIP, n, o);
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            int k = this.getContentX();
+            int l = this.getContentY();
+            guiGraphics.drawString(DebugOptionsScreen.this.minecraft.font, this.name, k, l + 5, this.isAllowed ? -1 : -8355712);
+            int m = k + this.getContentWidth() - this.never.getWidth() - this.f3.getWidth() - this.always.getWidth();
+            if (!this.isAllowed && bl && i < m) {
+                guiGraphics.setTooltipForNextFrame(DebugOptionsScreen.NOT_ALLOWED_TOOLTIP, i, j);
             }
 
-            this.never.setX(p);
+            this.never.setX(m);
             this.f3.setX(this.never.getX() + this.never.getWidth());
             this.always.setX(this.f3.getX() + this.f3.getWidth());
-            this.always.setY(j);
-            this.f3.setY(j);
-            this.never.setY(j);
-            this.always.render(guiGraphics, n, o, f);
-            this.f3.render(guiGraphics, n, o, f);
-            this.never.render(guiGraphics, n, o, f);
+            this.always.setY(l);
+            this.f3.setY(l);
+            this.never.setY(l);
+            this.always.render(guiGraphics, i, j, f);
+            this.f3.render(guiGraphics, i, j, f);
+            this.never.render(guiGraphics, i, j, f);
         }
 
         @Override

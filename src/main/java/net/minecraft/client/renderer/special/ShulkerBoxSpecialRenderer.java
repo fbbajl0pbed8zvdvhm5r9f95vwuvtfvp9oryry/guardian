@@ -7,8 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
@@ -32,8 +32,8 @@ public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl) {
-        this.shulkerBoxRenderer.render(poseStack, multiBufferSource, i, j, this.orientation, this.openness, this.material);
+    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl) {
+        this.shulkerBoxRenderer.submit(poseStack, submitNodeCollector, i, j, this.orientation, this.openness, null, this.material);
     }
 
     @Override

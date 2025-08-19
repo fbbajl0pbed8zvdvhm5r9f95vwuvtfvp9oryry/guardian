@@ -465,7 +465,7 @@ public abstract class AbstractArrow extends Projectile {
             }
         } else {
             entity.setRemainingFireTicks(j);
-            this.deflect(ProjectileDeflection.REVERSE, entity, this.getOwner(), false);
+            this.deflect(ProjectileDeflection.REVERSE, entity, this.owner, false);
             this.setDeltaMovement(this.getDeltaMovement().scale(0.2));
             if (this.level() instanceof ServerLevel serverLevel3 && this.getDeltaMovement().lengthSqr() < 1.0E-7) {
                 if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
@@ -527,6 +527,7 @@ public abstract class AbstractArrow extends Projectile {
         );
     }
 
+    @Nullable
     @Override
     public ItemStack getWeaponItem() {
         return this.firedFromWeapon;

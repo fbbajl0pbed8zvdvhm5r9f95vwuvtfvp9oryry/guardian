@@ -26,7 +26,7 @@ public class SpinAttackEffectLayer extends RenderLayer<PlayerRenderState, Player
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, PlayerRenderState playerRenderState, float f, float g) {
         if (playerRenderState.isAutoSpinAttack) {
             submitNodeCollector.submitModel(
-                this.model, playerRenderState, poseStack, this.model.renderType(TEXTURE), i, OverlayTexture.NO_OVERLAY, playerRenderState.outlineColor
+                this.model, playerRenderState, poseStack, this.model.renderType(TEXTURE), i, OverlayTexture.NO_OVERLAY, playerRenderState.outlineColor, null
             );
         }
     }

@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public abstract class SpriteIconButton extends Button {
-    protected final ResourceLocation sprite;
+    protected final WidgetSprites sprite;
     protected final int spriteWidth;
     protected final int spriteHeight;
 
@@ -21,14 +21,19 @@ public abstract class SpriteIconButton extends Button {
         Component component,
         int k,
         int l,
-        ResourceLocation resourceLocation,
+        WidgetSprites widgetSprites,
         Button.OnPress onPress,
+        @Nullable Component component2,
         @Nullable Button.CreateNarration createNarration
     ) {
         super(0, 0, i, j, component, onPress, createNarration == null ? DEFAULT_NARRATION : createNarration);
+        if (component2 != null) {
+            this.setTooltip(Tooltip.create(component2));
+        }
+
         this.spriteWidth = k;
         this.spriteHeight = l;
-        this.sprite = resourceLocation;
+        this.sprite = widgetSprites;
     }
 
     public static SpriteIconButton.Builder builder(Component component, Button.OnPress onPress, boolean bl) {
@@ -43,11 +48,13 @@ public abstract class SpriteIconButton extends Button {
         private int width = 150;
         private int height = 20;
         @Nullable
-        private ResourceLocation sprite;
+        private WidgetSprites sprite;
         private int spriteWidth;
         private int spriteHeight;
         @Nullable
-        Button.CreateNarration narration;
+        private Component tooltip;
+        @Nullable
+        private Button.CreateNarration narration;
 
         public Builder(Component component, Button.OnPress onPress, boolean bl) {
             this.message = component;
@@ -67,9 +74,21 @@ public abstract class SpriteIconButton extends Button {
         }
 
         public SpriteIconButton.Builder sprite(ResourceLocation resourceLocation, int i, int j) {
-            this.sprite = resourceLocation;
+            this.sprite = new WidgetSprites(resourceLocation);
             this.spriteWidth = i;
             this.spriteHeight = j;
+            return this;
+        }
+
+        public SpriteIconButton.Builder sprite(WidgetSprites widgetSprites, int i, int j) {
+            this.sprite = widgetSprites;
+            this.spriteWidth = i;
+            this.spriteHeight = j;
+            return this;
+        }
+
+        public SpriteIconButton.Builder withTootip() {
+            this.tooltip = this.message;
             return this;
         }
 
@@ -84,10 +103,10 @@ public abstract class SpriteIconButton extends Button {
             } else {
                 return this.iconOnly
                     ? new SpriteIconButton.CenteredIcon(
-                        this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.narration
+                        this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.tooltip, this.narration
                     )
                     : new SpriteIconButton.TextAndIcon(
-                        this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.narration
+                        this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.tooltip, this.narration
                     );
             }
         }
@@ -101,11 +120,12 @@ public abstract class SpriteIconButton extends Button {
             Component component,
             int k,
             int l,
-            ResourceLocation resourceLocation,
+            WidgetSprites widgetSprites,
             Button.OnPress onPress,
+            @Nullable Component component2,
             @Nullable Button.CreateNarration createNarration
         ) {
-            super(i, j, component, k, l, resourceLocation, onPress, createNarration);
+            super(i, j, component, k, l, widgetSprites, onPress, component2, createNarration);
         }
 
         @Override
@@ -113,7 +133,15 @@ public abstract class SpriteIconButton extends Button {
             super.renderWidget(guiGraphics, i, j, f);
             int k = this.getX() + this.getWidth() / 2 - this.spriteWidth / 2;
             int l = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, k, l, this.spriteWidth, this.spriteHeight, this.alpha);
+            guiGraphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                this.sprite.get(this.isActive(), this.isHoveredOrFocused()),
+                k,
+                l,
+                this.spriteWidth,
+                this.spriteHeight,
+                this.alpha
+            );
         }
 
         @Override
@@ -129,11 +157,12 @@ public abstract class SpriteIconButton extends Button {
             Component component,
             int k,
             int l,
-            ResourceLocation resourceLocation,
+            WidgetSprites widgetSprites,
             Button.OnPress onPress,
+            @Nullable Component component2,
             @Nullable Button.CreateNarration createNarration
         ) {
-            super(i, j, component, k, l, resourceLocation, onPress, createNarration);
+            super(i, j, component, k, l, widgetSprites, onPress, component2, createNarration);
         }
 
         @Override
@@ -141,7 +170,15 @@ public abstract class SpriteIconButton extends Button {
             super.renderWidget(guiGraphics, i, j, f);
             int k = this.getX() + this.getWidth() - this.spriteWidth - 2;
             int l = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, k, l, this.spriteWidth, this.spriteHeight, this.alpha);
+            guiGraphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                this.sprite.get(this.isActive(), this.isHoveredOrFocused()),
+                k,
+                l,
+                this.spriteWidth,
+                this.spriteHeight,
+                this.alpha
+            );
         }
 
         @Override

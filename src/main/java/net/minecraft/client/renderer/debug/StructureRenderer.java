@@ -40,7 +40,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
             for (BoundingBox boundingBox : this.postMainBoxes.get(resourceKey).values()) {
                 if (blockPos.closerThan(boundingBox.getCenter(), 500.0)) {
                     ShapeRenderer.renderLineBox(
-                        poseStack,
+                        poseStack.last(),
                         vertexConsumer,
                         boundingBox.minX() - d,
                         boundingBox.minY() - e,
@@ -67,7 +67,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                 if (blockPos.closerThan(boundingBox2.getCenter(), 500.0)) {
                     if (pieceInfo.isStart()) {
                         ShapeRenderer.renderLineBox(
-                            poseStack,
+                            poseStack.last(),
                             vertexConsumer,
                             boundingBox2.minX() - d,
                             boundingBox2.minY() - e,
@@ -85,7 +85,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                         );
                     } else {
                         ShapeRenderer.renderLineBox(
-                            poseStack,
+                            poseStack.last(),
                             vertexConsumer,
                             boundingBox2.minX() - d,
                             boundingBox2.minY() - e,

@@ -64,6 +64,7 @@ public class WeatheringCopperGolemStatueBlock extends CopperGolemStatueBlock imp
 
             if (this.getAge().equals(WeatheringCopper.WeatherState.UNAFFECTED)) {
                 CopperGolem copperGolem = copperGolemStatueBlockEntity.removeStatue(blockState);
+                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
                 if (copperGolem != null) {
                     level.addFreshEntity(copperGolem);
                     level.removeBlock(blockPos, false);

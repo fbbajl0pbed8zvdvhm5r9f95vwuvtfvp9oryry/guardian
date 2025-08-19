@@ -3,6 +3,7 @@ package net.minecraft.client.gui.spectator.categories;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -34,8 +35,8 @@ public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, Spec
         this.items = collection.stream()
             .filter(playerInfo -> playerInfo.getGameMode() != GameType.SPECTATOR)
             .sorted(PROFILE_ORDER)
-            .map(playerInfo -> new PlayerMenuItem(playerInfo.getProfile()))
-            .toList();
+            .map(PlayerMenuItem::new)
+            .collect(Collectors.toUnmodifiableList());
     }
 
     @Override

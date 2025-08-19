@@ -167,7 +167,7 @@ public abstract class Animal extends AgeableMob {
     public void setInLove(@Nullable Player player) {
         this.inLove = 600;
         if (player instanceof ServerPlayer serverPlayer) {
-            this.loveCause = new EntityReference<>(serverPlayer);
+            this.loveCause = EntityReference.of(serverPlayer);
         }
 
         this.level().broadcastEntityEvent(this, (byte)18);
@@ -183,7 +183,7 @@ public abstract class Animal extends AgeableMob {
 
     @Nullable
     public ServerPlayer getLoveCause() {
-        return EntityReference.get(this.loveCause, this.level()::getPlayerByUUID, ServerPlayer.class);
+        return EntityReference.get(this.loveCause, this.level(), ServerPlayer.class);
     }
 
     public boolean isInLove() {

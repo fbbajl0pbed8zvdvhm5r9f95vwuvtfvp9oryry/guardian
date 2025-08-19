@@ -12,17 +12,20 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
@@ -207,9 +210,18 @@ public class ServerExplosion implements Explosion {
                         g *= s;
                         h *= s;
                         Vec3 vec3 = new Vec3(e, g, h);
-                        entity.push(vec3);
-                        if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                            this.hitPlayers.put(player, vec3);
+                        if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
+                            projectile.deflect(
+                                (projectilex, entityx, randomSource) -> projectilex.push(vec3),
+                                this.damageSource.getDirectEntity(),
+                                EntityReference.of(this.damageSource.getEntity()),
+                                false
+                            );
+                        } else {
+                            entity.push(vec3);
+                            if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
+                                this.hitPlayers.put(player, vec3);
+                            }
                         }
 
                         entity.onExplosionHit(this.source);

@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -15,8 +16,8 @@ import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
 public class FlameFeatureRenderer {
-    public void render(SubmitNodeStorage submitNodeStorage, MultiBufferSource.BufferSource bufferSource, AtlasManager atlasManager) {
-        for (SubmitNodeStorage.FlameSubmit flameSubmit : submitNodeStorage.getFlameSubmits()) {
+    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource, AtlasManager atlasManager) {
+        for (SubmitNodeStorage.FlameSubmit flameSubmit : submitNodeCollection.getFlameSubmits()) {
             this.renderFlame(flameSubmit.pose(), bufferSource, flameSubmit.entityRenderState(), flameSubmit.rotation(), atlasManager);
         }
     }

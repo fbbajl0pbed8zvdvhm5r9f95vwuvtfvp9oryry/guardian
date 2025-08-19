@@ -147,13 +147,21 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         AtlasManager atlasManager = minecraft.getAtlasManager();
         this.submitNodeStorage = new SubmitNodeStorage();
         this.featureRenderDispatcher = new FeatureRenderDispatcher(
-            this.submitNodeStorage, blockRenderDispatcher, bufferSource, atlasManager, renderBuffers.outlineBufferSource(), minecraft.font
+            this.submitNodeStorage,
+            blockRenderDispatcher,
+            bufferSource,
+            atlasManager,
+            renderBuffers.outlineBufferSource(),
+            renderBuffers.crumblingBufferSource(),
+            minecraft.font
         );
         this.guiRenderer = new GuiRenderer(
             this.guiRenderState,
             bufferSource,
+            this.submitNodeStorage,
+            this.featureRenderDispatcher,
             List.of(
-                new GuiEntityRenderer(bufferSource, minecraft.getEntityRenderDispatcher(), this.featureRenderDispatcher),
+                new GuiEntityRenderer(bufferSource, minecraft.getEntityRenderDispatcher()),
                 new GuiSkinRenderer(bufferSource),
                 new GuiBookModelRenderer(bufferSource),
                 new GuiBannerResultRenderer(bufferSource, atlasManager),
@@ -427,6 +435,8 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
     private void renderItemInHand(float f, boolean bl, Matrix4f matrix4f) {
         if (!this.panoramicMode) {
+            this.featureRenderDispatcher.renderAllFeatures();
+            this.renderBuffers.bufferSource().endBatch();
             PoseStack poseStack = new PoseStack();
             poseStack.pushPose();
             poseStack.mulPose(matrix4f.invert(new Matrix4f()));
@@ -446,7 +456,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                     .renderHandsWithItems(
                         f,
                         poseStack,
-                        this.renderBuffers.bufferSource(),
+                        this.minecraft.gameRenderer.getSubmitNodeStorage(),
                         this.minecraft.player,
                         this.minecraft.getEntityRenderDispatcher().getPackedLightCoords(this.minecraft.player, f)
                     );
@@ -717,7 +727,8 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         this.renderItemInHand(f, bl3, matrix4f3);
         profilerFiller.popPush("screen effects");
         MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
-        this.screenEffectRenderer.renderScreenEffect(bl3, f);
+        this.screenEffectRenderer.renderScreenEffect(bl3, f, this.submitNodeStorage);
+        this.featureRenderDispatcher.renderAllFeatures();
         bufferSource.endBatch();
         profilerFiller.pop();
         RenderSystem.setShaderFog(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));

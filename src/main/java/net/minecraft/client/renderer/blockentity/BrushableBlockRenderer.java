@@ -2,11 +2,14 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -17,13 +20,22 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBlockEntity> {
-    private final ItemRenderer itemRenderer;
+    private final ItemModelResolver itemModelResolver;
 
     public BrushableBlockRenderer(BlockEntityRendererProvider.Context context) {
-        this.itemRenderer = context.itemRenderer();
+        this.itemModelResolver = context.itemModelResolver();
     }
 
-    public void render(BrushableBlockEntity brushableBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
+    public void submit(
+        BrushableBlockEntity brushableBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
+    ) {
         if (brushableBlockEntity.getLevel() != null) {
             int k = brushableBlockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
             if (k > 0) {
@@ -45,17 +57,10 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
                             brushableBlockEntity.getBlockState(),
                             brushableBlockEntity.getBlockPos().relative(direction)
                         );
-                        this.itemRenderer
-                            .renderStatic(
-                                itemStack,
-                                ItemDisplayContext.FIXED,
-                                l,
-                                OverlayTexture.NO_OVERLAY,
-                                poseStack,
-                                multiBufferSource,
-                                brushableBlockEntity.getLevel(),
-                                0
-                            );
+                        ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
+                        this.itemModelResolver
+                            .updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.FIXED, brushableBlockEntity.getLevel(), null, 0);
+                        itemStackRenderState.submit(poseStack, submitNodeCollector, l, OverlayTexture.NO_OVERLAY);
                         poseStack.popPose();
                     }
                 }

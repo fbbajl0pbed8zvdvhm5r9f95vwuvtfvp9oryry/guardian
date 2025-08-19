@@ -307,9 +307,9 @@ public class PresetFlatWorldScreen extends Screen {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                this.blitSlot(guiGraphics, k, j, this.preset.displayItem().value());
-                guiGraphics.drawString(PresetFlatWorldScreen.this.font, this.name, k + 18 + 5, j + 6, -1);
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                this.blitSlot(guiGraphics, this.getContentX(), this.getContentY(), this.preset.displayItem().value());
+                guiGraphics.drawString(PresetFlatWorldScreen.this.font, this.name, this.getContentX() + 18 + 5, this.getContentY() + 6, -1);
             }
 
             @Override

@@ -65,7 +65,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private Button playButton;
     @Nullable
     private TabNavigationBar tabNavigationBar;
-    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+    final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
     public RealmsConfigureWorldScreen(
         RealmsMainScreen realmsMainScreen, long l, @Nullable RealmsServer realmsServer, @Nullable PreferredRegionsDto preferredRegionsDto

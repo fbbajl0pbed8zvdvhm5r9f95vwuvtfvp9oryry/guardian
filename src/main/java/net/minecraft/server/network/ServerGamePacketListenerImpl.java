@@ -2045,7 +2045,7 @@ public class ServerGamePacketListenerImpl
                 this.disconnect(ProfilePublicKey.EXPIRED_PROFILE_PUBLIC_KEY);
             } else {
                 try {
-                    SignatureValidator signatureValidator = this.server.getProfileKeySignatureValidator();
+                    SignatureValidator signatureValidator = this.server.services().profileKeySignatureValidator();
                     if (signatureValidator == null) {
                         LOGGER.warn("Ignoring chat session from {} due to missing Services public key", this.player.getGameProfile().getName());
                         return;

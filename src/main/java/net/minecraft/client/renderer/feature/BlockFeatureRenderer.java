@@ -6,11 +6,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.entity.state.FallingBlockRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,20 +20,20 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BlockFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
-    public void render(SubmitNodeStorage submitNodeStorage, MultiBufferSource.BufferSource bufferSource, BlockRenderDispatcher blockRenderDispatcher) {
-        for (SubmitNodeStorage.FallingBlockSubmit fallingBlockSubmit : submitNodeStorage.getFallingBlockSubmits()) {
-            FallingBlockRenderState fallingBlockRenderState = fallingBlockSubmit.fallingBlockRenderState();
-            BlockState blockState = fallingBlockRenderState.blockState;
+    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource, BlockRenderDispatcher blockRenderDispatcher) {
+        for (SubmitNodeStorage.MovingBlockSubmit movingBlockSubmit : submitNodeCollection.getMovingBlockSubmits()) {
+            MovingBlockRenderState movingBlockRenderState = movingBlockSubmit.movingBlockRenderState();
+            BlockState blockState = movingBlockRenderState.blockState;
             List<BlockModelPart> list = blockRenderDispatcher.getBlockModel(blockState)
-                .collectParts(RandomSource.create(blockState.getSeed(fallingBlockRenderState.startBlockPos)));
+                .collectParts(RandomSource.create(blockState.getSeed(movingBlockRenderState.randomSeedPos)));
             PoseStack poseStack = new PoseStack();
-            poseStack.mulPose(fallingBlockSubmit.pose());
+            poseStack.mulPose(movingBlockSubmit.pose());
             blockRenderDispatcher.getModelRenderer()
                 .tesselateBlock(
-                    fallingBlockRenderState,
+                    movingBlockRenderState,
                     list,
                     blockState,
-                    fallingBlockRenderState.blockPos,
+                    movingBlockRenderState.blockPos,
                     poseStack,
                     bufferSource.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockState)),
                     false,
@@ -40,14 +41,14 @@ public class BlockFeatureRenderer {
                 );
         }
 
-        for (SubmitNodeStorage.BlockSubmit blockSubmit : submitNodeStorage.getBlockSubmits()) {
+        for (SubmitNodeStorage.BlockSubmit blockSubmit : submitNodeCollection.getBlockSubmits()) {
             this.poseStack.pushPose();
             this.poseStack.last().set(blockSubmit.pose());
             blockRenderDispatcher.renderSingleBlock(blockSubmit.state(), this.poseStack, bufferSource, blockSubmit.lightCoords(), blockSubmit.overlayCoords());
             this.poseStack.popPose();
         }
 
-        for (SubmitNodeStorage.BlockModelSubmit blockModelSubmit : submitNodeStorage.getBlockModelSubmits()) {
+        for (SubmitNodeStorage.BlockModelSubmit blockModelSubmit : submitNodeCollection.getBlockModelSubmits()) {
             ModelBlockRenderer.renderModel(
                 blockModelSubmit.pose(),
                 bufferSource.getBuffer(blockModelSubmit.renderType()),

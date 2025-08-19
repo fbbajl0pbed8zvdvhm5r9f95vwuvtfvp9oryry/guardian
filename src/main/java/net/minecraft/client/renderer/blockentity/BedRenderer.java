@@ -1,9 +1,9 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
@@ -14,13 +14,15 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Unit;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
@@ -86,7 +88,16 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void render(BedBlockEntity bedBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
+    public void submit(
+        BedBlockEntity bedBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
+    ) {
         Level level = bedBlockEntity.getLevel();
         if (level != null) {
             Material material = Sheets.getBedMaterial(bedBlockEntity.getColor());
@@ -102,31 +113,41 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
                 (levelAccessor, blockPos) -> false
             );
             int k = neighborCombineResult.apply(new BrightnessCombiner<>()).get(i);
-            this.renderPiece(
+            this.submitPiece(
                 poseStack,
-                multiBufferSource,
+                submitNodeCollector,
                 blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headModel : this.footModel,
                 blockState.getValue(BedBlock.FACING),
                 material,
                 k,
                 j,
-                false
+                false,
+                crumblingOverlay
             );
         }
     }
 
-    public void renderInHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Material material) {
-        this.renderPiece(poseStack, multiBufferSource, this.headModel, Direction.SOUTH, material, i, j, false);
-        this.renderPiece(poseStack, multiBufferSource, this.footModel, Direction.SOUTH, material, i, j, true);
+    public void submitSpecial(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, Material material) {
+        this.submitPiece(poseStack, submitNodeCollector, this.headModel, Direction.SOUTH, material, i, j, false, null);
+        this.submitPiece(poseStack, submitNodeCollector, this.footModel, Direction.SOUTH, material, i, j, true, null);
     }
 
-    private void renderPiece(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, Model.Simple simple, Direction direction, Material material, int i, int j, boolean bl
+    private void submitPiece(
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        Model.Simple simple,
+        Direction direction,
+        Material material,
+        int i,
+        int j,
+        boolean bl,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
         poseStack.pushPose();
         preparePose(poseStack, bl, direction);
-        VertexConsumer vertexConsumer = material.buffer(this.materials, multiBufferSource, RenderType::entitySolid);
-        simple.renderToBuffer(poseStack, vertexConsumer, i, j);
+        submitNodeCollector.submitModel(
+            simple, Unit.INSTANCE, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, this.materials.get(material), 0, crumblingOverlay
+        );
         poseStack.popPose();
     }
 

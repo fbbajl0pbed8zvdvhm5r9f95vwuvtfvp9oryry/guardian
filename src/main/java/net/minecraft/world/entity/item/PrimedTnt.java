@@ -71,7 +71,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         this.xo = d;
         this.yo = e;
         this.zo = f;
-        this.owner = livingEntity != null ? new EntityReference<>(livingEntity) : null;
+        this.owner = EntityReference.of(livingEntity);
     }
 
     @Override
@@ -159,7 +159,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
 
     @Nullable
     public LivingEntity getOwner() {
-        return EntityReference.get(this.owner, this.level(), LivingEntity.class);
+        return EntityReference.getLivingEntity(this.owner, this.level());
     }
 
     @Override

@@ -12,22 +12,23 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
 import net.minecraft.client.gui.font.providers.GlyphProviderDefinition;
 import net.minecraft.client.gui.font.providers.GlyphProviderType;
 import net.minecraft.util.ExtraCodecs;
 
 @Environment(EnvType.CLIENT)
 public class SpaceProvider implements GlyphProvider {
-    private final Int2ObjectMap<GlyphInfo.EmptyStitched> glyphs;
+    private final Int2ObjectMap<EmptyGlyph> glyphs;
 
     public SpaceProvider(Map<Integer, Float> map) {
         this.glyphs = new Int2ObjectOpenHashMap<>(map.size());
-        map.forEach((integer, float_) -> this.glyphs.put(integer.intValue(), () -> float_));
+        map.forEach((integer, float_) -> this.glyphs.put(integer.intValue(), new EmptyGlyph(float_)));
     }
 
     @Nullable
     @Override
-    public GlyphInfo.Stitched getGlyph(int i) {
+    public UnbakedGlyph getGlyph(int i) {
         return this.glyphs.get(i);
     }
 

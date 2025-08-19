@@ -106,7 +106,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
                 k,
                 null,
                 livingEntityRenderState.outlineColor,
-                0
+                null
             );
         }
 

@@ -164,38 +164,38 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-        int p = k + 4;
-        int q = j + (m - 24) / 2;
-        int r = p + 24 + 4;
+    public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+        int k = this.getContentX() + 4;
+        int l = this.getContentY() + (this.getContentHeight() - 24) / 2;
+        int m = k + 24 + 4;
         Component component = this.getStatusComponent();
-        int s;
+        int n;
         if (component == CommonComponents.EMPTY) {
-            guiGraphics.fill(k, j, k + l, j + m, BG_FILL);
-            s = j + (m - 9) / 2;
+            guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentRight(), this.getContentBottom(), BG_FILL);
+            n = this.getContentY() + (this.getContentHeight() - 9) / 2;
         } else {
-            guiGraphics.fill(k, j, k + l, j + m, BG_FILL_REMOVED);
-            s = j + (m - (9 + 9)) / 2;
-            guiGraphics.drawString(this.minecraft.font, component, r, s + 12, PLAYER_STATUS_COLOR);
+            guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentRight(), this.getContentBottom(), BG_FILL_REMOVED);
+            n = this.getContentY() + (this.getContentHeight() - (9 + 9)) / 2;
+            guiGraphics.drawString(this.minecraft.font, component, m, n + 12, PLAYER_STATUS_COLOR);
         }
 
-        PlayerFaceRenderer.draw(guiGraphics, this.skinGetter.get(), p, q, 24);
-        guiGraphics.drawString(this.minecraft.font, this.playerName, r, s, PLAYERNAME_COLOR);
+        PlayerFaceRenderer.draw(guiGraphics, this.skinGetter.get(), k, l, 24);
+        guiGraphics.drawString(this.minecraft.font, this.playerName, m, n, PLAYERNAME_COLOR);
         if (this.isRemoved) {
-            guiGraphics.fill(p, q, p + 24, q + 24, SKIN_SHADE);
+            guiGraphics.fill(k, l, k + 24, l + 24, SKIN_SHADE);
         }
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
             float g = this.tooltipHoverTime;
-            this.hideButton.setX(k + (l - this.hideButton.getWidth() - 4) - 20 - 4);
-            this.hideButton.setY(j + (m - this.hideButton.getHeight()) / 2);
-            this.hideButton.render(guiGraphics, n, o, f);
-            this.showButton.setX(k + (l - this.showButton.getWidth() - 4) - 20 - 4);
-            this.showButton.setY(j + (m - this.showButton.getHeight()) / 2);
-            this.showButton.render(guiGraphics, n, o, f);
-            this.reportButton.setX(k + (l - this.showButton.getWidth() - 4));
-            this.reportButton.setY(j + (m - this.showButton.getHeight()) / 2);
-            this.reportButton.render(guiGraphics, n, o, f);
+            this.hideButton.setX(this.getContentX() + (this.getContentWidth() - this.hideButton.getWidth() - 4) - 20 - 4);
+            this.hideButton.setY(this.getContentY() + (this.getContentHeight() - this.hideButton.getHeight()) / 2);
+            this.hideButton.render(guiGraphics, i, j, f);
+            this.showButton.setX(this.getContentX() + (this.getContentWidth() - this.showButton.getWidth() - 4) - 20 - 4);
+            this.showButton.setY(this.getContentY() + (this.getContentHeight() - this.showButton.getHeight()) / 2);
+            this.showButton.render(guiGraphics, i, j, f);
+            this.reportButton.setX(this.getContentX() + (this.getContentWidth() - this.showButton.getWidth() - 4));
+            this.reportButton.setY(this.getContentY() + (this.getContentHeight() - this.showButton.getHeight()) / 2);
+            this.reportButton.render(guiGraphics, i, j, f);
             if (g == this.tooltipHoverTime) {
                 this.tooltipHoverTime = 0.0F;
             }

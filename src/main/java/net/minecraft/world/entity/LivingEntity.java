@@ -590,12 +590,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
     @Nullable
     public LivingEntity getLastHurtByMob() {
-        return EntityReference.get(this.lastHurtByMob, this.level(), LivingEntity.class);
+        return EntityReference.getLivingEntity(this.lastHurtByMob, this.level());
     }
 
     @Nullable
     public Player getLastHurtByPlayer() {
-        return EntityReference.get(this.lastHurtByPlayer, this.level(), Player.class);
+        return EntityReference.getPlayer(this.lastHurtByPlayer, this.level());
     }
 
     @Override
@@ -608,11 +608,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public void setLastHurtByPlayer(Player player, int i) {
-        this.setLastHurtByPlayer(new EntityReference<>(player), i);
+        this.setLastHurtByPlayer(EntityReference.of(player), i);
     }
 
     public void setLastHurtByPlayer(UUID uUID, int i) {
-        this.setLastHurtByPlayer(new EntityReference<>(uUID), i);
+        this.setLastHurtByPlayer(EntityReference.of(uUID), i);
     }
 
     private void setLastHurtByPlayer(EntityReference<Player> entityReference, int i) {
@@ -621,7 +621,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public void setLastHurtByMob(@Nullable LivingEntity livingEntity) {
-        this.lastHurtByMob = livingEntity != null ? new EntityReference<>(livingEntity) : null;
+        this.lastHurtByMob = EntityReference.of(livingEntity);
         this.lastHurtByMobTimestamp = this.tickCount;
     }
 
@@ -1344,7 +1344,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             }
         }
 
-        return EntityReference.get(this.lastHurtByPlayer, this.level(), Player.class);
+        return EntityReference.getPlayer(this.lastHurtByPlayer, this.level());
     }
 
     protected void blockUsingItem(ServerLevel serverLevel, LivingEntity livingEntity) {

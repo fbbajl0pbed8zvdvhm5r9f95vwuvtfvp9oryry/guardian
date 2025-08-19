@@ -103,7 +103,6 @@ public class BlockTypes {
         Registry.register(registry, "fence_gate", FenceGateBlock.CODEC);
         Registry.register(registry, "fire", FireBlock.CODEC);
         Registry.register(registry, "firefly_bush", FireflyBushBlock.CODEC);
-        Registry.register(registry, "fletching_table", FletchingTableBlock.CODEC);
         Registry.register(registry, "flower", FlowerBlock.CODEC);
         Registry.register(registry, "flower_pot", FlowerPotBlock.CODEC);
         Registry.register(registry, "frogspawn", FrogspawnBlock.CODEC);

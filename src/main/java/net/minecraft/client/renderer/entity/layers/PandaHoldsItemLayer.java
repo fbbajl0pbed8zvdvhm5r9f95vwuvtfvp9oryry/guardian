@@ -29,7 +29,7 @@ public class PandaHoldsItemLayer extends RenderLayer<PandaRenderState, PandaMode
 
             poseStack.pushPose();
             poseStack.translate(0.1F, j, h);
-            submitNodeCollector.submitItem(poseStack, itemStackRenderState, i, OverlayTexture.NO_OVERLAY);
+            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
     }

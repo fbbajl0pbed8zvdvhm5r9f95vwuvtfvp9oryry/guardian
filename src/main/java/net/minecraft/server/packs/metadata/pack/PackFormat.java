@@ -308,8 +308,8 @@ public record PackFormat(int major, int minor) implements Comparable<PackFormat>
             if (k < i || k > j) {
                 return "Pack declared support for versions " + i + " to " + j + " but declared main format is " + k;
             } else {
-                return k < 16
-                    ? "Multi-version packs cannot support minimum version of less than 16, since this will leave versions in range unable to load pack."
+                return k < 15
+                    ? "Multi-version packs cannot support minimum version of less than 15, since this will leave versions in range unable to load pack."
                     : null;
             }
         }

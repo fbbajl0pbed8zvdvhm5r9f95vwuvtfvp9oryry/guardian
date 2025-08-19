@@ -67,9 +67,7 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
         rowHelper.addChild(SpacerElement.height(2));
         rowHelper.addChild(new StringWidget(REGION_PREFERENCE_LABEL, realmsConfigureWorldScreen.getFont()));
         EqualSpacingLayout equalSpacingLayout = new EqualSpacingLayout(0, 0, 212, 9, EqualSpacingLayout.Orientation.HORIZONTAL);
-        this.selectedRegionStringWidget = equalSpacingLayout.addChild(
-            new StringWidget(192, 9, Component.empty(), realmsConfigureWorldScreen.getFont()).alignLeft()
-        );
+        this.selectedRegionStringWidget = equalSpacingLayout.addChild(new StringWidget(192, 9, Component.empty(), realmsConfigureWorldScreen.getFont()));
         this.selectedRegionImageWidget = equalSpacingLayout.addChild(ImageWidget.sprite(10, 8, ServiceQuality.UNKNOWN.getIcon()));
         rowHelper.addChild(equalSpacingLayout);
         rowHelper.addChild(

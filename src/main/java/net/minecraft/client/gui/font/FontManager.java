@@ -21,7 +21,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -38,7 +37,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GlyphSource;
-import net.minecraft.client.gui.font.glyphs.BakeableGlyph;
+import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.gui.font.providers.GlyphProviderDefinition;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.AtlasManager;
@@ -324,7 +323,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         @Nullable
         private volatile FontManager.CachedFontProvider.CachedEntry lastEntry;
         @Nullable
-        private volatile BakeableGlyph whiteGlyph;
+        private volatile EffectGlyph whiteGlyph;
 
         CachedFontProvider(final boolean bl) {
             this.nonFishyOnly = bl;
@@ -361,12 +360,14 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         }
 
         @Override
-        public BakeableGlyph whiteGlyph() {
-            if (this.whiteGlyph == null) {
-                this.whiteGlyph = FontManager.this.getFontSetRaw(FontDescription.DEFAULT.id()).whiteGlyph();
+        public EffectGlyph effect() {
+            EffectGlyph effectGlyph = this.whiteGlyph;
+            if (effectGlyph == null) {
+                effectGlyph = FontManager.this.getFontSetRaw(FontDescription.DEFAULT.id()).whiteGlyph();
+                this.whiteGlyph = effectGlyph;
             }
 
-            return Objects.requireNonNull(this.whiteGlyph);
+            return effectGlyph;
         }
 
         @Environment(EnvType.CLIENT)

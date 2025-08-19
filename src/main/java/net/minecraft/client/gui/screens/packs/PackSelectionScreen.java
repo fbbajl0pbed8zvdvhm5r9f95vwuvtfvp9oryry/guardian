@@ -29,7 +29,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
@@ -115,20 +114,18 @@ public class PackSelectionScreen extends Screen {
                 .build()
         );
         this.doneButton = linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).build());
-        this.reload();
         this.layout.visitWidgets(guiEventListener -> {
             AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
         });
         this.repositionElements();
+        this.reload();
     }
 
     @Override
     protected void repositionElements() {
         this.layout.arrangeElements();
-        this.availablePackList.updateSize(200, this.layout);
-        this.availablePackList.setX(this.width / 2 - 15 - 200);
-        this.selectedPackList.updateSize(200, this.layout);
-        this.selectedPackList.setX(this.width / 2 + 15);
+        this.availablePackList.updateSizeAndPosition(200, this.layout.getContentHeight(), this.width / 2 - 15 - 200, this.layout.getHeaderHeight());
+        this.selectedPackList.updateSizeAndPosition(200, this.layout.getContentHeight(), this.width / 2 + 15, this.layout.getHeaderHeight());
     }
 
     @Override
@@ -149,31 +146,10 @@ public class PackSelectionScreen extends Screen {
         }
     }
 
-    private void populateLists() {
-        this.updateList(this.selectedPackList, this.model.getSelected());
-        this.updateList(this.availablePackList, this.model.getUnselected());
+    private void populateLists(@Nullable PackSelectionModel.EntryBase entryBase) {
+        this.selectedPackList.updateList(this.model.getSelected(), entryBase);
+        this.availablePackList.updateList(this.model.getUnselected(), entryBase);
         this.doneButton.active = !this.selectedPackList.children().isEmpty();
-    }
-
-    private void updateList(TransferableSelectionList transferableSelectionList, Stream<PackSelectionModel.Entry> stream) {
-        transferableSelectionList.children().clear();
-        TransferableSelectionList.PackEntry packEntry = transferableSelectionList.getSelected();
-        String string = packEntry == null ? "" : packEntry.getPackId();
-        transferableSelectionList.setSelected(null);
-        stream.forEach(entry -> {
-            TransferableSelectionList.PackEntry packEntryx = new TransferableSelectionList.PackEntry(this.minecraft, transferableSelectionList, entry);
-            transferableSelectionList.children().add(packEntryx);
-            if (entry.getId().equals(string)) {
-                transferableSelectionList.setSelected(packEntryx);
-            }
-        });
-    }
-
-    public void updateFocus(TransferableSelectionList transferableSelectionList) {
-        TransferableSelectionList transferableSelectionList2 = this.selectedPackList == transferableSelectionList
-            ? this.availablePackList
-            : this.selectedPackList;
-        this.changeFocus(ComponentPath.path(transferableSelectionList2.getFirstElement(), transferableSelectionList2, this));
     }
 
     public void clearSelected() {
@@ -183,7 +159,7 @@ public class PackSelectionScreen extends Screen {
 
     private void reload() {
         this.model.findNewPacks();
-        this.populateLists();
+        this.populateLists(null);
         this.ticksToReload = 0L;
         this.packIcons.clear();
     }

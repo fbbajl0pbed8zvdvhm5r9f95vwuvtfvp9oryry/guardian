@@ -2,12 +2,13 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BaseSpawner;
@@ -23,19 +24,28 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
         this.entityRenderer = context.entityRenderer();
     }
 
-    public void render(SpawnerBlockEntity spawnerBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
+    public void submit(
+        SpawnerBlockEntity spawnerBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
+    ) {
         Level level = spawnerBlockEntity.getLevel();
         if (level != null) {
             BaseSpawner baseSpawner = spawnerBlockEntity.getSpawner();
             Entity entity = baseSpawner.getOrCreateDisplayEntity(level, spawnerBlockEntity.getBlockPos());
             if (entity != null) {
-                renderEntityInSpawner(f, poseStack, multiBufferSource, entity, this.entityRenderer, baseSpawner.getoSpin(), baseSpawner.getSpin());
+                submitEntityInSpawner(f, poseStack, submitNodeCollector, entity, this.entityRenderer, baseSpawner.getoSpin(), baseSpawner.getSpin());
             }
         }
     }
 
-    public static void renderEntityInSpawner(
-        float f, PoseStack poseStack, MultiBufferSource multiBufferSource, Entity entity, EntityRenderDispatcher entityRenderDispatcher, double d, double e
+    public static void submitEntityInSpawner(
+        float f, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, Entity entity, EntityRenderDispatcher entityRenderDispatcher, double d, double e
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.0F, 0.5F);
@@ -51,7 +61,7 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
         poseStack.mulPose(Axis.XP.rotationDegrees(-30.0F));
         poseStack.scale(g, g, g);
         EntityRenderState entityRenderState = entityRenderDispatcher.extractEntity(entity, f);
-        entityRenderDispatcher.submit(entityRenderState, 0.0, 0.0, 0.0, poseStack, Minecraft.getInstance().gameRenderer.getSubmitNodeStorage());
+        entityRenderDispatcher.submit(entityRenderState, 0.0, 0.0, 0.0, poseStack, submitNodeCollector);
         poseStack.popPose();
     }
 }

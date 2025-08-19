@@ -50,7 +50,7 @@ public class BlockStateParser {
         (object, object2, object3) -> Component.translatableEscape("argument.block.property.invalid", object, object3, object2)
     );
     public static final Dynamic2CommandExceptionType ERROR_EXPECTED_VALUE = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("argument.block.property.novalue", object, object2)
+        (object, object2) -> Component.translatableEscape("argument.block.property.novalue", object2, object)
     );
     public static final SimpleCommandExceptionType ERROR_EXPECTED_END_OF_PROPERTIES = new SimpleCommandExceptionType(
         Component.translatable("argument.block.property.unclosed")

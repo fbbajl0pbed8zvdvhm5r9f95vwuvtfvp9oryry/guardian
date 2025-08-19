@@ -25,6 +25,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SpecialBlockModelRenderer;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -57,6 +58,7 @@ public class ModelManager implements PreparableReloadListener {
     private Map<ResourceLocation, ItemModel> bakedItemStackModels = Map.of();
     private Map<ResourceLocation, ClientItem.Properties> itemProperties = Map.of();
     private final AtlasManager atlasManager;
+    private final PlayerSkinRenderCache playerSkinRenderCache;
     private final BlockModelShaper blockModelShaper;
     private final BlockColors blockColors;
     private EntityModelSet entityModelSet = EntityModelSet.EMPTY;
@@ -64,9 +66,10 @@ public class ModelManager implements PreparableReloadListener {
     private ModelBakery.MissingModels missingModels;
     private Object2IntMap<BlockState> modelGroups = Object2IntMaps.emptyMap();
 
-    public ModelManager(BlockColors blockColors, AtlasManager atlasManager) {
+    public ModelManager(BlockColors blockColors, AtlasManager atlasManager, PlayerSkinRenderCache playerSkinRenderCache) {
         this.blockColors = blockColors;
         this.atlasManager = atlasManager;
+        this.playerSkinRenderCache = playerSkinRenderCache;
         this.blockModelShaper = new BlockModelShaper(this);
     }
 
@@ -93,7 +96,10 @@ public class ModelManager implements PreparableReloadListener {
         ResourceManager resourceManager = sharedState.resourceManager();
         CompletableFuture<EntityModelSet> completableFuture = CompletableFuture.supplyAsync(EntityModelSet::vanilla, executor);
         CompletableFuture<SpecialBlockModelRenderer> completableFuture2 = completableFuture.thenApplyAsync(
-            entityModelSet -> SpecialBlockModelRenderer.vanilla(new SpecialModelRenderer.BakingContext.Simple(entityModelSet, this.atlasManager)), executor
+            entityModelSet -> SpecialBlockModelRenderer.vanilla(
+                new SpecialModelRenderer.BakingContext.Simple(entityModelSet, this.atlasManager, this.playerSkinRenderCache)
+            ),
+            executor
         );
         CompletableFuture<Map<ResourceLocation, UnbakedModel>> completableFuture3 = loadBlockModels(resourceManager, executor);
         CompletableFuture<BlockStateModelLoader.LoadedModels> completableFuture4 = BlockStateModelLoader.loadBlockStates(resourceManager, executor);
@@ -130,6 +136,7 @@ public class ModelManager implements PreparableReloadListener {
                     ModelBakery modelBakery = new ModelBakery(
                         completableFuture.join(),
                         this.atlasManager,
+                        this.playerSkinRenderCache,
                         completableFuture4.join().models(),
                         completableFuture5.join().contents(),
                         resolvedModels.models(),

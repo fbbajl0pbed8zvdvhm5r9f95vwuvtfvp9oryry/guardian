@@ -14,7 +14,7 @@ import net.minecraft.util.ARGB;
 public class FocusableTextWidget extends MultiLineTextWidget {
     public static final int DEFAULT_PADDING = 4;
     private final boolean alwaysShowBorder;
-    private final boolean fillBackground;
+    private final FocusableTextWidget.BackgroundFill backgroundFill;
     private final int padding;
 
     public FocusableTextWidget(int i, Component component, Font font) {
@@ -22,16 +22,16 @@ public class FocusableTextWidget extends MultiLineTextWidget {
     }
 
     public FocusableTextWidget(int i, Component component, Font font, int j) {
-        this(i, component, font, true, true, j);
+        this(i, component, font, true, FocusableTextWidget.BackgroundFill.ALWAYS, j);
     }
 
-    public FocusableTextWidget(int i, Component component, Font font, boolean bl, boolean bl2, int j) {
+    public FocusableTextWidget(int i, Component component, Font font, boolean bl, FocusableTextWidget.BackgroundFill backgroundFill, int j) {
         super(component, font);
         this.setMaxWidth(i);
         this.setCentered(true);
         this.active = true;
         this.alwaysShowBorder = bl;
-        this.fillBackground = bl2;
+        this.backgroundFill = backgroundFill;
         this.padding = j;
     }
 
@@ -51,8 +51,15 @@ public class FocusableTextWidget extends MultiLineTextWidget {
         int m = this.getWidth() + this.padding * 2;
         int n = this.getHeight() + this.padding * 2;
         int o = ARGB.color(this.alpha, this.alwaysShowBorder ? (this.isFocused() ? -1 : -6250336) : -1);
-        if (this.fillBackground) {
-            guiGraphics.fill(k + 1, l, k + m, l + n, ARGB.color(this.alpha, -16777216));
+        switch (this.backgroundFill) {
+            case ALWAYS:
+                guiGraphics.fill(k + 1, l, k + m, l + n, ARGB.color(this.alpha, -16777216));
+                break;
+            case ON_FOCUS:
+                if (this.isFocused()) {
+                    guiGraphics.fill(k + 1, l, k + m, l + n, ARGB.color(this.alpha, -16777216));
+                }
+            case NEVER:
         }
 
         if (this.isFocused() || this.alwaysShowBorder) {
@@ -64,6 +71,13 @@ public class FocusableTextWidget extends MultiLineTextWidget {
 
     @Override
     public void playDownSound(SoundManager soundManager) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum BackgroundFill {
+        ALWAYS,
+        ON_FOCUS,
+        NEVER;
     }
 }
 

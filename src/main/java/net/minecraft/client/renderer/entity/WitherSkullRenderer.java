@@ -49,7 +49,8 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
             this.model.renderType(this.getTextureLocation(witherSkullRenderState)),
             witherSkullRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            witherSkullRenderState.outlineColor
+            witherSkullRenderState.outlineColor,
+            null
         );
         poseStack.popPose();
         super.submit(witherSkullRenderState, poseStack, submitNodeCollector);

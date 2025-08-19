@@ -13,7 +13,7 @@ public interface OwnableEntity {
 
     @Nullable
     default LivingEntity getOwner() {
-        return EntityReference.get(this.getOwnerReference(), this.level(), LivingEntity.class);
+        return EntityReference.getLivingEntity(this.getOwnerReference(), this.level());
     }
 
     @Nullable

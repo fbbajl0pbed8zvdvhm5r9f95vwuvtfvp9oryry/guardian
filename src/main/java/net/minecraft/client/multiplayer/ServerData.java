@@ -36,6 +36,7 @@ public class ServerData {
     @Nullable
     private byte[] iconBytes;
     private ServerData.Type type;
+    private int acceptedCodeOfConduct;
     private ServerData.State state = ServerData.State.INITIAL;
 
     public ServerData(String string, String string2, ServerData.Type type) {
@@ -50,6 +51,10 @@ public class ServerData {
         compoundTag.putString("ip", this.ip);
         compoundTag.storeNullable("icon", ExtraCodecs.BASE64_STRING, this.iconBytes);
         compoundTag.store(ServerData.ServerPackStatus.FIELD_CODEC, this.packStatus);
+        if (this.acceptedCodeOfConduct != 0) {
+            compoundTag.putInt("acceptedCodeOfConduct", this.acceptedCodeOfConduct);
+        }
+
         return compoundTag;
     }
 
@@ -65,6 +70,7 @@ public class ServerData {
         ServerData serverData = new ServerData(compoundTag.getStringOr("name", ""), compoundTag.getStringOr("ip", ""), ServerData.Type.OTHER);
         serverData.setIconBytes(compoundTag.read("icon", ExtraCodecs.BASE64_STRING).orElse(null));
         serverData.setResourcePackStatus(compoundTag.read(ServerData.ServerPackStatus.FIELD_CODEC).orElse(ServerData.ServerPackStatus.PROMPT));
+        serverData.acceptedCodeOfConduct = compoundTag.getIntOr("acceptedCodeOfConduct", 0);
         return serverData;
     }
 
@@ -87,6 +93,18 @@ public class ServerData {
 
     public ServerData.Type type() {
         return this.type;
+    }
+
+    public boolean hasAcceptedCodeOfConduct(String string) {
+        return this.acceptedCodeOfConduct == string.hashCode();
+    }
+
+    public void acceptCodeOfConduct(String string) {
+        this.acceptedCodeOfConduct = string.hashCode();
+    }
+
+    public void clearCodeOfConduct() {
+        this.acceptedCodeOfConduct = 0;
     }
 
     public void copyNameIconFrom(ServerData serverData) {

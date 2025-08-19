@@ -106,7 +106,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             poseStack.mulPose(Axis.ZP.rotationDegrees(itemFrameRenderState.rotation * 360.0F / 8.0F));
             int m = this.getLightCoords(itemFrameRenderState.isGlowFrame, 15728880, itemFrameRenderState.lightCoords);
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            submitNodeCollector.submitItem(poseStack, itemFrameRenderState.item, m, OverlayTexture.NO_OVERLAY);
+            itemFrameRenderState.item.submit(poseStack, submitNodeCollector, m, OverlayTexture.NO_OVERLAY);
         }
 
         poseStack.popPose();

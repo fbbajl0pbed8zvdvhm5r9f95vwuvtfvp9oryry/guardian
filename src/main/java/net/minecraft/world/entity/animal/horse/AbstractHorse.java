@@ -180,7 +180,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     public void setOwner(@Nullable LivingEntity livingEntity) {
-        this.owner = livingEntity != null ? new EntityReference<>(livingEntity) : null;
+        this.owner = EntityReference.of(livingEntity);
     }
 
     public void setTamed(boolean bl) {

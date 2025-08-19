@@ -10,6 +10,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
@@ -47,8 +48,8 @@ public class WindCharge extends AbstractWindCharge {
     }
 
     @Override
-    public boolean deflect(ProjectileDeflection projectileDeflection, @Nullable Entity entity, @Nullable Entity entity2, boolean bl) {
-        return this.noDeflectTicks > 0 ? false : super.deflect(projectileDeflection, entity, entity2, bl);
+    public boolean deflect(ProjectileDeflection projectileDeflection, @Nullable Entity entity, @Nullable EntityReference<Entity> entityReference, boolean bl) {
+        return this.noDeflectTicks > 0 ? false : super.deflect(projectileDeflection, entity, entityReference, bl);
     }
 
     @Override

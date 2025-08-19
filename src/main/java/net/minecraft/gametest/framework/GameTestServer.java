@@ -1,6 +1,7 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.base.Stopwatch;
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.yggdrasil.ServicesKeySet;
 import com.mojang.brigadier.StringReader;
 import com.mojang.logging.LogUtils;
@@ -13,7 +14,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
@@ -42,6 +42,7 @@ import net.minecraft.server.level.progress.LoggingLevelLoadListener;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.server.players.ProfileResolver;
 import net.minecraft.server.players.UserNameToIdResolver;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.debugchart.LocalSampleLogger;
@@ -67,7 +68,9 @@ public class GameTestServer extends MinecraftServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int PROGRESS_REPORT_INTERVAL = 20;
     private static final int TEST_POSITION_RANGE = 14999992;
-    private static final Services NO_SERVICES = new Services(null, ServicesKeySet.EMPTY, null, new GameTestServer.MockUserNameToIdResolver());
+    private static final Services NO_SERVICES = new Services(
+        null, ServicesKeySet.EMPTY, null, new GameTestServer.MockUserNameToIdResolver(), new GameTestServer.MockProfileResolver()
+    );
     private static final FeatureFlagSet ENABLED_FEATURES = FeatureFlags.REGISTRY
         .allFlags()
         .subtract(FeatureFlagSet.of(FeatureFlags.REDSTONE_EXPERIMENTS, FeatureFlags.MINECART_IMPROVEMENTS));
@@ -356,6 +359,18 @@ public class GameTestServer extends MinecraftServer {
         return false;
     }
 
+    static class MockProfileResolver implements ProfileResolver {
+        @Override
+        public Optional<GameProfile> fetchByName(String string) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<GameProfile> fetchById(UUID uUID) {
+            return Optional.empty();
+        }
+    }
+
     static class MockUserNameToIdResolver implements UserNameToIdResolver {
         private final Set<NameAndId> savedIds = new HashSet<>();
 
@@ -371,11 +386,6 @@ public class GameTestServer extends MinecraftServer {
                 .filter(nameAndId -> nameAndId.name().equals(string))
                 .findFirst()
                 .or(() -> Optional.of(NameAndId.createOffline(string)));
-        }
-
-        @Override
-        public CompletableFuture<Optional<NameAndId>> getAsync(String string) {
-            return CompletableFuture.completedFuture(this.get(string));
         }
 
         @Override

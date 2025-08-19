@@ -1,15 +1,14 @@
 package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.ConduitRenderer;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -26,11 +25,12 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl) {
-        VertexConsumer vertexConsumer = ConduitRenderer.SHELL_TEXTURE.buffer(this.materials, multiBufferSource, RenderType::entitySolid);
+    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        this.model.render(poseStack, vertexConsumer, i, j);
+        submitNodeCollector.submitModelPart(
+            this.model, poseStack, ConduitRenderer.SHELL_TEXTURE.renderType(RenderType::entitySolid), i, j, this.materials.get(ConduitRenderer.SHELL_TEXTURE)
+        );
         poseStack.popPose();
     }
 

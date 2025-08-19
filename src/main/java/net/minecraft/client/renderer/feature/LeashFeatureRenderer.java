@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.util.Mth;
@@ -16,8 +17,8 @@ public class LeashFeatureRenderer {
     private static final int LEASH_RENDER_STEPS = 24;
     private static final float LEASH_WIDTH = 0.05F;
 
-    public void render(SubmitNodeStorage submitNodeStorage, MultiBufferSource.BufferSource bufferSource) {
-        for (SubmitNodeStorage.LeashSubmit leashSubmit : submitNodeStorage.getLeashSubmits()) {
+    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource) {
+        for (SubmitNodeStorage.LeashSubmit leashSubmit : submitNodeCollection.getLeashSubmits()) {
             renderLeash(leashSubmit.pose(), bufferSource, leashSubmit.leashState());
         }
     }

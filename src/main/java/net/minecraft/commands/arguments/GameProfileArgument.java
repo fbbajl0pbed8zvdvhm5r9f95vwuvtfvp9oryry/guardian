@@ -60,7 +60,7 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
 
             String string = stringReader.getString().substring(i, stringReader.getCursor());
             return commandSourceStack -> {
-                Optional<NameAndId> optional = commandSourceStack.getServer().nameToIdCache().get(string);
+                Optional<NameAndId> optional = commandSourceStack.getServer().services().nameToIdCache().get(string);
                 return Collections.singleton(optional.orElseThrow(ERROR_UNKNOWN_PLAYER::create));
             };
         }

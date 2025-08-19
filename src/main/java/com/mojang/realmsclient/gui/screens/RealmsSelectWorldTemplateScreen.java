@@ -108,7 +108,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
     @Override
     protected void repositionElements() {
-        this.worldTemplateList.setSize(this.width, this.height - this.layout.getFooterHeight() - this.getHeaderHeight());
+        this.worldTemplateList.updateSize(this.width, this.layout);
         this.layout.arrangeElements();
     }
 
@@ -316,12 +316,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
             guiGraphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 RealmsTextureManager.worldTemplate(this.template.id, this.template.image),
-                k + 1,
-                j + 1 + 1,
+                this.getContentX() + 1,
+                this.getContentY() + 1 + 1,
                 0.0F,
                 0.0F,
                 38,
@@ -329,26 +329,30 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 38,
                 38
             );
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsSelectWorldTemplateScreen.SLOT_FRAME_SPRITE, k, j + 1, 40, 40);
-            int p = 5;
-            int q = RealmsSelectWorldTemplateScreen.this.font.width(this.template.version);
+            guiGraphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED, RealmsSelectWorldTemplateScreen.SLOT_FRAME_SPRITE, this.getContentX(), this.getContentY() + 1, 40, 40
+            );
+            int k = 5;
+            int l = RealmsSelectWorldTemplateScreen.this.font.width(this.template.version);
             if (this.websiteButton != null) {
-                this.websiteButton.setPosition(k + l - q - this.websiteButton.getWidth() - 10, j);
-                this.websiteButton.render(guiGraphics, n, o, f);
+                this.websiteButton.setPosition(this.getContentRight() - l - this.websiteButton.getWidth() - 10, this.getContentY());
+                this.websiteButton.render(guiGraphics, i, j, f);
             }
 
             if (this.trailerButton != null) {
-                this.trailerButton.setPosition(k + l - q - this.trailerButton.getWidth() * 2 - 15, j);
-                this.trailerButton.render(guiGraphics, n, o, f);
+                this.trailerButton.setPosition(this.getContentRight() - l - this.trailerButton.getWidth() * 2 - 15, this.getContentY());
+                this.trailerButton.render(guiGraphics, i, j, f);
             }
 
-            int r = k + 45 + 20;
-            int s = j + 5;
-            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.name, r, s, -1);
-            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.version, k + l - q - 5, s, -9671572);
-            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.author, r, s + 9 + 5, -6250336);
+            int m = this.getContentX() + 45 + 20;
+            int n = this.getContentY() + 5;
+            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.name, m, n, -1);
+            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.version, this.getContentRight() - l - 5, n, -9671572);
+            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.author, m, n + 9 + 5, -6250336);
             if (!this.template.recommendedPlayers.isBlank()) {
-                guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.recommendedPlayers, r, j + m - 9 / 2 - 5, -11776948);
+                guiGraphics.drawString(
+                    RealmsSelectWorldTemplateScreen.this.font, this.template.recommendedPlayers, m, this.getContentBottom() - 9 / 2 - 5, -11776948
+                );
             }
         }
 

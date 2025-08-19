@@ -14,9 +14,11 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class HoneycombItem extends Item implements SignApplicator {
@@ -86,7 +88,7 @@ public class HoneycombItem extends Item implements SignApplicator {
         Level level = useOnContext.getLevel();
         BlockPos blockPos = useOnContext.getClickedPos();
         BlockState blockState = level.getBlockState(blockPos);
-        return getWaxed(blockState).map(blockStatex -> {
+        return getWaxed(blockState).map(blockState2 -> {
             Player player = useOnContext.getPlayer();
             ItemStack itemStack = useOnContext.getItemInHand();
             if (player instanceof ServerPlayer serverPlayer) {
@@ -94,9 +96,15 @@ public class HoneycombItem extends Item implements SignApplicator {
             }
 
             itemStack.shrink(1);
-            level.setBlock(blockPos, blockStatex, 11);
-            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockStatex));
+            level.setBlock(blockPos, blockState2, 11);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState2));
             level.levelEvent(player, 3003, blockPos, 0);
+            if (blockState.getBlock() instanceof ChestBlock && blockState.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+                BlockPos blockPos2 = ChestBlock.getConnectedBlockPos(blockPos, blockState);
+                level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos2, GameEvent.Context.of(player, level.getBlockState(blockPos2)));
+                level.levelEvent(player, 3003, blockPos2, 0);
+            }
+
             return InteractionResult.SUCCESS;
         }).orElse(InteractionResult.PASS);
     }

@@ -34,7 +34,8 @@ public class LlamaSpitRenderer extends EntityRenderer<LlamaSpit, LlamaSpitRender
             this.model.renderType(LLAMA_SPIT_LOCATION),
             llamaSpitRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            llamaSpitRenderState.outlineColor
+            llamaSpitRenderState.outlineColor,
+            null
         );
         poseStack.popPose();
         super.submit(llamaSpitRenderState, poseStack, submitNodeCollector);

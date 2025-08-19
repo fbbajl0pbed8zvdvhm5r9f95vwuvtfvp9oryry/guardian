@@ -1,9 +1,11 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -17,11 +19,18 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         this.box = new BlockEntityWithBoundingBoxRenderer<>(context);
     }
 
-    public void render(
-        TestInstanceBlockEntity testInstanceBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3
+    public void submit(
+        TestInstanceBlockEntity testInstanceBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
     ) {
-        this.beacon.render(testInstanceBlockEntity, f, poseStack, multiBufferSource, i, j, vec3);
-        this.box.render(testInstanceBlockEntity, f, poseStack, multiBufferSource, i, j, vec3);
+        this.beacon.submit(testInstanceBlockEntity, f, poseStack, i, j, vec3, crumblingOverlay, submitNodeCollector);
+        this.box.submit(testInstanceBlockEntity, f, poseStack, i, j, vec3, crumblingOverlay, submitNodeCollector);
     }
 
     @Override

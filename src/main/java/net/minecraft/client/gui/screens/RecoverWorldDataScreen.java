@@ -83,7 +83,7 @@ public class RecoverWorldDataScreen extends Screen {
         Exception exception = this.collectIssue(this.storageAccess, false);
         Exception exception2 = this.collectIssue(this.storageAccess, true);
         if (exception != null && exception2 == null) {
-            minecraft.forceSetScreen(new GenericMessageScreen(Component.translatable("recover_world.restoring")));
+            minecraft.setScreenAndShow(new GenericMessageScreen(Component.translatable("recover_world.restoring")));
             EditWorldScreen.makeBackupAndShowToast(this.storageAccess);
             if (this.storageAccess.restoreLevelDataFromOld()) {
                 minecraft.setScreen(new ConfirmScreen(this.callback, DONE_TITLE, DONE_SUCCESS, CommonComponents.GUI_CONTINUE, CommonComponents.GUI_BACK));

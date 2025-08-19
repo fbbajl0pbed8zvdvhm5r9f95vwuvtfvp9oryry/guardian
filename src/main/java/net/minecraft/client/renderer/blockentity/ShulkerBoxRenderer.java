@@ -1,17 +1,18 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
@@ -40,7 +41,16 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         this.model = new ShulkerBoxRenderer.ShulkerBoxModel(entityModelSet.bakeLayer(ModelLayers.SHULKER_BOX));
     }
 
-    public void render(ShulkerBoxBlockEntity shulkerBoxBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
+    public void submit(
+        ShulkerBoxBlockEntity shulkerBoxBlockEntity,
+        float f,
+        PoseStack poseStack,
+        int i,
+        int j,
+        Vec3 vec3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        SubmitNodeCollector submitNodeCollector
+    ) {
         Direction direction = shulkerBoxBlockEntity.getBlockState().getValueOrElse(ShulkerBoxBlock.FACING, Direction.UP);
         DyeColor dyeColor = shulkerBoxBlockEntity.getColor();
         Material material;
@@ -51,14 +61,24 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         }
 
         float g = shulkerBoxBlockEntity.getProgress(f);
-        this.render(poseStack, multiBufferSource, i, j, direction, g, material);
+        this.submit(poseStack, submitNodeCollector, i, j, direction, g, crumblingOverlay, material);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Direction direction, float f, Material material) {
+    public void submit(
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        int j,
+        Direction direction,
+        float f,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        Material material
+    ) {
         poseStack.pushPose();
         this.prepareModel(poseStack, direction, f);
-        VertexConsumer vertexConsumer = material.buffer(this.materials, multiBufferSource, this.model::renderType);
-        this.model.renderToBuffer(poseStack, vertexConsumer, i, j);
+        submitNodeCollector.submitModel(
+            this.model, f, poseStack, material.renderType(this.model::renderType), i, j, -1, this.materials.get(material), 0, crumblingOverlay
+        );
         poseStack.popPose();
     }
 

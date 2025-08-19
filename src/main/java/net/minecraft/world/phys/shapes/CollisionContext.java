@@ -36,7 +36,7 @@ public interface CollisionContext {
             true,
             player != null ? player.getY() : -Double.MAX_VALUE,
             player instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
-            player instanceof LivingEntity livingEntity2 ? fluidState -> livingEntity2.canStandOnFluid(fluidState) : fluidState -> false,
+            false,
             player
         );
     }
@@ -47,7 +47,7 @@ public interface CollisionContext {
             true,
             entity != null ? d : -Double.MAX_VALUE,
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
-            entity instanceof LivingEntity livingEntity2 ? fluidState -> livingEntity2.canStandOnFluid(fluidState) : fluidState -> false,
+            false,
             entity
         );
     }
@@ -57,6 +57,8 @@ public interface CollisionContext {
     boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl);
 
     boolean isHoldingItem(Item item);
+
+    boolean alwaysCollideWithFluid();
 
     boolean canStandOnFluid(FluidState fluidState, FluidState fluidState2);
 

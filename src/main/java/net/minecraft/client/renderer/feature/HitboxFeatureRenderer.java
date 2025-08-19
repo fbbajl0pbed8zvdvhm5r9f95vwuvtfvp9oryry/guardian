@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.client.renderer.entity.state.HitboxRenderState;
@@ -17,8 +18,8 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class HitboxFeatureRenderer {
-    public void render(SubmitNodeStorage submitNodeStorage, MultiBufferSource.BufferSource bufferSource) {
-        for (SubmitNodeStorage.HitboxSubmit hitboxSubmit : submitNodeStorage.getHitboxSubmits()) {
+    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource) {
+        for (SubmitNodeStorage.HitboxSubmit hitboxSubmit : submitNodeCollection.getHitboxSubmits()) {
             VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
             PoseStack poseStack = new PoseStack();
             poseStack.mulPose(hitboxSubmit.pose());
@@ -65,7 +66,7 @@ public class HitboxFeatureRenderer {
         poseStack.pushPose();
         poseStack.translate(hitboxRenderState.offsetX(), hitboxRenderState.offsetY(), hitboxRenderState.offsetZ());
         ShapeRenderer.renderLineBox(
-            poseStack,
+            poseStack.last(),
             vertexConsumer,
             hitboxRenderState.x0(),
             hitboxRenderState.y0(),

@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -73,15 +74,8 @@ public class CreateFlatWorldScreen extends Screen {
         LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal().spacing(8));
         LinearLayout linearLayout3 = linearLayout.addChild(LinearLayout.horizontal().spacing(8));
         this.deleteLayerButton = linearLayout2.addChild(Button.builder(Component.translatable("createWorld.customize.flat.removeLayer"), button -> {
-            if (this.hasValidSelection()) {
-                List<FlatLayerInfo> list = this.generator.getLayersInfo();
-                int i = this.list.children().indexOf(this.list.getSelected());
-                int j = list.size() - i - 1;
-                list.remove(j);
-                this.list.setSelected(list.isEmpty() ? null : this.list.children().get(Math.min(i, list.size() - 1)));
-                this.generator.updateLayers();
-                this.list.resetRows();
-                this.updateButtonValidity();
+            if (this.list != null && this.list.getSelected() instanceof CreateFlatWorldScreen.DetailsList.LayerEntry layerEntry) {
+                this.list.deleteLayer(layerEntry);
             }
         }).build());
         linearLayout2.addChild(Button.builder(Component.translatable("createWorld.customize.presets"), button -> {
@@ -120,7 +114,7 @@ public class CreateFlatWorldScreen extends Screen {
     }
 
     private boolean hasValidSelection() {
-        return this.list != null && this.list.getSelected() != null;
+        return this.list != null && this.list.getSelected() instanceof CreateFlatWorldScreen.DetailsList.LayerEntry;
     }
 
     @Override
@@ -130,14 +124,20 @@ public class CreateFlatWorldScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     class DetailsList extends ObjectSelectionList<CreateFlatWorldScreen.DetailsList.Entry> {
-        private static final Component LAYER_MATERIAL_TITLE = Component.translatable("createWorld.customize.flat.tile").withStyle(ChatFormatting.UNDERLINE);
-        private static final Component HEIGHT_TITLE = Component.translatable("createWorld.customize.flat.height").withStyle(ChatFormatting.UNDERLINE);
+        static final Component LAYER_MATERIAL_TITLE = Component.translatable("createWorld.customize.flat.tile").withStyle(ChatFormatting.UNDERLINE);
+        static final Component HEIGHT_TITLE = Component.translatable("createWorld.customize.flat.height").withStyle(ChatFormatting.UNDERLINE);
 
         public DetailsList() {
-            super(CreateFlatWorldScreen.this.minecraft, CreateFlatWorldScreen.this.width, CreateFlatWorldScreen.this.height - 103, 43, 24, (int)(9.0 * 1.5));
+            super(CreateFlatWorldScreen.this.minecraft, CreateFlatWorldScreen.this.width, CreateFlatWorldScreen.this.height - 103, 43, 24);
+            this.populateList();
+        }
 
-            for (int i = 0; i < CreateFlatWorldScreen.this.generator.getLayersInfo().size(); i++) {
-                this.addEntry(new CreateFlatWorldScreen.DetailsList.Entry());
+        private void populateList() {
+            this.addEntry(new CreateFlatWorldScreen.DetailsList.HeaderEntry(CreateFlatWorldScreen.this.font), (int)(9.0 * 1.5));
+            List<FlatLayerInfo> list = CreateFlatWorldScreen.this.generator.getLayersInfo().reversed();
+
+            for (int i = 0; i < list.size(); i++) {
+                this.addEntry(new CreateFlatWorldScreen.DetailsList.LayerEntry(list.get(i), i));
             }
         }
 
@@ -149,47 +149,83 @@ public class CreateFlatWorldScreen extends Screen {
         public void resetRows() {
             int i = this.children().indexOf(this.getSelected());
             this.clearEntries();
-
-            for (int j = 0; j < CreateFlatWorldScreen.this.generator.getLayersInfo().size(); j++) {
-                this.addEntry(new CreateFlatWorldScreen.DetailsList.Entry());
-            }
-
+            this.populateList();
             List<CreateFlatWorldScreen.DetailsList.Entry> list = this.children();
             if (i >= 0 && i < list.size()) {
                 this.setSelected(list.get(i));
             }
         }
 
-        @Override
-        protected void renderHeader(GuiGraphics guiGraphics, int i, int j) {
-            guiGraphics.drawString(CreateFlatWorldScreen.this.font, LAYER_MATERIAL_TITLE, i, j, -1);
-            guiGraphics.drawString(
-                CreateFlatWorldScreen.this.font, HEIGHT_TITLE, i + this.getRowWidth() - CreateFlatWorldScreen.this.font.width(HEIGHT_TITLE) - 8, j, -1
-            );
+        void deleteLayer(CreateFlatWorldScreen.DetailsList.LayerEntry layerEntry) {
+            List<FlatLayerInfo> list = CreateFlatWorldScreen.this.generator.getLayersInfo();
+            int i = this.children().indexOf(layerEntry);
+            this.removeEntry(layerEntry);
+            list.remove(layerEntry.layerInfo);
+            this.setSelected(list.isEmpty() ? null : this.children().get(Math.min(i, list.size())));
+            CreateFlatWorldScreen.this.generator.updateLayers();
+            this.resetRows();
+            CreateFlatWorldScreen.this.updateButtonValidity();
         }
 
         @Environment(EnvType.CLIENT)
-        class Entry extends ObjectSelectionList.Entry<CreateFlatWorldScreen.DetailsList.Entry> {
+        abstract static class Entry extends ObjectSelectionList.Entry<CreateFlatWorldScreen.DetailsList.Entry> {
+        }
+
+        @Environment(EnvType.CLIENT)
+        static class HeaderEntry extends CreateFlatWorldScreen.DetailsList.Entry {
+            private final Font font;
+
+            public HeaderEntry(Font font) {
+                this.font = font;
+            }
+
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                FlatLayerInfo flatLayerInfo = CreateFlatWorldScreen.this.generator
-                    .getLayersInfo()
-                    .get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - i - 1);
-                BlockState blockState = flatLayerInfo.getBlockState();
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                guiGraphics.drawString(this.font, CreateFlatWorldScreen.DetailsList.LAYER_MATERIAL_TITLE, this.getContentX(), this.getContentY(), -1);
+                guiGraphics.drawString(
+                    this.font,
+                    CreateFlatWorldScreen.DetailsList.HEIGHT_TITLE,
+                    this.getContentRight() - this.font.width(CreateFlatWorldScreen.DetailsList.HEIGHT_TITLE),
+                    this.getContentY(),
+                    -1
+                );
+            }
+
+            @Override
+            public Component getNarration() {
+                return CommonComponents.joinForNarration(CreateFlatWorldScreen.DetailsList.LAYER_MATERIAL_TITLE, CreateFlatWorldScreen.DetailsList.HEIGHT_TITLE);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        class LayerEntry extends CreateFlatWorldScreen.DetailsList.Entry {
+            final FlatLayerInfo layerInfo;
+            private final int index;
+
+            public LayerEntry(final FlatLayerInfo flatLayerInfo, final int i) {
+                this.layerInfo = flatLayerInfo;
+                this.index = i;
+            }
+
+            @Override
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                BlockState blockState = this.layerInfo.getBlockState();
                 ItemStack itemStack = this.getDisplayItem(blockState);
-                this.blitSlot(guiGraphics, k, j, itemStack);
-                int p = j + m / 2 - 9 / 2;
-                guiGraphics.drawString(CreateFlatWorldScreen.this.font, itemStack.getHoverName(), k + 18 + 5, p, -1);
+                this.blitSlot(guiGraphics, this.getContentX(), this.getContentY(), itemStack);
+                int k = this.getContentYMiddle() - 9 / 2;
+                guiGraphics.drawString(CreateFlatWorldScreen.this.font, itemStack.getHoverName(), this.getContentX() + 18 + 5, k, -1);
                 Component component;
-                if (i == 0) {
-                    component = Component.translatable("createWorld.customize.flat.layer.top", flatLayerInfo.getHeight());
-                } else if (i == CreateFlatWorldScreen.this.generator.getLayersInfo().size() - 1) {
-                    component = Component.translatable("createWorld.customize.flat.layer.bottom", flatLayerInfo.getHeight());
+                if (this.index == 0) {
+                    component = Component.translatable("createWorld.customize.flat.layer.top", this.layerInfo.getHeight());
+                } else if (this.index == CreateFlatWorldScreen.this.generator.getLayersInfo().size() - 1) {
+                    component = Component.translatable("createWorld.customize.flat.layer.bottom", this.layerInfo.getHeight());
                 } else {
-                    component = Component.translatable("createWorld.customize.flat.layer", flatLayerInfo.getHeight());
+                    component = Component.translatable("createWorld.customize.flat.layer", this.layerInfo.getHeight());
                 }
 
-                guiGraphics.drawString(CreateFlatWorldScreen.this.font, component, k + l - CreateFlatWorldScreen.this.font.width(component) - 8, p, -1);
+                guiGraphics.drawString(
+                    CreateFlatWorldScreen.this.font, component, this.getContentRight() - CreateFlatWorldScreen.this.font.width(component), k, -1
+                );
             }
 
             private ItemStack getDisplayItem(BlockState blockState) {
@@ -207,11 +243,14 @@ public class CreateFlatWorldScreen extends Screen {
 
             @Override
             public Component getNarration() {
-                FlatLayerInfo flatLayerInfo = CreateFlatWorldScreen.this.generator
-                    .getLayersInfo()
-                    .get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - DetailsList.this.children().indexOf(this) - 1);
-                ItemStack itemStack = this.getDisplayItem(flatLayerInfo.getBlockState());
-                return !itemStack.isEmpty() ? Component.translatable("narrator.select", itemStack.getHoverName()) : CommonComponents.EMPTY;
+                ItemStack itemStack = this.getDisplayItem(this.layerInfo.getBlockState());
+                return !itemStack.isEmpty()
+                    ? CommonComponents.joinForNarration(
+                        Component.translatable("narrator.select", itemStack.getHoverName()),
+                        CreateFlatWorldScreen.DetailsList.HEIGHT_TITLE,
+                        Component.literal(String.valueOf(this.layerInfo.getHeight()))
+                    )
+                    : CommonComponents.EMPTY;
             }
 
             @Override

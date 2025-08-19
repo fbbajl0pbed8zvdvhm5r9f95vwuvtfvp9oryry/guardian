@@ -3,6 +3,8 @@ package net.minecraft.server.network;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -21,6 +23,7 @@ import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.common.custom.BrandPayload;
 import net.minecraft.network.protocol.configuration.ClientboundUpdateEnabledFeaturesPacket;
 import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
+import net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket;
 import net.minecraft.network.protocol.configuration.ServerboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
 import net.minecraft.network.protocol.game.GameProtocols;
@@ -30,6 +33,7 @@ import net.minecraft.server.ServerLinks;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.network.config.JoinWorldTask;
 import net.minecraft.server.network.config.PrepareSpawnTask;
+import net.minecraft.server.network.config.ServerCodeOfConductConfigurationTask;
 import net.minecraft.server.network.config.ServerResourcePackConfigurationTask;
 import net.minecraft.server.network.config.SynchronizeRegistriesTask;
 import net.minecraft.server.packs.repository.KnownPack;
@@ -107,6 +111,22 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
     }
 
     private void addOptionalTasks() {
+        Map<String, String> map = this.server.getCodeOfConducts();
+        if (!map.isEmpty()) {
+            this.configurationTasks.add(new ServerCodeOfConductConfigurationTask(() -> {
+                String string = map.get(this.clientInformation.language().toLowerCase(Locale.ROOT));
+                if (string == null) {
+                    string = map.get("en_us");
+                }
+
+                if (string == null) {
+                    string = map.values().iterator().next();
+                }
+
+                return string;
+            }));
+        }
+
         this.server
             .getServerResourcePack()
             .ifPresent(serverResourcePackInfo -> this.configurationTasks.add(new ServerResourcePackConfigurationTask(serverResourcePackInfo)));
@@ -134,6 +154,11 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
 
         this.synchronizeRegistriesTask.handleResponse(serverboundSelectKnownPacks.knownPacks(), this::send);
         this.finishCurrentTask(SynchronizeRegistriesTask.TYPE);
+    }
+
+    @Override
+    public void handleAcceptCodeOfConduct(ServerboundAcceptCodeOfConductPacket serverboundAcceptCodeOfConductPacket) {
+        this.finishCurrentTask(ServerCodeOfConductConfigurationTask.TYPE);
     }
 
     @Override

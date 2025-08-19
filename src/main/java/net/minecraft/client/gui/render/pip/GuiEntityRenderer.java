@@ -15,14 +15,10 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderState> {
     private final EntityRenderDispatcher entityRenderDispatcher;
-    private final FeatureRenderDispatcher featureRenderDispatcher;
 
-    public GuiEntityRenderer(
-        MultiBufferSource.BufferSource bufferSource, EntityRenderDispatcher entityRenderDispatcher, FeatureRenderDispatcher featureRenderDispatcher
-    ) {
+    public GuiEntityRenderer(MultiBufferSource.BufferSource bufferSource, EntityRenderDispatcher entityRenderDispatcher) {
         super(bufferSource);
         this.entityRenderDispatcher = entityRenderDispatcher;
-        this.featureRenderDispatcher = featureRenderDispatcher;
     }
 
     @Override
@@ -40,8 +36,9 @@ public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderS
             this.entityRenderDispatcher.overrideCameraOrientation(quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI));
         }
 
-        this.entityRenderDispatcher.submit(guiEntityRenderState.renderState(), 0.0, 0.0, 0.0, poseStack, this.featureRenderDispatcher.getSubmitNodeStorage());
-        this.featureRenderDispatcher.renderAllFeatures();
+        FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
+        this.entityRenderDispatcher.submit(guiEntityRenderState.renderState(), 0.0, 0.0, 0.0, poseStack, featureRenderDispatcher.getSubmitNodeStorage());
+        featureRenderDispatcher.renderAllFeatures();
     }
 
     @Override

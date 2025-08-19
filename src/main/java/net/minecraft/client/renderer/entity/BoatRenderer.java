@@ -48,7 +48,8 @@ public class BoatRenderer extends AbstractBoatRenderer {
                 this.waterPatchModel.renderType(this.texture),
                 i,
                 OverlayTexture.NO_OVERLAY,
-                boatRenderState.outlineColor
+                boatRenderState.outlineColor,
+                null
             );
         }
     }

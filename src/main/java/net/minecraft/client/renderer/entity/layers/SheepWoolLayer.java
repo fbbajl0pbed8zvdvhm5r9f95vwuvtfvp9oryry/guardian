@@ -42,7 +42,7 @@ public class SheepWoolLayer extends RenderLayer<SheepRenderState, SheepModel> {
                         -16777216,
                         null,
                         sheepRenderState.outlineColor,
-                        0
+                        null
                     );
                 }
             } else {

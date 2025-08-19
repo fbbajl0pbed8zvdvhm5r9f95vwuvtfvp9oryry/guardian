@@ -24,6 +24,7 @@ import net.minecraft.world.inventory.LoomMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
@@ -134,18 +135,21 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
                     int v = p + s * 14;
                     int w = q + r * 14;
+                    Holder<BannerPattern> holder = list.get(u);
                     boolean bl = i >= v && j >= w && i < v + 14 && j < w + 14;
                     ResourceLocation resourceLocation2;
                     if (u == this.menu.getSelectedBannerPatternIndex()) {
                         resourceLocation2 = PATTERN_SELECTED_SPRITE;
                     } else if (bl) {
                         resourceLocation2 = PATTERN_HIGHLIGHTED_SPRITE;
+                        DyeColor dyeColor2 = ((DyeItem)this.dyeStack.getItem()).getDyeColor();
+                        guiGraphics.setTooltipForNextFrame(Component.translatable(holder.value().translationKey() + "." + dyeColor2.getName()), i, j);
                     } else {
                         resourceLocation2 = PATTERN_SPRITE;
                     }
 
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, v, w, 14, 14);
-                    TextureAtlasSprite textureAtlasSprite = guiGraphics.getSprite(Sheets.getBannerMaterial(list.get(u)));
+                    TextureAtlasSprite textureAtlasSprite = guiGraphics.getSprite(Sheets.getBannerMaterial(holder));
                     this.renderBannerOnButton(guiGraphics, v, w, textureAtlasSprite);
                 }
             }

@@ -24,18 +24,23 @@ public class PackSelectionModel {
     final List<Pack> selected;
     final List<Pack> unselected;
     final Function<Pack, ResourceLocation> iconGetter;
-    final Runnable onListChanged;
+    final Consumer<PackSelectionModel.EntryBase> onListChanged;
     private final Consumer<PackRepository> output;
 
-    public PackSelectionModel(Runnable runnable, Function<Pack, ResourceLocation> function, PackRepository packRepository, Consumer<PackRepository> consumer) {
-        this.onListChanged = runnable;
+    public PackSelectionModel(
+        Consumer<PackSelectionModel.EntryBase> consumer,
+        Function<Pack, ResourceLocation> function,
+        PackRepository packRepository,
+        Consumer<PackRepository> consumer2
+    ) {
+        this.onListChanged = consumer;
         this.iconGetter = function;
         this.repository = packRepository;
         this.selected = Lists.newArrayList(packRepository.getSelectedPacks());
         Collections.reverse(this.selected);
         this.unselected = Lists.newArrayList(packRepository.getAvailablePacks());
         this.unselected.removeAll(this.selected);
-        this.output = consumer;
+        this.output = consumer2;
     }
 
     public Stream<PackSelectionModel.Entry> getUnselected() {
@@ -109,7 +114,7 @@ public class PackSelectionModel {
     }
 
     @Environment(EnvType.CLIENT)
-    abstract class EntryBase implements PackSelectionModel.Entry {
+    public abstract class EntryBase implements PackSelectionModel.Entry {
         private final Pack pack;
 
         public EntryBase(final Pack pack) {
@@ -163,7 +168,7 @@ public class PackSelectionModel {
         protected void toggleSelection() {
             this.getSelfList().remove(this.pack);
             this.pack.getDefaultPosition().insert(this.getOtherList(), this.pack, Pack::selectionConfig, true);
-            PackSelectionModel.this.onListChanged.run();
+            PackSelectionModel.this.onListChanged.accept(this);
             PackSelectionModel.this.updateRepoSelectedList();
             this.updateHighContrastOptionInstance();
         }
@@ -180,7 +185,7 @@ public class PackSelectionModel {
             int j = list.indexOf(this.pack);
             list.remove(j);
             list.add(j + i, this.pack);
-            PackSelectionModel.this.onListChanged.run();
+            PackSelectionModel.this.onListChanged.accept(this);
         }
 
         @Override

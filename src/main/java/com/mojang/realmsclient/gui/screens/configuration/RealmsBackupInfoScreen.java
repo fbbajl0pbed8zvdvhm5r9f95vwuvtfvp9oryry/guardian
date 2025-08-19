@@ -43,7 +43,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
 
     @Override
     protected void repositionElements() {
-        this.backupInfoList.setSize(this.width, this.layout.getContentHeight());
+        this.backupInfoList.updateSize(this.width, this.layout);
         this.layout.arrangeElements();
     }
 
@@ -117,9 +117,15 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.translateKey(this.key), k, j, -6250336);
-            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value), k, j + 12, -1);
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.translateKey(this.key), this.getContentX(), this.getContentY(), -6250336);
+            guiGraphics.drawString(
+                RealmsBackupInfoScreen.this.font,
+                RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value),
+                this.getContentX(),
+                this.getContentY() + 12,
+                -1
+            );
         }
 
         private Component translateKey(String string) {

@@ -90,6 +90,11 @@ public class Mth {
         return d > i ? i + 1 : i;
     }
 
+    public static long ceilLong(double d) {
+        long l = (long)d;
+        return d > l ? l + 1L : l;
+    }
+
     public static int clamp(int i, int j, int k) {
         return Math.min(Math.max(i, j), k);
     }
@@ -123,15 +128,7 @@ public class Mth {
     }
 
     public static double absMax(double d, double e) {
-        if (d < 0.0) {
-            d = -d;
-        }
-
-        if (e < 0.0) {
-            e = -e;
-        }
-
-        return Math.max(d, e);
+        return Math.max(Math.abs(d), Math.abs(e));
     }
 
     public static int floorDiv(int i, int j) {

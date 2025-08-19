@@ -31,7 +31,8 @@ public class WindChargeRenderer extends EntityRenderer<AbstractWindCharge, Entit
             RenderType.breezeWind(TEXTURE_LOCATION, this.xOffset(entityRenderState.ageInTicks) % 1.0F, 0.0F),
             entityRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            entityRenderState.outlineColor
+            entityRenderState.outlineColor,
+            null
         );
         super.submit(entityRenderState, poseStack, submitNodeCollector);
     }

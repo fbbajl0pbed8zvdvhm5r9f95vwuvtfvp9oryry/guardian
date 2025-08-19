@@ -10,6 +10,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.TriState;
 import net.minecraft.world.entity.player.Abilities;
 import org.jetbrains.annotations.Contract;
 
@@ -60,15 +61,17 @@ public enum GameType implements StringRepresentable {
     }
 
     public void updatePlayerAbilities(Abilities abilities) {
-        this.updatePlayerAbilities(abilities, false);
+        this.updatePlayerAbilities(abilities, TriState.DEFAULT);
     }
 
-    public void updatePlayerAbilities(Abilities abilities, boolean bl) {
+    public void updatePlayerAbilities(Abilities abilities, TriState triState) {
         if (this == CREATIVE) {
             abilities.mayfly = true;
             abilities.instabuild = true;
             abilities.invulnerable = true;
-            abilities.flying = bl;
+            if (triState != TriState.DEFAULT) {
+                abilities.flying = triState == TriState.TRUE;
+            }
         } else if (this == SPECTATOR) {
             abilities.mayfly = true;
             abilities.instabuild = false;

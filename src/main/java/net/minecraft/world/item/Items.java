@@ -1845,7 +1845,7 @@ public class Items {
         "enchanted_book",
         new Item.Properties()
             .stacksTo(1)
-            .rarity(Rarity.UNCOMMON)
+            .rarity(Rarity.RARE)
             .component(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY)
             .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
     );

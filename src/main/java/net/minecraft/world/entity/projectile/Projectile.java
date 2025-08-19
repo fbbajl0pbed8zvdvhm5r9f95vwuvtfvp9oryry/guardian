@@ -54,13 +54,13 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     public void setOwner(@Nullable Entity entity) {
-        this.setOwner(entity != null ? new EntityReference<>(entity) : null);
+        this.setOwner(EntityReference.of(entity));
     }
 
     @Nullable
     @Override
     public Entity getOwner() {
-        return EntityReference.get(this.owner, this.level(), Entity.class);
+        return EntityReference.getEntity(this.owner, this.level());
     }
 
     public Entity getEffectSource() {
@@ -224,7 +224,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
             Entity entity = entityHitResult.getEntity();
             ProjectileDeflection projectileDeflection = entity.deflection(this);
             if (projectileDeflection != ProjectileDeflection.NONE) {
-                if (entity != this.lastDeflectedBy && this.deflect(projectileDeflection, entity, this.getOwner(), false)) {
+                if (entity != this.lastDeflectedBy && this.deflect(projectileDeflection, entity, this.owner, false)) {
                     this.lastDeflectedBy = entity;
                 }
 
@@ -232,7 +232,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
             }
         } else if (this.shouldBounceOnWorldBorder() && hitResult instanceof BlockHitResult blockHitResult && blockHitResult.isWorldBorderHit()) {
             ProjectileDeflection projectileDeflection2 = ProjectileDeflection.REVERSE;
-            if (this.deflect(projectileDeflection2, null, this.getOwner(), false)) {
+            if (this.deflect(projectileDeflection2, null, this.owner, false)) {
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.2));
                 return projectileDeflection2;
             }
@@ -246,17 +246,17 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         return false;
     }
 
-    public boolean deflect(ProjectileDeflection projectileDeflection, @Nullable Entity entity, @Nullable Entity entity2, boolean bl) {
+    public boolean deflect(ProjectileDeflection projectileDeflection, @Nullable Entity entity, @Nullable EntityReference<Entity> entityReference, boolean bl) {
         projectileDeflection.deflect(this, entity, this.random);
         if (!this.level().isClientSide()) {
-            this.setOwner(entity2);
-            this.onDeflection(entity, bl);
+            this.setOwner(entityReference);
+            this.onDeflection(bl);
         }
 
         return true;
     }
 
-    protected void onDeflection(@Nullable Entity entity, boolean bl) {
+    protected void onDeflection(boolean bl) {
     }
 
     protected void onItemBreak(Item item) {
@@ -268,7 +268,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
             EntityHitResult entityHitResult = (EntityHitResult)hitResult;
             Entity entity = entityHitResult.getEntity();
             if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
-                projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this.getOwner(), this.getOwner(), true);
+                projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this.getOwner(), this.owner, true);
             }
 
             this.onHitEntity(entityHitResult);

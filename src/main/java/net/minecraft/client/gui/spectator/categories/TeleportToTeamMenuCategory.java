@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.spectator.categories;
 
-import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -99,9 +98,8 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
                 return Optional.empty();
             }
 
-            GameProfile gameProfile = list.get(RandomSource.create().nextInt(list.size())).getProfile();
-            Supplier<PlayerSkin> supplier = minecraft.getSkinManager().lookupInsecure(gameProfile);
-            return Optional.of(new TeleportToTeamMenuCategory.TeamSelectionItem(playerTeam, list, supplier));
+            PlayerInfo playerInfo2 = list.get(RandomSource.create().nextInt(list.size()));
+            return Optional.of(new TeleportToTeamMenuCategory.TeamSelectionItem(playerTeam, list, playerInfo2::getSkin));
         }
 
         @Override

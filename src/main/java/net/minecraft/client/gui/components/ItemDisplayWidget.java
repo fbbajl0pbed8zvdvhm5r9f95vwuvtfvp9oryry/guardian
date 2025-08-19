@@ -40,8 +40,12 @@ public class ItemDisplayWidget extends AbstractWidget {
         }
 
         if (this.tooltip && this.isHoveredOrFocused()) {
-            guiGraphics.setTooltipForNextFrame(this.minecraft.font, this.itemStack, i, j);
+            this.renderTooltip(guiGraphics, i, j);
         }
+    }
+
+    protected void renderTooltip(GuiGraphics guiGraphics, int i, int j) {
+        guiGraphics.setTooltipForNextFrame(this.minecraft.font, this.itemStack, i, j);
     }
 
     @Override

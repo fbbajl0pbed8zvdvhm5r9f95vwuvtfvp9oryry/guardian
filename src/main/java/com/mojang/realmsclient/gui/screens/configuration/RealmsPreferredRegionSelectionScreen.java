@@ -138,13 +138,13 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                guiGraphics.drawString(RealmsPreferredRegionSelectionScreen.this.font, this.name, k + 5, j + 2, -1);
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                guiGraphics.drawString(RealmsPreferredRegionSelectionScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, -1);
                 if (this.regionSelection.region() != null
                     && RealmsPreferredRegionSelectionScreen.this.regionServiceQuality.containsKey(this.regionSelection.region())) {
                     ServiceQuality serviceQuality = RealmsPreferredRegionSelectionScreen.this.regionServiceQuality
                         .getOrDefault(this.regionSelection.region(), ServiceQuality.UNKNOWN);
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, serviceQuality.getIcon(), k + l - 18, j + 2, 10, 8);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, serviceQuality.getIcon(), this.getContentRight() - 18, this.getContentY() + 2, 10, 8);
                 }
             }
 

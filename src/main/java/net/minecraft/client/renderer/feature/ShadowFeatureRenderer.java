@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -18,10 +19,10 @@ import org.joml.Vector3f;
 public class ShadowFeatureRenderer {
     private static final RenderType SHADOW_RENDER_TYPE = RenderType.entityShadow(ResourceLocation.withDefaultNamespace("textures/misc/shadow.png"));
 
-    public void render(SubmitNodeStorage submitNodeStorage, MultiBufferSource.BufferSource bufferSource) {
+    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource) {
         VertexConsumer vertexConsumer = bufferSource.getBuffer(SHADOW_RENDER_TYPE);
 
-        for (SubmitNodeStorage.ShadowSubmit shadowSubmit : submitNodeStorage.getShadowSubmits()) {
+        for (SubmitNodeStorage.ShadowSubmit shadowSubmit : submitNodeCollection.getShadowSubmits()) {
             for (EntityRenderState.ShadowPiece shadowPiece : shadowSubmit.pieces()) {
                 AABB aABB = shadowPiece.shapeBelow().bounds();
                 float f = shadowPiece.relativeX() + (float)aABB.minX;

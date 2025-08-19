@@ -21,6 +21,7 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.NbtException;
@@ -127,6 +128,17 @@ public class EditWorldScreen extends Screen {
     protected void repositionElements() {
         this.layout.arrangeElements();
         FrameLayout.centerInRectangle(this.layout, this.getRectangle());
+    }
+
+    @Override
+    public boolean keyPressed(int i, int j, int k) {
+        if (this.nameEdit.isFocused() && CommonInputs.confirm(i)) {
+            this.onRename(this.nameEdit.getValue());
+            this.onClose();
+            return true;
+        } else {
+            return super.keyPressed(i, j, k);
+        }
     }
 
     @Override

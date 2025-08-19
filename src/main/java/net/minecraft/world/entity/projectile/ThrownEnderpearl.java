@@ -66,28 +66,13 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     @Nullable
     @Override
     public Entity getOwner() {
-        return this.owner != null && this.level() instanceof ServerLevel serverLevel
-            ? this.owner.getEntity(uUID -> findOwnerInAnyDimension(serverLevel, uUID), Entity.class)
-            : super.getOwner();
+        return this.owner != null && this.level() instanceof ServerLevel serverLevel ? this.owner.getEntity(serverLevel, Entity.class) : super.getOwner();
     }
 
     @Nullable
-    private static Entity findOwnerInAnyDimension(ServerLevel serverLevel, UUID uUID) {
-        Entity entity = serverLevel.getEntity(uUID);
-        if (entity != null) {
-            return entity;
-        }
-
-        for (ServerLevel serverLevel2 : serverLevel.getServer().getAllLevels()) {
-            if (serverLevel2 != serverLevel) {
-                entity = serverLevel2.getEntity(uUID);
-                if (entity != null) {
-                    return entity;
-                }
-            }
-        }
-
-        return serverLevel.getServer().getPlayerList().getPlayer(uUID);
+    private static Entity findOwnerIncludingDeadPlayer(ServerLevel serverLevel, UUID uUID) {
+        Entity entity = serverLevel.getEntityInAnyDimension(uUID);
+        return entity != null ? entity : serverLevel.getServer().getPlayerList().getPlayer(uUID);
     }
 
     @Override
@@ -175,7 +160,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         if (this.level() instanceof ServerLevel serverLevel) {
             int i = SectionPos.blockToSectionCoord(this.position().x());
             int j = SectionPos.blockToSectionCoord(this.position().z());
-            Entity entity = this.owner != null ? findOwnerInAnyDimension(serverLevel, this.owner.getUUID()) : null;
+            Entity entity = this.owner != null ? findOwnerIncludingDeadPlayer(serverLevel, this.owner.getUUID()) : null;
             if (entity instanceof ServerPlayer serverPlayer
                 && !entity.isAlive()
                 && !serverPlayer.wonGame

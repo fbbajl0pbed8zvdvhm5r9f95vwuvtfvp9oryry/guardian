@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -16,11 +15,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.util.Unit;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -84,13 +84,12 @@ public class SignRenderer extends AbstractSignRenderer {
         return TEXT_OFFSET;
     }
 
-    public static void renderInHand(
-        MaterialSet materialSet, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Model.Simple simple, Material material
+    public static void submitSpecial(
+        MaterialSet materialSet, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, Model.Simple simple, Material material
     ) {
         poseStack.pushPose();
         applyInHandTransforms(poseStack);
-        VertexConsumer vertexConsumer = material.buffer(materialSet, multiBufferSource, simple::renderType);
-        simple.renderToBuffer(poseStack, vertexConsumer, i, j);
+        submitNodeCollector.submitModel(simple, Unit.INSTANCE, poseStack, material.renderType(simple::renderType), i, j, -1, materialSet.get(material), 0, null);
         poseStack.popPose();
     }
 

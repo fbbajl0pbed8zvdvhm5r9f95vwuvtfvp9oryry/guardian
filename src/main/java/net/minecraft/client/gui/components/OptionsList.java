@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -81,18 +80,6 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
         }
     }
 
-    public Optional<GuiEventListener> getMouseOver(double d, double e) {
-        for (OptionsList.Entry entry : this.children()) {
-            for (GuiEventListener guiEventListener : entry.children()) {
-                if (guiEventListener.isMouseOver(d, e)) {
-                    return Optional.of(guiEventListener);
-                }
-            }
-        }
-
-        return Optional.empty();
-    }
-
     @Environment(EnvType.CLIENT)
     protected static class Entry extends ContainerObjectSelectionList.Entry<OptionsList.Entry> {
         private final List<AbstractWidget> children;
@@ -115,14 +102,14 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
         }
 
         @Override
-        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            int p = 0;
-            int q = this.screen.width / 2 - 155;
+        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+            int k = 0;
+            int l = this.screen.width / 2 - 155;
 
             for (AbstractWidget abstractWidget : this.children) {
-                abstractWidget.setPosition(q + p, j);
-                abstractWidget.render(guiGraphics, n, o, f);
-                p += 160;
+                abstractWidget.setPosition(l + k, this.getContentY());
+                abstractWidget.render(guiGraphics, i, j, f);
+                k += 160;
             }
         }
 

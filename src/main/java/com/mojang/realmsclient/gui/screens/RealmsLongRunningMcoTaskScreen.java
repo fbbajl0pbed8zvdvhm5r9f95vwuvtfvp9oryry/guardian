@@ -60,6 +60,11 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     }
 
     @Override
+    public boolean canInterruptWithAnotherScreen() {
+        return false;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.loadingDotsWidget != null) {

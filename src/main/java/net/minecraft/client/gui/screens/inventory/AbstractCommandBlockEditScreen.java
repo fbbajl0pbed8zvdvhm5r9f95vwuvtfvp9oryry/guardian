@@ -44,23 +44,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
 
     @Override
     protected void init() {
-        this.doneButton = this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20).build()
-        );
-        this.cancelButton = this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20).build()
-        );
         boolean bl = this.getCommandBlock().isTrackOutput();
-        this.outputButton = this.addRenderableWidget(
-            CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X"))
-                .withInitialValue(bl)
-                .displayOnlyValue()
-                .create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, Component.translatable("advMode.trackOutput"), (cycleButton, boolean_) -> {
-                    BaseCommandBlock baseCommandBlock = this.getCommandBlock();
-                    baseCommandBlock.setTrackOutput(boolean_);
-                    this.updatePreviousOutput(boolean_);
-                })
-        );
         this.commandEdit = new EditBox(this.font, this.width / 2 - 150, 50, 300, 20, Component.translatable("advMode.command")) {
             @Override
             protected MutableComponent createNarrationMessage() {
@@ -75,10 +59,30 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.previousEdit.setEditable(false);
         this.previousEdit.setValue("-");
         this.addWidget(this.previousEdit);
+        this.outputButton = this.addRenderableWidget(
+            CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X"))
+                .withInitialValue(bl)
+                .displayOnlyValue()
+                .create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, Component.translatable("advMode.trackOutput"), (cycleButton, boolean_) -> {
+                    BaseCommandBlock baseCommandBlock = this.getCommandBlock();
+                    baseCommandBlock.setTrackOutput(boolean_);
+                    this.updatePreviousOutput(boolean_);
+                })
+        );
+        this.addExtraControls();
+        this.doneButton = this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20).build()
+        );
+        this.cancelButton = this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20).build()
+        );
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.commandEdit, this.font, true, true, 0, 7, false, Integer.MIN_VALUE);
         this.commandSuggestions.setAllowSuggestions(true);
         this.commandSuggestions.updateCommandInfo();
         this.updatePreviousOutput(bl);
+    }
+
+    protected void addExtraControls() {
     }
 
     @Override

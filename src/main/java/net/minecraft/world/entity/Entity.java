@@ -3017,7 +3017,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
         this.setYHeadRot(positionMoveRotation3.yRot());
         this.setXRot(positionMoveRotation3.xRot());
         this.setOldRot();
-        this.setDeltaMovement(positionMoveRotation3.deltaMovement());
     }
 
     public void placePortalTicket(BlockPos blockPos) {

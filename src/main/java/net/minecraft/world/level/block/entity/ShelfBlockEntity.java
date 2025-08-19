@@ -30,7 +30,9 @@ import org.slf4j.Logger;
 public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBackedContainer {
     public static final int MAX_ITEMS = 3;
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final String ALIGN_ITEMS_TO_BOTTOM_TAG = "align_items_to_bottom";
     private final NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
+    private boolean alignItemsToBottom;
 
     public ShelfBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.SHELF, blockPos, blockState);
@@ -41,12 +43,14 @@ public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBack
         super.loadAdditional(valueInput);
         this.items.clear();
         ContainerHelper.loadAllItems(valueInput, this.items);
+        this.alignItemsToBottom = valueInput.getBooleanOr("align_items_to_bottom", false);
     }
 
     @Override
     protected void saveAdditional(ValueOutput valueOutput) {
         super.saveAdditional(valueOutput);
         ContainerHelper.saveAllItems(valueOutput, this.items, true);
+        valueOutput.putBoolean("align_items_to_bottom", this.alignItemsToBottom);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -58,6 +62,7 @@ public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBack
         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
             TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, provider);
             ContainerHelper.saveAllItems(tagValueOutput, this.items, true);
+            tagValueOutput.putBoolean("align_items_to_bottom", this.alignItemsToBottom);
             return tagValueOutput.buildResult();
         }
     }
@@ -121,6 +126,10 @@ public class ShelfBlockEntity extends BlockEntity implements ItemOwner, ListBack
     @Override
     public float getVisualRotationYInDegrees() {
         return this.getBlockState().getValue(ShelfBlock.FACING).getOpposite().toYRot();
+    }
+
+    public boolean getAlignItemsToBottom() {
+        return this.alignItemsToBottom;
     }
 }
 

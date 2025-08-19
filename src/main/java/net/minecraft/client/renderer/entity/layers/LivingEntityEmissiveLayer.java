@@ -43,18 +43,19 @@ public class LivingEntityEmissiveLayer<S extends LivingEntityRenderState, M exte
             if (!(h <= 1.0E-5F)) {
                 int j = ARGB.white(h);
                 RenderType renderType = this.bufferProvider.apply(this.textureProvider.apply(livingEntityRenderState));
-                submitNodeCollector.submitModel(
-                    this.model,
-                    livingEntityRenderState,
-                    poseStack,
-                    renderType,
-                    i,
-                    LivingEntityRenderer.getOverlayCoords(livingEntityRenderState, 0.0F),
-                    j,
-                    null,
-                    livingEntityRenderState.outlineColor,
-                    1
-                );
+                submitNodeCollector.order(1)
+                    .submitModel(
+                        this.model,
+                        livingEntityRenderState,
+                        poseStack,
+                        renderType,
+                        i,
+                        LivingEntityRenderer.getOverlayCoords(livingEntityRenderState, 0.0F),
+                        j,
+                        null,
+                        livingEntityRenderState.outlineColor,
+                        null
+                    );
             }
         }
     }

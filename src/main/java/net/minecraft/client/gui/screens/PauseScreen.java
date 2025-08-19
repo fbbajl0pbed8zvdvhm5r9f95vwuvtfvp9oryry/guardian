@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens;
 
-import com.mojang.realmsclient.RealmsMainScreen;
 import java.net.URI;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -20,11 +19,9 @@ import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
-import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -79,7 +76,8 @@ public class PauseScreen extends Screen {
             this.createPauseMenu();
         }
 
-        this.addRenderableWidget(new StringWidget(0, this.showPauseMenu ? 40 : 10, this.width, 9, this.title, this.font));
+        int i = this.font.width(this.title);
+        this.addRenderableWidget(new StringWidget(this.width / 2 - i / 2, this.showPauseMenu ? 40 : 10, i, 9, this.title, this.font));
     }
 
     private void createPauseMenu() {
@@ -113,7 +111,7 @@ public class PauseScreen extends Screen {
                         button.active = false;
                         this.minecraft
                             .getReportingContext()
-                            .draftReportHandled(this.minecraft, this, () -> disconnectFromWorld(this.minecraft, ClientLevel.DEFAULT_QUIT_MESSAGE), true);
+                            .draftReportHandled(this.minecraft, this, () -> this.minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE), true);
                     }
                 )
                 .width(204)
@@ -160,29 +158,6 @@ public class PauseScreen extends Screen {
                 .tooltip(CUSTOM_OPTIONS_TOOLTIP)
                 .build()
         );
-    }
-
-    public static void disconnectFromWorld(Minecraft minecraft, Component component) {
-        boolean bl = minecraft.isLocalServer();
-        ServerData serverData = minecraft.getCurrentServer();
-        if (minecraft.level != null) {
-            minecraft.level.disconnect(component);
-        }
-
-        if (bl) {
-            minecraft.disconnectWithSavingScreen();
-        } else {
-            minecraft.disconnectWithProgressScreen();
-        }
-
-        TitleScreen titleScreen = new TitleScreen();
-        if (bl) {
-            minecraft.setScreen(titleScreen);
-        } else if (serverData != null && serverData.isRealm()) {
-            minecraft.setScreen(new RealmsMainScreen(titleScreen));
-        } else {
-            minecraft.setScreen(new JoinMultiplayerScreen(titleScreen));
-        }
     }
 
     @Override

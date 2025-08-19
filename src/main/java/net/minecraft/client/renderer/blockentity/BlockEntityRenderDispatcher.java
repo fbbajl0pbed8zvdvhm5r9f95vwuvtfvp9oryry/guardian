@@ -14,10 +14,12 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.MaterialSet;
@@ -42,6 +44,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     private final ItemRenderer itemRenderer;
     private final EntityRenderDispatcher entityRenderer;
     private final MaterialSet materials;
+    private final PlayerSkinRenderCache playerSkinRenderCache;
 
     public BlockEntityRenderDispatcher(
         Font font,
@@ -50,7 +53,8 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         ItemModelResolver itemModelResolver,
         ItemRenderer itemRenderer,
         EntityRenderDispatcher entityRenderDispatcher,
-        MaterialSet materialSet
+        MaterialSet materialSet,
+        PlayerSkinRenderCache playerSkinRenderCache
     ) {
         this.itemRenderer = itemRenderer;
         this.itemModelResolver = itemModelResolver;
@@ -59,6 +63,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         this.entityModelSet = supplier;
         this.blockRenderDispatcher = blockRenderDispatcher;
         this.materials = materialSet;
+        this.playerSkinRenderCache = playerSkinRenderCache;
     }
 
     @Nullable
@@ -75,13 +80,18 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         this.cameraHitResult = hitResult;
     }
 
-    public <E extends BlockEntity> void render(E blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource) {
+    public <E extends BlockEntity> void submit(
+        E blockEntity, float f, PoseStack poseStack, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay, SubmitNodeCollector submitNodeCollector
+    ) {
         BlockEntityRenderer<E> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer != null) {
             if (blockEntity.hasLevel() && blockEntity.getType().isValid(blockEntity.getBlockState())) {
                 if (blockEntityRenderer.shouldRender(blockEntity, this.camera.getPosition())) {
                     try {
-                        setupAndRender(blockEntityRenderer, blockEntity, f, poseStack, multiBufferSource, this.camera.getPosition());
+                        Vec3 vec3 = this.camera.getPosition();
+                        Level level = blockEntity.getLevel();
+                        int i = level != null ? LevelRenderer.getLightColor(level, blockEntity.getBlockPos()) : 15728880;
+                        blockEntityRenderer.submit(blockEntity, f, poseStack, i, OverlayTexture.NO_OVERLAY, vec3, crumblingOverlay, submitNodeCollector);
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Block Entity");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");
@@ -91,20 +101,6 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
                 }
             }
         }
-    }
-
-    private static <T extends BlockEntity> void setupAndRender(
-        BlockEntityRenderer<T> blockEntityRenderer, T blockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, Vec3 vec3
-    ) {
-        Level level = blockEntity.getLevel();
-        int i;
-        if (level != null) {
-            i = LevelRenderer.getLightColor(level, blockEntity.getBlockPos());
-        } else {
-            i = 15728880;
-        }
-
-        blockEntityRenderer.render(blockEntity, f, poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY, vec3);
     }
 
     public void setLevel(@Nullable Level level) {
@@ -124,7 +120,8 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             this.entityRenderer,
             this.entityModelSet.get(),
             this.font,
-            this.materials
+            this.materials,
+            this.playerSkinRenderCache
         );
         this.renderers = BlockEntityRenderers.createEntityRenderers(context);
     }

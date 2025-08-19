@@ -12,7 +12,7 @@ public record ExplosionParticleInfo(ParticleOptions particle, float scaling, flo
         instance -> instance.group(
                 ParticleTypes.CODEC.fieldOf("particle").forGetter(ExplosionParticleInfo::particle),
                 Codec.FLOAT.optionalFieldOf("scaling", 1.0F).forGetter(ExplosionParticleInfo::scaling),
-                Codec.FLOAT.optionalFieldOf("speec", 1.0F).forGetter(ExplosionParticleInfo::speed)
+                Codec.FLOAT.optionalFieldOf("speed", 1.0F).forGetter(ExplosionParticleInfo::speed)
             )
             .apply(instance, ExplosionParticleInfo::new)
     );

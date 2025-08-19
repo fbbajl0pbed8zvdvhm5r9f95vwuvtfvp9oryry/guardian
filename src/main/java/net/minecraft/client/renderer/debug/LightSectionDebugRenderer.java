@@ -102,7 +102,19 @@ public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRende
         float h = (float)(SectionPos.sectionToBlockCoord(j) - e);
         float l = (float)(SectionPos.sectionToBlockCoord(k) - f);
         ShapeRenderer.renderFace(
-            poseStack, vertexConsumer, direction, g, h, l, g + 16.0F, h + 16.0F, l + 16.0F, vector4f.x(), vector4f.y(), vector4f.z(), vector4f.w()
+            poseStack.last().pose(),
+            vertexConsumer,
+            direction,
+            g,
+            h,
+            l,
+            g + 16.0F,
+            h + 16.0F,
+            l + 16.0F,
+            vector4f.x(),
+            vector4f.y(),
+            vector4f.z(),
+            vector4f.w()
         );
     }
 

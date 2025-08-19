@@ -45,21 +45,23 @@ public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBullet, Shulker
             this.model.renderType(TEXTURE_LOCATION),
             shulkerBulletRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            shulkerBulletRenderState.outlineColor
+            shulkerBulletRenderState.outlineColor,
+            null
         );
         poseStack.scale(1.5F, 1.5F, 1.5F);
-        submitNodeCollector.submitModel(
-            this.model,
-            shulkerBulletRenderState,
-            poseStack,
-            RENDER_TYPE,
-            shulkerBulletRenderState.lightCoords,
-            OverlayTexture.NO_OVERLAY,
-            654311423,
-            null,
-            shulkerBulletRenderState.outlineColor,
-            1
-        );
+        submitNodeCollector.order(1)
+            .submitModel(
+                this.model,
+                shulkerBulletRenderState,
+                poseStack,
+                RENDER_TYPE,
+                shulkerBulletRenderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                654311423,
+                null,
+                shulkerBulletRenderState.outlineColor,
+                null
+            );
         poseStack.popPose();
         super.submit(shulkerBulletRenderState, poseStack, submitNodeCollector);
     }

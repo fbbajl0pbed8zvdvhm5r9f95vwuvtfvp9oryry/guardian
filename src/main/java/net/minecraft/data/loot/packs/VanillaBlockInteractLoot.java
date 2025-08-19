@@ -49,7 +49,7 @@ public record VanillaBlockInteractLoot(HolderLookup.Provider registries) impleme
                 )
                 .withPool(
                     LootPool.lootPool()
-                        .add(LootItem.lootTableItem(Items.SWEET_BERRIES).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
+                        .add(LootItem.lootTableItem(Items.SWEET_BERRIES).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
         );
         biConsumer.accept(

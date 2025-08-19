@@ -55,7 +55,7 @@ public class OctreeDebugRenderer {
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
         long n = l + 5L;
         ShapeRenderer.renderLineBox(
-            poseStack,
+            poseStack.last(),
             vertexConsumer,
             aABB.deflate(0.1 * i).move(-d, -e, -f),
             getColorComponent(n, 0.3F),

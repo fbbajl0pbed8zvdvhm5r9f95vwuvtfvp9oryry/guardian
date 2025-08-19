@@ -78,7 +78,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Nullable
     @Override
     public Entity getOwner() {
-        return EntityReference.get(this.thrower, this.level(), Entity.class);
+        return EntityReference.getEntity(this.thrower, this.level());
     }
 
     @Override
@@ -386,7 +386,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     public void setThrower(Entity entity) {
-        this.thrower = new EntityReference<>(entity);
+        this.thrower = EntityReference.of(entity);
     }
 
     public int getAge() {

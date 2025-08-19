@@ -60,34 +60,46 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         int i = OverlayTexture.pack(0.0F, enderDragonRenderState.hasRedOverlay);
         if (enderDragonRenderState.deathTime > 0.0F) {
             int j = ARGB.white(enderDragonRenderState.deathTime / 200.0F);
-            submitNodeCollector.submitModel(
-                this.model,
-                enderDragonRenderState,
-                poseStack,
-                RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION),
-                enderDragonRenderState.lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                j,
-                null,
-                enderDragonRenderState.outlineColor,
-                0
-            );
-            submitNodeCollector.submitModel(
-                this.model, enderDragonRenderState, poseStack, DECAL, enderDragonRenderState.lightCoords, i, -1, null, enderDragonRenderState.outlineColor, 1
-            );
+            submitNodeCollector.order(0)
+                .submitModel(
+                    this.model,
+                    enderDragonRenderState,
+                    poseStack,
+                    RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION),
+                    enderDragonRenderState.lightCoords,
+                    OverlayTexture.NO_OVERLAY,
+                    j,
+                    null,
+                    enderDragonRenderState.outlineColor,
+                    null
+                );
+            submitNodeCollector.order(1)
+                .submitModel(
+                    this.model,
+                    enderDragonRenderState,
+                    poseStack,
+                    DECAL,
+                    enderDragonRenderState.lightCoords,
+                    i,
+                    -1,
+                    null,
+                    enderDragonRenderState.outlineColor,
+                    null
+                );
         } else {
-            submitNodeCollector.submitModel(
-                this.model,
-                enderDragonRenderState,
-                poseStack,
-                RENDER_TYPE,
-                enderDragonRenderState.lightCoords,
-                i,
-                -1,
-                null,
-                enderDragonRenderState.outlineColor,
-                0
-            );
+            submitNodeCollector.order(0)
+                .submitModel(
+                    this.model,
+                    enderDragonRenderState,
+                    poseStack,
+                    RENDER_TYPE,
+                    enderDragonRenderState.lightCoords,
+                    i,
+                    -1,
+                    null,
+                    enderDragonRenderState.outlineColor,
+                    null
+                );
         }
 
         submitNodeCollector.submitModel(
@@ -97,7 +109,8 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
             EYES,
             enderDragonRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            enderDragonRenderState.outlineColor
+            enderDragonRenderState.outlineColor,
+            null
         );
         if (enderDragonRenderState.deathTime > 0.0F) {
             float h = enderDragonRenderState.deathTime / 200.0F;

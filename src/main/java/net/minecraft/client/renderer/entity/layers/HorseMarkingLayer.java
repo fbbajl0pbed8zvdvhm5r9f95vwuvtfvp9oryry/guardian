@@ -39,18 +39,19 @@ public class HorseMarkingLayer extends RenderLayer<HorseRenderState, HorseModel>
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, HorseRenderState horseRenderState, float f, float g) {
         ResourceLocation resourceLocation = LOCATION_BY_MARKINGS.get(horseRenderState.markings);
         if (resourceLocation != INVISIBLE_TEXTURE && !horseRenderState.isInvisible) {
-            submitNodeCollector.submitModel(
-                this.getParentModel(),
-                horseRenderState,
-                poseStack,
-                RenderType.entityTranslucent(resourceLocation),
-                i,
-                LivingEntityRenderer.getOverlayCoords(horseRenderState, 0.0F),
-                -1,
-                null,
-                horseRenderState.outlineColor,
-                1
-            );
+            submitNodeCollector.order(1)
+                .submitModel(
+                    this.getParentModel(),
+                    horseRenderState,
+                    poseStack,
+                    RenderType.entityTranslucent(resourceLocation),
+                    i,
+                    LivingEntityRenderer.getOverlayCoords(horseRenderState, 0.0F),
+                    -1,
+                    null,
+                    horseRenderState.outlineColor,
+                    null
+                );
         }
     }
 }

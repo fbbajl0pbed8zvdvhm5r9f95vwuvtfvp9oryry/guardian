@@ -106,8 +106,10 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                guiGraphics.drawCenteredString(LanguageSelectScreen.this.font, this.language, LanguageSelectionList.this.width / 2, j + m / 2 - 9 / 2, -1);
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                guiGraphics.drawCenteredString(
+                    LanguageSelectScreen.this.font, this.language, LanguageSelectionList.this.width / 2, this.getContentYMiddle() - 9 / 2, -1
+                );
             }
 
             @Override

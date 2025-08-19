@@ -836,7 +836,6 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PositionMoveRotation positionMoveRotation2 = PositionMoveRotation.calculateAbsolute(
             positionMoveRotation, positionMoveRotation.withRotation(clientboundPlayerRotationPacket.yRot(), clientboundPlayerRotationPacket.xRot()), set
         );
-        player.setDeltaMovement(positionMoveRotation2.deltaMovement());
         player.setYRot(positionMoveRotation2.yRot());
         player.setXRot(positionMoveRotation2.xRot());
         player.setOldRot();
@@ -1645,7 +1644,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             levelLoadingScreen.update(this.levelLoadTracker, reason);
         } else {
             this.minecraft.gui.getChat().preserveCurrentChatScreen();
-            this.minecraft.setScreen(new LevelLoadingScreen(this.levelLoadTracker, reason));
+            this.minecraft.setScreenAndShow(new LevelLoadingScreen(this.levelLoadTracker, reason));
         }
     }
 
@@ -2080,7 +2079,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     private void initializeChatSession(ClientboundPlayerInfoUpdatePacket.Entry entry, PlayerInfo playerInfo) {
         GameProfile gameProfile = playerInfo.getProfile();
-        SignatureValidator signatureValidator = this.minecraft.getProfileKeySignatureValidator();
+        SignatureValidator signatureValidator = this.minecraft.services().profileKeySignatureValidator();
         if (signatureValidator == null) {
             LOGGER.warn("Ignoring chat session from {} due to missing Services public key", gameProfile.getName());
             playerInfo.clearChatSession(this.enforcesSecureChat());
@@ -2101,7 +2100,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     }
 
     private boolean enforcesSecureChat() {
-        return this.minecraft.canValidateProfileKeys() && this.serverEnforcesSecureChat;
+        return this.minecraft.services().canValidateProfileKeys() && this.serverEnforcesSecureChat;
     }
 
     @Override
@@ -2661,6 +2660,17 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     public Map<UUID, PlayerInfo> getSeenPlayers() {
         return this.seenPlayers;
+    }
+
+    @Nullable
+    public PlayerInfo getPlayerInfoIgnoreCase(String string) {
+        for (PlayerInfo playerInfo : this.playerInfoMap.values()) {
+            if (playerInfo.getProfile().getName().equalsIgnoreCase(string)) {
+                return playerInfo;
+            }
+        }
+
+        return null;
     }
 
     public GameProfile getLocalGameProfile() {

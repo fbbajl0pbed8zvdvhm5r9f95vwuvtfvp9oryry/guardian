@@ -50,7 +50,7 @@ public class OldUsersConverter {
     private static void lookupPlayers(MinecraftServer minecraftServer, Collection<String> collection, ProfileLookupCallback profileLookupCallback) {
         String[] strings = collection.stream().filter(stringx -> !StringUtil.isNullOrEmpty(stringx)).toArray(String[]::new);
         if (minecraftServer.usesAuthentication()) {
-            minecraftServer.getProfileRepository().findProfilesByNames(strings, profileLookupCallback);
+            minecraftServer.services().profileRepository().findProfilesByNames(strings, profileLookupCallback);
         } else {
             for (String string : strings) {
                 profileLookupCallback.onProfileLookupSucceeded(UUIDUtil.createOfflineProfile(string));
@@ -75,7 +75,7 @@ public class OldUsersConverter {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.nameToIdCache().add(gameProfile);
+                        minecraftServer.services().nameToIdCache().add(gameProfile);
                         String[] strings = map.get(gameProfile.getName().toLowerCase(Locale.ROOT));
                         if (strings == null) {
                             OldUsersConverter.LOGGER.warn("Could not convert user banlist entry for {}", gameProfile.getName());
@@ -165,7 +165,7 @@ public class OldUsersConverter {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.nameToIdCache().add(gameProfile);
+                        minecraftServer.services().nameToIdCache().add(gameProfile);
                         serverOpList.add(new ServerOpListEntry(new NameAndId(gameProfile), minecraftServer.getOperatorUserPermissionLevel(), false));
                     }
 
@@ -209,7 +209,7 @@ public class OldUsersConverter {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.nameToIdCache().add(gameProfile);
+                        minecraftServer.services().nameToIdCache().add(gameProfile);
                         userWhiteList.add(new UserWhiteListEntry(new NameAndId(gameProfile)));
                     }
 
@@ -240,7 +240,7 @@ public class OldUsersConverter {
     @Nullable
     public static UUID convertMobOwnerIfNecessary(final MinecraftServer minecraftServer, String string) {
         if (!StringUtil.isNullOrEmpty(string) && string.length() <= 16) {
-            Optional<UUID> optional = minecraftServer.nameToIdCache().get(string).map(NameAndId::id);
+            Optional<UUID> optional = minecraftServer.services().nameToIdCache().get(string).map(NameAndId::id);
             if (optional.isPresent()) {
                 return optional.get();
             } else if (!minecraftServer.isSingleplayer() && minecraftServer.usesAuthentication()) {
@@ -248,7 +248,7 @@ public class OldUsersConverter {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.nameToIdCache().add(gameProfile);
+                        minecraftServer.services().nameToIdCache().add(gameProfile);
                         list.add(gameProfile);
                     }
 
@@ -294,7 +294,7 @@ public class OldUsersConverter {
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        dedicatedServer.nameToIdCache().add(gameProfile);
+                        dedicatedServer.services().nameToIdCache().add(gameProfile);
                         UUID uUID = gameProfile.getId();
                         this.movePlayerFile(file2, this.getFileNameForProfile(gameProfile.getName()), uUID.toString());
                     }

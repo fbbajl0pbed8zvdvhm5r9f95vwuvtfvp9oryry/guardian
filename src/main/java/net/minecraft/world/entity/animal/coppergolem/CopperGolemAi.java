@@ -10,9 +10,9 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
@@ -138,19 +138,20 @@ public class CopperGolemAi {
         CopperGolemState copperGolemState, @Nullable SoundEvent soundEvent
     ) {
         return (pathfinderMob, transportItemTarget, integer) -> {
-            if (transportItemTarget.blockEntity() instanceof ChestBlockEntity chestBlockEntity && pathfinderMob instanceof CopperGolem copperGolem) {
+            if (pathfinderMob instanceof CopperGolem copperGolem) {
+                Container container = transportItemTarget.container();
                 if (integer == 1) {
-                    chestBlockEntity.startOpen(copperGolem);
+                    container.startOpen(copperGolem);
                     copperGolem.setOpenedChestPos(transportItemTarget.pos());
                     copperGolem.setState(copperGolemState);
                 }
 
                 if (integer == 9 && soundEvent != null) {
-                    copperGolem.level().playSound(null, copperGolem.blockPosition(), soundEvent, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                    copperGolem.playSound(soundEvent);
                 }
 
                 if (integer == 60) {
-                    chestBlockEntity.stopOpen(copperGolem);
+                    container.stopOpen(copperGolem);
                     copperGolem.clearOpenedChestPos();
                 }
             }

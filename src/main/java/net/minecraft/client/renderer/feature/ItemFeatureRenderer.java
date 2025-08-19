@@ -4,17 +4,29 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 
 @Environment(EnvType.CLIENT)
 public class ItemFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
-    public void render(SubmitNodeStorage submitNodeStorage, MultiBufferSource.BufferSource bufferSource) {
-        for (SubmitNodeStorage.ItemSubmit itemSubmit : submitNodeStorage.getItemSubmits()) {
+    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource) {
+        for (SubmitNodeStorage.ItemSubmit itemSubmit : submitNodeCollection.getItemSubmits()) {
             this.poseStack.pushPose();
             this.poseStack.last().set(itemSubmit.pose());
-            itemSubmit.state().render(this.poseStack, bufferSource, itemSubmit.lightCoords(), itemSubmit.overlayCoords());
+            ItemRenderer.renderItem(
+                itemSubmit.displayContext(),
+                this.poseStack,
+                bufferSource,
+                itemSubmit.lightCoords(),
+                itemSubmit.overlayCoords(),
+                itemSubmit.tintLayers(),
+                itemSubmit.quads(),
+                itemSubmit.renderType(),
+                itemSubmit.foilType()
+            );
             this.poseStack.popPose();
         }
     }

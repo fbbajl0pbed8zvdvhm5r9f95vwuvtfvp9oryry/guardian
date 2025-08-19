@@ -2,21 +2,15 @@ package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.SkullModelBase;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
-import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.PlayerSkin;
-import net.minecraft.client.resources.SkinManager;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -25,32 +19,26 @@ import net.minecraft.world.level.block.SkullBlock;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerHeadSpecialRenderer.PlayerHeadRenderInfo> {
-    private final Map<ResolvableProfile, PlayerHeadSpecialRenderer.PlayerHeadRenderInfo> updatedResolvableProfiles = new HashMap<>();
-    private final SkinManager skinManager;
+public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSkinRenderCache.RenderInfo> {
+    private final PlayerSkinRenderCache playerSkinRenderCache;
     private final SkullModelBase modelBase;
-    private final PlayerHeadSpecialRenderer.PlayerHeadRenderInfo defaultPlayerHeadRenderInfo;
 
-    PlayerHeadSpecialRenderer(SkinManager skinManager, SkullModelBase skullModelBase, PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo) {
-        this.skinManager = skinManager;
+    PlayerHeadSpecialRenderer(PlayerSkinRenderCache playerSkinRenderCache, SkullModelBase skullModelBase) {
+        this.playerSkinRenderCache = playerSkinRenderCache;
         this.modelBase = skullModelBase;
-        this.defaultPlayerHeadRenderInfo = playerHeadRenderInfo;
     }
 
-    public void render(
-        @Nullable PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo,
+    public void submit(
+        @Nullable PlayerSkinRenderCache.RenderInfo renderInfo,
         ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         int i,
         int j,
         boolean bl
     ) {
-        PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo2 = Objects.requireNonNullElse(
-            playerHeadRenderInfo, this.defaultPlayerHeadRenderInfo
-        );
-        RenderType renderType = playerHeadRenderInfo2.renderType();
-        SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, multiBufferSource, i, this.modelBase, renderType);
+        RenderType renderType = renderInfo != null ? renderInfo.renderType() : PlayerSkinRenderCache.DEFAULT_PLAYER_SKIN_RENDER_TYPE;
+        SkullBlockRenderer.submitSkull(null, 180.0F, 0.0F, poseStack, submitNodeCollector, i, this.modelBase, renderType, 0);
     }
 
     @Override
@@ -62,38 +50,9 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerHea
     }
 
     @Nullable
-    public PlayerHeadSpecialRenderer.PlayerHeadRenderInfo extractArgument(ItemStack itemStack) {
+    public PlayerSkinRenderCache.RenderInfo extractArgument(ItemStack itemStack) {
         ResolvableProfile resolvableProfile = itemStack.get(DataComponents.PROFILE);
-        if (resolvableProfile == null) {
-            return null;
-        }
-
-        PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo = this.updatedResolvableProfiles.get(resolvableProfile);
-        if (playerHeadRenderInfo != null) {
-            return playerHeadRenderInfo;
-        }
-
-        ResolvableProfile resolvableProfile2 = resolvableProfile.pollResolve();
-        return resolvableProfile2 != null ? this.createAndCacheIfTextureIsUnpacked(resolvableProfile2) : null;
-    }
-
-    @Nullable
-    private PlayerHeadSpecialRenderer.PlayerHeadRenderInfo createAndCacheIfTextureIsUnpacked(ResolvableProfile resolvableProfile) {
-        PlayerSkin playerSkin = this.skinManager.getInsecureSkin(resolvableProfile.gameProfile(), null);
-        if (playerSkin != null) {
-            PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo = PlayerHeadSpecialRenderer.PlayerHeadRenderInfo.create(playerSkin);
-            this.updatedResolvableProfiles.put(resolvableProfile, playerHeadRenderInfo);
-            return playerHeadRenderInfo;
-        } else {
-            return null;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record PlayerHeadRenderInfo(RenderType renderType) {
-        static PlayerHeadSpecialRenderer.PlayerHeadRenderInfo create(PlayerSkin playerSkin) {
-            return new PlayerHeadSpecialRenderer.PlayerHeadRenderInfo(SkullBlockRenderer.getPlayerSkinRenderType(playerSkin.texture()));
-        }
+        return resolvableProfile == null ? null : this.playerSkinRenderCache.getOrDefault(resolvableProfile);
     }
 
     @Environment(EnvType.CLIENT)
@@ -109,13 +68,7 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerHea
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
             SkullModelBase skullModelBase = SkullBlockRenderer.createModel(bakingContext.entityModelSet(), SkullBlock.Types.PLAYER);
-            return skullModelBase == null
-                ? null
-                : new PlayerHeadSpecialRenderer(
-                    Minecraft.getInstance().getSkinManager(),
-                    skullModelBase,
-                    PlayerHeadSpecialRenderer.PlayerHeadRenderInfo.create(DefaultPlayerSkin.getDefaultSkin())
-                );
+            return skullModelBase == null ? null : new PlayerHeadSpecialRenderer(bakingContext.playerSkinRenderCache(), skullModelBase);
         }
     }
 }

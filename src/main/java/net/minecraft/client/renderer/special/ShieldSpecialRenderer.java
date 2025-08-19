@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.serialization.MapCodec;
 import java.util.Objects;
 import java.util.Set;
@@ -10,9 +9,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ShieldModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -39,11 +37,11 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         return itemStack.immutableComponents();
     }
 
-    public void render(
+    public void submit(
         @Nullable DataComponentMap dataComponentMap,
         ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         int i,
         int j,
         boolean bl
@@ -56,17 +54,12 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         poseStack.pushPose();
         poseStack.scale(1.0F, -1.0F, -1.0F);
         Material material = bl2 ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
-        VertexConsumer vertexConsumer = this.materials
-            .get(material)
-            .wrap(
-                ItemRenderer.getFoilBuffer(multiBufferSource, this.model.renderType(material.atlasLocation()), itemDisplayContext == ItemDisplayContext.GUI, bl)
-            );
-        this.model.handle().render(poseStack, vertexConsumer, i, j);
+        submitNodeCollector.submitModelPart(this.model.handle(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material));
         if (bl2) {
-            BannerRenderer.renderPatterns(
+            BannerRenderer.submitPatterns(
                 this.materials,
                 poseStack,
-                multiBufferSource,
+                submitNodeCollector,
                 i,
                 j,
                 this.model.plate(),
@@ -78,7 +71,9 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
                 false
             );
         } else {
-            this.model.plate().render(poseStack, vertexConsumer, i, j);
+            submitNodeCollector.submitModelPart(
+                this.model.plate(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material)
+            );
         }
 
         poseStack.popPose();

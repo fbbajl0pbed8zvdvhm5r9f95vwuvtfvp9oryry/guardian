@@ -67,11 +67,11 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
         this.serverData = realmsServer;
         GridLayout.RowHelper rowHelper = this.layout.rowSpacing(6).createRowHelper(1);
         Font font = realmsConfigureWorldScreen.getFont();
-        rowHelper.addChild(new StringWidget(200, 9, SUBSCRIPTION_START_LABEL, font).alignLeft());
-        this.startDateWidget = rowHelper.addChild(new StringWidget(200, 9, this.startDate, font).alignLeft());
+        rowHelper.addChild(new StringWidget(200, 9, SUBSCRIPTION_START_LABEL, font));
+        this.startDateWidget = rowHelper.addChild(new StringWidget(200, 9, this.startDate, font));
         rowHelper.addChild(SpacerElement.height(2));
-        this.daysLeftLabelWidget = rowHelper.addChild(new StringWidget(200, 9, TIME_LEFT_LABEL, font).alignLeft());
-        this.daysLeftWidget = rowHelper.addChild(new StringWidget(200, 9, this.daysLeft, font).alignLeft());
+        this.daysLeftLabelWidget = rowHelper.addChild(new StringWidget(200, 9, TIME_LEFT_LABEL, font));
+        this.daysLeftWidget = rowHelper.addChild(new StringWidget(200, 9, this.daysLeft, font));
         rowHelper.addChild(SpacerElement.height(2));
         rowHelper.addChild(
             Button.builder(
@@ -97,9 +97,7 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
                 .build()
         );
         rowHelper.addChild(SpacerElement.height(2));
-        this.subscriptionInfo = rowHelper.addChild(
-            new FocusableTextWidget(200, Component.empty(), font, true, true, 4), LayoutSettings.defaults().alignHorizontallyCenter()
-        );
+        this.subscriptionInfo = rowHelper.addChild(new FocusableTextWidget(200, Component.empty(), font), LayoutSettings.defaults().alignHorizontallyCenter());
         this.subscriptionInfo.setMaxWidth(200);
         this.subscriptionInfo.setCentered(false);
         this.updateData(realmsServer);

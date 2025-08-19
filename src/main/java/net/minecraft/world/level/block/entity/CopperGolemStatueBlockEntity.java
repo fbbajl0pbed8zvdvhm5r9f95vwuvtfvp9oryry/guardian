@@ -13,7 +13,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
 import net.minecraft.world.item.component.TypedEntityData;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -56,18 +55,18 @@ public class CopperGolemStatueBlockEntity extends BlockEntity {
                 typedEntityData.loadInto(copperGolem);
             }
 
-            return this.initCopperGolem(blockState, copperGolem, this.level);
+            return this.initCopperGolem(blockState, copperGolem);
         } else {
             return null;
         }
     }
 
-    private CopperGolem initCopperGolem(BlockState blockState, CopperGolem copperGolem, Level level) {
+    private CopperGolem initCopperGolem(BlockState blockState, CopperGolem copperGolem) {
         BlockPos blockPos = this.getBlockPos();
         copperGolem.snapTo(blockPos.getCenter().x, blockPos.getY(), blockPos.getCenter().z, blockState.getValue(CopperGolemStatueBlock.FACING).toYRot(), 0.0F);
         copperGolem.yHeadRot = copperGolem.getYRot();
         copperGolem.yBodyRot = copperGolem.getYRot();
-        copperGolem.playSpawnSound(level);
+        copperGolem.playSpawnSound();
         return copperGolem;
     }
 

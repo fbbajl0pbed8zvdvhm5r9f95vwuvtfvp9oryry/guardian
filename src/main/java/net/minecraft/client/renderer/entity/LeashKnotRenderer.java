@@ -32,7 +32,8 @@ public class LeashKnotRenderer extends EntityRenderer<LeashFenceKnotEntity, Enti
             this.model.renderType(KNOT_LOCATION),
             entityRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            entityRenderState.outlineColor
+            entityRenderState.outlineColor,
+            null
         );
         poseStack.popPose();
         super.submit(entityRenderState, poseStack, submitNodeCollector);

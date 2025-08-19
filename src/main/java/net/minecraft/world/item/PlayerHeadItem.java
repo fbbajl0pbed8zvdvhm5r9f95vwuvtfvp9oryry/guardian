@@ -18,16 +18,5 @@ public class PlayerHeadItem extends StandingAndWallBlockItem {
             ? Component.translatable(this.descriptionId + ".named", resolvableProfile.name().get())
             : super.getName(itemStack);
     }
-
-    @Override
-    public void verifyComponentsAfterLoad(ItemStack itemStack) {
-        ResolvableProfile resolvableProfile = itemStack.get(DataComponents.PROFILE);
-        if (resolvableProfile != null && !resolvableProfile.isResolved()) {
-            resolvableProfile.resolve()
-                .thenAcceptAsync(
-                    resolvableProfilex -> itemStack.set(DataComponents.PROFILE, resolvableProfilex), ResolvableProfile.CHECKED_MAIN_THREAD_EXECUTOR
-                );
-        }
-    }
 }
 

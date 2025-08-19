@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Optionull;
+import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -104,15 +105,18 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
     }
 
     public enum Action {
-        ADD_PLAYER((entryBuilder, registryFriendlyByteBuf) -> {
-            GameProfile gameProfile = new GameProfile(entryBuilder.profileId, registryFriendlyByteBuf.readUtf(16));
-            gameProfile.getProperties().putAll(ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(registryFriendlyByteBuf));
-            entryBuilder.profile = gameProfile;
-        }, (registryFriendlyByteBuf, entry) -> {
-            GameProfile gameProfile = Objects.requireNonNull(entry.profile());
-            registryFriendlyByteBuf.writeUtf(gameProfile.getName(), 16);
-            ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(registryFriendlyByteBuf, gameProfile.getProperties());
-        }),
+        ADD_PLAYER(
+            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.profile = Util.createGameProfile(
+                entryBuilder.profileId,
+                ByteBufCodecs.PLAYER_NAME.decode(registryFriendlyByteBuf),
+                ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(registryFriendlyByteBuf)
+            ),
+            (registryFriendlyByteBuf, entry) -> {
+                GameProfile gameProfile = Objects.requireNonNull(entry.profile());
+                ByteBufCodecs.PLAYER_NAME.encode(registryFriendlyByteBuf, gameProfile.getName());
+                ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(registryFriendlyByteBuf, gameProfile.getProperties());
+            }
+        ),
         INITIALIZE_CHAT(
             (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.chatSession = registryFriendlyByteBuf.readNullable(RemoteChatSession.Data::read),
             (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeNullable(entry.chatSession, RemoteChatSession.Data::write)

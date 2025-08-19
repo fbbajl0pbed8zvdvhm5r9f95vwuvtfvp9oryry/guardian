@@ -11,20 +11,24 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
+import net.minecraft.client.gui.screens.multiplayer.CodeOfConductScreen;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.TickablePacketListener;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.configuration.ClientConfigurationPacketListener;
+import net.minecraft.network.protocol.configuration.ClientboundCodeOfConductPacket;
 import net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ClientboundRegistryDataPacket;
 import net.minecraft.network.protocol.configuration.ClientboundResetChatPacket;
 import net.minecraft.network.protocol.configuration.ClientboundSelectKnownPacks;
 import net.minecraft.network.protocol.configuration.ClientboundUpdateEnabledFeaturesPacket;
+import net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket;
 import net.minecraft.network.protocol.configuration.ServerboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
 import net.minecraft.network.protocol.game.GameProtocols;
@@ -111,6 +115,24 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
 
         try (CloseableResourceManager closeableResourceManager = this.knownPacks.createResourceManager()) {
             return function.apply(closeableResourceManager);
+        }
+    }
+
+    @Override
+    public void handleCodeOfConduct(ClientboundCodeOfConductPacket clientboundCodeOfConductPacket) {
+        String string = clientboundCodeOfConductPacket.codeOfConduct();
+        if (this.serverData != null && this.serverData.hasAcceptedCodeOfConduct(string)) {
+            this.send(ServerboundAcceptCodeOfConductPacket.INSTANCE);
+        } else {
+            Screen screen = this.minecraft.screen;
+            this.minecraft.execute(() -> this.minecraft.setScreen(new CodeOfConductScreen(this.serverData, string, bl -> {
+                if (bl) {
+                    this.send(ServerboundAcceptCodeOfConductPacket.INSTANCE);
+                    this.minecraft.setScreen(screen);
+                } else {
+                    this.minecraft.disconnectFromWorld(Component.translatable("multiplayer.disconnect.code_of_conduct"));
+                }
+            })));
         }
     }
 

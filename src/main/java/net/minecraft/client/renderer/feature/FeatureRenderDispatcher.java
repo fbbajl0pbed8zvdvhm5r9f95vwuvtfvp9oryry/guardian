@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.resources.model.AtlasManager;
@@ -16,10 +17,12 @@ public class FeatureRenderDispatcher {
     private final MultiBufferSource.BufferSource bufferSource;
     private final AtlasManager atlasManager;
     private final OutlineBufferSource outlineBufferSource;
+    private final MultiBufferSource.BufferSource crumblingBufferSource;
     private final Font font;
     private final ShadowFeatureRenderer shadowFeatureRenderer = new ShadowFeatureRenderer();
     private final FlameFeatureRenderer flameFeatureRenderer = new FlameFeatureRenderer();
-    private final EntityModelFeatureRenderer entityModelFeatureRenderer = new EntityModelFeatureRenderer();
+    private final ModelFeatureRenderer modelFeatureRenderer = new ModelFeatureRenderer();
+    private final ModelPartFeatureRenderer modelPartFeatureRenderer = new ModelPartFeatureRenderer();
     private final NameTagFeatureRenderer nameTagFeatureRenderer = new NameTagFeatureRenderer();
     private final TextFeatureRenderer textFeatureRenderer = new TextFeatureRenderer();
     private final HitboxFeatureRenderer hitboxFeatureRenderer = new HitboxFeatureRenderer();
@@ -34,6 +37,7 @@ public class FeatureRenderDispatcher {
         MultiBufferSource.BufferSource bufferSource,
         AtlasManager atlasManager,
         OutlineBufferSource outlineBufferSource,
+        MultiBufferSource.BufferSource bufferSource2,
         Font font
     ) {
         this.submitNodeStorage = submitNodeStorage;
@@ -41,20 +45,25 @@ public class FeatureRenderDispatcher {
         this.bufferSource = bufferSource;
         this.atlasManager = atlasManager;
         this.outlineBufferSource = outlineBufferSource;
+        this.crumblingBufferSource = bufferSource2;
         this.font = font;
     }
 
     public void renderAllFeatures() {
-        this.shadowFeatureRenderer.render(this.submitNodeStorage, this.bufferSource);
-        this.entityModelFeatureRenderer.render(this.submitNodeStorage, this.bufferSource, this.outlineBufferSource);
-        this.flameFeatureRenderer.render(this.submitNodeStorage, this.bufferSource, this.atlasManager);
-        this.nameTagFeatureRenderer.render(this.submitNodeStorage, this.bufferSource, this.font);
-        this.textFeatureRenderer.render(this.submitNodeStorage, this.bufferSource);
-        this.hitboxFeatureRenderer.render(this.submitNodeStorage, this.bufferSource);
-        this.leashFeatureRenderer.render(this.submitNodeStorage, this.bufferSource);
-        this.itemFeatureRenderer.render(this.submitNodeStorage, this.bufferSource);
-        this.blockFeatureRenderer.render(this.submitNodeStorage, this.bufferSource, this.blockRenderDispatcher);
-        this.customFeatureRenderer.render(this.submitNodeStorage, this.bufferSource);
+        for (SubmitNodeCollection submitNodeCollection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
+            this.shadowFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+            this.modelFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
+            this.modelPartFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+            this.flameFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.atlasManager);
+            this.nameTagFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.font);
+            this.textFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+            this.hitboxFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+            this.leashFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+            this.itemFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+            this.blockFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.blockRenderDispatcher);
+            this.customFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+        }
+
         this.submitNodeStorage.clear();
     }
 

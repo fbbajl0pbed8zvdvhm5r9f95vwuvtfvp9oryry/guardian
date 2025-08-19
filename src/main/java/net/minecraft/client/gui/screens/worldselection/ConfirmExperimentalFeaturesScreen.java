@@ -158,9 +158,9 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                guiGraphics.drawString(DetailsScreen.this.minecraft.font, this.packId, k, j, -1);
-                this.splitMessage.render(guiGraphics, MultiLineLabel.Align.LEFT, k, j + 12, 9, true, -1);
+            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+                guiGraphics.drawString(DetailsScreen.this.minecraft.font, this.packId, this.getContentX(), this.getContentY(), -1);
+                this.splitMessage.render(guiGraphics, MultiLineLabel.Align.LEFT, this.getContentX(), this.getContentY() + 12, 9, true, -1);
             }
 
             @Override
