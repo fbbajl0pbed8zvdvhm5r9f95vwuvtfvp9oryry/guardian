@@ -68,6 +68,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.notifications.NotificationService;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerStatsCounter;
@@ -109,26 +110,32 @@ public abstract class PlayerList {
     private final MinecraftServer server;
     private final List<ServerPlayer> players = Lists.newArrayList();
     private final Map<UUID, ServerPlayer> playersByUUID = Maps.newHashMap();
-    private final UserBanList bans = new UserBanList(USERBANLIST_FILE);
-    private final IpBanList ipBans = new IpBanList(IPBANLIST_FILE);
-    private final ServerOpList ops = new ServerOpList(OPLIST_FILE);
-    private final UserWhiteList whitelist = new UserWhiteList(WHITELIST_FILE);
+    private final UserBanList bans;
+    private final IpBanList ipBans;
+    private final ServerOpList ops;
+    private final UserWhiteList whitelist;
     private final Map<UUID, ServerStatsCounter> stats = Maps.newHashMap();
     private final Map<UUID, PlayerAdvancements> advancements = Maps.newHashMap();
     private final PlayerDataStorage playerIo;
-    private boolean doWhiteList;
     private final LayeredRegistryAccess<RegistryLayer> registries;
-    protected final int maxPlayers;
     private int viewDistance;
     private int simulationDistance;
     private boolean allowCommandsForAllPlayers;
     private int sendAllPlayerInfoIn;
 
-    public PlayerList(MinecraftServer minecraftServer, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, PlayerDataStorage playerDataStorage, int i) {
+    public PlayerList(
+        MinecraftServer minecraftServer,
+        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
+        PlayerDataStorage playerDataStorage,
+        NotificationService notificationService
+    ) {
         this.server = minecraftServer;
         this.registries = layeredRegistryAccess;
-        this.maxPlayers = i;
         this.playerIo = playerDataStorage;
+        this.whitelist = new UserWhiteList(WHITELIST_FILE, notificationService);
+        this.ops = new ServerOpList(OPLIST_FILE, notificationService);
+        this.bans = new UserBanList(USERBANLIST_FILE, notificationService);
+        this.ipBans = new IpBanList(IPBANLIST_FILE, notificationService);
     }
 
     public void placeNewPlayer(Connection connection, ServerPlayer serverPlayer, CommonListenerCookie commonListenerCookie) {
@@ -166,8 +173,8 @@ public abstract class PlayerList {
                 levelData.isHardcore(),
                 this.server.levelKeys(),
                 this.getMaxPlayers(),
-                this.viewDistance,
-                this.simulationDistance,
+                this.getViewDistance(),
+                this.getSimulationDistance(),
                 bl2,
                 !bl,
                 bl3,
@@ -188,7 +195,7 @@ public abstract class PlayerList {
         this.updateEntireScoreboard(serverLevel.getScoreboard(), serverPlayer);
         this.server.invalidateStatus();
         MutableComponent mutableComponent;
-        if (serverPlayer.getGameProfile().getName().equalsIgnoreCase(string)) {
+        if (serverPlayer.getGameProfile().name().equalsIgnoreCase(string)) {
             mutableComponent = Component.translatable("multiplayer.player.joined", serverPlayer.getDisplayName());
         } else {
             mutableComponent = Component.translatable("multiplayer.player.joined.renamed", serverPlayer.getDisplayName(), string);
@@ -210,6 +217,7 @@ public abstract class PlayerList {
         this.server.getCustomBossEvents().onPlayerConnect(serverPlayer);
         this.sendActivePlayerEffects(serverPlayer);
         serverPlayer.initInventoryMenu();
+        this.server.notificationManager().playerJoined(serverPlayer);
     }
 
     protected void updateEntireScoreboard(ServerScoreboard serverScoreboard, ServerPlayer serverPlayer) {
@@ -320,6 +328,7 @@ public abstract class PlayerList {
             this.playersByUUID.remove(uUID);
             this.stats.remove(uUID);
             this.advancements.remove(uUID);
+            this.server.notificationManager().playerLeft(serverPlayer);
         }
 
         this.broadcastAll(new ClientboundPlayerInfoRemovePacket(List.of(serverPlayer.getUUID())));
@@ -353,7 +362,7 @@ public abstract class PlayerList {
 
                 return mutableComponent2;
             } else {
-                return this.players.size() >= this.maxPlayers && !this.canBypassPlayerLimit(nameAndId)
+                return this.players.size() >= this.getMaxPlayers() && !this.canBypassPlayerLimit(nameAndId)
                     ? Component.translatable("multiplayer.disconnect.server_full")
                     : null;
             }
@@ -515,7 +524,7 @@ public abstract class PlayerList {
         String[] strings = new String[this.players.size()];
 
         for (int i = 0; i < this.players.size(); i++) {
-            strings[i] = this.players.get(i).getGameProfile().getName();
+            strings[i] = this.players.get(i).getGameProfile().name();
         }
 
         return strings;
@@ -530,7 +539,16 @@ public abstract class PlayerList {
     }
 
     public void op(NameAndId nameAndId) {
-        this.ops.add(new ServerOpListEntry(nameAndId, this.server.getOperatorUserPermissionLevel(), this.ops.canBypassPlayerLimit(nameAndId)));
+        this.op(nameAndId, Optional.empty(), Optional.empty());
+    }
+
+    public void op(NameAndId nameAndId, Optional<Integer> optional, Optional<Boolean> optional2) {
+        this.ops
+            .add(
+                new ServerOpListEntry(
+                    nameAndId, optional.orElse(this.server.operatorUserPermissionLevel()), optional2.orElse(this.ops.canBypassPlayerLimit(nameAndId))
+                )
+            );
         ServerPlayer serverPlayer = this.getPlayer(nameAndId.id());
         if (serverPlayer != null) {
             this.sendPlayerPermissionLevel(serverPlayer);
@@ -538,10 +556,11 @@ public abstract class PlayerList {
     }
 
     public void deop(NameAndId nameAndId) {
-        this.ops.remove(nameAndId);
-        ServerPlayer serverPlayer = this.getPlayer(nameAndId.id());
-        if (serverPlayer != null) {
-            this.sendPlayerPermissionLevel(serverPlayer);
+        if (this.ops.remove(nameAndId)) {
+            ServerPlayer serverPlayer = this.getPlayer(nameAndId.id());
+            if (serverPlayer != null) {
+                this.sendPlayerPermissionLevel(serverPlayer);
+            }
         }
     }
 
@@ -563,7 +582,7 @@ public abstract class PlayerList {
     }
 
     public boolean isWhiteListed(NameAndId nameAndId) {
-        return !this.doWhiteList || this.ops.contains(nameAndId) || this.whitelist.contains(nameAndId);
+        return !this.isUsingWhitelist() || this.ops.contains(nameAndId) || this.whitelist.contains(nameAndId);
     }
 
     public boolean isOp(NameAndId nameAndId) {
@@ -578,7 +597,7 @@ public abstract class PlayerList {
 
         for (int j = 0; j < i; j++) {
             ServerPlayer serverPlayer = this.players.get(j);
-            if (serverPlayer.getGameProfile().getName().equalsIgnoreCase(string)) {
+            if (serverPlayer.getGameProfile().name().equalsIgnoreCase(string)) {
                 return serverPlayer;
             }
         }
@@ -656,15 +675,11 @@ public abstract class PlayerList {
     }
 
     public int getMaxPlayers() {
-        return this.maxPlayers;
+        return this.server.getMaxPlayers();
     }
 
     public boolean isUsingWhitelist() {
-        return this.doWhiteList;
-    }
-
-    public void setUsingWhiteList(boolean bl) {
-        this.doWhiteList = bl;
+        return this.server.isUsingWhitelist();
     }
 
     public List<ServerPlayer> getPlayersWithAddress(String string) {
@@ -815,6 +830,17 @@ public abstract class PlayerList {
     @Nullable
     public ServerPlayer getPlayer(UUID uUID) {
         return this.playersByUUID.get(uUID);
+    }
+
+    @Nullable
+    public ServerPlayer getPlayer(String string) {
+        for (ServerPlayer serverPlayer : this.players) {
+            if (serverPlayer.getGameProfile().name().equalsIgnoreCase(string)) {
+                return serverPlayer;
+            }
+        }
+
+        return null;
     }
 
     public boolean canBypassPlayerLimit(NameAndId nameAndId) {

@@ -220,7 +220,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.renderListItems(guiGraphics, i, j, f);
         guiGraphics.disableScissor();
         this.renderListSeparators(guiGraphics);
-        this.renderScrollbar(guiGraphics);
+        this.renderScrollbar(guiGraphics, i, j);
     }
 
     protected void renderListSeparators(GuiGraphics guiGraphics) {

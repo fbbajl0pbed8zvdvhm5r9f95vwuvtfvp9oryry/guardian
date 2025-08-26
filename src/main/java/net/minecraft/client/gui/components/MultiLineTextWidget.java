@@ -86,11 +86,9 @@ public class MultiLineTextWidget extends AbstractStringWidget {
             multiLineLabel.render(guiGraphics, MultiLineLabel.Align.LEFT, k, l, m, true, n);
         }
 
-        if (this.allowHoverComponents) {
+        if (this.isHovered() && this.allowHoverComponents) {
             Style style = this.getComponentStyleAt(i, j);
-            if (this.isHovered()) {
-                guiGraphics.renderComponentHoverEffect(this.getFont(), style, i, j);
-            }
+            guiGraphics.renderComponentHoverEffect(this.getFont(), style, i, j);
         }
     }
 

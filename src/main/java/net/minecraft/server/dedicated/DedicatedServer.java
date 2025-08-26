@@ -3,6 +3,7 @@ package net.minecraft.server.dedicated;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.ImmutableMap.Builder;
+import com.google.common.net.HostAndPort;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.DefaultUncaughtExceptionHandler;
@@ -37,6 +39,7 @@ import net.minecraft.server.ServerLinks;
 import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.gui.MinecraftServerGui;
+import net.minecraft.server.jsonrpc.ManagementServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.LoggingLevelLoadListener;
@@ -49,12 +52,14 @@ import net.minecraft.server.rcon.RconConsoleSource;
 import net.minecraft.server.rcon.thread.QueryThreadGs4;
 import net.minecraft.server.rcon.thread.RconThread;
 import net.minecraft.util.Mth;
+import net.minecraft.util.TimeUtil;
 import net.minecraft.util.debugchart.DebugSampleSubscriptionTracker;
 import net.minecraft.util.debugchart.RemoteDebugSampleType;
 import net.minecraft.util.debugchart.RemoteSampleLogger;
 import net.minecraft.util.debugchart.SampleLogger;
 import net.minecraft.util.debugchart.TpsDebugDimensions;
 import net.minecraft.util.monitoring.jmx.MinecraftServerStatistics;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -83,6 +88,9 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private DebugSampleSubscriptionTracker debugSampleSubscriptionTracker;
     private final ServerLinks serverLinks;
     private final Map<String, String> codeOfConductTexts;
+    @Nullable
+    private ManagementServer jsonRpcServer;
+    private long lastHeartbeat;
 
     public DedicatedServer(
         Thread thread,
@@ -142,6 +150,15 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public boolean initServer() throws IOException {
+        int i = this.getProperties().managementServerPort;
+        if (this.getProperties().managementServerEnabled) {
+            String string = this.getProperties().managementServerHost;
+            HostAndPort hostAndPort = HostAndPort.fromParts(string, i);
+            LOGGER.info("Starting json RPC server on {}", hostAndPort);
+            this.jsonRpcServer = new ManagementServer(hostAndPort);
+            this.jsonRpcServer.start(this);
+        }
+
         Thread thread = new Thread("Server console handler") {
             @Override
             public void run() {
@@ -175,13 +192,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             this.setLocalIp(dedicatedServerProperties.serverIp);
         }
 
-        this.setPvpAllowed(dedicatedServerProperties.pvp);
-        this.setFlightAllowed(dedicatedServerProperties.allowFlight);
-        this.setMotd(dedicatedServerProperties.motd);
-        super.setPlayerIdleTimeout(dedicatedServerProperties.playerIdleTimeout.get());
-        this.setEnforceWhitelist(dedicatedServerProperties.enforceWhitelist);
-        this.worldData.setGameType(dedicatedServerProperties.gamemode);
-        LOGGER.info("Default game type: {}", dedicatedServerProperties.gamemode);
+        this.worldData.setGameType(dedicatedServerProperties.gameMode.get());
+        LOGGER.info("Default game type: {}", dedicatedServerProperties.gameMode.get());
         InetAddress inetAddress = null;
         if (!this.getLocalIp().isEmpty()) {
             inetAddress = InetAddress.getByName(this.getLocalIp());
@@ -228,8 +240,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
         this.loadLevel();
         long m = Util.getNanos() - l;
-        String string = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\"", string);
+        String string2 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
+        LOGGER.info("Done ({})! For help, type \"help\"", string2);
         if (dedicatedServerProperties.announcePlayerAchievements != null) {
             this.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(dedicatedServerProperties.announcePlayerAchievements, this);
         }
@@ -257,12 +269,63 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             LOGGER.info("JMX monitoring enabled");
         }
 
+        this.notificationManager().serverStarted();
         return true;
     }
 
     @Override
-    public boolean isSpawningMonsters() {
-        return this.settings.getProperties().spawnMonsters && super.isSpawningMonsters();
+    public boolean isEnforceWhitelist() {
+        return this.settings.getProperties().enforceWhitelist.get();
+    }
+
+    @Override
+    public void setEnforceWhitelist(boolean bl) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.enforceWhitelist.update(this.registryAccess(), bl));
+    }
+
+    @Override
+    public boolean isUsingWhitelist() {
+        return this.settings.getProperties().whiteList.get();
+    }
+
+    @Override
+    public void setUsingWhitelist(boolean bl) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), bl));
+    }
+
+    @Override
+    public void tickServer(BooleanSupplier booleanSupplier) {
+        super.tickServer(booleanSupplier);
+        if (this.jsonRpcServer != null) {
+            this.jsonRpcServer.tick();
+        }
+
+        long l = Util.getMillis();
+        int i = this.statusHeartbeatInterval();
+        if (i > 0) {
+            long m = i * TimeUtil.MILLISECONDS_PER_SECOND;
+            if (l - this.lastHeartbeat >= m) {
+                this.lastHeartbeat = l;
+                this.notificationManager().statusHeartbeat();
+            }
+        }
+    }
+
+    @Override
+    public boolean saveAllChunks(boolean bl, boolean bl2, boolean bl3) {
+        this.notificationManager().serverSaveStarted();
+        boolean bl4 = super.saveAllChunks(bl, bl2, bl3);
+        this.notificationManager().serverSaveCompleted();
+        return bl4;
+    }
+
+    @Override
+    public boolean allowFlight() {
+        return this.settings.getProperties().allowFlight.get();
+    }
+
+    public void setAllowFlight(boolean bl) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.allowFlight.update(this.registryAccess(), bl));
     }
 
     @Override
@@ -270,9 +333,32 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.settings.getProperties();
     }
 
+    public void setDifficulty(Difficulty difficulty) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.difficulty.update(this.registryAccess(), difficulty));
+        this.forceDifficulty();
+    }
+
     @Override
     public void forceDifficulty() {
-        this.setDifficulty(this.getProperties().difficulty, true);
+        this.setDifficulty(this.getProperties().difficulty.get(), true);
+    }
+
+    public int viewDistance() {
+        return this.settings.getProperties().viewDistance.get();
+    }
+
+    public void setViewDistance(int i) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.viewDistance.update(this.registryAccess(), i));
+        this.getPlayerList().setViewDistance(i);
+    }
+
+    public int simulationDistance() {
+        return this.settings.getProperties().simulationDistance.get();
+    }
+
+    public void setSimulationDistance(int i) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.simulationDistance.update(this.registryAccess(), i));
+        this.getPlayerList().setSimulationDistance(i);
     }
 
     @Override
@@ -288,12 +374,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
         try (Writer writer = Files.newBufferedWriter(path)) {
             writer.write(String.format(Locale.ROOT, "sync-chunk-writes=%s%n", dedicatedServerProperties.syncChunkWrites));
-            writer.write(String.format(Locale.ROOT, "gamemode=%s%n", dedicatedServerProperties.gamemode));
-            writer.write(String.format(Locale.ROOT, "spawn-monsters=%s%n", dedicatedServerProperties.spawnMonsters));
-            writer.write(String.format(Locale.ROOT, "entity-broadcast-range-percentage=%d%n", dedicatedServerProperties.entityBroadcastRangePercentage));
+            writer.write(String.format(Locale.ROOT, "gamemode=%s%n", dedicatedServerProperties.gameMode.get()));
+            writer.write(String.format(Locale.ROOT, "entity-broadcast-range-percentage=%d%n", dedicatedServerProperties.entityBroadcastRangePercentage.get()));
             writer.write(String.format(Locale.ROOT, "max-world-size=%d%n", dedicatedServerProperties.maxWorldSize));
-            writer.write(String.format(Locale.ROOT, "view-distance=%d%n", dedicatedServerProperties.viewDistance));
-            writer.write(String.format(Locale.ROOT, "simulation-distance=%d%n", dedicatedServerProperties.simulationDistance));
+            writer.write(String.format(Locale.ROOT, "view-distance=%d%n", dedicatedServerProperties.viewDistance.get()));
+            writer.write(String.format(Locale.ROOT, "simulation-distance=%d%n", dedicatedServerProperties.simulationDistance.get()));
             writer.write(String.format(Locale.ROOT, "generate-structures=%s%n", dedicatedServerProperties.worldOptions.generateStructures()));
             writer.write(String.format(Locale.ROOT, "use-native=%s%n", dedicatedServerProperties.useNativeTransport));
             writer.write(String.format(Locale.ROOT, "rate-limit=%d%n", dedicatedServerProperties.rateLimitPacketsPerSecond));
@@ -323,11 +408,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     public void tickConnection() {
         super.tickConnection();
         this.handleConsoleInputs();
-    }
-
-    @Override
-    public boolean isLevelEnabled(Level level) {
-        return level.dimension() == Level.NETHER ? this.getProperties().allowNether : true;
     }
 
     public void handleConsoleInput(String string, CommandSourceStack commandSourceStack) {
@@ -361,6 +441,15 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
+    public int getMaxPlayers() {
+        return this.settings.getProperties().maxPlayers.get();
+    }
+
+    public void setMaxPlayers(int i) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.maxPlayers.update(this.registryAccess(), i));
+    }
+
+    @Override
     public boolean isPublished() {
         return true;
     }
@@ -391,14 +480,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.gui != null;
     }
 
-    @Override
-    public boolean isCommandBlockEnabled() {
-        return this.getProperties().enableCommandBlock;
+    public int spawnProtectionRadius() {
+        return this.getProperties().spawnProtection.get();
     }
 
-    @Override
-    public int getSpawnProtectionRadius() {
-        return this.getProperties().spawnProtection;
+    public void setSpawnProtectionRadius(int i) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.spawnProtection.update(this.registryAccess(), i));
     }
 
     @Override
@@ -415,7 +502,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             return false;
         }
 
-        if (this.getSpawnProtectionRadius() <= 0) {
+        if (this.spawnProtectionRadius() <= 0) {
             return false;
         }
 
@@ -423,22 +510,34 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         int i = Mth.abs(blockPos.getX() - blockPos2.getX());
         int j = Mth.abs(blockPos.getZ() - blockPos2.getZ());
         int k = Math.max(i, j);
-        return k <= this.getSpawnProtectionRadius();
+        return k <= this.spawnProtectionRadius();
     }
 
     @Override
     public boolean repliesToStatus() {
-        return this.getProperties().enableStatus;
+        return this.getProperties().enableStatus.get();
+    }
+
+    public void setRepliesToStatus(boolean bl) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.enableStatus.update(this.registryAccess(), bl));
     }
 
     @Override
     public boolean hidesOnlinePlayers() {
-        return this.getProperties().hideOnlinePlayers;
+        return this.getProperties().hideOnlinePlayers.get();
+    }
+
+    public void setHidesOnlinePlayers(boolean bl) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.hideOnlinePlayers.update(this.registryAccess(), bl));
     }
 
     @Override
-    public int getOperatorUserPermissionLevel() {
-        return this.getProperties().opPermissionLevel;
+    public int operatorUserPermissionLevel() {
+        return this.getProperties().opPermissionLevel.get();
+    }
+
+    public void setOperatorUserPermissionLevel(int i) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.opPermissionLevel.update(this.registryAccess(), i));
     }
 
     @Override
@@ -447,9 +546,31 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
+    public int playerIdleTimeout() {
+        return this.settings.getProperties().playerIdleTimeout.get();
+    }
+
+    @Override
     public void setPlayerIdleTimeout(int i) {
-        super.setPlayerIdleTimeout(i);
         this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.playerIdleTimeout.update(this.registryAccess(), i));
+    }
+
+    public int statusHeartbeatInterval() {
+        return this.settings.getProperties().statusHeartbeatInterval.get();
+    }
+
+    public void setStatusHeartbeatInterval(int i) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.statusHeartbeatInterval.update(this.registryAccess(), i));
+    }
+
+    @Override
+    public String getMotd() {
+        return this.settings.getProperties().motd.get();
+    }
+
+    @Override
+    public void setMotd(String string) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.motd.update(this.registryAccess(), string));
     }
 
     @Override
@@ -570,12 +691,9 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.rconConsoleSource.getCommandResponse();
     }
 
-    public void storeUsingWhiteList(boolean bl) {
-        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), bl));
-    }
-
     @Override
     public void stopServer() {
+        this.notificationManager().serverShuttingDown();
         super.stopServer();
         Util.shutdownExecutors();
     }
@@ -587,7 +705,15 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public int getScaledTrackingDistance(int i) {
-        return this.getProperties().entityBroadcastRangePercentage * i / 100;
+        return this.entityBroadcastRangePercentage() * i / 100;
+    }
+
+    public int entityBroadcastRangePercentage() {
+        return this.getProperties().entityBroadcastRangePercentage.get();
+    }
+
+    public void setEntityBroadcastRangePercentage(int i) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.entityBroadcastRangePercentage.update(this.registryAccess(), i));
     }
 
     @Override
@@ -608,7 +734,26 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Nullable
     @Override
     public GameType getForcedGameType() {
-        return this.settings.getProperties().forceGameMode ? this.worldData.getGameType() : null;
+        return this.forceGameMode() ? this.worldData.getGameType() : null;
+    }
+
+    public boolean forceGameMode() {
+        return this.settings.getProperties().forceGameMode.get();
+    }
+
+    public void setForceGameMode(boolean bl) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.forceGameMode.update(this.registryAccess(), bl));
+        this.enforceGameTypeForPlayers(this.getForcedGameType());
+    }
+
+    public GameType gameMode() {
+        return this.getProperties().gameMode.get();
+    }
+
+    public void setGameMode(GameType gameType) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.gameMode.update(this.registryAccess(), gameType));
+        this.worldData.setGameType(this.gameMode());
+        this.enforceGameTypeForPlayers(this.getForcedGameType());
     }
 
     @Override
@@ -639,7 +784,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public boolean acceptsTransfers() {
-        return this.settings.getProperties().acceptsTransfers;
+        return this.settings.getProperties().acceptsTransfers.get();
+    }
+
+    public void setAcceptsTransfers(boolean bl) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.acceptsTransfers.update(this.registryAccess(), bl));
     }
 
     @Override
@@ -648,8 +797,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public int pauseWhileEmptySeconds() {
-        return this.settings.getProperties().pauseWhenEmptySeconds;
+    public int pauseWhenEmptySeconds() {
+        return this.settings.getProperties().pauseWhenEmptySeconds.get();
+    }
+
+    public void setPauseWhenEmptySeconds(int i) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.pauseWhenEmptySeconds.update(this.registryAccess(), i));
     }
 
     private static ServerLinks createServerLinks(DedicatedServerSettings dedicatedServerSettings) {

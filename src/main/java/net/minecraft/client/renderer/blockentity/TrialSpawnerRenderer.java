@@ -39,7 +39,7 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
             Entity entity = trialSpawnerStateData.getOrCreateDisplayEntity(trialSpawner, level, trialSpawner.getState());
             if (entity != null) {
                 SpawnerRenderer.submitEntityInSpawner(
-                    f, poseStack, submitNodeCollector, entity, this.entityRenderer, trialSpawnerStateData.getOSpin(), trialSpawnerStateData.getSpin()
+                    f, poseStack, submitNodeCollector, entity, this.entityRenderer, trialSpawnerStateData.getOSpin(), trialSpawnerStateData.getSpin(), i
                 );
             }
         }

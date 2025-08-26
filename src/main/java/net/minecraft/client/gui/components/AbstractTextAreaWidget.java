@@ -62,7 +62,7 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
             this.renderContents(guiGraphics, i, j, f);
             guiGraphics.pose().popMatrix();
             guiGraphics.disableScissor();
-            this.renderScrollbar(guiGraphics);
+            this.renderScrollbar(guiGraphics, i, j);
             if (this.showDecorations) {
                 this.renderDecorations(guiGraphics);
             }

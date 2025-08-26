@@ -29,6 +29,7 @@ import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.util.datafix.fixes.AbstractArrowPickupFix;
+import net.minecraft.util.datafix.fixes.AddFieldFix;
 import net.minecraft.util.datafix.fixes.AddFlagIfNotPresentFix;
 import net.minecraft.util.datafix.fixes.AddNewChoices;
 import net.minecraft.util.datafix.fixes.AdvancementsFix;
@@ -1559,6 +1560,12 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new AddNewChoices(schema268, "Added Happy Ghast", References.ENTITY));
         Schema schema269 = dataFixerBuilder.addSchema(4424, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new FeatureFlagRemoveFix(schema269, "Remove Locator Bar experimental feature flag", Set.of("minecraft:locator_bar")));
+        dataFixerBuilder.addFixer(
+            new AddFieldFix(schema269, References.PLAYER, "style", dynamic -> dynamic.createString("minecraft:default"), "locator_bar_icon")
+        );
+        dataFixerBuilder.addFixer(
+            new AddFieldFix(schema269, References.ENTITY, "style", dynamic -> dynamic.createString("minecraft:default"), "locator_bar_icon")
+        );
         Schema schema270 = dataFixerBuilder.addSchema(4531, V4531::new);
         dataFixerBuilder.addFixer(new AddNewChoices(schema270, "Added Copper Golem", References.ENTITY));
         Schema schema271 = dataFixerBuilder.addSchema(4532, V4532::new);
@@ -1569,6 +1576,9 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new CopperGolemWeatherStateFix(schema273));
         Schema schema274 = dataFixerBuilder.addSchema(4537, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new ChunkDeleteLightFix(schema274));
+        Schema schema275 = dataFixerBuilder.addSchema(4541, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(BlockRenameFix.create(schema275, "Rename chain to iron_chain", createRenamer("minecraft:chain", "minecraft:iron_chain")));
+        dataFixerBuilder.addFixer(ItemRenameFix.create(schema275, "Rename chain to iron_chain", createRenamer("minecraft:chain", "minecraft:iron_chain")));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

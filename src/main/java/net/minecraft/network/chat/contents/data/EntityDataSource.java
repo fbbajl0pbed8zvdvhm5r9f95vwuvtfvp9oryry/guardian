@@ -1,4 +1,4 @@
-package net.minecraft.network.chat.contents;
+package net.minecraft.network.chat.contents.data;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -16,10 +16,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 
 public record EntityDataSource(String selectorPattern, @Nullable EntitySelector compiledSelector) implements DataSource {
-    public static final MapCodec<EntityDataSource> SUB_CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<EntityDataSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(Codec.STRING.fieldOf("entity").forGetter(EntityDataSource::selectorPattern)).apply(instance, EntityDataSource::new)
     );
-    public static final DataSource.Type<EntityDataSource> TYPE = new DataSource.Type<>(SUB_CODEC, "entity");
 
     public EntityDataSource(String string) {
         this(string, compileSelector(string));
@@ -46,8 +45,8 @@ public record EntityDataSource(String selectorPattern, @Nullable EntitySelector 
     }
 
     @Override
-    public DataSource.Type<?> type() {
-        return TYPE;
+    public MapCodec<EntityDataSource> codec() {
+        return MAP_CODEC;
     }
 
     @Override

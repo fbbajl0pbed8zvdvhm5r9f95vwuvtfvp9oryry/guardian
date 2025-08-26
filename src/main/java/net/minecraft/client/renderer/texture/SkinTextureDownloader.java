@@ -6,15 +6,16 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.HttpURLConnection;
+import java.net.Proxy;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
 import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import org.slf4j.Logger;
@@ -25,21 +26,30 @@ public class SkinTextureDownloader {
     private static final int SKIN_WIDTH = 64;
     private static final int SKIN_HEIGHT = 64;
     private static final int LEGACY_SKIN_HEIGHT = 32;
+    private final Proxy proxy;
+    private final TextureManager textureManager;
+    private final Executor mainThreadExecutor;
 
-    public static CompletableFuture<ResourceLocation> downloadAndRegisterSkin(ResourceLocation resourceLocation, Path path, String string, boolean bl) {
+    public SkinTextureDownloader(Proxy proxy, TextureManager textureManager, Executor executor) {
+        this.proxy = proxy;
+        this.textureManager = textureManager;
+        this.mainThreadExecutor = executor;
+    }
+
+    public CompletableFuture<ResourceLocation> downloadAndRegisterSkin(ResourceLocation resourceLocation, Path path, String string, boolean bl) {
         return CompletableFuture.<NativeImage>supplyAsync(() -> {
             NativeImage nativeImage;
             try {
-                nativeImage = downloadSkin(path, string);
+                nativeImage = this.downloadSkin(path, string);
             } catch (IOException iOException) {
                 throw new UncheckedIOException(iOException);
             }
 
             return bl ? processLegacySkin(nativeImage, string) : nativeImage;
-        }, Util.nonCriticalIoPool().forName("downloadTexture")).thenCompose(nativeImage -> registerTextureInManager(resourceLocation, nativeImage));
+        }, Util.nonCriticalIoPool().forName("downloadTexture")).thenCompose(nativeImage -> this.registerTextureInManager(resourceLocation, nativeImage));
     }
 
-    private static NativeImage downloadSkin(Path path, String string) throws IOException {
+    private NativeImage downloadSkin(Path path, String string) throws IOException {
         if (Files.isRegularFile(path)) {
             LOGGER.debug("Loading HTTP texture from local cache ({})", path);
 
@@ -52,7 +62,7 @@ public class SkinTextureDownloader {
             URI uRI = URI.create(string);
 
             try {
-                httpURLConnection = (HttpURLConnection)uRI.toURL().openConnection(Minecraft.getInstance().getProxy());
+                httpURLConnection = (HttpURLConnection)uRI.toURL().openConnection(this.proxy);
                 httpURLConnection.setDoInput(true);
                 httpURLConnection.setDoOutput(false);
                 httpURLConnection.connect();
@@ -79,13 +89,12 @@ public class SkinTextureDownloader {
         }
     }
 
-    private static CompletableFuture<ResourceLocation> registerTextureInManager(ResourceLocation resourceLocation, NativeImage nativeImage) {
-        Minecraft minecraft = Minecraft.getInstance();
+    private CompletableFuture<ResourceLocation> registerTextureInManager(ResourceLocation resourceLocation, NativeImage nativeImage) {
         return CompletableFuture.supplyAsync(() -> {
             DynamicTexture dynamicTexture = new DynamicTexture(resourceLocation::toString, nativeImage);
-            minecraft.getTextureManager().register(resourceLocation, dynamicTexture);
+            this.textureManager.register(resourceLocation, dynamicTexture);
             return resourceLocation;
-        }, minecraft);
+        }, this.mainThreadExecutor);
     }
 
     private static NativeImage processLegacySkin(NativeImage nativeImage, String string) {

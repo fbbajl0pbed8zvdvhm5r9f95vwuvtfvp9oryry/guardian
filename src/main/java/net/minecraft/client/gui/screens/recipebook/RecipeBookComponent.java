@@ -10,7 +10,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -58,9 +57,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     protected static final ResourceLocation RECIPE_BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/recipe_book.png");
     private static final int BACKGROUND_TEXTURE_WIDTH = 256;
     private static final int BACKGROUND_TEXTURE_HEIGHT = 256;
-    private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint")
-        .withStyle(ChatFormatting.ITALIC)
-        .withStyle(ChatFormatting.GRAY);
+    private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint").withStyle(EditBox.SEARCH_HINT_STYLE);
     public static final int IMAGE_WIDTH = 147;
     public static final int IMAGE_HEIGHT = 166;
     private static final int OFFSET_X_POSITION = 86;
@@ -398,6 +395,11 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         } else {
             return false;
         }
+    }
+
+    @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.searchBox != null && this.searchBox.isFocused() ? this.searchBox.mouseDragged(d, e, i, f, g) : false;
     }
 
     private boolean tryPlaceRecipe(RecipeCollection recipeCollection, RecipeDisplayId recipeDisplayId) {

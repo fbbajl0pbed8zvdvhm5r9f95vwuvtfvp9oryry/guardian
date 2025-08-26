@@ -493,7 +493,7 @@ public class Items {
     public static final Item MUSHROOM_STEM = registerBlock(Blocks.MUSHROOM_STEM);
     public static final Item IRON_BARS = registerBlock(Blocks.IRON_BARS);
     public static final WeatheringCopperItems COPPER_BARS = WeatheringCopperItems.create(Blocks.COPPER_BARS, Items::registerBlock);
-    public static final Item CHAIN = registerBlock(Blocks.IRON_CHAIN);
+    public static final Item IRON_CHAIN = registerBlock(Blocks.IRON_CHAIN);
     public static final WeatheringCopperItems COPPER_CHAIN = WeatheringCopperItems.create(Blocks.COPPER_CHAIN, Items::registerBlock);
     public static final Item GLASS_PANE = registerBlock(Blocks.GLASS_PANE);
     public static final Item MELON = registerBlock(Blocks.MELON);

@@ -8,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.TridentModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;
 
@@ -24,7 +23,7 @@ public class TridentSpecialRenderer implements NoDataSpecialModelRenderer {
     public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl) {
         poseStack.pushPose();
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        submitNodeCollector.submitModel(this.model, Unit.INSTANCE, poseStack, this.model.renderType(TridentModel.TEXTURE), i, j, 0, null);
+        submitNodeCollector.submitModelPart(this.model.root(), poseStack, this.model.renderType(TridentModel.TEXTURE), i, j, null, false, bl, -1, null);
         poseStack.popPose();
     }
 

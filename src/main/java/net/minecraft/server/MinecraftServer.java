@@ -92,6 +92,7 @@ import net.minecraft.server.level.progress.ChunkLoadStatusView;
 import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.server.network.ServerConnectionListener;
 import net.minecraft.server.network.TextFilter;
+import net.minecraft.server.notifications.NotificationManager;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -194,7 +195,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public static final LevelSettings DEMO_SETTINGS = new LevelSettings(
         "Demo World", GameType.SURVIVAL, false, Difficulty.NORMAL, false, new GameRules(FeatureFlags.DEFAULT_FLAGS), WorldDataConfiguration.DEFAULT
     );
-    public static final GameProfile ANONYMOUS_PLAYER_PROFILE = new GameProfile(Util.NIL_UUID, "Anonymous Player");
+    private static final NameAndId ANONYMOUS_PLAYER_PROFILE = new NameAndId(Util.NIL_UUID, "Anonymous Player");
     protected final LevelStorageSource.LevelStorageAccess storageSource;
     protected final PlayerDataStorage playerDataStorage;
     private final List<Runnable> tickables = Lists.newArrayList();
@@ -225,8 +226,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     protected final Proxy proxy;
     private boolean onlineMode;
     private boolean preventProxyConnections;
-    private boolean pvp;
-    private boolean allowFlight;
     @Nullable
     private String motd;
     private int playerIdleTimeout;
@@ -240,6 +239,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private volatile boolean isReady;
     private long lastOverloadWarningNanos;
     protected final Services services;
+    private final NotificationManager notificationManager;
     private long lastServerStatus;
     private final Thread serverThread;
     private long lastTickNanos = Util.getNanos();
@@ -256,6 +256,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private final CustomBossEvents customBossEvents = new CustomBossEvents();
     private final ServerFunctionManager functionManager;
     private boolean enforceWhitelist;
+    private boolean usingWhitelist;
     private float smoothedTickTimeMillis;
     private final Executor executor;
     @Nullable
@@ -322,6 +323,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.resources.managers.getRecipeManager().finalizeRecipeLoading(this.worldData.enabledFeatures());
         this.fuelValues = FuelValues.vanillaBurnTimes(this.registries.compositeAccess(), this.worldData.enabledFeatures());
         this.tickFrame = TracyClient.createDiscontinuousFrame("Server Tick");
+        this.notificationManager = new NotificationManager();
     }
 
     private void readScoreboard(DimensionDataStorage dimensionDataStorage) {
@@ -556,7 +558,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.worldData.isHardcore();
     }
 
-    public abstract int getOperatorUserPermissionLevel();
+    public abstract int operatorUserPermissionLevel();
 
     public abstract int getFunctionCompilationLevel();
 
@@ -836,6 +838,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         super.managedBlock(() -> throwIfFatalException() && booleanSupplier.getAsBoolean());
     }
 
+    public NotificationManager notificationManager() {
+        return this.notificationManager;
+    }
+
     protected void waitUntilNextTick() {
         this.runAllTasks();
         this.waitingForNextTick = true;
@@ -933,7 +939,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public void tickServer(BooleanSupplier booleanSupplier) {
         long l = Util.getNanos();
-        int i = this.pauseWhileEmptySeconds() * 20;
+        int i = this.pauseWhenEmptySeconds() * 20;
         if (i > 0) {
             if (this.playerList.getPlayerCount() == 0 && !this.tickRateManager.isSprinting()) {
                 this.emptyTicks++;
@@ -943,7 +949,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
             if (this.emptyTicks >= i) {
                 if (this.emptyTicks == i) {
-                    LOGGER.info("Server empty for {} seconds, pausing", this.pauseWhileEmptySeconds());
+                    LOGGER.info("Server empty for {} seconds, pausing", this.pauseWhenEmptySeconds());
                     this.autoSave();
                 }
 
@@ -1020,7 +1026,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private ServerStatus buildServerStatus() {
         ServerStatus.Players players = this.buildPlayerStatus();
         return new ServerStatus(
-            Component.nullToEmpty(this.motd),
+            Component.nullToEmpty(this.getMotd()),
             Optional.of(players),
             Optional.of(ServerStatus.Version.current()),
             Optional.ofNullable(this.statusIcon),
@@ -1036,12 +1042,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         int j = Math.min(list.size(), 12);
-        ObjectArrayList<GameProfile> objectArrayList = new ObjectArrayList<>(j);
+        ObjectArrayList<NameAndId> objectArrayList = new ObjectArrayList<>(j);
         int k = Mth.nextInt(this.random, 0, list.size() - j);
 
         for (int l = 0; l < j; l++) {
             ServerPlayer serverPlayer = list.get(k + l);
-            objectArrayList.add(serverPlayer.allowsListing() ? serverPlayer.getGameProfile() : ANONYMOUS_PLAYER_PROFILE);
+            objectArrayList.add(serverPlayer.allowsListing() ? serverPlayer.nameAndId() : ANONYMOUS_PLAYER_PROFILE);
         }
 
         Util.shuffle(objectArrayList, this.random);
@@ -1126,8 +1132,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         profilerFiller.pop();
     }
 
-    public boolean isLevelEnabled(Level level) {
-        return true;
+    public boolean isAllowedToEnterPortal(Level level) {
+        return level.dimension() == Level.NETHER ? this.getGameRules().getBoolean(GameRules.RULE_ALLOW_NETHER) : true;
     }
 
     public void addTickable(Runnable runnable) {
@@ -1171,11 +1177,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     @Override
     public int getPlayerCount() {
         return this.playerList.getPlayerCount();
-    }
-
-    @Override
-    public int getMaxPlayers() {
-        return this.playerList.getMaxPlayers();
     }
 
     public String[] getPlayerNames() {
@@ -1285,8 +1286,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         serverPlayer.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
     }
 
-    public boolean isSpawningMonsters() {
-        return this.worldData.getDifficulty() != Difficulty.PEACEFUL;
+    protected boolean isSpawningMonsters() {
+        return this.worldData.getDifficulty() != Difficulty.PEACEFUL && this.getGameRules().getBoolean(GameRules.RULE_SPAWN_MONSTERS);
     }
 
     public boolean isDemo() {
@@ -1332,22 +1333,16 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public abstract boolean isEpollEnabled();
 
     public boolean isPvpAllowed() {
-        return this.pvp;
+        return this.getGameRules().getBoolean(GameRules.RULE_PVP);
     }
 
-    public void setPvpAllowed(boolean bl) {
-        this.pvp = bl;
+    public boolean allowFlight() {
+        return true;
     }
 
-    public boolean isFlightAllowed() {
-        return this.allowFlight;
+    public boolean isCommandBlockEnabled() {
+        return this.getGameRules().getBoolean(GameRules.ENABLE_COMMAND_BLOCKS);
     }
-
-    public void setFlightAllowed(boolean bl) {
-        this.allowFlight = bl;
-    }
-
-    public abstract boolean isCommandBlockEnabled();
 
     @Override
     public String getMotd() {
@@ -1376,6 +1371,22 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.worldData.setGameType(gameType);
     }
 
+    public int enforceGameTypeForPlayers(@Nullable GameType gameType) {
+        if (gameType == null) {
+            return 0;
+        }
+
+        int i = 0;
+
+        for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
+            if (serverPlayer.setGameMode(gameType)) {
+                i++;
+            }
+        }
+
+        return i;
+    }
+
     public ServerConnectionListener getConnection() {
         return this.connection;
     }
@@ -1396,10 +1407,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.tickCount;
     }
 
-    public int getSpawnProtectionRadius() {
-        return 16;
-    }
-
     public boolean isUnderSpawnProtection(ServerLevel serverLevel, BlockPos blockPos, Player player) {
         return false;
     }
@@ -1416,7 +1423,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.proxy;
     }
 
-    public int getPlayerIdleTimeout() {
+    public int playerIdleTimeout() {
         return this.playerIdleTimeout;
     }
 
@@ -1641,9 +1648,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return new DataPackConfig(list, list2);
     }
 
-    public void kickUnlistedPlayers(CommandSourceStack commandSourceStack) {
-        if (this.isEnforceWhitelist()) {
-            PlayerList playerList = commandSourceStack.getServer().getPlayerList();
+    public void kickUnlistedPlayers() {
+        if (this.isEnforceWhitelist() && this.isUsingWhitelist()) {
+            PlayerList playerList = this.getPlayerList();
             UserWhiteList userWhiteList = playerList.getWhiteList();
 
             for (ServerPlayer serverPlayer : Lists.newArrayList(playerList.getPlayers())) {
@@ -1722,6 +1729,14 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.enforceWhitelist = bl;
     }
 
+    public boolean isUsingWhitelist() {
+        return this.usingWhitelist;
+    }
+
+    public void setUsingWhitelist(boolean bl) {
+        this.usingWhitelist = bl;
+    }
+
     public float getCurrentSmoothedTickTime() {
         return this.smoothedTickTimeMillis;
     }
@@ -1748,7 +1763,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             } else if (this.isSingleplayer()) {
                 return this.getPlayerList().isAllowCommandsForAllPlayers() ? 4 : 0;
             } else {
-                return this.getOperatorUserPermissionLevel();
+                return this.operatorUserPermissionLevel();
             }
         } else {
             return 0;
@@ -2000,6 +2015,33 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.levelLoadListener;
     }
 
+    public boolean setAutoSave(boolean bl) {
+        boolean bl2 = false;
+
+        for (ServerLevel serverLevel : this.getAllLevels()) {
+            if (serverLevel != null && serverLevel.noSave == bl) {
+                serverLevel.noSave = !bl;
+                bl2 = true;
+            }
+        }
+
+        return bl2;
+    }
+
+    public boolean isAutoSave() {
+        for (ServerLevel serverLevel : this.getAllLevels()) {
+            if (serverLevel != null && !serverLevel.noSave) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void onGameRuleChanged(String string, GameRules.Value<?> value) {
+        this.notificationManager().onGameRuleChanged(string, value);
+    }
+
     public boolean acceptsTransfers() {
         return false;
     }
@@ -2061,7 +2103,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return ServerLinks.EMPTY;
     }
 
-    protected int pauseWhileEmptySeconds() {
+    protected int pauseWhenEmptySeconds() {
         return 0;
     }
 

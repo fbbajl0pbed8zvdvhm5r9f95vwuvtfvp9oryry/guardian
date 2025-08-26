@@ -206,7 +206,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         boolean bl = blockPlaceContext.isSecondaryUseActive();
         Direction direction2 = blockPlaceContext.getClickedFace();
         if (direction2.getAxis().isHorizontal() && bl) {
-            Direction direction3 = this.candidatePartnerFacing(blockPlaceContext, direction2.getOpposite());
+            Direction direction3 = this.candidatePartnerFacing(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos(), direction2.getOpposite());
             if (direction3 != null && direction3.getAxis() != direction2.getAxis()) {
                 direction = direction3;
                 chestType = direction.getCounterClockWise() == direction2.getOpposite() ? ChestType.RIGHT : ChestType.LEFT;
@@ -214,14 +214,18 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         }
 
         if (chestType == ChestType.SINGLE && !bl) {
-            if (direction == this.candidatePartnerFacing(blockPlaceContext, direction.getClockWise())) {
-                chestType = ChestType.LEFT;
-            } else if (direction == this.candidatePartnerFacing(blockPlaceContext, direction.getCounterClockWise())) {
-                chestType = ChestType.RIGHT;
-            }
+            chestType = this.getChestType(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos(), direction);
         }
 
         return this.defaultBlockState().setValue(FACING, direction).setValue(TYPE, chestType).setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+    }
+
+    protected ChestType getChestType(Level level, BlockPos blockPos, Direction direction) {
+        if (direction == this.candidatePartnerFacing(level, blockPos, direction.getClockWise())) {
+            return ChestType.LEFT;
+        } else {
+            return direction == this.candidatePartnerFacing(level, blockPos, direction.getCounterClockWise()) ? ChestType.RIGHT : ChestType.SINGLE;
+        }
     }
 
     @Override
@@ -230,8 +234,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     @Nullable
-    private Direction candidatePartnerFacing(BlockPlaceContext blockPlaceContext, Direction direction) {
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().relative(direction));
+    private Direction candidatePartnerFacing(Level level, BlockPos blockPos, Direction direction) {
+        BlockState blockState = level.getBlockState(blockPos.relative(direction));
         return this.chestCanConnectTo(blockState) && blockState.getValue(TYPE) == ChestType.SINGLE ? blockState.getValue(FACING) : null;
     }
 

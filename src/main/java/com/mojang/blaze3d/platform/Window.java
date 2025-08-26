@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.platform;
 
 import com.mojang.blaze3d.TracyFrameCapture;
+import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -62,6 +63,8 @@ public final class Window implements AutoCloseable {
     private boolean vsync;
     private boolean iconified;
     private boolean minimized;
+    private boolean allowCursorChanges;
+    private CursorType currentCursor = CursorType.DEFAULT;
 
     public Window(WindowEventHandler windowEventHandler, ScreenManager screenManager, DisplayData displayData, @Nullable String string, String string2) {
         this.screenManager = screenManager;
@@ -488,6 +491,18 @@ public final class Window implements AutoCloseable {
 
     public boolean isMinimized() {
         return this.minimized;
+    }
+
+    public void setAllowCursorChanges(boolean bl) {
+        this.allowCursorChanges = bl;
+    }
+
+    public void selectCursor(CursorType cursorType) {
+        CursorType cursorType2 = this.allowCursorChanges ? cursorType : CursorType.DEFAULT;
+        if (this.currentCursor != cursorType2) {
+            this.currentCursor = cursorType2;
+            cursorType2.select(this);
+        }
     }
 
     @Environment(EnvType.CLIENT)

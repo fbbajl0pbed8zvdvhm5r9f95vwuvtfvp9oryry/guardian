@@ -2,6 +2,7 @@ package net.minecraft.network.protocol.game;
 
 import com.google.common.base.MoreObjects;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.PropertyMap;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
@@ -9,7 +10,6 @@ import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Optionull;
-import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -105,18 +105,15 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
     }
 
     public enum Action {
-        ADD_PLAYER(
-            (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.profile = Util.createGameProfile(
-                entryBuilder.profileId,
-                ByteBufCodecs.PLAYER_NAME.decode(registryFriendlyByteBuf),
-                ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(registryFriendlyByteBuf)
-            ),
-            (registryFriendlyByteBuf, entry) -> {
-                GameProfile gameProfile = Objects.requireNonNull(entry.profile());
-                ByteBufCodecs.PLAYER_NAME.encode(registryFriendlyByteBuf, gameProfile.getName());
-                ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(registryFriendlyByteBuf, gameProfile.getProperties());
-            }
-        ),
+        ADD_PLAYER((entryBuilder, registryFriendlyByteBuf) -> {
+            String string = ByteBufCodecs.PLAYER_NAME.decode(registryFriendlyByteBuf);
+            PropertyMap propertyMap = ByteBufCodecs.GAME_PROFILE_PROPERTIES.decode(registryFriendlyByteBuf);
+            entryBuilder.profile = new GameProfile(entryBuilder.profileId, string, propertyMap);
+        }, (registryFriendlyByteBuf, entry) -> {
+            GameProfile gameProfile = Objects.requireNonNull(entry.profile());
+            ByteBufCodecs.PLAYER_NAME.encode(registryFriendlyByteBuf, gameProfile.name());
+            ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(registryFriendlyByteBuf, gameProfile.properties());
+        }),
         INITIALIZE_CHAT(
             (entryBuilder, registryFriendlyByteBuf) -> entryBuilder.chatSession = registryFriendlyByteBuf.readNullable(RemoteChatSession.Data::read),
             (registryFriendlyByteBuf, entry) -> registryFriendlyByteBuf.writeNullable(entry.chatSession, RemoteChatSession.Data::write)

@@ -21,7 +21,8 @@ public class MouseSettingsScreen extends OptionsSubScreen {
             options.mouseWheelSensitivity(),
             options.discreteMouseScroll(),
             options.invertMouseX(),
-            options.invertMouseY()
+            options.invertMouseY(),
+            options.allowCursorChanges()
         };
     }
 

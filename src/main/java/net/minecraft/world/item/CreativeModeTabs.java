@@ -406,7 +406,7 @@ public class CreativeModeTabs {
                     output.accept(Items.IRON_DOOR);
                     output.accept(Items.IRON_TRAPDOOR);
                     output.accept(Items.HEAVY_WEIGHTED_PRESSURE_PLATE);
-                    output.accept(Items.CHAIN);
+                    output.accept(Items.IRON_CHAIN);
                     output.accept(Items.GOLD_BLOCK);
                     output.accept(Items.LIGHT_WEIGHTED_PRESSURE_PLATE);
                     output.accept(Items.REDSTONE_BLOCK);
@@ -977,7 +977,7 @@ public class CreativeModeTabs {
                         output.accept(Items.LANTERN);
                         output.accept(Items.SOUL_LANTERN);
                         Items.COPPER_LANTERN.forEach(output::accept);
-                        output.accept(Items.CHAIN);
+                        output.accept(Items.IRON_CHAIN);
                         Items.COPPER_CHAIN.forEach(output::accept);
                         output.accept(Items.END_ROD);
                         output.accept(Items.SEA_LANTERN);
@@ -1237,14 +1237,7 @@ public class CreativeModeTabs {
                     output.accept(Items.STRING);
                     output.accept(Items.LECTERN);
                     output.accept(Items.DAYLIGHT_DETECTOR);
-                    output.accept(Items.LIGHTNING_ROD);
-                    output.accept(Items.EXPOSED_LIGHTNING_ROD);
-                    output.accept(Items.WEATHERED_LIGHTNING_ROD);
-                    output.accept(Items.OXIDIZED_LIGHTNING_ROD);
                     output.accept(Items.WAXED_LIGHTNING_ROD);
-                    output.accept(Items.WAXED_EXPOSED_LIGHTNING_ROD);
-                    output.accept(Items.WAXED_WEATHERED_LIGHTNING_ROD);
-                    output.accept(Items.WAXED_OXIDIZED_LIGHTNING_ROD);
                     output.accept(Items.PISTON);
                     output.accept(Items.STICKY_PISTON);
                     output.accept(Items.SLIME_BLOCK);
@@ -1254,6 +1247,7 @@ public class CreativeModeTabs {
                     output.accept(Items.CRAFTER);
                     output.accept(Items.HOPPER);
                     output.accept(Items.CHEST);
+                    output.accept(Items.WAXED_COPPER_CHEST);
                     output.accept(Items.BARREL);
                     output.accept(Items.CHISELED_BOOKSHELF);
                     output.accept(Items.OAK_SHELF);
@@ -1664,8 +1658,8 @@ public class CreativeModeTabs {
                 .displayItems((itemDisplayParameters, output) -> {
                     output.accept(Items.COAL);
                     output.accept(Items.CHARCOAL);
-                    output.accept(Items.RAW_IRON);
                     output.accept(Items.RAW_COPPER);
+                    output.accept(Items.RAW_IRON);
                     output.accept(Items.RAW_GOLD);
                     output.accept(Items.EMERALD);
                     output.accept(Items.LAPIS_LAZULI);
@@ -1676,8 +1670,8 @@ public class CreativeModeTabs {
                     output.accept(Items.COPPER_NUGGET);
                     output.accept(Items.IRON_NUGGET);
                     output.accept(Items.GOLD_NUGGET);
-                    output.accept(Items.IRON_INGOT);
                     output.accept(Items.COPPER_INGOT);
+                    output.accept(Items.IRON_INGOT);
                     output.accept(Items.GOLD_INGOT);
                     output.accept(Items.NETHERITE_SCRAP);
                     output.accept(Items.NETHERITE_INGOT);

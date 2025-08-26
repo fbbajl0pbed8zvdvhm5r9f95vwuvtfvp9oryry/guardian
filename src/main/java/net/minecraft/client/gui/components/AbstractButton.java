@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -40,6 +41,9 @@ public abstract class AbstractButton extends AbstractWidget {
         );
         int k = ARGB.color(this.alpha, this.active ? -1 : -6250336);
         this.renderString(guiGraphics, minecraft.font, k);
+        if (this.isHovered()) {
+            guiGraphics.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
+        }
     }
 
     public void renderString(GuiGraphics guiGraphics, Font font, int i) {

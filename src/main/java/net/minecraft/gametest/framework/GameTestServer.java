@@ -39,6 +39,7 @@ import net.minecraft.server.WorldLoader;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.LoggingLevelLoadListener;
+import net.minecraft.server.notifications.EmptyNotificationService;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
@@ -156,7 +157,7 @@ public class GameTestServer extends MinecraftServer {
 
     @Override
     public boolean initServer() {
-        this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, 1) {});
+        this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, new EmptyNotificationService()) {});
         this.loadLevel();
         ServerLevel serverLevel = this.overworld();
         this.testBatches = this.evaluateTestsToRun(serverLevel);
@@ -310,7 +311,7 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public int getOperatorUserPermissionLevel() {
+    public int operatorUserPermissionLevel() {
         return 0;
     }
 
@@ -357,6 +358,11 @@ public class GameTestServer extends MinecraftServer {
     @Override
     public boolean isSingleplayerOwner(NameAndId nameAndId) {
         return false;
+    }
+
+    @Override
+    public int getMaxPlayers() {
+        return 1;
     }
 
     static class MockProfileResolver implements ProfileResolver {

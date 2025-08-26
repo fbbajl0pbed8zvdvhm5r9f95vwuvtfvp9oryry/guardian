@@ -62,10 +62,10 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
         return this.partialProfile;
     }
 
-    static GameProfile createPartialProfile(Optional<String> optional, Optional<UUID> optional2) {
+    static GameProfile createPartialProfile(Optional<String> optional, Optional<UUID> optional2, PropertyMap propertyMap) {
         String string = optional.orElse("");
         UUID uUID = optional2.orElseGet(() -> UUIDUtil.createOfflinePlayerUUID(string));
-        return new GameProfile(uUID, string);
+        return new GameProfile(uUID, string, propertyMap);
     }
 
     public abstract Optional<String> name();
@@ -75,7 +75,7 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
         private final Either<String, UUID> nameOrId;
 
         Dynamic(Either<String, UUID> either) {
-            super(ResolvableProfile.createPartialProfile(either.left(), either.right()));
+            super(ResolvableProfile.createPartialProfile(either.left(), either.right(), PropertyMap.EMPTY));
             this.nameOrId = either;
         }
 
@@ -96,7 +96,7 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
 
         @Override
         protected Either<GameProfile, ResolvableProfile.Partial> unpack() {
-            return Either.right(new ResolvableProfile.Partial(this.nameOrId.left(), this.nameOrId.right(), new PropertyMap()));
+            return Either.right(new ResolvableProfile.Partial(this.nameOrId.left(), this.nameOrId.right(), PropertyMap.EMPTY));
         }
 
         @Override
@@ -117,12 +117,12 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
             instance -> instance.group(
                     ExtraCodecs.PLAYER_NAME.optionalFieldOf("name").forGetter(ResolvableProfile.Partial::name),
                     UUIDUtil.CODEC.optionalFieldOf("id").forGetter(ResolvableProfile.Partial::id),
-                    ExtraCodecs.PROPERTY_MAP.optionalFieldOf("properties", new PropertyMap()).forGetter(ResolvableProfile.Partial::properties)
+                    ExtraCodecs.PROPERTY_MAP.optionalFieldOf("properties", PropertyMap.EMPTY).forGetter(ResolvableProfile.Partial::properties)
                 )
                 .apply(instance, ResolvableProfile.Partial::new)
         );
         public static final Codec<ResolvableProfile.Partial> CODEC = Codec.withAlternative(
-            FULL_CODEC, ExtraCodecs.PLAYER_NAME, string -> new ResolvableProfile.Partial(Optional.of(string), Optional.empty(), new PropertyMap())
+            FULL_CODEC, ExtraCodecs.PLAYER_NAME, string -> new ResolvableProfile.Partial(Optional.of(string), Optional.empty(), PropertyMap.EMPTY)
         );
         public static final StreamCodec<ByteBuf, ResolvableProfile.Partial> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.PLAYER_NAME.apply(ByteBufCodecs::optional),
@@ -135,9 +135,7 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
         );
 
         private GameProfile createProfile() {
-            GameProfile gameProfile = ResolvableProfile.createPartialProfile(this.name, this.id);
-            gameProfile.getProperties().putAll(this.properties);
-            return gameProfile;
+            return ResolvableProfile.createPartialProfile(this.name, this.id, this.properties);
         }
     }
 
@@ -161,7 +159,7 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
 
         @Override
         public Optional<String> name() {
-            return this.contents.map(gameProfile -> Optional.of(gameProfile.getName()), partial -> partial.name);
+            return this.contents.map(gameProfile -> Optional.of(gameProfile.name()), partial -> partial.name);
         }
 
         @Override

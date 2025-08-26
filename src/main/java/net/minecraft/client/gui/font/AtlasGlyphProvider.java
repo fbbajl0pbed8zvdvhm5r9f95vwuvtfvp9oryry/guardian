@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.RandomSource;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -47,7 +46,7 @@ public class AtlasGlyphProvider {
     }
 
     private GlyphSource createSprite(final TextureAtlasSprite textureAtlasSprite) {
-        return new AtlasGlyphProvider.SingleSpriteSource(
+        return new SingleSpriteSource(
             new BakedGlyph() {
                 @Override
                 public GlyphInfo info() {
@@ -67,21 +66,9 @@ public class AtlasGlyphProvider {
     @Environment(EnvType.CLIENT)
     record Instance(
         GlyphRenderTypes renderTypes, GpuTextureView textureView, TextureAtlasSprite sprite, float x, float y, int color, int shadowColor, float shadowOffset
-    ) implements TextRenderable {
+    ) implements PlainTextRenderable {
         @Override
-        public void render(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
-            float f = 0.0F;
-            if (this.shadowColor != 0) {
-                this.renderSprite(matrix4f, vertexConsumer, i, this.x + this.shadowOffset, this.y + this.shadowOffset, 0.0F, this.shadowColor);
-                if (!bl) {
-                    f += 0.03F;
-                }
-            }
-
-            this.renderSprite(matrix4f, vertexConsumer, i, this.x, this.y, f, this.color);
-        }
-
-        private void renderSprite(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, float f, float g, float h, int j) {
+        public void renderSprite(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, float f, float g, float h, int j) {
             float k = f + this.left();
             float l = f + this.right();
             float m = g + this.top();
@@ -120,19 +107,6 @@ public class AtlasGlyphProvider {
         @Override
         public float bottom() {
             return 7.0F;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    record SingleSpriteSource(BakedGlyph glyph) implements GlyphSource {
-        @Override
-        public BakedGlyph getGlyph(int i) {
-            return this.glyph;
-        }
-
-        @Override
-        public BakedGlyph getRandomGlyph(RandomSource randomSource, int i) {
-            return this.glyph;
         }
     }
 }

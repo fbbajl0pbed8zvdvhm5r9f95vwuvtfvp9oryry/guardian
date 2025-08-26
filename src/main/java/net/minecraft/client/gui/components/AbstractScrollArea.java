@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -64,13 +65,12 @@ public abstract class AbstractScrollArea extends AbstractWidget {
     }
 
     public boolean updateScrolling(double d, double e, int i) {
-        this.scrolling = this.scrollbarVisible()
-            && this.isValidClickButton(i)
-            && d >= this.scrollBarX()
-            && d <= this.scrollBarX() + 6
-            && e >= this.getY()
-            && e < this.getBottom();
+        this.scrolling = this.scrollbarVisible() && this.isValidClickButton(i) && this.isOverScrollbar(d, e);
         return this.scrolling;
+    }
+
+    protected boolean isOverScrollbar(double d, double e) {
+        return d >= this.scrollBarX() && d <= this.scrollBarX() + 6 && e >= this.getY() && e < this.getBottom();
     }
 
     public void refreshScrollAmount() {
@@ -97,13 +97,16 @@ public abstract class AbstractScrollArea extends AbstractWidget {
         return Math.max(this.getY(), (int)this.scrollAmount * (this.height - this.scrollerHeight()) / this.maxScrollAmount() + this.getY());
     }
 
-    protected void renderScrollbar(GuiGraphics guiGraphics) {
+    protected void renderScrollbar(GuiGraphics guiGraphics, int i, int j) {
         if (this.scrollbarVisible()) {
-            int i = this.scrollBarX();
-            int j = this.scrollerHeight();
-            int k = this.scrollBarY();
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_SPRITE, i, this.getY(), 6, this.getHeight());
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, i, k, 6, j);
+            int k = this.scrollBarX();
+            int l = this.scrollerHeight();
+            int m = this.scrollBarY();
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_SPRITE, k, this.getY(), 6, this.getHeight());
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, k, m, 6, l);
+            if (this.isOverScrollbar(i, j)) {
+                guiGraphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+            }
         }
     }
 

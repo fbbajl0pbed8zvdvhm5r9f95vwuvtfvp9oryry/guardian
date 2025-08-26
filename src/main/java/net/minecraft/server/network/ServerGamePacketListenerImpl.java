@@ -286,8 +286,8 @@ public class ServerGamePacketListenerImpl
             this.chatSpamThrottler.tick();
             this.dropSpamThrottler.tick();
             if (this.player.getLastActionTime() > 0L
-                && this.server.getPlayerIdleTimeout() > 0
-                && Util.getMillis() - this.player.getLastActionTime() > TimeUnit.MINUTES.toMillis(this.server.getPlayerIdleTimeout())
+                && this.server.playerIdleTimeout() > 0
+                && Util.getMillis() - this.player.getLastActionTime() > TimeUnit.MINUTES.toMillis(this.server.playerIdleTimeout())
                 && !this.player.wonGame) {
                 this.disconnect(Component.translatable("multiplayer.disconnect.idling"));
             }
@@ -493,7 +493,7 @@ public class ServerGamePacketListenerImpl
                 this.player.checkMovementStatistics(vec3.x, vec3.y, vec3.z);
                 this.clientVehicleIsFloating = q >= -0.03125
                     && !bl
-                    && !this.server.isFlightAllowed()
+                    && !this.server.allowFlight()
                     && !entity.isFlyingVehicle()
                     && !entity.isNoGravity()
                     && this.noBlocksAround(entity);
@@ -1117,7 +1117,7 @@ public class ServerGamePacketListenerImpl
                                     this.clientIsFloating = s >= -0.03125
                                         && !bl3
                                         && !this.player.isSpectator()
-                                        && !this.server.isFlightAllowed()
+                                        && !this.server.allowFlight()
                                         && !this.player.getAbilities().mayfly
                                         && !this.player.hasEffect(MobEffects.LEVITATION)
                                         && !bl
@@ -1338,7 +1338,7 @@ public class ServerGamePacketListenerImpl
                     } else {
                         LOGGER.warn(
                             "Rejecting UseItemOnPacket from {}: Location {} too far away from hit block {}.",
-                            this.player.getGameProfile().getName(),
+                            this.player.getGameProfile().name(),
                             vec3,
                             blockPos
                         );
@@ -1471,7 +1471,7 @@ public class ServerGamePacketListenerImpl
         ParseResults<CommandSourceStack> parseResults = this.parseCommand(string);
         if (this.server.enforceSecureProfile() && SignableCommand.hasSignableArguments(parseResults)) {
             LOGGER.error(
-                "Received unsigned command packet from {}, but the command requires signable arguments: {}", this.player.getGameProfile().getName(), string
+                "Received unsigned command packet from {}, but the command requires signable arguments: {}", this.player.getGameProfile().name(), string
             );
             this.player.sendSystemMessage(INVALID_COMMAND_SIGNATURE);
         } else {
@@ -1509,7 +1509,7 @@ public class ServerGamePacketListenerImpl
     }
 
     private void handleMessageDecodeFailure(SignedMessageChain.DecodeException decodeException) {
-        LOGGER.warn("Failed to update secure chat state for {}: '{}'", this.player.getGameProfile().getName(), decodeException.getComponent().getString());
+        LOGGER.warn("Failed to update secure chat state for {}: '{}'", this.player.getGameProfile().name(), decodeException.getComponent().getString());
         this.player.sendSystemMessage(decodeException.getComponent().copy().withStyle(ChatFormatting.RED));
     }
 
@@ -2004,7 +2004,7 @@ public class ServerGamePacketListenerImpl
         if (!this.player.hasPermissions(2) && !this.isSingleplayerOwner()) {
             LOGGER.warn(
                 "Player {} tried to change difficulty to {} without required permissions",
-                this.player.getGameProfile().getName(),
+                this.player.getGameProfile().name(),
                 serverboundChangeDifficultyPacket.difficulty().getDisplayName()
             );
         } else {
@@ -2018,7 +2018,7 @@ public class ServerGamePacketListenerImpl
         if (!this.player.hasPermissions(2)) {
             LOGGER.warn(
                 "Player {} tried to change game mode to {} without required permissions",
-                this.player.getGameProfile().getName(),
+                this.player.getGameProfile().name(),
                 serverboundChangeGameModePacket.mode().getShortDisplayName()
             );
         } else {
@@ -2047,7 +2047,7 @@ public class ServerGamePacketListenerImpl
                 try {
                     SignatureValidator signatureValidator = this.server.services().profileKeySignatureValidator();
                     if (signatureValidator == null) {
-                        LOGGER.warn("Ignoring chat session from {} due to missing Services public key", this.player.getGameProfile().getName());
+                        LOGGER.warn("Ignoring chat session from {} due to missing Services public key", this.player.getGameProfile().name());
                         return;
                     }
 

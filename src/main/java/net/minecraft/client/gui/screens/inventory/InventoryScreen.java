@@ -151,6 +151,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
         entityRenderState.lightCoords = 15728880;
         entityRenderState.hitboxesRenderState = null;
         entityRenderState.shadowPieces.clear();
+        entityRenderState.outlineColor = 0;
         guiGraphics.submitEntityRenderState(entityRenderState, f, vector3f, quaternionf, quaternionf2, i, j, k, l);
     }
 

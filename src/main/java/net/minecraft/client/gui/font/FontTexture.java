@@ -40,15 +40,15 @@ public class FontTexture extends AbstractTexture implements Dumpable {
             return null;
         } else {
             FontTexture.Node node = this.root.insert(glyphBitmap);
-            if (node != null && this.texture != null && this.textureView != null) {
-                glyphBitmap.upload(node.x, node.y, this.texture);
+            if (node != null) {
+                glyphBitmap.upload(node.x, node.y, this.getTexture());
                 float f = 256.0F;
                 float g = 256.0F;
                 float h = 0.01F;
                 return new BakedSheetGlyph(
                     glyphInfo,
                     this.renderTypes,
-                    this.textureView,
+                    this.getTextureView(),
                     (node.x + 0.01F) / 256.0F,
                     (node.x - 0.01F + glyphBitmap.getPixelWidth()) / 256.0F,
                     (node.y + 0.01F) / 256.0F,

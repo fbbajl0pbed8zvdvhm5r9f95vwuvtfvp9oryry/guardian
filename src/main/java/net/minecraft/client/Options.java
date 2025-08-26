@@ -405,6 +405,15 @@ public class Options {
             window.updateRawMouseInput(boolean_);
         }
     });
+    private static final Component ALLOW_CURSOR_CHANGES_TOOLTIP = Component.translatable("options.allowCursorChanges.tooltip");
+    private final OptionInstance<Boolean> allowCursorChanges = OptionInstance.createBoolean(
+        "options.allowCursorChanges", OptionInstance.cachedConstantTooltip(ALLOW_CURSOR_CHANGES_TOOLTIP), true, boolean_ -> {
+            Window window = Minecraft.getInstance().getWindow();
+            if (window != null) {
+                window.setAllowCursorChanges(boolean_);
+            }
+        }
+    );
     public int glDebugVerbosity = 1;
     private final OptionInstance<Boolean> autoJump = OptionInstance.createBoolean("options.autoJump", false);
     private static final Component ACCESSIBILITY_TOOLTIP_ROTATE_WITH_MINECART = Component.translatable("options.rotateWithMinecart.tooltip");
@@ -964,6 +973,10 @@ public class Options {
         return this.rawMouseInput;
     }
 
+    public OptionInstance<Boolean> allowCursorChanges() {
+        return this.allowCursorChanges;
+    }
+
     public OptionInstance<Boolean> autoJump() {
         return this.autoJump;
     }
@@ -1320,6 +1333,7 @@ public class Options {
         this.tutorialStep = fieldAccess.process("tutorialStep", this.tutorialStep, TutorialSteps::getByName, TutorialSteps::getName);
         fieldAccess.process("mouseWheelSensitivity", this.mouseWheelSensitivity);
         fieldAccess.process("rawMouseInput", this.rawMouseInput);
+        fieldAccess.process("allowCursorChanges", this.allowCursorChanges);
         this.glDebugVerbosity = fieldAccess.process("glDebugVerbosity", this.glDebugVerbosity);
         this.skipMultiplayerWarning = fieldAccess.process("skipMultiplayerWarning", this.skipMultiplayerWarning);
         fieldAccess.process("hideMatchedNames", this.hideMatchedNames);

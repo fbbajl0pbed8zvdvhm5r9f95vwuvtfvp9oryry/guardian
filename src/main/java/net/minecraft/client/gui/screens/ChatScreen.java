@@ -180,6 +180,11 @@ public class ChatScreen extends Screen {
     }
 
     @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.input.mouseDragged(d, e, i, f, g) ? true : super.mouseDragged(d, e, i, f, g);
+    }
+
+    @Override
     public void insertText(String string, boolean bl) {
         if (bl) {
             this.input.setValue(string);
@@ -224,9 +229,7 @@ public class ChatScreen extends Screen {
             guiGraphics.setTooltipForNextFrame(this.font, this.font.split(guiMessageTag.text(), 210), i, j);
         } else {
             Style style = this.getComponentStyleAt(i, j);
-            if (style != null && style.getHoverEvent() != null) {
-                guiGraphics.renderComponentHoverEffect(this.font, style, i, j);
-            }
+            guiGraphics.renderComponentHoverEffect(this.font, style, i, j);
         }
     }
 

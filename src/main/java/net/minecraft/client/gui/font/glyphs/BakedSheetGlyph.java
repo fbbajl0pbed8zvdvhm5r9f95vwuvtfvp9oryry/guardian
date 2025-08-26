@@ -4,7 +4,6 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -19,7 +18,6 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
     public static final float Z_FIGHTER = 0.001F;
     private final GlyphInfo info;
     final GlyphRenderTypes renderTypes;
-    @Nullable
     final GpuTextureView textureView;
     private final float u0;
     private final float u1;
@@ -33,7 +31,7 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
     public BakedSheetGlyph(
         GlyphInfo glyphInfo,
         GlyphRenderTypes glyphRenderTypes,
-        @Nullable GpuTextureView gpuTextureView,
+        GpuTextureView gpuTextureView,
         float f,
         float g,
         float h,
@@ -211,7 +209,6 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
             return this.glyph.renderTypes.select(displayMode);
         }
 
-        @Nullable
         @Override
         public GpuTextureView textureView() {
             return this.glyph.textureView;
@@ -260,7 +257,6 @@ public class BakedSheetGlyph implements BakedGlyph, EffectGlyph {
             return this.glyph.renderTypes.select(displayMode);
         }
 
-        @Nullable
         @Override
         public GpuTextureView textureView() {
             return this.glyph.textureView;

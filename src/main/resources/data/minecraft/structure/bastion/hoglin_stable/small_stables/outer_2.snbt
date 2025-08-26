@@ -442,7 +442,7 @@
         {pos: [2, 4, 7], state: "minecraft:air"},
         {pos: [3, 4, 1], state: "minecraft:air"},
         {pos: [3, 4, 2], state: "minecraft:air"},
-        {pos: [3, 4, 3], state: "minecraft:chain{waterlogged:false,axis:y}"},
+        {pos: [3, 4, 3], state: "minecraft:iron_chain{waterlogged:false,axis:y}"},
         {pos: [3, 4, 4], state: "minecraft:air"},
         {pos: [3, 4, 5], state: "minecraft:air"},
         {pos: [3, 4, 6], state: "minecraft:air"},
@@ -501,7 +501,7 @@
         "minecraft:blackstone_wall{east:none,waterlogged:false,south:low,north:low,west:none,up:false}",
         "minecraft:blackstone_wall{east:none,waterlogged:false,south:none,north:low,west:none,up:true}",
         "minecraft:lantern{waterlogged:false,hanging:true}",
-        "minecraft:chain{waterlogged:false,axis:y}",
+        "minecraft:iron_chain{waterlogged:false,axis:y}",
         "minecraft:jigsaw{orientation:north_up}",
         "minecraft:jigsaw{orientation:south_up}",
         "minecraft:jigsaw{orientation:up_south}"

@@ -28,7 +28,7 @@ public class ListPlayersCommand {
         return format(
             commandSourceStack,
             serverPlayer -> Component.translatable(
-                "commands.list.nameAndId", serverPlayer.getName(), Component.translationArg(serverPlayer.getGameProfile().getId())
+                "commands.list.nameAndId", serverPlayer.getName(), Component.translationArg(serverPlayer.getGameProfile().id())
             )
         );
     }

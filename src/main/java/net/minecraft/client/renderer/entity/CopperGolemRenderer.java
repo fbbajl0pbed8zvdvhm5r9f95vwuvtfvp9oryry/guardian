@@ -8,13 +8,13 @@ import net.minecraft.client.model.CopperGolemModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.BlockDecorationLayer;
+import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.CopperGolemRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
 import net.minecraft.world.item.BlockItem;
@@ -35,7 +35,10 @@ public class CopperGolemRenderer extends MobRenderer<CopperGolem, CopperGolemRen
             )
         );
         this.addLayer(new ItemInHandLayer<>(this));
-        this.addLayer(new BlockDecorationLayer<>(this, copperGolemRenderState -> copperGolemRenderState.blockOnHead, this.model::applyBlockOnHeadTransform));
+        this.addLayer(
+            new BlockDecorationLayer<>(this, copperGolemRenderState -> copperGolemRenderState.blockOnAntenna, this.model::applyBlockOnAntennaTransform)
+        );
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
     }
 
     public ResourceLocation getTextureLocation(CopperGolemRenderState copperGolemRenderState) {
@@ -60,7 +63,7 @@ public class CopperGolemRenderer extends MobRenderer<CopperGolem, CopperGolemRen
         copperGolemRenderState.interactionGetNoItem.copyFrom(copperGolem.getInteractionGetNoItemAnimationState());
         copperGolemRenderState.interactionDropItem.copyFrom(copperGolem.getInteractionDropItemAnimationState());
         copperGolemRenderState.interactionDropNoItem.copyFrom(copperGolem.getInteractionDropNoItemAnimationState());
-        copperGolemRenderState.blockOnHead = Optional.of(copperGolem.getItemBySlot(EquipmentSlot.HEAD)).flatMap(itemStack -> {
+        copperGolemRenderState.blockOnAntenna = Optional.of(copperGolem.getItemBySlot(CopperGolem.EQUIPMENT_SLOT_ANTENNA)).flatMap(itemStack -> {
             if (itemStack.getItem() instanceof BlockItem blockItem) {
                 BlockItemStateProperties blockItemStateProperties = itemStack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
                 return Optional.of(blockItemStateProperties.apply(blockItem.getBlock().defaultBlockState()));

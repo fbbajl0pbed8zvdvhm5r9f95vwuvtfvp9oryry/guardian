@@ -4,10 +4,11 @@ import com.google.gson.JsonObject;
 import java.io.File;
 import java.net.SocketAddress;
 import javax.annotation.Nullable;
+import net.minecraft.server.notifications.NotificationService;
 
 public class IpBanList extends StoredUserList<String, IpBanListEntry> {
-    public IpBanList(File file) {
-        super(file);
+    public IpBanList(File file, NotificationService notificationService) {
+        super(file, notificationService);
     }
 
     @Override
@@ -41,6 +42,38 @@ public class IpBanList extends StoredUserList<String, IpBanListEntry> {
         }
 
         return string;
+    }
+
+    public boolean add(IpBanListEntry ipBanListEntry) {
+        if (super.add(ipBanListEntry)) {
+            if (ipBanListEntry.getUser() != null) {
+                this.notificationService.ipBanned(ipBanListEntry);
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean remove(String string) {
+        if (super.remove(string)) {
+            this.notificationService.ipUnbanned(string);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void clear() {
+        for (IpBanListEntry ipBanListEntry : this.getEntries()) {
+            if (ipBanListEntry.getUser() != null) {
+                this.notificationService.ipUnbanned(ipBanListEntry.getUser());
+            }
+        }
+
+        super.clear();
     }
 }
 

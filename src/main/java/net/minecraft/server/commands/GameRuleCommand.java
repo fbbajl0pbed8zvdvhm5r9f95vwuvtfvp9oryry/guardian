@@ -32,6 +32,7 @@ public class GameRuleCommand {
         CommandSourceStack commandSourceStack = commandContext.getSource();
         T value = commandSourceStack.getServer().getGameRules().getRule(key);
         value.setFromArgument(commandContext, "value");
+        commandSourceStack.getServer().onGameRuleChanged(key.getId(), value);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.gamerule.set", key.getId(), value.toString()), true);
         return value.getCommandResult();
     }

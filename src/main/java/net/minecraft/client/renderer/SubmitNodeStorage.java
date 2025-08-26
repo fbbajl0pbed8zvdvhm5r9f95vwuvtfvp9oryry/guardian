@@ -101,9 +101,10 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         @Nullable TextureAtlasSprite textureAtlasSprite,
         boolean bl,
         boolean bl2,
-        int k
+        int k,
+        ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        this.order(0).submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, bl, bl2, k);
+        this.order(0).submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, bl, bl2, k, crumblingOverlay);
     }
 
     @Override
@@ -203,7 +204,8 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         @Nullable TextureAtlasSprite sprite,
         boolean sheeted,
         boolean hasFoil,
-        int tintedColor
+        int tintedColor,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
     }
 

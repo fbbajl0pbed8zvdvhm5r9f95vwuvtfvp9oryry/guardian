@@ -16,8 +16,6 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class GuiBookModelRenderer extends PictureInPictureRenderer<GuiBookModelRenderState> {
-    private final BookModel.State bookState = new BookModel.State();
-
     public GuiBookModelRenderer(MultiBufferSource.BufferSource bufferSource) {
         super(bufferSource);
     }
@@ -39,11 +37,7 @@ public class GuiBookModelRenderer extends PictureInPictureRenderer<GuiBookModelR
         float h = Mth.clamp(Mth.frac(g + 0.25F) * 1.6F - 0.3F, 0.0F, 1.0F);
         float i = Mth.clamp(Mth.frac(g + 0.75F) * 1.6F - 0.3F, 0.0F, 1.0F);
         BookModel bookModel = guiBookModelRenderState.bookModel();
-        this.bookState.animationPos = 0.0F;
-        this.bookState.pageFlip1 = h;
-        this.bookState.pageFlip2 = i;
-        this.bookState.open = f;
-        bookModel.setupAnim(this.bookState);
+        bookModel.setupAnim(new BookModel.State(0.0F, h, i, f));
         ResourceLocation resourceLocation = guiBookModelRenderState.texture();
         VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bookModel.renderType(resourceLocation));
         bookModel.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);

@@ -20,15 +20,11 @@ import net.minecraft.world.phys.Vec3;
 public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> {
     private final MaterialSet materials;
     private final BookModel bookModel;
-    private final BookModel.State bookState = new BookModel.State();
+    private final BookModel.State bookState = new BookModel.State(0.0F, 0.1F, 0.9F, 1.2F);
 
     public LecternRenderer(BlockEntityRendererProvider.Context context) {
         this.materials = context.materials();
         this.bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
-        this.bookState.animationPos = 0.0F;
-        this.bookState.pageFlip1 = 0.1F;
-        this.bookState.pageFlip2 = 0.9F;
-        this.bookState.open = 1.2F;
     }
 
     public void submit(

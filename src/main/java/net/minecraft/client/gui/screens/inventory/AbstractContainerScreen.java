@@ -438,6 +438,8 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     }
                 }
             }
+
+            return true;
         } else if (this.isQuickCrafting
             && slot != null
             && !itemStack.isEmpty()
@@ -447,9 +449,10 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             && this.menu.canDragTo(slot)) {
             this.quickCraftSlots.add(slot);
             this.recalculateQuickCraftRemaining();
+            return true;
+        } else {
+            return slot == null && this.menu.getCarried().isEmpty() ? super.mouseDragged(d, e, i, f, g) : true;
         }
-
-        return true;
     }
 
     @Override

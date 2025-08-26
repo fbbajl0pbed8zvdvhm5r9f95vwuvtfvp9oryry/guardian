@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -175,6 +176,10 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
                         n += 9;
                     }
                 }
+            }
+
+            if (this.isHovered()) {
+                guiGraphics.requestCursor(CursorTypes.IBEAM);
             }
         }
     }

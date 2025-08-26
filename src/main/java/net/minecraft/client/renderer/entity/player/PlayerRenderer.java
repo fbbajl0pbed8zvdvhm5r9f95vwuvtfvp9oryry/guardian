@@ -215,7 +215,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         playerRenderState.parrotOnLeftShoulder = getParrotOnShoulder(abstractClientPlayer, true);
         playerRenderState.parrotOnRightShoulder = getParrotOnShoulder(abstractClientPlayer, false);
         playerRenderState.id = abstractClientPlayer.getId();
-        playerRenderState.name = abstractClientPlayer.getGameProfile().getName();
+        playerRenderState.name = abstractClientPlayer.getGameProfile().name();
         playerRenderState.heldOnHead.clear();
         if (playerRenderState.isUsingItem) {
             ItemStack itemStack = abstractClientPlayer.getItemInHand(playerRenderState.useItemHand);

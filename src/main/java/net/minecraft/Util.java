@@ -7,8 +7,6 @@ import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.MoreExecutors;
-import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.DSL.TypeReference;
@@ -460,12 +458,6 @@ public class Util {
 
     public static int growByHalf(int i, int j) {
         return (int)Math.max(Math.min((long)i + (i >> 1), 2147483639L), j);
-    }
-
-    public static GameProfile createGameProfile(UUID uUID, String string, PropertyMap propertyMap) {
-        GameProfile gameProfile = new GameProfile(uUID, string);
-        gameProfile.getProperties().putAll(propertyMap);
-        return gameProfile;
     }
 
     public static Util.OS getPlatform() {

@@ -72,11 +72,7 @@ public class BookModel extends Model<BookModel.State> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class State {
-        public float animationPos;
-        public float pageFlip1;
-        public float pageFlip2;
-        public float open;
+    public record State(float animationPos, float pageFlip1, float pageFlip2, float open) {
     }
 }
 

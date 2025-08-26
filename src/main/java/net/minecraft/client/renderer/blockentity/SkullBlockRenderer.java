@@ -87,7 +87,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         SkullBlock.Type type = ((AbstractSkullBlock)blockState.getBlock()).getType();
         SkullModelBase skullModelBase = this.modelByType.apply(type);
         RenderType renderType = this.resolveSkullRenderType(type, skullBlockEntity);
-        submitSkull(direction, h, g, poseStack, submitNodeCollector, i, skullModelBase, renderType, 0);
+        submitSkull(direction, h, g, poseStack, submitNodeCollector, i, skullModelBase, renderType, 0, crumblingOverlay);
     }
 
     public static void submitSkull(
@@ -99,7 +99,8 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         int i,
         SkullModelBase skullModelBase,
         RenderType renderType,
-        int j
+        int j,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
         poseStack.pushPose();
         if (direction == null) {
@@ -113,7 +114,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         SkullModelBase.State state = new SkullModelBase.State();
         state.animationPos = g;
         state.yRot = f;
-        submitNodeCollector.submitModel(skullModelBase, state, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, j, null);
+        submitNodeCollector.submitModel(skullModelBase, state, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, j, crumblingOverlay);
         poseStack.popPose();
     }
 

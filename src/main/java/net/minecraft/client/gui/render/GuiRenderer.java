@@ -326,9 +326,7 @@ public class GuiRenderer implements AutoCloseable {
                 }
 
                 private void accept(TextRenderable textRenderable) {
-                    if (textRenderable.textureView() != null) {
-                        GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2f, textRenderable, screenRectangle));
-                    }
+                    GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2f, textRenderable, screenRectangle));
                 }
             });
         });

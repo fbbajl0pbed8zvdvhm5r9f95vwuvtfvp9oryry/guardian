@@ -48,6 +48,7 @@ import net.minecraft.world.level.block.entity.CopperGolemStatueBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -75,12 +76,16 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     private final AnimationState interactionGetNoItemAnimationState = new AnimationState();
     private final AnimationState interactionDropItemAnimationState = new AnimationState();
     private final AnimationState interactionDropNoItemAnimationState = new AnimationState();
+    public static final EquipmentSlot EQUIPMENT_SLOT_ANTENNA = EquipmentSlot.SADDLE;
 
     public CopperGolem(EntityType<? extends AbstractGolem> entityType, Level level) {
         super(entityType, level);
         this.getNavigation().setRequiredPathLength(48.0F);
         this.setPersistenceRequired();
         this.setState(CopperGolemState.IDLE);
+        this.setPathfindingMalus(PathType.DANGER_FIRE, 16.0F);
+        this.setPathfindingMalus(PathType.DANGER_OTHER, 16.0F);
+        this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -242,7 +247,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
                 WeatheringCopper.WeatherState weatherState = this.getWeatherState();
                 if (weatherState != WeatheringCopper.WeatherState.UNAFFECTED) {
                     level.playSound(null, this, SoundEvents.AXE_SCRAPE, this.getSoundSource(), 1.0F, 1.0F);
-                    level.levelEvent(player, 3005, this.blockPosition(), 0);
+                    level.levelEvent(this, 3005, this.blockPosition(), 0);
                     this.nextWeatheringTick = -1L;
                     this.entityData.set(DATA_WEATHER_STATE, weatherState.previous(), true);
                     itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
@@ -424,20 +429,26 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     @Override
     public void shear(ServerLevel serverLevel, SoundSource soundSource, ItemStack itemStack) {
         serverLevel.playSound(null, this, SoundEvents.COPPER_GOLEM_SHEAR, soundSource, 1.0F, 1.0F);
-        ItemStack itemStack2 = this.getItemBySlot(EquipmentSlot.HEAD);
-        this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        ItemStack itemStack2 = this.getItemBySlot(EQUIPMENT_SLOT_ANTENNA);
+        this.setItemSlot(EQUIPMENT_SLOT_ANTENNA, ItemStack.EMPTY);
         this.spawnAtLocation(serverLevel, itemStack2, 1.5F);
     }
 
     @Override
     public boolean readyForShearing() {
-        return this.isAlive() && this.getItemBySlot(EquipmentSlot.HEAD).is(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
+        return this.isAlive() && this.getItemBySlot(EQUIPMENT_SLOT_ANTENNA).is(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
     }
 
     @Override
     protected void dropEquipment(ServerLevel serverLevel) {
         super.dropEquipment(serverLevel);
         this.dropPreservedEquipment(serverLevel);
+    }
+
+    @Override
+    protected void actuallyHurt(ServerLevel serverLevel, DamageSource damageSource, float f) {
+        super.actuallyHurt(serverLevel, damageSource, f);
+        this.setState(CopperGolemState.IDLE);
     }
 }
 

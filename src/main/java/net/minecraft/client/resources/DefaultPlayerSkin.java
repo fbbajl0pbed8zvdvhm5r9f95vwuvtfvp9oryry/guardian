@@ -42,7 +42,7 @@ public class DefaultPlayerSkin {
     }
 
     public static PlayerSkin get(GameProfile gameProfile) {
-        return get(gameProfile.getId());
+        return get(gameProfile.id());
     }
 
     private static PlayerSkin create(String string, PlayerSkin.Model model) {

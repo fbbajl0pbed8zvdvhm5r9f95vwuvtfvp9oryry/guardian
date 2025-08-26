@@ -43,7 +43,8 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
             ModelBakery.BANNER_BASE,
             true,
             guiBannerResultRenderState.baseColor(),
-            guiBannerResultRenderState.resultBannerPatterns()
+            guiBannerResultRenderState.resultBannerPatterns(),
+            null
         );
         featureRenderDispatcher.renderAllFeatures();
     }

@@ -19,9 +19,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.LoadingDotsWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.FaviconTexture;
-import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
@@ -148,24 +149,20 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         abstract boolean matches(ServerSelectionList.Entry entry);
+
+        public abstract void join();
     }
 
     @Environment(EnvType.CLIENT)
     public static class LANHeader extends ServerSelectionList.Entry {
         private final Minecraft minecraft = Minecraft.getInstance();
+        private final LoadingDotsWidget loadingDotsWidget = new LoadingDotsWidget(this.minecraft.font, ServerSelectionList.SCANNING_LABEL);
 
         @Override
         public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-            int k = this.getContentYMiddle() - 9 / 2;
-            guiGraphics.drawString(
-                this.minecraft.font,
-                ServerSelectionList.SCANNING_LABEL,
-                this.minecraft.screen.width / 2 - this.minecraft.font.width(ServerSelectionList.SCANNING_LABEL) / 2,
-                k,
-                -1
-            );
-            String string = LoadingDotsText.get(Util.getMillis());
-            guiGraphics.drawString(this.minecraft.font, string, this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2, k + 9, -8355712);
+            this.loadingDotsWidget
+                .setPosition(this.getContentXMiddle() - this.minecraft.font.width(ServerSelectionList.SCANNING_LABEL) / 2, this.getContentY());
+            this.loadingDotsWidget.render(guiGraphics, i, j, f);
         }
 
         @Override
@@ -176,6 +173,10 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         @Override
         boolean matches(ServerSelectionList.Entry entry) {
             return entry instanceof ServerSelectionList.LANHeader;
+        }
+
+        @Override
+        public void join() {
         }
     }
 
@@ -208,14 +209,25 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         @Override
         public boolean mouseClicked(double d, double e, int i, boolean bl) {
             if (bl) {
-                this.screen.joinSelectedServer();
+                this.join();
             }
 
             return super.mouseClicked(d, e, i, bl);
         }
 
-        public LanServer getServerData() {
-            return this.serverData;
+        @Override
+        public boolean keyPressed(int i, int j, int k) {
+            if (CommonInputs.selected(i)) {
+                this.join();
+                return true;
+            } else {
+                return super.keyPressed(i, j, k);
+            }
+        }
+
+        @Override
+        public void join() {
+            this.screen.join(new ServerData(this.serverData.getMotd(), this.serverData.getAddress(), ServerData.Type.LAN));
         }
 
         @Override
@@ -451,6 +463,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
         @Override
         public boolean keyPressed(int i, int j, int k) {
+            if (CommonInputs.selected(i)) {
+                this.join();
+                return true;
+            }
+
             if (Screen.hasShiftDown()) {
                 ServerSelectionList serverSelectionList = this.screen.serverSelectionList;
                 int l = serverSelectionList.children().indexOf(this);
@@ -467,6 +484,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             return super.keyPressed(i, j, k);
         }
 
+        @Override
+        public void join() {
+            this.screen.join(this.serverData);
+        }
+
         private void swap(int i, int j) {
             this.screen.getServers().swap(i, j);
             this.screen.serverSelectionList.swap(i, j);
@@ -478,7 +500,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             double g = e - this.getY();
             if (f <= 32.0) {
                 if (f < 32.0 && f > 16.0 && this.canJoin()) {
-                    this.screen.joinSelectedServer();
+                    this.join();
                     return true;
                 }
 
@@ -495,7 +517,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
 
             if (bl) {
-                this.screen.joinSelectedServer();
+                this.join();
             }
 
             return super.mouseClicked(d, e, i, bl);

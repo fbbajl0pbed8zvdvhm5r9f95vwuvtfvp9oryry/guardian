@@ -37,6 +37,7 @@ public class ItemPickupParticle extends Particle {
         this.target = entity2;
         this.entityRenderDispatcher = entityRenderDispatcher;
         this.itemRenderState = entityRenderDispatcher.extractEntity(entity, 1.0F);
+        this.itemRenderState.outlineColor = 0;
         this.updatePosition();
         this.saveOldPosition();
     }

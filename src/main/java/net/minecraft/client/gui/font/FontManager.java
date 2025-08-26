@@ -39,6 +39,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.gui.font.providers.GlyphProviderDefinition;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.network.chat.FontDescription;
@@ -67,11 +68,13 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     private final FontManager.CachedFontProvider nonFishyGlyphs = new FontManager.CachedFontProvider(true);
     private final AtlasManager atlasManager;
     private final Map<ResourceLocation, AtlasGlyphProvider> atlasProviders = new HashMap<>();
+    final PlayerGlyphProvider playerProvider;
 
-    public FontManager(TextureManager textureManager, AtlasManager atlasManager) {
+    public FontManager(TextureManager textureManager, AtlasManager atlasManager, PlayerSkinRenderCache playerSkinRenderCache) {
         this.textureManager = textureManager;
         this.atlasManager = atlasManager;
         this.missingFontSet = this.createFontSet(MISSING_FONT, List.of(createFallbackProvider()), Set.of());
+        this.playerProvider = new PlayerGlyphProvider(playerSkinRenderCache);
     }
 
     private FontSet createFontSet(ResourceLocation resourceLocation, List<GlyphProvider.Conditional> list, Set<FontOption> set) {
@@ -343,6 +346,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
             return switch (fontDescription) {
                 case FontDescription.Resource resource -> FontManager.this.getFontSetRaw(resource.id()).source(this.nonFishyOnly);
                 case FontDescription.AtlasSprite atlasSprite -> FontManager.this.getSpriteFont(atlasSprite);
+                case FontDescription.PlayerSprite playerSprite -> FontManager.this.playerProvider.sourceForPlayer(playerSprite);
                 default -> FontManager.this.missingFontSet.source(this.nonFishyOnly);
             };
         }
