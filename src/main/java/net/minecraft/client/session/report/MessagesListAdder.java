@@ -65,7 +65,7 @@ public class MessagesListAdder {
         if (this.reportablePredicate.test(message)) {
             this.contextMessageCollector.add(signedMessage);
             if (this.link != null && !this.link.linksTo(signedMessage.link())) {
-                messages.addText(Text.translatable("gui.chatSelection.join", message.profile().getName()).formatted(Formatting.YELLOW));
+                messages.addText(Text.translatable("gui.chatSelection.join", message.profile().name()).formatted(Formatting.YELLOW));
             }
 
             this.link = signedMessage.link();

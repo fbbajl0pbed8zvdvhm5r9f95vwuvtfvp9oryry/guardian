@@ -17,11 +17,11 @@ import net.minecraft.client.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class SignGuiElementRenderer extends SpecialGuiElementRenderer<SignGuiElementRenderState> {
-    private final SpriteHolder field_61627;
+    private final SpriteHolder sprite;
 
-    public SignGuiElementRenderer(VertexConsumerProvider.Immediate immediate, SpriteHolder spriteHolder) {
+    public SignGuiElementRenderer(VertexConsumerProvider.Immediate immediate, SpriteHolder sprite) {
         super(immediate);
-        this.field_61627 = spriteHolder;
+        this.sprite = sprite;
     }
 
     @Override
@@ -34,7 +34,7 @@ public class SignGuiElementRenderer extends SpecialGuiElementRenderer<SignGuiEle
         matrixStack.translate(0.0F, -0.75F, 0.0F);
         SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getSignTextureId(signGuiElementRenderState.woodType());
         Model.SinglePartModel singlePartModel = signGuiElementRenderState.signModel();
-        VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(this.field_61627, this.vertexConsumers, singlePartModel::getLayer);
+        VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(this.sprite, this.vertexConsumers, singlePartModel::getLayer);
         singlePartModel.render(matrixStack, vertexConsumer, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);
     }
 

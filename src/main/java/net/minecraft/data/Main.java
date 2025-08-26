@@ -51,6 +51,7 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.TradeRebalanceBuiltinRegistries;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
+import net.minecraft.server.dedicated.management.schema.RpcSchemaReferenceJsonProvider;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.UsesSystemOut;
@@ -131,6 +132,7 @@ public class Main {
         pack2.addProvider(RegistryDumpProvider::new);
         pack2.addProvider(PacketReportProvider::new);
         pack2.addProvider(DataPackStructureProvider::new);
+        pack2.addProvider(RpcSchemaReferenceJsonProvider::new);
         CompletableFuture<RegistryBuilder.FullPatchesRegistriesPair> completableFuture2 = TradeRebalanceBuiltinRegistries.validate(completableFuture);
         CompletableFuture<RegistryWrapper.WrapperLookup> completableFuture3 = completableFuture2.thenApply(RegistryBuilder.FullPatchesRegistriesPair::patches);
         DataGenerator.Pack pack5 = dataGenerator.createVanillaSubPack(includeClient, "trade_rebalance");

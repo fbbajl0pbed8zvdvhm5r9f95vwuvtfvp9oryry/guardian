@@ -17,12 +17,12 @@ public class TeleportToSpecificPlayerSpectatorCommand implements SpectatorMenuCo
 
     public TeleportToSpecificPlayerSpectatorCommand(PlayerListEntry playerListEntry) {
         this.field_62209 = playerListEntry;
-        this.name = Text.literal(playerListEntry.getProfile().getName());
+        this.name = Text.literal(playerListEntry.getProfile().name());
     }
 
     @Override
     public void use(SpectatorMenu menu) {
-        MinecraftClient.getInstance().getNetworkHandler().sendPacket(new SpectatorTeleportC2SPacket(this.field_62209.getProfile().getId()));
+        MinecraftClient.getInstance().getNetworkHandler().sendPacket(new SpectatorTeleportC2SPacket(this.field_62209.getProfile().id()));
     }
 
     @Override

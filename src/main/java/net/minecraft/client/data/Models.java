@@ -127,13 +127,13 @@ public class Models {
     public static final Model TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT = block(
         "template_chiseled_bookshelf_slot_bottom_right", "_slot_bottom_right", TextureKey.TEXTURE
     );
-    public static final Model TEMPLATE_SHELF_BODY = block("template_shelf_body", TextureKey.ALL);
-    public static final Model TEMPLATE_SHELF_INVENTORY = block("template_shelf_inventory", "_inventory", TextureKey.ALL);
-    public static final Model TEMPLATE_SHELF_UNPOWERED = block("template_shelf_unpowered", "_unpowered", TextureKey.ALL);
-    public static final Model TEMPLATE_SHELF_UNCONNECTED = block("template_shelf_unconnected", "_unconnected", TextureKey.ALL);
-    public static final Model TEMPLATE_SHELF_LEFT = block("template_shelf_left", "_left", TextureKey.ALL);
-    public static final Model TEMPLATE_SHELF_CENTER = block("template_shelf_center", "_center", TextureKey.ALL);
-    public static final Model TEMPLATE_SHELF_RIGHT = block("template_shelf_right", "_right", TextureKey.ALL);
+    public static final Model TEMPLATE_SHELF_BODY = block("template_shelf_body", TextureKey.ALL, TextureKey.PARTICLE);
+    public static final Model TEMPLATE_SHELF_INVENTORY = block("template_shelf_inventory", "_inventory", TextureKey.ALL, TextureKey.PARTICLE);
+    public static final Model TEMPLATE_SHELF_UNPOWERED = block("template_shelf_unpowered", "_unpowered", TextureKey.ALL, TextureKey.PARTICLE);
+    public static final Model TEMPLATE_SHELF_UNCONNECTED = block("template_shelf_unconnected", "_unconnected", TextureKey.ALL, TextureKey.PARTICLE);
+    public static final Model TEMPLATE_SHELF_LEFT = block("template_shelf_left", "_left", TextureKey.ALL, TextureKey.PARTICLE);
+    public static final Model TEMPLATE_SHELF_CENTER = block("template_shelf_center", "_center", TextureKey.ALL, TextureKey.PARTICLE);
+    public static final Model TEMPLATE_SHELF_RIGHT = block("template_shelf_right", "_right", TextureKey.ALL, TextureKey.PARTICLE);
     public static final Model TEMPLATE_ANVIL = block("template_anvil", TextureKey.TOP);
     public static final Model[] STEM_GROWTH_STAGES = IntStream.range(0, 8)
         .mapToObj(stage -> block("stem_growth" + stage, "_stage" + stage, TextureKey.STEM))

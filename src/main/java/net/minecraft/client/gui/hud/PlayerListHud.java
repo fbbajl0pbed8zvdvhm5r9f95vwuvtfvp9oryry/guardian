@@ -66,7 +66,7 @@ public class PlayerListHud {
     private static final Comparator<PlayerListEntry> ENTRY_ORDERING = Comparator.<PlayerListEntry>comparingInt(entry -> -entry.getListOrder())
         .thenComparingInt(entry -> entry.getGameMode() == GameMode.SPECTATOR ? 1 : 0)
         .thenComparing(entry -> Nullables.mapOrElse(entry.getScoreboardTeam(), Team::getName, ""))
-        .thenComparing(entry -> entry.getProfile().getName(), String::compareToIgnoreCase);
+        .thenComparing(entry -> entry.getProfile().name(), String::compareToIgnoreCase);
     public static final int MAX_ROWS = 20;
     private final MinecraftClient client;
     private final InGameHud inGameHud;
@@ -88,7 +88,7 @@ public class PlayerListHud {
     public Text getPlayerName(PlayerListEntry entry) {
         return entry.getDisplayName() != null
             ? this.applyGameModeFormatting(entry, entry.getDisplayName().copy())
-            : this.applyGameModeFormatting(entry, Team.decorateName(entry.getScoreboardTeam(), Text.literal(entry.getProfile().getName())));
+            : this.applyGameModeFormatting(entry, Team.decorateName(entry.getScoreboardTeam(), Text.literal(entry.getProfile().name())));
     }
 
     /**
@@ -146,7 +146,7 @@ public class PlayerListHud {
         }
 
         if (!this.hearts.isEmpty()) {
-            Set<UUID> set = list.stream().map(playerEntry -> playerEntry.getProfile().getId()).collect(Collectors.toSet());
+            Set<UUID> set = list.stream().map(playerEntry -> playerEntry.getProfile().id()).collect(Collectors.toSet());
             this.hearts.keySet().removeIf(uuid -> !set.contains(uuid));
         }
 
@@ -218,7 +218,7 @@ public class PlayerListHud {
                 PlayerListHud.ScoreDisplayEntry scoreDisplayEntry = list2.get(z);
                 GameProfile gameProfile = playerListEntry2.getProfile();
                 if (bl) {
-                    PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.getId());
+                    PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.id());
                     boolean bl2 = playerEntity != null && LivingEntityRenderer.shouldFlipUpsideDown(playerEntity);
                     PlayerSkinDrawer.draw(context, playerListEntry2.getSkinTextures().texture(), cb, db, 8, playerListEntry2.shouldShowHat(), bl2, -1);
                     cb += 9;
@@ -231,7 +231,7 @@ public class PlayerListHud {
                     int eb = cb + j + 1;
                     int fb = eb + q;
                     if (fb - eb > 5) {
-                        this.renderScoreboardObjective(objective, db, scoreDisplayEntry, eb, fb, gameProfile.getId(), context);
+                        this.renderScoreboardObjective(objective, db, scoreDisplayEntry, eb, fb, gameProfile.id(), context);
                     }
                 }
 

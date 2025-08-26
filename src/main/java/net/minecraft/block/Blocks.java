@@ -2447,7 +2447,7 @@ public class Blocks {
         oxidationLevel -> AbstractBlock.Settings.create().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.COPPER).nonOpaque()
     );
     public static final Block IRON_CHAIN = register(
-        "chain", ChainBlock::new, AbstractBlock.Settings.create().solid().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.CHAIN).nonOpaque()
+        "iron_chain", ChainBlock::new, AbstractBlock.Settings.create().solid().requiresTool().strength(5.0F, 6.0F).sounds(BlockSoundGroup.CHAIN).nonOpaque()
     );
     public static final CopperBlockSet COPPER_CHAINS = CopperBlockSet.create(
         "copper_chain",

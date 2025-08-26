@@ -162,7 +162,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     private Text joinServerSession(String serverId) {
         try {
             this.client
-                .method_73361()
+                .getApiServices()
                 .sessionService()
                 .joinServer(this.client.getSession().getUuidOrNull(), this.client.getSession().getAccessToken(), serverId);
             return null;

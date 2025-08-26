@@ -38,6 +38,7 @@ import net.minecraft.client.gui.render.PlayerSkinGuiElementRenderer;
 import net.minecraft.client.gui.render.ProfilerChartGuiElementRenderer;
 import net.minecraft.client.gui.render.SignGuiElementRenderer;
 import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.gui.screen.DebugOptionsScreen;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.GameOptions;
@@ -597,10 +598,14 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                 }
             }
 
-            this.client.inGameHud.renderDebugHud(drawContext);
+            if (!(this.client.currentScreen instanceof DebugOptionsScreen)) {
+                this.client.inGameHud.renderDebugHud(drawContext);
+            }
+
             this.client.inGameHud.renderDeferredSubtitles();
             this.guiRenderer.render(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
             this.guiRenderer.incrementFrame();
+            drawContext.applyCursorTo(this.client.getWindow());
             this.orderedRenderCommandQueue.onNextFrame();
             this.pool.decrementLifespan();
         }

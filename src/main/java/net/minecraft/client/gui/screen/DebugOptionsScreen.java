@@ -47,7 +47,7 @@ public class DebugOptionsScreen extends Screen {
     static final Text IN_F3_TEXT = Text.translatable("debug.entry.f3");
     static final Text NEVER_TEXT = ScreenTexts.OFF;
     static final Text NOT_ALLOWED_TEXT = Text.translatable("debug.options.notAllowed.tooltip");
-    private static final Text SEARCH_TEXT = Text.translatable("debug.options.search");
+    private static final Text SEARCH_TEXT = Text.translatable("debug.options.search").fillStyle(TextFieldWidget.field_62466);
     final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, 61, 33);
     @Nullable
     private DebugOptionsScreen.OptionsListWidget optionsListWidget;
@@ -83,6 +83,12 @@ public class DebugOptionsScreen extends Screen {
             ClickableWidget var10000 = this.addDrawableChild(widget);
         });
         this.refreshWidgetPositions();
+    }
+
+    @Override
+    public void applyBlur(DrawContext context) {
+        this.client.inGameHud.renderDebugHud(context);
+        super.applyBlur(context);
     }
 
     @Override

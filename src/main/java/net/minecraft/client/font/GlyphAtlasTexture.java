@@ -37,15 +37,15 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
             return null;
         } else {
             GlyphAtlasTexture.Slot slot = this.rootSlot.findSlotFor(glyph);
-            if (slot != null && this.glTexture != null && this.glTextureView != null) {
-                glyph.upload(slot.x, slot.y, this.glTexture);
+            if (slot != null) {
+                glyph.upload(slot.x, slot.y, this.getGlTexture());
                 float f = 256.0F;
                 float g = 256.0F;
                 float h = 0.01F;
                 return new BakedGlyph(
                     metrics,
                     this.textRenderLayers,
-                    this.glTextureView,
+                    this.getGlTextureView(),
                     (slot.x + 0.01F) / 256.0F,
                     (slot.x - 0.01F + glyph.getWidth()) / 256.0F,
                     (slot.y + 0.01F) / 256.0F,

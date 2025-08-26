@@ -19,6 +19,7 @@ import net.minecraft.util.Colors;
 public class AddServerScreen extends Screen {
     private static final Text ENTER_NAME_TEXT = Text.translatable("addServer.enterName");
     private static final Text ENTER_IP_TEXT = Text.translatable("addServer.enterIp");
+    private static final Text field_62476 = Text.translatable("selectServer.defaultName");
     private ButtonWidget addButton;
     private final BooleanConsumer callback;
     private final ServerInfo server;
@@ -37,6 +38,7 @@ public class AddServerScreen extends Screen {
     protected void init() {
         this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20, Text.translatable("addServer.enterName"));
         this.serverNameField.setText(this.server.name);
+        this.serverNameField.setPlaceholder(field_62476);
         this.serverNameField.setChangedListener(serverName -> this.updateAddButton());
         this.addSelectableChild(this.serverNameField);
         this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20, Text.translatable("addServer.enterIp"));
@@ -85,7 +87,8 @@ public class AddServerScreen extends Screen {
     }
 
     private void addAndClose() {
-        this.server.name = this.serverNameField.getText();
+        String string = this.serverNameField.getText();
+        this.server.name = string.isEmpty() ? field_62476.getString() : string;
         this.server.address = this.addressField.getText();
         this.callback.accept(true);
     }
@@ -96,7 +99,7 @@ public class AddServerScreen extends Screen {
     }
 
     private void updateAddButton() {
-        this.addButton.active = ServerAddress.isValid(this.addressField.getText()) && !this.serverNameField.getText().isEmpty();
+        this.addButton.active = ServerAddress.isValid(this.addressField.getText());
     }
 
     @Override

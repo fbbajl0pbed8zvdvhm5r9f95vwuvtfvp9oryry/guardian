@@ -408,6 +408,15 @@ public class GameOptions {
             window.setRawMouseMotion(value);
         }
     });
+    private static final Text ALLOW_CURSOR_CHANGES_TOOLTIP = Text.translatable("options.allowCursorChanges.tooltip");
+    private final SimpleOption<Boolean> allowCursorChanges = SimpleOption.ofBoolean(
+        "options.allowCursorChanges", SimpleOption.constantTooltip(ALLOW_CURSOR_CHANGES_TOOLTIP), true, value -> {
+            Window window = MinecraftClient.getInstance().getWindow();
+            if (window != null) {
+                window.setAllowCursorChanges(value);
+            }
+        }
+    );
     public int glDebugVerbosity = 1;
     private final SimpleOption<Boolean> autoJump = SimpleOption.ofBoolean("options.autoJump", false);
     private static final Text ROTATE_WITH_MINECART_TOOLTIP = Text.translatable("options.rotateWithMinecart.tooltip");
@@ -1071,6 +1080,10 @@ public class GameOptions {
         return this.rawMouseInput;
     }
 
+    public SimpleOption<Boolean> method_74034() {
+        return this.allowCursorChanges;
+    }
+
     public SimpleOption<Boolean> getAutoJump() {
         return this.autoJump;
     }
@@ -1427,6 +1440,7 @@ public class GameOptions {
         this.tutorialStep = visitor.visitObject("tutorialStep", this.tutorialStep, TutorialStep::byName, TutorialStep::getName);
         visitor.accept("mouseWheelSensitivity", this.mouseWheelSensitivity);
         visitor.accept("rawMouseInput", this.rawMouseInput);
+        visitor.accept("allowCursorChanges", this.allowCursorChanges);
         this.glDebugVerbosity = visitor.visitInt("glDebugVerbosity", this.glDebugVerbosity);
         this.skipMultiplayerWarning = visitor.visitBoolean("skipMultiplayerWarning", this.skipMultiplayerWarning);
         visitor.accept("hideMatchedNames", this.hideMatchedNames);

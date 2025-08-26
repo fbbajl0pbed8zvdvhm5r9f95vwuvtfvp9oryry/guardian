@@ -4,10 +4,11 @@ import com.google.gson.JsonObject;
 import java.io.File;
 import java.net.SocketAddress;
 import javax.annotation.Nullable;
+import net.minecraft.server.dedicated.management.listener.ManagementListener;
 
 public class BannedIpList extends ServerConfigList<String, BannedIpEntry> {
-    public BannedIpList(File file) {
-        super(file);
+    public BannedIpList(File file, ManagementListener managementListener) {
+        super(file, managementListener);
     }
 
     @Override
@@ -41,6 +42,38 @@ public class BannedIpList extends ServerConfigList<String, BannedIpEntry> {
         }
 
         return string;
+    }
+
+    public boolean add(BannedIpEntry bannedIpEntry) {
+        if (super.add(bannedIpEntry)) {
+            if (bannedIpEntry.getKey() != null) {
+                this.field_62420.onIpBanAdded(bannedIpEntry);
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean remove(String string) {
+        if (super.remove(string)) {
+            this.field_62420.onIpBanRemoved(string);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void clear() {
+        for (BannedIpEntry bannedIpEntry : this.values()) {
+            if (bannedIpEntry.getKey() != null) {
+                this.field_62420.onIpBanRemoved(bannedIpEntry.getKey());
+            }
+        }
+
+        super.clear();
     }
 }
 

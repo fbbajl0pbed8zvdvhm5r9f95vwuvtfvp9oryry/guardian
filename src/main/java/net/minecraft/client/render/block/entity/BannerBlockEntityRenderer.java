@@ -166,7 +166,8 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             spriteIdentifier,
             true,
             dyeColor,
-            bannerPatternsComponent
+            bannerPatternsComponent,
+            crumblingOverlayCommand
         );
         matrixStack.pop();
     }
@@ -181,10 +182,23 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         SpriteIdentifier spriteIdentifier,
         boolean bl,
         DyeColor dyeColor,
-        BannerPatternsComponent bannerPatternsComponent
+        BannerPatternsComponent bannerPatternsComponent,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         renderCanvas(
-            spriteHolder, matrixStack, orderedRenderCommandQueue, i, j, modelPart, spriteIdentifier, bl, dyeColor, bannerPatternsComponent, false, true
+            spriteHolder,
+            matrixStack,
+            orderedRenderCommandQueue,
+            i,
+            j,
+            modelPart,
+            spriteIdentifier,
+            bl,
+            dyeColor,
+            bannerPatternsComponent,
+            false,
+            true,
+            crumblingOverlayCommand
         );
     }
 
@@ -200,7 +214,8 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         DyeColor dyeColor,
         BannerPatternsComponent bannerPatternsComponent,
         boolean bl2,
-        boolean bl3
+        boolean bl3,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         orderedRenderCommandQueue.submitModelPart(
             modelPart, matrixStack, spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid), i, j, spriteHolder.getSprite(spriteIdentifier), bl3, bl2
@@ -213,7 +228,8 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             j,
             modelPart,
             bl ? TexturedRenderLayers.BANNER_BASE : TexturedRenderLayers.SHIELD_BASE,
-            dyeColor
+            dyeColor,
+            crumblingOverlayCommand
         );
 
         for (int k = 0; k < 16 && k < bannerPatternsComponent.layers().size(); k++) {
@@ -221,7 +237,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             SpriteIdentifier spriteIdentifier2 = bl
                 ? TexturedRenderLayers.getBannerPatternTextureId(layer.pattern())
                 : TexturedRenderLayers.getShieldPatternTextureId(layer.pattern());
-            renderLayer(spriteHolder, matrixStack, orderedRenderCommandQueue, i, j, modelPart, spriteIdentifier2, layer.color());
+            renderLayer(spriteHolder, matrixStack, orderedRenderCommandQueue, i, j, modelPart, spriteIdentifier2, layer.color(), crumblingOverlayCommand);
         }
     }
 
@@ -233,11 +249,19 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         int j,
         ModelPart modelPart,
         SpriteIdentifier spriteIdentifier,
-        DyeColor dyeColor
+        DyeColor dyeColor,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         int k = dyeColor.getEntityColor();
         orderedRenderCommandQueue.submitModelPart(
-            modelPart, matrixStack, spriteIdentifier.getRenderLayer(RenderLayer::getEntityNoOutline), i, j, spriteHolder.getSprite(spriteIdentifier), k
+            modelPart,
+            matrixStack,
+            spriteIdentifier.getRenderLayer(RenderLayer::getEntityNoOutline),
+            i,
+            j,
+            spriteHolder.getSprite(spriteIdentifier),
+            k,
+            crumblingOverlayCommand
         );
     }
 

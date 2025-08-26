@@ -69,6 +69,8 @@ import net.minecraft.recipe.display.RecipeDisplay;
 import net.minecraft.recipe.display.SlotDisplay;
 import net.minecraft.scoreboard.number.NumberFormatType;
 import net.minecraft.screen.ScreenHandlerType;
+import net.minecraft.server.dedicated.management.IncomingRpcMethod;
+import net.minecraft.server.dedicated.management.OutgoingRpcMethod;
 import net.minecraft.server.world.ChunkTicketType;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.StatType;
@@ -219,6 +221,8 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<TrunkPlacerType<?>>> TRUNK_PLACER_TYPE = of("worldgen/trunk_placer_type");
     public static final RegistryKey<Registry<VillagerProfession>> VILLAGER_PROFESSION = of("villager_profession");
     public static final RegistryKey<Registry<VillagerType>> VILLAGER_TYPE = of("villager_type");
+    public static final RegistryKey<Registry<IncomingRpcMethod>> INCOMING_RPC_METHODS = of("incoming_rpc_methods");
+    public static final RegistryKey<Registry<OutgoingRpcMethod<?, ?>>> OUTGOING_RPC_METHODS = of("outgoing_rpc_methods");
     public static final RegistryKey<Registry<BannerPattern>> BANNER_PATTERN = of("banner_pattern");
     public static final RegistryKey<Registry<Biome>> BIOME = of("worldgen/biome");
     public static final RegistryKey<Registry<CatVariant>> CAT_VARIANT = of("cat_variant");

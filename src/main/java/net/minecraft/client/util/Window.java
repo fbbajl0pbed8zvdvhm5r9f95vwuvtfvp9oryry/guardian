@@ -16,6 +16,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.WindowEventHandler;
 import net.minecraft.client.WindowSettings;
+import net.minecraft.client.gui.cursor.Cursor;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.tracy.TracyFrameCapturer;
 import net.minecraft.resource.InputSupplier;
@@ -65,6 +66,8 @@ public final class Window implements AutoCloseable {
     private boolean vsync;
     private boolean minimized;
     private boolean zeroWidthOrHeight;
+    private boolean allowCursorChanges;
+    private Cursor cursor = Cursor.DEFAULT;
 
     public Window(WindowEventHandler eventHandler, MonitorTracker monitorTracker, WindowSettings settings, @Nullable String fullscreenVideoMode, String title) {
         this.monitorTracker = monitorTracker;
@@ -489,6 +492,18 @@ public final class Window implements AutoCloseable {
 
     public boolean hasZeroWidthOrHeight() {
         return this.zeroWidthOrHeight;
+    }
+
+    public void setAllowCursorChanges(boolean allowCursorChanges) {
+        this.allowCursorChanges = allowCursorChanges;
+    }
+
+    public void setCursor(Cursor cursor) {
+        Cursor cursor2 = this.allowCursorChanges ? cursor : Cursor.DEFAULT;
+        if (this.cursor != cursor2) {
+            this.cursor = cursor2;
+            cursor2.applyTo(this);
+        }
     }
 
     @Environment(EnvType.CLIENT)

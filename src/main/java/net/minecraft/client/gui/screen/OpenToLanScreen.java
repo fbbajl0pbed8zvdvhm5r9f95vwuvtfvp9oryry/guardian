@@ -13,7 +13,6 @@ import net.minecraft.server.command.PublishCommand;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.NetworkUtils;
 import net.minecraft.world.GameMode;
 
@@ -71,7 +70,7 @@ public class OpenToLanScreen extends Screen {
         this.portField = new TextFieldWidget(this.textRenderer, this.width / 2 - 75, 160, 150, 20, Text.translatable("lanServer.port"));
         this.portField.setChangedListener(portText -> {
             Text text = this.updatePort(portText);
-            this.portField.setPlaceholder(Text.literal(this.port + "").formatted(Formatting.DARK_GRAY));
+            this.portField.setPlaceholder(Text.literal(this.port + ""));
             if (text == null) {
                 this.portField.setEditableColor(-2039584);
                 this.portField.setTooltip(null);
@@ -82,7 +81,7 @@ public class OpenToLanScreen extends Screen {
                 buttonWidget.active = false;
             }
         });
-        this.portField.setPlaceholder(Text.literal(this.port + "").formatted(Formatting.DARK_GRAY));
+        this.portField.setPlaceholder(Text.literal(this.port + ""));
         this.addDrawableChild(this.portField);
         this.addDrawableChild(buttonWidget);
         this.addDrawableChild(

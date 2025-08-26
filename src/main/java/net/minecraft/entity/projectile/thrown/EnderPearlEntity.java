@@ -73,7 +73,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
 
     @Nullable
     private static Entity method_73304(ServerWorld serverWorld, UUID uUID) {
-        Entity entity = serverWorld.method_73284(uUID);
+        Entity entity = serverWorld.getEntityAnyDimension(uUID);
         return entity != null ? entity : serverWorld.getServer().getPlayerManager().getPlayer(uUID);
     }
 

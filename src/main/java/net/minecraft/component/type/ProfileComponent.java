@@ -61,10 +61,10 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
         return this.profile;
     }
 
-    static GameProfile createGameProfile(Optional<String> name, Optional<UUID> id) {
+    static GameProfile createGameProfile(Optional<String> name, Optional<UUID> id, PropertyMap propertyMap) {
         String string = name.orElse("");
         UUID uUID = id.orElseGet(() -> Uuids.getOfflinePlayerUuid(string));
-        return new GameProfile(uUID, string);
+        return new GameProfile(uUID, string, propertyMap);
     }
 
     public abstract Optional<String> getName();
@@ -74,12 +74,12 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
             instance -> instance.group(
                     Codecs.PLAYER_NAME.optionalFieldOf("name").forGetter(ProfileComponent.Data::name),
                     Uuids.INT_STREAM_CODEC.optionalFieldOf("id").forGetter(ProfileComponent.Data::id),
-                    Codecs.GAME_PROFILE_PROPERTY_MAP.optionalFieldOf("properties", new PropertyMap()).forGetter(ProfileComponent.Data::properties)
+                    Codecs.GAME_PROFILE_PROPERTY_MAP.optionalFieldOf("properties", PropertyMap.EMPTY).forGetter(ProfileComponent.Data::properties)
                 )
                 .apply(instance, ProfileComponent.Data::new)
         );
         public static final Codec<ProfileComponent.Data> CODEC = Codec.withAlternative(
-            RECORD_CODEC, Codecs.PLAYER_NAME, name -> new ProfileComponent.Data(Optional.of(name), Optional.empty(), new PropertyMap())
+            RECORD_CODEC, Codecs.PLAYER_NAME, name -> new ProfileComponent.Data(Optional.of(name), Optional.empty(), PropertyMap.EMPTY)
         );
         public static final PacketCodec<ByteBuf, ProfileComponent.Data> PACKET_CODEC = PacketCodec.tuple(
             PacketCodecs.PLAYER_NAME.collect(PacketCodecs::optional),
@@ -92,9 +92,7 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
         );
 
         private GameProfile createGameProfile() {
-            GameProfile gameProfile = ProfileComponent.createGameProfile(this.name, this.id);
-            gameProfile.getProperties().putAll(this.properties);
-            return gameProfile;
+            return ProfileComponent.createGameProfile(this.name, this.id, this.properties);
         }
     }
 
@@ -103,7 +101,7 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
         private final Either<String, UUID> nameOrId;
 
         Dynamic(Either<String, UUID> nameOrId) {
-            super(ProfileComponent.createGameProfile(nameOrId.left(), nameOrId.right()));
+            super(ProfileComponent.createGameProfile(nameOrId.left(), nameOrId.right(), PropertyMap.EMPTY));
             this.nameOrId = nameOrId;
         }
 
@@ -124,7 +122,7 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
 
         @Override
         protected Either<GameProfile, ProfileComponent.Data> get() {
-            return Either.right(new ProfileComponent.Data(this.nameOrId.left(), this.nameOrId.right(), new PropertyMap()));
+            return Either.right(new ProfileComponent.Data(this.nameOrId.left(), this.nameOrId.right(), PropertyMap.EMPTY));
         }
 
         @Override
@@ -158,7 +156,7 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
 
         @Override
         public Optional<String> getName() {
-            return this.profileOrData.map(profile -> Optional.of(profile.getName()), data -> data.name);
+            return this.profileOrData.map(profile -> Optional.of(profile.name()), data -> data.name);
         }
 
         @Override

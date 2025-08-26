@@ -36,7 +36,7 @@ public class PlayerListEntry {
 
     private static Supplier<SkinTextures> texturesSupplier(GameProfile profile) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        boolean bl = !minecraftClient.uuidEquals(profile.getId());
+        boolean bl = !minecraftClient.uuidEquals(profile.id());
         return minecraftClient.getSkinProvider().supplySkinTextures(profile, bl);
     }
 
@@ -97,7 +97,7 @@ public class PlayerListEntry {
 
     @Nullable
     public Team getScoreboardTeam() {
-        return MinecraftClient.getInstance().world.getScoreboard().getScoreHolderTeam(this.getProfile().getName());
+        return MinecraftClient.getInstance().world.getScoreboard().getScoreHolderTeam(this.getProfile().name());
     }
 
     public void setDisplayName(@Nullable Text displayName) {

@@ -16,11 +16,11 @@ import net.minecraft.client.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<BannerResultGuiElementRenderState> {
-    private final SpriteHolder field_61624;
+    private final SpriteHolder sprite;
 
-    public BannerResultGuiElementRenderer(VertexConsumerProvider.Immediate immediate, SpriteHolder spriteHolder) {
+    public BannerResultGuiElementRenderer(VertexConsumerProvider.Immediate immediate, SpriteHolder sprite) {
         super(immediate);
-        this.field_61624 = spriteHolder;
+        this.sprite = sprite;
     }
 
     @Override
@@ -34,7 +34,7 @@ public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<Ba
         RenderDispatcher renderDispatcher = MinecraftClient.getInstance().gameRenderer.getEntityRenderDispatcher();
         OrderedRenderCommandQueueImpl orderedRenderCommandQueueImpl = renderDispatcher.getQueue();
         BannerBlockEntityRenderer.renderCanvas(
-            this.field_61624,
+            this.sprite,
             matrixStack,
             orderedRenderCommandQueueImpl,
             15728880,
@@ -43,7 +43,8 @@ public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<Ba
             ModelBaker.BANNER_BASE,
             true,
             bannerResultGuiElementRenderState.baseColor(),
-            bannerResultGuiElementRenderState.resultBannerPatterns()
+            bannerResultGuiElementRenderState.resultBannerPatterns(),
+            null
         );
         renderDispatcher.render();
     }

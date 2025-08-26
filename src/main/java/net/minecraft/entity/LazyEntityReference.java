@@ -77,7 +77,9 @@ public final class LazyEntityReference<StoredEntityType extends UniquelyIdentifi
 
     @Nullable
     public StoredEntityType method_73298(World world, Class<StoredEntityType> class_) {
-        return PlayerEntity.class.isAssignableFrom(class_) ? this.resolve(world::method_73285, class_) : this.resolve(world::method_73284, class_);
+        return PlayerEntity.class.isAssignableFrom(class_)
+            ? this.resolve(world::getPlayerAnyDimension, class_)
+            : this.resolve(world::getEntityAnyDimension, class_);
     }
 
     @Nullable

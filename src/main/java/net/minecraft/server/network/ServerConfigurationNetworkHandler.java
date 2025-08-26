@@ -162,7 +162,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
 
         try {
             PlayerManager playerManager = this.server.getPlayerManager();
-            if (playerManager.getPlayer(this.profile.getId()) != null) {
+            if (playerManager.getPlayer(this.profile.id()) != null) {
                 this.disconnect(PlayerManager.DUPLICATE_LOGIN_TEXT);
                 return;
             }

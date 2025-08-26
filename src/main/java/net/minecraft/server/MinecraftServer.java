@@ -90,6 +90,7 @@ import net.minecraft.scoreboard.ServerScoreboard;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.dedicated.management.listener.CompositeManagementListener;
 import net.minecraft.server.filter.TextStream;
 import net.minecraft.server.function.CommandFunctionManager;
 import net.minecraft.server.network.DemoServerPlayerInteractionManager;
@@ -213,7 +214,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     public static final LevelInfo DEMO_LEVEL_INFO = new LevelInfo(
         "Demo World", GameMode.SURVIVAL, false, Difficulty.NORMAL, false, new GameRules(FeatureFlags.DEFAULT_ENABLED_FEATURES), DataConfiguration.SAFE_MODE
     );
-    public static final GameProfile ANONYMOUS_PLAYER_PROFILE = new GameProfile(Util.NIL_UUID, "Anonymous Player");
+    private static final PlayerConfigEntry ANONYMOUS_PLAYER_PROFILE = new PlayerConfigEntry(Util.NIL_UUID, "Anonymous Player");
     protected final LevelStorage.Session session;
     protected final PlayerSaveHandler saveHandler;
     private final List<Runnable> serverGuiTickables = Lists.newArrayList();
@@ -244,8 +245,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     protected final Proxy proxy;
     private boolean onlineMode;
     private boolean preventProxyConnections;
-    private boolean pvpEnabled;
-    private boolean flightEnabled;
     @Nullable
     private String motd;
     private int playerIdleTimeout;
@@ -259,6 +258,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private volatile boolean loading;
     private long lastOverloadWarningNanos;
     protected final ApiServices apiServices;
+    private final CompositeManagementListener managementListener;
     private long lastPlayerSampleUpdate;
     private final Thread serverThread;
     private long lastFullTickLogTime = Util.getMeasuringTimeNano();
@@ -275,6 +275,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private final BossBarManager bossBarManager = new BossBarManager();
     private final CommandFunctionManager commandFunctionManager;
     private boolean enforceWhitelist;
+    private boolean field_62495;
     private float averageTickTime;
     private final Executor workerExecutor;
     @Nullable
@@ -344,6 +345,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.resourceManagerHolder.dataPackContents.getRecipeManager().initialize(this.saveProperties.getEnabledFeatures());
         this.fuelRegistry = FuelRegistry.createDefault(this.combinedDynamicRegistries.getCombinedRegistryManager(), this.saveProperties.getEnabledFeatures());
         this.discontinuousFrame = TracyClient.createDiscontinuousFrame("Server Tick");
+        this.managementListener = new CompositeManagementListener();
     }
 
     private void initScoreboard(PersistentStateManager persistentStateManager) {
@@ -891,6 +893,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         super.runTasks(() -> checkWorldGenException() && stopCondition.getAsBoolean());
     }
 
+    public CompositeManagementListener getManagementListener() {
+        return this.managementListener;
+    }
+
     protected void runTasksTillTickEnd() {
         this.runTasks();
         this.waitingForNextTick = true;
@@ -1075,7 +1081,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private ServerMetadata createMetadata() {
         ServerMetadata.Players players = this.createMetadataPlayers();
         return new ServerMetadata(
-            Text.of(this.motd),
+            Text.of(this.getServerMotd()),
             Optional.of(players),
             Optional.of(ServerMetadata.Version.create()),
             Optional.ofNullable(this.favicon),
@@ -1091,12 +1097,12 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
 
         int j = Math.min(list.size(), 12);
-        ObjectArrayList<GameProfile> objectArrayList = new ObjectArrayList<>(j);
+        ObjectArrayList<PlayerConfigEntry> objectArrayList = new ObjectArrayList<>(j);
         int k = MathHelper.nextInt(this.random, 0, list.size() - j);
 
         for (int l = 0; l < j; l++) {
             ServerPlayerEntity serverPlayerEntity = list.get(k + l);
-            objectArrayList.add(serverPlayerEntity.allowsServerListing() ? serverPlayerEntity.getGameProfile() : ANONYMOUS_PLAYER_PROFILE);
+            objectArrayList.add(serverPlayerEntity.allowsServerListing() ? serverPlayerEntity.getPlayerConfigEntry() : ANONYMOUS_PLAYER_PROFILE);
         }
 
         Util.shuffle(objectArrayList, this.random);
@@ -1179,8 +1185,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         profiler.pop();
     }
 
-    public boolean isWorldAllowed(World world) {
-        return true;
+    public boolean method_74057(World world) {
+        return world.getRegistryKey() == World.NETHER ? this.getGameRules().getBoolean(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS) : true;
     }
 
     public void addServerGuiTickable(Runnable tickable) {
@@ -1227,11 +1233,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     @Override
     public int getCurrentPlayerCount() {
         return this.playerManager.getCurrentPlayerCount();
-    }
-
-    @Override
-    public int getMaxPlayerCount() {
-        return this.playerManager.getMaxPlayerCount();
     }
 
     public String[] getPlayerNames() {
@@ -1347,7 +1348,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     private void updateMobSpawnOptions() {
         for (ServerWorld serverWorld : this.getWorlds()) {
-            serverWorld.setMobSpawnOptions(this.isMonsterSpawningEnabled());
+            serverWorld.setMobSpawnOptions(this.method_74056());
         }
     }
 
@@ -1361,8 +1362,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         player.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
     }
 
-    public boolean isMonsterSpawningEnabled() {
-        return this.saveProperties.getDifficulty() != Difficulty.PEACEFUL;
+    protected boolean method_74056() {
+        return this.saveProperties.getDifficulty() != Difficulty.PEACEFUL && this.getGameRules().getBoolean(GameRules.SPAWN_MONSTERS);
     }
 
     public boolean isDemo() {
@@ -1432,25 +1433,19 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     public abstract boolean isUsingNativeTransport();
 
     public boolean isPvpEnabled() {
-        return this.pvpEnabled;
-    }
-
-    public void setPvpEnabled(boolean pvpEnabled) {
-        this.pvpEnabled = pvpEnabled;
+        return this.getGameRules().getBoolean(GameRules.PVP);
     }
 
     public boolean isFlightEnabled() {
-        return this.flightEnabled;
-    }
-
-    public void setFlightEnabled(boolean flightEnabled) {
-        this.flightEnabled = flightEnabled;
+        return true;
     }
 
     /**
      * Specifies whether command blocks can execute commands on the server.
      */
-    public abstract boolean areCommandBlocksEnabled();
+    public boolean areCommandBlocksEnabled() {
+        return this.getGameRules().getBoolean(GameRules.ENABLE_COMMAND_BLOCKS);
+    }
 
     @Override
     public String getServerMotd() {
@@ -1477,6 +1472,22 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     public void setDefaultGameMode(GameMode gameMode) {
         this.saveProperties.setGameMode(gameMode);
+    }
+
+    public int method_74059(@Nullable GameMode gameMode) {
+        if (gameMode == null) {
+            return 0;
+        }
+
+        int i = 0;
+
+        for (ServerPlayerEntity serverPlayerEntity : this.getPlayerManager().getPlayerList()) {
+            if (serverPlayerEntity.changeGameMode(gameMode)) {
+                i++;
+            }
+        }
+
+        return i;
     }
 
     public ServerNetworkIo getNetworkIo() {
@@ -1510,10 +1521,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
      */
     public int getTicks() {
         return this.ticks;
-    }
-
-    public int getSpawnProtectionRadius() {
-        return 16;
     }
 
     public boolean isSpawnProtected(ServerWorld world, BlockPos pos, PlayerEntity player) {
@@ -1772,9 +1779,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return new DataPackSettings(list, list2);
     }
 
-    public void kickNonWhitelistedPlayers(ServerCommandSource source) {
-        if (this.isEnforceWhitelist()) {
-            PlayerManager playerManager = source.getServer().getPlayerManager();
+    public void kickNonWhitelistedPlayers() {
+        if (this.isEnforceWhitelist() && this.getUseAllowlist()) {
+            PlayerManager playerManager = this.getPlayerManager();
             Whitelist whitelist = playerManager.getWhitelist();
 
             for (ServerPlayerEntity serverPlayerEntity : Lists.newArrayList(playerManager.getPlayerList())) {
@@ -1858,6 +1865,14 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     public void setEnforceWhitelist(boolean enforceWhitelist) {
         this.enforceWhitelist = enforceWhitelist;
+    }
+
+    public boolean getUseAllowlist() {
+        return this.field_62495;
+    }
+
+    public void setUseAllowlist(boolean bl) {
+        this.field_62495 = bl;
     }
 
     public float getAverageTickTime() {
@@ -2144,6 +2159,33 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     public ChunkLoadProgress getChunkLoadProgress() {
         return this.chunkLoadProgress;
+    }
+
+    public boolean setAutosave(boolean bl) {
+        boolean bl2 = false;
+
+        for (ServerWorld serverWorld : this.getWorlds()) {
+            if (serverWorld != null && serverWorld.savingDisabled == bl) {
+                serverWorld.savingDisabled = !bl;
+                bl2 = true;
+            }
+        }
+
+        return bl2;
+    }
+
+    public boolean getAutosave() {
+        for (ServerWorld serverWorld : this.getWorlds()) {
+            if (serverWorld != null && !serverWorld.savingDisabled) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void onGameRuleUpdated(String untypedGameRuleKey, GameRules.Rule<?> rule) {
+        this.getManagementListener().onGameRuleUpdated(untypedGameRuleKey, rule);
     }
 
     public boolean acceptsTransfers() {

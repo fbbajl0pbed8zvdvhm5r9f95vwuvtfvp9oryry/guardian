@@ -171,7 +171,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             if (list.isEmpty()) {
                 switch (this.field_62188) {
                     case SINGLEPLAYER:
-                        CreateWorldScreen.show(this.client, null);
+                        CreateWorldScreen.show(this.client, () -> this.client.setScreen(null));
                         break;
                     case UPLOAD_WORLD:
                         this.clearEntries();
@@ -343,7 +343,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             int i = worldListWidget.getRowWidth() - this.method_73466() - 2;
             Text text = Text.literal(levelSummary.getDisplayName());
             this.field_62206 = new TextWidget(text, this.client.textRenderer);
-            this.field_62206.method_73396(i);
+            this.field_62206.setMaxWidth(i);
             if (this.client.textRenderer.getWidth(text) > i) {
                 this.field_62206.setTooltip(Tooltip.of(text));
             }
@@ -356,14 +356,14 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
             Text text2 = Text.literal(string);
             this.field_62207 = new TextWidget(text2, this.client.textRenderer).setTextColor(-8355712);
-            this.field_62207.method_73396(i);
+            this.field_62207.setMaxWidth(i);
             if (this.client.textRenderer.getWidth(string) > i) {
                 this.field_62207.setTooltip(Tooltip.of(text2));
             }
 
             Text text3 = levelSummary.getDetails();
             this.field_62208 = new TextWidget(text3, this.client.textRenderer).setTextColor(-8355712);
-            this.field_62208.method_73396(i);
+            this.field_62208.setMaxWidth(i);
             if (this.client.textRenderer.getWidth(text3) > i) {
                 this.field_62208.setTooltip(Tooltip.of(text3));
             }

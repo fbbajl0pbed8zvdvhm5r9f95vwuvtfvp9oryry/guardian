@@ -11,7 +11,6 @@ public record StorageNbtDataSource(Identifier id) implements NbtDataSource {
     public static final MapCodec<StorageNbtDataSource> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(Identifier.CODEC.fieldOf("storage").forGetter(StorageNbtDataSource::id)).apply(instance, StorageNbtDataSource::new)
     );
-    public static final NbtDataSource.Type<StorageNbtDataSource> TYPE = new NbtDataSource.Type<>(CODEC, "storage");
 
     @Override
     public Stream<NbtCompound> get(ServerCommandSource source) {
@@ -20,8 +19,8 @@ public record StorageNbtDataSource(Identifier id) implements NbtDataSource {
     }
 
     @Override
-    public NbtDataSource.Type<?> getType() {
-        return TYPE;
+    public MapCodec<StorageNbtDataSource> method_74066() {
+        return CODEC;
     }
 
     @Override

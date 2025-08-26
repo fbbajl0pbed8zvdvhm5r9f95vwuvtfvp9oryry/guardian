@@ -856,24 +856,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     private boolean shouldStopSprinting() {
-        return this.isBlind()
-            || this.hasVehicle() && !this.canVehicleSprint(this.getVehicle())
-            || !this.input.hasForwardMovement()
-            || !this.canSprint()
-            || this.horizontalCollision && !this.collidedSoftly
-            || this.isTouchingWater() && !this.isSubmergedInWater();
+        return !this.method_74047(this.getAbilities().flying) || !this.input.hasForwardMovement() || this.horizontalCollision && !this.collidedSoftly;
     }
 
     private boolean shouldStopSwimSprinting() {
-        return this.isBlind()
-            || this.hasVehicle() && !this.canVehicleSprint(this.getVehicle())
-            || !this.isTouchingWater()
-            || !this.input.hasForwardMovement() && !this.isOnGround() && !this.input.playerInput.sneak()
-            || !this.canSprint();
-    }
-
-    private boolean isBlind() {
-        return this.hasStatusEffect(StatusEffects.BLINDNESS);
+        return !this.method_74047(true) || !this.isTouchingWater() || !this.input.hasForwardMovement() && !this.isOnGround() && !this.input.playerInput.sneak();
     }
 
     public Portal.Effect getCurrentPortalEffect() {
@@ -1087,16 +1074,17 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         return this.input.getMovementInput().lengthSquared() > 0.0F;
     }
 
+    private boolean method_74047(boolean bl) {
+        return !this.method_74025() && this.canSprint() && (!this.hasVehicle() || this.canVehicleSprint(this.getVehicle())) && (bl || !this.method_74016());
+    }
+
     private boolean canStartSprinting() {
         return !this.isSprinting()
             && this.input.hasForwardMovement()
-            && this.canSprint()
+            && this.method_74047(this.getAbilities().flying)
             && !this.isUsingItem()
-            && !this.isBlind()
-            && (!this.hasVehicle() || this.canVehicleSprint(this.getVehicle()))
             && (!this.isGliding() || this.isSubmergedInWater())
-            && (!this.shouldSlowDown() || this.isSubmergedInWater())
-            && (!this.isTouchingWater() || this.isSubmergedInWater());
+            && (!this.shouldSlowDown() || this.isSubmergedInWater());
     }
 
     private boolean canVehicleSprint(Entity vehicle) {

@@ -101,9 +101,10 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
         @Nullable Sprite sprite,
         boolean sheeted,
         boolean hasGlint,
-        int tintedColor
+        int tintedColor,
+        ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        this.getBatchingQueue(0).submitModelPart(part, matrices, renderLayer, light, overlay, sprite, sheeted, hasGlint, tintedColor);
+        this.getBatchingQueue(0).submitModelPart(part, matrices, renderLayer, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlayCommand);
     }
 
     @Override
@@ -235,7 +236,8 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
         @Nullable Sprite sprite,
         boolean sheeted,
         boolean hasGlint,
-        int tintedColor
+        int tintedColor,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
     }
 

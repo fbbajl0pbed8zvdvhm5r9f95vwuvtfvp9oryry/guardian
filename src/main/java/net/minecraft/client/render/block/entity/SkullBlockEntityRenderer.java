@@ -87,7 +87,7 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         SkullBlock.SkullType skullType = ((AbstractSkullBlock)blockState.getBlock()).getSkullType();
         SkullBlockEntityModel skullBlockEntityModel = this.models.apply(skullType);
         RenderLayer renderLayer = this.renderSkull(skullType, skullBlockEntity);
-        method_72958(direction, h, g, matrixStack, orderedRenderCommandQueue, i, skullBlockEntityModel, renderLayer, 0);
+        method_72958(direction, h, g, matrixStack, orderedRenderCommandQueue, i, skullBlockEntityModel, renderLayer, 0, crumblingOverlayCommand);
     }
 
     public static void method_72958(
@@ -99,7 +99,8 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         int i,
         SkullBlockEntityModel skullBlockEntityModel,
         RenderLayer renderLayer,
-        int j
+        int j,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         matrices.push();
         if (direction == null) {
@@ -110,10 +111,10 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         }
 
         matrices.scale(-1.0F, -1.0F, 1.0F);
-        class_5598$class_11652 lvt9 = new class_5598$class_11652();
-        lvt9.field_61681 = g;
-        lvt9.field_61682 = f;
-        queue.submitModel(skullBlockEntityModel, lvt9, matrices, renderLayer, i, OverlayTexture.DEFAULT_UV, j, null);
+        class_5598$class_11652 lvt10 = new class_5598$class_11652();
+        lvt10.field_61681 = g;
+        lvt10.field_61682 = f;
+        queue.submitModel(skullBlockEntityModel, lvt10, matrices, renderLayer, i, OverlayTexture.DEFAULT_UV, j, crumblingOverlayCommand);
         matrices.pop();
     }
 

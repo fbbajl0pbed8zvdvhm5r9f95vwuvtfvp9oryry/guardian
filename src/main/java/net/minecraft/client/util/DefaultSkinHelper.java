@@ -42,7 +42,7 @@ public class DefaultSkinHelper {
     }
 
     public static SkinTextures getSkinTextures(GameProfile profile) {
-        return getSkinTextures(profile.getId());
+        return getSkinTextures(profile.id());
     }
 
     private static SkinTextures createSkinTextures(String texture, SkinTextures.Model model) {

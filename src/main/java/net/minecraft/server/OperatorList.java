@@ -3,10 +3,11 @@ package net.minecraft.server;
 import com.google.gson.JsonObject;
 import java.io.File;
 import java.util.Objects;
+import net.minecraft.server.dedicated.management.listener.ManagementListener;
 
 public class OperatorList extends ServerConfigList<PlayerConfigEntry, OperatorEntry> {
-    public OperatorList(File file) {
-        super(file);
+    public OperatorList(File file, ManagementListener managementListener) {
+        super(file, managementListener);
     }
 
     @Override
@@ -17,6 +18,42 @@ public class OperatorList extends ServerConfigList<PlayerConfigEntry, OperatorEn
     @Override
     public String[] getNames() {
         return this.values().stream().map(ServerConfigEntry::getKey).filter(Objects::nonNull).map(PlayerConfigEntry::name).toArray(String[]::new);
+    }
+
+    public boolean add(OperatorEntry operatorEntry) {
+        if (super.add(operatorEntry)) {
+            if (operatorEntry.getKey() != null) {
+                this.field_62420.onOperatorAdded(operatorEntry);
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean remove(PlayerConfigEntry playerConfigEntry) {
+        OperatorEntry operatorEntry = this.get(playerConfigEntry);
+        if (super.remove(playerConfigEntry)) {
+            if (operatorEntry != null) {
+                this.field_62420.onOperatorRemoved(operatorEntry);
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void clear() {
+        for (OperatorEntry operatorEntry : this.values()) {
+            if (operatorEntry.getKey() != null) {
+                this.field_62420.onOperatorRemoved(operatorEntry);
+            }
+        }
+
+        super.clear();
     }
 
     public boolean canBypassPlayerLimit(PlayerConfigEntry playerConfigEntry) {

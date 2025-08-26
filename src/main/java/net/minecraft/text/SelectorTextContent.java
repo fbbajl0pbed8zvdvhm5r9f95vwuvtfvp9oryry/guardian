@@ -16,11 +16,10 @@ public record SelectorTextContent(ParsedSelector selector, Optional<Text> separa
             )
             .apply(instance, SelectorTextContent::new)
     );
-    public static final TextContent.Type<SelectorTextContent> TYPE = new TextContent.Type<>(CODEC, "selector");
 
     @Override
-    public TextContent.Type<?> getType() {
-        return TYPE;
+    public MapCodec<SelectorTextContent> getCodec() {
+        return CODEC;
     }
 
     @Override

@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity.model;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.util.math.MatrixStack;
 
 /**
  * Represents a model with a head.
@@ -15,5 +16,9 @@ public interface ModelWithHead {
      * @return the head
      */
     ModelPart getHead();
+
+    default void method_74046(MatrixStack matrixStack) {
+        this.getHead().applyTransform(matrixStack);
+    }
 }
 

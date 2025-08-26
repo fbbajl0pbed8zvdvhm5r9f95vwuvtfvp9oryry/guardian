@@ -21,6 +21,7 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.task.TargetUtil;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -76,12 +77,16 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     private final AnimationState gettingNoItemAnimationState = new AnimationState();
     private final AnimationState droppingItemAnimationState = new AnimationState();
     private final AnimationState droppingNoItemAnimationState = new AnimationState();
+    public static final EquipmentSlot field_62430 = EquipmentSlot.SADDLE;
 
     public CopperGolemEntity(EntityType<? extends GolemEntity> entityType, World world) {
         super(entityType, world);
         this.getNavigation().setMaxFollowRange(48.0F);
         this.setPersistent();
         this.setState(CopperGolemState.IDLE);
+        this.setPathfindingPenalty(PathNodeType.DANGER_FIRE, 16.0F);
+        this.setPathfindingPenalty(PathNodeType.DANGER_OTHER, 16.0F);
+        this.setPathfindingPenalty(PathNodeType.DAMAGE_FIRE, -1.0F);
     }
 
     public static DefaultAttributeContainer.Builder createCopperGolemAttributes() {
@@ -246,7 +251,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
                 Oxidizable.OxidationLevel oxidationLevel = this.getOxidationLevel();
                 if (oxidationLevel != Oxidizable.OxidationLevel.UNAFFECTED) {
                     world.playSoundFromEntity(null, this, SoundEvents.ITEM_AXE_SCRAPE, this.getSoundCategory(), 1.0F, 1.0F);
-                    world.syncWorldEvent(player, WorldEvents.BLOCK_SCRAPED, this.getBlockPos(), 0);
+                    world.syncWorldEvent(this, WorldEvents.BLOCK_SCRAPED, this.getBlockPos(), 0);
                     this.nextOxidationAge = -1L;
                     this.dataTracker.set(OXIDATION_LEVEL, oxidationLevel.getDecreased(), true);
                     itemStack.damage(1, player, hand.method_73186());
@@ -424,20 +429,26 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     @Override
     public void sheared(ServerWorld world, SoundCategory shearedSoundCategory, ItemStack shears) {
         world.playSoundFromEntity(null, this, SoundEvents.ENTITY_COPPER_GOLEM_SHEAR, shearedSoundCategory, 1.0F, 1.0F);
-        ItemStack itemStack = this.getEquippedStack(EquipmentSlot.HEAD);
-        this.equipStack(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        ItemStack itemStack = this.getEquippedStack(field_62430);
+        this.equipStack(field_62430, ItemStack.EMPTY);
         this.dropStack(world, itemStack, 1.5F);
     }
 
     @Override
     public boolean isShearable() {
-        return this.isAlive() && this.getEquippedStack(EquipmentSlot.HEAD).isIn(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
+        return this.isAlive() && this.getEquippedStack(field_62430).isIn(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
     }
 
     @Override
     protected void dropInventory(ServerWorld world) {
         super.dropInventory(world);
         this.dropAllForeignEquipment(world);
+    }
+
+    @Override
+    protected void applyDamage(ServerWorld world, DamageSource source, float amount) {
+        super.applyDamage(world, source, amount);
+        this.setState(CopperGolemState.IDLE);
     }
 }
 

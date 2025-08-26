@@ -1237,14 +1237,7 @@ public class ItemGroups {
                     entries.add(Items.STRING);
                     entries.add(Items.LECTERN);
                     entries.add(Items.DAYLIGHT_DETECTOR);
-                    entries.add(Items.LIGHTNING_ROD);
-                    entries.add(Items.EXPOSED_LIGHTNING_ROD);
-                    entries.add(Items.WEATHERED_LIGHTNING_ROD);
-                    entries.add(Items.OXIDIZED_LIGHTNING_ROD);
                     entries.add(Items.WAXED_LIGHTNING_ROD);
-                    entries.add(Items.WAXED_EXPOSED_LIGHTNING_ROD);
-                    entries.add(Items.WAXED_WEATHERED_LIGHTNING_ROD);
-                    entries.add(Items.WAXED_OXIDIZED_LIGHTNING_ROD);
                     entries.add(Items.PISTON);
                     entries.add(Items.STICKY_PISTON);
                     entries.add(Items.SLIME_BLOCK);
@@ -1254,6 +1247,7 @@ public class ItemGroups {
                     entries.add(Items.CRAFTER);
                     entries.add(Items.HOPPER);
                     entries.add(Items.CHEST);
+                    entries.add(Items.WAXED_COPPER_CHEST);
                     entries.add(Items.BARREL);
                     entries.add(Items.CHISELED_BOOKSHELF);
                     entries.add(Items.OAK_SHELF);
@@ -1664,8 +1658,8 @@ public class ItemGroups {
                 .entries((displayContext, entries) -> {
                     entries.add(Items.COAL);
                     entries.add(Items.CHARCOAL);
-                    entries.add(Items.RAW_IRON);
                     entries.add(Items.RAW_COPPER);
+                    entries.add(Items.RAW_IRON);
                     entries.add(Items.RAW_GOLD);
                     entries.add(Items.EMERALD);
                     entries.add(Items.LAPIS_LAZULI);
@@ -1676,8 +1670,8 @@ public class ItemGroups {
                     entries.add(Items.COPPER_NUGGET);
                     entries.add(Items.IRON_NUGGET);
                     entries.add(Items.GOLD_NUGGET);
-                    entries.add(Items.IRON_INGOT);
                     entries.add(Items.COPPER_INGOT);
+                    entries.add(Items.IRON_INGOT);
                     entries.add(Items.GOLD_INGOT);
                     entries.add(Items.NETHERITE_SCRAP);
                     entries.add(Items.NETHERITE_INGOT);

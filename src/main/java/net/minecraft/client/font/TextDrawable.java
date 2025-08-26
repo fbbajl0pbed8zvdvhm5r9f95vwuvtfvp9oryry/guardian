@@ -2,7 +2,6 @@ package net.minecraft.client.font;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
@@ -15,7 +14,6 @@ public interface TextDrawable {
 
     RenderLayer getRenderLayer(TextRenderer.TextLayerType type);
 
-    @Nullable
     GpuTextureView textureView();
 
     RenderPipeline getPipeline();

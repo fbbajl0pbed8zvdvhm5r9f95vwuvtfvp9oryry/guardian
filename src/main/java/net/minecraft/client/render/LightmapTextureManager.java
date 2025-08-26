@@ -61,7 +61,7 @@ public class LightmapTextureManager implements AutoCloseable {
         .putVec3()
         .putVec3()
         .get();
-    private static final Vector3f ALTERNATE_SKY_LIGHT_COLOR = new Vector3f(0.9F, 0.2F, 1.0F);
+    private static final Vector3f ALTERNATE_SKY_LIGHT_COLOR = new Vector3f(0.9F, 0.5F, 1.0F);
     private final GpuTexture glTexture;
     private final GpuTextureView glTextureView;
     private boolean dirty;

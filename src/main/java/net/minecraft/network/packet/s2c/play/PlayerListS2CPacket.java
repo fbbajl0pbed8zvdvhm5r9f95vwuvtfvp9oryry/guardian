@@ -2,6 +2,7 @@ package net.minecraft.network.packet.s2c.play;
 
 import com.google.common.base.MoreObjects;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.PropertyMap;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
@@ -22,7 +23,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Nullables;
-import net.minecraft.util.Util;
 import net.minecraft.world.GameMode;
 
 public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
@@ -105,16 +105,15 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     public enum Action {
-        ADD_PLAYER(
-            (serialized, buf) -> serialized.gameProfile = Util.createGameProfile(
-                serialized.profileId, PacketCodecs.PLAYER_NAME.decode(buf), PacketCodecs.PROPERTY_MAP.decode(buf)
-            ),
-            (buf, entry) -> {
-                GameProfile gameProfile = Objects.requireNonNull(entry.profile());
-                PacketCodecs.PLAYER_NAME.encode(buf, gameProfile.getName());
-                PacketCodecs.PROPERTY_MAP.encode(buf, gameProfile.getProperties());
-            }
-        ),
+        ADD_PLAYER((serialized, buf) -> {
+            String string = PacketCodecs.PLAYER_NAME.decode(buf);
+            PropertyMap propertyMap = PacketCodecs.PROPERTY_MAP.decode(buf);
+            serialized.gameProfile = new GameProfile(serialized.profileId, string, propertyMap);
+        }, (buf, entry) -> {
+            GameProfile gameProfile = Objects.requireNonNull(entry.profile());
+            PacketCodecs.PLAYER_NAME.encode(buf, gameProfile.name());
+            PacketCodecs.PROPERTY_MAP.encode(buf, gameProfile.properties());
+        }),
         INITIALIZE_CHAT(
             (serialized, buf) -> serialized.session = buf.readNullable(PublicPlayerSession.Serialized::fromBuf),
             (buf, entry) -> buf.writeNullable(entry.chatSession, PublicPlayerSession.Serialized::write)

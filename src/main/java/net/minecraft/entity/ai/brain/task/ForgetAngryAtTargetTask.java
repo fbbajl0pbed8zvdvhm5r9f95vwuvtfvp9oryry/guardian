@@ -13,7 +13,7 @@ public class ForgetAngryAtTargetTask {
                 .apply(
                     context,
                     angryAt -> (world, entity, time) -> {
-                        Optional.ofNullable(world.method_66347(context.getValue(angryAt)))
+                        Optional.ofNullable(world.getEntity(context.getValue(angryAt)))
                             .map(target -> target instanceof LivingEntity livingEntity ? livingEntity : null)
                             .filter(LivingEntity::isDead)
                             .filter(target -> target.getType() != EntityType.PLAYER || world.getGameRules().getBoolean(GameRules.FORGIVE_DEAD_PLAYERS))

@@ -68,8 +68,8 @@ public class V0TextFilterer extends AbstractTextFilterer {
                 JsonObject jsonObjectx = new JsonObject();
                 jsonObjectx.addProperty("server", string2);
                 jsonObjectx.addProperty("room", string3);
-                jsonObjectx.addProperty("user_id", profile.getId().toString());
-                jsonObjectx.addProperty("user_display_name", profile.getName());
+                jsonObjectx.addProperty("user_id", profile.id().toString());
+                jsonObjectx.addProperty("user_display_name", profile.name());
                 return jsonObjectx;
             };
             AbstractTextFilterer.MessageEncoder messageEncoder;
@@ -79,8 +79,8 @@ public class V0TextFilterer extends AbstractTextFilterer {
                     jsonObjectx.addProperty("rule", i);
                     jsonObjectx.addProperty("server", string2);
                     jsonObjectx.addProperty("room", string3);
-                    jsonObjectx.addProperty("player", profile.getId().toString());
-                    jsonObjectx.addProperty("player_display_name", profile.getName());
+                    jsonObjectx.addProperty("player", profile.id().toString());
+                    jsonObjectx.addProperty("player_display_name", profile.name());
                     jsonObjectx.addProperty("text", message);
                     jsonObjectx.addProperty("language", "*");
                     return jsonObjectx;
@@ -92,8 +92,8 @@ public class V0TextFilterer extends AbstractTextFilterer {
                     jsonObjectx.addProperty("rule_id", string5);
                     jsonObjectx.addProperty("category", string2);
                     jsonObjectx.addProperty("subcategory", string3);
-                    jsonObjectx.addProperty("user_id", profile.getId().toString());
-                    jsonObjectx.addProperty("user_display_name", profile.getName());
+                    jsonObjectx.addProperty("user_id", profile.id().toString());
+                    jsonObjectx.addProperty("user_display_name", profile.name());
                     jsonObjectx.addProperty("text", message);
                     jsonObjectx.addProperty("language", "*");
                     return jsonObjectx;

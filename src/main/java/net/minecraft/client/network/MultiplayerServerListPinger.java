@@ -1,7 +1,6 @@
 package net.minecraft.client.network;
 
 import com.google.common.collect.Lists;
-import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
@@ -28,6 +27,7 @@ import net.minecraft.network.packet.c2s.query.QueryRequestC2SPacket;
 import net.minecraft.network.packet.s2c.query.PingResultS2CPacket;
 import net.minecraft.network.packet.s2c.query.QueryResponseS2CPacket;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.ServerMetadata;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
@@ -79,8 +79,8 @@ public class MultiplayerServerListPinger {
                             if (!players.sample().isEmpty()) {
                                 List<Text> list = new ArrayList<>(players.sample().size());
 
-                                for (GameProfile gameProfile : players.sample()) {
-                                    list.add(Text.literal(gameProfile.getName()));
+                                for (PlayerConfigEntry playerConfigEntry : players.sample()) {
+                                    list.add(Text.literal(playerConfigEntry.name()));
                                 }
 
                                 if (players.sample().size() < players.online()) {

@@ -177,7 +177,7 @@ public class TrialSpawnerData {
     }
 
     public void resetAndClearMobs(TrialSpawnerLogic logic, ServerWorld world) {
-        this.spawnedMobsAlive.stream().map(world::method_66347).forEach(entity -> {
+        this.spawnedMobsAlive.stream().map(world::getEntity).forEach(entity -> {
             if (entity != null) {
                 world.syncWorldEvent(WorldEvents.TRIAL_SPAWNER_SPAWNS_MOB_AT_SPAWN_POS, entity.getBlockPos(), TrialSpawnerLogic.Type.NORMAL.getIndex());
                 if (entity instanceof MobEntity mobEntity) {

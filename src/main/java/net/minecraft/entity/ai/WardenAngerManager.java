@@ -134,7 +134,7 @@ public class WardenAngerManager {
         while (objectIterator.hasNext()) {
             Entry<UUID> entry = objectIterator.next();
             int i = entry.getIntValue();
-            Entity entity = world.method_66347(entry.getKey());
+            Entity entity = world.getEntity(entry.getKey());
             if (entity != null) {
                 this.suspectsToAngerLevel.put(entity, i);
                 this.suspects.add(entity);

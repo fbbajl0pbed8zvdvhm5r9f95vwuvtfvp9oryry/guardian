@@ -2,6 +2,7 @@ package net.minecraft.text;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.util.Identifier;
 
 public interface StyleSpriteSource {
@@ -15,6 +16,9 @@ public interface StyleSpriteSource {
     StyleSpriteSource.Font DEFAULT = new StyleSpriteSource.Font(Identifier.ofVanilla("default"));
 
     record Font(Identifier id) implements StyleSpriteSource {
+    }
+
+    record Player(ProfileComponent profile, boolean hat) implements StyleSpriteSource {
     }
 
     record Sprite(Identifier atlasId, Identifier spriteId) implements StyleSpriteSource {

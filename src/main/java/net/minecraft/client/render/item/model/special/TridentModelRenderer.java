@@ -9,7 +9,6 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.TridentEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
-import net.minecraft.util.Unit;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -24,7 +23,7 @@ public class TridentModelRenderer implements SimpleSpecialModelRenderer {
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
         matrices.push();
         matrices.scale(1.0F, -1.0F, -1.0F);
-        queue.submitModel(this.model, Unit.INSTANCE, matrices, this.model.getLayer(TridentEntityModel.TEXTURE), light, overlay, 0, null);
+        queue.submitModelPart(this.model.getRootPart(), matrices, this.model.getLayer(TridentEntityModel.TEXTURE), light, overlay, null, false, glint, -1, null);
         matrices.pop();
     }
 

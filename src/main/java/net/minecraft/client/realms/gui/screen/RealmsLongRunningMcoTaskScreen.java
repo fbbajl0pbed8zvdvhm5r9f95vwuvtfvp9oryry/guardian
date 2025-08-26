@@ -60,7 +60,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean method_73339() {
+    public boolean canInterruptOtherScreen() {
         return false;
     }
 

@@ -38,7 +38,7 @@ public interface Angerable {
         if (world instanceof ServerWorld serverWorld) {
             UUID uUID = view.read("AngryAt", Uuids.INT_STREAM_CODEC).orElse(null);
             this.setAngryAt(uUID);
-            if ((uUID != null ? serverWorld.method_66347(uUID) : null) instanceof LivingEntity livingEntity) {
+            if ((uUID != null ? serverWorld.getEntity(uUID) : null) instanceof LivingEntity livingEntity) {
                 this.setTarget(livingEntity);
             }
         }
@@ -50,7 +50,7 @@ public interface Angerable {
     default void tickAngerLogic(ServerWorld world, boolean angerPersistent) {
         LivingEntity livingEntity = this.getTarget();
         UUID uUID = this.getAngryAt();
-        if ((livingEntity == null || livingEntity.isDead()) && uUID != null && world.method_66347(uUID) instanceof MobEntity) {
+        if ((livingEntity == null || livingEntity.isDead()) && uUID != null && world.getEntity(uUID) instanceof MobEntity) {
             this.stopAnger();
         } else {
             if (livingEntity != null && !Objects.equals(uUID, livingEntity.getUuid())) {

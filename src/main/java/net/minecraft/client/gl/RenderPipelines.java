@@ -119,7 +119,7 @@ public class RenderPipelines {
         .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, VertexFormat.DrawMode.QUADS)
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
         .buildSnippet();
-    private static final RenderPipeline.Snippet field_61743 = RenderPipeline.builder(TEXT_SNIPPET)
+    private static final RenderPipeline.Snippet GUI_TEXT_SNIPPET = RenderPipeline.builder(TEXT_SNIPPET)
         .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
         .buildSnippet();
     private static final RenderPipeline.Snippet RENDERTYPE_OUTLINE_SNIPPET = RenderPipeline.builder(TRANSFORMS_AND_PROJECTION_SNIPPET)
@@ -402,8 +402,8 @@ public class RenderPipelines {
             .withSampler("Sampler2")
             .build()
     );
-    public static final RenderPipeline field_61741 = register(
-        RenderPipeline.builder(field_61743, FOG_SNIPPET)
+    public static final RenderPipeline GUI_TEXT = register(
+        RenderPipeline.builder(GUI_TEXT_SNIPPET, FOG_SNIPPET)
             .withLocation("pipeline/gui_text")
             .withVertexShader("core/rendertype_text")
             .withFragmentShader("core/rendertype_text")
@@ -431,8 +431,8 @@ public class RenderPipelines {
             .withDepthBias(-1.0F, -10.0F)
             .build()
     );
-    public static final RenderPipeline field_61742 = register(
-        RenderPipeline.builder(field_61743, FOG_SNIPPET)
+    public static final RenderPipeline GUI_TEXT_INTENSITY = register(
+        RenderPipeline.builder(GUI_TEXT_SNIPPET, FOG_SNIPPET)
             .withLocation("pipeline/gui_text_intensity")
             .withVertexShader("core/rendertype_text_intensity")
             .withFragmentShader("core/rendertype_text_intensity")

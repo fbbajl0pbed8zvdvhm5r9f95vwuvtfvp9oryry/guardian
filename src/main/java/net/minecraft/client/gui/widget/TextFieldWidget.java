@@ -12,6 +12,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
@@ -22,6 +23,7 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
@@ -37,6 +39,8 @@ public class TextFieldWidget extends ClickableWidget {
     private static final int field_32197 = 1;
     private static final String HORIZONTAL_CURSOR = "_";
     public static final int DEFAULT_EDITABLE_COLOR = -2039584;
+    public static final Style field_62465 = Style.EMPTY.withColor(Formatting.DARK_GRAY);
+    public static final Style field_62466 = Style.EMPTY.withFormatting(Formatting.GRAY, Formatting.ITALIC);
     private static final int field_45354 = 300;
     private final TextRenderer textRenderer;
     private String text = "";
@@ -376,11 +380,20 @@ public class TextFieldWidget extends ClickableWidget {
         }
     }
 
+    private void method_74039(double d, boolean bl) {
+        int i = Math.min(MathHelper.floor(d) - this.textX, this.getInnerWidth());
+        String string = this.text.substring(this.firstCharacterIndex);
+        this.setCursor(this.firstCharacterIndex + this.textRenderer.trimToWidth(string, i).length(), bl);
+    }
+
     @Override
     public void onClick(double mouseX, double mouseY, boolean bl) {
-        int i = MathHelper.floor(mouseX) - this.textX;
-        String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-        this.setCursor(this.textRenderer.trimToWidth(string, i).length() + this.firstCharacterIndex, Screen.hasShiftDown());
+        this.method_74039(mouseX, Screen.hasShiftDown());
+    }
+
+    @Override
+    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
+        this.method_74039(mouseX, true);
     }
 
     @Override
@@ -441,6 +454,10 @@ public class TextFieldWidget extends ClickableWidget {
                 } else {
                     context.drawText(this.textRenderer, "_", m, this.textY, i, this.textShadow);
                 }
+            }
+
+            if (this.isHovered()) {
+                context.setCursor(this.isEditable() ? StandardCursors.IBEAM : StandardCursors.NOT_ALLOWED);
             }
         }
     }
@@ -582,8 +599,9 @@ public class TextFieldWidget extends ClickableWidget {
         builder.put(NarrationPart.TITLE, this.getNarrationMessage());
     }
 
-    public void setPlaceholder(Text placeholder) {
-        this.placeholder = placeholder;
+    public void setPlaceholder(Text text) {
+        boolean bl = text.getStyle().equals(Style.EMPTY);
+        this.placeholder = bl ? text.copy().fillStyle(field_62465) : text;
     }
 
     @FunctionalInterface

@@ -288,7 +288,7 @@ public class MessageHandler {
      */
     private boolean isAlwaysTrusted(UUID sender) {
         if (this.client.isInSingleplayer() && this.client.player != null) {
-            UUID uUID = this.client.player.getGameProfile().getId();
+            UUID uUID = this.client.player.getGameProfile().id();
             return uUID.equals(sender);
         } else {
             return false;

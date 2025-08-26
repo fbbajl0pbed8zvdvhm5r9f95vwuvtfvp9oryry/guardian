@@ -152,6 +152,10 @@ public abstract class AbstractPropertiesHandler<T extends AbstractPropertiesHand
         return this.accessor(key, wrapNumberParser(Integer::parseInt), fallback);
     }
 
+    protected AbstractPropertiesHandler<T>.PropertyAccessor<String> method_73604(String string, String string2) {
+        return this.accessor(string, String::new, string2);
+    }
+
     protected int transformedParseInt(String key, UnaryOperator<Integer> transformer, int fallback) {
         return this.get(key, wrapNumberParser(Integer::parseInt), transformer, Objects::toString, fallback);
     }

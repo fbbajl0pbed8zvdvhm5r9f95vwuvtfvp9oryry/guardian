@@ -12,10 +12,10 @@ import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
 public class TextWidget extends AbstractTextWidget {
-    private int field_62122 = 0;
-    private int field_62123 = 0;
-    private boolean field_62124 = true;
-    private TextWidget.class_11764 field_62125 = TextWidget.class_11764.CLAMPED;
+    private int maxWidth = 0;
+    private int cachedWidth = 0;
+    private boolean cachedWidthDirty = true;
+    private TextWidget.TextOverflow textOverflow = TextWidget.TextOverflow.CLAMPED;
 
     public TextWidget(Text message, TextRenderer textRenderer) {
         this(0, 0, textRenderer.getWidth(message.asOrderedText()), 9, message, textRenderer);
@@ -38,28 +38,28 @@ public class TextWidget extends AbstractTextWidget {
     @Override
     public void setMessage(Text message) {
         super.setMessage(message);
-        this.field_62124 = true;
+        this.cachedWidthDirty = true;
     }
 
-    public TextWidget method_73396(int i) {
-        return this.method_73395(i, TextWidget.class_11764.CLAMPED);
+    public TextWidget setMaxWidth(int width) {
+        return this.setMaxWidth(width, TextWidget.TextOverflow.CLAMPED);
     }
 
-    public TextWidget method_73395(int i, TextWidget.class_11764 enum_) {
-        this.field_62122 = i;
-        this.field_62125 = enum_;
+    public TextWidget setMaxWidth(int width, TextWidget.TextOverflow textOverflow) {
+        this.maxWidth = width;
+        this.textOverflow = textOverflow;
         return this;
     }
 
     @Override
     public int getWidth() {
-        if (this.field_62122 > 0) {
-            if (this.field_62124) {
-                this.field_62123 = Math.min(this.field_62122, this.getTextRenderer().getWidth(this.getMessage().asOrderedText()));
-                this.field_62124 = false;
+        if (this.maxWidth > 0) {
+            if (this.cachedWidthDirty) {
+                this.cachedWidth = Math.min(this.maxWidth, this.getTextRenderer().getWidth(this.getMessage().asOrderedText()));
+                this.cachedWidthDirty = false;
             }
 
-            return this.field_62123;
+            return this.cachedWidth;
         } else {
             return super.getWidth();
         }
@@ -69,13 +69,13 @@ public class TextWidget extends AbstractTextWidget {
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         Text text = this.getMessage();
         TextRenderer textRenderer = this.getTextRenderer();
-        int i = this.field_62122 > 0 ? this.field_62122 : this.getWidth();
+        int i = this.maxWidth > 0 ? this.maxWidth : this.getWidth();
         int j = textRenderer.getWidth(text);
         int k = this.getX();
         int l = this.getY() + (this.getHeight() - 9) / 2;
         boolean bl = j > i;
         if (bl) {
-            switch (this.field_62125) {
+            switch (this.textOverflow) {
                 case CLAMPED:
                     context.drawTextWithShadow(textRenderer, this.trim(text, i), k, l, this.getTextColor());
                     break;
@@ -94,7 +94,7 @@ public class TextWidget extends AbstractTextWidget {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum class_11764 {
+    public enum TextOverflow {
         CLAMPED,
         SCROLLING;
     }

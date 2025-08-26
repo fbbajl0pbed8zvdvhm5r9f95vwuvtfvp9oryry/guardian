@@ -210,7 +210,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         boolean bl = ctx.shouldCancelInteraction();
         Direction direction2 = ctx.getSide();
         if (direction2.getAxis().isHorizontal() && bl) {
-            Direction direction3 = this.getNeighborChestDirection(ctx, direction2.getOpposite());
+            Direction direction3 = this.getNeighborChestDirection(ctx.getWorld(), ctx.getBlockPos(), direction2.getOpposite());
             if (direction3 != null && direction3.getAxis() != direction2.getAxis()) {
                 direction = direction3;
                 chestType = direction.rotateYCounterclockwise() == direction2.getOpposite() ? ChestType.RIGHT : ChestType.LEFT;
@@ -218,14 +218,18 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         }
 
         if (chestType == ChestType.SINGLE && !bl) {
-            if (direction == this.getNeighborChestDirection(ctx, direction.rotateYClockwise())) {
-                chestType = ChestType.LEFT;
-            } else if (direction == this.getNeighborChestDirection(ctx, direction.rotateYCounterclockwise())) {
-                chestType = ChestType.RIGHT;
-            }
+            chestType = this.method_74027(ctx.getWorld(), ctx.getBlockPos(), direction);
         }
 
         return this.getDefaultState().with(FACING, direction).with(CHEST_TYPE, chestType).with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
+    }
+
+    protected ChestType method_74027(World world, BlockPos blockPos, Direction direction) {
+        if (direction == this.getNeighborChestDirection(world, blockPos, direction.rotateYClockwise())) {
+            return ChestType.LEFT;
+        } else {
+            return direction == this.getNeighborChestDirection(world, blockPos, direction.rotateYCounterclockwise()) ? ChestType.RIGHT : ChestType.SINGLE;
+        }
     }
 
     @Override
@@ -234,8 +238,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     @Nullable
-    private Direction getNeighborChestDirection(ItemPlacementContext ctx, Direction dir) {
-        BlockState blockState = ctx.getWorld().getBlockState(ctx.getBlockPos().offset(dir));
+    private Direction getNeighborChestDirection(World world, BlockPos blockPos, Direction direction) {
+        BlockState blockState = world.getBlockState(blockPos.offset(direction));
         return this.canMergeWith(blockState) && blockState.get(CHEST_TYPE) == ChestType.SINGLE ? blockState.get(FACING) : null;
     }
 

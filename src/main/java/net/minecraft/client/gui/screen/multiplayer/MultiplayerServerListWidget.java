@@ -16,10 +16,11 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.LoadingDisplay;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.WorldIcon;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
+import net.minecraft.client.gui.widget.LoadingWidget;
+import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
@@ -146,6 +147,8 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         abstract boolean method_73436(MultiplayerServerListWidget.Entry entry);
+
+        public abstract void method_74043();
     }
 
     @Environment(EnvType.CLIENT)
@@ -181,14 +184,25 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
             if (doubleClick) {
-                this.screen.connect();
+                this.method_74043();
             }
 
             return super.mouseClicked(mouseX, mouseY, button, doubleClick);
         }
 
-        public LanServerInfo getLanServerEntry() {
-            return this.server;
+        @Override
+        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            if (KeyCodes.isToggle(keyCode)) {
+                this.method_74043();
+                return true;
+            } else {
+                return super.keyPressed(keyCode, scanCode, modifiers);
+            }
+        }
+
+        @Override
+        public void method_74043() {
+            this.screen.connect(new ServerInfo(this.server.getMotd(), this.server.getAddressPort(), ServerInfo.ServerType.LAN));
         }
 
         @Override
@@ -209,21 +223,15 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
     @Environment(EnvType.CLIENT)
     public static class ScanningEntry extends MultiplayerServerListWidget.Entry {
         private final MinecraftClient client = MinecraftClient.getInstance();
+        private final LoadingWidget field_62477 = new LoadingWidget(this.client.textRenderer, MultiplayerServerListWidget.LAN_SCANNING_TEXT);
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
-            int i = this.getContentMiddleY() - 9 / 2;
-            context.drawTextWithShadow(
-                this.client.textRenderer,
-                MultiplayerServerListWidget.LAN_SCANNING_TEXT,
-                this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(MultiplayerServerListWidget.LAN_SCANNING_TEXT) / 2,
-                i,
-                Colors.WHITE
-            );
-            String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
-            context.drawTextWithShadow(
-                this.client.textRenderer, string, this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(string) / 2, i + 9, Colors.GRAY
-            );
+            this.field_62477
+                .setPosition(
+                    this.getContentMiddleX() - this.client.textRenderer.getWidth(MultiplayerServerListWidget.LAN_SCANNING_TEXT) / 2, this.getContentY()
+                );
+            this.field_62477.render(context, mouseX, mouseY, deltaTicks);
         }
 
         @Override
@@ -234,6 +242,10 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         @Override
         boolean method_73436(MultiplayerServerListWidget.Entry entry) {
             return entry instanceof MultiplayerServerListWidget.ScanningEntry;
+        }
+
+        @Override
+        public void method_74043() {
         }
     }
 
@@ -471,6 +483,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+            if (KeyCodes.isToggle(keyCode)) {
+                this.method_74043();
+                return true;
+            }
+
             if (Screen.hasShiftDown()) {
                 MultiplayerServerListWidget multiplayerServerListWidget = this.screen.serverListWidget;
                 int i = multiplayerServerListWidget.children().indexOf(this);
@@ -487,6 +504,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             return super.keyPressed(keyCode, scanCode, modifiers);
         }
 
+        @Override
+        public void method_74043() {
+            this.screen.connect(this.server);
+        }
+
         private void swapEntries(int i, int j) {
             this.screen.getServerList().swapEntries(i, j);
             this.screen.serverListWidget.swapEntriesOnPositions(i, j);
@@ -498,7 +520,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             double e = mouseY - this.getY();
             if (d <= 32.0) {
                 if (d < 32.0 && d > 16.0 && this.canConnect()) {
-                    this.screen.connect();
+                    this.method_74043();
                     return true;
                 }
 
@@ -515,7 +537,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             if (doubleClick) {
-                this.screen.connect();
+                this.method_74043();
             }
 
             return super.mouseClicked(mouseX, mouseY, button, doubleClick);

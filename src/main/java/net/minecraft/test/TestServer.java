@@ -40,6 +40,7 @@ import net.minecraft.server.PlayerManager;
 import net.minecraft.server.SaveLoader;
 import net.minecraft.server.SaveLoading;
 import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.dedicated.management.listener.BlankManagementListener;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.BlockRotation;
@@ -142,7 +143,7 @@ public class TestServer extends MinecraftServer {
 
     @Override
     public boolean setupServer() {
-        this.setPlayerManager(new PlayerManager(this, this.getCombinedDynamicRegistries(), this.saveHandler, 1) {});
+        this.setPlayerManager(new PlayerManager(this, this.getCombinedDynamicRegistries(), this.saveHandler, new BlankManagementListener()) {});
         this.loadWorld();
         ServerWorld serverWorld = this.getOverworld();
         this.batches = this.batch(serverWorld);
@@ -332,6 +333,11 @@ public class TestServer extends MinecraftServer {
     @Override
     public boolean isHost(PlayerConfigEntry player) {
         return false;
+    }
+
+    @Override
+    public int getMaxPlayerCount() {
+        return 1;
     }
 
     static class DummyGameProfileResolver implements GameProfileResolver {

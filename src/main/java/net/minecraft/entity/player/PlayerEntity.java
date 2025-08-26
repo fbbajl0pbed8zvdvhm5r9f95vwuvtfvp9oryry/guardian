@@ -225,7 +225,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     public PlayerEntity(World world, GameProfile profile) {
         super(EntityType.PLAYER, world);
-        this.setUuid(profile.getId());
+        this.setUuid(profile.id());
         this.gameProfile = profile;
         this.inventory = new PlayerInventory(this, this.equipment);
         this.playerScreenHandler = new PlayerScreenHandler(this.inventory, !world.isClient(), this);
@@ -808,7 +808,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
-        this.setUuid(this.gameProfile.getId());
+        this.setUuid(this.gameProfile.id());
         this.inventory.readData(view.getTypedListView("Inventory", StackWithSlot.CODEC));
         this.inventory.setSelectedSlot(view.getInt("SelectedItemSlot", 0));
         this.sleepTimer = view.getShort("SleepTimer", (short)0);
@@ -1201,7 +1201,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
                             && !this.isOnGround()
                             && !this.isClimbing()
                             && !this.isTouchingWater()
-                            && !this.hasStatusEffect(StatusEffects.BLINDNESS)
+                            && !this.method_74025()
                             && !this.hasVehicle()
                             && target instanceof LivingEntity
                             && !this.isSprinting();
@@ -1854,7 +1854,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     @Override
     public Text getName() {
-        return Text.literal(this.gameProfile.getName());
+        return Text.literal(this.gameProfile.name());
     }
 
     public EnderChestInventory getEnderChestInventory() {
@@ -1951,7 +1951,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     }
 
     private MutableText addTellClickEvent(MutableText component) {
-        String string = this.getGameProfile().getName();
+        String string = this.getGameProfile().name();
         return component.styled(
             style -> style.withClickEvent(new ClickEvent.SuggestCommand("/tell " + string + " ")).withHoverEvent(this.getHoverEvent()).withInsertion(string)
         );
@@ -1959,7 +1959,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     @Override
     public String getNameForScoreboard() {
-        return this.getGameProfile().getName();
+        return this.getGameProfile().name();
     }
 
     @Override
@@ -2190,6 +2190,10 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     public void animateDamage(float yaw) {
         super.animateDamage(yaw);
         this.damageTiltYaw = yaw;
+    }
+
+    public boolean method_74025() {
+        return this.hasStatusEffect(StatusEffects.BLINDNESS);
     }
 
     @Override

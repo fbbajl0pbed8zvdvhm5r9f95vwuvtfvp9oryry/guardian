@@ -96,7 +96,7 @@ public interface ReceivedMessage extends ChatLogEntry {
         public Text getNarration() {
             Text text = this.getContent();
             Text text2 = this.getFormattedTimestamp();
-            return Text.translatable("gui.chatSelection.message.narrate", this.profile.getName(), text, text2);
+            return Text.translatable("gui.chatSelection.message.narrate", this.profile.name(), text, text2);
         }
 
         /**
@@ -106,7 +106,7 @@ public interface ReceivedMessage extends ChatLogEntry {
          */
         public Text getHeadingText() {
             Text text = this.getFormattedTimestamp();
-            return Text.translatable("gui.chatSelection.heading", this.profile.getName(), text);
+            return Text.translatable("gui.chatSelection.heading", this.profile.name(), text);
         }
 
         /**
@@ -126,7 +126,7 @@ public interface ReceivedMessage extends ChatLogEntry {
          * {@return the UUID of the sender}
          */
         public UUID getSenderUuid() {
-            return this.profile.getId();
+            return this.profile.id();
         }
 
         @Override

@@ -6,7 +6,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.util.StringIdentifiable;
 
 /**
  * Represents type-specific content of text. It is stored in each tree node
@@ -45,13 +44,6 @@ public interface TextContent {
         return MutableText.of(this);
     }
 
-    TextContent.Type<?> getType();
-
-    record Type<T extends TextContent>(MapCodec<T> codec, String id) implements StringIdentifiable {
-        @Override
-        public String asString() {
-            return this.id;
-        }
-    }
+    MapCodec<? extends TextContent> getCodec();
 }
 

@@ -19,7 +19,6 @@ public record EntityNbtDataSource(String rawSelector, @Nullable EntitySelector s
     public static final MapCodec<EntityNbtDataSource> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(Codec.STRING.fieldOf("entity").forGetter(EntityNbtDataSource::rawSelector)).apply(instance, EntityNbtDataSource::new)
     );
-    public static final NbtDataSource.Type<EntityNbtDataSource> TYPE = new NbtDataSource.Type<>(CODEC, "entity");
 
     public EntityNbtDataSource(String rawPath) {
         this(rawPath, parseSelector(rawPath));
@@ -46,8 +45,8 @@ public record EntityNbtDataSource(String rawSelector, @Nullable EntitySelector s
     }
 
     @Override
-    public NbtDataSource.Type<?> getType() {
-        return TYPE;
+    public MapCodec<EntityNbtDataSource> method_74066() {
+        return CODEC;
     }
 
     @Override

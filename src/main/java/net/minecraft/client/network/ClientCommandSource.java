@@ -53,7 +53,7 @@ public class ClientCommandSource implements PermissionLevelSource, CommandSource
         List<String> list = Lists.newArrayList();
 
         for (PlayerListEntry playerListEntry : this.networkHandler.getPlayerList()) {
-            list.add(playerListEntry.getProfile().getName());
+            list.add(playerListEntry.getProfile().name());
         }
 
         return list;

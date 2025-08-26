@@ -20,15 +20,11 @@ import net.minecraft.util.math.Vec3d;
 public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBlockEntity> {
     private final SpriteHolder spriteHolder;
     private final BookModel book;
-    private final BookModel.BookModelState bookModelState = new BookModel.BookModelState();
+    private final BookModel.BookModelState bookModelState = new BookModel.BookModelState(0.0F, 0.1F, 0.9F, 1.2F);
 
     public LecternBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
         this.spriteHolder = ctx.materials();
         this.book = new BookModel(ctx.getLayerModelPart(EntityModelLayers.BOOK));
-        this.bookModelState.pageTurnAmount = 0.0F;
-        this.bookModelState.leftFlipAmount = 0.1F;
-        this.bookModelState.rightFlipAmount = 0.9F;
-        this.bookModelState.pageTurnSpeed = 1.2F;
     }
 
     public void render(

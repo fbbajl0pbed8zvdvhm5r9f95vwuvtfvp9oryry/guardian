@@ -920,18 +920,18 @@ public abstract class World implements WorldAccess, AutoCloseable {
     public abstract Entity getEntityById(int id);
 
     @Nullable
-    public Entity method_66347(UUID uUID) {
-        return this.getEntityLookup().get(uUID);
+    public Entity getEntity(UUID uuid) {
+        return this.getEntityLookup().get(uuid);
     }
 
     @Nullable
-    public Entity method_73284(UUID uUID) {
-        return this.method_66347(uUID);
+    public Entity getEntityAnyDimension(UUID uuid) {
+        return this.getEntity(uuid);
     }
 
     @Nullable
-    public PlayerEntity method_73285(UUID uUID) {
-        return this.getPlayerByUuid(uUID);
+    public PlayerEntity getPlayerAnyDimension(UUID uuid) {
+        return this.getPlayerByUuid(uuid);
     }
 
     public abstract Collection<EnderDragonPart> getEnderDragonParts();

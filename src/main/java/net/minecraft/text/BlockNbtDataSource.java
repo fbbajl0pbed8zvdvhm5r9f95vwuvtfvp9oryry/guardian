@@ -19,7 +19,6 @@ public record BlockNbtDataSource(String rawPos, @Nullable PosArgument pos) imple
     public static final MapCodec<BlockNbtDataSource> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(Codec.STRING.fieldOf("block").forGetter(BlockNbtDataSource::rawPos)).apply(instance, BlockNbtDataSource::new)
     );
-    public static final NbtDataSource.Type<BlockNbtDataSource> TYPE = new NbtDataSource.Type<>(CODEC, "block");
 
     public BlockNbtDataSource(String rawPath) {
         this(rawPath, parsePos(rawPath));
@@ -51,8 +50,8 @@ public record BlockNbtDataSource(String rawPos, @Nullable PosArgument pos) imple
     }
 
     @Override
-    public NbtDataSource.Type<?> getType() {
-        return TYPE;
+    public MapCodec<BlockNbtDataSource> method_74066() {
+        return CODEC;
     }
 
     @Override

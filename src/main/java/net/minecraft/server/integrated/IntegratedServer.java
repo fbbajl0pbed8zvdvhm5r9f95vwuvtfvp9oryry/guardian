@@ -45,6 +45,7 @@ import org.slf4j.Logger;
 public class IntegratedServer extends MinecraftServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int field_34964 = 2;
+    public static final int field_62489 = 8;
     private final MinecraftClient client;
     private boolean paused = true;
     private int lanPort = -1;
@@ -76,13 +77,11 @@ public class IntegratedServer extends MinecraftServer {
     public boolean setupServer() {
         LOGGER.info("Starting integrated minecraft server version {}", SharedConstants.getGameVersion().name());
         this.setOnlineMode(true);
-        this.setPvpEnabled(true);
-        this.setFlightEnabled(true);
         this.generateKeyPair();
         this.loadWorld();
         GameProfile gameProfile = this.getHostProfile();
         String string = this.getSaveProperties().getLevelName();
-        this.setMotd(gameProfile != null ? gameProfile.getName() + " - " + string : string);
+        this.setMotd(gameProfile != null ? gameProfile.name() + " - " + string : string);
         return true;
     }
 
@@ -258,11 +257,6 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean areCommandBlocksEnabled() {
-        return true;
-    }
-
-    @Override
     public int getOpPermissionLevel() {
         return 2;
     }
@@ -278,7 +272,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public boolean isHost(PlayerConfigEntry player) {
-        return this.getHostProfile() != null && player.name().equalsIgnoreCase(this.getHostProfile().getName());
+        return this.getHostProfile() != null && player.name().equalsIgnoreCase(this.getHostProfile().name());
     }
 
     @Override
@@ -340,6 +334,11 @@ public class IntegratedServer extends MinecraftServer {
         super.onChunkSaveFailure(exception, key, chunkPos);
         this.checkLowDiskSpaceWarning();
         this.client.execute(() -> SystemToast.addChunkSaveFailure(this.client, chunkPos));
+    }
+
+    @Override
+    public int getMaxPlayerCount() {
+        return 8;
     }
 }
 

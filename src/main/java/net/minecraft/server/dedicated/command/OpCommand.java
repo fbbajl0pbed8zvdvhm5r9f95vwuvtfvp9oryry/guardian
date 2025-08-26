@@ -28,7 +28,7 @@ public class OpCommand {
                                     playerManager.getPlayerList()
                                         .stream()
                                         .filter(player -> !playerManager.isOperator(player.getPlayerConfigEntry()))
-                                        .map(player -> player.getGameProfile().getName()),
+                                        .map(player -> player.getGameProfile().name()),
                                     builder
                                 );
                             }

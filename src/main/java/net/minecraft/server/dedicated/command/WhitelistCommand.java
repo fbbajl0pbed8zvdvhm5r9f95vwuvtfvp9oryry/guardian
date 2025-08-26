@@ -69,7 +69,7 @@ public class WhitelistCommand {
     private static int executeReload(ServerCommandSource source) {
         source.getServer().getPlayerManager().reloadWhitelist();
         source.sendFeedback(() -> Text.translatable("commands.whitelist.reloaded"), true);
-        source.getServer().kickNonWhitelistedPlayers(source);
+        source.getServer().kickNonWhitelistedPlayers();
         return 1;
     }
 
@@ -110,29 +110,27 @@ public class WhitelistCommand {
             throw REMOVE_FAILED_EXCEPTION.create();
         }
 
-        source.getServer().kickNonWhitelistedPlayers(source);
+        source.getServer().kickNonWhitelistedPlayers();
         return i;
     }
 
     private static int executeOn(ServerCommandSource source) throws CommandSyntaxException {
-        PlayerManager playerManager = source.getServer().getPlayerManager();
-        if (playerManager.isWhitelistEnabled()) {
+        if (source.getServer().getUseAllowlist()) {
             throw ALREADY_ON_EXCEPTION.create();
         }
 
-        playerManager.setWhitelistEnabled(true);
+        source.getServer().setUseAllowlist(true);
         source.sendFeedback(() -> Text.translatable("commands.whitelist.enabled"), true);
-        source.getServer().kickNonWhitelistedPlayers(source);
+        source.getServer().kickNonWhitelistedPlayers();
         return 1;
     }
 
     private static int executeOff(ServerCommandSource source) throws CommandSyntaxException {
-        PlayerManager playerManager = source.getServer().getPlayerManager();
-        if (!playerManager.isWhitelistEnabled()) {
+        if (!source.getServer().getUseAllowlist()) {
             throw ALREADY_OFF_EXCEPTION.create();
         }
 
-        playerManager.setWhitelistEnabled(false);
+        source.getServer().setUseAllowlist(false);
         source.sendFeedback(() -> Text.translatable("commands.whitelist.disabled"), true);
         return 1;
     }

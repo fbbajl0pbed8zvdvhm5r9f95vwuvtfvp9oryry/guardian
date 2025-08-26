@@ -57,7 +57,8 @@ public class CopperGolemBrain {
         MemoryModuleType.PATH,
         MemoryModuleType.GAZE_COOLDOWN_TICKS,
         MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS,
-        MemoryModuleType.VISITED_BLOCK_POSITIONS
+        MemoryModuleType.VISITED_BLOCK_POSITIONS,
+        MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS
     );
 
     public static Brain.Profile<CopperGolemEntity> createBrainProfile() {
@@ -112,7 +113,12 @@ public class CopperGolemBrain {
                 Pair.of(
                     2,
                     new RandomTask<>(
-                        ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryModuleState.VALUE_ABSENT),
+                        ImmutableMap.of(
+                            MemoryModuleType.WALK_TARGET,
+                            MemoryModuleState.VALUE_ABSENT,
+                            MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS,
+                            MemoryModuleState.VALUE_PRESENT
+                        ),
                         ImmutableList.of(Pair.of(StrollTask.create(1.0F, 2, 2), 1), Pair.of(new WaitTask(30, 60), 1))
                     )
                 )
@@ -148,7 +154,10 @@ public class CopperGolemBrain {
                 }
 
                 if (interactionTicks == 60) {
-                    inventory.onClose(copperGolemEntity);
+                    if (inventory.getViewingUsers().contains(pathAwareEntity)) {
+                        inventory.onClose(copperGolemEntity);
+                    }
+
                     copperGolemEntity.resetTargetContainerPos();
                 }
             }

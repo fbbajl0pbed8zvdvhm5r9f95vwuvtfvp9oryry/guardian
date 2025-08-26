@@ -26,7 +26,7 @@ public class ProfilesTooltipComponent implements TooltipComponent {
     }
 
     private static String method_73431(PlayerSkinCache.Entry entry) {
-        return entry.getProfile().getName();
+        return entry.getProfile().name();
     }
 
     @Override

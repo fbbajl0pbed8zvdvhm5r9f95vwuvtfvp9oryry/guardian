@@ -71,6 +71,7 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ServerScoreboard;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.dedicated.management.listener.ManagementListener;
 import net.minecraft.server.network.ConnectedClientData;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -109,28 +110,32 @@ public abstract class PlayerManager {
     private final MinecraftServer server;
     private final List<ServerPlayerEntity> players = Lists.newArrayList();
     private final Map<UUID, ServerPlayerEntity> playerMap = Maps.newHashMap();
-    private final BannedPlayerList bannedProfiles = new BannedPlayerList(BANNED_PLAYERS_FILE);
-    private final BannedIpList bannedIps = new BannedIpList(BANNED_IPS_FILE);
-    private final OperatorList ops = new OperatorList(OPERATORS_FILE);
-    private final Whitelist whitelist = new Whitelist(WHITELIST_FILE);
+    private final BannedPlayerList bannedProfiles;
+    private final BannedIpList bannedIps;
+    private final OperatorList ops;
+    private final Whitelist whitelist;
     private final Map<UUID, ServerStatHandler> statisticsMap = Maps.newHashMap();
     private final Map<UUID, PlayerAdvancementTracker> advancementTrackers = Maps.newHashMap();
     private final PlayerSaveHandler saveHandler;
-    private boolean whitelistEnabled;
     private final CombinedDynamicRegistries<ServerDynamicRegistryType> registryManager;
-    protected final int maxPlayers;
     private int viewDistance;
     private int simulationDistance;
     private boolean cheatsAllowed;
     private int latencyUpdateTimer;
 
     public PlayerManager(
-        MinecraftServer server, CombinedDynamicRegistries<ServerDynamicRegistryType> registryManager, PlayerSaveHandler saveHandler, int maxPlayers
+        MinecraftServer server,
+        CombinedDynamicRegistries<ServerDynamicRegistryType> registryManager,
+        PlayerSaveHandler saveHandler,
+        ManagementListener managementListener
     ) {
         this.server = server;
         this.registryManager = registryManager;
-        this.maxPlayers = maxPlayers;
         this.saveHandler = saveHandler;
+        this.whitelist = new Whitelist(WHITELIST_FILE, managementListener);
+        this.ops = new OperatorList(OPERATORS_FILE, managementListener);
+        this.bannedProfiles = new BannedPlayerList(BANNED_PLAYERS_FILE, managementListener);
+        this.bannedIps = new BannedIpList(BANNED_IPS_FILE, managementListener);
     }
 
     public void onPlayerConnect(ClientConnection connection, ServerPlayerEntity player, ConnectedClientData clientData) {
@@ -165,8 +170,8 @@ public abstract class PlayerManager {
                 worldProperties.isHardcore(),
                 this.server.getWorldRegistryKeys(),
                 this.getMaxPlayerCount(),
-                this.viewDistance,
-                this.simulationDistance,
+                this.getViewDistance(),
+                this.getSimulationDistance(),
                 bl2,
                 !bl,
                 bl3,
@@ -187,7 +192,7 @@ public abstract class PlayerManager {
         this.sendScoreboard(serverWorld.getScoreboard(), player);
         this.server.forcePlayerSampleUpdate();
         MutableText mutableText;
-        if (player.getGameProfile().getName().equalsIgnoreCase(string)) {
+        if (player.getGameProfile().name().equalsIgnoreCase(string)) {
             mutableText = Text.translatable("multiplayer.player.joined", player.getDisplayName());
         } else {
             mutableText = Text.translatable("multiplayer.player.joined.renamed", player.getDisplayName(), string);
@@ -209,6 +214,7 @@ public abstract class PlayerManager {
         this.server.getBossBarManager().onPlayerConnect(player);
         this.sendStatusEffects(player);
         player.onSpawn();
+        this.server.getManagementListener().onPlayerJoined(player);
     }
 
     protected void sendScoreboard(ServerScoreboard scoreboard, ServerPlayerEntity player) {
@@ -319,6 +325,7 @@ public abstract class PlayerManager {
             this.playerMap.remove(uUID);
             this.statisticsMap.remove(uUID);
             this.advancementTrackers.remove(uUID);
+            this.server.getManagementListener().onPlayerLeft(player);
         }
 
         this.sendToAll(new PlayerRemoveS2CPacket(List.of(player.getUuid())));
@@ -348,7 +355,7 @@ public abstract class PlayerManager {
 
                 return mutableText2;
             } else {
-                return this.players.size() >= this.maxPlayers && !this.canBypassPlayerLimit(playerConfigEntry)
+                return this.players.size() >= this.getMaxPlayerCount() && !this.canBypassPlayerLimit(playerConfigEntry)
                     ? Text.translatable("multiplayer.disconnect.server_full")
                     : null;
             }
@@ -516,7 +523,7 @@ public abstract class PlayerManager {
         String[] strings = new String[this.players.size()];
 
         for (int i = 0; i < this.players.size(); i++) {
-            strings[i] = this.players.get(i).getGameProfile().getName();
+            strings[i] = this.players.get(i).getGameProfile().name();
         }
 
         return strings;
@@ -530,19 +537,29 @@ public abstract class PlayerManager {
         return this.bannedIps;
     }
 
-    public void addToOperators(PlayerConfigEntry playerConfigEntry) {
-        this.ops.add(new OperatorEntry(playerConfigEntry, this.server.getOpPermissionLevel(), this.ops.canBypassPlayerLimit(playerConfigEntry)));
-        ServerPlayerEntity serverPlayerEntity = this.getPlayer(playerConfigEntry.id());
+    public void addToOperators(PlayerConfigEntry player) {
+        this.addToOperators(player, Optional.empty(), Optional.empty());
+    }
+
+    public void addToOperators(PlayerConfigEntry player, Optional<Integer> permissionLevel, Optional<Boolean> canBypassPlayerLimit) {
+        this.ops
+            .add(
+                new OperatorEntry(
+                    player, permissionLevel.orElse(this.server.getOpPermissionLevel()), canBypassPlayerLimit.orElse(this.ops.canBypassPlayerLimit(player))
+                )
+            );
+        ServerPlayerEntity serverPlayerEntity = this.getPlayer(player.id());
         if (serverPlayerEntity != null) {
             this.sendCommandTree(serverPlayerEntity);
         }
     }
 
-    public void removeFromOperators(PlayerConfigEntry playerConfigEntry) {
-        this.ops.remove(playerConfigEntry);
-        ServerPlayerEntity serverPlayerEntity = this.getPlayer(playerConfigEntry.id());
-        if (serverPlayerEntity != null) {
-            this.sendCommandTree(serverPlayerEntity);
+    public void removeFromOperators(PlayerConfigEntry player) {
+        if (this.ops.remove(player)) {
+            ServerPlayerEntity serverPlayerEntity = this.getPlayer(player.id());
+            if (serverPlayerEntity != null) {
+                this.sendCommandTree(serverPlayerEntity);
+            }
         }
     }
 
@@ -563,14 +580,12 @@ public abstract class PlayerManager {
         this.server.getCommandManager().sendCommandTree(player);
     }
 
-    public boolean isWhitelisted(PlayerConfigEntry playerConfigEntry) {
-        return !this.whitelistEnabled || this.ops.contains(playerConfigEntry) || this.whitelist.contains(playerConfigEntry);
+    public boolean isWhitelisted(PlayerConfigEntry player) {
+        return !this.isWhitelistEnabled() || this.ops.contains(player) || this.whitelist.contains(player);
     }
 
-    public boolean isOperator(PlayerConfigEntry playerConfigEntry) {
-        return this.ops.contains(playerConfigEntry)
-            || this.server.isHost(playerConfigEntry) && this.server.getSaveProperties().areCommandsAllowed()
-            || this.cheatsAllowed;
+    public boolean isOperator(PlayerConfigEntry player) {
+        return this.ops.contains(player) || this.server.isHost(player) && this.server.getSaveProperties().areCommandsAllowed() || this.cheatsAllowed;
     }
 
     @Nullable
@@ -579,7 +594,7 @@ public abstract class PlayerManager {
 
         for (int j = 0; j < i; j++) {
             ServerPlayerEntity serverPlayerEntity = this.players.get(j);
-            if (serverPlayerEntity.getGameProfile().getName().equalsIgnoreCase(name)) {
+            if (serverPlayerEntity.getGameProfile().name().equalsIgnoreCase(name)) {
                 return serverPlayerEntity;
             }
         }
@@ -654,15 +669,11 @@ public abstract class PlayerManager {
     }
 
     public int getMaxPlayerCount() {
-        return this.maxPlayers;
+        return this.server.getMaxPlayerCount();
     }
 
     public boolean isWhitelistEnabled() {
-        return this.whitelistEnabled;
-    }
-
-    public void setWhitelistEnabled(boolean whitelistEnabled) {
-        this.whitelistEnabled = whitelistEnabled;
+        return this.server.getUseAllowlist();
     }
 
     public List<ServerPlayerEntity> getPlayersByIp(String ip) {
@@ -895,6 +906,17 @@ public abstract class PlayerManager {
     @Nullable
     public ServerPlayerEntity getPlayer(UUID uuid) {
         return this.playerMap.get(uuid);
+    }
+
+    @Nullable
+    public ServerPlayerEntity method_74003(String string) {
+        for (ServerPlayerEntity serverPlayerEntity : this.players) {
+            if (serverPlayerEntity.getGameProfile().name().equalsIgnoreCase(string)) {
+                return serverPlayerEntity;
+            }
+        }
+
+        return null;
     }
 
     public boolean canBypassPlayerLimit(PlayerConfigEntry playerConfigEntry) {

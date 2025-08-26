@@ -236,7 +236,7 @@ public abstract class AbstractTextFilterer implements AutoCloseable {
         protected StreamImpl(final GameProfile gameProfile) {
             this.gameProfile = gameProfile;
             SimpleConsecutiveExecutor simpleConsecutiveExecutor = new SimpleConsecutiveExecutor(
-                AbstractTextFilterer.this.threadPool, "chat stream for " + gameProfile.getName()
+                AbstractTextFilterer.this.threadPool, "chat stream for " + gameProfile.name()
             );
             this.executor = simpleConsecutiveExecutor::send;
         }

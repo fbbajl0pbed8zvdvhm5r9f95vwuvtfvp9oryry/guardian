@@ -14,13 +14,13 @@ public record TextRenderLayerSet(RenderLayer normal, RenderLayer seeThrough, Ren
             RenderLayer.getTextIntensity(textureId),
             RenderLayer.getTextIntensitySeeThrough(textureId),
             RenderLayer.getTextIntensityPolygonOffset(textureId),
-            RenderPipelines.field_61742
+            RenderPipelines.GUI_TEXT_INTENSITY
         );
     }
 
     public static TextRenderLayerSet of(Identifier textureId) {
         return new TextRenderLayerSet(
-            RenderLayer.getText(textureId), RenderLayer.getTextSeeThrough(textureId), RenderLayer.getTextPolygonOffset(textureId), RenderPipelines.field_61741
+            RenderLayer.getText(textureId), RenderLayer.getTextSeeThrough(textureId), RenderLayer.getTextPolygonOffset(textureId), RenderPipelines.GUI_TEXT
         );
     }
 

@@ -209,7 +209,7 @@ public enum TrialSpawnerState implements StringIdentifiable {
     @Nullable
     private static Entity getRandomEntity(List<PlayerEntity> players, Set<UUID> entityUuids, TrialSpawnerLogic logic, BlockPos pos, ServerWorld world) {
         Stream<Entity> stream = entityUuids.stream()
-            .map(world::method_66347)
+            .map(world::getEntity)
             .filter(Objects::nonNull)
             .filter(entity -> entity.isAlive() && entity.squaredDistanceTo(pos.toCenterPos()) <= MathHelper.square(logic.getDetectionRadius()));
         List<? extends Entity> list = world.random.nextBoolean() ? stream.toList() : players;

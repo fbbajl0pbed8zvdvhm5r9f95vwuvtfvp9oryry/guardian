@@ -87,11 +87,9 @@ public class MultilineTextWidget extends AbstractTextWidget {
             multilineText.draw(context, MultilineText.Alignment.LEFT, i, j, k, true, l);
         }
 
-        if (this.allowHoverEvents) {
+        if (this.isHovered() && this.allowHoverEvents) {
             Style style = this.getStyleAt(mouseX, mouseY);
-            if (this.isHovered()) {
-                context.drawHoverEvent(this.getTextRenderer(), style, mouseX, mouseY);
-            }
+            context.drawHoverEvent(this.getTextRenderer(), style, mouseX, mouseY);
         }
     }
 

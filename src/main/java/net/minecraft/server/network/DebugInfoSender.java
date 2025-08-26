@@ -151,7 +151,7 @@ public class DebugInfoSender {
         }
 
         if (object instanceof UUID) {
-            return format(world, world.method_66347((UUID)object));
+            return format(world, world.getEntity((UUID)object));
         }
 
         if (object instanceof LivingEntity) {

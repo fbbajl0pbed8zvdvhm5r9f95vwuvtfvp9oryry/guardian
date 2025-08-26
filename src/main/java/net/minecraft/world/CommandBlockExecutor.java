@@ -1,8 +1,8 @@
 package net.minecraft.world;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.util.Objects;
 import javax.annotation.Nullable;
+import net.minecraft.class_1918$class_11874;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.screen.ScreenTexts;
@@ -27,8 +27,7 @@ import net.minecraft.util.math.Vec3d;
  * command blocks} and {@linkplain net.minecraft.entity.vehicle.CommandBlockMinecartEntity
  * command block minecarts}.
  */
-public abstract class CommandBlockExecutor implements CommandOutput {
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss");
+public abstract class CommandBlockExecutor {
     private static final Text DEFAULT_NAME = Text.literal("@");
     private static final int DEFAULT_LAST_EXECUTION = -1;
     private long lastExecution = -1L;
@@ -36,7 +35,7 @@ public abstract class CommandBlockExecutor implements CommandOutput {
     private int successCount;
     private boolean trackOutput = true;
     @Nullable
-    private Text lastOutput;
+    Text lastOutput;
     private String command = "";
     @Nullable
     private Text customName;
@@ -112,12 +111,16 @@ public abstract class CommandBlockExecutor implements CommandOutput {
         if (minecraftServer.areCommandBlocksEnabled() && !StringHelper.isEmpty(this.command)) {
             try {
                 this.lastOutput = null;
-                ServerCommandSource serverCommandSource = this.getSource().withReturnValueConsumer((successful, returnValue) -> {
-                    if (successful) {
-                        this.successCount++;
-                    }
-                });
-                minecraftServer.getCommandManager().executeWithPrefix(serverCommandSource, this.command);
+
+                try (class_1918$class_11874 commandOutput = this.method_74026()) {
+                    CommandOutput commandOutput2 = Objects.requireNonNullElse(commandOutput, CommandOutput.DUMMY);
+                    ServerCommandSource serverCommandSource = this.getSource(commandOutput2).withReturnValueConsumer((successful, returnValue) -> {
+                        if (successful) {
+                            this.successCount++;
+                        }
+                    });
+                    minecraftServer.getCommandManager().executeWithPrefix(serverCommandSource, this.command);
+                }
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Executing command block");
                 CrashReportSection crashReportSection = crashReport.addElement("Command to be executed");
@@ -136,6 +139,11 @@ public abstract class CommandBlockExecutor implements CommandOutput {
         return true;
     }
 
+    @Nullable
+    private class_1918$class_11874 method_74026() {
+        return this.trackOutput ? new class_1918$class_11874(this) : null;
+    }
+
     public Text getName() {
         return this.customName != null ? this.customName : DEFAULT_NAME;
     }
@@ -147,14 +155,6 @@ public abstract class CommandBlockExecutor implements CommandOutput {
 
     public void setCustomName(@Nullable Text customName) {
         this.customName = customName;
-    }
-
-    @Override
-    public void sendMessage(Text message) {
-        if (this.trackOutput) {
-            this.lastOutput = Text.literal("[" + DATE_FORMAT.format(new Date()) + "] ").append(message);
-            this.markDirty();
-        }
     }
 
     public abstract ServerWorld getWorld();
@@ -187,22 +187,7 @@ public abstract class CommandBlockExecutor implements CommandOutput {
 
     public abstract Vec3d getPos();
 
-    public abstract ServerCommandSource getSource();
-
-    @Override
-    public boolean shouldReceiveFeedback() {
-        return this.getWorld().getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK) && this.trackOutput;
-    }
-
-    @Override
-    public boolean shouldTrackOutput() {
-        return this.trackOutput;
-    }
-
-    @Override
-    public boolean shouldBroadcastConsoleToOps() {
-        return this.getWorld().getGameRules().getBoolean(GameRules.COMMAND_BLOCK_OUTPUT);
-    }
+    public abstract ServerCommandSource getSource(CommandOutput commandOutput);
 
     public abstract boolean isEditable();
 }

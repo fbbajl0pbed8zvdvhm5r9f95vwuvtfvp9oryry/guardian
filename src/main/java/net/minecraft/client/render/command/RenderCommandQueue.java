@@ -75,19 +75,26 @@ public interface RenderCommandQueue {
     }
 
     default void submitModelPart(ModelPart part, MatrixStack matrices, RenderLayer renderLayer, int light, int overlay, @Nullable Sprite sprite) {
-        this.submitModelPart(part, matrices, renderLayer, light, overlay, sprite, false, false, -1);
+        this.submitModelPart(part, matrices, renderLayer, light, overlay, sprite, false, false, -1, null);
     }
 
     default void submitModelPart(
-        ModelPart part, MatrixStack matrices, RenderLayer renderLayer, int light, int overlay, @Nullable Sprite sprite, int tintedColor
+        ModelPart part,
+        MatrixStack matrices,
+        RenderLayer renderLayer,
+        int light,
+        int overlay,
+        @Nullable Sprite sprite,
+        int tintedColor,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        this.submitModelPart(part, matrices, renderLayer, light, overlay, sprite, false, false, tintedColor);
+        this.submitModelPart(part, matrices, renderLayer, light, overlay, sprite, false, false, tintedColor, crumblingOverlayCommand);
     }
 
     default void submitModelPart(
         ModelPart part, MatrixStack matrices, RenderLayer renderLayer, int light, int overlay, @Nullable Sprite sprite, boolean sheeted, boolean hasGlint
     ) {
-        this.submitModelPart(part, matrices, renderLayer, light, overlay, sprite, sheeted, hasGlint, -1);
+        this.submitModelPart(part, matrices, renderLayer, light, overlay, sprite, sheeted, hasGlint, -1, null);
     }
 
     void submitModelPart(
@@ -99,7 +106,8 @@ public interface RenderCommandQueue {
         @Nullable Sprite sprite,
         boolean sheeted,
         boolean hasGlint,
-        int tintedColor
+        int tintedColor,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     );
 
     void submitBlock(MatrixStack matrices, BlockState state, int light, int overlay, int outlineColor);

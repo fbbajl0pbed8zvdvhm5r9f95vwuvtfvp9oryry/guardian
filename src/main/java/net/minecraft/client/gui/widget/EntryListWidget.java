@@ -222,7 +222,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.renderList(context, mouseX, mouseY, deltaTicks);
         context.disableScissor();
         this.drawHeaderAndFooterSeparators(context);
-        this.drawScrollbar(context);
+        this.drawScrollbar(context, mouseX, mouseY);
     }
 
     protected void drawHeaderAndFooterSeparators(DrawContext context) {

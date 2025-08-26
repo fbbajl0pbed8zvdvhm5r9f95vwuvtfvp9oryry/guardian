@@ -18,7 +18,7 @@ public class PlayerListGui extends JList<String> {
             Vector<String> vector = new Vector<>();
 
             for (int i = 0; i < this.server.getPlayerManager().getPlayerList().size(); i++) {
-                vector.add(this.server.getPlayerManager().getPlayerList().get(i).getGameProfile().getName());
+                vector.add(this.server.getPlayerManager().getPlayerList().get(i).getGameProfile().name());
             }
 
             this.setListData(vector);

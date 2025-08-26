@@ -12,12 +12,12 @@ import org.slf4j.Logger;
 public class DedicatedPlayerManager extends PlayerManager {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public DedicatedPlayerManager(MinecraftDedicatedServer server, CombinedDynamicRegistries<ServerDynamicRegistryType> tracker, PlayerSaveHandler saveHandler) {
-        super(server, tracker, saveHandler, server.getProperties().maxPlayers);
-        ServerPropertiesHandler serverPropertiesHandler = server.getProperties();
-        this.setViewDistance(serverPropertiesHandler.viewDistance);
-        this.setSimulationDistance(serverPropertiesHandler.simulationDistance);
-        super.setWhitelistEnabled(serverPropertiesHandler.whiteList.get());
+    public DedicatedPlayerManager(
+        MinecraftDedicatedServer minecraftDedicatedServer, CombinedDynamicRegistries<ServerDynamicRegistryType> tracker, PlayerSaveHandler saveHandler
+    ) {
+        super(minecraftDedicatedServer, tracker, saveHandler, minecraftDedicatedServer.getManagementListener());
+        this.setViewDistance(minecraftDedicatedServer.getViewDistance());
+        this.setSimulationDistance(minecraftDedicatedServer.getSimulationDistance());
         this.loadUserBanList();
         this.saveUserBanList();
         this.loadIpBanList();
@@ -28,24 +28,6 @@ public class DedicatedPlayerManager extends PlayerManager {
         if (!this.getWhitelist().getFile().exists()) {
             this.saveWhitelist();
         }
-    }
-
-    @Override
-    public void setWhitelistEnabled(boolean whitelistEnabled) {
-        super.setWhitelistEnabled(whitelistEnabled);
-        this.getServer().setUseWhitelist(whitelistEnabled);
-    }
-
-    @Override
-    public void addToOperators(PlayerConfigEntry playerConfigEntry) {
-        super.addToOperators(playerConfigEntry);
-        this.saveOpList();
-    }
-
-    @Override
-    public void removeFromOperators(PlayerConfigEntry playerConfigEntry) {
-        super.removeFromOperators(playerConfigEntry);
-        this.saveOpList();
     }
 
     @Override
@@ -118,8 +100,8 @@ public class DedicatedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public boolean isWhitelisted(PlayerConfigEntry playerConfigEntry) {
-        return !this.isWhitelistEnabled() || this.isOperator(playerConfigEntry) || this.getWhitelist().isAllowed(playerConfigEntry);
+    public boolean isWhitelisted(PlayerConfigEntry player) {
+        return !this.isWhitelistEnabled() || this.isOperator(player) || this.getWhitelist().isAllowed(player);
     }
 
     public MinecraftDedicatedServer getServer() {

@@ -351,7 +351,7 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    public boolean method_73339() {
+    public boolean canInterruptOtherScreen() {
         return true;
     }
 }

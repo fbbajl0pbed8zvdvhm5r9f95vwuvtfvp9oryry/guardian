@@ -129,7 +129,7 @@ public class ScoreHolderArgumentType implements ArgumentType<ScoreHolderArgument
                     List<ScoreHolder> list2 = null;
 
                     for (ServerWorld serverWorld : minecraftServer.getWorlds()) {
-                        Entity entity = serverWorld.method_66347(uUID);
+                        Entity entity = serverWorld.getEntity(uUID);
                         if (entity != null) {
                             if (scoreHolder == null) {
                                 scoreHolder = entity;

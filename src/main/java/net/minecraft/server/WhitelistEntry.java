@@ -3,8 +3,8 @@ package net.minecraft.server;
 import com.google.gson.JsonObject;
 
 public class WhitelistEntry extends ServerConfigEntry<PlayerConfigEntry> {
-    public WhitelistEntry(PlayerConfigEntry playerConfigEntry) {
-        super(playerConfigEntry);
+    public WhitelistEntry(PlayerConfigEntry player) {
+        super(player);
     }
 
     public WhitelistEntry(JsonObject json) {

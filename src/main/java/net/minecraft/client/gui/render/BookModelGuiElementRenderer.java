@@ -17,8 +17,6 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class BookModelGuiElementRenderer extends SpecialGuiElementRenderer<BookModelGuiElementRenderState> {
-    private final BookModel.BookModelState state = new BookModel.BookModelState();
-
     public BookModelGuiElementRenderer(VertexConsumerProvider.Immediate immediate) {
         super(immediate);
     }
@@ -40,11 +38,7 @@ public class BookModelGuiElementRenderer extends SpecialGuiElementRenderer<BookM
         float h = MathHelper.clamp(MathHelper.fractionalPart(g + 0.25F) * 1.6F - 0.3F, 0.0F, 1.0F);
         float i = MathHelper.clamp(MathHelper.fractionalPart(g + 0.75F) * 1.6F - 0.3F, 0.0F, 1.0F);
         BookModel bookModel = bookModelGuiElementRenderState.bookModel();
-        this.state.pageTurnAmount = 0.0F;
-        this.state.leftFlipAmount = h;
-        this.state.rightFlipAmount = i;
-        this.state.pageTurnSpeed = f;
-        bookModel.setAngles(this.state);
+        bookModel.setAngles(new BookModel.BookModelState(0.0F, h, i, f));
         Identifier identifier = bookModelGuiElementRenderState.texture();
         VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(bookModel.getLayer(identifier));
         bookModel.render(matrixStack, vertexConsumer, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV);

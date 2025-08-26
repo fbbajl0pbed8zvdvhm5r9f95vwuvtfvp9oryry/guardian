@@ -27,11 +27,10 @@ public record ScoreTextContent(Either<ParsedSelector, String> name, String objec
             .apply(instance, ScoreTextContent::new)
     );
     public static final MapCodec<ScoreTextContent> CODEC = INNER_CODEC.fieldOf("score");
-    public static final TextContent.Type<ScoreTextContent> TYPE = new TextContent.Type<>(CODEC, "score");
 
     @Override
-    public TextContent.Type<?> getType() {
-        return TYPE;
+    public MapCodec<ScoreTextContent> getCodec() {
+        return CODEC;
     }
 
     private ScoreHolder getScoreHolder(ServerCommandSource source) throws CommandSyntaxException {

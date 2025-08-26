@@ -37,6 +37,7 @@ public class ItemPickupParticle extends Particle {
         this.interactingEntity = interactingEntity;
         this.dispatcher = dispatcher;
         this.field_61731 = dispatcher.getAndUpdateRenderState(itemEntity, 1.0F);
+        this.field_61731.outlineColor = 0;
         this.updateTargetPos();
         this.updateLastTargetPos();
     }

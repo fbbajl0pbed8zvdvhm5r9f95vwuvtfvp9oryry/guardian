@@ -114,7 +114,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
     }
 
     private boolean hasPlayerWithId(GameProfile profile) {
-        return this.server.getPlayerManager().getPlayer(profile.getId()) != null;
+        return this.server.getPlayerManager().getPlayer(profile.id()) != null;
     }
 
     @Override
@@ -133,7 +133,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
         Validate.validState(StringHelper.isValidPlayerName(packet.name()), "Invalid characters in username");
         this.profileName = packet.name();
         GameProfile gameProfile = this.server.getHostProfile();
-        if (gameProfile != null && this.profileName.equalsIgnoreCase(gameProfile.getName())) {
+        if (gameProfile != null && this.profileName.equalsIgnoreCase(gameProfile.name())) {
             this.startVerify(gameProfile);
         } else {
             if (this.server.isOnlineMode() && !this.connection.isLocal()) {
@@ -164,7 +164,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
                     );
             }
 
-            boolean bl = playerManager.disconnectDuplicateLogins(profile.getId());
+            boolean bl = playerManager.disconnectDuplicateLogins(profile.id());
             if (bl) {
                 this.state = ServerLoginNetworkHandler.State.WAITING_FOR_DUPE_DISCONNECT;
             } else {
@@ -211,7 +211,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener, Tic
                         .hasJoinedServer(stringx, string, this.getClientAddress());
                     if (profileResult != null) {
                         GameProfile gameProfile = profileResult.profile();
-                        ServerLoginNetworkHandler.LOGGER.info("UUID of player {} is {}", gameProfile.getName(), gameProfile.getId());
+                        ServerLoginNetworkHandler.LOGGER.info("UUID of player {} is {}", gameProfile.name(), gameProfile.id());
                         ServerLoginNetworkHandler.this.startVerify(gameProfile);
                     } else if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
                         ServerLoginNetworkHandler.LOGGER.warn("Failed to verify username but will let them in anyway!");

@@ -190,6 +190,11 @@ public class ChatScreen extends Screen {
     }
 
     @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return this.chatField.mouseDragged(mouseX, mouseY, button, deltaX, deltaY) ? true : super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
     public void insertText(String text, boolean override) {
         if (override) {
             this.chatField.setText(text);
@@ -234,9 +239,7 @@ public class ChatScreen extends Screen {
             context.drawOrderedTooltip(this.textRenderer, this.textRenderer.wrapLines(messageIndicator.text(), 210), mouseX, mouseY);
         } else {
             Style style = this.getTextStyleAt(mouseX, mouseY);
-            if (style != null && style.getHoverEvent() != null) {
-                context.drawHoverEvent(this.textRenderer, style, mouseX, mouseY);
-            }
+            context.drawHoverEvent(this.textRenderer, style, mouseX, mouseY);
         }
     }
 

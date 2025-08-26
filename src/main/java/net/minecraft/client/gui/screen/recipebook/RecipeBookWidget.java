@@ -45,7 +45,6 @@ import net.minecraft.screen.AbstractFurnaceScreenHandler;
 import net.minecraft.screen.AbstractRecipeScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.context.ContextParameterMap;
 import net.minecraft.util.math.MathHelper;
@@ -59,7 +58,7 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     protected static final Identifier TEXTURE = Identifier.ofVanilla("textures/gui/recipe_book.png");
     private static final int field_52839 = 256;
     private static final int field_52840 = 256;
-    private static final Text SEARCH_HINT_TEXT = Text.translatable("gui.recipebook.search_hint").formatted(Formatting.ITALIC).formatted(Formatting.GRAY);
+    private static final Text SEARCH_HINT_TEXT = Text.translatable("gui.recipebook.search_hint").fillStyle(TextFieldWidget.field_62466);
     public static final int field_32408 = 147;
     public static final int field_32409 = 166;
     private static final int field_32410 = 86;
@@ -394,6 +393,11 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
         } else {
             return false;
         }
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return this.searchField != null && this.searchField.isFocused() ? this.searchField.mouseDragged(mouseX, mouseY, button, deltaX, deltaY) : false;
     }
 
     private boolean select(RecipeResultCollection results, NetworkRecipeId recipeId) {

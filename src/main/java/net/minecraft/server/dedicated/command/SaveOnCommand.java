@@ -4,7 +4,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 
 public class SaveOnCommand {
@@ -13,15 +12,7 @@ public class SaveOnCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("save-on").requires(CommandManager.requirePermissionLevel(4)).executes(context -> {
             ServerCommandSource serverCommandSource = context.getSource();
-            boolean bl = false;
-
-            for (ServerWorld serverWorld : serverCommandSource.getServer().getWorlds()) {
-                if (serverWorld != null && serverWorld.savingDisabled) {
-                    serverWorld.savingDisabled = false;
-                    bl = true;
-                }
-            }
-
+            boolean bl = serverCommandSource.getServer().setAutosave(true);
             if (!bl) {
                 throw ALREADY_ON_EXCEPTION.create();
             }

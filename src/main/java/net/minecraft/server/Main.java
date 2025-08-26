@@ -182,48 +182,24 @@ public class Main {
                 saveLoader = Util.<SaveLoader>waitAndApply(
                         applyExecutor -> SaveLoading.load(
                             serverConfig,
-                            context -> {
-                                Registry<DimensionOptions> registry = context.dimensionsRegistryManager().getOrThrow(RegistryKeys.DIMENSION);
+                            loadContextSupplierContext -> {
+                                Registry<DimensionOptions> registry = loadContextSupplierContext.dimensionsRegistryManager().getOrThrow(RegistryKeys.DIMENSION);
                                 if (dynamic5 != null) {
                                     ParsedSaveProperties parsedSaveProperties = LevelStorage.parseSaveProperties(
-                                        dynamic5, context.dataConfiguration(), registry, context.worldGenRegistryManager()
+                                        dynamic5,
+                                        loadContextSupplierContext.dataConfiguration(),
+                                        registry,
+                                        loadContextSupplierContext.worldGenRegistryManager()
                                     );
                                     return new SaveLoading.LoadContext<>(
                                         parsedSaveProperties.properties(), parsedSaveProperties.dimensions().toDynamicRegistryManager()
                                     );
-                                }
-
-                                LOGGER.info("No existing world data, creating new world");
-                                LevelInfo levelInfo;
-                                GeneratorOptions generatorOptions;
-                                DimensionOptionsRegistryHolder dimensionOptionsRegistryHolder;
-                                if (optionSet.has(optionSpec3)) {
-                                    levelInfo = MinecraftServer.DEMO_LEVEL_INFO;
-                                    generatorOptions = GeneratorOptions.DEMO_OPTIONS;
-                                    dimensionOptionsRegistryHolder = WorldPresets.createDemoOptions(context.worldGenRegistryManager());
                                 } else {
-                                    ServerPropertiesHandler serverPropertiesHandler = serverPropertiesLoader.getPropertiesHandler();
-                                    levelInfo = new LevelInfo(
-                                        serverPropertiesHandler.levelName,
-                                        serverPropertiesHandler.gameMode,
-                                        serverPropertiesHandler.hardcore,
-                                        serverPropertiesHandler.difficulty,
-                                        false,
-                                        new GameRules(context.dataConfiguration().enabledFeatures()),
-                                        context.dataConfiguration()
+                                    LOGGER.info("No existing world data, creating new world");
+                                    return method_74054(
+                                        serverPropertiesLoader, loadContextSupplierContext, registry, optionSet.has(optionSpec3), optionSet.has(optionSpec4)
                                     );
-                                    generatorOptions = optionSet.has(optionSpec4)
-                                        ? serverPropertiesHandler.generatorOptions.withBonusChest(true)
-                                        : serverPropertiesHandler.generatorOptions;
-                                    dimensionOptionsRegistryHolder = serverPropertiesHandler.createDimensionsRegistryHolder(context.worldGenRegistryManager());
                                 }
-
-                                DimensionOptionsRegistryHolder.DimensionsConfig dimensionsConfig = dimensionOptionsRegistryHolder.toConfig(registry);
-                                Lifecycle lifecycle = dimensionsConfig.getLifecycle().add(context.worldGenRegistryManager().getLifecycle());
-                                return new SaveLoading.LoadContext<>(
-                                    new LevelProperties(levelInfo, generatorOptions, dimensionsConfig.specialWorldProperty(), lifecycle),
-                                    dimensionsConfig.toDynamicRegistryManager()
-                                );
                             },
                             SaveLoader::new,
                             Util.getMainWorkerExecutor(),
@@ -274,6 +250,42 @@ public class Main {
         } catch (Exception exception4) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", exception4);
         }
+    }
+
+    private static SaveLoading.LoadContext<SaveProperties> method_74054(
+        ServerPropertiesLoader serverPropertiesLoader,
+        SaveLoading.LoadContextSupplierContext loadContextSupplierContext,
+        Registry<DimensionOptions> registry,
+        boolean bl,
+        boolean bl2
+    ) {
+        LevelInfo levelInfo;
+        GeneratorOptions generatorOptions;
+        DimensionOptionsRegistryHolder dimensionOptionsRegistryHolder;
+        if (bl) {
+            levelInfo = MinecraftServer.DEMO_LEVEL_INFO;
+            generatorOptions = GeneratorOptions.DEMO_OPTIONS;
+            dimensionOptionsRegistryHolder = WorldPresets.createDemoOptions(loadContextSupplierContext.worldGenRegistryManager());
+        } else {
+            ServerPropertiesHandler serverPropertiesHandler = serverPropertiesLoader.getPropertiesHandler();
+            levelInfo = new LevelInfo(
+                serverPropertiesHandler.levelName,
+                serverPropertiesHandler.gameMode.get(),
+                serverPropertiesHandler.hardcore,
+                serverPropertiesHandler.difficulty.get(),
+                false,
+                new GameRules(loadContextSupplierContext.dataConfiguration().enabledFeatures()),
+                loadContextSupplierContext.dataConfiguration()
+            );
+            generatorOptions = bl2 ? serverPropertiesHandler.generatorOptions.withBonusChest(true) : serverPropertiesHandler.generatorOptions;
+            dimensionOptionsRegistryHolder = serverPropertiesHandler.createDimensionsRegistryHolder(loadContextSupplierContext.worldGenRegistryManager());
+        }
+
+        DimensionOptionsRegistryHolder.DimensionsConfig dimensionsConfig = dimensionOptionsRegistryHolder.toConfig(registry);
+        Lifecycle lifecycle = dimensionsConfig.getLifecycle().add(loadContextSupplierContext.worldGenRegistryManager().getLifecycle());
+        return new SaveLoading.LoadContext<>(
+            new LevelProperties(levelInfo, generatorOptions, dimensionsConfig.specialWorldProperty(), lifecycle), dimensionsConfig.toDynamicRegistryManager()
+        );
     }
 
     private static void writePidFile(Path path) {

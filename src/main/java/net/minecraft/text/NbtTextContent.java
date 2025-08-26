@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.class_11882;
 import net.minecraft.command.argument.NbtPathArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtElement;
@@ -27,11 +28,10 @@ public class NbtTextContent implements TextContent {
                 Codec.STRING.fieldOf("nbt").forGetter(NbtTextContent::getPath),
                 Codec.BOOL.lenientOptionalFieldOf("interpret", false).forGetter(NbtTextContent::shouldInterpret),
                 TextCodecs.CODEC.lenientOptionalFieldOf("separator").forGetter(NbtTextContent::getSeparator),
-                NbtDataSource.CODEC.forGetter(NbtTextContent::getDataSource)
+                class_11882.field_62496.forGetter(NbtTextContent::getDataSource)
             )
             .apply(instance, NbtTextContent::new)
     );
-    public static final TextContent.Type<NbtTextContent> TYPE = new TextContent.Type<>(CODEC, "nbt");
     private final boolean interpret;
     private final Optional<Text> separator;
     private final String rawPath;
@@ -138,8 +138,8 @@ public class NbtTextContent implements TextContent {
     }
 
     @Override
-    public TextContent.Type<?> getType() {
-        return TYPE;
+    public MapCodec<NbtTextContent> getCodec() {
+        return CODEC;
     }
 }
 

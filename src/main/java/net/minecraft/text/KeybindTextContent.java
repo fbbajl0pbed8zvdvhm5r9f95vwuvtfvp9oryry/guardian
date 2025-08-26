@@ -15,7 +15,6 @@ public class KeybindTextContent implements TextContent {
     public static final MapCodec<KeybindTextContent> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(Codec.STRING.fieldOf("keybind").forGetter(content -> content.key)).apply(instance, KeybindTextContent::new)
     );
-    public static final TextContent.Type<KeybindTextContent> TYPE = new TextContent.Type<>(CODEC, "keybind");
     private final String key;
     @Nullable
     private Supplier<Text> translated;
@@ -62,8 +61,8 @@ public class KeybindTextContent implements TextContent {
     }
 
     @Override
-    public TextContent.Type<?> getType() {
-        return TYPE;
+    public MapCodec<KeybindTextContent> getCodec() {
+        return CODEC;
     }
 }
 

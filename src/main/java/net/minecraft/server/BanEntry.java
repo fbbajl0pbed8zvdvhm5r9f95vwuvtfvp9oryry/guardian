@@ -5,12 +5,14 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.text.Text;
 
 public abstract class BanEntry<T> extends ServerConfigEntry<T> {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
     public static final String FOREVER = "forever";
+    public static final String field_62418 = "Banned by an operator.";
     protected final Date creationDate;
     protected final String source;
     @Nullable
@@ -79,6 +81,21 @@ public abstract class BanEntry<T> extends ServerConfigEntry<T> {
         json.addProperty("source", this.source);
         json.addProperty("expires", this.expiryDate == null ? "forever" : DATE_FORMAT.format(this.expiryDate));
         json.addProperty("reason", this.reason);
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (object != null && this.getClass() == object.getClass()) {
+            BanEntry<?> banEntry = (BanEntry<?>)object;
+            return Objects.equals(this.source, banEntry.source)
+                && Objects.equals(this.expiryDate, banEntry.expiryDate)
+                && Objects.equals(this.reason, banEntry.reason)
+                && Objects.equals(this.getKey(), banEntry.getKey());
+        } else {
+            return false;
+        }
     }
 }
 

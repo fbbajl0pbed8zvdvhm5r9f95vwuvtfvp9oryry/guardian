@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -67,13 +68,12 @@ public abstract class ScrollableWidget extends ClickableWidget {
     }
 
     public boolean checkScrollbarDragged(double mouseX, double mouseY, int button) {
-        this.scrollbarDragged = this.overflows()
-            && this.isValidClickButton(button)
-            && mouseX >= this.getScrollbarX()
-            && mouseX <= this.getScrollbarX() + 6
-            && mouseY >= this.getY()
-            && mouseY < this.getBottom();
+        this.scrollbarDragged = this.overflows() && this.isValidClickButton(button) && this.method_74038(mouseX, mouseY);
         return this.scrollbarDragged;
+    }
+
+    protected boolean method_74038(double d, double e) {
+        return d >= this.getScrollbarX() && d <= this.getScrollbarX() + 6 && e >= this.getY() && e < this.getBottom();
     }
 
     public void refreshScroll() {
@@ -103,13 +103,16 @@ public abstract class ScrollableWidget extends ClickableWidget {
         return Math.max(this.getY(), (int)this.scrollY * (this.height - this.getScrollbarThumbHeight()) / this.getMaxScrollY() + this.getY());
     }
 
-    protected void drawScrollbar(DrawContext context) {
+    protected void drawScrollbar(DrawContext context, int i, int j) {
         if (this.overflows()) {
-            int i = this.getScrollbarX();
-            int j = this.getScrollbarThumbHeight();
-            int k = this.getScrollbarThumbY();
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_TEXTURE, i, this.getY(), 6, this.getHeight());
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, i, k, 6, j);
+            int k = this.getScrollbarX();
+            int l = this.getScrollbarThumbHeight();
+            int m = this.getScrollbarThumbY();
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_TEXTURE, k, this.getY(), 6, this.getHeight());
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, k, m, 6, l);
+            if (this.method_74038(i, j)) {
+                context.setCursor(this.scrollbarDragged ? StandardCursors.RESIZE_NS : StandardCursors.POINTING_HAND);
+            }
         }
     }
 

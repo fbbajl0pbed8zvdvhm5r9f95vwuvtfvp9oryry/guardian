@@ -146,7 +146,7 @@ public class AllayBrain {
         if (!world.isClient() && world instanceof ServerWorld serverWorld) {
             Optional<UUID> optional = allay.getBrain().getOptionalRegisteredMemory(MemoryModuleType.LIKED_PLAYER);
             if (optional.isPresent()) {
-                if (serverWorld.method_66347(optional.get()) instanceof ServerPlayerEntity serverPlayerEntity
+                if (serverWorld.getEntity(optional.get()) instanceof ServerPlayerEntity serverPlayerEntity
                     && (serverPlayerEntity.interactionManager.isSurvivalLike() || serverPlayerEntity.interactionManager.isCreative())
                     && serverPlayerEntity.isInRange(allay, 64.0)) {
                     return Optional.of(serverPlayerEntity);

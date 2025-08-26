@@ -14,17 +14,16 @@ import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryOps;
 import net.minecraft.util.JsonHelper;
-import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.dynamic.Codecs;
 
 public class TextCodecs {
@@ -75,29 +74,19 @@ public class TextCodecs {
         return mutableText;
     }
 
-    public static <T extends StringIdentifiable, E> MapCodec<E> dispatchingCodec(
-        T[] types, Function<T, MapCodec<? extends E>> typeToCodec, Function<E, T> valueToType, String dispatchingKey
+    public static <T> MapCodec<T> dispatchingCodec(
+        Codecs.IdMapper<String, MapCodec<? extends T>> idMapper, Function<T, MapCodec<? extends T>> typeToCodec, String string
     ) {
-        MapCodec<E> mapCodec = new TextCodecs.FuzzyCodec<>(
-            Stream.<T>of(types).map(typeToCodec).toList(), object -> typeToCodec.apply(valueToType.apply(object))
-        );
-        Codec<T> codec = StringIdentifiable.createBasicCodec((Supplier<T[]>)(() -> types));
-        MapCodec<E> mapCodec2 = codec.dispatchMap(dispatchingKey, valueToType, typeToCodec);
-        MapCodec<E> mapCodec3 = new TextCodecs.DispatchingCodec<>(dispatchingKey, mapCodec2, mapCodec);
+        MapCodec<T> mapCodec = new TextCodecs.FuzzyCodec<>(idMapper.method_74010(), typeToCodec);
+        MapCodec<T> mapCodec2 = idMapper.getCodec(Codec.STRING).dispatchMap(string, typeToCodec, mapCodecx -> mapCodecx);
+        MapCodec<T> mapCodec3 = new TextCodecs.DispatchingCodec<>(string, mapCodec2, mapCodec);
         return Codecs.orCompressed(mapCodec3, mapCodec2);
     }
 
     private static Codec<Text> createCodec(Codec<Text> selfCodec) {
-        TextContent.Type<?>[] types = new TextContent.Type[]{
-            PlainTextContent.TYPE,
-            TranslatableTextContent.TYPE,
-            KeybindTextContent.TYPE,
-            ScoreTextContent.TYPE,
-            SelectorTextContent.TYPE,
-            NbtTextContent.TYPE,
-            ObjectTextContent.TYPE
-        };
-        MapCodec<TextContent> mapCodec = dispatchingCodec(types, TextContent.Type::codec, TextContent::getType, "type");
+        Codecs.IdMapper<String, MapCodec<? extends TextContent>> idMapper = new Codecs.IdMapper<>();
+        method_74064(idMapper);
+        MapCodec<TextContent> mapCodec = dispatchingCodec(idMapper, TextContent::getCodec, "type");
         Codec<Text> codec = RecordCodecBuilder.create(
             instance -> instance.group(
                     mapCodec.forGetter(Text::getContent),
@@ -111,6 +100,16 @@ public class TextCodecs {
                 String string = text.getLiteralString();
                 return string != null ? Either.left(Either.left(string)) : Either.right(text);
             });
+    }
+
+    private static void method_74064(Codecs.IdMapper<String, MapCodec<? extends TextContent>> idMapper) {
+        idMapper.put("text", PlainTextContent.CODEC);
+        idMapper.put("translatable", TranslatableTextContent.CODEC);
+        idMapper.put("keybind", KeybindTextContent.CODEC);
+        idMapper.put("score", ScoreTextContent.CODEC);
+        idMapper.put("selector", SelectorTextContent.CODEC);
+        idMapper.put("nbt", NbtTextContent.CODEC);
+        idMapper.put("object", ObjectTextContent.CODEC);
     }
 
     static class DispatchingCodec<T> extends MapCodec<T> {
@@ -141,11 +140,11 @@ public class TextCodecs {
     }
 
     static class FuzzyCodec<T> extends MapCodec<T> {
-        private final List<MapCodec<? extends T>> codecs;
-        private final Function<T, MapEncoder<? extends T>> codecGetter;
+        private final Collection<MapCodec<? extends T>> codecs;
+        private final Function<T, ? extends MapEncoder<? extends T>> codecGetter;
 
-        public FuzzyCodec(List<MapCodec<? extends T>> codecs, Function<T, MapEncoder<? extends T>> codecGetter) {
-            this.codecs = codecs;
+        public FuzzyCodec(Collection<MapCodec<? extends T>> collection, Function<T, ? extends MapEncoder<? extends T>> codecGetter) {
+            this.codecs = collection;
             this.codecGetter = codecGetter;
         }
 

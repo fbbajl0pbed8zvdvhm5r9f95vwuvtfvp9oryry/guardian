@@ -22,7 +22,6 @@ public class EnchantingTableBlockEntityRenderer implements BlockEntityRenderer<E
     public static final SpriteIdentifier BOOK_TEXTURE = TexturedRenderLayers.ENTITY_SPRITE_MAPPER.mapVanilla("enchanting_table_book");
     private final SpriteHolder spriteHolder;
     private final BookModel book;
-    private final BookModel.BookModelState bookModelState = new BookModel.BookModelState();
 
     public EnchantingTableBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
         this.spriteHolder = ctx.materials();
@@ -60,13 +59,10 @@ public class EnchantingTableBlockEntityRenderer implements BlockEntityRenderer<E
         float m = MathHelper.fractionalPart(l + 0.25F) * 1.6F - 0.3F;
         float n = MathHelper.fractionalPart(l + 0.75F) * 1.6F - 0.3F;
         float o = MathHelper.lerp(f, enchantingTableBlockEntity.pageTurningSpeed, enchantingTableBlockEntity.nextPageTurningSpeed);
-        this.bookModelState.pageTurnAmount = g;
-        this.bookModelState.leftFlipAmount = MathHelper.clamp(m, 0.0F, 1.0F);
-        this.bookModelState.rightFlipAmount = MathHelper.clamp(n, 0.0F, 1.0F);
-        this.bookModelState.pageTurnSpeed = o;
+        BookModel.BookModelState bookModelState = new BookModel.BookModelState(g, MathHelper.clamp(m, 0.0F, 1.0F), MathHelper.clamp(n, 0.0F, 1.0F), o);
         orderedRenderCommandQueue.submitModel(
             this.book,
-            this.bookModelState,
+            bookModelState,
             matrixStack,
             BOOK_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
             i,

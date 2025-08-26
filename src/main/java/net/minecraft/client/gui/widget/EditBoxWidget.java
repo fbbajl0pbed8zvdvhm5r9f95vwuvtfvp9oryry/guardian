@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.EditBox;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
@@ -220,6 +221,10 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
                         l += 9;
                     }
                 }
+            }
+
+            if (this.isHovered()) {
+                context.setCursor(StandardCursors.IBEAM);
             }
         }
     }

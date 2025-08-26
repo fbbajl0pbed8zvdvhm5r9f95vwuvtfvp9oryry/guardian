@@ -696,7 +696,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return false;
     }
 
-    public boolean method_73339() {
+    public boolean canInterruptOtherScreen() {
         return this.shouldCloseOnEsc();
     }
 

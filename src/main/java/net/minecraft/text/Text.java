@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.object.TextObjectContents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ChunkPos;
 
@@ -238,6 +239,10 @@ public interface Text extends Message, StringVisitable {
 
     static MutableText selector(ParsedSelector selector, Optional<Text> separator) {
         return MutableText.of(new SelectorTextContent(selector, separator));
+    }
+
+    static MutableText method_74062(TextObjectContents textObjectContents) {
+        return MutableText.of(new ObjectTextContent(textObjectContents));
     }
 
     /**

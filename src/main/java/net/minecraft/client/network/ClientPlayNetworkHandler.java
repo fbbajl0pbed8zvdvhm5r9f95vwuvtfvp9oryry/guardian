@@ -2046,9 +2046,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     private void setPublicSession(PlayerListS2CPacket.Entry receivedEntry, PlayerListEntry currentEntry) {
         GameProfile gameProfile = currentEntry.getProfile();
-        SignatureVerifier signatureVerifier = this.client.method_73361().serviceSignatureVerifier();
+        SignatureVerifier signatureVerifier = this.client.getApiServices().serviceSignatureVerifier();
         if (signatureVerifier == null) {
-            LOGGER.warn("Ignoring chat session from {} due to missing Services public key", gameProfile.getName());
+            LOGGER.warn("Ignoring chat session from {} due to missing Services public key", gameProfile.name());
             currentEntry.resetSession(this.isSecureChatEnforced());
         } else {
             PublicPlayerSession.Serialized serialized = receivedEntry.chatSession();
@@ -2057,7 +2057,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     PublicPlayerSession publicPlayerSession = serialized.toSession(gameProfile, signatureVerifier);
                     currentEntry.setSession(publicPlayerSession);
                 } catch (PlayerPublicKey.PublicKeyException publicKeyException) {
-                    LOGGER.error("Failed to validate profile key for player: '{}'", gameProfile.getName(), publicKeyException);
+                    LOGGER.error("Failed to validate profile key for player: '{}'", gameProfile.name(), publicKeyException);
                     currentEntry.resetSession(this.isSecureChatEnforced());
                 }
             } else {
@@ -2067,7 +2067,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     private boolean isSecureChatEnforced() {
-        return this.client.method_73361().providesProfileKeys() && this.secureChatEnforced;
+        return this.client.getApiServices().providesProfileKeys() && this.secureChatEnforced;
     }
 
     @Override
@@ -2612,7 +2612,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Nullable
     public PlayerListEntry getPlayerListEntry(String profileName) {
         for (PlayerListEntry playerListEntry : this.playerListEntries.values()) {
-            if (playerListEntry.getProfile().getName().equals(profileName)) {
+            if (playerListEntry.getProfile().name().equals(profileName)) {
                 return playerListEntry;
             }
         }
@@ -2627,7 +2627,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Nullable
     public PlayerListEntry getCaseInsensitivePlayerInfo(String name) {
         for (PlayerListEntry playerListEntry : this.playerListEntries.values()) {
-            if (playerListEntry.getProfile().getName().equalsIgnoreCase(name)) {
+            if (playerListEntry.getProfile().name().equalsIgnoreCase(name)) {
                 return playerListEntry;
             }
         }
@@ -2827,10 +2827,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     private void updateKeyPair(PlayerKeyPair keyPair) {
-        if (this.client.uuidEquals(this.profile.getId())) {
+        if (this.client.uuidEquals(this.profile.id())) {
             if (this.session == null || !this.session.keyPair().equals(keyPair)) {
                 this.session = ClientPlayerSession.create(keyPair);
-                this.messagePacker = this.session.createPacker(this.profile.getId());
+                this.messagePacker = this.session.createPacker(this.profile.id());
                 this.sendPacket(new PlayerSessionC2SPacket(this.session.toPublicSession().toSerialized()));
             }
         }

@@ -1309,7 +1309,7 @@ public class ServerPlayNetworkHandler
                     } else {
                         LOGGER.warn(
                             "Rejecting UseItemOnPacket from {}: Location {} too far away from hit block {}.",
-                            this.player.getGameProfile().getName(),
+                            this.player.getGameProfile().name(),
                             vec3d,
                             blockPos
                         );
@@ -1441,7 +1441,7 @@ public class ServerPlayNetworkHandler
         ParseResults<ServerCommandSource> parseResults = this.parse(command);
         if (this.server.shouldEnforceSecureProfile() && SignedArgumentList.isNotEmpty(parseResults)) {
             LOGGER.error(
-                "Received unsigned command packet from {}, but the command requires signable arguments: {}", this.player.getGameProfile().getName(), command
+                "Received unsigned command packet from {}, but the command requires signable arguments: {}", this.player.getGameProfile().name(), command
             );
             this.player.sendMessage(INVALID_COMMAND_SIGNATURE_TEXT);
         } else {
@@ -1477,7 +1477,7 @@ public class ServerPlayNetworkHandler
     }
 
     private void handleMessageChainException(MessageChain.MessageChainException exception) {
-        LOGGER.warn("Failed to update secure chat state for {}: '{}'", this.player.getGameProfile().getName(), exception.getMessageText().getString());
+        LOGGER.warn("Failed to update secure chat state for {}: '{}'", this.player.getGameProfile().name(), exception.getMessageText().getString());
         this.player.sendMessage(exception.getMessageText().copy().formatted(Formatting.RED));
     }
 
@@ -1985,7 +1985,7 @@ public class ServerPlayNetworkHandler
         if (!this.player.hasPermissionLevel(2) && !this.isHost()) {
             LOGGER.warn(
                 "Player {} tried to change difficulty to {} without required permissions",
-                this.player.getGameProfile().getName(),
+                this.player.getGameProfile().name(),
                 packet.difficulty().getTranslatableName()
             );
         } else {
@@ -1999,7 +1999,7 @@ public class ServerPlayNetworkHandler
         if (!this.player.hasPermissionLevel(2)) {
             LOGGER.warn(
                 "Player {} tried to change game mode to {} without required permissions",
-                this.player.getGameProfile().getName(),
+                this.player.getGameProfile().name(),
                 packet.mode().getSimpleTranslatableName()
             );
         } else {
@@ -2028,7 +2028,7 @@ public class ServerPlayNetworkHandler
                 try {
                     SignatureVerifier signatureVerifier = this.server.getApiServices().serviceSignatureVerifier();
                     if (signatureVerifier == null) {
-                        LOGGER.warn("Ignoring chat session from {} due to missing Services public key", this.player.getGameProfile().getName());
+                        LOGGER.warn("Ignoring chat session from {} due to missing Services public key", this.player.getGameProfile().name());
                         return;
                     }
 

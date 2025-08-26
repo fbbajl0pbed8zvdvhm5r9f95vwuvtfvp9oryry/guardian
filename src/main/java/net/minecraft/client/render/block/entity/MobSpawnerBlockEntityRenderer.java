@@ -46,7 +46,8 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
                     entity,
                     this.entityRenderDispatcher,
                     mobSpawnerLogic.getLastRotation(),
-                    mobSpawnerLogic.getRotation()
+                    mobSpawnerLogic.getRotation(),
+                    i
                 );
             }
         }
@@ -59,7 +60,8 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
         Entity entity,
         EntityRenderManager entityRenderManager,
         double d,
-        double e
+        double e,
+        int i
     ) {
         matrices.push();
         matrices.translate(0.5F, 0.0F, 0.5F);
@@ -75,6 +77,7 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-30.0F));
         matrices.scale(f, f, f);
         EntityRenderState entityRenderState = entityRenderManager.getAndUpdateRenderState(entity, tickProgress);
+        entityRenderState.light = i;
         entityRenderManager.render(entityRenderState, 0.0, 0.0, 0.0, matrices, orderedRenderCommandQueue);
         matrices.pop();
     }

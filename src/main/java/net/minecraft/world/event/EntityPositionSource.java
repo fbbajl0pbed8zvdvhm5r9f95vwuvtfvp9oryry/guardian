@@ -57,7 +57,7 @@ public class EntityPositionSource implements PositionSource {
             .map(
                 Optional::of,
                 entityId -> Optional.ofNullable(
-                    entityId.map(uuid -> world instanceof ServerWorld serverWorld ? serverWorld.method_66347(uuid) : null, world::getEntityById)
+                    entityId.map(uuid -> world instanceof ServerWorld serverWorld ? serverWorld.getEntity(uuid) : null, world::getEntityById)
                 )
             )
             .ifPresent(entity -> this.source = Either.left(entity));

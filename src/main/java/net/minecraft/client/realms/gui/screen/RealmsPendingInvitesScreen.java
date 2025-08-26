@@ -153,13 +153,13 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             this.mPendingInvite = pendingInvite;
             int i = RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.getRowWidth() - 32 - 32 - 42;
             this.field_62095 = new TextWidget(Text.literal(pendingInvite.worldName), RealmsPendingInvitesScreen.this.textRenderer)
-                .method_73396(i)
+                .setMaxWidth(i)
                 .setTextColor(-1);
             this.field_62096 = new TextWidget(Text.literal(pendingInvite.worldOwnerName), RealmsPendingInvitesScreen.this.textRenderer)
-                .method_73396(i)
+                .setMaxWidth(i)
                 .setTextColor(-6250336);
             this.field_62097 = new TextWidget(RealmsUtil.convertToAgePresentation(pendingInvite.date), RealmsPendingInvitesScreen.this.textRenderer)
-                .method_73396(i)
+                .setMaxWidth(i)
                 .setTextColor(-6250336);
             ButtonWidget.NarrationSupplier narrationSupplier = this.method_73344(pendingInvite);
             this.field_62093 = TextIconButtonWidget.builder(field_62086, buttonWidget -> this.method_73350(true), false)

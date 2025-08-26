@@ -93,7 +93,7 @@ public interface Leashable {
             Optional<UUID> optional = leashData.unresolvedLeashData.left();
             Optional<BlockPos> optional2 = leashData.unresolvedLeashData.right();
             if (optional.isPresent()) {
-                Entity entity2 = serverWorld.method_66347(optional.get());
+                Entity entity2 = serverWorld.getEntity(optional.get());
                 if (entity2 != null) {
                     attachLeash(entity, entity2, true);
                     return;

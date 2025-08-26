@@ -3345,8 +3345,8 @@ public class BlockStateModelGenerator {
         this.registerParentedItemModel(Blocks.SCULK_CATALYST, identifier2);
     }
 
-    private void registerShelf(Block block) {
-        TextureMap textureMap = new TextureMap().put(TextureKey.ALL, TextureMap.getId(block));
+    private void registerShelf(Block block, Block block2) {
+        TextureMap textureMap = new TextureMap().put(TextureKey.ALL, TextureMap.getId(block)).put(TextureKey.PARTICLE, TextureMap.getId(block2));
         MultipartBlockModelDefinitionCreator multipartBlockModelDefinitionCreator = MultipartBlockModelDefinitionCreator.create(block);
         this.registerShelf(block, textureMap, multipartBlockModelDefinitionCreator, Models.TEMPLATE_SHELF_BODY, null, null);
         this.registerShelf(block, textureMap, multipartBlockModelDefinitionCreator, Models.TEMPLATE_SHELF_UNPOWERED, false, null);
@@ -3912,18 +3912,18 @@ public class BlockStateModelGenerator {
         this.registerLightningRod(Blocks.OXIDIZED_LIGHTNING_ROD, Blocks.WAXED_OXIDIZED_LIGHTNING_ROD);
         this.registerWeightedPressurePlate(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, Blocks.GOLD_BLOCK);
         this.registerWeightedPressurePlate(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, Blocks.IRON_BLOCK);
-        this.registerShelf(Blocks.ACACIA_SHELF);
-        this.registerShelf(Blocks.BAMBOO_SHELF);
-        this.registerShelf(Blocks.BIRCH_SHELF);
-        this.registerShelf(Blocks.CHERRY_SHELF);
-        this.registerShelf(Blocks.CRIMSON_SHELF);
-        this.registerShelf(Blocks.DARK_OAK_SHELF);
-        this.registerShelf(Blocks.JUNGLE_SHELF);
-        this.registerShelf(Blocks.MANGROVE_SHELF);
-        this.registerShelf(Blocks.OAK_SHELF);
-        this.registerShelf(Blocks.PALE_OAK_SHELF);
-        this.registerShelf(Blocks.SPRUCE_SHELF);
-        this.registerShelf(Blocks.WARPED_SHELF);
+        this.registerShelf(Blocks.ACACIA_SHELF, Blocks.STRIPPED_ACACIA_LOG);
+        this.registerShelf(Blocks.BAMBOO_SHELF, Blocks.STRIPPED_BAMBOO_BLOCK);
+        this.registerShelf(Blocks.BIRCH_SHELF, Blocks.STRIPPED_BIRCH_LOG);
+        this.registerShelf(Blocks.CHERRY_SHELF, Blocks.STRIPPED_CHERRY_LOG);
+        this.registerShelf(Blocks.CRIMSON_SHELF, Blocks.STRIPPED_CRIMSON_STEM);
+        this.registerShelf(Blocks.DARK_OAK_SHELF, Blocks.STRIPPED_DARK_OAK_LOG);
+        this.registerShelf(Blocks.JUNGLE_SHELF, Blocks.STRIPPED_JUNGLE_LOG);
+        this.registerShelf(Blocks.MANGROVE_SHELF, Blocks.STRIPPED_MANGROVE_LOG);
+        this.registerShelf(Blocks.OAK_SHELF, Blocks.STRIPPED_OAK_LOG);
+        this.registerShelf(Blocks.PALE_OAK_SHELF, Blocks.STRIPPED_PALE_OAK_LOG);
+        this.registerShelf(Blocks.SPRUCE_SHELF, Blocks.STRIPPED_SPRUCE_LOG);
+        this.registerShelf(Blocks.WARPED_SHELF, Blocks.STRIPPED_WARPED_STEM);
         this.registerAmethysts();
         this.registerBookshelf();
         this.registerChiseledBookshelf();

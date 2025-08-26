@@ -1348,6 +1348,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_SHELF_PLACE_ITEM = register("block.shelf.place_item");
     public static final SoundEvent BLOCK_SHELF_SINGLE_SWAP = register("block.shelf.single_swap");
     public static final SoundEvent BLOCK_SHELF_STEP = register("block.shelf.step");
+    public static final SoundEvent BLOCK_SHELF_TAKE_ITEM = register("block.shelf.take_item");
     public static final RegistryEntry.Reference<SoundEvent> ITEM_SHIELD_BLOCK = registerReference("item.shield.block");
     public static final RegistryEntry.Reference<SoundEvent> ITEM_SHIELD_BREAK = registerReference("item.shield.break");
     public static final SoundEvent BLOCK_SHROOMLIGHT_BREAK = register("block.shroomlight.break");

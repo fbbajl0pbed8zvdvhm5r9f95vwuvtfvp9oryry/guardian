@@ -35,16 +35,18 @@ import org.slf4j.Logger;
 public class PlayerSkinProvider {
     static final Logger LOGGER = LogUtils.getLogger();
     private final ApiServices apiServices;
+    final PlayerSkinTextureDownloader field_62487;
     private final LoadingCache<PlayerSkinProvider.Key, CompletableFuture<Optional<SkinTextures>>> cache;
     private final PlayerSkinProvider.FileCache skinCache;
     private final PlayerSkinProvider.FileCache capeCache;
     private final PlayerSkinProvider.FileCache elytraCache;
 
-    public PlayerSkinProvider(Path directory, final ApiServices apiServices, final Executor executor) {
+    public PlayerSkinProvider(Path path, final ApiServices apiServices, PlayerSkinTextureDownloader playerSkinTextureDownloader, final Executor executor) {
         this.apiServices = apiServices;
-        this.skinCache = new PlayerSkinProvider.FileCache(directory, Type.SKIN);
-        this.capeCache = new PlayerSkinProvider.FileCache(directory, Type.CAPE);
-        this.elytraCache = new PlayerSkinProvider.FileCache(directory, Type.ELYTRA);
+        this.field_62487 = playerSkinTextureDownloader;
+        this.skinCache = new PlayerSkinProvider.FileCache(path, Type.SKIN);
+        this.capeCache = new PlayerSkinProvider.FileCache(path, Type.CAPE);
+        this.elytraCache = new PlayerSkinProvider.FileCache(path, Type.ELYTRA);
         this.cache = CacheBuilder.newBuilder()
             .expireAfterAccess(Duration.ofSeconds(15L))
             .build(
@@ -91,7 +93,7 @@ public class PlayerSkinProvider {
 
     public CompletableFuture<Optional<SkinTextures>> fetchSkinTextures(GameProfile profile) {
         Property property = this.apiServices.sessionService().getPackedTextures(profile);
-        return this.cache.getUnchecked(new PlayerSkinProvider.Key(profile.getId(), property));
+        return this.cache.getUnchecked(new PlayerSkinProvider.Key(profile.id(), property));
     }
 
     CompletableFuture<SkinTextures> fetchSkinTextures(UUID uuid, MinecraftProfileTextures textures) {
@@ -130,13 +132,13 @@ public class PlayerSkinProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    static class FileCache {
+    class FileCache {
         private final Path directory;
         private final Type type;
         private final Map<String, CompletableFuture<Identifier>> hashToTexture = new Object2ObjectOpenHashMap<>();
 
-        FileCache(Path directory, Type type) {
-            this.directory = directory;
+        FileCache(final Path path, final Type type) {
+            this.directory = path;
             this.type = type;
         }
 
@@ -155,7 +157,7 @@ public class PlayerSkinProvider {
             String string = Hashing.sha1().hashUnencodedChars(texture.getHash()).toString();
             Identifier identifier = this.getTexturePath(string);
             Path path = this.directory.resolve(string.length() > 2 ? string.substring(0, 2) : "xx").resolve(string);
-            return PlayerSkinTextureDownloader.downloadAndRegisterTexture(identifier, path, texture.getUrl(), this.type == Type.SKIN);
+            return PlayerSkinProvider.this.field_62487.downloadAndRegisterTexture(identifier, path, texture.getUrl(), this.type == Type.SKIN);
         }
 
         private Identifier getTexturePath(String hash) {

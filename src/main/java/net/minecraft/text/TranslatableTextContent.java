@@ -37,7 +37,6 @@ public class TranslatableTextContent implements TextContent {
             )
             .apply(instance, TranslatableTextContent::of)
     );
-    public static final TextContent.Type<TranslatableTextContent> TYPE = new TextContent.Type<>(CODEC, "translatable");
     private static final StringVisitable LITERAL_PERCENT_SIGN = StringVisitable.plain("%");
     private static final StringVisitable NULL_ARGUMENT = StringVisitable.plain("null");
     private final String key;
@@ -82,8 +81,8 @@ public class TranslatableTextContent implements TextContent {
     }
 
     @Override
-    public TextContent.Type<?> getType() {
-        return TYPE;
+    public MapCodec<TranslatableTextContent> getCodec() {
+        return CODEC;
     }
 
     private void updateTranslations() {

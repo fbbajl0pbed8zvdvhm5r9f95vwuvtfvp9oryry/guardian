@@ -15,6 +15,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.tick.ScheduledTickView;
 
@@ -66,26 +67,28 @@ public class CopperChestBlock extends ChestBlock {
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = super.getPlacementState(ctx);
-        if (blockState != null) {
-            BlockState blockState2 = ctx.getWorld().getBlockState(ctx.getBlockPos().offset(getFacing(blockState)));
-            if (!blockState.get(ChestBlock.CHEST_TYPE).equals(ChestType.SINGLE)
-                && blockState.getBlock() instanceof CopperChestBlock copperChestBlock
-                && blockState2.getBlock() instanceof CopperChestBlock copperChestBlock2) {
-                BlockState blockState3 = blockState;
-                BlockState blockState4 = blockState2;
-                if (copperChestBlock.isWaxed() != copperChestBlock2.isWaxed()) {
-                    blockState3 = this.getWaxed(copperChestBlock, blockState).orElse(blockState3);
-                    blockState4 = this.getWaxed(copperChestBlock2, blockState2).orElse(blockState4);
-                }
+        return method_74028(blockState, ctx.getWorld(), ctx.getBlockPos());
+    }
 
-                Block block = copperChestBlock.oxidationLevel.ordinal() <= copperChestBlock2.oxidationLevel.ordinal()
-                    ? blockState3.getBlock()
-                    : blockState4.getBlock();
-                return block.getStateWithProperties(blockState3);
+    private static BlockState method_74028(BlockState blockState, World world, BlockPos blockPos) {
+        BlockState blockState2 = world.getBlockState(blockPos.offset(getFacing(blockState)));
+        if (!blockState.get(ChestBlock.CHEST_TYPE).equals(ChestType.SINGLE)
+            && blockState.getBlock() instanceof CopperChestBlock copperChestBlock
+            && blockState2.getBlock() instanceof CopperChestBlock copperChestBlock2) {
+            BlockState blockState3 = blockState;
+            BlockState blockState4 = blockState2;
+            if (copperChestBlock.isWaxed() != copperChestBlock2.isWaxed()) {
+                blockState3 = getWaxed(copperChestBlock, blockState).orElse(blockState3);
+                blockState4 = getWaxed(copperChestBlock2, blockState2).orElse(blockState4);
             }
-        }
 
-        return blockState;
+            Block block = copperChestBlock.oxidationLevel.ordinal() <= copperChestBlock2.oxidationLevel.ordinal()
+                ? blockState3.getBlock()
+                : blockState4.getBlock();
+            return block.getStateWithProperties(blockState3);
+        } else {
+            return blockState;
+        }
     }
 
     @Override
@@ -110,19 +113,22 @@ public class CopperChestBlock extends ChestBlock {
         return blockState;
     }
 
-    private Optional<BlockState> getWaxed(CopperChestBlock block, BlockState state) {
-        return !block.isWaxed()
-            ? Optional.of(state)
-            : Optional.ofNullable(HoneycombItem.WAXED_TO_UNWAXED_BLOCKS.get().get(state.getBlock()))
-                .map(waxedState -> waxedState.getStateWithProperties(state));
+    private static Optional<BlockState> getWaxed(CopperChestBlock copperChestBlock, BlockState blockState) {
+        return !copperChestBlock.isWaxed()
+            ? Optional.of(blockState)
+            : Optional.ofNullable(HoneycombItem.WAXED_TO_UNWAXED_BLOCKS.get().get(blockState.getBlock()))
+                .map(waxedState -> waxedState.getStateWithProperties(blockState));
     }
 
     public Oxidizable.OxidationLevel getOxidationLevel() {
         return this.oxidationLevel;
     }
 
-    public static Block fromCopperBlock(Block block) {
-        return FROM_COPPER_BLOCK.getOrDefault(block, Blocks.COPPER_CHEST::asBlock).get();
+    public static BlockState fromCopperBlock(Block block, Direction direction, World world, BlockPos blockPos) {
+        CopperChestBlock copperChestBlock = (CopperChestBlock)FROM_COPPER_BLOCK.getOrDefault(block, Blocks.COPPER_CHEST::asBlock).get();
+        ChestType chestType = copperChestBlock.method_74027(world, blockPos, direction);
+        BlockState blockState = copperChestBlock.getDefaultState().with(FACING, direction).with(CHEST_TYPE, chestType);
+        return method_74028(blockState, world, blockPos);
     }
 
     public boolean isWaxed() {

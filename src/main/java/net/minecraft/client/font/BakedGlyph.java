@@ -2,7 +2,6 @@ package net.minecraft.client.font;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
@@ -15,7 +14,6 @@ public class BakedGlyph implements net.minecraft.client.info.BakedGlyph, EffectG
     public static final float Z_OFFSET = 0.001F;
     private final GlyphMetrics glyph;
     final TextRenderLayerSet textRenderLayers;
-    @Nullable
     final GpuTextureView gpuTexture;
     private final float minU;
     private final float maxU;
@@ -29,7 +27,7 @@ public class BakedGlyph implements net.minecraft.client.info.BakedGlyph, EffectG
     public BakedGlyph(
         GlyphMetrics glyph,
         TextRenderLayerSet textRenderLayers,
-        @Nullable GpuTextureView gpuTextureView,
+        GpuTextureView gpuTextureView,
         float minU,
         float maxU,
         float minV,
@@ -211,7 +209,6 @@ public class BakedGlyph implements net.minecraft.client.info.BakedGlyph, EffectG
             return this.glyph.textRenderLayers.getRenderLayer(type);
         }
 
-        @Nullable
         @Override
         public GpuTextureView textureView() {
             return this.glyph.gpuTexture;
@@ -260,7 +257,6 @@ public class BakedGlyph implements net.minecraft.client.info.BakedGlyph, EffectG
             return this.glyph.textRenderLayers.getRenderLayer(type);
         }
 
-        @Nullable
         @Override
         public GpuTextureView textureView() {
             return this.glyph.gpuTexture;

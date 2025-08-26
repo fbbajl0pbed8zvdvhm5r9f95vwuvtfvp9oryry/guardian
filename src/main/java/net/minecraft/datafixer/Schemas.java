@@ -27,6 +27,7 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11873;
 import net.minecraft.datafixer.fix.AddFlagIfNotPresentFix;
 import net.minecraft.datafixer.fix.AddTrappedChestFix;
 import net.minecraft.datafixer.fix.AdvancementCriteriaRenameFix;
@@ -1549,6 +1550,8 @@ public class Schemas {
         builder.addFixer(new ChoiceTypesFix(schema268, "Added Happy Ghast", TypeReferences.ENTITY));
         Schema schema269 = builder.addSchema(4424, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new RemoveFeatureTogglesFix(schema269, "Remove Locator Bar experimental feature flag", Set.of("minecraft:locator_bar")));
+        builder.addFixer(new class_11873(schema269, TypeReferences.PLAYER, "style", dynamic -> dynamic.createString("minecraft:default"), "locator_bar_icon"));
+        builder.addFixer(new class_11873(schema269, TypeReferences.ENTITY, "style", dynamic -> dynamic.createString("minecraft:default"), "locator_bar_icon"));
         Schema schema270 = builder.addSchema(4531, Schema4531::new);
         builder.addFixer(new ChoiceTypesFix(schema270, "Added Copper Golem", TypeReferences.ENTITY));
         Schema schema271 = builder.addSchema(4532, Schema4532::new);
@@ -1559,6 +1562,9 @@ public class Schemas {
         builder.addFixer(new CopperGolemWeatherStateFix(schema273));
         Schema schema274 = builder.addSchema(4537, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new ChunkDeleteLightFix(schema274));
+        Schema schema275 = builder.addSchema(4541, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(BlockNameFix.create(schema275, "Rename chain to iron_chain", replacing("minecraft:chain", "minecraft:iron_chain")));
+        builder.addFixer(ItemNameFix.create(schema275, "Rename chain to iron_chain", replacing("minecraft:chain", "minecraft:iron_chain")));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

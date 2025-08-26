@@ -16,6 +16,8 @@ import net.minecraft.block.WoodType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.cursor.Cursor;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.render.state.ColoredQuadGuiElementRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.ItemGuiElementRenderState;
@@ -50,6 +52,7 @@ import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.SpriteIdentifier;
+import net.minecraft.client.util.Window;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.entity.LivingEntity;
@@ -88,6 +91,7 @@ public class DrawContext {
     private final SpriteHolder field_61531;
     private final SpriteAtlasTexture field_61532;
     private final GuiRenderState state;
+    private Cursor cursor = Cursor.DEFAULT;
     @Nullable
     private Runnable tooltipDrawer;
     private final List<DrawContext.class_11731> field_62001 = new ArrayList<>();
@@ -103,6 +107,14 @@ public class DrawContext {
 
     public DrawContext(MinecraftClient client, GuiRenderState state) {
         this(client, new Matrix3x2fStack(16), state);
+    }
+
+    public void setCursor(Cursor cursor) {
+        this.cursor = cursor;
+    }
+
+    public void applyCursorTo(Window window) {
+        window.setCursor(this.cursor);
     }
 
     public int getScaledWindowWidth() {
@@ -871,20 +883,26 @@ public class DrawContext {
     }
 
     public void drawHoverEvent(TextRenderer textRenderer, @Nullable Style style, int x, int y) {
-        if (style != null && style.getHoverEvent() != null) {
-            switch (style.getHoverEvent()) {
-                case HoverEvent.ShowItem(ItemStack itemStack):
-                    this.drawItemTooltip(textRenderer, itemStack, x, y);
-                    break;
-                case HoverEvent.ShowEntity(HoverEvent.EntityContent entityContent):
-                    if (this.client.options.advancedItemTooltips) {
-                        this.drawTooltip(textRenderer, entityContent.asTooltip(), x, y);
-                    }
-                    break;
-                case HoverEvent.ShowText(Text text):
-                    this.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(text, Math.max(this.getScaledWindowWidth() / 2, 200)), x, y);
-                    break;
-                default:
+        if (style != null) {
+            if (style.getClickEvent() != null) {
+                this.setCursor(StandardCursors.POINTING_HAND);
+            }
+
+            if (style.getHoverEvent() != null) {
+                switch (style.getHoverEvent()) {
+                    case HoverEvent.ShowItem(ItemStack itemStack):
+                        this.drawItemTooltip(textRenderer, itemStack, x, y);
+                        break;
+                    case HoverEvent.ShowEntity(HoverEvent.EntityContent entityContent):
+                        if (this.client.options.advancedItemTooltips) {
+                            this.drawTooltip(textRenderer, entityContent.asTooltip(), x, y);
+                        }
+                        break;
+                    case HoverEvent.ShowText(Text text):
+                        this.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(text, Math.max(this.getScaledWindowWidth() / 2, 200)), x, y);
+                        break;
+                    default:
+                }
             }
         }
     }

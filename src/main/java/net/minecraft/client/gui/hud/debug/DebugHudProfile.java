@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.hud.debug;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -62,9 +63,10 @@ public class DebugHudProfile {
 
                 this.type = null;
             }
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't read debug profile file {}, resetting to default", this.file, iOException);
+        } catch (IOException | JsonSyntaxException exception) {
+            LOGGER.error("Couldn't read debug profile file {}, resetting to default", this.file, exception);
             this.setToDefault();
+            this.saveProfileFile();
         }
 
         this.updateVisibleEntries();

@@ -2,10 +2,10 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.EnumSet;
 import javax.annotation.Nullable;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.CopperGolemEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -66,10 +66,10 @@ public class IronGolemLookGoal extends Goal {
         if (this.lookCountdown == 0
             && this.field_61987 instanceof MobEntity mobEntity
             && mobEntity.getType().isIn(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT)
-            && mobEntity.getEquippedStack(EquipmentSlot.HEAD).isEmpty()
+            && mobEntity.getEquippedStack(CopperGolemEntity.field_62430).isEmpty()
             && this.method_73191().intersects(mobEntity.getBoundingBox())) {
-            mobEntity.equipStack(EquipmentSlot.HEAD, field_61986.getDefaultStack());
-            mobEntity.setDropGuaranteed(EquipmentSlot.HEAD);
+            mobEntity.equipStack(CopperGolemEntity.field_62430, field_61986.getDefaultStack());
+            mobEntity.setDropGuaranteed(CopperGolemEntity.field_62430);
         }
 
         this.field_61987 = null;

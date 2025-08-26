@@ -233,7 +233,12 @@ public class DebugHud {
                             + (!this.client.isInSingleplayer() ? "Bandwidth + Ping" : "Ping")
                             + (this.packetSizeAndPingChartsVisible ? " visible" : " hidden")
                     );
-                    list.add("For help: press F3 + Q. To edit: press F3 + F5");
+                    boolean bl2 = this.client.currentScreen == null || this.client.inGameHud.getChatHud().isChatFocused();
+                    if (this.client.world != null && bl2 && this.client.getChatRestriction().allowsChat(this.client.isInSingleplayer())) {
+                        list.add("To edit: press F3 + F5. For help: press F3 + Q");
+                    } else {
+                        list.add("To edit: press F3 + F5");
+                    }
                 }
 
                 this.drawText(context, list, true);

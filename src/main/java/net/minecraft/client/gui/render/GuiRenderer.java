@@ -101,8 +101,8 @@ public class GuiRenderer implements AutoCloseable {
     private final ProjectionMatrix2 guiProjectionMatrix = new ProjectionMatrix2("gui", 1000.0F, 11000.0F, true);
     private final ProjectionMatrix2 itemsProjectionMatrix = new ProjectionMatrix2("items", -1000.0F, 1000.0F, true);
     private final VertexConsumerProvider.Immediate vertexConsumers;
-    private final OrderedRenderCommandQueue field_62147;
-    private final RenderDispatcher field_62148;
+    private final OrderedRenderCommandQueue commandQueue;
+    private final RenderDispatcher dispatcher;
     private final Map<Class<? extends SpecialGuiElementRenderState>, SpecialGuiElementRenderer<?>> specialElementRenderers;
     @Nullable
     private GpuTexture itemAtlasTexture;
@@ -128,14 +128,14 @@ public class GuiRenderer implements AutoCloseable {
     public GuiRenderer(
         GuiRenderState state,
         VertexConsumerProvider.Immediate vertexConsumers,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        RenderDispatcher renderDispatcher,
+        OrderedRenderCommandQueue queue,
+        RenderDispatcher dispatcher,
         List<SpecialGuiElementRenderer<?>> list
     ) {
         this.state = state;
         this.vertexConsumers = vertexConsumers;
-        this.field_62147 = orderedRenderCommandQueue;
-        this.field_62148 = renderDispatcher;
+        this.commandQueue = queue;
+        this.dispatcher = dispatcher;
         Builder<Class<? extends SpecialGuiElementRenderState>, SpecialGuiElementRenderer<?>> builder = ImmutableMap.builder();
 
         for (SpecialGuiElementRenderer<?> specialGuiElementRenderer : list) {
@@ -303,9 +303,7 @@ public class GuiRenderer implements AutoCloseable {
                 }
 
                 private void method_73409(TextDrawable textDrawable) {
-                    if (textDrawable.textureView() != null) {
-                        GuiRenderer.this.state.addPreparedTextElement(new GlyphGuiElementRenderState(matrix3x2f, textDrawable, screenRect));
-                    }
+                    GuiRenderer.this.state.addPreparedTextElement(new GlyphGuiElementRenderState(matrix3x2f, textDrawable, screenRect));
                 }
             });
         });
@@ -420,8 +418,8 @@ public class GuiRenderer implements AutoCloseable {
         }
 
         RenderSystem.enableScissorForRenderTypeDraws(x, this.itemAtlasTexture.getHeight(0) - y - scale, scale, scale);
-        state.render(matrices, this.field_62147, 15728880, OverlayTexture.DEFAULT_UV, 0);
-        this.field_62148.render();
+        state.render(matrices, this.commandQueue, 15728880, OverlayTexture.DEFAULT_UV, 0);
+        this.dispatcher.render();
         this.vertexConsumers.draw();
         RenderSystem.disableScissorForRenderTypeDraws();
         matrices.pop();

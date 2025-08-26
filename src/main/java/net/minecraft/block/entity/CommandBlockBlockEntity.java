@@ -7,6 +7,7 @@ import net.minecraft.block.CommandBlock;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
@@ -48,10 +49,10 @@ public class CommandBlockBlockEntity extends BlockEntity {
         }
 
         @Override
-        public ServerCommandSource getSource() {
+        public ServerCommandSource getSource(CommandOutput commandOutput) {
             Direction direction = CommandBlockBlockEntity.this.getCachedState().get(CommandBlock.FACING);
             return new ServerCommandSource(
-                this,
+                commandOutput,
                 Vec3d.ofCenter(CommandBlockBlockEntity.this.pos),
                 new Vec2f(0.0F, direction.getPositiveHorizontalDegrees()),
                 this.getWorld(),

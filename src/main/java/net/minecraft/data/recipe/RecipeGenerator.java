@@ -298,7 +298,7 @@ public abstract class RecipeGenerator {
         this.createShaped(RecipeCategory.DECORATIONS, output, 6)
             .group("hanging_sign")
             .input('#', input)
-            .input('X', ItemTags.CHAINS)
+            .input('X', Items.IRON_CHAIN)
             .pattern("X X")
             .pattern("###")
             .pattern("###")

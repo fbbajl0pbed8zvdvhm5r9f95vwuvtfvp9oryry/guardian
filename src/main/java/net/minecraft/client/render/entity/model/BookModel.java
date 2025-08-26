@@ -122,11 +122,7 @@ public class BookModel extends Model<BookModel.BookModelState> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class BookModelState {
-        public float pageTurnAmount;
-        public float leftFlipAmount;
-        public float rightFlipAmount;
-        public float pageTurnSpeed;
+    public record BookModelState(float pageTurnAmount, float leftFlipAmount, float rightFlipAmount, float pageTurnSpeed) {
     }
 }
 

@@ -55,7 +55,7 @@ public class RealmsUtil {
     }
 
     public static void drawPlayerHead(DrawContext context, int x, int y, int size, UUID playerUuid) {
-        PlayerSkinCache.Entry entry = MinecraftClient.getInstance().method_73362().get(ProfileComponent.ofDynamic(playerUuid));
+        PlayerSkinCache.Entry entry = MinecraftClient.getInstance().getPlayerSkinCache().get(ProfileComponent.ofDynamic(playerUuid));
         PlayerSkinDrawer.draw(context, entry.getTextures(), x, y, size);
     }
 

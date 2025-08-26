@@ -45,7 +45,8 @@ public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<Tria
                     entity,
                     this.entityRenderDispatcher,
                     trialSpawnerData.getLastDisplayEntityRotation(),
-                    trialSpawnerData.getDisplayEntityRotation()
+                    trialSpawnerData.getDisplayEntityRotation(),
+                    i
                 );
             }
         }

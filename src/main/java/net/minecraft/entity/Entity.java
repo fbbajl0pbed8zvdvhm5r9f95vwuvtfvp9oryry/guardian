@@ -1877,6 +1877,10 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
         return this.submergedInWater && this.isTouchingWater();
     }
 
+    public boolean method_74016() {
+        return this.isTouchingWater() && !this.isSubmergedInWater();
+    }
+
     public boolean isAtCloudHeight() {
         Optional<Integer> optional = this.world.getDimension().cloudHeight();
         if (optional.isEmpty()) {
@@ -3221,7 +3225,7 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
                     TeleportTarget teleportTarget = this.portalManager.createTeleportTarget(serverWorld, this);
                     if (teleportTarget != null) {
                         ServerWorld serverWorld3 = teleportTarget.world();
-                        if (serverWorld.getServer().isWorldAllowed(serverWorld3)
+                        if (serverWorld.getServer().method_74057(serverWorld3)
                             && (serverWorld3.getRegistryKey() == serverWorld.getRegistryKey() || this.canTeleportBetween(serverWorld, serverWorld3))) {
                             this.teleportTo(teleportTarget);
                         }

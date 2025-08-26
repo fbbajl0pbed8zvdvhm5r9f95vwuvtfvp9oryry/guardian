@@ -13,8 +13,11 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.GameProfileResolver;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.ClickEvent;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.text.Texts;
+import net.minecraft.text.object.PlayerTextObjectContents;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
 
@@ -47,27 +50,40 @@ public class FetchProfileCommand {
             .ifSuccess(
                 nbtElement -> {
                     String string2 = nbtElement.toString();
-                    source.sendFeedback(
-                        () -> {
-                            Text text2 = Texts.join(
-                                List.of(
-                                    Text.translatable("commands.profile_fetch.copy_component")
-                                        .styled(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(string2))),
-                                    Text.translatable("commands.profile_fetch.give_item")
-                                        .styled(
-                                            style -> style.withClickEvent(new ClickEvent.RunCommand("give @s minecraft:player_head[profile=" + string2 + "]"))
-                                        )
-                                ),
-                                ScreenTexts.SPACE,
-                                mutableText -> Texts.bracketed(mutableText.formatted(Formatting.GREEN))
-                            );
-                            return Text.translatable(successText, inputText, text2);
-                        },
-                        false
-                    );
+                    MutableText mutableText = Text.method_74062(new PlayerTextObjectContents(profileComponent, true));
+                    TextCodecs.CODEC
+                        .encodeStart(NbtOps.INSTANCE, mutableText)
+                        .ifSuccess(
+                            nbtElementx -> {
+                                String string3 = nbtElementx.toString();
+                                source.sendFeedback(
+                                    () -> {
+                                        Text text2 = Texts.join(
+                                            List.of(
+                                                Text.translatable("commands.fetchprofile.copy_text", mutableText.formatted(Formatting.WHITE))
+                                                    .styled(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(string3))),
+                                                Text.translatable("commands.fetchprofile.copy_component")
+                                                    .styled(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(string2))),
+                                                Text.translatable("commands.fetchprofile.give_item")
+                                                    .styled(
+                                                        style -> style.withClickEvent(
+                                                            new ClickEvent.RunCommand("give @s minecraft:player_head[profile=" + string2 + "]")
+                                                        )
+                                                    )
+                                            ),
+                                            ScreenTexts.SPACE,
+                                            mutableTextxxx -> Texts.bracketed(mutableTextxxx.formatted(Formatting.GREEN))
+                                        );
+                                        return Text.translatable(successText, inputText, text2);
+                                    },
+                                    false
+                                );
+                            }
+                        )
+                        .ifError(error -> source.sendError(Text.translatable("commands.fetchprofile.failed_to_serialize", error.message())));
                 }
             )
-            .ifError(error -> source.sendError(Text.translatable("commands.profile_fetch.failed_to_serialize", error.message())));
+            .ifError(error -> source.sendError(Text.translatable("commands.fetchprofile.failed_to_serialize", error.message())));
     }
 
     private static int executeName(ServerCommandSource source, String name) {
@@ -80,8 +96,8 @@ public class FetchProfileCommand {
                     Optional<GameProfile> optional = gameProfileResolver.getProfileByName(name);
                     minecraftServer.execute(
                         () -> optional.ifPresentOrElse(
-                            profile -> method_73264(source, profile, "commands.profile_fetch.name.success", text),
-                            () -> source.sendError(Text.translatable("commands.profile_fetch.name.failure", text))
+                            gameProfile -> method_73264(source, gameProfile, "commands.fetchprofile.name.success", text),
+                            () -> source.sendError(Text.translatable("commands.fetchprofile.name.failure", text))
                         )
                     );
                 }
@@ -99,8 +115,8 @@ public class FetchProfileCommand {
                     Optional<GameProfile> optional = gameProfileResolver.getProfileById(id);
                     minecraftServer.execute(
                         () -> optional.ifPresentOrElse(
-                            profile -> method_73264(source, profile, "commands.profile_fetch.id.success", text),
-                            () -> source.sendError(Text.translatable("commands.profile_fetch.id.failure", text))
+                            gameProfile -> method_73264(source, gameProfile, "commands.fetchprofile.id.success", text),
+                            () -> source.sendError(Text.translatable("commands.fetchprofile.id.failure", text))
                         )
                     );
                 }

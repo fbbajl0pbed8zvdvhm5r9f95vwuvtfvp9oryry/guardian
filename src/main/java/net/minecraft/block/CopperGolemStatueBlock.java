@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
@@ -134,6 +135,11 @@ public class CopperGolemStatueBlock extends BlockWithEntity implements Waterlogg
     @Override
     protected int getComparatorOutput(BlockState state, World world, BlockPos pos, Direction direction) {
         return state.get(POSE).ordinal() + 1;
+    }
+
+    @Override
+    protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
+        world.updateComparators(pos, state.getBlock());
     }
 
     @Override

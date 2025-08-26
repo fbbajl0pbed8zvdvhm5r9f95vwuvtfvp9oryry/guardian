@@ -24,7 +24,7 @@ public class IntegratedPlayerManager extends PlayerManager {
     private NbtCompound userData;
 
     public IntegratedPlayerManager(IntegratedServer server, CombinedDynamicRegistries<ServerDynamicRegistryType> registryManager, PlayerSaveHandler saveHandler) {
-        super(server, registryManager, saveHandler, 8);
+        super(server, registryManager, saveHandler, server.getManagementListener());
         this.setViewDistance(10);
     }
 

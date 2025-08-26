@@ -40,7 +40,7 @@ public class SpectatorTeleportC2SPacket implements Packet<ServerPlayPacketListen
 
     @Nullable
     public Entity getTarget(ServerWorld world) {
-        return world.method_66347(this.targetUuid);
+        return world.getEntity(this.targetUuid);
     }
 }
 

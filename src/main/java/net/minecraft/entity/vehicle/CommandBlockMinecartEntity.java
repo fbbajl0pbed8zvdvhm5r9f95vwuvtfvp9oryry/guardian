@@ -11,6 +11,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
@@ -121,9 +122,9 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
         }
 
         @Override
-        public ServerCommandSource getSource() {
+        public ServerCommandSource getSource(CommandOutput commandOutput) {
             return new ServerCommandSource(
-                this,
+                commandOutput,
                 CommandBlockMinecartEntity.this.getPos(),
                 CommandBlockMinecartEntity.this.getRotationClient(),
                 this.getWorld(),

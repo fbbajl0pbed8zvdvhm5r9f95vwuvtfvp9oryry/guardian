@@ -149,6 +149,7 @@ import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.MapTextureManager;
 import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.PlayerSkinProvider;
+import net.minecraft.client.texture.PlayerSkinTextureDownloader;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.toast.SystemToast;
@@ -598,7 +599,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.textureManager);
         this.shaderLoader = new ShaderLoader(this.textureManager, this::onShaderResourceReloadFailure);
         this.resourceManager.registerReloader(this.shaderLoader);
-        this.skinProvider = new PlayerSkinProvider(file.toPath().resolve("skins"), this.apiServices, this);
+        PlayerSkinTextureDownloader playerSkinTextureDownloader = new PlayerSkinTextureDownloader(this.networkProxy, this.textureManager, this);
+        this.skinProvider = new PlayerSkinProvider(file.toPath().resolve("skins"), this.apiServices, playerSkinTextureDownloader, this);
         this.levelStorage = new LevelStorage(path.resolve("saves"), path.resolve("backups"), this.symlinkFinder, this.dataFixer);
         this.commandHistoryManager = new CommandHistoryManager(path);
         this.musicTracker = new MusicTracker(this);
@@ -608,7 +610,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.splashTextLoader);
         this.atlasManager = new AtlasManager(this.textureManager, this.options.getMipmapLevels().getValue());
         this.resourceManager.registerReloader(this.atlasManager);
-        this.fontManager = new FontManager(this.textureManager, this.atlasManager);
+        GameProfileResolver gameProfileResolver = new ClientPlayerProfileResolver(this, this.apiServices.profileResolver());
+        this.playerSkinCache = new PlayerSkinCache(this.textureManager, this.skinProvider, gameProfileResolver);
+        this.fontManager = new FontManager(this.textureManager, this.atlasManager, this.playerSkinCache);
         this.textRenderer = this.fontManager.createTextRenderer();
         this.advanceValidatingTextRenderer = this.fontManager.createAdvanceValidatingTextRenderer();
         this.resourceManager.registerReloader(this.fontManager);
@@ -620,8 +624,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         RenderSystem.setupDefaultState();
         this.window.setPhase("Post startup");
         this.blockColors = BlockColors.create();
-        GameProfileResolver gameProfileResolver = new ClientPlayerProfileResolver(this, this.apiServices.profileResolver());
-        this.playerSkinCache = new PlayerSkinCache(this.skinProvider, gameProfileResolver);
         this.bakedModelManager = new BakedModelManager(this.blockColors, this.atlasManager, this.playerSkinCache);
         this.resourceManager.registerReloader(this.bakedModelManager);
         EquipmentModelLoader equipmentModelLoader = new EquipmentModelLoader();
@@ -716,7 +718,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 if (!list.isEmpty()) {
                     stringBuilder.append("\n\nReported GL debug messages:\n").append(String.join("\n", list));
                 }
-            } catch (Throwable var15) {
+            } catch (Throwable var16) {
             }
 
             this.window.setWindowedSize(this.framebuffer.textureWidth, this.framebuffer.textureHeight);
@@ -732,6 +734,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         this.window.setVsync(this.options.getEnableVsync().getValue());
         this.window.setRawMouseMotion(this.options.getRawMouseInput().getValue());
+        this.window.setAllowCursorChanges(this.options.method_74034().getValue());
         this.window.logOnGlError();
         this.onResolutionChanged();
         this.gameRenderer.preloadPrograms(this.defaultResourcePack.getFactory());
@@ -836,7 +839,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             GameProfile gameProfile = profileResult.profile();
             Set<ProfileActionType> set = profileResult.actions();
             if (set.contains(ProfileActionType.FORCED_NAME_CHANGE)) {
-                list.add(onClose -> Bans.createUsernameBanScreen(gameProfile.getName(), onClose));
+                list.add(onClose -> Bans.createUsernameBanScreen(gameProfile.name(), onClose));
             }
 
             if (set.contains(ProfileActionType.USING_BANNED_SKIN)) {
@@ -2600,7 +2603,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    public ApiServices method_73361() {
+    public ApiServices getApiServices() {
         return this.apiServices;
     }
 
@@ -2881,7 +2884,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.symlinkFinder;
     }
 
-    public PlayerSkinCache method_73362() {
+    public PlayerSkinCache getPlayerSkinCache() {
         return this.playerSkinCache;
     }
 
@@ -2900,8 +2903,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.itemModelManager;
     }
 
-    public boolean method_73363() {
-        return (this.currentScreen == null || this.currentScreen.method_73339()) && !this.disconnecting;
+    public boolean canCurrentScreenInteruptOtherScreen() {
+        return (this.currentScreen == null || this.currentScreen.canInterruptOtherScreen()) && !this.disconnecting;
     }
 
     @Nullable

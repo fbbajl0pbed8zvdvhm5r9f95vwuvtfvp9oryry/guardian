@@ -174,12 +174,17 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         @Nullable Sprite sprite,
         boolean sheeted,
         boolean hasGlint,
-        int tintedColor
+        int tintedColor,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
         this.hasCommands = true;
         this.modelPartCommands
             .computeIfAbsent(renderLayer, layerx -> new ArrayList<>())
-            .add(new OrderedRenderCommandQueueImpl.ModelPartCommand(matrices.peek().copy(), part, light, overlay, sprite, sheeted, hasGlint, tintedColor));
+            .add(
+                new OrderedRenderCommandQueueImpl.ModelPartCommand(
+                    matrices.peek().copy(), part, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlayCommand
+                )
+            );
     }
 
     @Override

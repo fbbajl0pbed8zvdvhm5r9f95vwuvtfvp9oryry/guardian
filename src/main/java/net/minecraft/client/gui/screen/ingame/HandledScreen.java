@@ -440,6 +440,8 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                     }
                 }
             }
+
+            return true;
         } else if (this.cursorDragging
             && slot != null
             && !itemStack.isEmpty()
@@ -449,9 +451,10 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             && this.handler.canInsertIntoSlot(slot)) {
             this.cursorDragSlots.add(slot);
             this.calculateOffset();
+            return true;
+        } else {
+            return slot == null && this.handler.getCursorStack().isEmpty() ? super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY) : true;
         }
-
-        return true;
     }
 
     @Override

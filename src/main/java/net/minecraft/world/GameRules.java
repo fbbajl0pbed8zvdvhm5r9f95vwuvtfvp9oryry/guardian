@@ -280,6 +280,16 @@ public class GameRules {
             }
         }))
     );
+    public static final GameRules.Key<GameRules.BooleanRule> PVP = register("pvp", GameRules.Category.PLAYER, GameRules.BooleanRule.create(true));
+    public static final GameRules.Key<GameRules.BooleanRule> ALLOW_ENTERING_NETHER_USING_PORTALS = register(
+        "allowEnteringNetherUsingPortals", GameRules.Category.MISC, GameRules.BooleanRule.create(true)
+    );
+    public static final GameRules.Key<GameRules.BooleanRule> SPAWN_MONSTERS = register(
+        "spawnMonsters", GameRules.Category.SPAWNING, GameRules.BooleanRule.create(true)
+    );
+    public static final GameRules.Key<GameRules.BooleanRule> ENABLE_COMMAND_BLOCKS = register(
+        "enableCommandBlocks", GameRules.Category.MISC, GameRules.BooleanRule.create(true)
+    );
     private final Map<GameRules.Key<?>, GameRules.Rule<?>> rules;
     private final FeatureSet enabledFeatures;
 
@@ -322,7 +332,7 @@ public class GameRules {
         this(streamAllRules(enabledFeatures).collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().createRule())), enabledFeatures);
     }
 
-    private static Stream<Entry<GameRules.Key<?>, GameRules.Type<?>>> streamAllRules(FeatureSet enabledFeatures) {
+    public static Stream<Entry<GameRules.Key<?>, GameRules.Type<?>>> streamAllRules(FeatureSet enabledFeatures) {
         return RULE_TYPES.entrySet().stream().filter(entry -> entry.getValue().requiredFeatures.isSubsetOf(enabledFeatures));
     }
 

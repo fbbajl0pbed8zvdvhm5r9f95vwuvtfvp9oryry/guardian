@@ -155,6 +155,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
         entityRenderState.light = 15728880;
         entityRenderState.hitbox = null;
         entityRenderState.shadowPieces.clear();
+        entityRenderState.outlineColor = 0;
         drawer.addEntity(entityRenderState, scale, translation, rotation, overrideCameraAngle, x1, y1, x2, y2);
     }
 

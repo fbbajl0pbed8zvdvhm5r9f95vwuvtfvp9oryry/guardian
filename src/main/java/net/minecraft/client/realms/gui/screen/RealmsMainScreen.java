@@ -1062,7 +1062,7 @@ public class RealmsMainScreen extends RealmsScreen {
                     list2 = null;
                 }
 
-                PlayerSkinCache playerSkinCache = RealmsMainScreen.this.client.method_73362();
+                PlayerSkinCache playerSkinCache = RealmsMainScreen.this.client.getPlayerSkinCache();
 
                 for (ProfileComponent profileComponent : list) {
                     PlayerSkinCache.Entry entry = playerSkinCache.get(profileComponent);

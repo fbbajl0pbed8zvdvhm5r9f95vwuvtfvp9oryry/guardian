@@ -98,6 +98,11 @@ public abstract class RecipeBookScreen<T extends AbstractRecipeScreenHandler> ex
     }
 
     @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return this.recipeBook.mouseDragged(mouseX, mouseY, button, deltaX, deltaY) ? true : super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
     protected boolean isPointWithinBounds(int x, int y, int width, int height, double pointX, double pointY) {
         return (!this.narrow || !this.recipeBook.isOpen()) && super.isPointWithinBounds(x, y, width, height, pointX, pointY);
     }

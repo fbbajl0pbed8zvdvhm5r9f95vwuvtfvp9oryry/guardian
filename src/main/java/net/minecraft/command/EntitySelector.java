@@ -134,7 +134,7 @@ public class EntitySelector {
 
         if (this.uuid != null) {
             for (ServerWorld serverWorld : source.getServer().getWorlds()) {
-                Entity entity = serverWorld.method_66347(this.uuid);
+                Entity entity = serverWorld.getEntity(this.uuid);
                 if (entity != null) {
                     if (entity.getType().isEnabled(source.getEnabledFeatures())) {
                         return List.of(entity);

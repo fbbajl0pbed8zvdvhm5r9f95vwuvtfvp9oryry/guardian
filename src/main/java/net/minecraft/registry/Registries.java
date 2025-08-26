@@ -88,6 +88,10 @@ import net.minecraft.registry.entry.RegistryEntryInfo;
 import net.minecraft.scoreboard.number.NumberFormatType;
 import net.minecraft.scoreboard.number.NumberFormatTypes;
 import net.minecraft.screen.ScreenHandlerType;
+import net.minecraft.server.dedicated.management.IncomingRpcMethod;
+import net.minecraft.server.dedicated.management.IncomingRpcMethods;
+import net.minecraft.server.dedicated.management.OutgoingRpcMethod;
+import net.minecraft.server.dedicated.management.OutgoingRpcMethods;
 import net.minecraft.server.world.ChunkTicketType;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -287,6 +291,10 @@ public class Registries {
         RegistryKeys.RECIPE_BOOK_CATEGORY, RecipeBookCategories::registerAndGetDefault
     );
     public static final Registry<ChunkTicketType> TICKET_TYPE = create(RegistryKeys.TICKET_TYPE, registry -> ChunkTicketType.UNKNOWN);
+    public static final Registry<IncomingRpcMethod> INCOMING_RPC_METHOD = create(RegistryKeys.INCOMING_RPC_METHODS, IncomingRpcMethods::registerAndGetDefault);
+    public static final Registry<OutgoingRpcMethod<?, ?>> OUTGOING_RPC_METHOD = create(
+        RegistryKeys.OUTGOING_RPC_METHODS, registry -> OutgoingRpcMethods.SERVER_STARTED
+    );
     public static final Registry<MapCodec<? extends TestEnvironmentDefinition>> TEST_ENVIRONMENT_DEFINITION_TYPE = create(
         RegistryKeys.TEST_ENVIRONMENT_DEFINITION_TYPE, TestEnvironmentDefinition::registerAndGetDefault
     );

@@ -78,7 +78,9 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
         if (this.isMinigame()) {
             this.client
                 .setScreen(
-                    new RealmsSelectWorldTemplateScreen(Text.translatable("mco.template.title.minigame"), this::switchMinigame, RealmsServer.WorldType.MINIGAME)
+                    new RealmsSelectWorldTemplateScreen(
+                        Text.translatable("mco.template.title.minigame"), this::switchMinigame, RealmsServer.WorldType.MINIGAME, null
+                    )
                 );
         } else {
             this.client
@@ -162,9 +164,12 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
 
     private void showSwitchMinigameScreen() {
         RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(
-            Text.translatable("mco.template.title.minigame"), this::switchMinigame, RealmsServer.WorldType.MINIGAME
+            Text.translatable("mco.template.title.minigame"),
+            this::switchMinigame,
+            RealmsServer.WorldType.MINIGAME,
+            null,
+            List.of(Text.translatable("mco.minigame.world.info.line1"), Text.translatable("mco.minigame.world.info.line2"))
         );
-        realmsSelectWorldTemplateScreen.setWarning(Text.translatable("mco.minigame.world.info.line1"), Text.translatable("mco.minigame.world.info.line2"));
         this.client.setScreen(realmsSelectWorldTemplateScreen);
     }
 

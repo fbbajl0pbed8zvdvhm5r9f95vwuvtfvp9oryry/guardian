@@ -3,10 +3,11 @@ package net.minecraft.server;
 import com.google.gson.JsonObject;
 import java.io.File;
 import java.util.Objects;
+import net.minecraft.server.dedicated.management.listener.ManagementListener;
 
 public class Whitelist extends ServerConfigList<PlayerConfigEntry, WhitelistEntry> {
-    public Whitelist(File file) {
-        super(file);
+    public Whitelist(File file, ManagementListener managementListener) {
+        super(file, managementListener);
     }
 
     @Override
@@ -16,6 +17,38 @@ public class Whitelist extends ServerConfigList<PlayerConfigEntry, WhitelistEntr
 
     public boolean isAllowed(PlayerConfigEntry playerConfigEntry) {
         return this.contains(playerConfigEntry);
+    }
+
+    public boolean add(WhitelistEntry whitelistEntry) {
+        if (super.add(whitelistEntry)) {
+            if (whitelistEntry.getKey() != null) {
+                this.field_62420.onAllowlistAdded(whitelistEntry.getKey());
+            }
+
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean remove(PlayerConfigEntry playerConfigEntry) {
+        if (super.remove(playerConfigEntry)) {
+            this.field_62420.onAllowlistRemoved(playerConfigEntry);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void clear() {
+        for (WhitelistEntry whitelistEntry : this.values()) {
+            if (whitelistEntry.getKey() != null) {
+                this.field_62420.onAllowlistRemoved(whitelistEntry.getKey());
+            }
+        }
+
+        super.clear();
     }
 
     @Override

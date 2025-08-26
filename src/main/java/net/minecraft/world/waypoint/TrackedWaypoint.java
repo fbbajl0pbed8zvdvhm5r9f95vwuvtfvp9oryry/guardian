@@ -261,7 +261,7 @@ public abstract class TrackedWaypoint implements Waypoint {
         private Vec3d getSourcePos(World world, EntityTickProgress tickProgress) {
             return this.source
                 .left()
-                .map(world::method_66347)
+                .map(world::getEntity)
                 .map(entity -> entity.getBlockPos().getManhattanDistance(this.pos) > 3 ? null : entity.getCameraPosVec(tickProgress.getTickProgress(entity)))
                 .orElseGet(() -> Vec3d.ofCenter(this.pos));
         }

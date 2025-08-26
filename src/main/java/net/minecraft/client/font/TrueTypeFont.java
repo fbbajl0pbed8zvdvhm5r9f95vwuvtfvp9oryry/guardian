@@ -153,7 +153,7 @@ public class TrueTypeFont implements Font {
         TtfGlyph(final float bearingX, final float ascent, final int width, final int height, final float advance, final int glyphIndex) {
             this.width = width;
             this.height = height;
-            this.field_62081 = GlyphMetrics.empty(advance);
+            this.field_62081 = GlyphMetrics.empty(advance / TrueTypeFont.this.oversample);
             this.bearingX = bearingX / TrueTypeFont.this.oversample;
             this.ascent = ascent / TrueTypeFont.this.oversample;
             this.glyphIndex = glyphIndex;

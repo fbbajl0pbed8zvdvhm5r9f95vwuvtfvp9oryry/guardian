@@ -3,6 +3,7 @@ package net.minecraft.server.dedicated;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.ImmutableMap.Builder;
+import com.google.common.net.HostAndPort;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
@@ -34,6 +36,7 @@ import net.minecraft.server.ServerConfigHandler;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.dedicated.gui.DedicatedServerGui;
+import net.minecraft.server.dedicated.management.ManagementServer;
 import net.minecraft.server.filter.AbstractTextFilterer;
 import net.minecraft.server.filter.TextStream;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -43,6 +46,7 @@ import net.minecraft.server.rcon.RconListener;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.SystemDetails;
+import net.minecraft.util.TimeHelper;
 import net.minecraft.util.Util;
 import net.minecraft.util.logging.UncaughtExceptionHandler;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
@@ -52,6 +56,7 @@ import net.minecraft.util.profiler.ServerTickType;
 import net.minecraft.util.profiler.log.DebugSampleLog;
 import net.minecraft.util.profiler.log.DebugSampleType;
 import net.minecraft.util.profiler.log.SubscribableDebugSampleLog;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
@@ -80,6 +85,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     private SampleSubscriptionTracker subscriptionTracker;
     private final ServerLinks serverLinks;
     private final Map<String, String> codeOfConductLanguages;
+    @Nullable
+    private ManagementServer managementServer;
+    private long field_62278;
 
     public MinecraftDedicatedServer(
         Thread serverThread,
@@ -95,7 +103,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.rconCommandOutput = new RconCommandOutput(this);
         this.filterer = AbstractTextFilterer.createTextFilter(propertiesLoader.getPropertiesHandler());
         this.serverLinks = loadServerLinks(propertiesLoader);
-        if (propertiesLoader.getPropertiesHandler().field_62063) {
+        if (propertiesLoader.getPropertiesHandler().enableCodeOfConduct) {
             this.codeOfConductLanguages = loadCodeOfConductLanguages();
         } else {
             this.codeOfConductLanguages = Map.of();
@@ -139,6 +147,15 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public boolean setupServer() throws IOException {
+        int i = this.getProperties().managementServerPort;
+        if (this.getProperties().managementServerEnabled) {
+            String string = this.getProperties().managementServerHost;
+            HostAndPort hostAndPort = HostAndPort.fromParts(string, i);
+            LOGGER.info("Starting json RPC server on {}", hostAndPort);
+            this.managementServer = new ManagementServer(hostAndPort);
+            this.managementServer.listen(this);
+        }
+
         Thread thread = new Thread("Server console handler") {
             @Override
             public void run() {
@@ -174,13 +191,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             this.setServerIp(serverPropertiesHandler.serverIp);
         }
 
-        this.setPvpEnabled(serverPropertiesHandler.pvp);
-        this.setFlightEnabled(serverPropertiesHandler.allowFlight);
-        this.setMotd(serverPropertiesHandler.motd);
-        super.setPlayerIdleTimeout(serverPropertiesHandler.playerIdleTimeout.get());
-        this.setEnforceWhitelist(serverPropertiesHandler.enforceWhitelist);
-        this.saveProperties.setGameMode(serverPropertiesHandler.gameMode);
-        LOGGER.info("Default game type: {}", serverPropertiesHandler.gameMode);
+        this.saveProperties.setGameMode(serverPropertiesHandler.gameMode.get());
+        LOGGER.info("Default game type: {}", serverPropertiesHandler.gameMode.get());
         InetAddress inetAddress = null;
         if (!this.getServerIp().isEmpty()) {
             inetAddress = InetAddress.getByName(this.getServerIp());
@@ -227,8 +239,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         LOGGER.info("Preparing level \"{}\"", this.getLevelName());
         this.loadWorld();
         long m = Util.getMeasuringTimeNano() - l;
-        String string = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\"", string);
+        String string2 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
+        LOGGER.info("Done ({})! For help, type \"help\"", string2);
         if (serverPropertiesHandler.announcePlayerAchievements != null) {
             this.getGameRules().get(GameRules.ANNOUNCE_ADVANCEMENTS).set(serverPropertiesHandler.announcePlayerAchievements, this);
         }
@@ -256,12 +268,63 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             LOGGER.info("JMX monitoring enabled");
         }
 
+        this.getManagementListener().onServerStarted();
         return true;
     }
 
     @Override
-    public boolean isMonsterSpawningEnabled() {
-        return this.propertiesLoader.getPropertiesHandler().spawnMonsters && super.isMonsterSpawningEnabled();
+    public boolean isEnforceWhitelist() {
+        return this.propertiesLoader.getPropertiesHandler().enforceWhitelist.get();
+    }
+
+    @Override
+    public void setEnforceWhitelist(boolean enforceWhitelist) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.enforceWhitelist.set(this.getRegistryManager(), enforceWhitelist));
+    }
+
+    @Override
+    public boolean getUseAllowlist() {
+        return this.propertiesLoader.getPropertiesHandler().whiteList.get();
+    }
+
+    @Override
+    public void setUseAllowlist(boolean bl) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.whiteList.set(this.getRegistryManager(), bl));
+    }
+
+    @Override
+    public void tick(BooleanSupplier shouldKeepTicking) {
+        super.tick(shouldKeepTicking);
+        if (this.managementServer != null) {
+            this.managementServer.processTimeouts();
+        }
+
+        long l = Util.getMeasuringTimeMs();
+        int i = this.getStatusHeartbeatInterval();
+        if (i > 0) {
+            long m = i * TimeHelper.SECOND_IN_MILLIS;
+            if (l - this.field_62278 >= m) {
+                this.field_62278 = l;
+                this.getManagementListener().onServerStatusHeartbeat();
+            }
+        }
+    }
+
+    @Override
+    public boolean save(boolean suppressLogs, boolean flush, boolean force) {
+        this.getManagementListener().onServerSaving();
+        boolean bl = super.save(suppressLogs, flush, force);
+        this.getManagementListener().onServerSaved();
+        return bl;
+    }
+
+    @Override
+    public boolean isFlightEnabled() {
+        return this.propertiesLoader.getPropertiesHandler().allowFlight.get();
+    }
+
+    public void setAllowFlight(boolean bl) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.allowFlight.set(this.getRegistryManager(), bl));
     }
 
     @Override
@@ -269,9 +332,32 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         return this.propertiesLoader.getPropertiesHandler();
     }
 
+    public void setDifficulty(Difficulty difficulty) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.difficulty.set(this.getRegistryManager(), difficulty));
+        this.updateDifficulty();
+    }
+
     @Override
     public void updateDifficulty() {
-        this.setDifficulty(this.getProperties().difficulty, true);
+        this.setDifficulty(this.getProperties().difficulty.get(), true);
+    }
+
+    public int getViewDistance() {
+        return this.propertiesLoader.getPropertiesHandler().viewDistance.get();
+    }
+
+    public void setViewDistance(int i) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.viewDistance.set(this.getRegistryManager(), i));
+        this.getPlayerManager().setViewDistance(i);
+    }
+
+    public int getSimulationDistance() {
+        return this.propertiesLoader.getPropertiesHandler().simulationDistance.get();
+    }
+
+    public void setSimulationDistance(int i) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.simulationDistance.set(this.getRegistryManager(), i));
+        this.getPlayerManager().setSimulationDistance(i);
     }
 
     @Override
@@ -287,12 +373,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
         try (Writer writer = Files.newBufferedWriter(file)) {
             writer.write(String.format(Locale.ROOT, "sync-chunk-writes=%s%n", serverPropertiesHandler.syncChunkWrites));
-            writer.write(String.format(Locale.ROOT, "gamemode=%s%n", serverPropertiesHandler.gameMode));
-            writer.write(String.format(Locale.ROOT, "spawn-monsters=%s%n", serverPropertiesHandler.spawnMonsters));
-            writer.write(String.format(Locale.ROOT, "entity-broadcast-range-percentage=%d%n", serverPropertiesHandler.entityBroadcastRangePercentage));
+            writer.write(String.format(Locale.ROOT, "gamemode=%s%n", serverPropertiesHandler.gameMode.get()));
+            writer.write(String.format(Locale.ROOT, "entity-broadcast-range-percentage=%d%n", serverPropertiesHandler.entityBroadcastRangePercentage.get()));
             writer.write(String.format(Locale.ROOT, "max-world-size=%d%n", serverPropertiesHandler.maxWorldSize));
-            writer.write(String.format(Locale.ROOT, "view-distance=%d%n", serverPropertiesHandler.viewDistance));
-            writer.write(String.format(Locale.ROOT, "simulation-distance=%d%n", serverPropertiesHandler.simulationDistance));
+            writer.write(String.format(Locale.ROOT, "view-distance=%d%n", serverPropertiesHandler.viewDistance.get()));
+            writer.write(String.format(Locale.ROOT, "simulation-distance=%d%n", serverPropertiesHandler.simulationDistance.get()));
             writer.write(String.format(Locale.ROOT, "generate-structures=%s%n", serverPropertiesHandler.generatorOptions.shouldGenerateStructures()));
             writer.write(String.format(Locale.ROOT, "use-native=%s%n", serverPropertiesHandler.useNativeTransport));
             writer.write(String.format(Locale.ROOT, "rate-limit=%d%n", serverPropertiesHandler.rateLimit));
@@ -322,11 +407,6 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     public void tickNetworkIo() {
         super.tickNetworkIo();
         this.executeQueuedCommands();
-    }
-
-    @Override
-    public boolean isWorldAllowed(World world) {
-        return world.getRegistryKey() == World.NETHER ? this.getProperties().allowNether : true;
     }
 
     public void enqueueCommand(String command, ServerCommandSource commandSource) {
@@ -360,6 +440,15 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
+    public int getMaxPlayerCount() {
+        return this.propertiesLoader.getPropertiesHandler().maxPlayers.get();
+    }
+
+    public void setMaxPlayers(int i) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.maxPlayers.set(this.getRegistryManager(), i));
+    }
+
+    @Override
     public boolean isRemote() {
         return true;
     }
@@ -390,14 +479,12 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         return this.gui != null;
     }
 
-    @Override
-    public boolean areCommandBlocksEnabled() {
-        return this.getProperties().enableCommandBlock;
+    public int getSpawnProtectionRadius() {
+        return this.getProperties().spawnProtection.get();
     }
 
-    @Override
-    public int getSpawnProtectionRadius() {
-        return this.getProperties().spawnProtection;
+    public void setSpawnProtectionRadius(int i) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.spawnProtection.set(this.getRegistryManager(), i));
     }
 
     @Override
@@ -427,17 +514,29 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public boolean acceptsStatusQuery() {
-        return this.getProperties().enableStatus;
+        return this.getProperties().enableStatus.get();
+    }
+
+    public void setStatusReplies(boolean bl) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.enableStatus.set(this.getRegistryManager(), bl));
     }
 
     @Override
     public boolean hideOnlinePlayers() {
-        return this.getProperties().hideOnlinePlayers;
+        return this.getProperties().hideOnlinePlayers.get();
+    }
+
+    public void setHideOnlinePlayers(boolean bl) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.hideOnlinePlayers.set(this.getRegistryManager(), bl));
     }
 
     @Override
     public int getOpPermissionLevel() {
-        return this.getProperties().opPermissionLevel;
+        return this.getProperties().opPermissionLevel.get();
+    }
+
+    public void setOperatorUserPermissionLevel(int i) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.opPermissionLevel.set(this.getRegistryManager(), i));
     }
 
     @Override
@@ -446,9 +545,31 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
+    public int getPlayerIdleTimeout() {
+        return this.propertiesLoader.getPropertiesHandler().playerIdleTimeout.get();
+    }
+
+    @Override
     public void setPlayerIdleTimeout(int playerIdleTimeout) {
-        super.setPlayerIdleTimeout(playerIdleTimeout);
         this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.playerIdleTimeout.set(this.getRegistryManager(), playerIdleTimeout));
+    }
+
+    public int getStatusHeartbeatInterval() {
+        return this.propertiesLoader.getPropertiesHandler().statusHeartbeatInterval.get();
+    }
+
+    public void setStatusHeartbeatInterval(int i) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.statusHeartbeatInterval.set(this.getRegistryManager(), i));
+    }
+
+    @Override
+    public String getServerMotd() {
+        return this.propertiesLoader.getPropertiesHandler().motd.get();
+    }
+
+    @Override
+    public void setMotd(String motd) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.motd.set(this.getRegistryManager(), motd));
     }
 
     @Override
@@ -569,12 +690,9 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         return this.rconCommandOutput.asString();
     }
 
-    public void setUseWhitelist(boolean useWhitelist) {
-        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.whiteList.set(this.getRegistryManager(), useWhitelist));
-    }
-
     @Override
     public void shutdown() {
+        this.getManagementListener().onServerStopping();
         super.shutdown();
         Util.shutdownExecutors();
     }
@@ -586,7 +704,15 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public int adjustTrackingDistance(int initialDistance) {
-        return this.getProperties().entityBroadcastRangePercentage * initialDistance / 100;
+        return this.getEntityBroadcastRange() * initialDistance / 100;
+    }
+
+    public int getEntityBroadcastRange() {
+        return this.getProperties().entityBroadcastRangePercentage.get();
+    }
+
+    public void setEntityBroadcastRange(int i) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.entityBroadcastRangePercentage.set(this.getRegistryManager(), i));
     }
 
     @Override
@@ -607,7 +733,26 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     @Nullable
     @Override
     public GameMode getForcedGameMode() {
-        return this.propertiesLoader.getPropertiesHandler().forceGameMode ? this.saveProperties.getGameMode() : null;
+        return this.getForceGameMode() ? this.saveProperties.getGameMode() : null;
+    }
+
+    public boolean getForceGameMode() {
+        return this.propertiesLoader.getPropertiesHandler().forceGameMode.get();
+    }
+
+    public void setForceGameMode(boolean forceGameMode) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.forceGameMode.set(this.getRegistryManager(), forceGameMode));
+        this.method_74059(this.getForcedGameMode());
+    }
+
+    public GameMode getGameMode() {
+        return this.getProperties().gameMode.get();
+    }
+
+    public void setGameMode(GameMode gameMode) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.gameMode.set(this.getRegistryManager(), gameMode));
+        this.saveProperties.setGameMode(this.getGameMode());
+        this.method_74059(this.getForcedGameMode());
     }
 
     @Override
@@ -638,7 +783,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public boolean acceptsTransfers() {
-        return this.propertiesLoader.getPropertiesHandler().acceptsTransfers;
+        return this.propertiesLoader.getPropertiesHandler().acceptsTransfers.get();
+    }
+
+    public void setAcceptTransfers(boolean bl) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.acceptsTransfers.set(this.getRegistryManager(), bl));
     }
 
     @Override
@@ -648,7 +797,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public int getPauseWhenEmptySeconds() {
-        return this.propertiesLoader.getPropertiesHandler().pauseWhenEmptySeconds;
+        return this.propertiesLoader.getPropertiesHandler().pauseWhenEmptySeconds.get();
+    }
+
+    public void setPauseWhenEmptySeconds(int i) {
+        this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.pauseWhenEmptySeconds.set(this.getRegistryManager(), i));
     }
 
     private static ServerLinks loadServerLinks(ServerPropertiesLoader propertiesLoader) {

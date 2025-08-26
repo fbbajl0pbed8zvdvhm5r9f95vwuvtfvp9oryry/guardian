@@ -1010,7 +1010,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     }
 
     private void addPlayer(ServerPlayerEntity player) {
-        Entity entity = this.method_66347(player.getUuid());
+        Entity entity = this.getEntity(player.getUuid());
         if (entity != null) {
             LOGGER.warn("Force-added player with duplicate UUID {}", player.getUuid());
             entity.detach();
@@ -1414,15 +1414,15 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     @Nullable
     @Override
-    public Entity method_73284(UUID uUID) {
-        Entity entity = this.method_66347(uUID);
+    public Entity getEntityAnyDimension(UUID uuid) {
+        Entity entity = this.getEntity(uuid);
         if (entity != null) {
             return entity;
         }
 
         for (ServerWorld serverWorld : this.getServer().getWorlds()) {
             if (serverWorld != this) {
-                Entity entity2 = serverWorld.method_66347(uUID);
+                Entity entity2 = serverWorld.getEntity(uuid);
                 if (entity2 != null) {
                     return entity2;
                 }
@@ -1434,8 +1434,8 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     @Nullable
     @Override
-    public PlayerEntity method_73285(UUID uUID) {
-        return this.getServer().getPlayerManager().getPlayer(uUID);
+    public PlayerEntity getPlayerAnyDimension(UUID uuid) {
+        return this.getServer().getPlayerManager().getPlayer(uuid);
     }
 
     @Deprecated

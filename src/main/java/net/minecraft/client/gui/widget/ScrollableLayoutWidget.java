@@ -115,7 +115,7 @@ public class ScrollableLayoutWidget implements LayoutWidget {
             }
 
             context.disableScissor();
-            this.drawScrollbar(context);
+            this.drawScrollbar(context, mouseX, mouseY);
         }
 
         @Override

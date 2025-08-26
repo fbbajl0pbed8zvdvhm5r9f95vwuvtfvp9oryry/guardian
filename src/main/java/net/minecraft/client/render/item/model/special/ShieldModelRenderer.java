@@ -70,11 +70,21 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
                 Objects.requireNonNullElse(dyeColor, DyeColor.WHITE),
                 bannerPatternsComponent,
                 bl,
-                false
+                false,
+                null
             );
         } else {
             orderedRenderCommandQueue.submitModelPart(
-                this.model.getPlate(), matrixStack, this.model.getLayer(spriteIdentifier.getAtlasId()), i, j, this.spriteHolder.getSprite(spriteIdentifier)
+                this.model.getPlate(),
+                matrixStack,
+                this.model.getLayer(spriteIdentifier.getAtlasId()),
+                i,
+                j,
+                this.spriteHolder.getSprite(spriteIdentifier),
+                false,
+                bl,
+                -1,
+                null
             );
         }
 

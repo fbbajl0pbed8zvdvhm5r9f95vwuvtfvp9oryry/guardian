@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
@@ -26,6 +27,9 @@ public class PressableTextWidget extends ButtonWidget {
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         Text text = this.isSelected() ? this.hoverText : this.text;
         context.drawTextWithShadow(this.textRenderer, text, this.getX(), this.getY(), 16777215 | MathHelper.ceil(this.alpha * 255.0F) << 24);
+        if (this.isHovered()) {
+            context.setCursor(StandardCursors.POINTING_HAND);
+        }
     }
 }
 

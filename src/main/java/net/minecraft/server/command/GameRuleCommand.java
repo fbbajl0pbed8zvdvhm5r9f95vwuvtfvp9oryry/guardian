@@ -31,6 +31,7 @@ public class GameRuleCommand {
         ServerCommandSource serverCommandSource = context.getSource();
         T rule = serverCommandSource.getServer().getGameRules().get(key);
         rule.set(context, "value");
+        serverCommandSource.getServer().onGameRuleUpdated(key.getName(), rule);
         serverCommandSource.sendFeedback(() -> Text.translatable("commands.gamerule.set", key.getName(), rule.toString()), true);
         return rule.getCommandResult();
     }

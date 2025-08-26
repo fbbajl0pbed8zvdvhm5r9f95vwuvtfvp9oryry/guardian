@@ -11,7 +11,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
-import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.LanServerQueryManager;
 import net.minecraft.client.network.MultiplayerServerListPinger;
@@ -70,15 +69,18 @@ public class MultiplayerScreen extends Screen {
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         DirectionalLayoutWidget directionalLayoutWidget2 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(4));
         DirectionalLayoutWidget directionalLayoutWidget3 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(4));
-        this.buttonJoin = directionalLayoutWidget2.add(
-            ButtonWidget.builder(Text.translatable("selectServer.select"), button -> this.connect()).width(100).build()
-        );
+        this.buttonJoin = directionalLayoutWidget2.add(ButtonWidget.builder(Text.translatable("selectServer.select"), button -> {
+            MultiplayerServerListWidget.Entry entry = this.serverListWidget.getSelectedOrNull();
+            if (entry != null) {
+                entry.method_74043();
+            }
+        }).width(100).build());
         directionalLayoutWidget2.add(ButtonWidget.builder(Text.translatable("selectServer.direct"), button -> {
             this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "", ServerInfo.ServerType.OTHER);
             this.client.setScreen(new DirectConnectScreen(this, this::directConnect, this.selectedEntry));
         }).width(100).build());
         directionalLayoutWidget2.add(ButtonWidget.builder(Text.translatable("selectServer.add"), button -> {
-            this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "", ServerInfo.ServerType.OTHER);
+            this.selectedEntry = new ServerInfo("", "", ServerInfo.ServerType.OTHER);
             this.client.setScreen(new AddServerScreen(this, this::addEntry, this.selectedEntry));
         }).width(100).build());
         this.buttonEdit = directionalLayoutWidget3.add(ButtonWidget.builder(Text.translatable("selectServer.edit"), button -> {
@@ -217,25 +219,12 @@ public class MultiplayerScreen extends Screen {
         } else if (keyCode == GLFW.GLFW_KEY_F5) {
             this.refresh();
             return true;
-        } else if (this.serverListWidget.getSelectedOrNull() != null && KeyCodes.isToggle(keyCode)) {
-            this.connect();
-            return true;
         } else {
             return false;
         }
     }
 
-    public void connect() {
-        MultiplayerServerListWidget.Entry entry = this.serverListWidget.getSelectedOrNull();
-        if (entry instanceof MultiplayerServerListWidget.ServerEntry) {
-            this.connect(((MultiplayerServerListWidget.ServerEntry)entry).getServer());
-        } else if (entry instanceof MultiplayerServerListWidget.LanServerEntry) {
-            LanServerInfo lanServerInfo = ((MultiplayerServerListWidget.LanServerEntry)entry).getLanServerEntry();
-            this.connect(new ServerInfo(lanServerInfo.getMotd(), lanServerInfo.getAddressPort(), ServerInfo.ServerType.LAN));
-        }
-    }
-
-    private void connect(ServerInfo entry) {
+    public void connect(ServerInfo entry) {
         ConnectScreen.connect(this, this.client, ServerAddress.parse(entry.address), entry, false, null);
     }
 

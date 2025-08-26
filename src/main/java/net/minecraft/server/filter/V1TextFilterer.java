@@ -73,8 +73,8 @@ public class V1TextFilterer extends AbstractTextFilterer {
 
         AbstractTextFilterer.MessageEncoder messageEncoder = (profile, message) -> {
             JsonObject jsonObjectx = new JsonObject();
-            jsonObjectx.addProperty("userId", profile.getId().toString());
-            jsonObjectx.addProperty("userDisplayName", profile.getName());
+            jsonObjectx.addProperty("userId", profile.id().toString());
+            jsonObjectx.addProperty("userDisplayName", profile.name());
             jsonObjectx.addProperty("server", string3);
             jsonObjectx.addProperty("room", string6);
             jsonObjectx.addProperty("area", "JavaChatRealms");

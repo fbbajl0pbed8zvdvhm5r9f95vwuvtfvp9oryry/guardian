@@ -57,7 +57,7 @@ public interface ScoreHolder {
     }
 
     static ScoreHolder fromProfile(GameProfile gameProfile) {
-        final String string = gameProfile.getName();
+        final String string = gameProfile.name();
         return new ScoreHolder() {
             @Override
             public String getNameForScoreboard() {

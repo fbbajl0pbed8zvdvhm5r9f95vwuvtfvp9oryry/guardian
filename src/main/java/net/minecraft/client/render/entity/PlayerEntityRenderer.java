@@ -216,7 +216,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         playerEntityRenderState.leftShoulderParrotVariant = getShoulderParrotVariant(abstractClientPlayerEntity, true);
         playerEntityRenderState.rightShoulderParrotVariant = getShoulderParrotVariant(abstractClientPlayerEntity, false);
         playerEntityRenderState.id = abstractClientPlayerEntity.getId();
-        playerEntityRenderState.name = abstractClientPlayerEntity.getGameProfile().getName();
+        playerEntityRenderState.name = abstractClientPlayerEntity.getGameProfile().name();
         playerEntityRenderState.spyglassState.clear();
         if (playerEntityRenderState.isUsingItem) {
             ItemStack itemStack = abstractClientPlayerEntity.getStackInHand(playerEntityRenderState.activeHand);

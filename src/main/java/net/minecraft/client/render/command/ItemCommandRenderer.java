@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OutlineVertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 
@@ -37,7 +38,7 @@ public class ItemCommandRenderer {
                     itemCommand.tintLayers(),
                     itemCommand.quads(),
                     itemCommand.renderLayer(),
-                    itemCommand.glintType()
+                    ItemRenderState.Glint.NONE
                 );
             }
 

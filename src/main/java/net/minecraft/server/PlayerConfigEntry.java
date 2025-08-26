@@ -2,13 +2,27 @@ package net.minecraft.server;
 
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.yggdrasil.response.NameAndId;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.util.Uuids;
 
 public record PlayerConfigEntry(UUID id, String name) {
+    public static final Codec<PlayerConfigEntry> field_62419 = RecordCodecBuilder.create(
+        instance -> instance.group(
+                Uuids.STRING_CODEC.fieldOf("id").forGetter(PlayerConfigEntry::id), Codec.STRING.fieldOf("name").forGetter(PlayerConfigEntry::name)
+            )
+            .apply(instance, PlayerConfigEntry::new)
+    );
+
     public PlayerConfigEntry(GameProfile profile) {
-        this(profile.getId(), profile.getName());
+        this(profile.id(), profile.name());
+    }
+
+    public PlayerConfigEntry(NameAndId nameAndId) {
+        this(nameAndId.id(), nameAndId.name());
     }
 
     @Nullable

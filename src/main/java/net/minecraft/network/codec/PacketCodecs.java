@@ -1,5 +1,7 @@
 package net.minecraft.network.codec;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.ImmutableMultimap.Builder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -42,7 +44,6 @@ import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.LenientJsonParser;
-import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.collection.IndexedIterable;
 import net.minecraft.util.math.ColorHelper;
@@ -345,17 +346,17 @@ public interface PacketCodecs {
 
         public PropertyMap decode(ByteBuf byteBuf) {
             int i = PacketCodecs.readCollectionSize(byteBuf, 16);
-            PropertyMap propertyMap = new PropertyMap();
+            Builder<String, Property> builder = ImmutableMultimap.builder();
 
             for (int j = 0; j < i; j++) {
                 String string = StringEncoding.decode(byteBuf, 64);
                 String string2 = StringEncoding.decode(byteBuf, 32767);
                 String string3 = PacketByteBuf.readNullable(byteBuf, bufx -> StringEncoding.decode(bufx, 1024));
                 Property property = new Property(string, string2, string3);
-                propertyMap.put(property.name(), property);
+                builder.put(property.name(), property);
             }
 
-            return propertyMap;
+            return new PropertyMap(builder.build());
         }
 
         public void encode(ByteBuf byteBuf, PropertyMap propertyMap) {
@@ -370,7 +371,7 @@ public interface PacketCodecs {
     };
     PacketCodec<ByteBuf, String> PLAYER_NAME = string(16);
     PacketCodec<ByteBuf, GameProfile> GAME_PROFILE = PacketCodec.tuple(
-        Uuids.PACKET_CODEC, GameProfile::getId, PLAYER_NAME, GameProfile::getName, PROPERTY_MAP, GameProfile::getProperties, Util::createGameProfile
+        Uuids.PACKET_CODEC, GameProfile::id, PLAYER_NAME, GameProfile::name, PROPERTY_MAP, GameProfile::properties, GameProfile::new
     );
     PacketCodec<ByteBuf, Integer> RGB = new PacketCodec<ByteBuf, Integer>() {
         public Integer decode(ByteBuf byteBuf) {

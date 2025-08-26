@@ -226,11 +226,10 @@ public class CarvedPumpkinBlock extends HorizontalFacingBlock {
         CachedBlockPosition cachedBlockPosition = patternResult.translate(0, 1, 0);
         CachedBlockPosition cachedBlockPosition2 = patternResult.translate(0, 0, 0);
         Direction direction = cachedBlockPosition2.getBlockState().get(FACING);
-        world.setBlockState(
-            cachedBlockPosition.getBlockPos(),
-            CopperChestBlock.fromCopperBlock(cachedBlockPosition.getBlockState().getBlock()).getDefaultState().with(CopperChestBlock.FACING, direction),
-            Block.NOTIFY_LISTENERS
+        BlockState blockState = CopperChestBlock.fromCopperBlock(
+            cachedBlockPosition.getBlockState().getBlock(), direction, world, cachedBlockPosition.getBlockPos()
         );
+        world.setBlockState(cachedBlockPosition.getBlockPos(), blockState, Block.NOTIFY_LISTENERS);
     }
 }
 

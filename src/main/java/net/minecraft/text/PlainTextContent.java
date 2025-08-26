@@ -9,7 +9,6 @@ public interface PlainTextContent extends TextContent {
     MapCodec<PlainTextContent> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(Codec.STRING.fieldOf("text").forGetter(PlainTextContent::string)).apply(instance, PlainTextContent::of)
     );
-    TextContent.Type<PlainTextContent> TYPE = new TextContent.Type<>(CODEC, "text");
     PlainTextContent EMPTY = new PlainTextContent() {
         @Override
         public String toString() {
@@ -29,8 +28,8 @@ public interface PlainTextContent extends TextContent {
     String string();
 
     @Override
-    default TextContent.Type<?> getType() {
-        return TYPE;
+    default MapCodec<PlainTextContent> getCodec() {
+        return CODEC;
     }
 
     record Literal(String string) implements PlainTextContent {

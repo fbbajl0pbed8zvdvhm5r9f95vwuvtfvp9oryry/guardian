@@ -745,7 +745,7 @@ public class CreateWorldScreen extends Screen {
         private static final Text MAP_FEATURES_INFO_TEXT = Text.translatable("selectWorld.mapFeatures.info");
         private static final Text BONUS_ITEMS_TEXT = Text.translatable("selectWorld.bonusItems");
         private static final Text ENTER_SEED_TEXT = Text.translatable("selectWorld.enterSeed");
-        static final Text SEED_INFO_TEXT = Text.translatable("selectWorld.seedInfo").formatted(Formatting.DARK_GRAY);
+        static final Text SEED_INFO_TEXT = Text.translatable("selectWorld.seedInfo");
         private static final int field_42190 = 310;
         private final TextFieldWidget seedField;
         private final ButtonWidget customizeButton;

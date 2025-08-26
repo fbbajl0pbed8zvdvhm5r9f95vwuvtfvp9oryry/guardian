@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.navigation.GuiNavigationType;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
@@ -30,6 +31,7 @@ public abstract class SliderWidget extends ClickableWidget {
     private static final int field_41789 = 4;
     protected double value;
     private boolean sliderFocused;
+    private boolean field_62464;
 
     public SliderWidget(int x, int y, int width, int height, Text text, double value) {
         super(x, y, width, height, text);
@@ -82,10 +84,14 @@ public abstract class SliderWidget extends ClickableWidget {
         );
         int i = ColorHelper.withAlpha(this.alpha, this.active ? Colors.WHITE : Colors.LIGHT_GRAY);
         this.drawScrollableText(context, minecraftClient.textRenderer, 2, i);
+        if (this.isHovered()) {
+            context.setCursor(this.field_62464 ? StandardCursors.RESIZE_EW : StandardCursors.POINTING_HAND);
+        }
     }
 
     @Override
     public void onClick(double mouseX, double mouseY, boolean bl) {
+        this.field_62464 = this.active;
         this.setValueFromMouse(mouseX);
     }
 
@@ -158,6 +164,7 @@ public abstract class SliderWidget extends ClickableWidget {
 
     @Override
     public void onRelease(double mouseX, double mouseY) {
+        this.field_62464 = false;
         super.playDownSound(MinecraftClient.getInstance().getSoundManager());
     }
 

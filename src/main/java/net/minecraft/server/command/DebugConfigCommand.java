@@ -73,7 +73,7 @@ public class DebugConfigCommand {
 
         for (ClientConnection clientConnection : server.getNetworkIo().getConnections()) {
             if (clientConnection.getPacketListener() instanceof ServerConfigurationNetworkHandler serverConfigurationNetworkHandler) {
-                set.add(serverConfigurationNetworkHandler.getDebugProfile().getId().toString());
+                set.add(serverConfigurationNetworkHandler.getDebugProfile().id().toString());
             }
         }
 
@@ -83,7 +83,7 @@ public class DebugConfigCommand {
     private static int executeConfig(ServerCommandSource source, ServerPlayerEntity player) {
         GameProfile gameProfile = player.getGameProfile();
         player.networkHandler.reconfigure();
-        source.sendFeedback(() -> Text.literal("Switched player " + gameProfile.getName() + "(" + gameProfile.getId() + ") to config mode"), false);
+        source.sendFeedback(() -> Text.literal("Switched player " + gameProfile.name() + "(" + gameProfile.id() + ") to config mode"), false);
         return 1;
     }
 
@@ -91,7 +91,7 @@ public class DebugConfigCommand {
     private static ServerConfigurationNetworkHandler findConfigurationNetworkHandler(MinecraftServer server, UUID uuid) {
         for (ClientConnection clientConnection : server.getNetworkIo().getConnections()) {
             if (clientConnection.getPacketListener() instanceof ServerConfigurationNetworkHandler serverConfigurationNetworkHandler
-                && serverConfigurationNetworkHandler.getDebugProfile().getId().equals(uuid)) {
+                && serverConfigurationNetworkHandler.getDebugProfile().id().equals(uuid)) {
                 return serverConfigurationNetworkHandler;
             }
         }

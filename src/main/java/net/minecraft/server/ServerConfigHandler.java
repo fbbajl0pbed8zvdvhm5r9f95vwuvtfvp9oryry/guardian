@@ -3,7 +3,6 @@ package net.minecraft.server;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
-import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.ProfileLookupCallback;
 import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
 import com.mojang.logging.LogUtils;
@@ -11,6 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
+import net.minecraft.server.dedicated.management.listener.BlankManagementListener;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.WorldSavePath;
@@ -52,13 +53,13 @@ public class ServerConfigHandler {
             server.getApiServices().profileRepository().findProfilesByNames(strings, callback);
         } else {
             for (String string : strings) {
-                callback.onProfileLookupSucceeded(Uuids.getOfflinePlayerProfile(string));
+                callback.onProfileLookupSucceeded(string, Uuids.getOfflinePlayerUuid(string));
             }
         }
     }
 
     public static boolean convertBannedPlayers(final MinecraftServer server) {
-        final BannedPlayerList bannedPlayerList = new BannedPlayerList(PlayerManager.BANNED_PLAYERS_FILE);
+        final BannedPlayerList bannedPlayerList = new BannedPlayerList(PlayerManager.BANNED_PLAYERS_FILE, new BlankManagementListener());
         if (BANNED_PLAYERS_FILE.exists() && BANNED_PLAYERS_FILE.isFile()) {
             if (bannedPlayerList.getFile().exists()) {
                 try {
@@ -73,19 +74,20 @@ public class ServerConfigHandler {
                 processSimpleListFile(BANNED_PLAYERS_FILE, map);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile profile) {
-                        server.getApiServices().nameToIdCache().add(profile);
-                        String[] strings = map.get(profile.getName().toLowerCase(Locale.ROOT));
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        PlayerConfigEntry playerConfigEntry = new PlayerConfigEntry(uUID, string);
+                        server.getApiServices().nameToIdCache().add(playerConfigEntry);
+                        String[] strings = map.get(playerConfigEntry.name().toLowerCase(Locale.ROOT));
                         if (strings == null) {
-                            ServerConfigHandler.LOGGER.warn("Could not convert user banlist entry for {}", profile.getName());
+                            ServerConfigHandler.LOGGER.warn("Could not convert user banlist entry for {}", playerConfigEntry.name());
                             throw new ServerConfigHandler.ServerConfigException("Profile not in the conversionlist");
                         }
 
                         Date date = strings.length > 1 ? ServerConfigHandler.parseDate(strings[1], null) : null;
-                        String string = strings.length > 2 ? strings[2] : null;
+                        String string2 = strings.length > 2 ? strings[2] : null;
                         Date date2 = strings.length > 3 ? ServerConfigHandler.parseDate(strings[3], null) : null;
-                        String string2 = strings.length > 4 ? strings[4] : null;
-                        bannedPlayerList.add(new BannedPlayerEntry(new PlayerConfigEntry(profile), date, string, date2, string2));
+                        String string3 = strings.length > 4 ? strings[4] : null;
+                        bannedPlayerList.add(new BannedPlayerEntry(playerConfigEntry, date, string2, date2, string3));
                     }
 
                     @Override
@@ -113,7 +115,7 @@ public class ServerConfigHandler {
     }
 
     public static boolean convertBannedIps(MinecraftServer server) {
-        BannedIpList bannedIpList = new BannedIpList(PlayerManager.BANNED_IPS_FILE);
+        BannedIpList bannedIpList = new BannedIpList(PlayerManager.BANNED_IPS_FILE, new BlankManagementListener());
         if (BANNED_IPS_FILE.exists() && BANNED_IPS_FILE.isFile()) {
             if (bannedIpList.getFile().exists()) {
                 try {
@@ -149,7 +151,7 @@ public class ServerConfigHandler {
     }
 
     public static boolean convertOperators(final MinecraftServer server) {
-        final OperatorList operatorList = new OperatorList(PlayerManager.OPERATORS_FILE);
+        final OperatorList operatorList = new OperatorList(PlayerManager.OPERATORS_FILE, new BlankManagementListener());
         if (OPERATORS_FILE.exists() && OPERATORS_FILE.isFile()) {
             if (operatorList.getFile().exists()) {
                 try {
@@ -163,9 +165,10 @@ public class ServerConfigHandler {
                 List<String> list = Files.readLines(OPERATORS_FILE, StandardCharsets.UTF_8);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile profile) {
-                        server.getApiServices().nameToIdCache().add(profile);
-                        operatorList.add(new OperatorEntry(new PlayerConfigEntry(profile), server.getOpPermissionLevel(), false));
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        PlayerConfigEntry playerConfigEntry = new PlayerConfigEntry(uUID, string);
+                        server.getApiServices().nameToIdCache().add(playerConfigEntry);
+                        operatorList.add(new OperatorEntry(playerConfigEntry, server.getOpPermissionLevel(), false));
                     }
 
                     @Override
@@ -193,7 +196,7 @@ public class ServerConfigHandler {
     }
 
     public static boolean convertWhitelist(final MinecraftServer server) {
-        final Whitelist whitelist = new Whitelist(PlayerManager.WHITELIST_FILE);
+        final Whitelist whitelist = new Whitelist(PlayerManager.WHITELIST_FILE, new BlankManagementListener());
         if (WHITE_LIST_FILE.exists() && WHITE_LIST_FILE.isFile()) {
             if (whitelist.getFile().exists()) {
                 try {
@@ -207,9 +210,10 @@ public class ServerConfigHandler {
                 List<String> list = Files.readLines(WHITE_LIST_FILE, StandardCharsets.UTF_8);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile profile) {
-                        server.getApiServices().nameToIdCache().add(profile);
-                        whitelist.add(new WhitelistEntry(new PlayerConfigEntry(profile)));
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        PlayerConfigEntry playerConfigEntry = new PlayerConfigEntry(uUID, string);
+                        server.getApiServices().nameToIdCache().add(playerConfigEntry);
+                        whitelist.add(new WhitelistEntry(playerConfigEntry));
                     }
 
                     @Override
@@ -243,12 +247,13 @@ public class ServerConfigHandler {
             if (optional.isPresent()) {
                 return optional.get();
             } else if (!server.isSingleplayer() && server.isOnlineMode()) {
-                final List<GameProfile> list = Lists.newArrayList();
+                final List<PlayerConfigEntry> list = new ArrayList<>();
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile profile) {
-                        server.getApiServices().nameToIdCache().add(profile);
-                        list.add(profile);
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        PlayerConfigEntry playerConfigEntry = new PlayerConfigEntry(uUID, string);
+                        server.getApiServices().nameToIdCache().add(playerConfigEntry);
+                        list.add(playerConfigEntry);
                     }
 
                     @Override
@@ -257,7 +262,7 @@ public class ServerConfigHandler {
                     }
                 };
                 lookupProfile(server, Lists.newArrayList(name), profileLookupCallback);
-                return !list.isEmpty() ? list.get(0).getId() : null;
+                return !list.isEmpty() ? list.getFirst().id() : null;
             } else {
                 return Uuids.getOfflinePlayerUuid(name);
             }
@@ -292,10 +297,10 @@ public class ServerConfigHandler {
                 final String[] strings = list.toArray(new String[list.size()]);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.getApiServices().nameToIdCache().add(gameProfile);
-                        UUID uUID = gameProfile.getId();
-                        this.convertPlayerFile(file2, this.getPlayerFileName(gameProfile.getName()), uUID.toString());
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        PlayerConfigEntry playerConfigEntry = new PlayerConfigEntry(uUID, string);
+                        minecraftServer.getApiServices().nameToIdCache().add(playerConfigEntry);
+                        this.convertPlayerFile(file2, this.getPlayerFileName(string), uUID.toString());
                     }
 
                     @Override

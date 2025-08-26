@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -13,7 +12,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
-import net.minecraft.util.Uuids;
 
 /**
  * Represents metadata sent to the client. This describes the server's message of the day, online players and the protocol version.
@@ -53,18 +51,12 @@ public record ServerMetadata(
         }, iconBytes -> "data:image/png;base64," + new String(Base64.getEncoder().encode(iconBytes.iconBytes), StandardCharsets.UTF_8));
     }
 
-    public record Players(int max, int online, List<GameProfile> sample) {
-        private static final Codec<GameProfile> GAME_PROFILE_CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Uuids.STRING_CODEC.fieldOf("id").forGetter(GameProfile::getId), Codec.STRING.fieldOf("name").forGetter(GameProfile::getName)
-                )
-                .apply(instance, GameProfile::new)
-        );
+    public record Players(int max, int online, List<PlayerConfigEntry> sample) {
         public static final Codec<ServerMetadata.Players> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.INT.fieldOf("max").forGetter(ServerMetadata.Players::max),
                     Codec.INT.fieldOf("online").forGetter(ServerMetadata.Players::online),
-                    GAME_PROFILE_CODEC.listOf().lenientOptionalFieldOf("sample", List.of()).forGetter(ServerMetadata.Players::sample)
+                    PlayerConfigEntry.field_62419.listOf().lenientOptionalFieldOf("sample", List.of()).forGetter(ServerMetadata.Players::sample)
                 )
                 .apply(instance, ServerMetadata.Players::new)
         );

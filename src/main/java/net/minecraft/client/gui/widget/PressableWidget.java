@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.input.KeyCodes;
 import net.minecraft.text.Text;
@@ -44,6 +45,9 @@ public abstract class PressableWidget extends ClickableWidget {
         );
         int i = ColorHelper.withAlpha(this.alpha, this.active ? Colors.WHITE : Colors.LIGHT_GRAY);
         this.drawMessage(context, minecraftClient.textRenderer, i);
+        if (this.isHovered()) {
+            context.setCursor(this.isInteractable() ? StandardCursors.POINTING_HAND : StandardCursors.NOT_ALLOWED);
+        }
     }
 
     public void drawMessage(DrawContext context, TextRenderer textRenderer, int color) {

@@ -43,7 +43,7 @@ public class DeOpCommand {
             throw ALREADY_DEOPPED_EXCEPTION.create();
         }
 
-        source.getServer().kickNonWhitelistedPlayers(source);
+        source.getServer().kickNonWhitelistedPlayers();
         return i;
     }
 }

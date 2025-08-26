@@ -105,7 +105,7 @@ public abstract class ServerCommonNetworkHandler implements ServerCommonPacketLi
     public void onResourcePackStatus(ResourcePackStatusC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.server);
         if (packet.status() == ResourcePackStatusC2SPacket.Status.DECLINED && this.server.requireResourcePack()) {
-            LOGGER.info("Disconnecting {} due to resource pack {} rejection", this.getProfile().getName(), packet.id());
+            LOGGER.info("Disconnecting {} due to resource pack {} rejection", this.getProfile().name(), packet.id());
             this.disconnect(Text.translatable("multiplayer.requiredTexturePrompt.disconnect"));
         }
     }

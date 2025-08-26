@@ -87,7 +87,7 @@ public class ModelCommandRenderer {
             );
         }
 
-        if (model.crumblingOverlay() != null && renderLayer.hasCrumbling() && model.crumblingOverlay().progress() != 0) {
+        if (model.crumblingOverlay() != null && renderLayer.hasCrumbling()) {
             VertexConsumer vertexConsumer4 = new OverlayVertexConsumer(
                 crumblingOverlayVertexConsumers.getBuffer(ModelBaker.BLOCK_DESTRUCTION_RENDER_LAYERS.get(model.crumblingOverlay().progress())),
                 model.crumblingOverlay().cameraMatricesEntry(),

@@ -4,11 +4,15 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.TextRenderLayerSet;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
 import net.minecraft.client.util.DefaultSkinHelper;
@@ -19,44 +23,54 @@ import net.minecraft.server.GameProfileResolver;
 @Environment(EnvType.CLIENT)
 public class PlayerSkinCache {
     public static final RenderLayer DEFAULT_RENDER_LAYER = getRenderLayer(DefaultSkinHelper.getSteve());
-    private final LoadingCache<ProfileComponent, CompletableFuture<PlayerSkinCache.Entry>> fetchingCache = CacheBuilder.newBuilder()
-        .expireAfterAccess(Duration.ofMinutes(5L))
+    public static final Duration field_62478 = Duration.ofMinutes(5L);
+    private final LoadingCache<ProfileComponent, CompletableFuture<Optional<PlayerSkinCache.Entry>>> fetchingCache = CacheBuilder.newBuilder()
+        .expireAfterAccess(field_62478)
         .build(
-            new CacheLoader<ProfileComponent, CompletableFuture<PlayerSkinCache.Entry>>() {
-                public CompletableFuture<PlayerSkinCache.Entry> load(ProfileComponent profileComponent) {
+            new CacheLoader<ProfileComponent, CompletableFuture<Optional<PlayerSkinCache.Entry>>>() {
+                public CompletableFuture<Optional<PlayerSkinCache.Entry>> load(ProfileComponent profileComponent) {
                     return profileComponent.resolve(PlayerSkinCache.this.gameProfileResolver)
                         .thenCompose(
-                            profile -> PlayerSkinCache.this.playerSkinProvider
-                                .fetchSkinTextures(profile)
-                                .thenApply(
-                                    optionalSkinTextures -> optionalSkinTextures.<PlayerSkinCache.Entry>map(
-                                            skinTextures -> new PlayerSkinCache.Entry(profile, skinTextures)
-                                        )
-                                        .orElse(null)
-                                )
+                            gameProfile -> PlayerSkinCache.this.playerSkinProvider
+                                .fetchSkinTextures(gameProfile)
+                                .thenApply(optional -> optional.map(skinTextures -> PlayerSkinCache.this.new Entry(gameProfile, skinTextures)))
                         );
                 }
             }
         );
     private final LoadingCache<ProfileComponent, PlayerSkinCache.Entry> immediateCache = CacheBuilder.newBuilder()
-        .expireAfterAccess(Duration.ofMinutes(5L))
+        .expireAfterAccess(field_62478)
         .build(new CacheLoader<ProfileComponent, PlayerSkinCache.Entry>() {
             public PlayerSkinCache.Entry load(ProfileComponent profileComponent) {
                 GameProfile gameProfile = profileComponent.getGameProfile();
-                return new PlayerSkinCache.Entry(gameProfile, DefaultSkinHelper.getSkinTextures(gameProfile));
+                return PlayerSkinCache.this.new Entry(gameProfile, DefaultSkinHelper.getSkinTextures(gameProfile));
             }
         });
+    final TextureManager field_62479;
     final PlayerSkinProvider playerSkinProvider;
     final GameProfileResolver gameProfileResolver;
 
-    public PlayerSkinCache(PlayerSkinProvider playerSkinProvider, GameProfileResolver gameProfileResolver) {
+    public PlayerSkinCache(TextureManager textureManager, PlayerSkinProvider playerSkinProvider, GameProfileResolver gameProfileResolver) {
+        this.field_62479 = textureManager;
         this.playerSkinProvider = playerSkinProvider;
         this.gameProfileResolver = gameProfileResolver;
     }
 
     public PlayerSkinCache.Entry get(ProfileComponent profile) {
-        PlayerSkinCache.Entry entry = this.fetchingCache.getUnchecked(profile).getNow(null);
+        PlayerSkinCache.Entry entry = this.fetchingCache.getUnchecked(profile).getNow(Optional.empty()).orElse(null);
         return entry != null ? entry : this.immediateCache.getUnchecked(profile);
+    }
+
+    public Supplier<PlayerSkinCache.Entry> method_74050(ProfileComponent profileComponent) {
+        PlayerSkinCache.Entry entry = this.immediateCache.getUnchecked(profileComponent);
+        CompletableFuture<Optional<PlayerSkinCache.Entry>> completableFuture = this.fetchingCache.getUnchecked(profileComponent);
+        Optional<PlayerSkinCache.Entry> optional = completableFuture.getNow(null);
+        if (optional != null) {
+            PlayerSkinCache.Entry entry2 = optional.orElse(entry);
+            return () -> entry2;
+        } else {
+            return () -> completableFuture.getNow(Optional.empty()).orElse(entry);
+        }
     }
 
     static RenderLayer getRenderLayer(SkinTextures skinTextures) {
@@ -64,15 +78,19 @@ public class PlayerSkinCache {
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class Entry {
+    public final class Entry {
         private final GameProfile profile;
         private final SkinTextures textures;
         @Nullable
         private RenderLayer renderLayer;
+        @Nullable
+        private GpuTextureView field_62482;
+        @Nullable
+        private TextRenderLayerSet field_62483;
 
-        public Entry(GameProfile profile, SkinTextures textures) {
-            this.profile = profile;
-            this.textures = textures;
+        public Entry(final GameProfile gameProfile, final SkinTextures skinTextures) {
+            this.profile = gameProfile;
+            this.textures = skinTextures;
         }
 
         public GameProfile getProfile() {
@@ -89,6 +107,22 @@ public class PlayerSkinCache {
             }
 
             return this.renderLayer;
+        }
+
+        public GpuTextureView method_74051() {
+            if (this.field_62482 == null) {
+                this.field_62482 = PlayerSkinCache.this.field_62479.getTexture(this.textures.texture()).getGlTextureView();
+            }
+
+            return this.field_62482;
+        }
+
+        public TextRenderLayerSet method_74052() {
+            if (this.field_62483 == null) {
+                this.field_62483 = TextRenderLayerSet.of(this.textures.texture());
+            }
+
+            return this.field_62483;
         }
 
         @Override
