@@ -3,7 +3,6 @@ package net.minecraft.server.players;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
-import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.ProfileLookupCallback;
 import com.mojang.authlib.yggdrasil.ProfileNotFoundException;
 import com.mojang.logging.LogUtils;
@@ -11,6 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -22,6 +22,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.server.notifications.EmptyNotificationService;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
@@ -53,13 +54,13 @@ public class OldUsersConverter {
             minecraftServer.services().profileRepository().findProfilesByNames(strings, profileLookupCallback);
         } else {
             for (String string : strings) {
-                profileLookupCallback.onProfileLookupSucceeded(UUIDUtil.createOfflineProfile(string));
+                profileLookupCallback.onProfileLookupSucceeded(string, UUIDUtil.createOfflinePlayerUUID(string));
             }
         }
     }
 
     public static boolean convertUserBanlist(final MinecraftServer minecraftServer) {
-        final UserBanList userBanList = new UserBanList(PlayerList.USERBANLIST_FILE);
+        final UserBanList userBanList = new UserBanList(PlayerList.USERBANLIST_FILE, new EmptyNotificationService());
         if (OLD_USERBANLIST.exists() && OLD_USERBANLIST.isFile()) {
             if (userBanList.getFile().exists()) {
                 try {
@@ -74,19 +75,20 @@ public class OldUsersConverter {
                 readOldListFormat(OLD_USERBANLIST, map);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.services().nameToIdCache().add(gameProfile);
-                        String[] strings = map.get(gameProfile.getName().toLowerCase(Locale.ROOT));
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        NameAndId nameAndId = new NameAndId(uUID, string);
+                        minecraftServer.services().nameToIdCache().add(nameAndId);
+                        String[] strings = map.get(nameAndId.name().toLowerCase(Locale.ROOT));
                         if (strings == null) {
-                            OldUsersConverter.LOGGER.warn("Could not convert user banlist entry for {}", gameProfile.getName());
+                            OldUsersConverter.LOGGER.warn("Could not convert user banlist entry for {}", nameAndId.name());
                             throw new OldUsersConverter.ConversionError("Profile not in the conversionlist");
                         }
 
                         Date date = strings.length > 1 ? OldUsersConverter.parseDate(strings[1], null) : null;
-                        String string = strings.length > 2 ? strings[2] : null;
+                        String string2 = strings.length > 2 ? strings[2] : null;
                         Date date2 = strings.length > 3 ? OldUsersConverter.parseDate(strings[3], null) : null;
-                        String string2 = strings.length > 4 ? strings[4] : null;
-                        userBanList.add(new UserBanListEntry(new NameAndId(gameProfile), date, string, date2, string2));
+                        String string3 = strings.length > 4 ? strings[4] : null;
+                        userBanList.add(new UserBanListEntry(nameAndId, date, string2, date2, string3));
                     }
 
                     @Override
@@ -114,7 +116,7 @@ public class OldUsersConverter {
     }
 
     public static boolean convertIpBanlist(MinecraftServer minecraftServer) {
-        IpBanList ipBanList = new IpBanList(PlayerList.IPBANLIST_FILE);
+        IpBanList ipBanList = new IpBanList(PlayerList.IPBANLIST_FILE, new EmptyNotificationService());
         if (OLD_IPBANLIST.exists() && OLD_IPBANLIST.isFile()) {
             if (ipBanList.getFile().exists()) {
                 try {
@@ -150,7 +152,7 @@ public class OldUsersConverter {
     }
 
     public static boolean convertOpsList(final MinecraftServer minecraftServer) {
-        final ServerOpList serverOpList = new ServerOpList(PlayerList.OPLIST_FILE);
+        final ServerOpList serverOpList = new ServerOpList(PlayerList.OPLIST_FILE, new EmptyNotificationService());
         if (OLD_OPLIST.exists() && OLD_OPLIST.isFile()) {
             if (serverOpList.getFile().exists()) {
                 try {
@@ -164,9 +166,10 @@ public class OldUsersConverter {
                 List<String> list = Files.readLines(OLD_OPLIST, StandardCharsets.UTF_8);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.services().nameToIdCache().add(gameProfile);
-                        serverOpList.add(new ServerOpListEntry(new NameAndId(gameProfile), minecraftServer.getOperatorUserPermissionLevel(), false));
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        NameAndId nameAndId = new NameAndId(uUID, string);
+                        minecraftServer.services().nameToIdCache().add(nameAndId);
+                        serverOpList.add(new ServerOpListEntry(nameAndId, minecraftServer.operatorUserPermissionLevel(), false));
                     }
 
                     @Override
@@ -194,7 +197,7 @@ public class OldUsersConverter {
     }
 
     public static boolean convertWhiteList(final MinecraftServer minecraftServer) {
-        final UserWhiteList userWhiteList = new UserWhiteList(PlayerList.WHITELIST_FILE);
+        final UserWhiteList userWhiteList = new UserWhiteList(PlayerList.WHITELIST_FILE, new EmptyNotificationService());
         if (OLD_WHITELIST.exists() && OLD_WHITELIST.isFile()) {
             if (userWhiteList.getFile().exists()) {
                 try {
@@ -208,9 +211,10 @@ public class OldUsersConverter {
                 List<String> list = Files.readLines(OLD_WHITELIST, StandardCharsets.UTF_8);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.services().nameToIdCache().add(gameProfile);
-                        userWhiteList.add(new UserWhiteListEntry(new NameAndId(gameProfile)));
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        NameAndId nameAndId = new NameAndId(uUID, string);
+                        minecraftServer.services().nameToIdCache().add(nameAndId);
+                        userWhiteList.add(new UserWhiteListEntry(nameAndId));
                     }
 
                     @Override
@@ -244,12 +248,13 @@ public class OldUsersConverter {
             if (optional.isPresent()) {
                 return optional.get();
             } else if (!minecraftServer.isSingleplayer() && minecraftServer.usesAuthentication()) {
-                final List<GameProfile> list = Lists.newArrayList();
+                final List<NameAndId> list = new ArrayList<>();
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        minecraftServer.services().nameToIdCache().add(gameProfile);
-                        list.add(gameProfile);
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        NameAndId nameAndId = new NameAndId(uUID, string);
+                        minecraftServer.services().nameToIdCache().add(nameAndId);
+                        list.add(nameAndId);
                     }
 
                     @Override
@@ -258,7 +263,7 @@ public class OldUsersConverter {
                     }
                 };
                 lookupPlayers(minecraftServer, Lists.newArrayList(string), profileLookupCallback);
-                return !list.isEmpty() ? list.get(0).getId() : null;
+                return !list.isEmpty() ? list.getFirst().id() : null;
             } else {
                 return UUIDUtil.createOfflinePlayerUUID(string);
             }
@@ -293,10 +298,10 @@ public class OldUsersConverter {
                 final String[] strings = list.toArray(new String[list.size()]);
                 ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
                     @Override
-                    public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                        dedicatedServer.services().nameToIdCache().add(gameProfile);
-                        UUID uUID = gameProfile.getId();
-                        this.movePlayerFile(file2, this.getFileNameForProfile(gameProfile.getName()), uUID.toString());
+                    public void onProfileLookupSucceeded(String string, UUID uUID) {
+                        NameAndId nameAndId = new NameAndId(uUID, string);
+                        dedicatedServer.services().nameToIdCache().add(nameAndId);
+                        this.movePlayerFile(file2, this.getFileNameForProfile(string), uUID.toString());
                     }
 
                     @Override

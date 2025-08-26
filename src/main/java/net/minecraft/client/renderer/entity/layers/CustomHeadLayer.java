@@ -50,7 +50,7 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
             poseStack.scale(this.transforms.horizontalScale(), 1.0F, this.transforms.horizontalScale());
             M entityModel = this.getParentModel();
             entityModel.root().translateAndRotate(poseStack);
-            entityModel.getHead().translateAndRotate(poseStack);
+            entityModel.translateToHead(poseStack);
             if (livingEntityRenderState.wornHeadType != null) {
                 poseStack.translate(0.0F, this.transforms.skullYOffset(), 0.0F);
                 poseStack.scale(1.1875F, -1.1875F, -1.1875F);
@@ -67,7 +67,8 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
                     i,
                     skullModelBase,
                     renderType,
-                    livingEntityRenderState.outlineColor
+                    livingEntityRenderState.outlineColor,
+                    null
                 );
             } else {
                 translateToHead(poseStack, this.transforms);

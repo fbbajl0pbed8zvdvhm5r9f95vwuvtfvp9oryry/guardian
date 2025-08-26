@@ -167,7 +167,16 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
             }
 
             Inventory inventory = player.getInventory();
-            if (blockState.getValue(POWERED)) {
+            if (!blockState.getValue(POWERED)) {
+                boolean bl = swapSingleItem(itemStack, player, shelfBlockEntity, optionalInt.getAsInt(), inventory);
+                if (bl) {
+                    this.playSound(level, blockPos, itemStack.isEmpty() ? SoundEvents.SHELF_TAKE_ITEM : SoundEvents.SHELF_SINGLE_SWAP);
+                } else if (!itemStack.isEmpty()) {
+                    this.playSound(level, blockPos, SoundEvents.SHELF_PLACE_ITEM);
+                }
+
+                return InteractionResult.SUCCESS.heldItemTransformedTo(itemStack);
+            } else {
                 ItemStack itemStack2 = inventory.getSelectedItem();
                 this.swapHotbar(level, blockPos, inventory);
                 this.playSound(level, blockPos, SoundEvents.SHELF_MULTI_SWAP);
@@ -175,15 +184,6 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
                     ? InteractionResult.SUCCESS
                     : InteractionResult.SUCCESS.heldItemTransformedTo(inventory.getSelectedItem());
             }
-
-            boolean bl = swapSingleItem(itemStack, player, shelfBlockEntity, optionalInt.getAsInt(), inventory);
-            if (bl && !itemStack.isEmpty()) {
-                this.playSound(level, blockPos, SoundEvents.SHELF_SINGLE_SWAP);
-            } else if (bl || !itemStack.isEmpty()) {
-                this.playSound(level, blockPos, SoundEvents.SHELF_PLACE_ITEM);
-            }
-
-            return InteractionResult.SUCCESS.heldItemTransformedTo(itemStack);
         } else {
             return InteractionResult.PASS;
         }

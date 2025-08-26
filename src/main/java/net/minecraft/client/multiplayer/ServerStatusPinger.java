@@ -1,7 +1,6 @@
 package net.minecraft.client.multiplayer;
 
 import com.google.common.collect.Lists;
-import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
@@ -35,6 +34,7 @@ import net.minecraft.network.protocol.status.ClientStatusPacketListener;
 import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
+import net.minecraft.server.players.NameAndId;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -80,8 +80,8 @@ public class ServerStatusPinger {
                             if (!players.sample().isEmpty()) {
                                 List<Component> list = new ArrayList<>(players.sample().size());
 
-                                for (GameProfile gameProfile : players.sample()) {
-                                    list.add(Component.literal(gameProfile.getName()));
+                                for (NameAndId nameAndId : players.sample()) {
+                                    list.add(Component.literal(nameAndId.name()));
                                 }
 
                                 if (players.sample().size() < players.online()) {

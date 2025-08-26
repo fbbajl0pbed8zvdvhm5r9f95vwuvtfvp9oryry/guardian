@@ -2,7 +2,6 @@ package net.minecraft.client.gui.render.state;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,7 +25,7 @@ public record GlyphRenderState(Matrix3x2f pose, TextRenderable renderable, @Null
 
     @Override
     public TextureSetup textureSetup() {
-        return TextureSetup.singleTextureWithLightmap(Objects.requireNonNull(this.renderable.textureView()));
+        return TextureSetup.singleTextureWithLightmap(this.renderable.textureView());
     }
 
     @Nullable

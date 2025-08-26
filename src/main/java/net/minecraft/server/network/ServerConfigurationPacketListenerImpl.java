@@ -169,7 +169,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
 
         try {
             PlayerList playerList = this.server.getPlayerList();
-            if (playerList.getPlayer(this.gameProfile.getId()) != null) {
+            if (playerList.getPlayer(this.gameProfile.id()) != null) {
                 this.disconnect(PlayerList.DUPLICATE_LOGIN_DISCONNECT_MESSAGE);
                 return;
             }

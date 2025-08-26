@@ -227,11 +227,8 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock {
         BlockInWorld blockInWorld = blockPatternMatch.getBlock(0, 1, 0);
         BlockInWorld blockInWorld2 = blockPatternMatch.getBlock(0, 0, 0);
         Direction direction = blockInWorld2.getState().getValue(FACING);
-        level.setBlock(
-            blockInWorld.getPos(),
-            CopperChestBlock.getFromCopperBlock(blockInWorld.getState().getBlock()).defaultBlockState().setValue(CopperChestBlock.FACING, direction),
-            2
-        );
+        BlockState blockState = CopperChestBlock.getFromCopperBlock(blockInWorld.getState().getBlock(), direction, level, blockInWorld.getPos());
+        level.setBlock(blockInWorld.getPos(), blockState, 2);
     }
 }
 

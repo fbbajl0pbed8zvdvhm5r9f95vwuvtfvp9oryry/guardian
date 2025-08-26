@@ -9,7 +9,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DirectJoinServerScreen;
@@ -70,15 +69,18 @@ public class JoinMultiplayerScreen extends Screen {
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
         LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal().spacing(4));
         LinearLayout linearLayout3 = linearLayout.addChild(LinearLayout.horizontal().spacing(4));
-        this.selectButton = linearLayout2.addChild(
-            Button.builder(Component.translatable("selectServer.select"), button -> this.joinSelectedServer()).width(100).build()
-        );
+        this.selectButton = linearLayout2.addChild(Button.builder(Component.translatable("selectServer.select"), button -> {
+            ServerSelectionList.Entry entry = this.serverSelectionList.getSelected();
+            if (entry != null) {
+                entry.join();
+            }
+        }).width(100).build());
         linearLayout2.addChild(Button.builder(Component.translatable("selectServer.direct"), button -> {
             this.editingServer = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
             this.minecraft.setScreen(new DirectJoinServerScreen(this, this::directJoinCallback, this.editingServer));
         }).width(100).build());
         linearLayout2.addChild(Button.builder(Component.translatable("selectServer.add"), button -> {
-            this.editingServer = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
+            this.editingServer = new ServerData("", "", ServerData.Type.OTHER);
             this.minecraft.setScreen(new EditServerScreen(this, this::addServerCallback, this.editingServer));
         }).width(100).build());
         this.editButton = linearLayout3.addChild(Button.builder(Component.translatable("selectServer.edit"), button -> {
@@ -217,25 +219,12 @@ public class JoinMultiplayerScreen extends Screen {
         } else if (i == 294) {
             this.refreshServerList();
             return true;
-        } else if (this.serverSelectionList.getSelected() != null && CommonInputs.selected(i)) {
-            this.joinSelectedServer();
-            return true;
         } else {
             return false;
         }
     }
 
-    public void joinSelectedServer() {
-        ServerSelectionList.Entry entry = this.serverSelectionList.getSelected();
-        if (entry instanceof ServerSelectionList.OnlineServerEntry) {
-            this.join(((ServerSelectionList.OnlineServerEntry)entry).getServerData());
-        } else if (entry instanceof ServerSelectionList.NetworkServerEntry) {
-            LanServer lanServer = ((ServerSelectionList.NetworkServerEntry)entry).getServerData();
-            this.join(new ServerData(lanServer.getMotd(), lanServer.getAddress(), ServerData.Type.LAN));
-        }
-    }
-
-    private void join(ServerData serverData) {
+    public void join(ServerData serverData) {
         ConnectScreen.startConnecting(this, this.minecraft, ServerAddress.parseString(serverData.ip), serverData, false, null);
     }
 

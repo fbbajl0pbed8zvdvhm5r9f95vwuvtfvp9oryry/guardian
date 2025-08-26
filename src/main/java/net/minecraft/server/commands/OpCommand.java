@@ -28,7 +28,7 @@ public class OpCommand {
                                     playerList.getPlayers()
                                         .stream()
                                         .filter(serverPlayer -> !playerList.isOp(serverPlayer.nameAndId()))
-                                        .map(serverPlayer -> serverPlayer.getGameProfile().getName()),
+                                        .map(serverPlayer -> serverPlayer.getGameProfile().name()),
                                     suggestionsBuilder
                                 );
                             }

@@ -2081,7 +2081,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         GameProfile gameProfile = playerInfo.getProfile();
         SignatureValidator signatureValidator = this.minecraft.services().profileKeySignatureValidator();
         if (signatureValidator == null) {
-            LOGGER.warn("Ignoring chat session from {} due to missing Services public key", gameProfile.getName());
+            LOGGER.warn("Ignoring chat session from {} due to missing Services public key", gameProfile.name());
             playerInfo.clearChatSession(this.enforcesSecureChat());
         } else {
             RemoteChatSession.Data data = entry.chatSession();
@@ -2090,7 +2090,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                     RemoteChatSession remoteChatSession = data.validate(gameProfile, signatureValidator);
                     playerInfo.setChatSession(remoteChatSession);
                 } catch (ProfilePublicKey.ValidationException validationException) {
-                    LOGGER.error("Failed to validate profile key for player: '{}'", gameProfile.getName(), validationException);
+                    LOGGER.error("Failed to validate profile key for player: '{}'", gameProfile.name(), validationException);
                     playerInfo.clearChatSession(this.enforcesSecureChat());
                 }
             } else {
@@ -2650,7 +2650,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Nullable
     public PlayerInfo getPlayerInfo(String string) {
         for (PlayerInfo playerInfo : this.playerInfoMap.values()) {
-            if (playerInfo.getProfile().getName().equals(string)) {
+            if (playerInfo.getProfile().name().equals(string)) {
                 return playerInfo;
             }
         }
@@ -2665,7 +2665,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Nullable
     public PlayerInfo getPlayerInfoIgnoreCase(String string) {
         for (PlayerInfo playerInfo : this.playerInfoMap.values()) {
-            if (playerInfo.getProfile().getName().equalsIgnoreCase(string)) {
+            if (playerInfo.getProfile().name().equalsIgnoreCase(string)) {
                 return playerInfo;
             }
         }
@@ -2867,10 +2867,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     }
 
     private void setKeyPair(ProfileKeyPair profileKeyPair) {
-        if (this.minecraft.isLocalPlayer(this.localGameProfile.getId())) {
+        if (this.minecraft.isLocalPlayer(this.localGameProfile.id())) {
             if (this.chatSession == null || !this.chatSession.keyPair().equals(profileKeyPair)) {
                 this.chatSession = LocalChatSession.create(profileKeyPair);
-                this.signedMessageEncoder = this.chatSession.createMessageEncoder(this.localGameProfile.getId());
+                this.signedMessageEncoder = this.chatSession.createMessageEncoder(this.localGameProfile.id());
                 this.send(new ServerboundChatSessionUpdatePacket(this.chatSession.asRemote().asData()));
             }
         }

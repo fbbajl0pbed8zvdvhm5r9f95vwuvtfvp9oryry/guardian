@@ -53,7 +53,7 @@ public class FeatureRenderDispatcher {
         for (SubmitNodeCollection submitNodeCollection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
             this.shadowFeatureRenderer.render(submitNodeCollection, this.bufferSource);
             this.modelFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
-            this.modelPartFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+            this.modelPartFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.crumblingBufferSource);
             this.flameFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.atlasManager);
             this.nameTagFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.font);
             this.textFeatureRenderer.render(submitNodeCollection, this.bufferSource);

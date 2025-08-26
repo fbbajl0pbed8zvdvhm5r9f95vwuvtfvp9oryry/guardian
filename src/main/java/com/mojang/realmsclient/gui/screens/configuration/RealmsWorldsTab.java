@@ -81,7 +81,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
             this.minecraft
                 .setScreen(
                     new RealmsSelectWorldTemplateScreen(
-                        Component.translatable("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME
+                        Component.translatable("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME, null
                     )
                 );
         } else {
@@ -170,10 +170,11 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
 
     private void switchToMinigame() {
         RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(
-            Component.translatable("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME
-        );
-        realmsSelectWorldTemplateScreen.setWarning(
-            Component.translatable("mco.minigame.world.info.line1"), Component.translatable("mco.minigame.world.info.line2")
+            Component.translatable("mco.template.title.minigame"),
+            this::templateSelectionCallback,
+            RealmsServer.WorldType.MINIGAME,
+            null,
+            List.of(Component.translatable("mco.minigame.world.info.line1"), Component.translatable("mco.minigame.world.info.line2"))
         );
         this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
     }

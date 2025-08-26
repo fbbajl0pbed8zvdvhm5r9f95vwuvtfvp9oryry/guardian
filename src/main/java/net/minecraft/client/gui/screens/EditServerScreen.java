@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 public class EditServerScreen extends Screen {
     private static final Component NAME_LABEL = Component.translatable("addServer.enterName");
     private static final Component IP_LABEL = Component.translatable("addServer.enterIp");
+    private static final Component DEFAULT_SERVER_NAME = Component.translatable("selectServer.defaultName");
     private Button addButton;
     private final BooleanConsumer callback;
     private final ServerData serverData;
@@ -35,6 +36,7 @@ public class EditServerScreen extends Screen {
     protected void init() {
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 66, 200, 20, Component.translatable("addServer.enterName"));
         this.nameEdit.setValue(this.serverData.name);
+        this.nameEdit.setHint(DEFAULT_SERVER_NAME);
         this.nameEdit.setResponder(string -> this.updateAddButtonStatus());
         this.addWidget(this.nameEdit);
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 106, 200, 20, Component.translatable("addServer.enterIp"));
@@ -83,7 +85,8 @@ public class EditServerScreen extends Screen {
     }
 
     private void onAdd() {
-        this.serverData.name = this.nameEdit.getValue();
+        String string = this.nameEdit.getValue();
+        this.serverData.name = string.isEmpty() ? DEFAULT_SERVER_NAME.getString() : string;
         this.serverData.ip = this.ipEdit.getValue();
         this.callback.accept(true);
     }
@@ -94,7 +97,7 @@ public class EditServerScreen extends Screen {
     }
 
     private void updateAddButtonStatus() {
-        this.addButton.active = ServerAddress.isValidAddress(this.ipEdit.getValue()) && !this.nameEdit.getValue().isEmpty();
+        this.addButton.active = ServerAddress.isValidAddress(this.ipEdit.getValue());
     }
 
     @Override

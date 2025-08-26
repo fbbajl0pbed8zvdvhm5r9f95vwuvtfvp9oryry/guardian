@@ -48,7 +48,7 @@ public class DebugOptionsScreen extends Screen {
     static final Component IN_F3_TEXT = Component.translatable("debug.entry.f3");
     static final Component DISABLED_TEXT = CommonComponents.OPTION_OFF;
     static final Component NOT_ALLOWED_TOOLTIP = Component.translatable("debug.options.notAllowed.tooltip");
-    private static final Component SEARCH = Component.translatable("debug.options.search");
+    private static final Component SEARCH = Component.translatable("debug.options.search").withStyle(EditBox.SEARCH_HINT_STYLE);
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 61, 33);
     @Nullable
     private DebugOptionsScreen.OptionList optionList;
@@ -84,6 +84,12 @@ public class DebugOptionsScreen extends Screen {
             AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
         });
         this.repositionElements();
+    }
+
+    @Override
+    public void renderBlurredBackground(GuiGraphics guiGraphics) {
+        this.minecraft.gui.renderDebugOverlay(guiGraphics);
+        super.renderBlurredBackground(guiGraphics);
     }
 
     @Override

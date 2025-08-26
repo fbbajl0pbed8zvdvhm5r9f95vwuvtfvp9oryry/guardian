@@ -41,7 +41,7 @@ public class LightTexture implements AutoCloseable {
         .putVec3()
         .putVec3()
         .get();
-    private static final Vector3f END_FLASH_SKY_LIGHT_COLOR = new Vector3f(0.9F, 0.2F, 1.0F);
+    private static final Vector3f END_FLASH_SKY_LIGHT_COLOR = new Vector3f(0.9F, 0.5F, 1.0F);
     private final GpuTexture texture;
     private final GpuTextureView textureView;
     private boolean updateLightTexture;

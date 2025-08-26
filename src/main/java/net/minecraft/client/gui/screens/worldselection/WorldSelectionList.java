@@ -171,7 +171,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             if (list.isEmpty()) {
                 switch (this.entryType) {
                     case SINGLEPLAYER:
-                        CreateWorldScreen.openFresh(this.minecraft, null);
+                        CreateWorldScreen.openFresh(this.minecraft, () -> this.minecraft.setScreen(null));
                         break;
                     case UPLOAD_WORLD:
                         this.clearEntries();

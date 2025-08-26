@@ -39,13 +39,20 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
             BaseSpawner baseSpawner = spawnerBlockEntity.getSpawner();
             Entity entity = baseSpawner.getOrCreateDisplayEntity(level, spawnerBlockEntity.getBlockPos());
             if (entity != null) {
-                submitEntityInSpawner(f, poseStack, submitNodeCollector, entity, this.entityRenderer, baseSpawner.getoSpin(), baseSpawner.getSpin());
+                submitEntityInSpawner(f, poseStack, submitNodeCollector, entity, this.entityRenderer, baseSpawner.getoSpin(), baseSpawner.getSpin(), i);
             }
         }
     }
 
     public static void submitEntityInSpawner(
-        float f, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, Entity entity, EntityRenderDispatcher entityRenderDispatcher, double d, double e
+        float f,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        Entity entity,
+        EntityRenderDispatcher entityRenderDispatcher,
+        double d,
+        double e,
+        int i
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.0F, 0.5F);
@@ -61,6 +68,7 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
         poseStack.mulPose(Axis.XP.rotationDegrees(-30.0F));
         poseStack.scale(g, g, g);
         EntityRenderState entityRenderState = entityRenderDispatcher.extractEntity(entity, f);
+        entityRenderState.lightCoords = i;
         entityRenderDispatcher.submit(entityRenderState, 0.0, 0.0, 0.0, poseStack, submitNodeCollector);
         poseStack.popPose();
     }

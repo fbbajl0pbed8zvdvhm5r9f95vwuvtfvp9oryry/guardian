@@ -17,7 +17,7 @@ public class WitchItemLayer extends CrossedArmsItemLayer<WitchRenderState, Witch
     protected void applyTranslation(WitchRenderState witchRenderState, PoseStack poseStack) {
         if (witchRenderState.isHoldingPotion) {
             this.getParentModel().root().translateAndRotate(poseStack);
-            this.getParentModel().getHead().translateAndRotate(poseStack);
+            this.getParentModel().translateToHead(poseStack);
             this.getParentModel().getNose().translateAndRotate(poseStack);
             poseStack.translate(0.0625F, 0.25F, 0.0F);
             poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));

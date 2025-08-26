@@ -68,11 +68,12 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
                 Objects.requireNonNullElse(dyeColor, DyeColor.WHITE),
                 bannerPatternLayers,
                 bl,
-                false
+                false,
+                null
             );
         } else {
             submitNodeCollector.submitModelPart(
-                this.model.plate(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material)
+                this.model.plate(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material), false, bl, -1, null
             );
         }
 

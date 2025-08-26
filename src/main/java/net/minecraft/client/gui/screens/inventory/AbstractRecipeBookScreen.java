@@ -98,6 +98,11 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
+    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+        return this.recipeBookComponent.mouseDragged(d, e, i, f, g) ? true : super.mouseDragged(d, e, i, f, g);
+    }
+
+    @Override
     protected boolean isHovering(int i, int j, int k, int l, double d, double e) {
         return (!this.widthTooNarrow || !this.recipeBookComponent.isVisible()) && super.isHovering(i, j, k, l, d, e);
     }

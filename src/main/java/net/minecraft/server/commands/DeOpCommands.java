@@ -47,7 +47,7 @@ public class DeOpCommands {
             throw ERROR_NOT_OP.create();
         }
 
-        commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
+        commandSourceStack.getServer().kickUnlistedPlayers();
         return i;
     }
 }

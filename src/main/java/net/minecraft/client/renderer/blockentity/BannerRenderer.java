@@ -131,7 +131,9 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
             bannerModel, Unit.INSTANCE, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, materialSet.get(material), 0, crumblingOverlay
         );
         bannerFlagModel.setupAnim(g);
-        submitPatterns(materialSet, poseStack, submitNodeCollector, i, j, bannerFlagModel.root(), material, true, dyeColor, bannerPatternLayers);
+        submitPatterns(
+            materialSet, poseStack, submitNodeCollector, i, j, bannerFlagModel.root(), material, true, dyeColor, bannerPatternLayers, crumblingOverlay
+        );
         poseStack.popPose();
     }
 
@@ -145,9 +147,10 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         Material material,
         boolean bl,
         DyeColor dyeColor,
-        BannerPatternLayers bannerPatternLayers
+        BannerPatternLayers bannerPatternLayers,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        submitPatterns(materialSet, poseStack, submitNodeCollector, i, j, modelPart, material, bl, dyeColor, bannerPatternLayers, false, true);
+        submitPatterns(materialSet, poseStack, submitNodeCollector, i, j, modelPart, material, bl, dyeColor, bannerPatternLayers, false, true, crumblingOverlay);
     }
 
     public static void submitPatterns(
@@ -162,15 +165,18 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         DyeColor dyeColor,
         BannerPatternLayers bannerPatternLayers,
         boolean bl2,
-        boolean bl3
+        boolean bl3,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
         submitNodeCollector.submitModelPart(modelPart, poseStack, material.renderType(RenderType::entitySolid), i, j, materialSet.get(material), bl3, bl2);
-        submitPatternLayer(materialSet, poseStack, submitNodeCollector, i, j, modelPart, bl ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, dyeColor);
+        submitPatternLayer(
+            materialSet, poseStack, submitNodeCollector, i, j, modelPart, bl ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, dyeColor, crumblingOverlay
+        );
 
         for (int k = 0; k < 16 && k < bannerPatternLayers.layers().size(); k++) {
             BannerPatternLayers.Layer layer = bannerPatternLayers.layers().get(k);
             Material material2 = bl ? Sheets.getBannerMaterial(layer.pattern()) : Sheets.getShieldMaterial(layer.pattern());
-            submitPatternLayer(materialSet, poseStack, submitNodeCollector, i, j, modelPart, material2, layer.color());
+            submitPatternLayer(materialSet, poseStack, submitNodeCollector, i, j, modelPart, material2, layer.color(), crumblingOverlay);
         }
     }
 
@@ -182,10 +188,13 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         int j,
         ModelPart modelPart,
         Material material,
-        DyeColor dyeColor
+        DyeColor dyeColor,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
         int k = dyeColor.getTextureDiffuseColor();
-        submitNodeCollector.submitModelPart(modelPart, poseStack, material.renderType(RenderType::entityNoOutline), i, j, materialSet.get(material), k);
+        submitNodeCollector.submitModelPart(
+            modelPart, poseStack, material.renderType(RenderType::entityNoOutline), i, j, materialSet.get(material), k, crumblingOverlay
+        );
     }
 
     public void getExtents(Set<Vector3f> set) {

@@ -339,7 +339,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "cod", EntityType.Builder.of(Cod::new, MobCategory.WATER_AMBIENT).sized(0.5F, 0.3F).eyeHeight(0.195F).clientTrackingRange(4)
     );
     public static final EntityType<CopperGolem> COPPER_GOLEM = register(
-        "copper_golem", EntityType.Builder.of(CopperGolem::new, MobCategory.MISC).sized(0.6F, 1.01F).eyeHeight(0.8125F).clientTrackingRange(10)
+        "copper_golem", EntityType.Builder.of(CopperGolem::new, MobCategory.MISC).sized(0.6F, 0.98F).eyeHeight(0.8125F).clientTrackingRange(10)
     );
     public static final EntityType<MinecartCommandBlock> COMMAND_BLOCK_MINECART = register(
         "command_block_minecart",

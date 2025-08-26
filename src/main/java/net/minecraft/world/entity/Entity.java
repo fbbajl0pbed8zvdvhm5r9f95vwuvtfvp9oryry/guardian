@@ -1420,6 +1420,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
         return this.wasEyeInWater && this.isInWater();
     }
 
+    public boolean isInShallowWater() {
+        return this.isInWater() && !this.isUnderWater();
+    }
+
     public boolean isInClouds() {
         Optional<Integer> optional = this.level.dimensionType().cloudHeight();
         if (optional.isEmpty()) {
@@ -2446,7 +2450,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
                     TeleportTransition teleportTransition = this.portalProcess.getPortalDestination(serverLevel, this);
                     if (teleportTransition != null) {
                         ServerLevel serverLevel3 = teleportTransition.newLevel();
-                        if (serverLevel.getServer().isLevelEnabled(serverLevel3)
+                        if (serverLevel.getServer().isAllowedToEnterPortal(serverLevel3)
                             && (serverLevel3.dimension() == serverLevel.dimension() || this.canTeleport(serverLevel, serverLevel3))) {
                             this.teleport(teleportTransition);
                         }

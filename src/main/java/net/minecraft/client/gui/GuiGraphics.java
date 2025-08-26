@@ -1,6 +1,9 @@
 package net.minecraft.client.gui;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.platform.cursor.CursorType;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -87,6 +90,7 @@ public class GuiGraphics {
     private final MaterialSet materials;
     private final TextureAtlas guiSprites;
     private final GuiRenderState guiRenderState;
+    private CursorType pendingCursor = CursorType.DEFAULT;
     @Nullable
     private Runnable deferredTooltip;
     private final List<GuiGraphics.OutlineBox> deferredOutlines = new ArrayList<>();
@@ -102,6 +106,14 @@ public class GuiGraphics {
 
     public GuiGraphics(Minecraft minecraft, GuiRenderState guiRenderState) {
         this(minecraft, new Matrix3x2fStack(16), guiRenderState);
+    }
+
+    public void requestCursor(CursorType cursorType) {
+        this.pendingCursor = cursorType;
+    }
+
+    public void applyCursor(Window window) {
+        window.selectCursor(this.pendingCursor);
     }
 
     public int guiWidth() {
@@ -831,20 +843,26 @@ public class GuiGraphics {
     }
 
     public void renderComponentHoverEffect(Font font, @Nullable Style style, int i, int j) {
-        if (style != null && style.getHoverEvent() != null) {
-            switch (style.getHoverEvent()) {
-                case HoverEvent.ShowItem(ItemStack itemStack):
-                    this.setTooltipForNextFrame(font, itemStack, i, j);
-                    break;
-                case HoverEvent.ShowEntity(HoverEvent.EntityTooltipInfo entityTooltipInfo):
-                    if (this.minecraft.options.advancedItemTooltips) {
-                        this.setComponentTooltipForNextFrame(font, entityTooltipInfo.getTooltipLines(), i, j);
-                    }
-                    break;
-                case HoverEvent.ShowText(Component component):
-                    this.setTooltipForNextFrame(font, font.split(component, Math.max(this.guiWidth() / 2, 200)), i, j);
-                    break;
-                default:
+        if (style != null) {
+            if (style.getClickEvent() != null) {
+                this.requestCursor(CursorTypes.POINTING_HAND);
+            }
+
+            if (style.getHoverEvent() != null) {
+                switch (style.getHoverEvent()) {
+                    case HoverEvent.ShowItem(ItemStack itemStack):
+                        this.setTooltipForNextFrame(font, itemStack, i, j);
+                        break;
+                    case HoverEvent.ShowEntity(HoverEvent.EntityTooltipInfo entityTooltipInfo):
+                        if (this.minecraft.options.advancedItemTooltips) {
+                            this.setComponentTooltipForNextFrame(font, entityTooltipInfo.getTooltipLines(), i, j);
+                        }
+                        break;
+                    case HoverEvent.ShowText(Component component):
+                        this.setTooltipForNextFrame(font, font.split(component, Math.max(this.guiWidth() / 2, 200)), i, j);
+                        break;
+                    default:
+                }
             }
         }
     }

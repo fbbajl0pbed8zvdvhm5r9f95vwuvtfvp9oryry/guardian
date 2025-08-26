@@ -224,7 +224,7 @@ public abstract class Player extends LivingEntity implements ContainerUser {
 
     public Player(Level level, GameProfile gameProfile) {
         super(EntityType.PLAYER, level);
-        this.setUUID(gameProfile.getId());
+        this.setUUID(gameProfile.id());
         this.gameProfile = gameProfile;
         this.inventory = new Inventory(this, this.equipment);
         this.inventoryMenu = new InventoryMenu(this.inventory, !level.isClientSide(), this);
@@ -778,7 +778,7 @@ public abstract class Player extends LivingEntity implements ContainerUser {
     @Override
     protected void readAdditionalSaveData(ValueInput valueInput) {
         super.readAdditionalSaveData(valueInput);
-        this.setUUID(this.gameProfile.getId());
+        this.setUUID(this.gameProfile.id());
         this.inventory.load(valueInput.listOrEmpty("Inventory", ItemStackWithSlot.CODEC));
         this.inventory.setSelectedSlot(valueInput.getIntOr("SelectedItemSlot", 0));
         this.sleepCounter = valueInput.getShortOr("SleepTimer", (short)0);
@@ -1134,7 +1134,7 @@ public abstract class Player extends LivingEntity implements ContainerUser {
                             && !this.onGround()
                             && !this.onClimbable()
                             && !this.isInWater()
-                            && !this.hasEffect(MobEffects.BLINDNESS)
+                            && !this.isMobilityRestricted()
                             && !this.isPassenger()
                             && entity instanceof LivingEntity
                             && !this.isSprinting();
@@ -1705,7 +1705,7 @@ public abstract class Player extends LivingEntity implements ContainerUser {
 
     @Override
     public Component getName() {
-        return Component.literal(this.gameProfile.getName());
+        return Component.literal(this.gameProfile.name());
     }
 
     public PlayerEnderChestContainer getEnderChestInventory() {
@@ -1804,7 +1804,7 @@ public abstract class Player extends LivingEntity implements ContainerUser {
     }
 
     private MutableComponent decorateDisplayNameComponent(MutableComponent mutableComponent) {
-        String string = this.getGameProfile().getName();
+        String string = this.getGameProfile().name();
         return mutableComponent.withStyle(
             style -> style.withClickEvent(new ClickEvent.SuggestCommand("/tell " + string + " ")).withHoverEvent(this.createHoverEvent()).withInsertion(string)
         );
@@ -1812,7 +1812,7 @@ public abstract class Player extends LivingEntity implements ContainerUser {
 
     @Override
     public String getScoreboardName() {
-        return this.getGameProfile().getName();
+        return this.getGameProfile().name();
     }
 
     @Override
@@ -2043,6 +2043,10 @@ public abstract class Player extends LivingEntity implements ContainerUser {
     public void animateHurt(float f) {
         super.animateHurt(f);
         this.hurtDir = f;
+    }
+
+    public boolean isMobilityRestricted() {
+        return this.hasEffect(MobEffects.BLINDNESS);
     }
 
     @Override

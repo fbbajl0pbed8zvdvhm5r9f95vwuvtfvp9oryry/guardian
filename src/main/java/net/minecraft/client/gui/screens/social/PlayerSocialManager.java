@@ -72,7 +72,7 @@ public class PlayerSocialManager {
 
     public void addPlayer(PlayerInfo playerInfo) {
         GameProfile gameProfile = playerInfo.getProfile();
-        this.discoveredNamesToUUID.put(gameProfile.getName(), gameProfile.getId());
+        this.discoveredNamesToUUID.put(gameProfile.name(), gameProfile.id());
         if (this.minecraft.screen instanceof SocialInteractionsScreen socialInteractionsScreen) {
             socialInteractionsScreen.onAddPlayer(playerInfo);
         }

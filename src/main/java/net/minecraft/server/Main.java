@@ -188,39 +188,12 @@ public class Main {
                                     return new WorldLoader.DataLoadOutput<>(
                                         levelDataAndDimensions.worldData(), levelDataAndDimensions.dimensions().dimensionsRegistryAccess()
                                     );
-                                }
-
-                                LOGGER.info("No existing world data, creating new world");
-                                LevelSettings levelSettings;
-                                WorldOptions worldOptions;
-                                WorldDimensions worldDimensions;
-                                if (optionSet.has(optionSpec3)) {
-                                    levelSettings = MinecraftServer.DEMO_SETTINGS;
-                                    worldOptions = WorldOptions.DEMO_OPTIONS;
-                                    worldDimensions = WorldPresets.createNormalWorldDimensions(dataLoadContext.datapackWorldgen());
                                 } else {
-                                    DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
-                                    levelSettings = new LevelSettings(
-                                        dedicatedServerProperties.levelName,
-                                        dedicatedServerProperties.gamemode,
-                                        dedicatedServerProperties.hardcore,
-                                        dedicatedServerProperties.difficulty,
-                                        false,
-                                        new GameRules(dataLoadContext.dataConfiguration().enabledFeatures()),
-                                        dataLoadContext.dataConfiguration()
+                                    LOGGER.info("No existing world data, creating new world");
+                                    return createNewWorldData(
+                                        dedicatedServerSettings, dataLoadContext, registry, optionSet.has(optionSpec3), optionSet.has(optionSpec4)
                                     );
-                                    worldOptions = optionSet.has(optionSpec4)
-                                        ? dedicatedServerProperties.worldOptions.withBonusChest(true)
-                                        : dedicatedServerProperties.worldOptions;
-                                    worldDimensions = dedicatedServerProperties.createDimensions(dataLoadContext.datapackWorldgen());
                                 }
-
-                                WorldDimensions.Complete complete = worldDimensions.bake(registry);
-                                Lifecycle lifecycle = complete.lifecycle().add(dataLoadContext.datapackWorldgen().allRegistriesLifecycle());
-                                return new WorldLoader.DataLoadOutput<>(
-                                    new PrimaryLevelData(levelSettings, worldOptions, complete.specialWorldProperty(), lifecycle),
-                                    complete.dimensionsRegistryAccess()
-                                );
                             },
                             WorldStem::new,
                             Util.backgroundExecutor(),
@@ -271,6 +244,38 @@ public class Main {
         } catch (Exception exception4) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", exception4);
         }
+    }
+
+    private static WorldLoader.DataLoadOutput<WorldData> createNewWorldData(
+        DedicatedServerSettings dedicatedServerSettings, WorldLoader.DataLoadContext dataLoadContext, Registry<LevelStem> registry, boolean bl, boolean bl2
+    ) {
+        LevelSettings levelSettings;
+        WorldOptions worldOptions;
+        WorldDimensions worldDimensions;
+        if (bl) {
+            levelSettings = MinecraftServer.DEMO_SETTINGS;
+            worldOptions = WorldOptions.DEMO_OPTIONS;
+            worldDimensions = WorldPresets.createNormalWorldDimensions(dataLoadContext.datapackWorldgen());
+        } else {
+            DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
+            levelSettings = new LevelSettings(
+                dedicatedServerProperties.levelName,
+                dedicatedServerProperties.gameMode.get(),
+                dedicatedServerProperties.hardcore,
+                dedicatedServerProperties.difficulty.get(),
+                false,
+                new GameRules(dataLoadContext.dataConfiguration().enabledFeatures()),
+                dataLoadContext.dataConfiguration()
+            );
+            worldOptions = bl2 ? dedicatedServerProperties.worldOptions.withBonusChest(true) : dedicatedServerProperties.worldOptions;
+            worldDimensions = dedicatedServerProperties.createDimensions(dataLoadContext.datapackWorldgen());
+        }
+
+        WorldDimensions.Complete complete = worldDimensions.bake(registry);
+        Lifecycle lifecycle = complete.lifecycle().add(dataLoadContext.datapackWorldgen().allRegistriesLifecycle());
+        return new WorldLoader.DataLoadOutput<>(
+            new PrimaryLevelData(levelSettings, worldOptions, complete.specialWorldProperty(), lifecycle), complete.dimensionsRegistryAccess()
+        );
     }
 
     private static void writePidFile(Path path) {

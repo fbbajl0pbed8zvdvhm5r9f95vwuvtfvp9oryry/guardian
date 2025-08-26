@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 
 @Environment(EnvType.CLIENT)
 public class ItemFeatureRenderer {
@@ -39,7 +40,7 @@ public class ItemFeatureRenderer {
                     itemSubmit.tintLayers(),
                     itemSubmit.quads(),
                     itemSubmit.renderType(),
-                    itemSubmit.foilType()
+                    ItemStackRenderState.FoilType.NONE
                 );
             }
 

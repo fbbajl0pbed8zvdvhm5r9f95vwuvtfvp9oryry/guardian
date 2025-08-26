@@ -3,11 +3,11 @@ package net.minecraft.world.entity.ai.goal;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -66,10 +66,10 @@ public class OfferFlowerGoal extends Goal {
         if (this.tick == 0
             && this.entity instanceof Mob mob
             && mob.getType().is(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT)
-            && mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+            && mob.getItemBySlot(CopperGolem.EQUIPMENT_SLOT_ANTENNA).isEmpty()
             && this.getGolemBoundingBox().intersects(mob.getBoundingBox())) {
-            mob.setItemSlot(EquipmentSlot.HEAD, OFFER_ITEM.getDefaultInstance());
-            mob.setGuaranteedDrop(EquipmentSlot.HEAD);
+            mob.setItemSlot(CopperGolem.EQUIPMENT_SLOT_ANTENNA, OFFER_ITEM.getDefaultInstance());
+            mob.setGuaranteedDrop(CopperGolem.EQUIPMENT_SLOT_ANTENNA);
         }
 
         this.entity = null;

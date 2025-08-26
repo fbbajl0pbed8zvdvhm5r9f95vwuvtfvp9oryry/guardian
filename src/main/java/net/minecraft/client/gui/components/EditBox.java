@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -8,6 +9,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -35,6 +37,8 @@ public class EditBox extends AbstractWidget {
     private static final int CURSOR_INSERT_WIDTH = 1;
     private static final String CURSOR_APPEND_CHARACTER = "_";
     public static final int DEFAULT_TEXT_COLOR = -2039584;
+    public static final Style DEFAULT_HINT_STYLE = Style.EMPTY.withColor(ChatFormatting.DARK_GRAY);
+    public static final Style SEARCH_HINT_STYLE = Style.EMPTY.applyFormats(ChatFormatting.GRAY, ChatFormatting.ITALIC);
     private static final int CURSOR_BLINK_INTERVAL_MS = 300;
     private final Font font;
     private String value = "";
@@ -371,11 +375,20 @@ public class EditBox extends AbstractWidget {
         }
     }
 
+    private void handleClick(double d, boolean bl) {
+        int i = Math.min(Mth.floor(d) - this.textX, this.getInnerWidth());
+        String string = this.value.substring(this.displayPos);
+        this.moveCursorTo(this.displayPos + this.font.plainSubstrByWidth(string, i).length(), bl);
+    }
+
     @Override
     public void onClick(double d, double e, boolean bl) {
-        int i = Mth.floor(d) - this.textX;
-        String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
-        this.moveCursorTo(this.font.plainSubstrByWidth(string, i).length() + this.displayPos, Screen.hasShiftDown());
+        this.handleClick(d, Screen.hasShiftDown());
+    }
+
+    @Override
+    protected void onDrag(double d, double e, double f, double g) {
+        this.handleClick(d, true);
     }
 
     @Override
@@ -436,6 +449,10 @@ public class EditBox extends AbstractWidget {
                 } else {
                     guiGraphics.drawString(this.font, "_", o, this.textY, k, this.textShadow);
                 }
+            }
+
+            if (this.isHovered()) {
+                guiGraphics.requestCursor(this.isEditable() ? CursorTypes.IBEAM : CursorTypes.NOT_ALLOWED);
             }
         }
     }
@@ -578,7 +595,8 @@ public class EditBox extends AbstractWidget {
     }
 
     public void setHint(Component component) {
-        this.hint = component;
+        boolean bl = component.getStyle().equals(Style.EMPTY);
+        this.hint = bl ? component.copy().withStyle(DEFAULT_HINT_STYLE) : component;
     }
 
     @FunctionalInterface

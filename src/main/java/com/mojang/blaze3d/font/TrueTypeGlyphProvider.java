@@ -148,7 +148,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         Glyph(final float f, final float g, final int i, final int j, final float h, final int k) {
             this.width = i;
             this.height = j;
-            this.info = GlyphInfo.simple(h);
+            this.info = GlyphInfo.simple(h / TrueTypeGlyphProvider.this.oversample);
             this.bearingX = f / TrueTypeGlyphProvider.this.oversample;
             this.bearingY = g / TrueTypeGlyphProvider.this.oversample;
             this.index = k;

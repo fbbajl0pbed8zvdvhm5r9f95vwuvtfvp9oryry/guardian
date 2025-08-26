@@ -105,7 +105,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
     public void handleResourcePackResponse(ServerboundResourcePackPacket serverboundResourcePackPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundResourcePackPacket, this, this.server);
         if (serverboundResourcePackPacket.action() == ServerboundResourcePackPacket.Action.DECLINED && this.server.isResourcePackRequired()) {
-            LOGGER.info("Disconnecting {} due to resource pack {} rejection", this.playerProfile().getName(), serverboundResourcePackPacket.id());
+            LOGGER.info("Disconnecting {} due to resource pack {} rejection", this.playerProfile().name(), serverboundResourcePackPacket.id());
             this.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));
         }
     }

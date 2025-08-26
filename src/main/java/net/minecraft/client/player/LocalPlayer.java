@@ -852,24 +852,13 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private boolean shouldStopRunSprinting() {
-        return this.hasBlindness()
-            || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle())
+        return !this.isSprintingPossible(this.getAbilities().flying)
             || !this.input.hasForwardImpulse()
-            || !this.hasEnoughFoodToSprint()
-            || this.horizontalCollision && !this.minorHorizontalCollision
-            || this.isInWater() && !this.isUnderWater();
+            || this.horizontalCollision && !this.minorHorizontalCollision;
     }
 
     private boolean shouldStopSwimSprinting() {
-        return this.hasBlindness()
-            || this.isPassenger() && !this.vehicleCanSprint(this.getVehicle())
-            || !this.isInWater()
-            || !this.input.hasForwardImpulse() && !this.onGround() && !this.input.keyPresses.shift()
-            || !this.hasEnoughFoodToSprint();
-    }
-
-    private boolean hasBlindness() {
-        return this.hasEffect(MobEffects.BLINDNESS);
+        return !this.isSprintingPossible(true) || !this.isInWater() || !this.input.hasForwardImpulse() && !this.onGround() && !this.input.keyPresses.shift();
     }
 
     public Portal.Transition getActivePortalLocalTransition() {
@@ -1080,16 +1069,20 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.input.getMoveVector().lengthSquared() > 0.0F;
     }
 
+    private boolean isSprintingPossible(boolean bl) {
+        return !this.isMobilityRestricted()
+            && this.hasEnoughFoodToSprint()
+            && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
+            && (bl || !this.isInShallowWater());
+    }
+
     private boolean canStartSprinting() {
         return !this.isSprinting()
             && this.input.hasForwardImpulse()
-            && this.hasEnoughFoodToSprint()
+            && this.isSprintingPossible(this.getAbilities().flying)
             && !this.isUsingItem()
-            && !this.hasBlindness()
-            && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
             && (!this.isFallFlying() || this.isUnderWater())
-            && (!this.isMovingSlowly() || this.isUnderWater())
-            && (!this.isInWater() || this.isUnderWater());
+            && (!this.isMovingSlowly() || this.isUnderWater());
     }
 
     private boolean vehicleCanSprint(Entity entity) {

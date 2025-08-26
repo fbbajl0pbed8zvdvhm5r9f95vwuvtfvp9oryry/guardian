@@ -12,10 +12,9 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 
 public class KeybindContents implements ComponentContents {
-    public static final MapCodec<KeybindContents> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<KeybindContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(Codec.STRING.fieldOf("keybind").forGetter(keybindContents -> keybindContents.name)).apply(instance, KeybindContents::new)
     );
-    public static final ComponentContents.Type<KeybindContents> TYPE = new ComponentContents.Type<>(CODEC, "keybind");
     private final String name;
     @Nullable
     private Supplier<Component> nameResolver;
@@ -62,8 +61,8 @@ public class KeybindContents implements ComponentContents {
     }
 
     @Override
-    public ComponentContents.Type<?> type() {
-        return TYPE;
+    public MapCodec<KeybindContents> codec() {
+        return MAP_CODEC;
     }
 }
 

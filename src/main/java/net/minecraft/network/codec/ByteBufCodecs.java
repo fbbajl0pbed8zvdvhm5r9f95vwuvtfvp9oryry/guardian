@@ -1,5 +1,7 @@
 package net.minecraft.network.codec;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.ImmutableMultimap.Builder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -24,7 +26,6 @@ import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.IdMap;
@@ -213,17 +214,17 @@ public interface ByteBufCodecs {
 
         public PropertyMap decode(ByteBuf byteBuf) {
             int i = ByteBufCodecs.readCount(byteBuf, 16);
-            PropertyMap propertyMap = new PropertyMap();
+            Builder<String, Property> builder = ImmutableMultimap.builder();
 
             for (int j = 0; j < i; j++) {
                 String string = Utf8String.read(byteBuf, 64);
                 String string2 = Utf8String.read(byteBuf, 32767);
                 String string3 = FriendlyByteBuf.readNullable(byteBuf, byteBufx -> Utf8String.read(byteBufx, 1024));
                 Property property = new Property(string, string2, string3);
-                propertyMap.put(property.name(), property);
+                builder.put(property.name(), property);
             }
 
-            return propertyMap;
+            return new PropertyMap(builder.build());
         }
 
         public void encode(ByteBuf byteBuf, PropertyMap propertyMap) {
@@ -238,13 +239,7 @@ public interface ByteBufCodecs {
     };
     StreamCodec<ByteBuf, String> PLAYER_NAME = stringUtf8(16);
     StreamCodec<ByteBuf, GameProfile> GAME_PROFILE = StreamCodec.composite(
-        UUIDUtil.STREAM_CODEC,
-        GameProfile::getId,
-        PLAYER_NAME,
-        GameProfile::getName,
-        GAME_PROFILE_PROPERTIES,
-        GameProfile::getProperties,
-        Util::createGameProfile
+        UUIDUtil.STREAM_CODEC, GameProfile::id, PLAYER_NAME, GameProfile::name, GAME_PROFILE_PROPERTIES, GameProfile::properties, GameProfile::new
     );
     StreamCodec<ByteBuf, Integer> RGB_COLOR = new StreamCodec<ByteBuf, Integer>() {
         public Integer decode(ByteBuf byteBuf) {

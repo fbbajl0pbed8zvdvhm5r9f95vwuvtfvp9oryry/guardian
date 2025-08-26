@@ -34,13 +34,15 @@ import org.slf4j.Logger;
 public class SkinManager {
     static final Logger LOGGER = LogUtils.getLogger();
     private final Services services;
+    final SkinTextureDownloader skinTextureDownloader;
     private final LoadingCache<SkinManager.CacheKey, CompletableFuture<Optional<PlayerSkin>>> skinCache;
     private final SkinManager.TextureCache skinTextures;
     private final SkinManager.TextureCache capeTextures;
     private final SkinManager.TextureCache elytraTextures;
 
-    public SkinManager(Path path, final Services services, final Executor executor) {
+    public SkinManager(Path path, final Services services, SkinTextureDownloader skinTextureDownloader, final Executor executor) {
         this.services = services;
+        this.skinTextureDownloader = skinTextureDownloader;
         this.skinTextures = new SkinManager.TextureCache(path, Type.SKIN);
         this.capeTextures = new SkinManager.TextureCache(path, Type.CAPE);
         this.elytraTextures = new SkinManager.TextureCache(path, Type.ELYTRA);
@@ -91,7 +93,7 @@ public class SkinManager {
 
     public CompletableFuture<Optional<PlayerSkin>> get(GameProfile gameProfile) {
         Property property = this.services.sessionService().getPackedTextures(gameProfile);
-        return this.skinCache.getUnchecked(new SkinManager.CacheKey(gameProfile.getId(), property));
+        return this.skinCache.getUnchecked(new SkinManager.CacheKey(gameProfile.id(), property));
     }
 
     CompletableFuture<PlayerSkin> registerTextures(UUID uUID, MinecraftProfileTextures minecraftProfileTextures) {
@@ -134,12 +136,12 @@ public class SkinManager {
     }
 
     @Environment(EnvType.CLIENT)
-    static class TextureCache {
+    class TextureCache {
         private final Path root;
         private final Type type;
         private final Map<String, CompletableFuture<ResourceLocation>> textures = new Object2ObjectOpenHashMap<>();
 
-        TextureCache(Path path, Type type) {
+        TextureCache(final Path path, final Type type) {
             this.root = path;
             this.type = type;
         }
@@ -159,7 +161,8 @@ public class SkinManager {
             String string = Hashing.sha1().hashUnencodedChars(minecraftProfileTexture.getHash()).toString();
             ResourceLocation resourceLocation = this.getTextureLocation(string);
             Path path = this.root.resolve(string.length() > 2 ? string.substring(0, 2) : "xx").resolve(string);
-            return SkinTextureDownloader.downloadAndRegisterSkin(resourceLocation, path, minecraftProfileTexture.getUrl(), this.type == Type.SKIN);
+            return SkinManager.this.skinTextureDownloader
+                .downloadAndRegisterSkin(resourceLocation, path, minecraftProfileTexture.getUrl(), this.type == Type.SKIN);
         }
 
         private ResourceLocation getTextureLocation(String string) {

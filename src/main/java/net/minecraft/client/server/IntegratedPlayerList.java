@@ -26,7 +26,7 @@ public class IntegratedPlayerList extends PlayerList {
     public IntegratedPlayerList(
         IntegratedServer integratedServer, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, PlayerDataStorage playerDataStorage
     ) {
-        super(integratedServer, layeredRegistryAccess, playerDataStorage, 8);
+        super(integratedServer, layeredRegistryAccess, playerDataStorage, integratedServer.notificationManager());
         this.setViewDistance(10);
     }
 

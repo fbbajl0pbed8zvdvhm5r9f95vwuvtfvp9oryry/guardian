@@ -58,7 +58,8 @@ public class CopperGolemAi {
         MemoryModuleType.PATH,
         MemoryModuleType.GAZE_COOLDOWN_TICKS,
         MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS,
-        MemoryModuleType.VISITED_BLOCK_POSITIONS
+        MemoryModuleType.VISITED_BLOCK_POSITIONS,
+        MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS
     );
 
     public static Brain.Provider<CopperGolem> brainProvider() {
@@ -113,7 +114,12 @@ public class CopperGolemAi {
                 Pair.of(
                     2,
                     new RunOne<>(
-                        ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
+                        ImmutableMap.of(
+                            MemoryModuleType.WALK_TARGET,
+                            MemoryStatus.VALUE_ABSENT,
+                            MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS,
+                            MemoryStatus.VALUE_PRESENT
+                        ),
                         ImmutableList.of(Pair.of(RandomStroll.stroll(1.0F, 2, 2), 1), Pair.of(new DoNothing(30, 60), 1))
                     )
                 )
@@ -151,7 +157,10 @@ public class CopperGolemAi {
                 }
 
                 if (integer == 60) {
-                    container.stopOpen(copperGolem);
+                    if (container.getEntitiesWithContainerOpen().contains(pathfinderMob)) {
+                        container.stopOpen(copperGolem);
+                    }
+
                     copperGolem.clearOpenedChestPos();
                 }
             }

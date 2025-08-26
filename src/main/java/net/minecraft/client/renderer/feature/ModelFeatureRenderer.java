@@ -90,7 +90,7 @@ public class ModelFeatureRenderer {
             );
         }
 
-        if (modelSubmit.crumblingOverlay() != null && renderType.affectsCrumbling() && modelSubmit.crumblingOverlay().progress() != 0) {
+        if (modelSubmit.crumblingOverlay() != null && renderType.affectsCrumbling()) {
             VertexConsumer vertexConsumer4 = new SheetedDecalTextureGenerator(
                 bufferSource.getBuffer(ModelBakery.DESTROY_TYPES.get(modelSubmit.crumblingOverlay().progress())),
                 modelSubmit.crumblingOverlay().cameraPose(),

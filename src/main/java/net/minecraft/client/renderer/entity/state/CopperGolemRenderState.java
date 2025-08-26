@@ -17,6 +17,6 @@ public class CopperGolemRenderState extends ArmedEntityRenderState {
     public final AnimationState interactionGetNoItem = new AnimationState();
     public final AnimationState interactionDropItem = new AnimationState();
     public final AnimationState interactionDropNoItem = new AnimationState();
-    public Optional<BlockState> blockOnHead = Optional.empty();
+    public Optional<BlockState> blockOnAntenna = Optional.empty();
 }
 

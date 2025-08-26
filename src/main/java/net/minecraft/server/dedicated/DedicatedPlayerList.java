@@ -13,11 +13,9 @@ public class DedicatedPlayerList extends PlayerList {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public DedicatedPlayerList(DedicatedServer dedicatedServer, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, PlayerDataStorage playerDataStorage) {
-        super(dedicatedServer, layeredRegistryAccess, playerDataStorage, dedicatedServer.getProperties().maxPlayers);
-        DedicatedServerProperties dedicatedServerProperties = dedicatedServer.getProperties();
-        this.setViewDistance(dedicatedServerProperties.viewDistance);
-        this.setSimulationDistance(dedicatedServerProperties.simulationDistance);
-        super.setUsingWhiteList(dedicatedServerProperties.whiteList.get());
+        super(dedicatedServer, layeredRegistryAccess, playerDataStorage, dedicatedServer.notificationManager());
+        this.setViewDistance(dedicatedServer.viewDistance());
+        this.setSimulationDistance(dedicatedServer.simulationDistance());
         this.loadUserBanList();
         this.saveUserBanList();
         this.loadIpBanList();
@@ -28,24 +26,6 @@ public class DedicatedPlayerList extends PlayerList {
         if (!this.getWhiteList().getFile().exists()) {
             this.saveWhiteList();
         }
-    }
-
-    @Override
-    public void setUsingWhiteList(boolean bl) {
-        super.setUsingWhiteList(bl);
-        this.getServer().storeUsingWhiteList(bl);
-    }
-
-    @Override
-    public void op(NameAndId nameAndId) {
-        super.op(nameAndId);
-        this.saveOps();
-    }
-
-    @Override
-    public void deop(NameAndId nameAndId) {
-        super.deop(nameAndId);
-        this.saveOps();
     }
 
     @Override

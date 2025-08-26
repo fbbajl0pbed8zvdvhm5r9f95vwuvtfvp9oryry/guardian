@@ -22,7 +22,6 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
     public static final Material BOOK_LOCATION = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("enchanting_table_book");
     private final MaterialSet materials;
     private final BookModel bookModel;
-    private final BookModel.State bookState = new BookModel.State();
 
     public EnchantTableRenderer(BlockEntityRendererProvider.Context context) {
         this.materials = context.materials();
@@ -60,13 +59,10 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
         float m = Mth.frac(l + 0.25F) * 1.6F - 0.3F;
         float n = Mth.frac(l + 0.75F) * 1.6F - 0.3F;
         float o = Mth.lerp(f, enchantingTableBlockEntity.oOpen, enchantingTableBlockEntity.open);
-        this.bookState.animationPos = g;
-        this.bookState.pageFlip1 = Mth.clamp(m, 0.0F, 1.0F);
-        this.bookState.pageFlip2 = Mth.clamp(n, 0.0F, 1.0F);
-        this.bookState.open = o;
+        BookModel.State state = new BookModel.State(g, Mth.clamp(m, 0.0F, 1.0F), Mth.clamp(n, 0.0F, 1.0F), o);
         submitNodeCollector.submitModel(
             this.bookModel,
-            this.bookState,
+            state,
             poseStack,
             BOOK_LOCATION.renderType(RenderType::entitySolid),
             i,

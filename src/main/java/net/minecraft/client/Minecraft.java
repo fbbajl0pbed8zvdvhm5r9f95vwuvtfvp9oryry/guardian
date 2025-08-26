@@ -142,6 +142,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.texture.SkinTextureDownloader;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.ClientPackSource;
@@ -510,7 +511,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.textureManager);
         this.shaderManager = new ShaderManager(this.textureManager, this::triggerResourcePackRecovery);
         this.resourceManager.registerReloadListener(this.shaderManager);
-        this.skinManager = new SkinManager(file.toPath().resolve("skins"), this.services, this);
+        SkinTextureDownloader skinTextureDownloader = new SkinTextureDownloader(this.proxy, this.textureManager, this);
+        this.skinManager = new SkinManager(file.toPath().resolve("skins"), this.services, skinTextureDownloader, this);
         this.levelSource = new LevelStorageSource(path.resolve("saves"), path.resolve("backups"), this.directoryValidator, this.fixerUpper);
         this.commandHistory = new CommandHistory(path);
         this.musicManager = new MusicManager(this);
@@ -520,7 +522,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.splashManager);
         this.atlasManager = new AtlasManager(this.textureManager, this.options.mipmapLevels().get());
         this.resourceManager.registerReloadListener(this.atlasManager);
-        this.fontManager = new FontManager(this.textureManager, this.atlasManager);
+        ProfileResolver profileResolver = new LocalPlayerResolver(this, this.services.profileResolver());
+        this.playerSkinRenderCache = new PlayerSkinRenderCache(this.textureManager, this.skinManager, profileResolver);
+        this.fontManager = new FontManager(this.textureManager, this.atlasManager, this.playerSkinRenderCache);
         this.font = this.fontManager.createFont();
         this.fontFilterFishy = this.fontManager.createFontFilterFishy();
         this.resourceManager.registerReloadListener(this.fontManager);
@@ -532,8 +536,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         RenderSystem.setupDefaultState();
         this.window.setErrorSection("Post startup");
         this.blockColors = BlockColors.createDefault();
-        ProfileResolver profileResolver = new LocalPlayerResolver(this, this.services.profileResolver());
-        this.playerSkinRenderCache = new PlayerSkinRenderCache(this.skinManager, profileResolver);
         this.modelManager = new ModelManager(this.blockColors, this.atlasManager, this.playerSkinRenderCache);
         this.resourceManager.registerReloadListener(this.modelManager);
         EquipmentAssetManager equipmentAssetManager = new EquipmentAssetManager();
@@ -628,7 +630,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 if (!list.isEmpty()) {
                     stringBuilder.append("\n\nReported GL debug messages:\n").append(String.join("\n", list));
                 }
-            } catch (Throwable var15) {
+            } catch (Throwable var16) {
             }
 
             this.window.setWindowed(this.mainRenderTarget.width, this.mainRenderTarget.height);
@@ -644,6 +646,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         this.window.updateVsync(this.options.enableVsync().get());
         this.window.updateRawMouseInput(this.options.rawMouseInput().get());
+        this.window.setAllowCursorChanges(this.options.allowCursorChanges().get());
         this.window.setDefaultErrorCallback();
         this.resizeDisplay();
         this.gameRenderer.preloadUiShader(this.vanillaPackResources.asProvider());
@@ -751,7 +754,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             GameProfile gameProfile = profileResult.profile();
             Set<ProfileActionType> set = profileResult.actions();
             if (set.contains(ProfileActionType.FORCED_NAME_CHANGE)) {
-                list.add(runnable -> BanNoticeScreens.createNameBan(gameProfile.getName(), runnable));
+                list.add(runnable -> BanNoticeScreens.createNameBan(gameProfile.name(), runnable));
             }
 
             if (set.contains(ProfileActionType.USING_BANNED_SKIN)) {

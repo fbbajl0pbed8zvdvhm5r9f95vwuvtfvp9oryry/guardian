@@ -79,7 +79,7 @@ public class WhitelistCommand {
     private static int reload(CommandSourceStack commandSourceStack) {
         commandSourceStack.getServer().getPlayerList().reloadWhiteList();
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.reloaded"), true);
-        commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
+        commandSourceStack.getServer().kickUnlistedPlayers();
         return 1;
     }
 
@@ -120,29 +120,27 @@ public class WhitelistCommand {
             throw ERROR_NOT_WHITELISTED.create();
         }
 
-        commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
+        commandSourceStack.getServer().kickUnlistedPlayers();
         return i;
     }
 
     private static int enableWhitelist(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
-        if (playerList.isUsingWhitelist()) {
+        if (commandSourceStack.getServer().isUsingWhitelist()) {
             throw ERROR_ALREADY_ENABLED.create();
         }
 
-        playerList.setUsingWhiteList(true);
+        commandSourceStack.getServer().setUsingWhitelist(true);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.enabled"), true);
-        commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
+        commandSourceStack.getServer().kickUnlistedPlayers();
         return 1;
     }
 
     private static int disableWhitelist(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
-        if (!playerList.isUsingWhitelist()) {
+        if (!commandSourceStack.getServer().isUsingWhitelist()) {
             throw ERROR_ALREADY_DISABLED.create();
         }
 
-        playerList.setUsingWhiteList(false);
+        commandSourceStack.getServer().setUsingWhitelist(false);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.disabled"), true);
         return 1;
     }

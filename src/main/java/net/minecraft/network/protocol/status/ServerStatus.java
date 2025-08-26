@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.status;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,10 +9,10 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.SharedConstants;
 import net.minecraft.WorldVersion;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.server.players.NameAndId;
 
 public record ServerStatus(
     Component description,
@@ -50,18 +49,12 @@ public record ServerStatus(
         }, favicon -> "data:image/png;base64," + new String(Base64.getEncoder().encode(favicon.iconBytes), StandardCharsets.UTF_8));
     }
 
-    public record Players(int max, int online, List<GameProfile> sample) {
-        private static final Codec<GameProfile> PROFILE_CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    UUIDUtil.STRING_CODEC.fieldOf("id").forGetter(GameProfile::getId), Codec.STRING.fieldOf("name").forGetter(GameProfile::getName)
-                )
-                .apply(instance, GameProfile::new)
-        );
+    public record Players(int max, int online, List<NameAndId> sample) {
         public static final Codec<ServerStatus.Players> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.INT.fieldOf("max").forGetter(ServerStatus.Players::max),
                     Codec.INT.fieldOf("online").forGetter(ServerStatus.Players::online),
-                    PROFILE_CODEC.listOf().lenientOptionalFieldOf("sample", List.of()).forGetter(ServerStatus.Players::sample)
+                    NameAndId.CODEC.listOf().lenientOptionalFieldOf("sample", List.of()).forGetter(ServerStatus.Players::sample)
                 )
                 .apply(instance, ServerStatus.Players::new)
         );

@@ -21,6 +21,10 @@ public abstract class NeedleDirectionHelper {
             itemOwner = itemStack.getEntityRepresentation();
         }
 
+        if (itemOwner == null) {
+            return 0.0F;
+        }
+
         if (clientLevel == null && itemOwner != null && itemOwner.level() instanceof ClientLevel clientLevel2) {
             clientLevel = clientLevel2;
         }

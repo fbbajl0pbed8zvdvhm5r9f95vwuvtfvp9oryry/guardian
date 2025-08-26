@@ -161,12 +161,13 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         @Nullable TextureAtlasSprite textureAtlasSprite,
         boolean bl,
         boolean bl2,
-        int k
+        int k,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
         this.wasUsed = true;
         this.modelPartSubmits
             .computeIfAbsent(renderType, renderTypex -> new ArrayList<>())
-            .add(new SubmitNodeStorage.ModelPartSubmit(poseStack.last().copy(), modelPart, i, j, textureAtlasSprite, bl, bl2, k));
+            .add(new SubmitNodeStorage.ModelPartSubmit(poseStack.last().copy(), modelPart, i, j, textureAtlasSprite, bl, bl2, k, crumblingOverlay));
     }
 
     @Override

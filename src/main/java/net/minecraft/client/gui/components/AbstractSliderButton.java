@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.InputType;
@@ -28,6 +29,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     private static final int HANDLE_HALF_WIDTH = 4;
     protected double value;
     private boolean canChangeValue;
+    private boolean dragging;
 
     public AbstractSliderButton(int i, int j, int k, int l, Component component, double d) {
         super(i, j, k, l, component);
@@ -80,10 +82,14 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         );
         int k = ARGB.color(this.alpha, this.active ? -1 : -6250336);
         this.renderScrollingString(guiGraphics, minecraft.font, 2, k);
+        if (this.isHovered()) {
+            guiGraphics.requestCursor(this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
+        }
     }
 
     @Override
     public void onClick(double d, double e, boolean bl) {
+        this.dragging = this.active;
         this.setValueFromMouse(d);
     }
 
@@ -145,6 +151,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
 
     @Override
     public void onRelease(double d, double e) {
+        this.dragging = false;
         super.playDownSound(Minecraft.getInstance().getSoundManager());
     }
 

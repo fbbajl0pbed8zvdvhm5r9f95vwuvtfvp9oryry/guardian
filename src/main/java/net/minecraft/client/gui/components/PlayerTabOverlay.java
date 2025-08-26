@@ -57,7 +57,7 @@ public class PlayerTabOverlay {
     private static final Comparator<PlayerInfo> PLAYER_COMPARATOR = Comparator.<PlayerInfo>comparingInt(playerInfo -> -playerInfo.getTabListOrder())
         .thenComparingInt(playerInfo -> playerInfo.getGameMode() == GameType.SPECTATOR ? 1 : 0)
         .thenComparing(playerInfo -> Optionull.mapOrDefault(playerInfo.getTeam(), PlayerTeam::getName, ""))
-        .thenComparing(playerInfo -> playerInfo.getProfile().getName(), String::compareToIgnoreCase);
+        .thenComparing(playerInfo -> playerInfo.getProfile().name(), String::compareToIgnoreCase);
     public static final int MAX_ROWS_PER_COL = 20;
     private final Minecraft minecraft;
     private final Gui gui;
@@ -76,7 +76,7 @@ public class PlayerTabOverlay {
     public Component getNameForDisplay(PlayerInfo playerInfo) {
         return playerInfo.getTabListDisplayName() != null
             ? this.decorateName(playerInfo, playerInfo.getTabListDisplayName().copy())
-            : this.decorateName(playerInfo, PlayerTeam.formatNameForTeam(playerInfo.getTeam(), Component.literal(playerInfo.getProfile().getName())));
+            : this.decorateName(playerInfo, PlayerTeam.formatNameForTeam(playerInfo.getTeam(), Component.literal(playerInfo.getProfile().name())));
     }
 
     private Component decorateName(PlayerInfo playerInfo, MutableComponent mutableComponent) {
@@ -130,7 +130,7 @@ public class PlayerTabOverlay {
         }
 
         if (!this.healthStates.isEmpty()) {
-            Set<UUID> set = list.stream().map(playerInfo -> playerInfo.getProfile().getId()).collect(Collectors.toSet());
+            Set<UUID> set = list.stream().map(playerInfo -> playerInfo.getProfile().id()).collect(Collectors.toSet());
             this.healthStates.keySet().removeIf(uUID -> !set.contains(uUID));
         }
 
@@ -202,7 +202,7 @@ public class PlayerTabOverlay {
                 PlayerTabOverlay.ScoreDisplayEntry scoreDisplayEntry = list2.get(ab);
                 GameProfile gameProfile = playerInfo2.getProfile();
                 if (bl) {
-                    Player player = this.minecraft.level.getPlayerByUUID(gameProfile.getId());
+                    Player player = this.minecraft.level.getPlayerByUUID(gameProfile.id());
                     boolean bl2 = player != null && LivingEntityRenderer.isEntityUpsideDown(player);
                     PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkin().texture(), db, eb, 8, playerInfo2.showHat(), bl2, -1);
                     db += 9;
@@ -213,7 +213,7 @@ public class PlayerTabOverlay {
                     int fb = db + k + 1;
                     int gb = fb + r;
                     if (gb - fb > 5) {
-                        this.renderTablistScore(objective, eb, scoreDisplayEntry, fb, gb, gameProfile.getId(), guiGraphics);
+                        this.renderTablistScore(objective, eb, scoreDisplayEntry, fb, gb, gameProfile.id(), guiGraphics);
                     }
                 }
 

@@ -5,12 +5,14 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 
 public abstract class BanListEntry<T> extends StoredUserEntry<T> {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
     public static final String EXPIRES_NEVER = "forever";
+    public static final String DEFAULT_BAN_REASON = "Banned by an operator.";
     protected final Date created;
     protected final String source;
     @Nullable
@@ -79,6 +81,21 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         jsonObject.addProperty("source", this.source);
         jsonObject.addProperty("expires", this.expires == null ? "forever" : DATE_FORMAT.format(this.expires));
         jsonObject.addProperty("reason", this.reason);
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (object != null && this.getClass() == object.getClass()) {
+            BanListEntry<?> banListEntry = (BanListEntry<?>)object;
+            return Objects.equals(this.source, banListEntry.source)
+                && Objects.equals(this.expires, banListEntry.expires)
+                && Objects.equals(this.reason, banListEntry.reason)
+                && Objects.equals(this.getUser(), banListEntry.getUser());
+        } else {
+            return false;
+        }
     }
 }
 

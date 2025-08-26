@@ -2383,7 +2383,7 @@ public class Blocks {
         weatherState -> BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.COPPER).noOcclusion()
     );
     public static final Block IRON_CHAIN = register(
-        "chain",
+        "iron_chain",
         ChainBlock::new,
         BlockBehaviour.Properties.of().forceSolidOn().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.CHAIN).noOcclusion()
     );
