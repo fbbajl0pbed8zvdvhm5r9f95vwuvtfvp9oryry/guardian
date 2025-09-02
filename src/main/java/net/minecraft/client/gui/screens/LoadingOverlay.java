@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
@@ -122,8 +123,11 @@ public class LoadingOverlay extends Overlay {
         if (g >= 2.0F) {
             this.minecraft.setOverlay(null);
         }
+    }
 
-        if (this.fadeOutStart == -1L && this.reload.isDone() && (!this.fadeIn || h >= 2.0F)) {
+    @Override
+    public void tick() {
+        if (this.fadeOutStart == -1L && this.reload.isDone() && this.isReadyToFadeOut()) {
             try {
                 this.reload.checkExceptions();
                 this.onFinish.accept(Optional.empty());
@@ -133,9 +137,14 @@ public class LoadingOverlay extends Overlay {
 
             this.fadeOutStart = Util.getMillis();
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.init(this.minecraft, guiGraphics.guiWidth(), guiGraphics.guiHeight());
+                Window window = this.minecraft.getWindow();
+                this.minecraft.screen.init(this.minecraft, window.getGuiScaledWidth(), window.getGuiScaledHeight());
             }
         }
+    }
+
+    private boolean isReadyToFadeOut() {
+        return !this.fadeIn || this.fadeInStart > -1L && Util.getMillis() - this.fadeInStart >= 1000L;
     }
 
     private void drawProgressBar(GuiGraphics guiGraphics, int i, int j, int k, int l, float f) {

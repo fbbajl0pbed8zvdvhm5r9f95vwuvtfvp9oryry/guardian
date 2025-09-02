@@ -31,6 +31,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.entity.ClientAvatarState;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.render.GuiRenderer;
@@ -425,12 +426,12 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
     private void bobView(PoseStack poseStack, float f) {
         if (this.minecraft.getCameraEntity() instanceof AbstractClientPlayer abstractClientPlayer) {
-            float var7 = abstractClientPlayer.walkDist - abstractClientPlayer.walkDistO;
-            float h = -(abstractClientPlayer.walkDist + var7 * f);
-            float i = Mth.lerp(f, abstractClientPlayer.oBob, abstractClientPlayer.bob);
-            poseStack.translate(Mth.sin(h * (float) Math.PI) * i * 0.5F, -Math.abs(Mth.cos(h * (float) Math.PI) * i), 0.0F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(h * (float) Math.PI) * i * 3.0F));
-            poseStack.mulPose(Axis.XP.rotationDegrees(Math.abs(Mth.cos(h * (float) Math.PI - 0.2F) * i) * 5.0F));
+            ClientAvatarState clientAvatarState = abstractClientPlayer.avatarState();
+            float g = clientAvatarState.getBackwardsInterpolatedWalkDistance(f);
+            float h = clientAvatarState.getInterpolatedBob(f);
+            poseStack.translate(Mth.sin(g * (float) Math.PI) * h * 0.5F, -Math.abs(Mth.cos(g * (float) Math.PI) * h), 0.0F);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(g * (float) Math.PI) * h * 3.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(Math.abs(Mth.cos(g * (float) Math.PI - 0.2F) * h) * 5.0F));
         }
     }
 
@@ -529,11 +530,10 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
             RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
             this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
             this.guiRenderState.reset();
+            profilerFiller.popPush("guiExtraction");
             GuiGraphics guiGraphics = new GuiGraphics(this.minecraft, this.guiRenderState);
             if (bl2 && bl && this.minecraft.level != null) {
-                profilerFiller.popPush("gui");
                 this.minecraft.gui.render(guiGraphics, deltaTracker);
-                profilerFiller.pop();
             }
 
             if (this.minecraft.getOverlay() != null) {
@@ -583,8 +583,10 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
             }
 
             this.minecraft.gui.renderDeferredSubtitles();
+            profilerFiller.popPush("guiRendering");
             this.guiRenderer.render(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
             this.guiRenderer.incrementFrameNumber();
+            profilerFiller.pop();
             guiGraphics.applyCursor(this.minecraft.getWindow());
             this.submitNodeStorage.endFrame();
             this.resourcePool.endFrame();
@@ -730,7 +732,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         );
         RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.minecraft.getMainRenderTarget().getDepthTexture(), 1.0);
         this.renderItemInHand(f, bl3, matrix4f3);
-        profilerFiller.popPush("screen effects");
+        profilerFiller.popPush("screenEffects");
         MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
         this.screenEffectRenderer.renderScreenEffect(bl3, f, this.submitNodeStorage);
         this.featureRenderDispatcher.renderAllFeatures();

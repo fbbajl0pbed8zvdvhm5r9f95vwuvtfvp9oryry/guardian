@@ -38,6 +38,7 @@ import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.DebugQueryHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -65,6 +66,7 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.renderer.debug.BrainDebugRenderer;
 import net.minecraft.client.renderer.debug.VillageSectionsDebugRenderer;
 import net.minecraft.client.renderer.debug.WorldGenAttemptRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.resources.sounds.BeeAggressiveSoundInstance;
 import net.minecraft.client.resources.sounds.BeeFlyingSoundInstance;
 import net.minecraft.client.resources.sounds.BeeSoundInstance;
@@ -485,7 +487,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleLogin(ClientboundLoginPacket clientboundLoginPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundLoginPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundLoginPacket, this, this.minecraft.packetProcessor());
         this.minecraft.gameMode = new MultiPlayerGameMode(this.minecraft, this);
         CommonPlayerSpawnInfo commonPlayerSpawnInfo = clientboundLoginPacket.commonPlayerSpawnInfo();
         List<ResourceKey<Level>> list = Lists.newArrayList(clientboundLoginPacket.levels());
@@ -559,7 +561,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleAddEntity(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundAddEntityPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundAddEntityPacket, this, this.minecraft.packetProcessor());
         if (this.removedPlayerVehicleId.isPresent() && this.removedPlayerVehicleId.getAsInt() == clientboundAddEntityPacket.getId()) {
             this.removedPlayerVehicleId = OptionalInt.empty();
         }
@@ -594,7 +596,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 return new RemotePlayer(this.level, playerInfo.getProfile());
             }
         } else {
-            return entityType.create(this.level, EntitySpawnReason.LOAD);
+            return entityType == EntityType.MANNEQUIN
+                ? new ClientMannequin(this.level, this.minecraft.playerSkinRenderCache())
+                : entityType.create(this.level, EntitySpawnReason.LOAD);
         }
     }
 
@@ -616,7 +620,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetEntityMotion(ClientboundSetEntityMotionPacket clientboundSetEntityMotionPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetEntityMotionPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetEntityMotionPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundSetEntityMotionPacket.getId());
         if (entity != null) {
             entity.lerpMotion(clientboundSetEntityMotionPacket.getMovement());
@@ -625,7 +629,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetEntityData(ClientboundSetEntityDataPacket clientboundSetEntityDataPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetEntityDataPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetEntityDataPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundSetEntityDataPacket.id());
         if (entity != null) {
             entity.getEntityData().assignValues(clientboundSetEntityDataPacket.packedItems());
@@ -634,7 +638,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleEntityPositionSync(ClientboundEntityPositionSyncPacket clientboundEntityPositionSyncPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundEntityPositionSyncPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundEntityPositionSyncPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundEntityPositionSyncPacket.id());
         if (entity != null) {
             Vec3 vec3 = clientboundEntityPositionSyncPacket.values().position();
@@ -661,7 +665,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleTeleportEntity(ClientboundTeleportEntityPacket clientboundTeleportEntityPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundTeleportEntityPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundTeleportEntityPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundTeleportEntityPacket.id());
         if (entity == null) {
             if (this.removedPlayerVehicleId.isPresent() && this.removedPlayerVehicleId.getAsInt() == clientboundTeleportEntityPacket.id()) {
@@ -702,7 +706,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleTickingState(ClientboundTickingStatePacket clientboundTickingStatePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundTickingStatePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundTickingStatePacket, this, this.minecraft.packetProcessor());
         if (this.minecraft.level != null) {
             TickRateManager tickRateManager = this.minecraft.level.tickRateManager();
             tickRateManager.setTickRate(clientboundTickingStatePacket.tickRate());
@@ -712,7 +716,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleTickingStep(ClientboundTickingStepPacket clientboundTickingStepPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundTickingStepPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundTickingStepPacket, this, this.minecraft.packetProcessor());
         if (this.minecraft.level != null) {
             TickRateManager tickRateManager = this.minecraft.level.tickRateManager();
             tickRateManager.setFrozenTicksToRun(clientboundTickingStepPacket.tickSteps());
@@ -721,7 +725,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetHeldSlot(ClientboundSetHeldSlotPacket clientboundSetHeldSlotPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetHeldSlotPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetHeldSlotPacket, this, this.minecraft.packetProcessor());
         if (Inventory.isHotbarSlot(clientboundSetHeldSlotPacket.slot())) {
             this.minecraft.player.getInventory().setSelectedSlot(clientboundSetHeldSlotPacket.slot());
         }
@@ -729,7 +733,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleMoveEntity(ClientboundMoveEntityPacket clientboundMoveEntityPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundMoveEntityPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundMoveEntityPacket, this, this.minecraft.packetProcessor());
         Entity entity = clientboundMoveEntityPacket.getEntity(this.level);
         if (entity != null) {
             if (entity.isLocalInstanceAuthoritative()) {
@@ -759,7 +763,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleMinecartAlongTrack(ClientboundMoveMinecartPacket clientboundMoveMinecartPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundMoveMinecartPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundMoveMinecartPacket, this, this.minecraft.packetProcessor());
         if (clientboundMoveMinecartPacket.getEntity(this.level) instanceof AbstractMinecart abstractMinecart) {
             if (abstractMinecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
                 newMinecartBehavior.lerpSteps.addAll(clientboundMoveMinecartPacket.lerpSteps());
@@ -769,7 +773,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleRotateMob(ClientboundRotateHeadPacket clientboundRotateHeadPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRotateHeadPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundRotateHeadPacket, this, this.minecraft.packetProcessor());
         Entity entity = clientboundRotateHeadPacket.getEntity(this.level);
         if (entity != null) {
             entity.lerpHeadTo(clientboundRotateHeadPacket.getYHeadRot(), 3);
@@ -778,7 +782,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleRemoveEntities(ClientboundRemoveEntitiesPacket clientboundRemoveEntitiesPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRemoveEntitiesPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundRemoveEntitiesPacket, this, this.minecraft.packetProcessor());
         clientboundRemoveEntitiesPacket.getEntityIds().forEach(i -> {
             Entity entity = this.level.getEntity(i);
             if (entity != null) {
@@ -794,7 +798,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleMovePlayer(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlayerPositionPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPlayerPositionPacket, this, this.minecraft.packetProcessor());
         Player player = this.minecraft.player;
         if (!player.isPassenger()) {
             setValuesFromPositionPacket(clientboundPlayerPositionPacket.change(), clientboundPlayerPositionPacket.relatives(), player, false);
@@ -827,7 +831,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleRotatePlayer(ClientboundPlayerRotationPacket clientboundPlayerRotationPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlayerRotationPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPlayerRotationPacket, this, this.minecraft.packetProcessor());
         Player player = this.minecraft.player;
         Set<Relative> set = Relative.union(
             Relative.DELTA, Relative.rotation(clientboundPlayerRotationPacket.relativeY(), clientboundPlayerRotationPacket.relativeX())
@@ -844,13 +848,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleChunkBlocksUpdate(ClientboundSectionBlocksUpdatePacket clientboundSectionBlocksUpdatePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSectionBlocksUpdatePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSectionBlocksUpdatePacket, this, this.minecraft.packetProcessor());
         clientboundSectionBlocksUpdatePacket.runUpdates((blockPos, blockState) -> this.level.setServerVerifiedBlockState(blockPos, blockState, 19));
     }
 
     @Override
     public void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket clientboundLevelChunkWithLightPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundLevelChunkWithLightPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundLevelChunkWithLightPacket, this, this.minecraft.packetProcessor());
         int i = clientboundLevelChunkWithLightPacket.getX();
         int j = clientboundLevelChunkWithLightPacket.getZ();
         this.updateLevelChunk(i, j, clientboundLevelChunkWithLightPacket.getChunkData());
@@ -867,7 +871,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleChunksBiomes(ClientboundChunksBiomesPacket clientboundChunksBiomesPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundChunksBiomesPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundChunksBiomesPacket, this, this.minecraft.packetProcessor());
 
         for (ClientboundChunksBiomesPacket.ChunkBiomeData chunkBiomeData : clientboundChunksBiomesPacket.chunkBiomeData()) {
             this.level.getChunkSource().replaceBiomes(chunkBiomeData.pos().x, chunkBiomeData.pos().z, chunkBiomeData.getReadBuffer());
@@ -916,7 +920,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleForgetLevelChunk(ClientboundForgetLevelChunkPacket clientboundForgetLevelChunkPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundForgetLevelChunkPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundForgetLevelChunkPacket, this, this.minecraft.packetProcessor());
         this.level.getChunkSource().drop(clientboundForgetLevelChunkPacket.pos());
         this.queueLightRemoval(clientboundForgetLevelChunkPacket);
     }
@@ -941,13 +945,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleBlockUpdate(ClientboundBlockUpdatePacket clientboundBlockUpdatePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundBlockUpdatePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundBlockUpdatePacket, this, this.minecraft.packetProcessor());
         this.level.setServerVerifiedBlockState(clientboundBlockUpdatePacket.getPos(), clientboundBlockUpdatePacket.getBlockState(), 19);
     }
 
     @Override
     public void handleConfigurationStart(ClientboundStartConfigurationPacket clientboundStartConfigurationPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundStartConfigurationPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundStartConfigurationPacket, this, this.minecraft.packetProcessor());
         this.minecraft.getChatListener().flushQueue();
         this.sendChatAcknowledgement();
         ChatComponent.State state = this.minecraft.gui.getChat().storeState();
@@ -982,7 +986,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleTakeItemEntity(ClientboundTakeItemEntityPacket clientboundTakeItemEntityPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundTakeItemEntityPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundTakeItemEntityPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundTakeItemEntityPacket.getItemId());
         LivingEntity livingEntity = (LivingEntity)this.level.getEntity(clientboundTakeItemEntityPacket.getPlayerId());
         if (livingEntity == null) {
@@ -1016,7 +1020,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                     );
             }
 
-            this.minecraft.particleEngine.add(new ItemPickupParticle(this.minecraft.getEntityRenderDispatcher(), this.level, entity, livingEntity));
+            EntityRenderState entityRenderState = this.minecraft.getEntityRenderDispatcher().extractEntity(entity, 1.0F);
+            this.minecraft.particleEngine.add(new ItemPickupParticle(this.level, entityRenderState, livingEntity, entity.getDeltaMovement()));
             if (entity instanceof ItemEntity itemEntity) {
                 ItemStack itemStack = itemEntity.getItem();
                 if (!itemStack.isEmpty()) {
@@ -1034,13 +1039,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSystemChat(ClientboundSystemChatPacket clientboundSystemChatPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSystemChatPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSystemChatPacket, this, this.minecraft.packetProcessor());
         this.minecraft.getChatListener().handleSystemMessage(clientboundSystemChatPacket.content(), clientboundSystemChatPacket.overlay());
     }
 
     @Override
     public void handlePlayerChat(ClientboundPlayerChatPacket clientboundPlayerChatPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlayerChatPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPlayerChatPacket, this, this.minecraft.packetProcessor());
         int i = this.nextChatIndex++;
         if (clientboundPlayerChatPacket.globalIndex() != i) {
             LOGGER.error("Missing or out-of-order chat message from server, expected index {} but got {}", i, clientboundPlayerChatPacket.globalIndex());
@@ -1092,13 +1097,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleDisguisedChat(ClientboundDisguisedChatPacket clientboundDisguisedChatPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundDisguisedChatPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundDisguisedChatPacket, this, this.minecraft.packetProcessor());
         this.minecraft.getChatListener().handleDisguisedChatMessage(clientboundDisguisedChatPacket.message(), clientboundDisguisedChatPacket.chatType());
     }
 
     @Override
     public void handleDeleteChat(ClientboundDeleteChatPacket clientboundDeleteChatPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundDeleteChatPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundDeleteChatPacket, this, this.minecraft.packetProcessor());
         Optional<MessageSignature> optional = clientboundDeleteChatPacket.messageSignature().unpack(this.messageSignatureCache);
         if (optional.isEmpty()) {
             this.connection.disconnect(INVALID_PACKET);
@@ -1112,7 +1117,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleAnimate(ClientboundAnimatePacket clientboundAnimatePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundAnimatePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundAnimatePacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundAnimatePacket.getId());
         if (entity != null) {
             if (clientboundAnimatePacket.getAction() == 0) {
@@ -1134,7 +1139,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleHurtAnimation(ClientboundHurtAnimationPacket clientboundHurtAnimationPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundHurtAnimationPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundHurtAnimationPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundHurtAnimationPacket.id());
         if (entity != null) {
             entity.animateHurt(clientboundHurtAnimationPacket.yaw());
@@ -1143,20 +1148,20 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetTime(ClientboundSetTimePacket clientboundSetTimePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetTimePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetTimePacket, this, this.minecraft.packetProcessor());
         this.level.setTimeFromServer(clientboundSetTimePacket.gameTime(), clientboundSetTimePacket.dayTime(), clientboundSetTimePacket.tickDayTime());
         this.telemetryManager.setTime(clientboundSetTimePacket.gameTime());
     }
 
     @Override
     public void handleSetSpawn(ClientboundSetDefaultSpawnPositionPacket clientboundSetDefaultSpawnPositionPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetDefaultSpawnPositionPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetDefaultSpawnPositionPacket, this, this.minecraft.packetProcessor());
         this.minecraft.level.setDefaultSpawnPos(clientboundSetDefaultSpawnPositionPacket.getPos(), clientboundSetDefaultSpawnPositionPacket.getAngle());
     }
 
     @Override
     public void handleSetEntityPassengersPacket(ClientboundSetPassengersPacket clientboundSetPassengersPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetPassengersPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetPassengersPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundSetPassengersPacket.getVehicle());
         if (entity == null) {
             LOGGER.warn("Received passengers for unknown entity");
@@ -1189,7 +1194,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleEntityLinkPacket(ClientboundSetEntityLinkPacket clientboundSetEntityLinkPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetEntityLinkPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetEntityLinkPacket, this, this.minecraft.packetProcessor());
         if (this.level.getEntity(clientboundSetEntityLinkPacket.getSourceId()) instanceof Leashable leashable) {
             leashable.setDelayedLeashHolderId(clientboundSetEntityLinkPacket.getDestId());
         }
@@ -1208,7 +1213,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleEntityEvent(ClientboundEntityEventPacket clientboundEntityEventPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundEntityEventPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundEntityEventPacket, this, this.minecraft.packetProcessor());
         Entity entity = clientboundEntityEventPacket.getEntity(this.level);
         if (entity != null) {
             switch (clientboundEntityEventPacket.getEventId()) {
@@ -1234,7 +1239,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleDamageEvent(ClientboundDamageEventPacket clientboundDamageEventPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundDamageEventPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundDamageEventPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundDamageEventPacket.entityId());
         if (entity != null) {
             entity.handleDamageEvent(clientboundDamageEventPacket.getSource(this.level));
@@ -1243,7 +1248,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetHealth(ClientboundSetHealthPacket clientboundSetHealthPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetHealthPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetHealthPacket, this, this.minecraft.packetProcessor());
         this.minecraft.player.hurtTo(clientboundSetHealthPacket.getHealth());
         this.minecraft.player.getFoodData().setFoodLevel(clientboundSetHealthPacket.getFood());
         this.minecraft.player.getFoodData().setSaturation(clientboundSetHealthPacket.getSaturation());
@@ -1251,7 +1256,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetExperience(ClientboundSetExperiencePacket clientboundSetExperiencePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetExperiencePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetExperiencePacket, this, this.minecraft.packetProcessor());
         this.minecraft
             .player
             .setExperienceValues(
@@ -1263,7 +1268,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleRespawn(ClientboundRespawnPacket clientboundRespawnPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRespawnPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundRespawnPacket, this, this.minecraft.packetProcessor());
         CommonPlayerSpawnInfo commonPlayerSpawnInfo = clientboundRespawnPacket.commonPlayerSpawnInfo();
         ResourceKey<Level> resourceKey = commonPlayerSpawnInfo.dimension();
         Holder<DimensionType> holder = commonPlayerSpawnInfo.dimensionType();
@@ -1367,7 +1372,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleExplosion(ClientboundExplodePacket clientboundExplodePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundExplodePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundExplodePacket, this, this.minecraft.packetProcessor());
         Vec3 vec3 = clientboundExplodePacket.center();
         this.minecraft
             .level
@@ -1390,7 +1395,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleHorseScreenOpen(ClientboundHorseScreenOpenPacket clientboundHorseScreenOpenPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundHorseScreenOpenPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundHorseScreenOpenPacket, this, this.minecraft.packetProcessor());
         if (this.level.getEntity(clientboundHorseScreenOpenPacket.getEntityId()) instanceof AbstractHorse abstractHorse) {
             LocalPlayer localPlayer = this.minecraft.player;
             int i = clientboundHorseScreenOpenPacket.getInventoryColumns();
@@ -1405,7 +1410,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleOpenScreen(ClientboundOpenScreenPacket clientboundOpenScreenPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundOpenScreenPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundOpenScreenPacket, this, this.minecraft.packetProcessor());
         MenuScreens.create(
             clientboundOpenScreenPacket.getType(), this.minecraft, clientboundOpenScreenPacket.getContainerId(), clientboundOpenScreenPacket.getTitle()
         );
@@ -1413,7 +1418,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleContainerSetSlot(ClientboundContainerSetSlotPacket clientboundContainerSetSlotPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundContainerSetSlotPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundContainerSetSlotPacket, this, this.minecraft.packetProcessor());
         Player player = this.minecraft.player;
         ItemStack itemStack = clientboundContainerSetSlotPacket.getItem();
         int i = clientboundContainerSetSlotPacket.getSlot();
@@ -1447,7 +1452,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetCursorItem(ClientboundSetCursorItemPacket clientboundSetCursorItemPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetCursorItemPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetCursorItemPacket, this, this.minecraft.packetProcessor());
         this.minecraft.getTutorial().onGetItem(clientboundSetCursorItemPacket.contents());
         if (!(this.minecraft.screen instanceof CreativeModeInventoryScreen)) {
             this.minecraft.player.containerMenu.setCarried(clientboundSetCursorItemPacket.contents());
@@ -1456,14 +1461,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetPlayerInventory(ClientboundSetPlayerInventoryPacket clientboundSetPlayerInventoryPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetPlayerInventoryPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetPlayerInventoryPacket, this, this.minecraft.packetProcessor());
         this.minecraft.getTutorial().onGetItem(clientboundSetPlayerInventoryPacket.contents());
         this.minecraft.player.getInventory().setItem(clientboundSetPlayerInventoryPacket.slot(), clientboundSetPlayerInventoryPacket.contents());
     }
 
     @Override
     public void handleContainerContent(ClientboundContainerSetContentPacket clientboundContainerSetContentPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundContainerSetContentPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundContainerSetContentPacket, this, this.minecraft.packetProcessor());
         Player player = this.minecraft.player;
         if (clientboundContainerSetContentPacket.containerId() == 0) {
             player.inventoryMenu
@@ -1484,7 +1489,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleOpenSignEditor(ClientboundOpenSignEditorPacket clientboundOpenSignEditorPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundOpenSignEditorPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundOpenSignEditorPacket, this, this.minecraft.packetProcessor());
         BlockPos blockPos = clientboundOpenSignEditorPacket.getPos();
         if (this.level.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity) {
             this.minecraft.player.openTextEdit(signBlockEntity, clientboundOpenSignEditorPacket.isFrontText());
@@ -1495,7 +1500,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleBlockEntityData(ClientboundBlockEntityDataPacket clientboundBlockEntityDataPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundBlockEntityDataPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundBlockEntityDataPacket, this, this.minecraft.packetProcessor());
         BlockPos blockPos = clientboundBlockEntityDataPacket.getPos();
         this.minecraft.level.getBlockEntity(blockPos, clientboundBlockEntityDataPacket.getType()).ifPresent(blockEntity -> {
             ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(blockEntity.problemPath(), LOGGER);
@@ -1521,16 +1526,16 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleContainerSetData(ClientboundContainerSetDataPacket clientboundContainerSetDataPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundContainerSetDataPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundContainerSetDataPacket, this, this.minecraft.packetProcessor());
         Player player = this.minecraft.player;
-        if (player.containerMenu != null && player.containerMenu.containerId == clientboundContainerSetDataPacket.getContainerId()) {
+        if (player.containerMenu.containerId == clientboundContainerSetDataPacket.getContainerId()) {
             player.containerMenu.setData(clientboundContainerSetDataPacket.getId(), clientboundContainerSetDataPacket.getValue());
         }
     }
 
     @Override
     public void handleSetEquipment(ClientboundSetEquipmentPacket clientboundSetEquipmentPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetEquipmentPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetEquipmentPacket, this, this.minecraft.packetProcessor());
         if (this.level.getEntity(clientboundSetEquipmentPacket.getEntity()) instanceof LivingEntity livingEntity) {
             clientboundSetEquipmentPacket.getSlots().forEach(pair -> livingEntity.setItemSlot(pair.getFirst(), pair.getSecond()));
         }
@@ -1538,13 +1543,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleContainerClose(ClientboundContainerClosePacket clientboundContainerClosePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundContainerClosePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundContainerClosePacket, this, this.minecraft.packetProcessor());
         this.minecraft.player.clientSideCloseContainer();
     }
 
     @Override
     public void handleBlockEvent(ClientboundBlockEventPacket clientboundBlockEventPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundBlockEventPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundBlockEventPacket, this, this.minecraft.packetProcessor());
         this.minecraft
             .level
             .blockEvent(
@@ -1557,7 +1562,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleBlockDestruction(ClientboundBlockDestructionPacket clientboundBlockDestructionPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundBlockDestructionPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundBlockDestructionPacket, this, this.minecraft.packetProcessor());
         this.minecraft
             .level
             .destroyBlockProgress(
@@ -1567,7 +1572,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleGameEvent(ClientboundGameEventPacket clientboundGameEventPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundGameEventPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundGameEventPacket, this, this.minecraft.packetProcessor());
         Player player = this.minecraft.player;
         ClientboundGameEventPacket.Type type = clientboundGameEventPacket.getEvent();
         float f = clientboundGameEventPacket.getParam();
@@ -1650,7 +1655,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleMapItemData(ClientboundMapItemDataPacket clientboundMapItemDataPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundMapItemDataPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundMapItemDataPacket, this, this.minecraft.packetProcessor());
         MapId mapId = clientboundMapItemDataPacket.mapId();
         MapItemSavedData mapItemSavedData = this.minecraft.level.getMapData(mapId);
         if (mapItemSavedData == null) {
@@ -1666,7 +1671,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleLevelEvent(ClientboundLevelEventPacket clientboundLevelEventPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundLevelEventPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundLevelEventPacket, this, this.minecraft.packetProcessor());
         if (clientboundLevelEventPacket.isGlobalEvent()) {
             this.minecraft
                 .level
@@ -1678,13 +1683,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleUpdateAdvancementsPacket(ClientboundUpdateAdvancementsPacket clientboundUpdateAdvancementsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundUpdateAdvancementsPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundUpdateAdvancementsPacket, this, this.minecraft.packetProcessor());
         this.advancements.update(clientboundUpdateAdvancementsPacket);
     }
 
     @Override
     public void handleSelectAdvancementsTab(ClientboundSelectAdvancementsTabPacket clientboundSelectAdvancementsTabPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSelectAdvancementsTabPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSelectAdvancementsTabPacket, this, this.minecraft.packetProcessor());
         ResourceLocation resourceLocation = clientboundSelectAdvancementsTabPacket.getTab();
         if (resourceLocation == null) {
             this.advancements.setSelectedTab(null, false);
@@ -1696,7 +1701,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleCommands(ClientboundCommandsPacket clientboundCommandsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundCommandsPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundCommandsPacket, this, this.minecraft.packetProcessor());
         this.commands = new CommandDispatcher<>(
             clientboundCommandsPacket.getRoot(CommandBuildContext.simple(this.registryAccess, this.enabledFeatures), COMMAND_NODE_BUILDER)
         );
@@ -1704,25 +1709,25 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleStopSoundEvent(ClientboundStopSoundPacket clientboundStopSoundPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundStopSoundPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundStopSoundPacket, this, this.minecraft.packetProcessor());
         this.minecraft.getSoundManager().stop(clientboundStopSoundPacket.getName(), clientboundStopSoundPacket.getSource());
     }
 
     @Override
     public void handleCommandSuggestions(ClientboundCommandSuggestionsPacket clientboundCommandSuggestionsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundCommandSuggestionsPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundCommandSuggestionsPacket, this, this.minecraft.packetProcessor());
         this.suggestionsProvider.completeCustomSuggestions(clientboundCommandSuggestionsPacket.id(), clientboundCommandSuggestionsPacket.toSuggestions());
     }
 
     @Override
     public void handleUpdateRecipes(ClientboundUpdateRecipesPacket clientboundUpdateRecipesPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundUpdateRecipesPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundUpdateRecipesPacket, this, this.minecraft.packetProcessor());
         this.recipes = new ClientRecipeContainer(clientboundUpdateRecipesPacket.itemSets(), clientboundUpdateRecipesPacket.stonecutterRecipes());
     }
 
     @Override
     public void handleLookAt(ClientboundPlayerLookAtPacket clientboundPlayerLookAtPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlayerLookAtPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPlayerLookAtPacket, this, this.minecraft.packetProcessor());
         Vec3 vec3 = clientboundPlayerLookAtPacket.getPosition(this.level);
         if (vec3 != null) {
             this.minecraft.player.lookAt(clientboundPlayerLookAtPacket.getFromAnchor(), vec3);
@@ -1731,7 +1736,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleTagQueryPacket(ClientboundTagQueryPacket clientboundTagQueryPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundTagQueryPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundTagQueryPacket, this, this.minecraft.packetProcessor());
         if (!this.debugQueryHandler.handleResponse(clientboundTagQueryPacket.getTransactionId(), clientboundTagQueryPacket.getTag())) {
             LOGGER.debug("Got unhandled response to tag query {}", clientboundTagQueryPacket.getTransactionId());
         }
@@ -1739,7 +1744,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleAwardStats(ClientboundAwardStatsPacket clientboundAwardStatsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundAwardStatsPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundAwardStatsPacket, this, this.minecraft.packetProcessor());
 
         for (Entry<Stat<?>> entry : clientboundAwardStatsPacket.stats().object2IntEntrySet()) {
             Stat<?> stat = entry.getKey();
@@ -1754,7 +1759,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleRecipeBookAdd(ClientboundRecipeBookAddPacket clientboundRecipeBookAddPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRecipeBookAddPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundRecipeBookAddPacket, this, this.minecraft.packetProcessor());
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
         if (clientboundRecipeBookAddPacket.replace()) {
             clientRecipeBook.clear();
@@ -1776,7 +1781,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleRecipeBookRemove(ClientboundRecipeBookRemovePacket clientboundRecipeBookRemovePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRecipeBookRemovePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundRecipeBookRemovePacket, this, this.minecraft.packetProcessor());
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
 
         for (RecipeDisplayId recipeDisplayId : clientboundRecipeBookRemovePacket.recipes()) {
@@ -1788,7 +1793,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleRecipeBookSettings(ClientboundRecipeBookSettingsPacket clientboundRecipeBookSettingsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRecipeBookSettingsPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundRecipeBookSettingsPacket, this, this.minecraft.packetProcessor());
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
         clientRecipeBook.setBookSettings(clientboundRecipeBookSettingsPacket.bookSettings());
         this.refreshRecipeBook(clientRecipeBook);
@@ -1804,7 +1809,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleUpdateMobEffect(ClientboundUpdateMobEffectPacket clientboundUpdateMobEffectPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundUpdateMobEffectPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundUpdateMobEffectPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundUpdateMobEffectPacket.getEntityId());
         if (entity instanceof LivingEntity) {
             Holder<MobEffect> holder = clientboundUpdateMobEffectPacket.getEffect();
@@ -1834,7 +1839,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleUpdateTags(ClientboundUpdateTagsPacket clientboundUpdateTagsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundUpdateTagsPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundUpdateTagsPacket, this, this.minecraft.packetProcessor());
         List<Registry.PendingTags<?>> list = new ArrayList<>(clientboundUpdateTagsPacket.getTags().size());
         boolean bl = this.connection.isMemoryConnection();
         clientboundUpdateTagsPacket.getTags().forEach((resourceKey, networkPayload) -> {
@@ -1858,7 +1863,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handlePlayerCombatKill(ClientboundPlayerCombatKillPacket clientboundPlayerCombatKillPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlayerCombatKillPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPlayerCombatKillPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundPlayerCombatKillPacket.playerId());
         if (entity == this.minecraft.player) {
             if (this.minecraft.player.shouldShowDeathScreen()) {
@@ -1871,14 +1876,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleChangeDifficulty(ClientboundChangeDifficultyPacket clientboundChangeDifficultyPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundChangeDifficultyPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundChangeDifficultyPacket, this, this.minecraft.packetProcessor());
         this.levelData.setDifficulty(clientboundChangeDifficultyPacket.difficulty());
         this.levelData.setDifficultyLocked(clientboundChangeDifficultyPacket.locked());
     }
 
     @Override
     public void handleSetCamera(ClientboundSetCameraPacket clientboundSetCameraPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetCameraPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetCameraPacket, this, this.minecraft.packetProcessor());
         Entity entity = clientboundSetCameraPacket.getEntity(this.level);
         if (entity != null) {
             this.minecraft.setCameraEntity(entity);
@@ -1887,7 +1892,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleInitializeBorder(ClientboundInitializeBorderPacket clientboundInitializeBorderPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundInitializeBorderPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundInitializeBorderPacket, this, this.minecraft.packetProcessor());
         WorldBorder worldBorder = this.level.getWorldBorder();
         worldBorder.setCenter(clientboundInitializeBorderPacket.getNewCenterX(), clientboundInitializeBorderPacket.getNewCenterZ());
         long l = clientboundInitializeBorderPacket.getLerpTime();
@@ -1904,13 +1909,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetBorderCenter(ClientboundSetBorderCenterPacket clientboundSetBorderCenterPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderCenterPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderCenterPacket, this, this.minecraft.packetProcessor());
         this.level.getWorldBorder().setCenter(clientboundSetBorderCenterPacket.getNewCenterX(), clientboundSetBorderCenterPacket.getNewCenterZ());
     }
 
     @Override
     public void handleSetBorderLerpSize(ClientboundSetBorderLerpSizePacket clientboundSetBorderLerpSizePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderLerpSizePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderLerpSizePacket, this, this.minecraft.packetProcessor());
         this.level
             .getWorldBorder()
             .lerpSizeBetween(
@@ -1922,25 +1927,25 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetBorderSize(ClientboundSetBorderSizePacket clientboundSetBorderSizePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderSizePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderSizePacket, this, this.minecraft.packetProcessor());
         this.level.getWorldBorder().setSize(clientboundSetBorderSizePacket.getSize());
     }
 
     @Override
     public void handleSetBorderWarningDistance(ClientboundSetBorderWarningDistancePacket clientboundSetBorderWarningDistancePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderWarningDistancePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderWarningDistancePacket, this, this.minecraft.packetProcessor());
         this.level.getWorldBorder().setWarningBlocks(clientboundSetBorderWarningDistancePacket.getWarningBlocks());
     }
 
     @Override
     public void handleSetBorderWarningDelay(ClientboundSetBorderWarningDelayPacket clientboundSetBorderWarningDelayPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderWarningDelayPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetBorderWarningDelayPacket, this, this.minecraft.packetProcessor());
         this.level.getWorldBorder().setWarningTime(clientboundSetBorderWarningDelayPacket.getWarningDelay());
     }
 
     @Override
     public void handleTitlesClear(ClientboundClearTitlesPacket clientboundClearTitlesPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundClearTitlesPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundClearTitlesPacket, this, this.minecraft.packetProcessor());
         this.minecraft.gui.clearTitles();
         if (clientboundClearTitlesPacket.shouldResetTimes()) {
             this.minecraft.gui.resetTitleTimes();
@@ -1949,7 +1954,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleServerData(ClientboundServerDataPacket clientboundServerDataPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundServerDataPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundServerDataPacket, this, this.minecraft.packetProcessor());
         if (this.serverData != null) {
             this.serverData.motd = clientboundServerDataPacket.motd();
             clientboundServerDataPacket.iconBytes().map(ServerData::validateIcon).ifPresent(this.serverData::setIconBytes);
@@ -1959,31 +1964,31 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleCustomChatCompletions(ClientboundCustomChatCompletionsPacket clientboundCustomChatCompletionsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundCustomChatCompletionsPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundCustomChatCompletionsPacket, this, this.minecraft.packetProcessor());
         this.suggestionsProvider.modifyCustomCompletions(clientboundCustomChatCompletionsPacket.action(), clientboundCustomChatCompletionsPacket.entries());
     }
 
     @Override
     public void setActionBarText(ClientboundSetActionBarTextPacket clientboundSetActionBarTextPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetActionBarTextPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetActionBarTextPacket, this, this.minecraft.packetProcessor());
         this.minecraft.gui.setOverlayMessage(clientboundSetActionBarTextPacket.text(), false);
     }
 
     @Override
     public void setTitleText(ClientboundSetTitleTextPacket clientboundSetTitleTextPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetTitleTextPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetTitleTextPacket, this, this.minecraft.packetProcessor());
         this.minecraft.gui.setTitle(clientboundSetTitleTextPacket.text());
     }
 
     @Override
     public void setSubtitleText(ClientboundSetSubtitleTextPacket clientboundSetSubtitleTextPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetSubtitleTextPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetSubtitleTextPacket, this, this.minecraft.packetProcessor());
         this.minecraft.gui.setSubtitle(clientboundSetSubtitleTextPacket.text());
     }
 
     @Override
     public void setTitlesAnimation(ClientboundSetTitlesAnimationPacket clientboundSetTitlesAnimationPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetTitlesAnimationPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetTitlesAnimationPacket, this, this.minecraft.packetProcessor());
         this.minecraft
             .gui
             .setTimes(
@@ -1995,14 +2000,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleTabListCustomisation(ClientboundTabListPacket clientboundTabListPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundTabListPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundTabListPacket, this, this.minecraft.packetProcessor());
         this.minecraft.gui.getTabList().setHeader(clientboundTabListPacket.header().getString().isEmpty() ? null : clientboundTabListPacket.header());
         this.minecraft.gui.getTabList().setFooter(clientboundTabListPacket.footer().getString().isEmpty() ? null : clientboundTabListPacket.footer());
     }
 
     @Override
     public void handleRemoveMobEffect(ClientboundRemoveMobEffectPacket clientboundRemoveMobEffectPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRemoveMobEffectPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundRemoveMobEffectPacket, this, this.minecraft.packetProcessor());
         if (clientboundRemoveMobEffectPacket.getEntity(this.level) instanceof LivingEntity livingEntity) {
             livingEntity.removeEffectNoUpdate(clientboundRemoveMobEffectPacket.effect());
         }
@@ -2010,7 +2015,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handlePlayerInfoRemove(ClientboundPlayerInfoRemovePacket clientboundPlayerInfoRemovePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlayerInfoRemovePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPlayerInfoRemovePacket, this, this.minecraft.packetProcessor());
 
         for (UUID uUID : clientboundPlayerInfoRemovePacket.profileIds()) {
             this.minecraft.getPlayerSocialManager().removePlayer(uUID);
@@ -2023,7 +2028,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handlePlayerInfoUpdate(ClientboundPlayerInfoUpdatePacket clientboundPlayerInfoUpdatePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlayerInfoUpdatePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPlayerInfoUpdatePacket, this, this.minecraft.packetProcessor());
 
         for (ClientboundPlayerInfoUpdatePacket.Entry entry : clientboundPlayerInfoUpdatePacket.newEntries()) {
             PlayerInfo playerInfo = new PlayerInfo(Objects.requireNonNull(entry.profile()), this.enforcesSecureChat());
@@ -2105,7 +2110,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handlePlayerAbilities(ClientboundPlayerAbilitiesPacket clientboundPlayerAbilitiesPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlayerAbilitiesPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPlayerAbilitiesPacket, this, this.minecraft.packetProcessor());
         Player player = this.minecraft.player;
         player.getAbilities().flying = clientboundPlayerAbilitiesPacket.isFlying();
         player.getAbilities().instabuild = clientboundPlayerAbilitiesPacket.canInstabuild();
@@ -2117,7 +2122,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSoundEvent(ClientboundSoundPacket clientboundSoundPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSoundPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSoundPacket, this, this.minecraft.packetProcessor());
         this.minecraft
             .level
             .playSeededSound(
@@ -2135,7 +2140,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSoundEntityEvent(ClientboundSoundEntityPacket clientboundSoundEntityPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSoundEntityPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSoundEntityPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundSoundEntityPacket.getId());
         if (entity != null) {
             this.minecraft
@@ -2154,13 +2159,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleBossUpdate(ClientboundBossEventPacket clientboundBossEventPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundBossEventPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundBossEventPacket, this, this.minecraft.packetProcessor());
         this.minecraft.gui.getBossOverlay().update(clientboundBossEventPacket);
     }
 
     @Override
     public void handleItemCooldown(ClientboundCooldownPacket clientboundCooldownPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundCooldownPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundCooldownPacket, this, this.minecraft.packetProcessor());
         if (clientboundCooldownPacket.duration() == 0) {
             this.minecraft.player.getCooldowns().removeCooldown(clientboundCooldownPacket.cooldownGroup());
         } else {
@@ -2170,7 +2175,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleMoveVehicle(ClientboundMoveVehiclePacket clientboundMoveVehiclePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundMoveVehiclePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundMoveVehiclePacket, this, this.minecraft.packetProcessor());
         Entity entity = this.minecraft.player.getRootVehicle();
         if (entity != this.minecraft.player && entity.isLocalInstanceAuthoritative()) {
             Vec3 vec3 = clientboundMoveVehiclePacket.position();
@@ -2195,7 +2200,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleOpenBook(ClientboundOpenBookPacket clientboundOpenBookPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundOpenBookPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundOpenBookPacket, this, this.minecraft.packetProcessor());
         ItemStack itemStack = this.minecraft.player.getItemInHand(clientboundOpenBookPacket.getHand());
         BookViewScreen.BookAccess bookAccess = BookViewScreen.BookAccess.fromItem(itemStack);
         if (bookAccess != null) {
@@ -2284,7 +2289,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleAddObjective(ClientboundSetObjectivePacket clientboundSetObjectivePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetObjectivePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetObjectivePacket, this, this.minecraft.packetProcessor());
         String string = clientboundSetObjectivePacket.getObjectiveName();
         if (clientboundSetObjectivePacket.getMethod() == 0) {
             this.scoreboard
@@ -2312,7 +2317,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetScore(ClientboundSetScorePacket clientboundSetScorePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetScorePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetScorePacket, this, this.minecraft.packetProcessor());
         String string = clientboundSetScorePacket.objectiveName();
         ScoreHolder scoreHolder = ScoreHolder.forNameOnly(clientboundSetScorePacket.owner());
         Objective objective = this.scoreboard.getObjective(string);
@@ -2328,7 +2333,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleResetScore(ClientboundResetScorePacket clientboundResetScorePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundResetScorePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundResetScorePacket, this, this.minecraft.packetProcessor());
         String string = clientboundResetScorePacket.objectiveName();
         ScoreHolder scoreHolder = ScoreHolder.forNameOnly(clientboundResetScorePacket.owner());
         if (string == null) {
@@ -2345,7 +2350,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetDisplayObjective(ClientboundSetDisplayObjectivePacket clientboundSetDisplayObjectivePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetDisplayObjectivePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetDisplayObjectivePacket, this, this.minecraft.packetProcessor());
         String string = clientboundSetDisplayObjectivePacket.getObjectiveName();
         Objective objective = string == null ? null : this.scoreboard.getObjective(string);
         this.scoreboard.setDisplayObjective(clientboundSetDisplayObjectivePacket.getSlot(), objective);
@@ -2353,7 +2358,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetPlayerTeamPacket(ClientboundSetPlayerTeamPacket clientboundSetPlayerTeamPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetPlayerTeamPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetPlayerTeamPacket, this, this.minecraft.packetProcessor());
         ClientboundSetPlayerTeamPacket.Action action = clientboundSetPlayerTeamPacket.getTeamAction();
         PlayerTeam playerTeam;
         if (action == ClientboundSetPlayerTeamPacket.Action.ADD) {
@@ -2399,7 +2404,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleParticleEvent(ClientboundLevelParticlesPacket clientboundLevelParticlesPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundLevelParticlesPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundLevelParticlesPacket, this, this.minecraft.packetProcessor());
         if (clientboundLevelParticlesPacket.getCount() == 0) {
             double d = clientboundLevelParticlesPacket.getMaxSpeed() * clientboundLevelParticlesPacket.getXDist();
             double e = clientboundLevelParticlesPacket.getMaxSpeed() * clientboundLevelParticlesPacket.getYDist();
@@ -2453,7 +2458,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleUpdateAttributes(ClientboundUpdateAttributesPacket clientboundUpdateAttributesPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundUpdateAttributesPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundUpdateAttributesPacket, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(clientboundUpdateAttributesPacket.getEntityId());
         if (entity != null) {
             if (!(entity instanceof LivingEntity)) {
@@ -2480,7 +2485,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handlePlaceRecipe(ClientboundPlaceGhostRecipePacket clientboundPlaceGhostRecipePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPlaceGhostRecipePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPlaceGhostRecipePacket, this, this.minecraft.packetProcessor());
         AbstractContainerMenu abstractContainerMenu = this.minecraft.player.containerMenu;
         if (abstractContainerMenu.containerId == clientboundPlaceGhostRecipePacket.containerId()) {
             if (this.minecraft.screen instanceof RecipeUpdateListener recipeUpdateListener) {
@@ -2491,7 +2496,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleLightUpdatePacket(ClientboundLightUpdatePacket clientboundLightUpdatePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundLightUpdatePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundLightUpdatePacket, this, this.minecraft.packetProcessor());
         int i = clientboundLightUpdatePacket.getX();
         int j = clientboundLightUpdatePacket.getZ();
         ClientboundLightUpdatePacketData clientboundLightUpdatePacketData = clientboundLightUpdatePacket.getLightData();
@@ -2513,7 +2518,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleMerchantOffers(ClientboundMerchantOffersPacket clientboundMerchantOffersPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundMerchantOffersPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundMerchantOffersPacket, this, this.minecraft.packetProcessor());
         AbstractContainerMenu abstractContainerMenu = this.minecraft.player.containerMenu;
         if (clientboundMerchantOffersPacket.getContainerId() == abstractContainerMenu.containerId && abstractContainerMenu instanceof MerchantMenu merchantMenu
             )
@@ -2528,7 +2533,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetChunkCacheRadius(ClientboundSetChunkCacheRadiusPacket clientboundSetChunkCacheRadiusPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetChunkCacheRadiusPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetChunkCacheRadiusPacket, this, this.minecraft.packetProcessor());
         this.serverChunkRadius = clientboundSetChunkCacheRadiusPacket.getRadius();
         this.minecraft.options.setServerRenderDistance(this.serverChunkRadius);
         this.level.getChunkSource().updateViewRadius(clientboundSetChunkCacheRadiusPacket.getRadius());
@@ -2536,26 +2541,26 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleSetSimulationDistance(ClientboundSetSimulationDistancePacket clientboundSetSimulationDistancePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetSimulationDistancePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetSimulationDistancePacket, this, this.minecraft.packetProcessor());
         this.serverSimulationDistance = clientboundSetSimulationDistancePacket.simulationDistance();
         this.level.setServerSimulationDistance(this.serverSimulationDistance);
     }
 
     @Override
     public void handleSetChunkCacheCenter(ClientboundSetChunkCacheCenterPacket clientboundSetChunkCacheCenterPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSetChunkCacheCenterPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSetChunkCacheCenterPacket, this, this.minecraft.packetProcessor());
         this.level.getChunkSource().updateViewCenter(clientboundSetChunkCacheCenterPacket.getX(), clientboundSetChunkCacheCenterPacket.getZ());
     }
 
     @Override
     public void handleBlockChangedAck(ClientboundBlockChangedAckPacket clientboundBlockChangedAckPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundBlockChangedAckPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundBlockChangedAckPacket, this, this.minecraft.packetProcessor());
         this.level.handleBlockChangedAck(clientboundBlockChangedAckPacket.sequence());
     }
 
     @Override
     public void handleBundlePacket(ClientboundBundlePacket clientboundBundlePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundBundlePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundBundlePacket, this, this.minecraft.packetProcessor());
 
         for (Packet<? super ClientGamePacketListener> packet : clientboundBundlePacket.subPackets()) {
             packet.handle(this);
@@ -2564,7 +2569,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleProjectilePowerPacket(ClientboundProjectilePowerPacket clientboundProjectilePowerPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundProjectilePowerPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundProjectilePowerPacket, this, this.minecraft.packetProcessor());
         if (this.level.getEntity(clientboundProjectilePowerPacket.getId()) instanceof AbstractHurtingProjectile abstractHurtingProjectile) {
             abstractHurtingProjectile.accelerationPower = clientboundProjectilePowerPacket.getAccelerationPower();
         }
@@ -2593,7 +2598,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleTestInstanceBlockStatus(ClientboundTestInstanceBlockStatus clientboundTestInstanceBlockStatus) {
-        PacketUtils.ensureRunningOnSameThread(clientboundTestInstanceBlockStatus, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundTestInstanceBlockStatus, this, this.minecraft.packetProcessor());
         if (this.minecraft.screen instanceof TestInstanceBlockEditScreen testInstanceBlockEditScreen) {
             testInstanceBlockEditScreen.setStatus(clientboundTestInstanceBlockStatus.status(), clientboundTestInstanceBlockStatus.size());
         }
@@ -2601,7 +2606,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleWaypoint(ClientboundTrackedWaypointPacket clientboundTrackedWaypointPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundTrackedWaypointPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundTrackedWaypointPacket, this, this.minecraft.packetProcessor());
         clientboundTrackedWaypointPacket.apply(this.waypointManager);
     }
 

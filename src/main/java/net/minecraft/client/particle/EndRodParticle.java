@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class EndRodParticle extends SimpleAnimatedParticle {
@@ -33,7 +34,15 @@ public class EndRodParticle extends SimpleAnimatedParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             return new EndRodParticle(clientLevel, d, e, f, g, h, i, this.sprites);
         }

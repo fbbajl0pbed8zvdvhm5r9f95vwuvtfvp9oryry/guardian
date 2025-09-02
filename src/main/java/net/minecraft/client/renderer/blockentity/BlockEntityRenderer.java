@@ -5,22 +5,22 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public interface BlockEntityRenderer<T extends BlockEntity> {
-    void submit(
-        T blockEntity,
-        float f,
-        PoseStack poseStack,
-        int i,
-        int j,
-        Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
-    );
+public interface BlockEntityRenderer<T extends BlockEntity, S extends BlockEntityRenderState> {
+    S createRenderState();
+
+    default void extractRenderState(
+        T blockEntity, S blockEntityRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+    ) {
+        BlockEntityRenderState.extractBase(blockEntity, blockEntityRenderState, crumblingOverlay);
+    }
+
+    void submit(S blockEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector);
 
     default boolean shouldRenderOffScreen() {
         return false;

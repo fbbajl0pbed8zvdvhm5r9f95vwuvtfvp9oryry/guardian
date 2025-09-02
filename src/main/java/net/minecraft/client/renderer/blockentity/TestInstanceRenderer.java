@@ -5,32 +5,42 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BeaconRenderState;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityWithBoundingBoxRenderState;
+import net.minecraft.client.renderer.blockentity.state.TestInstanceRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlockEntity> {
-    private final BeaconRenderer<TestInstanceBlockEntity> beacon;
-    private final BlockEntityWithBoundingBoxRenderer<TestInstanceBlockEntity> box;
+public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlockEntity, TestInstanceRenderState> {
+    private final BeaconRenderer<TestInstanceBlockEntity> beacon = new BeaconRenderer<>();
+    private final BlockEntityWithBoundingBoxRenderer<TestInstanceBlockEntity> box = new BlockEntityWithBoundingBoxRenderer<>();
 
-    public TestInstanceRenderer(BlockEntityRendererProvider.Context context) {
-        this.beacon = new BeaconRenderer<>(context);
-        this.box = new BlockEntityWithBoundingBoxRenderer<>(context);
+    public TestInstanceRenderState createRenderState() {
+        return new TestInstanceRenderState();
     }
 
-    public void submit(
+    public void extractRenderState(
         TestInstanceBlockEntity testInstanceBlockEntity,
+        TestInstanceRenderState testInstanceRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        this.beacon.submit(testInstanceBlockEntity, f, poseStack, i, j, vec3, crumblingOverlay, submitNodeCollector);
-        this.box.submit(testInstanceBlockEntity, f, poseStack, i, j, vec3, crumblingOverlay, submitNodeCollector);
+        BlockEntityRenderer.super.extractRenderState(testInstanceBlockEntity, testInstanceRenderState, f, vec3, crumblingOverlay);
+        testInstanceRenderState.beaconRenderState = new BeaconRenderState();
+        BlockEntityRenderState.extractBase(testInstanceBlockEntity, testInstanceRenderState.beaconRenderState, crumblingOverlay);
+        BeaconRenderer.extract(testInstanceBlockEntity, testInstanceRenderState.beaconRenderState, f, vec3);
+        testInstanceRenderState.blockEntityWithBoundingBoxRenderState = new BlockEntityWithBoundingBoxRenderState();
+        BlockEntityRenderState.extractBase(testInstanceBlockEntity, testInstanceRenderState.blockEntityWithBoundingBoxRenderState, crumblingOverlay);
+        BlockEntityWithBoundingBoxRenderer.extract(testInstanceBlockEntity, testInstanceRenderState.blockEntityWithBoundingBoxRenderState);
+    }
+
+    public void submit(TestInstanceRenderState testInstanceRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        this.beacon.submit(testInstanceRenderState.beaconRenderState, poseStack, submitNodeCollector);
+        this.box.submit(testInstanceRenderState.blockEntityWithBoundingBoxRenderState, poseStack, submitNodeCollector);
     }
 
     @Override

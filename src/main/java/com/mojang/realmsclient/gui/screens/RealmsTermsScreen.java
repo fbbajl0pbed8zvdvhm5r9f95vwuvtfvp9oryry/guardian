@@ -11,6 +11,8 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -49,12 +51,12 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 256) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.key() == 256) {
             this.minecraft.setScreen(this.lastScreen);
             return true;
         } else {
-            return super.keyPressed(i, j, k);
+            return super.keyPressed(keyEvent);
         }
     }
 
@@ -70,13 +72,13 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
         if (this.onLink) {
             this.minecraft.keyboardHandler.setClipboard(CommonLinks.REALMS_TERMS.toString());
             Util.getPlatform().openUri(CommonLinks.REALMS_TERMS);
             return true;
         } else {
-            return super.mouseClicked(d, e, i, bl);
+            return super.mouseClicked(mouseButtonEvent, bl);
         }
     }
 

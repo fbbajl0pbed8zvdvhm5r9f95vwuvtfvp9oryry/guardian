@@ -9,21 +9,21 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderLayer<PlayerRenderState, M> {
+public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderLayer<AvatarRenderState, M> {
     private final Model<S> model;
     private final S modelState;
     private final ResourceLocation texture;
     private final StuckInBodyLayer.PlacementStyle placementStyle;
 
     public StuckInBodyLayer(
-        LivingEntityRenderer<?, PlayerRenderState, M> livingEntityRenderer,
+        LivingEntityRenderer<?, AvatarRenderState, M> livingEntityRenderer,
         Model<S> model,
         S object,
         ResourceLocation resourceLocation,
@@ -36,7 +36,7 @@ public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderL
         this.placementStyle = placementStyle;
     }
 
-    protected abstract int numStuck(PlayerRenderState playerRenderState);
+    protected abstract int numStuck(AvatarRenderState avatarRenderState);
 
     private void submitStuckItem(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f, float g, float h, int j) {
         float k = Mth.sqrt(f * f + h * h);
@@ -47,10 +47,10 @@ public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderL
         submitNodeCollector.submitModel(this.model, this.modelState, poseStack, this.model.renderType(this.texture), i, OverlayTexture.NO_OVERLAY, j, null);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, PlayerRenderState playerRenderState, float f, float g) {
-        int j = this.numStuck(playerRenderState);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
+        int j = this.numStuck(avatarRenderState);
         if (j > 0) {
-            RandomSource randomSource = RandomSource.create(playerRenderState.id);
+            RandomSource randomSource = RandomSource.create(avatarRenderState.id);
 
             for (int k = 0; k < j; k++) {
                 poseStack.pushPose();
@@ -78,7 +78,7 @@ public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderL
                     Mth.lerp(h, cube.minX, cube.maxX) / 16.0F, Mth.lerp(l, cube.minY, cube.maxY) / 16.0F, Mth.lerp(m, cube.minZ, cube.maxZ) / 16.0F
                 );
                 this.submitStuckItem(
-                    poseStack, submitNodeCollector, i, -(h * 2.0F - 1.0F), -(l * 2.0F - 1.0F), -(m * 2.0F - 1.0F), playerRenderState.outlineColor
+                    poseStack, submitNodeCollector, i, -(h * 2.0F - 1.0F), -(l * 2.0F - 1.0F), -(m * 2.0F - 1.0F), avatarRenderState.outlineColor
                 );
                 poseStack.popPose();
             }

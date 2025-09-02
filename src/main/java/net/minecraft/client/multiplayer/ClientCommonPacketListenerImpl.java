@@ -155,7 +155,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handlePing(ClientboundPingPacket clientboundPingPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundPingPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundPingPacket, this, this.minecraft.packetProcessor());
         this.send(new ServerboundPongPacket(clientboundPingPacket.getId()));
     }
 
@@ -163,7 +163,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     public void handleCustomPayload(ClientboundCustomPayloadPacket clientboundCustomPayloadPacket) {
         CustomPacketPayload customPacketPayload = clientboundCustomPayloadPacket.payload();
         if (!(customPacketPayload instanceof DiscardedPayload)) {
-            PacketUtils.ensureRunningOnSameThread(clientboundCustomPayloadPacket, this, this.minecraft);
+            PacketUtils.ensureRunningOnSameThread(clientboundCustomPayloadPacket, this, this.minecraft.packetProcessor());
             if (customPacketPayload instanceof BrandPayload brandPayload) {
                 this.serverBrand = brandPayload.brand();
                 this.telemetryManager.onServerBrandReceived(brandPayload.brand());
@@ -177,7 +177,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleResourcePackPush(ClientboundResourcePackPushPacket clientboundResourcePackPushPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundResourcePackPushPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundResourcePackPushPacket, this, this.minecraft.packetProcessor());
         UUID uUID = clientboundResourcePackPushPacket.id();
         URL uRL = parseResourcePackUrl(clientboundResourcePackPushPacket.url());
         if (uRL == null) {
@@ -198,7 +198,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleResourcePackPop(ClientboundResourcePackPopPacket clientboundResourcePackPopPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundResourcePackPopPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundResourcePackPopPacket, this, this.minecraft.packetProcessor());
         clientboundResourcePackPopPacket.id()
             .ifPresentOrElse(uUID -> this.minecraft.getDownloadedPackSource().popPack(uUID), () -> this.minecraft.getDownloadedPackSource().popAll());
     }
@@ -220,26 +220,26 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleRequestCookie(ClientboundCookieRequestPacket clientboundCookieRequestPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundCookieRequestPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundCookieRequestPacket, this, this.minecraft.packetProcessor());
         this.connection
             .send(new ServerboundCookieResponsePacket(clientboundCookieRequestPacket.key(), this.serverCookies.get(clientboundCookieRequestPacket.key())));
     }
 
     @Override
     public void handleStoreCookie(ClientboundStoreCookiePacket clientboundStoreCookiePacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundStoreCookiePacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundStoreCookiePacket, this, this.minecraft.packetProcessor());
         this.serverCookies.put(clientboundStoreCookiePacket.key(), clientboundStoreCookiePacket.payload());
     }
 
     @Override
     public void handleCustomReportDetails(ClientboundCustomReportDetailsPacket clientboundCustomReportDetailsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundCustomReportDetailsPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundCustomReportDetailsPacket, this, this.minecraft.packetProcessor());
         this.customReportDetails = clientboundCustomReportDetailsPacket.details();
     }
 
     @Override
     public void handleServerLinks(ClientboundServerLinksPacket clientboundServerLinksPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundServerLinksPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundServerLinksPacket, this, this.minecraft.packetProcessor());
         List<ServerLinks.UntrustedEntry> list = clientboundServerLinksPacket.links();
         Builder<ServerLinks.Entry> builder = ImmutableList.builderWithExpectedSize(list.size());
 
@@ -257,7 +257,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleShowDialog(ClientboundShowDialogPacket clientboundShowDialogPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundShowDialogPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundShowDialogPacket, this, this.minecraft.packetProcessor());
         this.showDialog(clientboundShowDialogPacket.dialog(), this.minecraft.screen);
     }
 
@@ -298,7 +298,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Override
     public void handleClearDialog(ClientboundClearDialogPacket clientboundClearDialogPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundClearDialogPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundClearDialogPacket, this, this.minecraft.packetProcessor());
         this.clearDialog();
     }
 
@@ -315,7 +315,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void handleTransfer(ClientboundTransferPacket clientboundTransferPacket) {
         this.isTransferring = true;
-        PacketUtils.ensureRunningOnSameThread(clientboundTransferPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundTransferPacket, this, this.minecraft.packetProcessor());
         if (this.serverData == null) {
             throw new IllegalStateException("Cannot transfer to server from singleplayer");
         }

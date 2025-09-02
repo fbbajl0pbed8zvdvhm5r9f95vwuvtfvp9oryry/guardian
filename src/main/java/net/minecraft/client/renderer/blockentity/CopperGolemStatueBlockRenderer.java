@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.CopperGolemStatueRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -21,7 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class CopperGolemStatueBlockRenderer implements BlockEntityRenderer<CopperGolemStatueBlockEntity> {
+public class CopperGolemStatueBlockRenderer implements BlockEntityRenderer<CopperGolemStatueBlockEntity, CopperGolemStatueRenderState> {
     private final Map<CopperGolemStatueBlock.Pose, CopperGolemStatueModel> models = new HashMap<>();
 
     public CopperGolemStatueBlockRenderer(BlockEntityRendererProvider.Context context) {
@@ -32,26 +33,41 @@ public class CopperGolemStatueBlockRenderer implements BlockEntityRenderer<Coppe
         this.models.put(CopperGolemStatueBlock.Pose.STAR, new CopperGolemStatueModel(entityModelSet.bakeLayer(ModelLayers.COPPER_GOLEM_STAR)));
     }
 
-    public void submit(
+    public CopperGolemStatueRenderState createRenderState() {
+        return new CopperGolemStatueRenderState();
+    }
+
+    public void extractRenderState(
         CopperGolemStatueBlockEntity copperGolemStatueBlockEntity,
+        CopperGolemStatueRenderState copperGolemStatueRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        if (copperGolemStatueBlockEntity.getBlockState().getBlock() instanceof CopperGolemStatueBlock copperGolemStatueBlock) {
+        BlockEntityRenderer.super.extractRenderState(copperGolemStatueBlockEntity, copperGolemStatueRenderState, f, vec3, crumblingOverlay);
+        copperGolemStatueRenderState.direction = copperGolemStatueBlockEntity.getBlockState().getValue(CopperGolemStatueBlock.FACING);
+        copperGolemStatueRenderState.pose = copperGolemStatueBlockEntity.getBlockState().getValue(BlockStateProperties.COPPER_GOLEM_POSE);
+    }
+
+    public void submit(CopperGolemStatueRenderState copperGolemStatueRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        if (copperGolemStatueRenderState.blockState.getBlock() instanceof CopperGolemStatueBlock copperGolemStatueBlock) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.0F, 0.5F);
-            CopperGolemStatueModel copperGolemStatueModel = this.models
-                .get(copperGolemStatueBlockEntity.getBlockState().getValue(BlockStateProperties.COPPER_GOLEM_POSE));
-            Direction direction = copperGolemStatueBlockEntity.getBlockState().getValue(CopperGolemStatueBlock.FACING);
+            CopperGolemStatueModel copperGolemStatueModel = this.models.get(copperGolemStatueRenderState.pose);
+            Direction direction = copperGolemStatueRenderState.direction;
             RenderType renderType = RenderType.entityCutoutNoCull(
                 CopperGolemOxidationLevels.getOxidationLevel(copperGolemStatueBlock.getWeatheringState()).texture()
             );
-            submitNodeCollector.submitModel(copperGolemStatueModel, direction, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, 0, crumblingOverlay);
+            submitNodeCollector.submitModel(
+                copperGolemStatueModel,
+                direction,
+                poseStack,
+                renderType,
+                copperGolemStatueRenderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                0,
+                copperGolemStatueRenderState.breakProgress
+            );
             poseStack.popPose();
         }
     }

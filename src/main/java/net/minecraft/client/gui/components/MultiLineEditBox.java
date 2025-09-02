@@ -9,10 +9,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.StringUtil;
 
 @Environment(EnvType.CLIENT)
 public class MultiLineEditBox extends AbstractTextAreaWidget {
@@ -71,31 +72,31 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     }
 
     @Override
-    public void onClick(double d, double e, boolean bl) {
+    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
         if (bl) {
             this.textField.selectWordAtCursor();
         } else {
-            this.textField.setSelecting(Screen.hasShiftDown());
-            this.seekCursorScreen(d, e);
+            this.textField.setSelecting(mouseButtonEvent.hasShiftDown());
+            this.seekCursorScreen(mouseButtonEvent.x(), mouseButtonEvent.y());
         }
     }
 
     @Override
-    protected void onDrag(double d, double e, double f, double g) {
+    protected void onDrag(MouseButtonEvent mouseButtonEvent, double d, double e) {
         this.textField.setSelecting(true);
-        this.seekCursorScreen(d, e);
-        this.textField.setSelecting(Screen.hasShiftDown());
+        this.seekCursorScreen(mouseButtonEvent.x(), mouseButtonEvent.y());
+        this.textField.setSelecting(mouseButtonEvent.hasShiftDown());
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        return this.textField.keyPressed(i);
+    public boolean keyPressed(KeyEvent keyEvent) {
+        return this.textField.keyPressed(keyEvent);
     }
 
     @Override
-    public boolean charTyped(char c, int i) {
-        if (this.visible && this.isFocused() && StringUtil.isAllowedChatCharacter(c)) {
-            this.textField.insertText(Character.toString(c));
+    public boolean charTyped(CharacterEvent characterEvent) {
+        if (this.visible && this.isFocused() && characterEvent.isAllowedChatCharacter()) {
+            this.textField.insertText(characterEvent.codepointAsString());
             return true;
         } else {
             return false;

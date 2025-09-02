@@ -9,7 +9,6 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -39,7 +38,7 @@ public class ImposterProtoChunk extends ProtoChunk {
             levelChunk.getPos(),
             UpgradeData.EMPTY,
             levelChunk.levelHeightAccessor,
-            levelChunk.getLevel().registryAccess().lookupOrThrow(Registries.BIOME),
+            levelChunk.getLevel().palettedContainerFactory(),
             levelChunk.getBlendingData()
         );
         this.wrapped = levelChunk;

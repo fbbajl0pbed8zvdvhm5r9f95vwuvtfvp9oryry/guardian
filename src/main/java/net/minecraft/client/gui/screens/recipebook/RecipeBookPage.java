@@ -13,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -149,11 +150,11 @@ public class RecipeBookPage {
         this.overlay.setVisible(false);
     }
 
-    public boolean mouseClicked(double d, double e, int i, int j, int k, int l, int m, boolean bl) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, int i, int j, int k, int l, boolean bl) {
         this.lastClickedRecipe = null;
         this.lastClickedRecipeCollection = null;
         if (this.overlay.isVisible()) {
-            if (this.overlay.mouseClicked(d, e, i, bl)) {
+            if (this.overlay.mouseClicked(mouseButtonEvent, bl)) {
                 this.lastClickedRecipe = this.overlay.getLastRecipeClicked();
                 this.lastClickedRecipeCollection = this.overlay.getRecipeCollection();
             } else {
@@ -162,13 +163,13 @@ public class RecipeBookPage {
 
             return true;
         } else {
-            if (this.forwardButton.mouseClicked(d, e, i, bl)) {
+            if (this.forwardButton.mouseClicked(mouseButtonEvent, bl)) {
                 this.currentPage++;
                 this.updateButtonsForPage();
                 return true;
             }
 
-            if (this.backButton.mouseClicked(d, e, i, bl)) {
+            if (this.backButton.mouseClicked(mouseButtonEvent, bl)) {
                 this.currentPage--;
                 this.updateButtonsForPage();
                 return true;
@@ -177,11 +178,11 @@ public class RecipeBookPage {
             ContextMap contextMap = SlotDisplayContext.fromLevel(this.minecraft.level);
 
             for (RecipeButton recipeButton : this.buttons) {
-                if (recipeButton.mouseClicked(d, e, i, bl)) {
-                    if (i == 0) {
+                if (recipeButton.mouseClicked(mouseButtonEvent, bl)) {
+                    if (mouseButtonEvent.button() == 0) {
                         this.lastClickedRecipe = recipeButton.getCurrentRecipe();
                         this.lastClickedRecipeCollection = recipeButton.getCollection();
-                    } else if (i == 1 && !this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
+                    } else if (mouseButtonEvent.button() == 1 && !this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
                         this.overlay
                             .init(
                                 recipeButton.getCollection(),
@@ -189,8 +190,8 @@ public class RecipeBookPage {
                                 this.isFiltering,
                                 recipeButton.getX(),
                                 recipeButton.getY(),
-                                j + l / 2,
-                                k + 13 + m / 2,
+                                i + k / 2,
+                                j + 13 + l / 2,
                                 recipeButton.getWidth()
                             );
                     }

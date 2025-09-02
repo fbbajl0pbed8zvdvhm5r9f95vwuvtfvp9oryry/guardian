@@ -39,7 +39,7 @@ public abstract class WaterAnimal extends PathfinderMob {
     protected void handleAirSupply(ServerLevel serverLevel, int i) {
         if (this.isAlive() && !this.isInWater()) {
             this.setAirSupply(i - 1);
-            if (this.getAirSupply() == -20) {
+            if (this.shouldTakeDrowningDamage()) {
                 this.setAirSupply(0);
                 this.hurtServer(serverLevel, this.damageSources().drown(), 2.0F);
             }

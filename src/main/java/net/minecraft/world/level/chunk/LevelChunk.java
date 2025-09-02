@@ -17,7 +17,6 @@ import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
@@ -104,7 +103,7 @@ public class LevelChunk extends ChunkAccess {
         @Nullable LevelChunk.PostLoadProcessor postLoadProcessor,
         @Nullable BlendingData blendingData
     ) {
-        super(chunkPos, upgradeData, level, level.registryAccess().lookupOrThrow(Registries.BIOME), l, levelChunkSections, blendingData);
+        super(chunkPos, upgradeData, level, level.palettedContainerFactory(), l, levelChunkSections, blendingData);
         this.level = level;
         this.gameEventListenerRegistrySections = new Int2ObjectOpenHashMap<>();
 

@@ -3,12 +3,14 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class ReversePortalParticle extends PortalParticle {
-    ReversePortalParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-        super(clientLevel, d, e, f, g, h, i);
+    ReversePortalParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
         this.quadSize *= 1.5F;
         this.lifetime = (int)(Math.random() * 2.0) + 60;
     }
@@ -43,11 +45,17 @@ public class ReversePortalParticle extends PortalParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            ReversePortalParticle reversePortalParticle = new ReversePortalParticle(clientLevel, d, e, f, g, h, i);
-            reversePortalParticle.pickSprite(this.sprite);
-            return reversePortalParticle;
+            return new ReversePortalParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 }

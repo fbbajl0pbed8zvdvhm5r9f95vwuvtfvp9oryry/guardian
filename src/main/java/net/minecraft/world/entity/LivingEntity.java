@@ -410,7 +410,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             if (this.isInWall()) {
                 this.hurtServer(serverLevel2, this.damageSources().inWall(), 1.0F);
             } else if (bl && !serverLevel2.getWorldBorder().isWithinBounds(this.getBoundingBox())) {
-                double d = serverLevel2.getWorldBorder().getDistanceToBorder(this) + serverLevel2.getWorldBorder().getDamageSafeZone();
+                double d = serverLevel2.getWorldBorder().getDistanceToBorder(this) + serverLevel2.getWorldBorder().getSafeZone();
                 if (d < 0.0) {
                     double e = serverLevel2.getWorldBorder().getDamagePerBlock();
                     if (e > 0.0) {
@@ -424,7 +424,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 boolean bl2 = !this.canBreatheUnderwater() && !MobEffectUtil.hasWaterBreathing(this) && (!bl || !((Player)this).getAbilities().invulnerable);
                 if (bl2) {
                     this.setAirSupply(this.decreaseAirSupply(this.getAirSupply()));
-                    if (this.getAirSupply() == -20) {
+                    if (this.shouldTakeDrowningDamage()) {
                         this.setAirSupply(0);
                         serverLevel2.broadcastEntityEvent(this, (byte)67);
                         this.hurtServer(serverLevel2, this.damageSources().drown(), 2.0F);
@@ -484,6 +484,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
         profilerFiller.pop();
+    }
+
+    protected boolean shouldTakeDrowningDamage() {
+        return this.getAirSupply() <= -20;
     }
 
     @Override

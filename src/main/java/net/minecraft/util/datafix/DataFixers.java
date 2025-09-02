@@ -177,6 +177,7 @@ import net.minecraft.util.datafix.fixes.LeavesFix;
 import net.minecraft.util.datafix.fixes.LegacyDimensionIdFix;
 import net.minecraft.util.datafix.fixes.LegacyDragonFightFix;
 import net.minecraft.util.datafix.fixes.LegacyHoverEventFix;
+import net.minecraft.util.datafix.fixes.LegacyWorldBorderFix;
 import net.minecraft.util.datafix.fixes.LevelDataGeneratorOptionsFix;
 import net.minecraft.util.datafix.fixes.LevelFlatGeneratorInfoFix;
 import net.minecraft.util.datafix.fixes.LevelLegacyWorldGenSettingsFix;
@@ -369,6 +370,7 @@ import net.minecraft.util.datafix.schemas.V4421;
 import net.minecraft.util.datafix.schemas.V4531;
 import net.minecraft.util.datafix.schemas.V4532;
 import net.minecraft.util.datafix.schemas.V4533;
+import net.minecraft.util.datafix.schemas.V4543;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -1579,6 +1581,10 @@ public class DataFixers {
         Schema schema275 = dataFixerBuilder.addSchema(4541, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(BlockRenameFix.create(schema275, "Rename chain to iron_chain", createRenamer("minecraft:chain", "minecraft:iron_chain")));
         dataFixerBuilder.addFixer(ItemRenameFix.create(schema275, "Rename chain to iron_chain", createRenamer("minecraft:chain", "minecraft:iron_chain")));
+        Schema schema276 = dataFixerBuilder.addSchema(4543, V4543::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema276, "Added Mannequin", References.ENTITY));
+        Schema schema277 = dataFixerBuilder.addSchema(4544, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new LegacyWorldBorderFix(schema277));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

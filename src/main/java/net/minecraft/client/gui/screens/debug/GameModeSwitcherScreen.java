@@ -12,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -116,7 +117,7 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private boolean checkToClose() {
-        if (!InputConstants.isKeyDown(this.minecraft.getWindow().getWindow(), 292)) {
+        if (!InputConstants.isKeyDown(this.minecraft.getWindow(), 292)) {
             this.switchToHoveredGameMode();
             this.minecraft.setScreen(null);
             return true;
@@ -126,13 +127,13 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 293) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.key() == 293) {
             this.setFirstMousePos = false;
             this.currentlyHovered = this.currentlyHovered.getNext();
             return true;
         } else {
-            return super.keyPressed(i, j, k);
+            return super.keyPressed(keyEvent);
         }
     }
 

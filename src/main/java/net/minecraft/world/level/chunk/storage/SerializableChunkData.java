@@ -42,9 +42,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -55,6 +53,7 @@ import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.PalettedContainerRO;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
@@ -75,7 +74,7 @@ import net.minecraft.world.ticks.SavedTick;
 import org.slf4j.Logger;
 
 public record SerializableChunkData(
-    Registry<Biome> biomeRegistry,
+    PalettedContainerFactory containerFactory,
     ChunkPos chunkPos,
     int minSectionY,
     long lastUpdateTime,
@@ -94,9 +93,6 @@ public record SerializableChunkData(
     List<CompoundTag> blockEntities,
     CompoundTag structureData
 ) {
-    private static final Codec<PalettedContainer<BlockState>> BLOCK_STATE_CODEC = PalettedContainer.codecRW(
-        Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState()
-    );
     private static final Codec<List<SavedTick<Block>>> BLOCK_TICKS_CODEC = SavedTick.codec(BuiltInRegistries.BLOCK.byNameCodec()).listOf();
     private static final Codec<List<SavedTick<Fluid>>> FLUID_TICKS_CODEC = SavedTick.codec(BuiltInRegistries.FLUID.byNameCodec()).listOf();
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -112,7 +108,9 @@ public record SerializableChunkData(
     public static final String SKY_LIGHT_TAG = "SkyLight";
 
     @Nullable
-    public static SerializableChunkData parse(LevelHeightAccessor levelHeightAccessor, RegistryAccess registryAccess, CompoundTag compoundTag) {
+    public static SerializableChunkData parse(
+        LevelHeightAccessor levelHeightAccessor, PalettedContainerFactory palettedContainerFactory, CompoundTag compoundTag
+    ) {
         if (compoundTag.getString("Status").isEmpty()) {
             return null;
         }
@@ -156,8 +154,8 @@ public record SerializableChunkData(
         CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("structures");
         ListTag listTag3 = compoundTag.getListOrEmpty("sections");
         List<SerializableChunkData.SectionData> list5 = new ArrayList<>(listTag3.size());
-        Registry<Biome> registry = registryAccess.lookupOrThrow(Registries.BIOME);
-        Codec<PalettedContainerRO<Holder<Biome>>> codec = makeBiomeCodec(registry);
+        Codec<PalettedContainerRO<Holder<Biome>>> codec = palettedContainerFactory.biomeContainerCodec();
+        Codec<PalettedContainer<BlockState>> codec2 = palettedContainerFactory.blockStatesContainerCodec();
 
         for (int k = 0; k < listTag3.size(); k++) {
             Optional<CompoundTag> optional = listTag3.getCompound(k);
@@ -168,24 +166,18 @@ public record SerializableChunkData(
                 if (n >= levelHeightAccessor.getMinSectionY() && n <= levelHeightAccessor.getMaxSectionY()) {
                     PalettedContainer<BlockState> palettedContainer = compoundTag3.getCompound("block_states")
                         .map(
-                            compoundTagx -> BLOCK_STATE_CODEC.parse(NbtOps.INSTANCE, compoundTagx)
+                            compoundTagx -> codec2.parse(NbtOps.INSTANCE, compoundTagx)
                                 .promotePartial(string -> logErrors(chunkPos, n, string))
                                 .getOrThrow(SerializableChunkData.ChunkReadException::new)
                         )
-                        .orElseGet(
-                            () -> new PalettedContainer<>(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES)
-                        );
+                        .orElseGet(palettedContainerFactory::createForBlockStates);
                     PalettedContainerRO<Holder<Biome>> palettedContainerRO = compoundTag3.getCompound("biomes")
                         .map(
                             compoundTagx -> codec.parse(NbtOps.INSTANCE, compoundTagx)
                                 .promotePartial(string -> logErrors(chunkPos, n, string))
                                 .getOrThrow(SerializableChunkData.ChunkReadException::new)
                         )
-                        .orElseGet(
-                            () -> new PalettedContainer<>(
-                                registry.asHolderIdMap(), registry.getOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES
-                            )
-                        );
+                        .orElseGet(palettedContainerFactory::createForBiomes);
                     levelChunkSection = new LevelChunkSection(palettedContainer, palettedContainerRO);
                 } else {
                     levelChunkSection = null;
@@ -198,7 +190,7 @@ public record SerializableChunkData(
         }
 
         return new SerializableChunkData(
-            registry,
+            palettedContainerFactory,
             chunkPos,
             levelHeightAccessor.getMinSectionY(),
             l,
@@ -230,7 +222,7 @@ public record SerializableChunkData(
         boolean bl = serverLevel.dimensionType().hasSkyLight();
         ChunkSource chunkSource = serverLevel.getChunkSource();
         LevelLightEngine levelLightEngine = chunkSource.getLightEngine();
-        Registry<Biome> registry = serverLevel.registryAccess().lookupOrThrow(Registries.BIOME);
+        PalettedContainerFactory palettedContainerFactory = serverLevel.palettedContainerFactory();
         boolean bl2 = false;
 
         for (SerializableChunkData.SectionData sectionData : this.sectionData) {
@@ -284,7 +276,7 @@ public record SerializableChunkData(
                 protoChunkTicks,
                 protoChunkTicks2,
                 serverLevel,
-                registry,
+                palettedContainerFactory,
                 BlendingData.unpack(this.blendingData)
             );
             chunkAccess = protoChunk;
@@ -342,12 +334,6 @@ public record SerializableChunkData(
 
     private static void logErrors(ChunkPos chunkPos, int i, String string) {
         LOGGER.error("Recoverable errors when loading section [{}, {}, {}]: {}", chunkPos.x, i, chunkPos.z, string);
-    }
-
-    private static Codec<PalettedContainerRO<Holder<Biome>>> makeBiomeCodec(Registry<Biome> registry) {
-        return PalettedContainer.codecRO(
-            registry.asHolderIdMap(), registry.holderByNameCodec(), PalettedContainer.Strategy.SECTION_BIOMES, registry.getOrThrow(Biomes.PLAINS)
-        );
     }
 
     public static SerializableChunkData copyOf(ServerLevel serverLevel, ChunkAccess chunkAccess) {
@@ -410,7 +396,7 @@ public record SerializableChunkData(
             StructurePieceSerializationContext.fromLevel(serverLevel), chunkPos, chunkAccess.getAllStarts(), chunkAccess.getAllReferences()
         );
         return new SerializableChunkData(
-            serverLevel.registryAccess().lookupOrThrow(Registries.BIOME),
+            serverLevel.palettedContainerFactory(),
             chunkPos,
             chunkAccess.getMinSectionY(),
             serverLevel.getGameTime(),
@@ -446,14 +432,15 @@ public record SerializableChunkData(
         }
 
         ListTag listTag = new ListTag();
-        Codec<PalettedContainerRO<Holder<Biome>>> codec = makeBiomeCodec(this.biomeRegistry);
+        Codec<PalettedContainer<BlockState>> codec = this.containerFactory.blockStatesContainerCodec();
+        Codec<PalettedContainerRO<Holder<Biome>>> codec2 = this.containerFactory.biomeContainerCodec();
 
         for (SerializableChunkData.SectionData sectionData : this.sectionData) {
             CompoundTag compoundTag2 = new CompoundTag();
             LevelChunkSection levelChunkSection = sectionData.chunkSection;
             if (levelChunkSection != null) {
-                compoundTag2.store("block_states", BLOCK_STATE_CODEC, levelChunkSection.getStates());
-                compoundTag2.store("biomes", codec, levelChunkSection.getBiomes());
+                compoundTag2.store("block_states", codec, levelChunkSection.getStates());
+                compoundTag2.store("biomes", codec2, levelChunkSection.getBiomes());
             }
 
             if (sectionData.blockLight != null) {

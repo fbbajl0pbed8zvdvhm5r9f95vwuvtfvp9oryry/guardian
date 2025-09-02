@@ -317,9 +317,13 @@ public class BiomeDefaultFeatures {
     public static void addDefaultExtraVegetation(BiomeGenerationSettings.Builder builder, boolean bl) {
         builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_PUMPKIN);
         if (bl) {
-            builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_SUGAR_CANE);
-            builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_FIREFLY_BUSH_NEAR_WATER);
+            addNearWaterVegetation(builder);
         }
+    }
+
+    public static void addNearWaterVegetation(BiomeGenerationSettings.Builder builder) {
+        builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_SUGAR_CANE);
+        builder.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, VegetationPlacements.PATCH_FIREFLY_BUSH_NEAR_WATER);
     }
 
     public static void addLeafLitterPatch(BiomeGenerationSettings.Builder builder) {

@@ -8,6 +8,7 @@ import com.mojang.serialization.DynamicOps;
 import java.util.Optional;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LenientJsonParser;
+import net.minecraft.util.StrictJsonParser;
 
 public class LegacyComponentDataFixUtils {
     private static final String EMPTY_CONTENTS = createTextComponentJson("");
@@ -58,6 +59,17 @@ public class LegacyComponentDataFixUtils {
         } else {
             return EMPTY_CONTENTS;
         }
+    }
+
+    public static boolean isStrictlyValidJson(Dynamic<?> dynamic) {
+        return dynamic.asString().result().filter(string -> {
+            try {
+                StrictJsonParser.parse(string);
+                return true;
+            } catch (JsonParseException jsonParseException) {
+                return false;
+            }
+        }).isPresent();
     }
 
     public static Optional<String> extractTranslationString(String string) {

@@ -8,21 +8,24 @@ import net.minecraft.client.gui.components.TabOrderedElement;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 
 @Environment(EnvType.CLIENT)
 public interface GuiEventListener extends TabOrderedElement {
     default void mouseMoved(double d, double e) {
     }
 
-    default boolean mouseClicked(double d, double e, int i, boolean bl) {
+    default boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
         return false;
     }
 
-    default boolean mouseReleased(double d, double e, int i) {
+    default boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
         return false;
     }
 
-    default boolean mouseDragged(double d, double e, int i, double f, double g) {
+    default boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
         return false;
     }
 
@@ -30,15 +33,15 @@ public interface GuiEventListener extends TabOrderedElement {
         return false;
     }
 
-    default boolean keyPressed(int i, int j, int k) {
+    default boolean keyPressed(KeyEvent keyEvent) {
         return false;
     }
 
-    default boolean keyReleased(int i, int j, int k) {
+    default boolean keyReleased(KeyEvent keyEvent) {
         return false;
     }
 
-    default boolean charTyped(char c, int i) {
+    default boolean charTyped(CharacterEvent characterEvent) {
         return false;
     }
 

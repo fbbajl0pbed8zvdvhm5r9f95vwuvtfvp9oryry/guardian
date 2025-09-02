@@ -12,6 +12,8 @@ import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -101,28 +103,29 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (this.commandSuggestions.keyPressed(i, j, k)) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (this.commandSuggestions.keyPressed(keyEvent)) {
             return true;
         }
 
-        if (this.isDraft && i == 259) {
+        if (this.isDraft && keyEvent.key() == 259) {
             this.input.setValue("");
             this.isDraft = false;
             return true;
         }
 
-        if (super.keyPressed(i, j, k)) {
+        if (super.keyPressed(keyEvent)) {
             return true;
         }
 
-        switch (i) {
-            case 257:
-            case 335:
-                this.handleChatInput(this.input.getValue(), true);
-                this.exitReason = ChatScreen.ExitReason.DONE;
-                this.minecraft.setScreen(null);
-                break;
+        if (keyEvent.isConfirmation()) {
+            this.handleChatInput(this.input.getValue(), true);
+            this.exitReason = ChatScreen.ExitReason.DONE;
+            this.minecraft.setScreen(null);
+            return true;
+        }
+
+        switch (keyEvent.key()) {
             case 264:
                 this.moveInHistory(1);
                 break;
@@ -149,7 +152,7 @@ public class ChatScreen extends Screen {
             return true;
         }
 
-        if (!hasShiftDown()) {
+        if (!this.minecraft.hasShiftDown()) {
             g *= 7.0;
         }
 
@@ -158,30 +161,30 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        if (this.commandSuggestions.mouseClicked((int)d, (int)e, i)) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        if (this.commandSuggestions.mouseClicked(mouseButtonEvent)) {
             return true;
         }
 
-        if (i == 0) {
+        if (mouseButtonEvent.button() == 0) {
             ChatComponent chatComponent = this.minecraft.gui.getChat();
-            if (chatComponent.handleChatQueueClicked(d, e)) {
+            if (chatComponent.handleChatQueueClicked(mouseButtonEvent.x(), mouseButtonEvent.y())) {
                 return true;
             }
 
-            Style style = this.getComponentStyleAt(d, e);
+            Style style = this.getComponentStyleAt(mouseButtonEvent.x(), mouseButtonEvent.y());
             if (style != null && this.handleComponentClicked(style)) {
                 this.initial = this.input.getValue();
                 return true;
             }
         }
 
-        return this.input.mouseClicked(d, e, i, bl) ? true : super.mouseClicked(d, e, i, bl);
+        return this.input.mouseClicked(mouseButtonEvent, bl) ? true : super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.input.mouseDragged(d, e, i, f, g) ? true : super.mouseDragged(d, e, i, f, g);
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        return this.input.mouseDragged(mouseButtonEvent, d, e) ? true : super.mouseDragged(mouseButtonEvent, d, e);
     }
 
     @Override

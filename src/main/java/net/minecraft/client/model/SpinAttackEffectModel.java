@@ -8,11 +8,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class SpinAttackEffectModel extends EntityModel<PlayerRenderState> {
+public class SpinAttackEffectModel extends EntityModel<AvatarRenderState> {
     private static final int BOX_COUNT = 2;
     private final ModelPart[] boxes = new ModelPart[2];
 
@@ -43,11 +43,11 @@ public class SpinAttackEffectModel extends EntityModel<PlayerRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(PlayerRenderState playerRenderState) {
-        super.setupAnim(playerRenderState);
+    public void setupAnim(AvatarRenderState avatarRenderState) {
+        super.setupAnim(avatarRenderState);
 
         for (int i = 0; i < this.boxes.length; i++) {
-            float f = playerRenderState.ageInTicks * -(45 + (i + 1) * 5);
+            float f = avatarRenderState.ageInTicks * -(45 + (i + 1) * 5);
             this.boxes[i].yRot = Mth.wrapDegrees(f) * (float) (Math.PI / 180.0);
         }
     }

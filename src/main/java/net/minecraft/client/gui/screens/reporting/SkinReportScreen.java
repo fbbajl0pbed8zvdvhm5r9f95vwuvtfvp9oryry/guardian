@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.PlayerSkinWidget;
 import net.minecraft.client.gui.layouts.CommonLayouts;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.chat.report.ReportReason;
 import net.minecraft.client.multiplayer.chat.report.ReportType;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
@@ -75,8 +76,8 @@ public class SkinReportScreen extends AbstractReportScreen<SkinReport.Builder> {
     }
 
     @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        return super.mouseReleased(d, e, i) ? true : this.commentBox.mouseReleased(d, e, i);
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        return super.mouseReleased(mouseButtonEvent) ? true : this.commentBox.mouseReleased(mouseButtonEvent);
     }
 }
 

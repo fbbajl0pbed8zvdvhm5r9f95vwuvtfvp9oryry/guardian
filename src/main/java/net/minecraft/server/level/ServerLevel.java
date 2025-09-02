@@ -126,6 +126,7 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -260,7 +261,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         this.portalForcer = new PortalForcer(this);
         this.updateSkyBrightness();
         this.prepareWeather();
-        this.getWorldBorder().setAbsoluteMaxSize(minecraftServer.getAbsoluteMaxWorldSize());
         this.raids = this.getDataStorage().computeIfAbsent(Raids.getType(this.dimensionTypeRegistration()));
         if (!minecraftServer.isSingleplayer()) {
             serverLevelData.setGameType(minecraftServer.getDefaultGameType());
@@ -445,9 +445,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         this.serverLevelData.setDayTime(l);
     }
 
-    public void tickCustomSpawners(boolean bl, boolean bl2) {
+    public void tickCustomSpawners(boolean bl) {
         for (CustomSpawner customSpawner : this.customSpawners) {
-            customSpawner.tick(this, bl, bl2);
+            customSpawner.tick(this, bl);
         }
     }
 
@@ -1336,6 +1336,11 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             .getGenerator()
             .getBiomeSource()
             .findClosestBiome3d(blockPos, i, j, k, predicate, this.getChunkSource().randomState().sampler(), this);
+    }
+
+    @Override
+    public WorldBorder getWorldBorder() {
+        return this.getDataStorage().computeIfAbsent(WorldBorder.TYPE);
     }
 
     public RecipeManager recipeAccess() {

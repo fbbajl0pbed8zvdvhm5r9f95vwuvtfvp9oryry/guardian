@@ -13,6 +13,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -254,9 +255,9 @@ public class CreateFlatWorldScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i, boolean bl) {
+            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
                 DetailsList.this.setSelected(this);
-                return super.mouseClicked(d, e, i, bl);
+                return super.mouseClicked(mouseButtonEvent, bl);
             }
 
             private void blitSlot(GuiGraphics guiGraphics, int i, int j, ItemStack itemStack) {

@@ -13,35 +13,40 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.entity.ClientAvatarEntity;
+import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     private Map<EntityType<?>, EntityRenderer<?, ?>> renderers = ImmutableMap.of();
-    private Map<PlayerSkin.Model, EntityRenderer<? extends Player, ?>> playerRenderers = Map.of();
+    private Map<PlayerModelType, AvatarRenderer<AbstractClientPlayer>> playerRenderers = Map.of();
+    private Map<PlayerModelType, AvatarRenderer<ClientMannequin>> mannequinRenderers = Map.of();
     public final TextureManager textureManager;
     @Nullable
     public Camera camera;
@@ -90,20 +95,28 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     public <T extends Entity> EntityRenderer<? super T, ?> getRenderer(T entity) {
-        if (entity instanceof AbstractClientPlayer abstractClientPlayer) {
-            PlayerSkin.Model model = abstractClientPlayer.getSkin().model();
-            EntityRenderer<? extends Player, ?> entityRenderer = this.playerRenderers.get(model);
-            return (EntityRenderer<? super T, ?>)(entityRenderer != null ? entityRenderer : this.playerRenderers.get(PlayerSkin.Model.WIDE));
-        } else {
-            return (EntityRenderer<? super T, ?>)this.renderers.get(entity.getType());
-        }
+        return switch (entity) {
+            case LocalPlayer localPlayer -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.playerRenderers, (T)localPlayer);
+            case ClientMannequin clientMannequin -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.mannequinRenderers, (T)clientMannequin);
+            default -> (EntityRenderer)this.renderers.get(entity.getType());
+        };
+    }
+
+    public AvatarRenderer<AbstractClientPlayer> getPlayerRenderer(AbstractClientPlayer abstractClientPlayer) {
+        return this.getAvatarRenderer(this.playerRenderers, abstractClientPlayer);
+    }
+
+    private <T extends Avatar & ClientAvatarEntity> AvatarRenderer<T> getAvatarRenderer(Map<PlayerModelType, AvatarRenderer<T>> map, T avatar) {
+        PlayerModelType playerModelType = avatar.getSkin().model();
+        AvatarRenderer<T> avatarRenderer = map.get(playerModelType);
+        return avatarRenderer != null ? avatarRenderer : map.get(PlayerModelType.WIDE);
     }
 
     public <S extends EntityRenderState> EntityRenderer<?, ? super S> getRenderer(S entityRenderState) {
-        if (entityRenderState instanceof PlayerRenderState playerRenderState) {
-            PlayerSkin.Model model = playerRenderState.skin.model();
-            EntityRenderer<? extends Player, ?> entityRenderer = this.playerRenderers.get(model);
-            return (EntityRenderer<?, ? super S>)(entityRenderer != null ? entityRenderer : (EntityRenderer)this.playerRenderers.get(PlayerSkin.Model.WIDE));
+        if (entityRenderState instanceof AvatarRenderState avatarRenderState) {
+            PlayerModelType playerModelType = avatarRenderState.skin.model();
+            EntityRenderer<? extends Avatar, ?> entityRenderer = (EntityRenderer<? extends Avatar, ?>)this.playerRenderers.get(playerModelType);
+            return (EntityRenderer<?, ? super S>)(entityRenderer != null ? entityRenderer : (EntityRenderer)this.playerRenderers.get(PlayerModelType.WIDE));
         } else {
             return (EntityRenderer<?, ? super S>)this.renderers.get(entityRenderState.entityType);
         }
@@ -156,7 +169,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 submitNodeCollector.submitFlame(poseStack, entityRenderState, Mth.rotationAroundAxis(Mth.Y_AXIS, this.cameraOrientation, new Quaternionf()));
             }
 
-            if (entityRenderState instanceof PlayerRenderState) {
+            if (entityRenderState instanceof AvatarRenderState) {
                 poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
             }
 
@@ -164,7 +177,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 submitNodeCollector.submitShadow(poseStack, entityRenderState.shadowRadius, entityRenderState.shadowPieces);
             }
 
-            if (!(entityRenderState instanceof PlayerRenderState)) {
+            if (!(entityRenderState instanceof AvatarRenderState)) {
                 poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
             }
 
@@ -223,7 +236,8 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             this.playerSkinRenderCache
         );
         this.renderers = EntityRenderers.createEntityRenderers(context);
-        this.playerRenderers = EntityRenderers.createPlayerRenderers(context);
+        this.playerRenderers = EntityRenderers.createAvatarRenderers(context);
+        this.mannequinRenderers = EntityRenderers.createAvatarRenderers(context);
     }
 }
 

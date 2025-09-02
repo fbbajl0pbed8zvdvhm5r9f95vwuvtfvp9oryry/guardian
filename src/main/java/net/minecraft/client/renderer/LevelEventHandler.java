@@ -7,18 +7,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ItemParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.core.particles.SculkChargeParticleOptions;
 import net.minecraft.core.particles.ShriekParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.particles.SpellParticleOption;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -461,7 +462,7 @@ public class LevelEventHandler {
                 float h = (j >> 16 & 0xFF) / 255.0F;
                 float m = (j >> 8 & 0xFF) / 255.0F;
                 float n = (j >> 0 & 0xFF) / 255.0F;
-                ParticleOptions particleOptions = i == 2007 ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
+                ParticleType<SpellParticleOption> particleType = i == 2007 ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
 
                 for (int o = 0; o < 100; o++) {
                     double p = randomSource.nextDouble() * 4.0;
@@ -469,15 +470,10 @@ public class LevelEventHandler {
                     double r = Math.cos(q) * p;
                     double s = 0.01 + randomSource.nextDouble() * 0.5;
                     double t = Math.sin(q) * p;
-                    Particle particle = this.levelRenderer
-                        .addParticleInternal(
-                            particleOptions, particleOptions.getType().getOverrideLimiter(), vec3.x + r * 0.1, vec3.y + 0.3, vec3.z + t * 0.1, r, s, t
-                        );
-                    if (particle != null) {
-                        float u = 0.75F + randomSource.nextFloat() * 0.25F;
-                        particle.setColor(h * u, m * u, n * u);
-                        particle.setPower((float)p);
-                    }
+                    float u = 0.75F + randomSource.nextFloat() * 0.25F;
+                    SpellParticleOption spellParticleOption = SpellParticleOption.create(particleType, h * u, m * u, n * u, (float)p);
+                    this.levelRenderer
+                        .addParticle(spellParticleOption, particleType.getOverrideLimiter(), vec3.x + r * 0.1, vec3.y + 0.3, vec3.z + t * 0.1, r, s, t);
                 }
 
                 this.level.playLocalSound(blockPos, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
@@ -523,13 +519,17 @@ public class LevelEventHandler {
                     double fc = Mth.cos(ec) * dc;
                     double gc = 0.01 + randomSource.nextDouble() * 0.5;
                     double hc = Mth.sin(ec) * dc;
-                    Particle particle2 = this.levelRenderer
-                        .addParticleInternal(
-                            ParticleTypes.DRAGON_BREATH, false, blockPos.getX() + fc * 0.1, blockPos.getY() + 0.3, blockPos.getZ() + hc * 0.1, fc, gc, hc
+                    this.levelRenderer
+                        .addParticle(
+                            PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, dc),
+                            false,
+                            blockPos.getX() + fc * 0.1,
+                            blockPos.getY() + 0.3,
+                            blockPos.getZ() + hc * 0.1,
+                            fc,
+                            gc,
+                            hc
                         );
-                    if (particle2 != null) {
-                        particle2.setPower(dc);
-                    }
                 }
 
                 if (j == 1) {

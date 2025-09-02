@@ -50,6 +50,7 @@ import net.minecraft.world.item.equipment.trim.TrimMaterials;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.TestBlock;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
@@ -2351,14 +2352,46 @@ public class Items {
     public static final Item WAXED_EXPOSED_COPPER_CHEST = registerBlock(Blocks.WAXED_EXPOSED_COPPER_CHEST);
     public static final Item WAXED_WEATHERED_COPPER_CHEST = registerBlock(Blocks.WAXED_WEATHERED_COPPER_CHEST);
     public static final Item WAXED_OXIDIZED_COPPER_CHEST = registerBlock(Blocks.WAXED_OXIDIZED_COPPER_CHEST);
-    public static final Item COPPER_GOLEM_STATUE = registerBlock(Blocks.COPPER_GOLEM_STATUE);
-    public static final Item EXPOSED_COPPER_GOLEM_STATUE = registerBlock(Blocks.EXPOSED_COPPER_GOLEM_STATUE);
-    public static final Item WEATHERED_COPPER_GOLEM_STATUE = registerBlock(Blocks.WEATHERED_COPPER_GOLEM_STATUE);
-    public static final Item OXIDIZED_COPPER_GOLEM_STATUE = registerBlock(Blocks.OXIDIZED_COPPER_GOLEM_STATUE);
-    public static final Item WAXED_COPPER_GOLEM_STATUE = registerBlock(Blocks.WAXED_COPPER_GOLEM_STATUE);
-    public static final Item WAXED_EXPOSED_COPPER_GOLEM_STATUE = registerBlock(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE);
-    public static final Item WAXED_WEATHERED_COPPER_GOLEM_STATUE = registerBlock(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE);
-    public static final Item WAXED_OXIDIZED_COPPER_GOLEM_STATUE = registerBlock(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE);
+    public static final Item COPPER_GOLEM_STATUE = registerBlock(
+        Blocks.COPPER_GOLEM_STATUE,
+        new Item.Properties()
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+    );
+    public static final Item EXPOSED_COPPER_GOLEM_STATUE = registerBlock(
+        Blocks.EXPOSED_COPPER_GOLEM_STATUE,
+        new Item.Properties()
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+    );
+    public static final Item WEATHERED_COPPER_GOLEM_STATUE = registerBlock(
+        Blocks.WEATHERED_COPPER_GOLEM_STATUE,
+        new Item.Properties()
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+    );
+    public static final Item OXIDIZED_COPPER_GOLEM_STATUE = registerBlock(
+        Blocks.OXIDIZED_COPPER_GOLEM_STATUE,
+        new Item.Properties()
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+    );
+    public static final Item WAXED_COPPER_GOLEM_STATUE = registerBlock(
+        Blocks.WAXED_COPPER_GOLEM_STATUE,
+        new Item.Properties()
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+    );
+    public static final Item WAXED_EXPOSED_COPPER_GOLEM_STATUE = registerBlock(
+        Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE,
+        new Item.Properties()
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+    );
+    public static final Item WAXED_WEATHERED_COPPER_GOLEM_STATUE = registerBlock(
+        Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE,
+        new Item.Properties()
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+    );
+    public static final Item WAXED_OXIDIZED_COPPER_GOLEM_STATUE = registerBlock(
+        Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE,
+        new Item.Properties()
+            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+    );
     public static final Item TRIAL_SPAWNER = registerBlock(Blocks.TRIAL_SPAWNER);
     public static final Item TRIAL_KEY = registerItem("trial_key");
     public static final Item OMINOUS_TRIAL_KEY = registerItem("ominous_trial_key");

@@ -8,10 +8,11 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -19,7 +20,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class CycleButton<T> extends AbstractButton {
-    public static final BooleanSupplier DEFAULT_ALT_LIST_SELECTOR = Screen::hasAltDown;
+    public static final BooleanSupplier DEFAULT_ALT_LIST_SELECTOR = () -> Minecraft.getInstance().hasAltDown();
     private static final List<Boolean> BOOLEAN_OPTIONS = ImmutableList.of(Boolean.TRUE, Boolean.FALSE);
     private final Component name;
     private int index;
@@ -65,8 +66,8 @@ public class CycleButton<T> extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
-        if (Screen.hasShiftDown()) {
+    public void onPress(InputWithModifiers inputWithModifiers) {
+        if (inputWithModifiers.hasShiftDown()) {
             this.cycleValue(-1);
         } else {
             this.cycleValue(1);

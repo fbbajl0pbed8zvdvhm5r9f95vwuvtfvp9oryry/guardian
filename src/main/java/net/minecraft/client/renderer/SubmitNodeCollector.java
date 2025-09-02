@@ -13,5 +13,10 @@ public interface SubmitNodeCollector extends OrderedSubmitNodeCollector {
     interface CustomGeometryRenderer {
         void render(PoseStack.Pose pose, VertexConsumer vertexConsumer);
     }
+
+    @Environment(EnvType.CLIENT)
+    interface ParticleGroupRenderer {
+        void render(MultiBufferSource.BufferSource bufferSource);
+    }
 }
 

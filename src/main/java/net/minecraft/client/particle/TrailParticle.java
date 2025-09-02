@@ -3,17 +3,19 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class TrailParticle extends TextureSheetParticle {
+public class TrailParticle extends SingleQuadParticle {
     private final Vec3 target;
 
-    TrailParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, Vec3 vec3, int j) {
-        super(clientLevel, d, e, f, g, h, i);
+    TrailParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, Vec3 vec3, int j, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
         j = ARGB.scaleRGB(j, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F);
         this.rCol = ARGB.red(j) / 255.0F;
         this.gCol = ARGB.green(j) / 255.0F;
@@ -23,8 +25,8 @@ public class TrailParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -57,10 +59,19 @@ public class TrailParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            TrailParticleOption trailParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            TrailParticleOption trailParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            TrailParticle trailParticle = new TrailParticle(clientLevel, d, e, f, g, h, i, trailParticleOption.target(), trailParticleOption.color());
-            trailParticle.pickSprite(this.sprite);
+            TrailParticle trailParticle = new TrailParticle(
+                clientLevel, d, e, f, g, h, i, trailParticleOption.target(), trailParticleOption.color(), this.sprite.get(randomSource)
+            );
             trailParticle.setLifetime(trailParticleOption.duration());
             return trailParticle;
         }

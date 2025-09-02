@@ -8,6 +8,7 @@ import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -15,6 +16,7 @@ import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.PlayerModelType;
 
 @Environment(EnvType.CLIENT)
 public class PlayerSkinWidget extends AbstractWidget {
@@ -42,16 +44,16 @@ public class PlayerSkinWidget extends AbstractWidget {
         float g = 0.97F * this.getHeight() / 2.125F;
         float h = -1.0625F;
         PlayerSkin playerSkin = this.skin.get();
-        PlayerModel playerModel = playerSkin.model() == PlayerSkin.Model.SLIM ? this.slimModel : this.wideModel;
+        PlayerModel playerModel = playerSkin.model() == PlayerModelType.SLIM ? this.slimModel : this.wideModel;
         guiGraphics.submitSkinRenderState(
             playerModel, playerSkin.texture(), g, this.rotationX, this.rotationY, -1.0625F, this.getX(), this.getY(), this.getRight(), this.getBottom()
         );
     }
 
     @Override
-    protected void onDrag(double d, double e, double f, double g) {
-        this.rotationX = Mth.clamp(this.rotationX - (float)g * 2.5F, -50.0F, 50.0F);
-        this.rotationY += (float)f * 2.5F;
+    protected void onDrag(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        this.rotationX = Mth.clamp(this.rotationX - (float)e * 2.5F, -50.0F, 50.0F);
+        this.rotationY += (float)d * 2.5F;
     }
 
     @Override

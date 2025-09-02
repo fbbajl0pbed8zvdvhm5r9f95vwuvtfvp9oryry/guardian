@@ -14,7 +14,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
@@ -151,8 +151,8 @@ public class LevelLoadingScreen extends Screen {
             case END_PORTAL:
                 TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                 TextureSetup textureSetup = TextureSetup.doubleTexture(
-                    textureManager.getTexture(TheEndPortalRenderer.END_SKY_LOCATION).getTextureView(),
-                    textureManager.getTexture(TheEndPortalRenderer.END_PORTAL_LOCATION).getTextureView()
+                    textureManager.getTexture(AbstractEndPortalRenderer.END_SKY_LOCATION).getTextureView(),
+                    textureManager.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION).getTextureView()
                 );
                 guiGraphics.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
                 break;

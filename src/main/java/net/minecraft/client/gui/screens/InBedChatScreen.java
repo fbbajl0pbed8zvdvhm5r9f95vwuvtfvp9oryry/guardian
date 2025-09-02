@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
@@ -40,28 +42,26 @@ public class InBedChatScreen extends ChatScreen {
     }
 
     @Override
-    public boolean charTyped(char c, int i) {
-        return !this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer()) ? true : super.charTyped(c, i);
+    public boolean charTyped(CharacterEvent characterEvent) {
+        return !this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer()) ? true : super.charTyped(characterEvent);
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 256) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.isEscape()) {
             this.sendWakeUp();
         }
 
         if (!this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
             return true;
+        } else if (keyEvent.isConfirmation()) {
+            this.handleChatInput(this.input.getValue(), true);
+            this.input.setValue("");
+            this.minecraft.gui.getChat().resetChatScroll();
+            return true;
+        } else {
+            return super.keyPressed(keyEvent);
         }
-
-        if (i != 257 && i != 335) {
-            return super.keyPressed(i, j, k);
-        }
-
-        this.handleChatInput(this.input.getValue(), true);
-        this.input.setValue("");
-        this.minecraft.gui.getChat().resetChatScroll();
-        return true;
     }
 
     private void sendWakeUp() {

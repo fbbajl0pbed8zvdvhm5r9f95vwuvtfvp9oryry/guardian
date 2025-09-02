@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -78,14 +79,14 @@ public class BookSignScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (!this.titleBox.isFocused() || this.titleBox.getValue().isEmpty() || i != 257 && i != 335) {
-            return super.keyPressed(i, j, k);
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (this.titleBox.isFocused() && !this.titleBox.getValue().isEmpty() && keyEvent.isConfirmation()) {
+            this.saveChanges();
+            this.minecraft.setScreen(null);
+            return true;
+        } else {
+            return super.keyPressed(keyEvent);
         }
-
-        this.saveChanges();
-        this.minecraft.setScreen(null);
-        return true;
     }
 
     @Override

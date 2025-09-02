@@ -6,69 +6,64 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.SpawnerRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BaseSpawner;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> {
+public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity, SpawnerRenderState> {
     private final EntityRenderDispatcher entityRenderer;
 
     public SpawnerRenderer(BlockEntityRendererProvider.Context context) {
         this.entityRenderer = context.entityRenderer();
     }
 
-    public void submit(
+    public SpawnerRenderState createRenderState() {
+        return new SpawnerRenderState();
+    }
+
+    public void extractRenderState(
         SpawnerBlockEntity spawnerBlockEntity,
+        SpawnerRenderState spawnerRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        Level level = spawnerBlockEntity.getLevel();
-        if (level != null) {
+        BlockEntityRenderer.super.extractRenderState(spawnerBlockEntity, spawnerRenderState, f, vec3, crumblingOverlay);
+        if (spawnerBlockEntity.getLevel() != null) {
             BaseSpawner baseSpawner = spawnerBlockEntity.getSpawner();
-            Entity entity = baseSpawner.getOrCreateDisplayEntity(level, spawnerBlockEntity.getBlockPos());
-            if (entity != null) {
-                submitEntityInSpawner(f, poseStack, submitNodeCollector, entity, this.entityRenderer, baseSpawner.getoSpin(), baseSpawner.getSpin(), i);
-            }
+            Entity entity = baseSpawner.getOrCreateDisplayEntity(spawnerBlockEntity.getLevel(), spawnerBlockEntity.getBlockPos());
+            TrialSpawnerRenderer.extractSpawnerData(spawnerRenderState, f, entity, this.entityRenderer, baseSpawner.getOSpin(), baseSpawner.getSpin());
+        }
+    }
+
+    public void submit(SpawnerRenderState spawnerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        if (spawnerRenderState.displayEntity != null) {
+            submitEntityInSpawner(
+                poseStack, submitNodeCollector, spawnerRenderState.displayEntity, this.entityRenderer, spawnerRenderState.spin, spawnerRenderState.scale
+            );
         }
     }
 
     public static void submitEntityInSpawner(
-        float f,
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
-        Entity entity,
+        EntityRenderState entityRenderState,
         EntityRenderDispatcher entityRenderDispatcher,
-        double d,
-        double e,
-        int i
+        float f,
+        float g
     ) {
         poseStack.pushPose();
-        poseStack.translate(0.5F, 0.0F, 0.5F);
-        float g = 0.53125F;
-        float h = Math.max(entity.getBbWidth(), entity.getBbHeight());
-        if (h > 1.0) {
-            g /= h;
-        }
-
-        poseStack.translate(0.0F, 0.4F, 0.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees((float)Mth.lerp(f, d, e) * 10.0F));
+        poseStack.translate(0.5F, 0.4F, 0.5F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(f));
         poseStack.translate(0.0F, -0.2F, 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(-30.0F));
         poseStack.scale(g, g, g);
-        EntityRenderState entityRenderState = entityRenderDispatcher.extractEntity(entity, f);
-        entityRenderState.lightCoords = i;
         entityRenderDispatcher.submit(entityRenderState, 0.0, 0.0, 0.0, poseStack, submitNodeCollector);
         poseStack.popPose();
     }

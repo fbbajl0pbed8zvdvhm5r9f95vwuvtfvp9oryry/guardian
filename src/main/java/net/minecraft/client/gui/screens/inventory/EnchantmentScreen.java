@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -74,20 +75,20 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        int j = (this.width - this.imageWidth) / 2;
-        int k = (this.height - this.imageHeight) / 2;
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        int i = (this.width - this.imageWidth) / 2;
+        int j = (this.height - this.imageHeight) / 2;
 
-        for (int l = 0; l < 3; l++) {
-            double f = d - (j + 60);
-            double g = e - (k + 14 + 19 * l);
-            if (f >= 0.0 && g >= 0.0 && f < 108.0 && g < 19.0 && this.menu.clickMenuButton(this.minecraft.player, l)) {
-                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, l);
+        for (int k = 0; k < 3; k++) {
+            double d = mouseButtonEvent.x() - (i + 60);
+            double e = mouseButtonEvent.y() - (j + 14 + 19 * k);
+            if (d >= 0.0 && e >= 0.0 && d < 108.0 && e < 19.0 && this.menu.clickMenuButton(this.minecraft.player, k)) {
+                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, k);
                 return true;
             }
         }
 
-        return super.mouseClicked(d, e, i, bl);
+        return super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override

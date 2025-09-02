@@ -19,12 +19,7 @@ public class LookAndFollowTradingPlayerSink extends Behavior<Villager> {
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
         Player player = villager.getTradingPlayer();
-        return villager.isAlive()
-            && player != null
-            && !villager.isInWater()
-            && !villager.hurtMarked
-            && villager.distanceToSqr(player) <= 16.0
-            && player.containerMenu != null;
+        return villager.isAlive() && player != null && !villager.isInWater() && !villager.hurtMarked && villager.distanceToSqr(player) <= 16.0;
     }
 
     protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {

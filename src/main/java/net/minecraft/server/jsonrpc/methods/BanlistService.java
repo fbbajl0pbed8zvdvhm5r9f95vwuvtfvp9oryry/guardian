@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.jsonrpc.api.PlayerDto;
@@ -101,7 +102,7 @@ public class BanlistService {
         return get(minecraftApi);
     }
 
-    record UserBan(NameAndId player, String reason, String source, Optional<Instant> expires) {
+    record UserBan(NameAndId player, @Nullable String reason, String source, Optional<Instant> expires) {
         static BanlistService.UserBan from(UserBanListEntry userBanListEntry) {
             return new BanlistService.UserBan(
                 Objects.requireNonNull(userBanListEntry.getUser()),
@@ -131,7 +132,7 @@ public class BanlistService {
 
         private static BanlistService.UserBanDto from(BanlistService.UserBan userBan) {
             return new BanlistService.UserBanDto(
-                PlayerDto.from(userBan.player()), Optional.of(userBan.reason()), Optional.of(userBan.source()), userBan.expires()
+                PlayerDto.from(userBan.player()), Optional.ofNullable(userBan.reason()), Optional.of(userBan.source()), userBan.expires()
             );
         }
 
@@ -140,9 +141,7 @@ public class BanlistService {
         }
 
         private BanlistService.UserBan toUserBan(NameAndId nameAndId) {
-            return new BanlistService.UserBan(
-                nameAndId, this.reason().orElse("Banned by an operator."), this.source().orElse("Management server"), this.expires()
-            );
+            return new BanlistService.UserBan(nameAndId, this.reason().orElse(null), this.source().orElse("Management server"), this.expires());
         }
     }
 }

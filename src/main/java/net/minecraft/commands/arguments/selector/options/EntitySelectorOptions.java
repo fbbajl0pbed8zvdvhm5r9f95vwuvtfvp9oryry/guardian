@@ -18,7 +18,6 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.WrappedMinMaxBounds;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
@@ -36,7 +35,6 @@ import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
@@ -104,28 +102,34 @@ public class EntitySelectorOptions {
 
                 entitySelectorParser.addPredicate(entity -> entity.getName().getString().equals(string) != bl);
             }, entitySelectorParser -> !entitySelectorParser.hasNameEquals(), Component.translatable("argument.entity.options.name.description"));
-            register("distance", entitySelectorParser -> {
-                int i = entitySelectorParser.getReader().getCursor();
-                MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromReader(entitySelectorParser.getReader());
-                if ((!doubles.min().isPresent() || !(doubles.min().get() < 0.0)) && (!doubles.max().isPresent() || !(doubles.max().get() < 0.0))) {
-                    entitySelectorParser.setDistance(doubles);
-                    entitySelectorParser.setWorldLimited();
-                } else {
-                    entitySelectorParser.getReader().setCursor(i);
-                    throw ERROR_RANGE_NEGATIVE.createWithContext(entitySelectorParser.getReader());
-                }
-            }, entitySelectorParser -> entitySelectorParser.getDistance().isAny(), Component.translatable("argument.entity.options.distance.description"));
+            register(
+                "distance",
+                entitySelectorParser -> {
+                    int i = entitySelectorParser.getReader().getCursor();
+                    MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromReader(entitySelectorParser.getReader());
+                    if ((!doubles.min().isPresent() || !((Double)doubles.min().get() < 0.0))
+                        && (!doubles.max().isPresent() || !((Double)doubles.max().get() < 0.0))) {
+                        entitySelectorParser.setDistance(doubles);
+                        entitySelectorParser.setWorldLimited();
+                    } else {
+                        entitySelectorParser.getReader().setCursor(i);
+                        throw ERROR_RANGE_NEGATIVE.createWithContext(entitySelectorParser.getReader());
+                    }
+                },
+                entitySelectorParser -> entitySelectorParser.getDistance() == null,
+                Component.translatable("argument.entity.options.distance.description")
+            );
             register("level", entitySelectorParser -> {
                 int i = entitySelectorParser.getReader().getCursor();
                 MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromReader(entitySelectorParser.getReader());
-                if ((!ints.min().isPresent() || ints.min().get() >= 0) && (!ints.max().isPresent() || ints.max().get() >= 0)) {
+                if ((!ints.min().isPresent() || (Integer)ints.min().get() >= 0) && (!ints.max().isPresent() || (Integer)ints.max().get() >= 0)) {
                     entitySelectorParser.setLevel(ints);
                     entitySelectorParser.setIncludesEntities(false);
                 } else {
                     entitySelectorParser.getReader().setCursor(i);
                     throw ERROR_LEVEL_NEGATIVE.createWithContext(entitySelectorParser.getReader());
                 }
-            }, entitySelectorParser -> entitySelectorParser.getLevel().isAny(), Component.translatable("argument.entity.options.level.description"));
+            }, entitySelectorParser -> entitySelectorParser.getLevel() == null, Component.translatable("argument.entity.options.level.description"));
             register("x", entitySelectorParser -> {
                 entitySelectorParser.setWorldLimited();
                 entitySelectorParser.setX(entitySelectorParser.getReader().readDouble());
@@ -152,14 +156,14 @@ public class EntitySelectorOptions {
             }, entitySelectorParser -> entitySelectorParser.getDeltaZ() == null, Component.translatable("argument.entity.options.dz.description"));
             register(
                 "x_rotation",
-                entitySelectorParser -> entitySelectorParser.setRotX(WrappedMinMaxBounds.fromReader(entitySelectorParser.getReader(), true, Mth::wrapDegrees)),
-                entitySelectorParser -> entitySelectorParser.getRotX() == WrappedMinMaxBounds.ANY,
+                entitySelectorParser -> entitySelectorParser.setRotX(MinMaxBounds.FloatDegrees.fromReader(entitySelectorParser.getReader())),
+                entitySelectorParser -> entitySelectorParser.getRotX() == null,
                 Component.translatable("argument.entity.options.x_rotation.description")
             );
             register(
                 "y_rotation",
-                entitySelectorParser -> entitySelectorParser.setRotY(WrappedMinMaxBounds.fromReader(entitySelectorParser.getReader(), true, Mth::wrapDegrees)),
-                entitySelectorParser -> entitySelectorParser.getRotY() == WrappedMinMaxBounds.ANY,
+                entitySelectorParser -> entitySelectorParser.setRotY(MinMaxBounds.FloatDegrees.fromReader(entitySelectorParser.getReader())),
+                entitySelectorParser -> entitySelectorParser.getRotY() == null,
                 Component.translatable("argument.entity.options.y_rotation.description")
             );
             register(
@@ -376,7 +380,7 @@ public class EntitySelectorOptions {
                 stringReader.expect('}');
                 if (!map.isEmpty()) {
                     entitySelectorParser.addPredicate(entity -> {
-                        Scoreboard scoreboard = entity.getServer().getScoreboard();
+                        Scoreboard scoreboard = entity.level().getServer().getScoreboard();
 
                         for (Entry<String, MinMaxBounds.Ints> entry : map.entrySet()) {
                             Objective objective = scoreboard.getObjective(entry.getKey());
@@ -463,7 +467,7 @@ public class EntitySelectorOptions {
                             return false;
                         } else {
                             PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-                            ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+                            ServerAdvancementManager serverAdvancementManager = serverPlayer.level().getServer().getAdvancements();
 
                             for (Entry<ResourceLocation, Predicate<AdvancementProgress>> entry : map.entrySet()) {
                                 AdvancementHolder advancementHolder = serverAdvancementManager.get(entry.getKey());
@@ -489,23 +493,26 @@ public class EntitySelectorOptions {
                     );
                     entitySelectorParser.addPredicate(
                         entity -> {
-                            if (!(entity.level() instanceof ServerLevel)) {
+                            if (entity.level() instanceof ServerLevel serverLevel) {
+                                Optional<LootItemCondition> optional = serverLevel.getServer()
+                                    .reloadableRegistries()
+                                    .lookup()
+                                    .get(resourceKey)
+                                    .map(Holder::value);
+                                if (optional.isEmpty()) {
+                                    return false;
+                                }
+
+                                LootParams lootParams = new LootParams.Builder(serverLevel)
+                                    .withParameter(LootContextParams.THIS_ENTITY, entity)
+                                    .withParameter(LootContextParams.ORIGIN, entity.position())
+                                    .create(LootContextParamSets.SELECTOR);
+                                LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
+                                lootContext.pushVisitedElement(LootContext.createVisitedEntry(optional.get()));
+                                return bl ^ optional.get().test(lootContext);
+                            } else {
                                 return false;
                             }
-
-                            ServerLevel serverLevel = (ServerLevel)entity.level();
-                            Optional<LootItemCondition> optional = serverLevel.getServer().reloadableRegistries().lookup().get(resourceKey).map(Holder::value);
-                            if (optional.isEmpty()) {
-                                return false;
-                            }
-
-                            LootParams lootParams = new LootParams.Builder(serverLevel)
-                                .withParameter(LootContextParams.THIS_ENTITY, entity)
-                                .withParameter(LootContextParams.ORIGIN, entity.position())
-                                .create(LootContextParamSets.SELECTOR);
-                            LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
-                            lootContext.pushVisitedElement(LootContext.createVisitedEntry(optional.get()));
-                            return bl ^ optional.get().test(lootContext);
                         }
                     );
                 },
@@ -539,6 +546,7 @@ public class EntitySelectorOptions {
         }
     }
 
+    @FunctionalInterface
     public interface Modifier {
         void handle(EntitySelectorParser entitySelectorParser) throws CommandSyntaxException;
     }

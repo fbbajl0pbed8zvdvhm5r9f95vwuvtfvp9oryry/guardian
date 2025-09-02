@@ -3,13 +3,15 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class CritParticle extends TextureSheetParticle {
-    CritParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+public class CritParticle extends SingleQuadParticle {
+    CritParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.friction = 0.7F;
         this.gravity = 0.5F;
         this.xd *= 0.1F;
@@ -41,8 +43,8 @@ public class CritParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -54,11 +56,18 @@ public class CritParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            CritParticle critParticle = new CritParticle(clientLevel, d, e, f, g, h + 1.0, i);
+            CritParticle critParticle = new CritParticle(clientLevel, d, e, f, g, h + 1.0, i, this.sprite.get(randomSource));
             critParticle.setLifetime(20);
-            critParticle.pickSprite(this.sprite);
             return critParticle;
         }
     }
@@ -72,12 +81,19 @@ public class CritParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            CritParticle critParticle = new CritParticle(clientLevel, d, e, f, g, h, i);
+            CritParticle critParticle = new CritParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
             critParticle.rCol *= 0.3F;
             critParticle.gCol *= 0.8F;
-            critParticle.pickSprite(this.sprite);
             return critParticle;
         }
     }
@@ -91,11 +107,17 @@ public class CritParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            CritParticle critParticle = new CritParticle(clientLevel, d, e, f, g, h, i);
-            critParticle.pickSprite(this.sprite);
-            return critParticle;
+            return new CritParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 }

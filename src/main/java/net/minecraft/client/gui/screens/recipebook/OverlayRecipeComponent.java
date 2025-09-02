@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.recipebook.PlaceRecipeHelper;
@@ -107,13 +108,13 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        if (i != 0) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        if (mouseButtonEvent.button() != 0) {
             return false;
         }
 
         for (OverlayRecipeComponent.OverlayRecipeButton overlayRecipeButton : this.recipeButtons) {
-            if (overlayRecipeButton.mouseClicked(d, e, i, bl)) {
+            if (overlayRecipeButton.mouseClicked(mouseButtonEvent, bl)) {
                 this.lastRecipeClicked = overlayRecipeButton.recipe;
                 return true;
             }

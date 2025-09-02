@@ -69,7 +69,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
 
     @Override
     public void onDisconnect(DisconnectionDetails disconnectionDetails) {
-        LOGGER.info("{} lost connection: {}", this.gameProfile, disconnectionDetails.reason().getString());
+        LOGGER.info("{} ({}) lost connection: {}", this.gameProfile.name(), this.gameProfile.id(), disconnectionDetails.reason().getString());
         if (this.prepareSpawnTask != null) {
             this.prepareSpawnTask.close();
             this.prepareSpawnTask = null;
@@ -147,7 +147,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
 
     @Override
     public void handleSelectKnownPacks(ServerboundSelectKnownPacks serverboundSelectKnownPacks) {
-        PacketUtils.ensureRunningOnSameThread(serverboundSelectKnownPacks, this, this.server);
+        PacketUtils.ensureRunningOnSameThread(serverboundSelectKnownPacks, this, this.server.packetProcessor());
         if (this.synchronizeRegistriesTask == null) {
             throw new IllegalStateException("Unexpected response from client: received pack selection, but no negotiation ongoing");
         }
@@ -163,7 +163,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
 
     @Override
     public void handleConfigurationFinished(ServerboundFinishConfigurationPacket serverboundFinishConfigurationPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundFinishConfigurationPacket, this, this.server);
+        PacketUtils.ensureRunningOnSameThread(serverboundFinishConfigurationPacket, this, this.server.packetProcessor());
         this.finishCurrentTask(JoinWorldTask.TYPE);
         this.connection.setupOutboundProtocol(GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())));
 

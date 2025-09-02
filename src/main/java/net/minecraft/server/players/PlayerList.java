@@ -239,39 +239,39 @@ public abstract class PlayerList {
         }
     }
 
-    public void addWorldborderListener(ServerLevel serverLevel) {
+    public void addWorldborderListener(final ServerLevel serverLevel) {
         serverLevel.getWorldBorder().addListener(new BorderChangeListener() {
             @Override
-            public void onBorderSizeSet(WorldBorder worldBorder, double d) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderSizePacket(worldBorder));
+            public void onSetSize(WorldBorder worldBorder, double d) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderSizePacket(worldBorder), serverLevel.dimension());
             }
 
             @Override
-            public void onBorderSizeLerping(WorldBorder worldBorder, double d, double e, long l) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderLerpSizePacket(worldBorder));
+            public void onLerpSize(WorldBorder worldBorder, double d, double e, long l) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderLerpSizePacket(worldBorder), serverLevel.dimension());
             }
 
             @Override
-            public void onBorderCenterSet(WorldBorder worldBorder, double d, double e) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderCenterPacket(worldBorder));
+            public void onSetCenter(WorldBorder worldBorder, double d, double e) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderCenterPacket(worldBorder), serverLevel.dimension());
             }
 
             @Override
-            public void onBorderSetWarningTime(WorldBorder worldBorder, int i) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDelayPacket(worldBorder));
+            public void onSetWarningTime(WorldBorder worldBorder, int i) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDelayPacket(worldBorder), serverLevel.dimension());
             }
 
             @Override
-            public void onBorderSetWarningBlocks(WorldBorder worldBorder, int i) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDistancePacket(worldBorder));
+            public void onSetWarningBlocks(WorldBorder worldBorder, int i) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderWarningDistancePacket(worldBorder), serverLevel.dimension());
             }
 
             @Override
-            public void onBorderSetDamagePerBlock(WorldBorder worldBorder, double d) {
+            public void onSetDamagePerBlock(WorldBorder worldBorder, double d) {
             }
 
             @Override
-            public void onBorderSetDamageSafeZOne(WorldBorder worldBorder, double d) {
+            public void onSetSafeZone(WorldBorder worldBorder, double d) {
             }
         });
     }
@@ -338,7 +338,7 @@ public abstract class PlayerList {
     public Component canPlayerLogin(SocketAddress socketAddress, NameAndId nameAndId) {
         if (this.bans.isBanned(nameAndId)) {
             UserBanListEntry userBanListEntry = this.bans.get(nameAndId);
-            MutableComponent mutableComponent = Component.translatable("multiplayer.disconnect.banned.reason", userBanListEntry.getReason());
+            MutableComponent mutableComponent = Component.translatable("multiplayer.disconnect.banned.reason", this.getReasonMessage(userBanListEntry));
             if (userBanListEntry.getExpires() != null) {
                 mutableComponent.append(
                     Component.translatable("multiplayer.disconnect.banned.expiration", BAN_DATE_FORMAT.format(userBanListEntry.getExpires()))
@@ -353,7 +353,7 @@ public abstract class PlayerList {
 
             if (this.ipBans.isBanned(socketAddress)) {
                 IpBanListEntry ipBanListEntry = this.ipBans.get(socketAddress);
-                MutableComponent mutableComponent2 = Component.translatable("multiplayer.disconnect.banned_ip.reason", ipBanListEntry.getReason());
+                MutableComponent mutableComponent2 = Component.translatable("multiplayer.disconnect.banned_ip.reason", this.getReasonMessage(ipBanListEntry));
                 if (ipBanListEntry.getExpires() != null) {
                     mutableComponent2.append(
                         Component.translatable("multiplayer.disconnect.banned_ip.expiration", BAN_DATE_FORMAT.format(ipBanListEntry.getExpires()))
@@ -367,6 +367,11 @@ public abstract class PlayerList {
                     : null;
             }
         }
+    }
+
+    private Component getReasonMessage(BanListEntry<?> banListEntry) {
+        String string = banListEntry.getReason();
+        return string == null ? Component.translatable("multiplayer.disconnect.banned.reason.default") : Component.literal(string);
     }
 
     public boolean disconnectAllPlayersWithProfile(UUID uUID) {
@@ -391,9 +396,9 @@ public abstract class PlayerList {
     }
 
     public ServerPlayer respawn(ServerPlayer serverPlayer, boolean bl, Entity.RemovalReason removalReason) {
+        TeleportTransition teleportTransition = serverPlayer.findRespawnPositionAndUseSpawnBlock(!bl, TeleportTransition.DO_NOTHING);
         this.players.remove(serverPlayer);
         serverPlayer.level().removePlayerImmediately(serverPlayer, removalReason);
-        TeleportTransition teleportTransition = serverPlayer.findRespawnPositionAndUseSpawnBlock(!bl, TeleportTransition.DO_NOTHING);
         ServerLevel serverLevel = teleportTransition.newLevel();
         ServerPlayer serverPlayer2 = new ServerPlayer(this.server, serverLevel, serverPlayer.getGameProfile(), serverPlayer.clientInformation());
         serverPlayer2.connection = serverPlayer.connection;
@@ -645,7 +650,7 @@ public abstract class PlayerList {
     }
 
     public void sendLevelInfo(ServerPlayer serverPlayer, ServerLevel serverLevel) {
-        WorldBorder worldBorder = this.server.overworld().getWorldBorder();
+        WorldBorder worldBorder = serverLevel.getWorldBorder();
         serverPlayer.connection.send(new ClientboundInitializeBorderPacket(worldBorder));
         serverPlayer.connection
             .send(

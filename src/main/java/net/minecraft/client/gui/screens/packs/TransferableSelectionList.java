@@ -11,7 +11,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -54,8 +55,8 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        return this.getSelected() != null ? this.getSelected().keyPressed(i, j, k) : super.keyPressed(i, j, k);
+    public boolean keyPressed(KeyEvent keyEvent) {
+        return this.getSelected() != null ? this.getSelected().keyPressed(keyEvent) : super.keyPressed(keyEvent);
     }
 
     public void updateList(Stream<PackSelectionModel.Entry> stream, @Nullable PackSelectionModel.EntryBase entryBase) {
@@ -254,26 +255,25 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         }
 
         @Override
-        public boolean keyPressed(int i, int j, int k) {
-            switch (i) {
-                case 32:
-                case 257:
-                    this.keyboardSelection();
-                    return true;
-                default:
-                    if (Screen.hasShiftDown()) {
-                        switch (i) {
-                            case 264:
-                                this.keyboardMoveDown();
-                                return true;
-                            case 265:
-                                this.keyboardMoveUp();
-                                return true;
-                        }
-                    }
-
-                    return super.keyPressed(i, j, k);
+        public boolean keyPressed(KeyEvent keyEvent) {
+            if (keyEvent.isConfirmation()) {
+                this.keyboardSelection();
+                return true;
             }
+
+            if (keyEvent.hasShiftDown()) {
+                if (keyEvent.isUp()) {
+                    this.keyboardMoveUp();
+                    return true;
+                }
+
+                if (keyEvent.isDown()) {
+                    this.keyboardMoveDown();
+                    return true;
+                }
+            }
+
+            return super.keyPressed(keyEvent);
         }
 
         public void keyboardSelection() {
@@ -316,33 +316,33 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i, boolean bl) {
-            double f = d - this.getX();
-            double g = e - this.getY();
-            if (this.showHoverOverlay() && f <= 32.0) {
+        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+            double d = mouseButtonEvent.x() - this.getX();
+            double e = mouseButtonEvent.y() - this.getY();
+            if (this.showHoverOverlay() && d <= 32.0) {
                 this.parent.screen.clearSelected();
                 if (this.pack.canSelect()) {
                     this.handlePackSelection();
                     return true;
                 }
 
-                if (f < 16.0 && this.pack.canUnselect()) {
+                if (d < 16.0 && this.pack.canUnselect()) {
                     this.pack.unselect();
                     return true;
                 }
 
-                if (f > 16.0 && g < 16.0 && this.pack.canMoveUp()) {
+                if (d > 16.0 && e < 16.0 && this.pack.canMoveUp()) {
                     this.pack.moveUp();
                     return true;
                 }
 
-                if (f > 16.0 && g > 16.0 && this.pack.canMoveDown()) {
+                if (d > 16.0 && e > 16.0 && this.pack.canMoveDown()) {
                     this.pack.moveDown();
                     return true;
                 }
             }
 
-            return super.mouseClicked(d, e, i, bl);
+            return super.mouseClicked(mouseButtonEvent, bl);
         }
     }
 }

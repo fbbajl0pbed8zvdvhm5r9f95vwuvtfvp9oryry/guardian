@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -156,12 +157,12 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     }
 
     @Override
-    public boolean mouseReleased(double d, double e, int i) {
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
         if (this.buttonClicked) {
             this.buttonClicked = false;
             return true;
         } else {
-            return super.mouseReleased(d, e, i);
+            return super.mouseReleased(mouseButtonEvent);
         }
     }
 }

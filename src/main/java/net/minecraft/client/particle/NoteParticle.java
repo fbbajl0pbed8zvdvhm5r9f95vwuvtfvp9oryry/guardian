@@ -3,13 +3,15 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class NoteParticle extends TextureSheetParticle {
-    NoteParticle(ClientLevel clientLevel, double d, double e, double f, double g) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+public class NoteParticle extends SingleQuadParticle {
+    NoteParticle(ClientLevel clientLevel, double d, double e, double f, double g, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.friction = 0.66F;
         this.speedUpWhenYMotionIsBlocked = true;
         this.xd *= 0.01F;
@@ -24,8 +26,8 @@ public class NoteParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -42,11 +44,17 @@ public class NoteParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            NoteParticle noteParticle = new NoteParticle(clientLevel, d, e, f, g);
-            noteParticle.pickSprite(this.sprite);
-            return noteParticle;
+            return new NoteParticle(clientLevel, d, e, f, g, this.sprite.get(randomSource));
         }
     }
 }

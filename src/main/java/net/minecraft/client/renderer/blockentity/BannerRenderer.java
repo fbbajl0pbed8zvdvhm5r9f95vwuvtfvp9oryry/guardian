@@ -14,8 +14,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BannerRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -32,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
+public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, BannerRenderState> {
     private static final int MAX_PATTERNS = 16;
     private static final float SIZE = 0.6666667F;
     private final MaterialSet materials;
@@ -57,46 +59,58 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         this.wallFlagModel = new BannerFlagModel(entityModelSet.bakeLayer(ModelLayers.WALL_BANNER_FLAG));
     }
 
-    public void submit(
+    public BannerRenderState createRenderState() {
+        return new BannerRenderState();
+    }
+
+    public void extractRenderState(
         BannerBlockEntity bannerBlockEntity,
+        BannerRenderState bannerRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
+        BlockEntityRenderer.super.extractRenderState(bannerBlockEntity, bannerRenderState, f, vec3, crumblingOverlay);
+        bannerRenderState.baseColor = bannerBlockEntity.getBaseColor();
+        bannerRenderState.patterns = bannerBlockEntity.getPatterns();
         BlockState blockState = bannerBlockEntity.getBlockState();
+        if (blockState.getBlock() instanceof BannerBlock) {
+            bannerRenderState.angle = -RotationSegment.convertToDegrees(blockState.getValue(BannerBlock.ROTATION));
+            bannerRenderState.standing = true;
+        } else {
+            bannerRenderState.angle = -blockState.getValue(WallBannerBlock.FACING).toYRot();
+            bannerRenderState.standing = false;
+        }
+
+        long l = bannerBlockEntity.getLevel() != null ? bannerBlockEntity.getLevel().getGameTime() : 0L;
+        BlockPos blockPos = bannerBlockEntity.getBlockPos();
+        bannerRenderState.phase = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
+    }
+
+    public void submit(BannerRenderState bannerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         BannerModel bannerModel;
         BannerFlagModel bannerFlagModel;
-        float g;
-        if (blockState.getBlock() instanceof BannerBlock) {
-            g = -RotationSegment.convertToDegrees(blockState.getValue(BannerBlock.ROTATION));
+        if (bannerRenderState.standing) {
             bannerModel = this.standingModel;
             bannerFlagModel = this.standingFlagModel;
         } else {
-            g = -blockState.getValue(WallBannerBlock.FACING).toYRot();
             bannerModel = this.wallModel;
             bannerFlagModel = this.wallFlagModel;
         }
 
-        long l = bannerBlockEntity.getLevel().getGameTime();
-        BlockPos blockPos = bannerBlockEntity.getBlockPos();
-        float k = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
         submitBanner(
             this.materials,
             poseStack,
             submitNodeCollector,
-            i,
-            j,
-            g,
+            bannerRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            bannerRenderState.angle,
             bannerModel,
             bannerFlagModel,
-            k,
-            bannerBlockEntity.getBaseColor(),
-            bannerBlockEntity.getPatterns(),
-            crumblingOverlay
+            bannerRenderState.phase,
+            bannerRenderState.baseColor,
+            bannerRenderState.patterns,
+            bannerRenderState.breakProgress
         );
     }
 
@@ -176,7 +190,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         for (int k = 0; k < 16 && k < bannerPatternLayers.layers().size(); k++) {
             BannerPatternLayers.Layer layer = bannerPatternLayers.layers().get(k);
             Material material2 = bl ? Sheets.getBannerMaterial(layer.pattern()) : Sheets.getShieldMaterial(layer.pattern());
-            submitPatternLayer(materialSet, poseStack, submitNodeCollector, i, j, modelPart, material2, layer.color(), crumblingOverlay);
+            submitPatternLayer(materialSet, poseStack, submitNodeCollector, i, j, modelPart, material2, layer.color(), null);
         }
     }
 

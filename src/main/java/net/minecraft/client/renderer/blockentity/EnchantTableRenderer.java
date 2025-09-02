@@ -10,7 +10,9 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.EnchantTableRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.util.Mth;
@@ -18,7 +20,7 @@ import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTableBlockEntity> {
+public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTableBlockEntity, EnchantTableRenderState> {
     public static final Material BOOK_LOCATION = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("enchanting_table_book");
     private final MaterialSet materials;
     private final BookModel bookModel;
@@ -28,49 +30,57 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
         this.bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
 
-    public void submit(
+    public EnchantTableRenderState createRenderState() {
+        return new EnchantTableRenderState();
+    }
+
+    public void extractRenderState(
         EnchantingTableBlockEntity enchantingTableBlockEntity,
+        EnchantTableRenderState enchantTableRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
+        BlockEntityRenderer.super.extractRenderState(enchantingTableBlockEntity, enchantTableRenderState, f, vec3, crumblingOverlay);
+        enchantTableRenderState.flip = Mth.lerp(f, enchantingTableBlockEntity.oFlip, enchantingTableBlockEntity.flip);
+        enchantTableRenderState.open = Mth.lerp(f, enchantingTableBlockEntity.oOpen, enchantingTableBlockEntity.open);
+        enchantTableRenderState.time = enchantingTableBlockEntity.time + f;
+        float g = enchantingTableBlockEntity.rot - enchantingTableBlockEntity.oRot;
+
+        while (g >= (float) Math.PI) {
+            g -= (float) (Math.PI * 2);
+        }
+
+        while (g < (float) -Math.PI) {
+            g += (float) (Math.PI * 2);
+        }
+
+        enchantTableRenderState.yRot = enchantingTableBlockEntity.oRot + g * f;
+    }
+
+    public void submit(EnchantTableRenderState enchantTableRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.75F, 0.5F);
-        float g = enchantingTableBlockEntity.time + f;
-        poseStack.translate(0.0F, 0.1F + Mth.sin(g * 0.1F) * 0.01F, 0.0F);
-        float h = enchantingTableBlockEntity.rot - enchantingTableBlockEntity.oRot;
-
-        while (h >= (float) Math.PI) {
-            h -= (float) (Math.PI * 2);
-        }
-
-        while (h < (float) -Math.PI) {
-            h += (float) (Math.PI * 2);
-        }
-
-        float k = enchantingTableBlockEntity.oRot + h * f;
-        poseStack.mulPose(Axis.YP.rotation(-k));
+        poseStack.translate(0.0F, 0.1F + Mth.sin(enchantTableRenderState.time * 0.1F) * 0.01F, 0.0F);
+        float f = enchantTableRenderState.yRot;
+        poseStack.mulPose(Axis.YP.rotation(-f));
         poseStack.mulPose(Axis.ZP.rotationDegrees(80.0F));
-        float l = Mth.lerp(f, enchantingTableBlockEntity.oFlip, enchantingTableBlockEntity.flip);
-        float m = Mth.frac(l + 0.25F) * 1.6F - 0.3F;
-        float n = Mth.frac(l + 0.75F) * 1.6F - 0.3F;
-        float o = Mth.lerp(f, enchantingTableBlockEntity.oOpen, enchantingTableBlockEntity.open);
-        BookModel.State state = new BookModel.State(g, Mth.clamp(m, 0.0F, 1.0F), Mth.clamp(n, 0.0F, 1.0F), o);
+        float g = Mth.frac(enchantTableRenderState.flip + 0.25F) * 1.6F - 0.3F;
+        float h = Mth.frac(enchantTableRenderState.flip + 0.75F) * 1.6F - 0.3F;
+        BookModel.State state = new BookModel.State(
+            enchantTableRenderState.time, Mth.clamp(g, 0.0F, 1.0F), Mth.clamp(h, 0.0F, 1.0F), enchantTableRenderState.open
+        );
         submitNodeCollector.submitModel(
             this.bookModel,
             state,
             poseStack,
             BOOK_LOCATION.renderType(RenderType::entitySolid),
-            i,
-            j,
+            enchantTableRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
             -1,
             this.materials.get(BOOK_LOCATION),
             0,
-            crumblingOverlay
+            enchantTableRenderState.breakProgress
         );
         poseStack.popPose();
     }

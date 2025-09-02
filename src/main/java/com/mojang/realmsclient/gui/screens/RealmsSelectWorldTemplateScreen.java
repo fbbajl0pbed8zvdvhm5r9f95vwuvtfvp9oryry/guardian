@@ -29,6 +29,7 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
@@ -289,7 +290,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.template;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
             if (bl && this.isFocused()) {
@@ -297,14 +298,14 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             }
 
             if (this.websiteButton != null) {
-                this.websiteButton.mouseClicked(d, e, i, bl);
+                this.websiteButton.mouseClicked(mouseButtonEvent, bl);
             }
 
             if (this.trailerButton != null) {
-                this.trailerButton.mouseClicked(d, e, i, bl);
+                this.trailerButton.mouseClicked(mouseButtonEvent, bl);
             }
 
-            return super.mouseClicked(d, e, i, bl);
+            return super.mouseClicked(mouseButtonEvent, bl);
         }
 
         @Override
@@ -382,12 +383,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
             if (RealmsSelectWorldTemplateScreen.this.currentLink != null) {
                 ConfirmLinkScreen.confirmLinkNow(RealmsSelectWorldTemplateScreen.this, RealmsSelectWorldTemplateScreen.this.currentLink);
                 return true;
             } else {
-                return super.mouseClicked(d, e, i, bl);
+                return super.mouseClicked(mouseButtonEvent, bl);
             }
         }
 

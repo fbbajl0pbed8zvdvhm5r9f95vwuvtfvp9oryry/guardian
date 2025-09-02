@@ -27,9 +27,16 @@ public class WhiteAshParticle extends BaseAshSmokeParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            RandomSource randomSource = clientLevel.random;
             double j = randomSource.nextFloat() * -1.9 * randomSource.nextFloat() * 0.1;
             double k = randomSource.nextFloat() * -0.5 * randomSource.nextFloat() * 0.1 * 5.0;
             double l = randomSource.nextFloat() * -1.9 * randomSource.nextFloat() * 0.1;

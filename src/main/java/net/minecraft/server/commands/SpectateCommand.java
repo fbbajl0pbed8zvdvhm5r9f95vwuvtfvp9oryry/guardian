@@ -17,6 +17,9 @@ public class SpectateCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_SPECTATOR = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("commands.spectate.not_spectator", object)
     );
+    private static final DynamicCommandExceptionType ERROR_CANNOT_SPECTATE = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("commands.spectate.cannot_spectate", object)
+    );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
@@ -53,6 +56,10 @@ public class SpectateCommand {
 
         if (!serverPlayer.isSpectator()) {
             throw ERROR_NOT_SPECTATOR.create(serverPlayer.getDisplayName());
+        }
+
+        if (entity != null && entity.getType().clientTrackingRange() == 0) {
+            throw ERROR_CANNOT_SPECTATE.create(entity.getDisplayName());
         }
 
         serverPlayer.setCamera(entity);

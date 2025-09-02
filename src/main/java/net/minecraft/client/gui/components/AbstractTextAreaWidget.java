@@ -3,6 +3,8 @@ package net.minecraft.client.gui.components;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -29,15 +31,15 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        boolean bl2 = this.updateScrolling(d, e, i);
-        return super.mouseClicked(d, e, i, bl) || bl2;
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        boolean bl2 = this.updateScrolling(mouseButtonEvent);
+        return super.mouseClicked(mouseButtonEvent, bl) || bl2;
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        boolean bl = i == 265;
-        boolean bl2 = i == 264;
+    public boolean keyPressed(KeyEvent keyEvent) {
+        boolean bl = keyEvent.isUp();
+        boolean bl2 = keyEvent.isDown();
         if (bl || bl2) {
             double d = this.scrollAmount();
             this.setScrollAmount(this.scrollAmount() + (bl ? -1 : 1) * this.scrollRate());
@@ -46,7 +48,7 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
             }
         }
 
-        return super.keyPressed(i, j, k);
+        return super.keyPressed(keyEvent);
     }
 
     @Override

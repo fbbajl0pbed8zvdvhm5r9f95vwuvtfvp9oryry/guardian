@@ -4,11 +4,12 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -24,13 +25,9 @@ public class CopperGolemStatueBlockEntity extends BlockEntity {
 
     @Nullable
     public CopperGolem removeStatue(BlockState blockState) {
-        Component component = this.components().get(DataComponents.CUSTOM_NAME);
         CopperGolem copperGolem = EntityType.COPPER_GOLEM.create(this.level, EntitySpawnReason.TRIGGERED);
         if (copperGolem != null) {
-            if (component != null) {
-                copperGolem.setCustomName(component);
-            }
-
+            copperGolem.setCustomName(this.components().get(DataComponents.CUSTOM_NAME));
             return this.initCopperGolem(blockState, copperGolem);
         } else {
             return null;
@@ -48,6 +45,12 @@ public class CopperGolemStatueBlockEntity extends BlockEntity {
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    public ItemStack getItem(ItemStack itemStack, CopperGolemStatueBlock.Pose pose) {
+        itemStack.applyComponents(this.collectComponents());
+        itemStack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, pose));
+        return itemStack;
     }
 }
 

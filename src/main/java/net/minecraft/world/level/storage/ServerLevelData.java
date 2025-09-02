@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage;
 
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
@@ -71,9 +72,11 @@ public interface ServerLevelData extends WritableLevelData {
 
     GameType getGameType();
 
-    void setWorldBorder(WorldBorder.Settings settings);
+    @Deprecated
+    Optional<WorldBorder.Settings> getLegacyWorldBorderSettings();
 
-    WorldBorder.Settings getWorldBorder();
+    @Deprecated
+    void setLegacyWorldBorderSettings(Optional<WorldBorder.Settings> optional);
 
     boolean isInitialized();
 

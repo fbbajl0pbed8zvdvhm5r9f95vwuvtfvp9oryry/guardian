@@ -151,6 +151,13 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
     }
 
     @Override
+    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+        return levelReader.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity
+            ? copperGolemStatueBlockEntity.getItem(this.asItem().getDefaultInstance(), blockState.getValue(POSE))
+            : super.getCloneItemStack(levelReader, blockPos, blockState, bl);
+    }
+
+    @Override
     protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
         serverLevel.updateNeighbourForOutputSignal(blockPos, blockState.getBlock());
     }

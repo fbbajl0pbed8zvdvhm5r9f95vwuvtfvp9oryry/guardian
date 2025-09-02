@@ -563,7 +563,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private CompletableFuture<ChunkAccess> scheduleChunkLoad(ChunkPos chunkPos) {
         CompletableFuture<Optional<SerializableChunkData>> completableFuture = this.readChunk(chunkPos)
             .thenApplyAsync(optional -> optional.map(compoundTag -> {
-                SerializableChunkData serializableChunkData = SerializableChunkData.parse(this.level, this.level.registryAccess(), compoundTag);
+                SerializableChunkData serializableChunkData = SerializableChunkData.parse(this.level, this.level.palettedContainerFactory(), compoundTag);
                 if (serializableChunkData == null) {
                     LOGGER.error("Chunk file at {} is missing level data, skipping", chunkPos);
                 }
@@ -606,7 +606,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     private ChunkAccess createEmptyChunk(ChunkPos chunkPos) {
         this.markPositionReplaceable(chunkPos);
-        return new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.registryAccess().lookupOrThrow(Registries.BIOME), null);
+        return new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.palettedContainerFactory(), null);
     }
 
     private void markPositionReplaceable(ChunkPos chunkPos) {

@@ -12,8 +12,9 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DirectJoinServerScreen;
-import net.minecraft.client.gui.screens.EditServerScreen;
+import net.minecraft.client.gui.screens.ManageServerScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.ServerStatusPinger;
@@ -79,19 +80,41 @@ public class JoinMultiplayerScreen extends Screen {
             this.editingServer = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
             this.minecraft.setScreen(new DirectJoinServerScreen(this, this::directJoinCallback, this.editingServer));
         }).width(100).build());
-        linearLayout2.addChild(Button.builder(Component.translatable("selectServer.add"), button -> {
-            this.editingServer = new ServerData("", "", ServerData.Type.OTHER);
-            this.minecraft.setScreen(new EditServerScreen(this, this::addServerCallback, this.editingServer));
-        }).width(100).build());
-        this.editButton = linearLayout3.addChild(Button.builder(Component.translatable("selectServer.edit"), button -> {
-            ServerSelectionList.Entry entry = this.serverSelectionList.getSelected();
-            if (entry instanceof ServerSelectionList.OnlineServerEntry) {
-                ServerData serverData = ((ServerSelectionList.OnlineServerEntry)entry).getServerData();
-                this.editingServer = new ServerData(serverData.name, serverData.ip, ServerData.Type.OTHER);
-                this.editingServer.copyFrom(serverData);
-                this.minecraft.setScreen(new EditServerScreen(this, this::editServerCallback, this.editingServer));
-            }
-        }).width(74).build());
+        linearLayout2.addChild(
+            Button.builder(
+                    Component.translatable("selectServer.add"),
+                    button -> {
+                        this.editingServer = new ServerData("", "", ServerData.Type.OTHER);
+                        this.minecraft
+                            .setScreen(
+                                new ManageServerScreen(this, Component.translatable("manageServer.add.title"), this::addServerCallback, this.editingServer)
+                            );
+                    }
+                )
+                .width(100)
+                .build()
+        );
+        this.editButton = linearLayout3.addChild(
+            Button.builder(
+                    Component.translatable("selectServer.edit"),
+                    button -> {
+                        ServerSelectionList.Entry entry = this.serverSelectionList.getSelected();
+                        if (entry instanceof ServerSelectionList.OnlineServerEntry) {
+                            ServerData serverData = ((ServerSelectionList.OnlineServerEntry)entry).getServerData();
+                            this.editingServer = new ServerData(serverData.name, serverData.ip, ServerData.Type.OTHER);
+                            this.editingServer.copyFrom(serverData);
+                            this.minecraft
+                                .setScreen(
+                                    new ManageServerScreen(
+                                        this, Component.translatable("manageServer.edit.title"), this::editServerCallback, this.editingServer
+                                    )
+                                );
+                        }
+                    }
+                )
+                .width(74)
+                .build()
+        );
         this.deleteButton = linearLayout3.addChild(Button.builder(Component.translatable("selectServer.delete"), button -> {
             ServerSelectionList.Entry entry = this.serverSelectionList.getSelected();
             if (entry instanceof ServerSelectionList.OnlineServerEntry) {
@@ -213,10 +236,10 @@ public class JoinMultiplayerScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (super.keyPressed(i, j, k)) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (super.keyPressed(keyEvent)) {
             return true;
-        } else if (i == 294) {
+        } else if (keyEvent.key() == 294) {
             this.refreshServerList();
             return true;
         } else {

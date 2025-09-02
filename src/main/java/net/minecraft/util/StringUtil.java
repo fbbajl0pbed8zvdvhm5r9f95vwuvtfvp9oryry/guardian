@@ -59,8 +59,8 @@ public class StringUtil {
         return truncateStringIfNecessary(string, 256, false);
     }
 
-    public static boolean isAllowedChatCharacter(char c) {
-        return c != 167 && c >= ' ' && c != 127;
+    public static boolean isAllowedChatCharacter(int i) {
+        return i != 167 && i >= 32 && i != 127;
     }
 
     public static boolean isValidPlayerName(String string) {

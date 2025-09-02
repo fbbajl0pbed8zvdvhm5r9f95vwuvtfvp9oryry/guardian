@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class DustPlumeParticle extends BaseAshSmokeParticle {
@@ -34,7 +35,15 @@ public class DustPlumeParticle extends BaseAshSmokeParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             return new DustPlumeParticle(clientLevel, d, e, f, g, h, i, 1.0F, this.sprites);
         }

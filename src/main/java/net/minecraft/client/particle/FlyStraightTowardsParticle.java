@@ -3,20 +3,24 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class FlyStraightTowardsParticle extends TextureSheetParticle {
+public class FlyStraightTowardsParticle extends SingleQuadParticle {
     private final double xStart;
     private final double yStart;
     private final double zStart;
     private final int startColor;
     private final int endColor;
 
-    FlyStraightTowardsParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, int j, int k) {
-        super(clientLevel, d, e, f);
+    FlyStraightTowardsParticle(
+        ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, int j, int k, TextureAtlasSprite textureAtlasSprite
+    ) {
+        super(clientLevel, d, e, f, textureAtlasSprite);
         this.xd = g;
         this.yd = h;
         this.zd = i;
@@ -37,8 +41,8 @@ public class FlyStraightTowardsParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -78,11 +82,20 @@ public class FlyStraightTowardsParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            FlyStraightTowardsParticle flyStraightTowardsParticle = new FlyStraightTowardsParticle(clientLevel, d, e, f, g, h, i, -12210434, -1);
+            FlyStraightTowardsParticle flyStraightTowardsParticle = new FlyStraightTowardsParticle(
+                clientLevel, d, e, f, g, h, i, -12210434, -1, this.sprite.get(randomSource)
+            );
             flyStraightTowardsParticle.scale(Mth.randomBetween(clientLevel.getRandom(), 3.0F, 5.0F));
-            flyStraightTowardsParticle.pickSprite(this.sprite);
             return flyStraightTowardsParticle;
         }
     }

@@ -45,6 +45,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     private final List<SubmitNodeStorage.MovingBlockSubmit> movingBlockSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.BlockModelSubmit> blockModelSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.ItemSubmit> itemSubmits = new ArrayList<>();
+    private final List<SubmitNodeCollector.ParticleGroupRenderer> particleGroupRenderers = new ArrayList<>();
     private final Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> opaqueModelSubmits = new HashMap<>();
     private final List<SubmitNodeStorage.TranslucentModelSubmit<?>> translucentModelSubmits = new ArrayList<>();
     private final Set<RenderType> usedModelSubmitBuckets = new ObjectOpenHashSet<>();
@@ -216,6 +217,12 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         list.add(new SubmitNodeStorage.CustomGeometrySubmit(poseStack.last().copy(), customGeometryRenderer));
     }
 
+    @Override
+    public void submitParticleGroup(SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer) {
+        this.wasUsed = true;
+        this.particleGroupRenderers.add(particleGroupRenderer);
+    }
+
     public List<SubmitNodeStorage.ShadowSubmit> getShadowSubmits() {
         return this.shadowSubmits;
     }
@@ -264,6 +271,10 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         return this.itemSubmits;
     }
 
+    public List<SubmitNodeCollector.ParticleGroupRenderer> getParticleGroupRenderers() {
+        return this.particleGroupRenderers;
+    }
+
     public Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> getOpaqueModelSubmits() {
         return this.opaqueModelSubmits;
     }
@@ -293,6 +304,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         this.blockModelSubmits.clear();
         this.itemSubmits.clear();
         this.translucentModelSubmits.clear();
+        this.particleGroupRenderers.clear();
 
         for (Entry<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> entry : this.opaqueModelSubmits.entrySet()) {
             List<SubmitNodeStorage.ModelSubmit<?>> list = entry.getValue();

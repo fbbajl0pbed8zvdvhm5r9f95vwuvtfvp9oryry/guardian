@@ -49,6 +49,7 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -338,21 +339,17 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (this.tabNavigationBar.keyPressed(i)) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (this.tabNavigationBar.keyPressed(keyEvent)) {
             return true;
-        }
-
-        if (super.keyPressed(i, j, k)) {
+        } else if (super.keyPressed(keyEvent)) {
             return true;
-        }
-
-        if (i != 257 && i != 335) {
+        } else if (keyEvent.isConfirmation()) {
+            this.onCreate();
+            return true;
+        } else {
             return false;
         }
-
-        this.onCreate();
-        return true;
     }
 
     @Override

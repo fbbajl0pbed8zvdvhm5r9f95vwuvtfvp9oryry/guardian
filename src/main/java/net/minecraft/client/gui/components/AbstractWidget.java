@@ -17,6 +17,8 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -110,26 +112,26 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         renderScrollingString(guiGraphics, font, this.getMessage(), k, this.getY(), l, this.getY() + this.getHeight(), j);
     }
 
-    public void onClick(double d, double e, boolean bl) {
+    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
     }
 
-    public void onRelease(double d, double e) {
+    public void onRelease(MouseButtonEvent mouseButtonEvent) {
     }
 
-    protected void onDrag(double d, double e, double f, double g) {
+    protected void onDrag(MouseButtonEvent mouseButtonEvent, double d, double e) {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
         if (!this.isActive()) {
             return false;
         }
 
-        if (this.isValidClickButton(i)) {
-            boolean bl2 = this.isMouseOver(d, e);
+        if (this.isValidClickButton(mouseButtonEvent.buttonInfo())) {
+            boolean bl2 = this.isMouseOver(mouseButtonEvent.x(), mouseButtonEvent.y());
             if (bl2) {
                 this.playDownSound(Minecraft.getInstance().getSoundManager());
-                this.onClick(d, e, bl);
+                this.onClick(mouseButtonEvent, bl);
                 return true;
             }
         }
@@ -138,23 +140,23 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        if (this.isValidClickButton(i)) {
-            this.onRelease(d, e);
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        if (this.isValidClickButton(mouseButtonEvent.buttonInfo())) {
+            this.onRelease(mouseButtonEvent);
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean isValidClickButton(int i) {
-        return i == 0;
+    protected boolean isValidClickButton(MouseButtonInfo mouseButtonInfo) {
+        return mouseButtonInfo.button() == 0;
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        if (this.isValidClickButton(i)) {
-            this.onDrag(d, e, f, g);
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        if (this.isValidClickButton(mouseButtonEvent.buttonInfo())) {
+            this.onDrag(mouseButtonEvent, d, e);
             return true;
         } else {
             return false;

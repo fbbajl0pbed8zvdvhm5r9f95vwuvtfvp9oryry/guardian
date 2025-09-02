@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -165,8 +166,8 @@ public class RecipeButton extends AbstractWidget {
     }
 
     @Override
-    protected boolean isValidClickButton(int i) {
-        return i == 0 || i == 1;
+    protected boolean isValidClickButton(MouseButtonInfo mouseButtonInfo) {
+        return mouseButtonInfo.button() == 0 || mouseButtonInfo.button() == 1;
     }
 
     @Environment(EnvType.CLIENT)

@@ -12,11 +12,11 @@ import net.minecraft.network.chat.Component;
 public abstract class BanListEntry<T> extends StoredUserEntry<T> {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
     public static final String EXPIRES_NEVER = "forever";
-    public static final String DEFAULT_BAN_REASON = "Banned by an operator.";
     protected final Date created;
     protected final String source;
     @Nullable
     protected final Date expires;
+    @Nullable
     protected final String reason;
 
     public BanListEntry(@Nullable T object, @Nullable Date date, @Nullable String string, @Nullable Date date2, @Nullable String string2) {
@@ -24,7 +24,7 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         this.created = date == null ? new Date() : date;
         this.source = string == null ? "(Unknown)" : string;
         this.expires = date2;
-        this.reason = string2 == null ? "Banned by an operator." : string2;
+        this.reason = string2;
     }
 
     protected BanListEntry(@Nullable T object, JsonObject jsonObject) {
@@ -48,7 +48,7 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         }
 
         this.expires = date3;
-        this.reason = jsonObject.has("reason") ? jsonObject.get("reason").getAsString() : "Banned by an operator.";
+        this.reason = jsonObject.has("reason") ? jsonObject.get("reason").getAsString() : null;
     }
 
     public Date getCreated() {
@@ -64,6 +64,7 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         return this.expires;
     }
 
+    @Nullable
     public String getReason() {
         return this.reason;
     }

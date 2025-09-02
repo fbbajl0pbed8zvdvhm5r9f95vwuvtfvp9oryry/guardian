@@ -14,6 +14,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -155,14 +156,46 @@ public class SpecialModelRenderers {
         .put(Blocks.CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.NORMAL_CHEST_TEXTURE))
         .put(Blocks.TRAPPED_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.TRAPPED_CHEST_TEXTURE))
         .put(Blocks.ENDER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.ENDER_CHEST_TEXTURE))
-        .put(Blocks.COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.UNAFFECTED))
-        .put(Blocks.EXPOSED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.EXPOSED))
-        .put(Blocks.WEATHERED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.WEATHERED))
-        .put(Blocks.OXIDIZED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.OXIDIZED))
-        .put(Blocks.WAXED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.UNAFFECTED))
-        .put(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.EXPOSED))
-        .put(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.WEATHERED))
-        .put(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.OXIDIZED))
+        .put(Blocks.COPPER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.COPPER_CHEST_TEXTURE))
+        .put(Blocks.EXPOSED_COPPER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.EXPOSED_COPPER_CHEST_TEXTURE))
+        .put(Blocks.WEATHERED_COPPER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.WEATHERED_COPPER_CHEST_TEXTURE))
+        .put(Blocks.OXIDIZED_COPPER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.OXIDIZED_COPPER_CHEST_TEXTURE))
+        .put(Blocks.WAXED_COPPER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.COPPER_CHEST_TEXTURE))
+        .put(Blocks.WAXED_EXPOSED_COPPER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.EXPOSED_COPPER_CHEST_TEXTURE))
+        .put(Blocks.WAXED_WEATHERED_COPPER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.WEATHERED_COPPER_CHEST_TEXTURE))
+        .put(Blocks.WAXED_OXIDIZED_COPPER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.OXIDIZED_COPPER_CHEST_TEXTURE))
+        .put(
+            Blocks.COPPER_GOLEM_STATUE,
+            new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.UNAFFECTED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.EXPOSED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.EXPOSED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WEATHERED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.WEATHERED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.OXIDIZED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.OXIDIZED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WAXED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.UNAFFECTED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.EXPOSED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.WEATHERED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.OXIDIZED, CopperGolemStatueBlock.Pose.STANDING)
+        )
         .put(Blocks.DECORATED_POT, new DecoratedPotSpecialRenderer.Unbaked())
         .build();
     private static final ChestSpecialRenderer.Unbaked GIFT_CHEST = new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.GIFT_CHEST_TEXTURE);

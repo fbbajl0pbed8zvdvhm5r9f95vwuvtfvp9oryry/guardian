@@ -5,14 +5,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 
 @Environment(EnvType.CLIENT)
-public class PlayerCloudParticle extends TextureSheetParticle {
+public class PlayerCloudParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
     PlayerCloudParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, spriteSet.first());
         this.friction = 0.96F;
         this.sprites = spriteSet;
         float j = 2.5F;
@@ -34,8 +35,8 @@ public class PlayerCloudParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -69,7 +70,15 @@ public class PlayerCloudParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             return new PlayerCloudParticle(clientLevel, d, e, f, g, h, i, this.sprites);
         }
@@ -84,12 +93,20 @@ public class PlayerCloudParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            Particle particle = new PlayerCloudParticle(clientLevel, d, e, f, g, h, i, this.sprites);
-            particle.setColor(200.0F, 50.0F, 120.0F);
-            particle.setAlpha(0.4F);
-            return particle;
+            PlayerCloudParticle playerCloudParticle = new PlayerCloudParticle(clientLevel, d, e, f, g, h, i, this.sprites);
+            playerCloudParticle.setColor(200.0F, 50.0F, 120.0F);
+            playerCloudParticle.setAlpha(0.4F);
+            return playerCloudParticle;
         }
     }
 }

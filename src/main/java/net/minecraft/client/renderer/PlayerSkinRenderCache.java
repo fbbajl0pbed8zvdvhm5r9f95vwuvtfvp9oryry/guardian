@@ -58,7 +58,7 @@ public class PlayerSkinRenderCache {
     }
 
     public PlayerSkinRenderCache.RenderInfo getOrDefault(ResolvableProfile resolvableProfile) {
-        PlayerSkinRenderCache.RenderInfo renderInfo = this.renderInfoCache.getUnchecked(resolvableProfile).getNow(Optional.empty()).orElse(null);
+        PlayerSkinRenderCache.RenderInfo renderInfo = this.lookup(resolvableProfile).getNow(Optional.empty()).orElse(null);
         return renderInfo != null ? renderInfo : this.defaultSkinCache.getUnchecked(resolvableProfile);
     }
 
@@ -72,6 +72,10 @@ public class PlayerSkinRenderCache {
         } else {
             return () -> completableFuture.getNow(Optional.empty()).orElse(renderInfo);
         }
+    }
+
+    public CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>> lookup(ResolvableProfile resolvableProfile) {
+        return this.renderInfoCache.getUnchecked(resolvableProfile);
     }
 
     static RenderType playerSkinRenderType(PlayerSkin playerSkin) {

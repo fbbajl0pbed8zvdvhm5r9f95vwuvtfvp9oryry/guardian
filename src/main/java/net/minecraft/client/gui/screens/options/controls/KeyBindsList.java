@@ -30,13 +30,13 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         this.keyBindsScreen = keyBindsScreen;
         KeyMapping[] keyMappings = ArrayUtils.clone(minecraft.options.keyMappings);
         Arrays.sort(keyMappings);
-        String string = null;
+        KeyMapping.Category category = null;
 
         for (KeyMapping keyMapping : keyMappings) {
-            String string2 = keyMapping.getCategory();
-            if (!string2.equals(string)) {
-                string = string2;
-                this.addEntry(new KeyBindsList.CategoryEntry(Component.translatable(string2)));
+            KeyMapping.Category category2 = keyMapping.getCategory();
+            if (category2 != category) {
+                category = category2;
+                this.addEntry(new KeyBindsList.CategoryEntry(Component.translatable(category2.descriptionId())));
             }
 
             Component component = Component.translatable(keyMapping.getName());
@@ -143,7 +143,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             if (this.hasCollision) {
                 int n = 3;
                 int o = this.changeButton.getX() - 6;
-                guiGraphics.fill(o, this.getContentY() - 1, o + 3, this.getContentBottom(), -65536);
+                guiGraphics.fill(o, this.getContentY() - 1, o + 3, this.getContentBottom(), -256);
             }
         }
 
@@ -165,7 +165,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             MutableComponent mutableComponent = Component.empty();
             if (!this.key.isUnbound()) {
                 for (KeyMapping keyMapping : KeyBindsList.this.minecraft.options.keyMappings) {
-                    if (keyMapping != this.key && this.key.same(keyMapping)) {
+                    if (keyMapping != this.key && this.key.same(keyMapping) && (!keyMapping.isDefault() || !this.key.isDefault())) {
                         if (this.hasCollision) {
                             mutableComponent.append(", ");
                         }
@@ -182,7 +182,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
                         Component.literal("[ ")
                             .append(this.changeButton.getMessage().copy().withStyle(ChatFormatting.WHITE))
                             .append(" ]")
-                            .withStyle(ChatFormatting.RED)
+                            .withStyle(ChatFormatting.YELLOW)
                     );
                 this.changeButton.setTooltip(Tooltip.create(Component.translatable("controls.keybinds.duplicateKeybinds", mutableComponent)));
             } else {

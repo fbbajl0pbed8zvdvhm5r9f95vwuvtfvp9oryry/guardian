@@ -19,7 +19,7 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Vector3f;
@@ -432,8 +432,8 @@ public abstract class RenderType extends RenderStateShard {
         RenderType.CompositeState.builder()
             .setTextureState(
                 RenderStateShard.MultiTextureStateShard.builder()
-                    .add(TheEndPortalRenderer.END_SKY_LOCATION, false)
-                    .add(TheEndPortalRenderer.END_PORTAL_LOCATION, false)
+                    .add(AbstractEndPortalRenderer.END_SKY_LOCATION, false)
+                    .add(AbstractEndPortalRenderer.END_PORTAL_LOCATION, false)
                     .build()
             )
             .createCompositeState(false)
@@ -447,8 +447,8 @@ public abstract class RenderType extends RenderStateShard {
         RenderType.CompositeState.builder()
             .setTextureState(
                 RenderStateShard.MultiTextureStateShard.builder()
-                    .add(TheEndPortalRenderer.END_SKY_LOCATION, false)
-                    .add(TheEndPortalRenderer.END_PORTAL_LOCATION, false)
+                    .add(AbstractEndPortalRenderer.END_SKY_LOCATION, false)
+                    .add(AbstractEndPortalRenderer.END_PORTAL_LOCATION, false)
                     .build()
             )
             .createCompositeState(false)

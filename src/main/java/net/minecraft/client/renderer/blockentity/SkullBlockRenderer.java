@@ -17,6 +17,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.SkullBlockRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
@@ -32,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity> {
+public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity, SkullBlockRenderState> {
     private final Function<SkullBlock.Type, SkullModelBase> modelByType;
     private static final Map<SkullBlock.Type, ResourceLocation> SKIN_BY_TYPE = Util.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(SkullBlock.Types.SKELETON, ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png"));
@@ -68,26 +69,42 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         this.modelByType = Util.memoize(type -> createModel(entityModelSet, type));
     }
 
-    public void submit(
+    public SkullBlockRenderState createRenderState() {
+        return new SkullBlockRenderState();
+    }
+
+    public void extractRenderState(
         SkullBlockEntity skullBlockEntity,
+        SkullBlockRenderState skullBlockRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        float g = skullBlockEntity.getAnimation(f);
+        BlockEntityRenderer.super.extractRenderState(skullBlockEntity, skullBlockRenderState, f, vec3, crumblingOverlay);
+        skullBlockRenderState.animationProgress = skullBlockEntity.getAnimation(f);
         BlockState blockState = skullBlockEntity.getBlockState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
-        Direction direction = bl ? blockState.getValue(WallSkullBlock.FACING) : null;
-        int k = bl ? RotationSegment.convertToSegment(direction.getOpposite()) : blockState.getValue(SkullBlock.ROTATION);
-        float h = RotationSegment.convertToDegrees(k);
-        SkullBlock.Type type = ((AbstractSkullBlock)blockState.getBlock()).getType();
-        SkullModelBase skullModelBase = this.modelByType.apply(type);
-        RenderType renderType = this.resolveSkullRenderType(type, skullBlockEntity);
-        submitSkull(direction, h, g, poseStack, submitNodeCollector, i, skullModelBase, renderType, 0, crumblingOverlay);
+        skullBlockRenderState.direction = bl ? blockState.getValue(WallSkullBlock.FACING) : null;
+        int i = bl ? RotationSegment.convertToSegment(skullBlockRenderState.direction.getOpposite()) : blockState.getValue(SkullBlock.ROTATION);
+        skullBlockRenderState.rotationDegrees = RotationSegment.convertToDegrees(i);
+        skullBlockRenderState.skullType = ((AbstractSkullBlock)blockState.getBlock()).getType();
+        skullBlockRenderState.renderType = this.resolveSkullRenderType(skullBlockRenderState.skullType, skullBlockEntity);
+    }
+
+    public void submit(SkullBlockRenderState skullBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        SkullModelBase skullModelBase = this.modelByType.apply(skullBlockRenderState.skullType);
+        submitSkull(
+            skullBlockRenderState.direction,
+            skullBlockRenderState.rotationDegrees,
+            skullBlockRenderState.animationProgress,
+            poseStack,
+            submitNodeCollector,
+            skullBlockRenderState.lightCoords,
+            skullModelBase,
+            skullBlockRenderState.renderType,
+            0,
+            skullBlockRenderState.breakProgress
+        );
     }
 
     public static void submitSkull(

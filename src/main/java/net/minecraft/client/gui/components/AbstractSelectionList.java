@@ -378,7 +378,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         entry.renderContent(guiGraphics, i, j, Objects.equals(this.hovered, entry), f);
     }
 
-    protected void renderSelection(GuiGraphics guiGraphics, AbstractSelectionList.Entry<?> entry, int i) {
+    protected void renderSelection(GuiGraphics guiGraphics, E entry, int i) {
         int j = entry.getX();
         int k = entry.getY();
         int l = j + entry.getWidth();

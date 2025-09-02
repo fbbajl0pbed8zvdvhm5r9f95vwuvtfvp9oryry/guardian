@@ -142,6 +142,11 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         this.order(0).submitCustomGeometry(poseStack, renderType, customGeometryRenderer);
     }
 
+    @Override
+    public void submitParticleGroup(SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer) {
+        this.order(0).submitParticleGroup(particleGroupRenderer);
+    }
+
     public void clear() {
         this.submitsPerOrder.values().forEach(SubmitNodeCollection::clear);
     }

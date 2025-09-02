@@ -16,7 +16,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -171,8 +173,8 @@ public class EditBox extends AbstractWidget {
         this.updateTextPosition();
     }
 
-    private void deleteText(int i) {
-        if (Screen.hasControlDown()) {
+    private void deleteText(int i, boolean bl) {
+        if (bl) {
             this.deleteWords(i);
         } else {
             this.deleteChars(i);
@@ -280,12 +282,12 @@ public class EditBox extends AbstractWidget {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
+    public boolean keyPressed(KeyEvent keyEvent) {
         if (this.isActive() && this.isFocused()) {
-            switch (i) {
+            switch (keyEvent.key()) {
                 case 259:
                     if (this.isEditable) {
-                        this.deleteText(-1);
+                        this.deleteText(-1, keyEvent.hasControlDown());
                     }
 
                     return true;
@@ -295,21 +297,21 @@ public class EditBox extends AbstractWidget {
                 case 266:
                 case 267:
                 default:
-                    if (Screen.isSelectAll(i)) {
+                    if (keyEvent.isSelectAll()) {
                         this.moveCursorToEnd(false);
                         this.setHighlightPos(0);
                         return true;
-                    } else if (Screen.isCopy(i)) {
+                    } else if (keyEvent.isCopy()) {
                         Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
                         return true;
-                    } else if (Screen.isPaste(i)) {
+                    } else if (keyEvent.isPaste()) {
                         if (this.isEditable()) {
                             this.insertText(Minecraft.getInstance().keyboardHandler.getClipboard());
                         }
 
                         return true;
                     } else {
-                        if (Screen.isCut(i)) {
+                        if (keyEvent.isCut()) {
                             Minecraft.getInstance().keyboardHandler.setClipboard(this.getHighlighted());
                             if (this.isEditable()) {
                                 this.insertText("");
@@ -322,31 +324,31 @@ public class EditBox extends AbstractWidget {
                     }
                 case 261:
                     if (this.isEditable) {
-                        this.deleteText(1);
+                        this.deleteText(1, keyEvent.hasControlDown());
                     }
 
                     return true;
                 case 262:
-                    if (Screen.hasControlDown()) {
-                        this.moveCursorTo(this.getWordPosition(1), Screen.hasShiftDown());
+                    if (keyEvent.hasControlDown()) {
+                        this.moveCursorTo(this.getWordPosition(1), keyEvent.hasShiftDown());
                     } else {
-                        this.moveCursor(1, Screen.hasShiftDown());
+                        this.moveCursor(1, keyEvent.hasShiftDown());
                     }
 
                     return true;
                 case 263:
-                    if (Screen.hasControlDown()) {
-                        this.moveCursorTo(this.getWordPosition(-1), Screen.hasShiftDown());
+                    if (keyEvent.hasControlDown()) {
+                        this.moveCursorTo(this.getWordPosition(-1), keyEvent.hasShiftDown());
                     } else {
-                        this.moveCursor(-1, Screen.hasShiftDown());
+                        this.moveCursor(-1, keyEvent.hasShiftDown());
                     }
 
                     return true;
                 case 268:
-                    this.moveCursorToStart(Screen.hasShiftDown());
+                    this.moveCursorToStart(keyEvent.hasShiftDown());
                     return true;
                 case 269:
-                    this.moveCursorToEnd(Screen.hasShiftDown());
+                    this.moveCursorToEnd(keyEvent.hasShiftDown());
                     return true;
             }
         } else {
@@ -359,14 +361,14 @@ public class EditBox extends AbstractWidget {
     }
 
     @Override
-    public boolean charTyped(char c, int i) {
+    public boolean charTyped(CharacterEvent characterEvent) {
         if (!this.canConsumeInput()) {
             return false;
         }
 
-        if (StringUtil.isAllowedChatCharacter(c)) {
+        if (characterEvent.isAllowedChatCharacter()) {
             if (this.isEditable) {
-                this.insertText(Character.toString(c));
+                this.insertText(characterEvent.codepointAsString());
             }
 
             return true;
@@ -375,20 +377,32 @@ public class EditBox extends AbstractWidget {
         }
     }
 
-    private void handleClick(double d, boolean bl) {
-        int i = Math.min(Mth.floor(d) - this.textX, this.getInnerWidth());
+    private int findClickedPositionInText(MouseButtonEvent mouseButtonEvent) {
+        int i = Math.min(Mth.floor(mouseButtonEvent.x()) - this.textX, this.getInnerWidth());
         String string = this.value.substring(this.displayPos);
-        this.moveCursorTo(this.displayPos + this.font.plainSubstrByWidth(string, i).length(), bl);
+        return this.displayPos + this.font.plainSubstrByWidth(string, i).length();
+    }
+
+    private void selectWord(MouseButtonEvent mouseButtonEvent) {
+        int i = this.findClickedPositionInText(mouseButtonEvent);
+        int j = this.getWordPosition(-1, i);
+        int k = this.getWordPosition(1, i);
+        this.moveCursorTo(j, false);
+        this.moveCursorTo(k, true);
     }
 
     @Override
-    public void onClick(double d, double e, boolean bl) {
-        this.handleClick(d, Screen.hasShiftDown());
+    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        if (bl) {
+            this.selectWord(mouseButtonEvent);
+        } else {
+            this.moveCursorTo(this.findClickedPositionInText(mouseButtonEvent), mouseButtonEvent.hasShiftDown());
+        }
     }
 
     @Override
-    protected void onDrag(double d, double e, double f, double g) {
-        this.handleClick(d, true);
+    protected void onDrag(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        this.moveCursorTo(this.findClickedPositionInText(mouseButtonEvent), true);
     }
 
     @Override

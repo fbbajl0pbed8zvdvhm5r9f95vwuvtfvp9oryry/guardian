@@ -8,6 +8,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.network.chat.CommonComponents;
@@ -21,16 +23,18 @@ public class CodeOfConductScreen extends WarningScreen {
     private final ServerData serverData;
     private final String codeOfConductText;
     private final BooleanConsumer resultConsumer;
+    private final Screen parent;
 
-    private CodeOfConductScreen(@Nullable ServerData serverData, Component component, String string, BooleanConsumer booleanConsumer) {
+    private CodeOfConductScreen(@Nullable ServerData serverData, Screen screen, Component component, String string, BooleanConsumer booleanConsumer) {
         super(TITLE, component, CHECK, TITLE.copy().append("\n").append(component));
         this.serverData = serverData;
+        this.parent = screen;
         this.codeOfConductText = string;
         this.resultConsumer = booleanConsumer;
     }
 
-    public CodeOfConductScreen(@Nullable ServerData serverData, String string, BooleanConsumer booleanConsumer) {
-        this(serverData, Component.literal(string), string, booleanConsumer);
+    public CodeOfConductScreen(@Nullable ServerData serverData, Screen screen, String string, BooleanConsumer booleanConsumer) {
+        this(serverData, screen, Component.literal(string), string, booleanConsumer);
     }
 
     @Override
@@ -57,6 +61,14 @@ public class CodeOfConductScreen extends WarningScreen {
     @Override
     public boolean shouldCloseOnEsc() {
         return false;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.parent instanceof ConnectScreen || this.parent instanceof ServerReconfigScreen) {
+            this.parent.tick();
+        }
     }
 }
 

@@ -5,16 +5,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public interface ParticleProvider<T extends ParticleOptions> {
     @Nullable
-    Particle createParticle(T particleOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i);
+    Particle createParticle(T particleOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, RandomSource randomSource);
 
     @Environment(EnvType.CLIENT)
     interface Sprite<T extends ParticleOptions> {
         @Nullable
-        TextureSheetParticle createParticle(T particleOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i);
+        SingleQuadParticle createParticle(
+            T particleOptions, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, RandomSource randomSource
+        );
     }
 }
 

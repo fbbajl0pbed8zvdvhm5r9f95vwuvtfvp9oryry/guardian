@@ -15,7 +15,6 @@ import org.joml.Vector3f;
 public class KeyframeAnimation {
     private final AnimationDefinition definition;
     private final List<KeyframeAnimation.Entry> entries;
-    private final Vector3f scratchVector = new Vector3f();
 
     private KeyframeAnimation(AnimationDefinition animationDefinition, List<KeyframeAnimation.Entry> list) {
         this.definition = animationDefinition;
@@ -62,9 +61,10 @@ public class KeyframeAnimation {
 
     public void apply(long l, float f) {
         float g = this.getElapsedSeconds(l);
+        Vector3f vector3f = new Vector3f();
 
         for (KeyframeAnimation.Entry entry : this.entries) {
-            entry.apply(g, f, this.scratchVector);
+            entry.apply(g, f, vector3f);
         }
     }
 

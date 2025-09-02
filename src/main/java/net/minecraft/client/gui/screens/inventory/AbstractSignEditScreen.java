@@ -8,6 +8,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.network.chat.CommonComponents;
@@ -75,23 +77,23 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 265) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.isUp()) {
             this.line = this.line - 1 & 3;
             this.signField.setCursorToEnd();
             return true;
-        } else if (i == 264 || i == 257 || i == 335) {
+        } else if (keyEvent.isDown() || keyEvent.isConfirmation()) {
             this.line = this.line + 1 & 3;
             this.signField.setCursorToEnd();
             return true;
         } else {
-            return this.signField.keyPressed(i) ? true : super.keyPressed(i, j, k);
+            return this.signField.keyPressed(keyEvent) ? true : super.keyPressed(keyEvent);
         }
     }
 
     @Override
-    public boolean charTyped(char c, int i) {
-        this.signField.charTyped(c);
+    public boolean charTyped(CharacterEvent characterEvent) {
+        this.signField.charTyped(characterEvent);
         return true;
     }
 

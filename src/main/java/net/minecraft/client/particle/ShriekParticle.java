@@ -1,21 +1,23 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.ShriekParticleOption;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
-public class ShriekParticle extends TextureSheetParticle {
+public class ShriekParticle extends SingleQuadParticle {
     private static final float MAGICAL_X_ROT = 1.0472F;
     private int delay;
 
-    ShriekParticle(ClientLevel clientLevel, double d, double e, double f, int i) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+    ShriekParticle(ClientLevel clientLevel, double d, double e, double f, int i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.quadSize = 0.85F;
         this.delay = i;
         this.lifetime = 30;
@@ -31,14 +33,14 @@ public class ShriekParticle extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float f) {
+    public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
         if (this.delay <= 0) {
             this.alpha = 1.0F - Mth.clamp((this.age + f) / this.lifetime, 0.0F, 1.0F);
             Quaternionf quaternionf = new Quaternionf();
             quaternionf.rotationX(-1.0472F);
-            this.renderRotatedQuad(vertexConsumer, camera, quaternionf, f);
+            this.extractRotatedQuad(quadParticleRenderState, camera, quaternionf, f);
             quaternionf.rotationYXZ((float) -Math.PI, 1.0472F, 0.0F);
-            this.renderRotatedQuad(vertexConsumer, camera, quaternionf, f);
+            this.extractRotatedQuad(quadParticleRenderState, camera, quaternionf, f);
         }
     }
 
@@ -48,8 +50,8 @@ public class ShriekParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -70,10 +72,17 @@ public class ShriekParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            ShriekParticleOption shriekParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            ShriekParticleOption shriekParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            ShriekParticle shriekParticle = new ShriekParticle(clientLevel, d, e, f, shriekParticleOption.getDelay());
-            shriekParticle.pickSprite(this.sprite);
+            ShriekParticle shriekParticle = new ShriekParticle(clientLevel, d, e, f, shriekParticleOption.getDelay(), this.sprite.get(randomSource));
             shriekParticle.setAlpha(1.0F);
             return shriekParticle;
         }

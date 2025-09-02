@@ -30,6 +30,7 @@ public class FeatureRenderDispatcher {
     private final ItemFeatureRenderer itemFeatureRenderer = new ItemFeatureRenderer();
     private final CustomFeatureRenderer customFeatureRenderer = new CustomFeatureRenderer();
     private final BlockFeatureRenderer blockFeatureRenderer = new BlockFeatureRenderer();
+    private final ParticleFeatureRenderer particleFeatureRenderer = new ParticleFeatureRenderer();
 
     public FeatureRenderDispatcher(
         SubmitNodeStorage submitNodeStorage,
@@ -62,6 +63,7 @@ public class FeatureRenderDispatcher {
             this.itemFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.outlineBufferSource);
             this.blockFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource);
             this.customFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+            this.particleFeatureRenderer.render(submitNodeCollection, this.bufferSource);
         }
 
         this.submitNodeStorage.clear();

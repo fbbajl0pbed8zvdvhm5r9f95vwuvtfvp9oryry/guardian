@@ -8,6 +8,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.layouts.CommonLayouts;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.chat.report.ChatReport;
 import net.minecraft.client.multiplayer.chat.report.ReportReason;
 import net.minecraft.client.multiplayer.chat.report.ReportType;
@@ -85,8 +86,8 @@ public class ChatReportScreen extends AbstractReportScreen<ChatReport.Builder> {
     }
 
     @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        return super.mouseReleased(d, e, i) ? true : this.commentBox.mouseReleased(d, e, i);
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        return super.mouseReleased(mouseButtonEvent) ? true : this.commentBox.mouseReleased(mouseButtonEvent);
     }
 }
 

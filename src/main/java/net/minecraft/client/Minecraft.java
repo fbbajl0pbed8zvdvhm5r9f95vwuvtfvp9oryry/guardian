@@ -19,6 +19,7 @@ import com.mojang.blaze3d.platform.DisplayData;
 import com.mojang.blaze3d.platform.FramerateLimitTracker;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.IconSet;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
 import com.mojang.blaze3d.systems.GpuDevice;
@@ -106,6 +107,7 @@ import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.social.PlayerSocialManager;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldOpenFlows;
+import net.minecraft.client.input.InputQuirks;
 import net.minecraft.client.main.GameConfig;
 import net.minecraft.client.main.SilentInitException;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -120,6 +122,7 @@ import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.LocalPlayerResolver;
 import net.minecraft.client.profiling.ClientMetricsSamplersProvider;
@@ -174,6 +177,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
+import net.minecraft.network.PacketProcessor;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -255,7 +259,6 @@ import org.slf4j.Logger;
 public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements WindowEventHandler {
     static Minecraft instance;
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final boolean ON_OSX = Util.getPlatform() == Util.OS.OSX;
     private static final int MAX_TICKS_PER_UPDATE = 10;
     public static final ResourceLocation DEFAULT_FONT = ResourceLocation.withDefaultNamespace("default");
     public static final ResourceLocation UNIFORM_FONT = ResourceLocation.withDefaultNamespace("uniform");
@@ -281,6 +284,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final ItemRenderer itemRenderer;
     private final MapRenderer mapRenderer;
     public final ParticleEngine particleEngine;
+    private final ParticleResources particleResources;
     private final User user;
     public final Font font;
     public final Font fontFilterFishy;
@@ -394,6 +398,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private boolean gameLoadFinished;
     private final long clientStartTimeMs;
     private long clientTickCount;
+    private final PacketProcessor packetProcessor;
 
     public Minecraft(final GameConfig gameConfig) {
         super("Client");
@@ -486,11 +491,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.mouseHandler = new MouseHandler(this);
-        this.mouseHandler.setup(this.window.getWindow());
+        this.mouseHandler.setup(this.window);
         this.keyboardHandler = new KeyboardHandler(this);
-        this.keyboardHandler.setup(this.window.getWindow());
+        this.keyboardHandler.setup(this.window);
         RenderSystem.initRenderer(
-            this.window.getWindow(),
+            this.window.handle(),
             this.options.glDebugVerbosity,
             false,
             (resourceLocation, shaderType) -> this.getShaderManager().getShader(resourceLocation, shaderType),
@@ -541,7 +546,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         EquipmentAssetManager equipmentAssetManager = new EquipmentAssetManager();
         this.resourceManager.registerReloadListener(equipmentAssetManager);
         this.itemModelResolver = new ItemModelResolver(this.modelManager);
-        this.itemRenderer = new ItemRenderer(this.itemModelResolver);
+        this.itemRenderer = new ItemRenderer();
         this.mapTextureManager = new MapTextureManager(this.textureManager);
         this.mapRenderer = new MapRenderer(this.atlasManager, this.mapTextureManager);
 
@@ -592,8 +597,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.playerSkinRenderCache
         );
         this.resourceManager.registerReloadListener(this.blockEntityRenderDispatcher);
-        this.particleEngine = new ParticleEngine(this.level);
-        this.resourceManager.registerReloadListener(this.particleEngine);
+        this.particleResources = new ParticleResources();
+        this.resourceManager.registerReloadListener(this.particleResources);
+        this.particleEngine = new ParticleEngine(this.level, this.particleResources);
+        this.particleResources.onReload(this.particleEngine::clearParticles);
         this.waypointStyles = new WaypointStyleManager();
         this.resourceManager.registerReloadListener(this.waypointStyles);
         this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getItemInHandRenderer(), this.renderBuffers, this.blockRenderer);
@@ -689,6 +696,23 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         } else {
             this.tracyFrameCapture = null;
         }
+
+        this.packetProcessor = new PacketProcessor(this.gameThread);
+    }
+
+    public boolean hasShiftDown() {
+        Window window = this.getWindow();
+        return InputConstants.isKeyDown(window, 340) || InputConstants.isKeyDown(window, 344);
+    }
+
+    public boolean hasControlDown() {
+        Window window = this.getWindow();
+        return InputConstants.isKeyDown(window, InputQuirks.EDIT_SHORTCUT_KEY_LEFT) || InputConstants.isKeyDown(window, InputQuirks.EDIT_SHORTCUT_KEY_RIGHT);
+    }
+
+    public boolean hasAltDown() {
+        Window window = this.getWindow();
+        return InputConstants.isKeyDown(window, 342) || InputConstants.isKeyDown(window, 346);
     }
 
     private void onResourceLoadFinished(@Nullable Minecraft.GameLoadCookie gameLoadCookie) {
@@ -1234,7 +1258,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         int i = this.deltaTracker.advanceTime(Util.getMillis(), bl);
         ProfilerFiller profilerFiller = Profiler.get();
         if (bl) {
-            profilerFiller.push("scheduledExecutables");
+            profilerFiller.push("scheduledPacketProcessing");
+            this.packetProcessor.processQueuedPackets();
+            profilerFiller.popPush("scheduledExecutables");
             this.runAllTasks();
             profilerFiller.pop();
             profilerFiller.push("tick");
@@ -1555,7 +1581,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 if (!this.level.getBlockState(blockPos).isAir()) {
                     Direction direction = blockHitResult.getDirection();
                     if (this.gameMode.continueDestroyBlock(blockPos, direction)) {
-                        this.particleEngine.crack(blockPos, direction);
+                        this.level.addBreakingBlockEffect(blockPos, direction);
                         this.player.swing(InteractionHand.MAIN_HAND);
                     }
                 }
@@ -1740,6 +1766,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
         }
 
+        if (this.overlay != null) {
+            this.overlay.tick();
+        }
+
         if (!this.getDebugOverlay().showDebugScreen()) {
             this.gui.clearCache();
         }
@@ -1901,7 +1931,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         while (this.options.keyDrop.consumeClick()) {
-            if (!this.player.isSpectator() && this.player.drop(Screen.hasControlDown())) {
+            if (!this.player.isSpectator() && this.player.drop(this.hasControlDown())) {
                 this.player.swing(InteractionHand.MAIN_HAND);
             }
         }
@@ -1939,6 +1969,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             while (this.options.keyPickItem.consumeClick()) {
                 this.pickBlock();
+            }
+
+            if (this.player.isSpectator()) {
+                while (this.options.keySpectatorHotbar.consumeClick()) {
+                    this.gui.getSpectatorGui().onHotbarActionKeyPressed();
+                }
             }
         }
 
@@ -2009,6 +2045,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         while (!this.singleplayerServer.isReady() || this.overlay != null) {
             long m = Util.getNanos() + l;
             levelLoadingScreen.tick();
+            if (this.overlay != null) {
+                this.overlay.tick();
+            }
+
             this.runTick(false);
             this.runAllTasks();
             this.managedBlock(() -> Util.getNanos() > m);
@@ -2242,7 +2282,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private void pickBlock() {
         if (this.hitResult != null && this.hitResult.getType() != HitResult.Type.MISS) {
-            boolean bl = Screen.hasControlDown();
+            boolean bl = this.hasControlDown();
             switch (this.hitResult) {
                 case BlockHitResult blockHitResult:
                     this.gameMode.handlePickItemFromBlock(blockHitResult.getBlockPos(), bl);
@@ -2776,6 +2816,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     @Nullable
     public static String getLauncherBrand() {
         return System.getProperty("minecraft.launcher.brand");
+    }
+
+    public PacketProcessor packetProcessor() {
+        return this.packetProcessor;
     }
 
     @Environment(EnvType.CLIENT)

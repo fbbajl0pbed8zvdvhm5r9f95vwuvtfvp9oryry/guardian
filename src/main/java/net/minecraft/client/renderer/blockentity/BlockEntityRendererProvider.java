@@ -8,6 +8,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -16,8 +17,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 @FunctionalInterface
 @Environment(EnvType.CLIENT)
-public interface BlockEntityRendererProvider<T extends BlockEntity> {
-    BlockEntityRenderer<T> create(BlockEntityRendererProvider.Context context);
+public interface BlockEntityRendererProvider<T extends BlockEntity, S extends BlockEntityRenderState> {
+    BlockEntityRenderer<T, S> create(BlockEntityRendererProvider.Context context);
 
     @Environment(EnvType.CLIENT)
     record Context(

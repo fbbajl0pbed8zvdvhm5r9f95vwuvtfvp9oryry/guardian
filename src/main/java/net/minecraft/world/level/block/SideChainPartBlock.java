@@ -61,8 +61,8 @@ public interface SideChainPartBlock {
             if (!this.isBeingUpdatedByNeighbor(blockState, blockState2)) {
                 SideChainPartBlock.Neighbors neighbors = this.getNeighbors(levelAccessor, blockPos, this.getFacing(blockState));
                 SideChainPart sideChainPart = SideChainPart.UNCONNECTED;
-                int i = this.getAllBlocksConnectedTo(levelAccessor, neighbors.left().pos()).size();
-                int j = this.getAllBlocksConnectedTo(levelAccessor, neighbors.right().pos()).size();
+                int i = neighbors.left().isConnectable() ? this.getAllBlocksConnectedTo(levelAccessor, neighbors.left().pos()).size() : 0;
+                int j = neighbors.right().isConnectable() ? this.getAllBlocksConnectedTo(levelAccessor, neighbors.right().pos()).size() : 0;
                 int k = 1;
                 if (this.canConnect(i, k)) {
                     sideChainPart = sideChainPart.whenConnectedToTheLeft();
@@ -103,6 +103,11 @@ public interface SideChainPartBlock {
 
     record EmptyNeighbor(BlockPos pos) implements SideChainPartBlock.Neighbor {
         @Override
+        public boolean isConnectable() {
+            return false;
+        }
+
+        @Override
         public boolean isUnconnectableOrChainEnd() {
             return true;
         }
@@ -115,6 +120,8 @@ public interface SideChainPartBlock {
 
     sealed interface Neighbor permits SideChainPartBlock.EmptyNeighbor, SideChainPartBlock.SideChainNeighbor {
         BlockPos pos();
+
+        boolean isConnectable();
 
         boolean isUnconnectableOrChainEnd();
 
@@ -168,6 +175,11 @@ public interface SideChainPartBlock {
     }
 
     record SideChainNeighbor(LevelAccessor level, SideChainPartBlock block, BlockPos pos, SideChainPart part) implements SideChainPartBlock.Neighbor {
+        @Override
+        public boolean isConnectable() {
+            return true;
+        }
+
         @Override
         public boolean isUnconnectableOrChainEnd() {
             return this.part.isChainEnd();

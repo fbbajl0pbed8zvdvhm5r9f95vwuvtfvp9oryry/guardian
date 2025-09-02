@@ -12,12 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 
 public class EntityCollisionContext implements CollisionContext {
-    protected static final CollisionContext EMPTY = new EntityCollisionContext(false, false, -Double.MAX_VALUE, ItemStack.EMPTY, false, null) {
-        @Override
-        public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {
-            return bl;
-        }
-    };
     private final boolean descending;
     private final double entityBottom;
     private final boolean placement;
@@ -87,6 +81,20 @@ public class EntityCollisionContext implements CollisionContext {
     @Override
     public boolean isPlacement() {
         return this.placement;
+    }
+
+    protected static class Empty extends EntityCollisionContext {
+        protected static final CollisionContext WITHOUT_FLUID_COLLISIONS = new EntityCollisionContext.Empty(false);
+        protected static final CollisionContext WITH_FLUID_COLLISIONS = new EntityCollisionContext.Empty(true);
+
+        public Empty(boolean bl) {
+            super(false, false, -Double.MAX_VALUE, ItemStack.EMPTY, bl, null);
+        }
+
+        @Override
+        public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {
+            return bl;
+        }
     }
 }
 

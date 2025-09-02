@@ -1,64 +1,55 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class KeyMapping implements Comparable<KeyMapping> {
     private static final Map<String, KeyMapping> ALL = Maps.newHashMap();
-    private static final Map<InputConstants.Key, KeyMapping> MAP = Maps.newHashMap();
-    private static final Set<String> CATEGORIES = Sets.newHashSet();
-    public static final String CATEGORY_MOVEMENT = "key.categories.movement";
-    public static final String CATEGORY_MISC = "key.categories.misc";
-    public static final String CATEGORY_MULTIPLAYER = "key.categories.multiplayer";
-    public static final String CATEGORY_GAMEPLAY = "key.categories.gameplay";
-    public static final String CATEGORY_INVENTORY = "key.categories.inventory";
-    public static final String CATEGORY_INTERFACE = "key.categories.ui";
-    public static final String CATEGORY_CREATIVE = "key.categories.creative";
-    private static final Map<String, Integer> CATEGORY_SORT_ORDER = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("key.categories.movement", 1);
-        hashMap.put("key.categories.gameplay", 2);
-        hashMap.put("key.categories.inventory", 3);
-        hashMap.put("key.categories.creative", 4);
-        hashMap.put("key.categories.multiplayer", 5);
-        hashMap.put("key.categories.ui", 6);
-        hashMap.put("key.categories.misc", 7);
-    });
+    private static final Map<InputConstants.Key, List<KeyMapping>> MAP = Maps.newHashMap();
     private final String name;
     private final InputConstants.Key defaultKey;
-    private final String category;
+    private final KeyMapping.Category category;
     protected InputConstants.Key key;
     private boolean isDown;
     private int clickCount;
 
     public static void click(InputConstants.Key key) {
-        KeyMapping keyMapping = MAP.get(key);
-        if (keyMapping != null) {
-            keyMapping.clickCount++;
-        }
+        forAllKeyMappings(key, keyMapping -> keyMapping.clickCount++);
     }
 
     public static void set(InputConstants.Key key, boolean bl) {
-        KeyMapping keyMapping = MAP.get(key);
-        if (keyMapping != null) {
-            keyMapping.setDown(bl);
+        forAllKeyMappings(key, keyMapping -> keyMapping.setDown(bl));
+    }
+
+    private static void forAllKeyMappings(InputConstants.Key key, Consumer<KeyMapping> consumer) {
+        List<KeyMapping> list = MAP.get(key);
+        if (list != null && !list.isEmpty()) {
+            for (KeyMapping keyMapping : list) {
+                consumer.accept(keyMapping);
+            }
         }
     }
 
     public static void setAll() {
+        Window window = Minecraft.getInstance().getWindow();
+
         for (KeyMapping keyMapping : ALL.values()) {
             if (keyMapping.shouldSetOnIngameFocus()) {
-                keyMapping.setDown(InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), keyMapping.key.getValue()));
+                keyMapping.setDown(InputConstants.isKeyDown(window, keyMapping.key.getValue()));
             }
         }
     }
@@ -89,29 +80,28 @@ public class KeyMapping implements Comparable<KeyMapping> {
         MAP.clear();
 
         for (KeyMapping keyMapping : ALL.values()) {
-            MAP.put(keyMapping.key, keyMapping);
+            keyMapping.registerMapping(keyMapping.key);
         }
     }
 
-    public KeyMapping(String string, int i, String string2) {
-        this(string, InputConstants.Type.KEYSYM, i, string2);
+    public KeyMapping(String string, int i, KeyMapping.Category category) {
+        this(string, InputConstants.Type.KEYSYM, i, category);
     }
 
-    public KeyMapping(String string, InputConstants.Type type, int i, String string2) {
+    public KeyMapping(String string, InputConstants.Type type, int i, KeyMapping.Category category) {
         this.name = string;
         this.key = type.getOrCreate(i);
         this.defaultKey = this.key;
-        this.category = string2;
+        this.category = category;
         ALL.put(string, this);
-        MAP.put(this.key, this);
-        CATEGORIES.add(string2);
+        this.registerMapping(this.key);
     }
 
     public boolean isDown() {
         return this.isDown;
     }
 
-    public String getCategory() {
+    public KeyMapping.Category getCategory() {
         return this.category;
     }
 
@@ -146,9 +136,9 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     public int compareTo(KeyMapping keyMapping) {
-        return this.category.equals(keyMapping.category)
+        return this.category == keyMapping.category
             ? I18n.get(this.name).compareTo(I18n.get(keyMapping.name))
-            : CATEGORY_SORT_ORDER.get(this.category).compareTo(CATEGORY_SORT_ORDER.get(keyMapping.category));
+            : Integer.compare(this.category.ordinal(), keyMapping.category.ordinal());
     }
 
     public static Supplier<Component> createNameSupplier(String string) {
@@ -164,14 +154,14 @@ public class KeyMapping implements Comparable<KeyMapping> {
         return this.key.equals(InputConstants.UNKNOWN);
     }
 
-    public boolean matches(int i, int j) {
-        return i == InputConstants.UNKNOWN.getValue()
-            ? this.key.getType() == InputConstants.Type.SCANCODE && this.key.getValue() == j
-            : this.key.getType() == InputConstants.Type.KEYSYM && this.key.getValue() == i;
+    public boolean matches(KeyEvent keyEvent) {
+        return keyEvent.key() == InputConstants.UNKNOWN.getValue()
+            ? this.key.getType() == InputConstants.Type.SCANCODE && this.key.getValue() == keyEvent.scancode()
+            : this.key.getType() == InputConstants.Type.KEYSYM && this.key.getValue() == keyEvent.key();
     }
 
-    public boolean matchesMouse(int i) {
-        return this.key.getType() == InputConstants.Type.MOUSE && this.key.getValue() == i;
+    public boolean matchesMouse(MouseButtonEvent mouseButtonEvent) {
+        return this.key.getType() == InputConstants.Type.MOUSE && this.key.getValue() == mouseButtonEvent.button();
     }
 
     public Component getTranslatedKeyMessage() {
@@ -190,9 +180,35 @@ public class KeyMapping implements Comparable<KeyMapping> {
         this.isDown = bl;
     }
 
+    private void registerMapping(InputConstants.Key key) {
+        MAP.computeIfAbsent(key, keyx -> new ArrayList<>()).add(this);
+    }
+
     @Nullable
     public static KeyMapping get(String string) {
         return ALL.get(string);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Category {
+        MOVEMENT("key.categories.movement"),
+        MISC("key.categories.misc"),
+        MULTIPLAYER("key.categories.multiplayer"),
+        GAMEPLAY("key.categories.gameplay"),
+        INVENTORY("key.categories.inventory"),
+        INTERFACE("key.categories.ui"),
+        CREATIVE("key.categories.creative"),
+        SPECTATOR("key.categories.spectator");
+
+        private final String descriptionId;
+
+        Category(final String string) {
+            this.descriptionId = string;
+        }
+
+        public String descriptionId() {
+            return this.descriptionId;
+        }
     }
 }
 

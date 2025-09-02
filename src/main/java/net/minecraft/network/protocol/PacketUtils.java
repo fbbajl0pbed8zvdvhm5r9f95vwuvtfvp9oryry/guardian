@@ -6,35 +6,21 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.network.PacketListener;
+import net.minecraft.network.PacketProcessor;
 import net.minecraft.server.RunningOnDifferentThreadException;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.thread.BlockableEventLoop;
 import org.slf4j.Logger;
 
 public class PacketUtils {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T packetListener, ServerLevel serverLevel) throws RunningOnDifferentThreadException {
-        ensureRunningOnSameThread(packet, packetListener, serverLevel.getServer());
+        ensureRunningOnSameThread(packet, packetListener, serverLevel.getServer().packetProcessor());
     }
 
-    public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T packetListener, BlockableEventLoop<?> blockableEventLoop) throws RunningOnDifferentThreadException {
-        if (!blockableEventLoop.isSameThread()) {
-            blockableEventLoop.executeIfPossible(() -> {
-                if (packetListener.shouldHandleMessage(packet)) {
-                    try {
-                        packet.handle(packetListener);
-                    } catch (Exception exception) {
-                        if (exception instanceof ReportedException reportedException && reportedException.getCause() instanceof OutOfMemoryError) {
-                            throw makeReportedException(exception, packet, packetListener);
-                        }
-
-                        packetListener.onPacketError(packet, exception);
-                    }
-                } else {
-                    LOGGER.debug("Ignoring packet due to disconnection: {}", packet);
-                }
-            });
+    public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T packetListener, PacketProcessor packetProcessor) throws RunningOnDifferentThreadException {
+        if (!packetProcessor.isSameThread()) {
+            packetProcessor.scheduleIfPossible(packetListener, packet);
             throw RunningOnDifferentThreadException.RUNNING_ON_DIFFERENT_THREAD;
         }
     }

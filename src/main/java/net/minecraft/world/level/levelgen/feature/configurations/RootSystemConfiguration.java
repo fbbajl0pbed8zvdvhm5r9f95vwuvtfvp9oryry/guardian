@@ -23,7 +23,7 @@ public class RootSystemConfiguration implements FeatureConfiguration {
                 Codec.intRange(1, 256).fieldOf("root_placement_attempts").forGetter(rootSystemConfiguration -> rootSystemConfiguration.rootPlacementAttempts),
                 Codec.intRange(1, 4096).fieldOf("root_column_max_height").forGetter(rootSystemConfiguration -> rootSystemConfiguration.rootColumnMaxHeight),
                 Codec.intRange(1, 64).fieldOf("hanging_root_radius").forGetter(rootSystemConfiguration -> rootSystemConfiguration.hangingRootRadius),
-                Codec.intRange(0, 16)
+                Codec.intRange(1, 16)
                     .fieldOf("hanging_roots_vertical_span")
                     .forGetter(rootSystemConfiguration -> rootSystemConfiguration.hangingRootsVerticalSpan),
                 BlockStateProvider.CODEC

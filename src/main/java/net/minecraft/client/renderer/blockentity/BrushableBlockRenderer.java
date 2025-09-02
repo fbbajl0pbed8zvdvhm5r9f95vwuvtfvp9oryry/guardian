@@ -7,64 +7,65 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BrushableBlockRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBlockEntity> {
+public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBlockEntity, BrushableBlockRenderState> {
     private final ItemModelResolver itemModelResolver;
 
     public BrushableBlockRenderer(BlockEntityRendererProvider.Context context) {
         this.itemModelResolver = context.itemModelResolver();
     }
 
-    public void submit(
+    public BrushableBlockRenderState createRenderState() {
+        return new BrushableBlockRenderState();
+    }
+
+    public void extractRenderState(
         BrushableBlockEntity brushableBlockEntity,
+        BrushableBlockRenderState brushableBlockRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        if (brushableBlockEntity.getLevel() != null) {
-            int k = brushableBlockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
-            if (k > 0) {
-                Direction direction = brushableBlockEntity.getHitDirection();
-                if (direction != null) {
-                    ItemStack itemStack = brushableBlockEntity.getItem();
-                    if (!itemStack.isEmpty()) {
-                        poseStack.pushPose();
-                        poseStack.translate(0.0F, 0.5F, 0.0F);
-                        float[] fs = this.translations(direction, k);
-                        poseStack.translate(fs[0], fs[1], fs[2]);
-                        poseStack.mulPose(Axis.YP.rotationDegrees(75.0F));
-                        boolean bl = direction == Direction.EAST || direction == Direction.WEST;
-                        poseStack.mulPose(Axis.YP.rotationDegrees((bl ? 90 : 0) + 11));
-                        poseStack.scale(0.5F, 0.5F, 0.5F);
-                        int l = LevelRenderer.getLightColor(
-                            LevelRenderer.BrightnessGetter.DEFAULT,
-                            brushableBlockEntity.getLevel(),
-                            brushableBlockEntity.getBlockState(),
-                            brushableBlockEntity.getBlockPos().relative(direction)
-                        );
-                        ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
-                        this.itemModelResolver
-                            .updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.FIXED, brushableBlockEntity.getLevel(), null, 0);
-                        itemStackRenderState.submit(poseStack, submitNodeCollector, l, OverlayTexture.NO_OVERLAY, 0);
-                        poseStack.popPose();
-                    }
-                }
-            }
+        BlockEntityRenderer.super.extractRenderState(brushableBlockEntity, brushableBlockRenderState, f, vec3, crumblingOverlay);
+        brushableBlockRenderState.hitDirection = brushableBlockEntity.getHitDirection();
+        brushableBlockRenderState.dustProgress = brushableBlockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
+        if (brushableBlockEntity.getLevel() != null && brushableBlockEntity.getHitDirection() != null) {
+            brushableBlockRenderState.lightCoords = LevelRenderer.getLightColor(
+                LevelRenderer.BrightnessGetter.DEFAULT,
+                brushableBlockEntity.getLevel(),
+                brushableBlockEntity.getBlockState(),
+                brushableBlockEntity.getBlockPos().relative(brushableBlockEntity.getHitDirection())
+            );
+        }
+
+        ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
+        this.itemModelResolver
+            .updateForTopItem(itemStackRenderState, brushableBlockEntity.getItem(), ItemDisplayContext.FIXED, brushableBlockEntity.getLevel(), null, 0);
+    }
+
+    public void submit(BrushableBlockRenderState brushableBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        if (brushableBlockRenderState.dustProgress > 0 && brushableBlockRenderState.hitDirection != null && !brushableBlockRenderState.itemState.isEmpty()) {
+            poseStack.pushPose();
+            poseStack.translate(0.0F, 0.5F, 0.0F);
+            float[] fs = this.translations(brushableBlockRenderState.hitDirection, brushableBlockRenderState.dustProgress);
+            poseStack.translate(fs[0], fs[1], fs[2]);
+            poseStack.mulPose(Axis.YP.rotationDegrees(75.0F));
+            boolean bl = brushableBlockRenderState.hitDirection == Direction.EAST || brushableBlockRenderState.hitDirection == Direction.WEST;
+            poseStack.mulPose(Axis.YP.rotationDegrees((bl ? 90 : 0) + 11));
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            brushableBlockRenderState.itemState.submit(poseStack, submitNodeCollector, brushableBlockRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            poseStack.popPose();
         }
     }
 

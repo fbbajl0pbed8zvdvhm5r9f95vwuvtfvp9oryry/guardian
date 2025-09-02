@@ -21,9 +21,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LoadingDotsWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.FaviconTexture;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -207,21 +207,21 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
             if (bl) {
                 this.join();
             }
 
-            return super.mouseClicked(d, e, i, bl);
+            return super.mouseClicked(mouseButtonEvent, bl);
         }
 
         @Override
-        public boolean keyPressed(int i, int j, int k) {
-            if (CommonInputs.selected(i)) {
+        public boolean keyPressed(KeyEvent keyEvent) {
+            if (keyEvent.isSelection()) {
                 this.join();
                 return true;
             } else {
-                return super.keyPressed(i, j, k);
+                return super.keyPressed(keyEvent);
             }
         }
 
@@ -462,26 +462,26 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         @Override
-        public boolean keyPressed(int i, int j, int k) {
-            if (CommonInputs.selected(i)) {
+        public boolean keyPressed(KeyEvent keyEvent) {
+            if (keyEvent.isSelection()) {
                 this.join();
                 return true;
             }
 
-            if (Screen.hasShiftDown()) {
+            if (keyEvent.hasShiftDown()) {
                 ServerSelectionList serverSelectionList = this.screen.serverSelectionList;
-                int l = serverSelectionList.children().indexOf(this);
-                if (l == -1) {
+                int i = serverSelectionList.children().indexOf(this);
+                if (i == -1) {
                     return true;
                 }
 
-                if (i == 264 && l < this.screen.getServers().size() - 1 || i == 265 && l > 0) {
-                    this.swap(l, i == 264 ? l + 1 : l - 1);
+                if (keyEvent.isDown() && i < this.screen.getServers().size() - 1 || keyEvent.isUp() && i > 0) {
+                    this.swap(i, keyEvent.isDown() ? i + 1 : i - 1);
                     return true;
                 }
             }
 
-            return super.keyPressed(i, j, k);
+            return super.keyPressed(keyEvent);
         }
 
         @Override
@@ -495,23 +495,23 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i, boolean bl) {
-            double f = d - this.getX();
-            double g = e - this.getY();
-            if (f <= 32.0) {
-                if (f < 32.0 && f > 16.0 && this.canJoin()) {
+        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+            double d = mouseButtonEvent.x() - this.getX();
+            double e = mouseButtonEvent.y() - this.getY();
+            if (d <= 32.0) {
+                if (d < 32.0 && d > 16.0 && this.canJoin()) {
                     this.join();
                     return true;
                 }
 
-                int j = this.screen.serverSelectionList.children().indexOf(this);
-                if (f < 16.0 && g < 16.0 && j > 0) {
-                    this.swap(j, j - 1);
+                int i = this.screen.serverSelectionList.children().indexOf(this);
+                if (d < 16.0 && e < 16.0 && i > 0) {
+                    this.swap(i, i - 1);
                     return true;
                 }
 
-                if (f < 16.0 && g > 16.0 && j < this.screen.getServers().size() - 1) {
-                    this.swap(j, j + 1);
+                if (d < 16.0 && e > 16.0 && i < this.screen.getServers().size() - 1) {
+                    this.swap(i, i + 1);
                     return true;
                 }
             }
@@ -520,7 +520,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 this.join();
             }
 
-            return super.mouseClicked(d, e, i, bl);
+            return super.mouseClicked(mouseButtonEvent, bl);
         }
 
         public ServerData getServerData() {

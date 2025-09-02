@@ -17,6 +17,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -140,8 +141,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        if (super.mouseClicked(d, e, i, bl)) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        if (super.mouseClicked(mouseButtonEvent, bl)) {
             if (this.gpuWarnlistManager.isShowingWarning()) {
                 List<Component> list = Lists.newArrayList(WARNING_MESSAGE, CommonComponents.NEW_LINE);
                 String string = this.gpuWarnlistManager.getRendererWarnings();
@@ -186,7 +187,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
     @Override
     public boolean mouseScrolled(double d, double e, double f, double g) {
-        if (Screen.hasControlDown()) {
+        if (this.minecraft.hasControlDown()) {
             OptionInstance<Integer> optionInstance = this.options.guiScale();
             if (optionInstance.values() instanceof OptionInstance.ClampingLazyMaxIntRange clampingLazyMaxIntRange) {
                 int i = optionInstance.get();

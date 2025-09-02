@@ -37,7 +37,7 @@ public record MaterialAssetGroup(MaterialAssetGroup.AssetInfo base, Map<Resource
     public static final MaterialAssetGroup IRON = create("iron", Map.of(EquipmentAssets.IRON, "iron_darker"));
     public static final MaterialAssetGroup NETHERITE = create("netherite", Map.of(EquipmentAssets.NETHERITE, "netherite_darker"));
     public static final MaterialAssetGroup REDSTONE = create("redstone");
-    public static final MaterialAssetGroup COPPER = create("copper");
+    public static final MaterialAssetGroup COPPER = create("copper", Map.of(EquipmentAssets.COPPER, "copper_darker"));
     public static final MaterialAssetGroup GOLD = create("gold", Map.of(EquipmentAssets.GOLD, "gold_darker"));
     public static final MaterialAssetGroup EMERALD = create("emerald");
     public static final MaterialAssetGroup DIAMOND = create("diamond", Map.of(EquipmentAssets.DIAMOND, "diamond_darker"));

@@ -35,7 +35,7 @@ public class ClientboundInitializeBorderPacket implements Packet<ClientGamePacke
         this.newCenterZ = worldBorder.getCenterZ();
         this.oldSize = worldBorder.getSize();
         this.newSize = worldBorder.getLerpTarget();
-        this.lerpTime = worldBorder.getLerpRemainingTime();
+        this.lerpTime = worldBorder.getLerpTime();
         this.newAbsoluteMaxSize = worldBorder.getAbsoluteMaxSize();
         this.warningBlocks = worldBorder.getWarningBlocks();
         this.warningTime = worldBorder.getWarningTime();

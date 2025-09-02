@@ -17,6 +17,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -149,9 +150,9 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i, boolean bl) {
+            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
                 RegionSelectionList.this.setSelected(this);
-                return super.mouseClicked(d, e, i, bl);
+                return super.mouseClicked(mouseButtonEvent, bl);
             }
         }
     }

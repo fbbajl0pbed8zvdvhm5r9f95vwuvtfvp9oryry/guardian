@@ -22,7 +22,7 @@ public class PhantomSpawner implements CustomSpawner {
     private int nextTick;
 
     @Override
-    public void tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
+    public void tick(ServerLevel serverLevel, boolean bl) {
         if (bl) {
             if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOINSOMNIA)) {
                 RandomSource randomSource = serverLevel.random;

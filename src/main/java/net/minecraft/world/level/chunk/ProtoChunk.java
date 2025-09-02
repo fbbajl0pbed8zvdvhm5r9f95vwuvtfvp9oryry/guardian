@@ -11,7 +11,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ProblemReporter;
@@ -55,9 +54,13 @@ public class ProtoChunk extends ChunkAccess {
     private final ProtoChunkTicks<Fluid> fluidTicks;
 
     public ProtoChunk(
-        ChunkPos chunkPos, UpgradeData upgradeData, LevelHeightAccessor levelHeightAccessor, Registry<Biome> registry, @Nullable BlendingData blendingData
+        ChunkPos chunkPos,
+        UpgradeData upgradeData,
+        LevelHeightAccessor levelHeightAccessor,
+        PalettedContainerFactory palettedContainerFactory,
+        @Nullable BlendingData blendingData
     ) {
-        this(chunkPos, upgradeData, null, new ProtoChunkTicks<>(), new ProtoChunkTicks<>(), levelHeightAccessor, registry, blendingData);
+        this(chunkPos, upgradeData, null, new ProtoChunkTicks<>(), new ProtoChunkTicks<>(), levelHeightAccessor, palettedContainerFactory, blendingData);
     }
 
     public ProtoChunk(
@@ -67,10 +70,10 @@ public class ProtoChunk extends ChunkAccess {
         ProtoChunkTicks<Block> protoChunkTicks,
         ProtoChunkTicks<Fluid> protoChunkTicks2,
         LevelHeightAccessor levelHeightAccessor,
-        Registry<Biome> registry,
+        PalettedContainerFactory palettedContainerFactory,
         @Nullable BlendingData blendingData
     ) {
-        super(chunkPos, upgradeData, levelHeightAccessor, registry, 0L, levelChunkSections, blendingData);
+        super(chunkPos, upgradeData, levelHeightAccessor, palettedContainerFactory, 0L, levelChunkSections, blendingData);
         this.blockTicks = protoChunkTicks;
         this.fluidTicks = protoChunkTicks2;
     }

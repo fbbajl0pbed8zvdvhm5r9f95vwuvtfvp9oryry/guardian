@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -32,27 +33,27 @@ public abstract class AbstractScrollArea extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
         if (this.scrolling) {
-            if (e < this.getY()) {
+            if (mouseButtonEvent.y() < this.getY()) {
                 this.setScrollAmount(0.0);
-            } else if (e > this.getBottom()) {
+            } else if (mouseButtonEvent.y() > this.getBottom()) {
                 this.setScrollAmount(this.maxScrollAmount());
             } else {
-                double h = Math.max(1, this.maxScrollAmount());
-                int j = this.scrollerHeight();
-                double k = Math.max(1.0, h / (this.height - j));
-                this.setScrollAmount(this.scrollAmount() + g * k);
+                double f = Math.max(1, this.maxScrollAmount());
+                int i = this.scrollerHeight();
+                double g = Math.max(1.0, f / (this.height - i));
+                this.setScrollAmount(this.scrollAmount() + e * g);
             }
 
             return true;
         } else {
-            return super.mouseDragged(d, e, i, f, g);
+            return super.mouseDragged(mouseButtonEvent, d, e);
         }
     }
 
     @Override
-    public void onRelease(double d, double e) {
+    public void onRelease(MouseButtonEvent mouseButtonEvent) {
         this.scrolling = false;
     }
 
@@ -64,8 +65,10 @@ public abstract class AbstractScrollArea extends AbstractWidget {
         this.scrollAmount = Mth.clamp(d, 0.0, this.maxScrollAmount());
     }
 
-    public boolean updateScrolling(double d, double e, int i) {
-        this.scrolling = this.scrollbarVisible() && this.isValidClickButton(i) && this.isOverScrollbar(d, e);
+    public boolean updateScrolling(MouseButtonEvent mouseButtonEvent) {
+        this.scrolling = this.scrollbarVisible()
+            && this.isValidClickButton(mouseButtonEvent.buttonInfo())
+            && this.isOverScrollbar(mouseButtonEvent.x(), mouseButtonEvent.y());
         return this.scrolling;
     }
 

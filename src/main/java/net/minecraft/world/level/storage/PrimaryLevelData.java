@@ -7,6 +7,7 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -61,7 +62,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private int thunderTime;
     private boolean initialized;
     private boolean difficultyLocked;
-    private WorldBorder.Settings worldBorder;
+    @Deprecated
+    private Optional<WorldBorder.Settings> legacyWorldBorderSettings;
     private EndDragonFight.Data endDragonFightData;
     @Nullable
     private CompoundTag customBossEvents;
@@ -89,7 +91,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         boolean bl3,
         boolean bl4,
         boolean bl5,
-        WorldBorder.Settings settings,
+        Optional<WorldBorder.Settings> optional,
         int o,
         int p,
         @Nullable UUID uUID,
@@ -116,7 +118,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.thundering = bl3;
         this.initialized = bl4;
         this.difficultyLocked = bl5;
-        this.worldBorder = settings;
+        this.legacyWorldBorderSettings = optional;
         this.wanderingTraderSpawnDelay = o;
         this.wanderingTraderSpawnChance = p;
         this.wanderingTraderId = uUID;
@@ -150,7 +152,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             false,
             false,
             false,
-            WorldBorder.DEFAULT_SETTINGS,
+            Optional.empty(),
             0,
             0,
             null,
@@ -189,7 +191,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             dynamic.get("thundering").asBoolean(false),
             dynamic.get("initialized").asBoolean(true),
             dynamic.get("DifficultyLocked").asBoolean(false),
-            WorldBorder.Settings.read(dynamic, WorldBorder.DEFAULT_SETTINGS),
+            WorldBorder.Settings.CODEC.parse(dynamic.get("world_border").orElseEmptyMap()).result(),
             dynamic.get("WanderingTraderSpawnDelay").asInt(0),
             dynamic.get("WanderingTraderSpawnChance").asInt(0),
             dynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse(null),
@@ -255,7 +257,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.putBoolean("hardcore", this.settings.hardcore());
         compoundTag.putBoolean("allowCommands", this.settings.allowCommands());
         compoundTag.putBoolean("initialized", this.initialized);
-        this.worldBorder.write(compoundTag);
+        this.legacyWorldBorderSettings.ifPresent(settings -> compoundTag.store("world_border", WorldBorder.Settings.CODEC, settings));
         compoundTag.putByte("Difficulty", (byte)this.settings.difficulty().getId());
         compoundTag.putBoolean("DifficultyLocked", this.difficultyLocked);
         compoundTag.put("GameRules", this.settings.gameRules().createTag());
@@ -419,13 +421,13 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public WorldBorder.Settings getWorldBorder() {
-        return this.worldBorder;
+    public Optional<WorldBorder.Settings> getLegacyWorldBorderSettings() {
+        return this.legacyWorldBorderSettings;
     }
 
     @Override
-    public void setWorldBorder(WorldBorder.Settings settings) {
-        this.worldBorder = settings;
+    public void setLegacyWorldBorderSettings(Optional<WorldBorder.Settings> optional) {
+        this.legacyWorldBorderSettings = optional;
     }
 
     @Override

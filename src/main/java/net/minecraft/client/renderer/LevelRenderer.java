@@ -48,9 +48,9 @@ import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
@@ -122,6 +122,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final CloudRenderer cloudRenderer = new CloudRenderer();
     private final WorldBorderRenderer worldBorderRenderer = new WorldBorderRenderer();
     private final WeatherEffectRenderer weatherEffectRenderer = new WeatherEffectRenderer();
+    private final ParticlesRenderState particlesRenderState = new ParticlesRenderState();
     @Nullable
     private ClientLevel level;
     private final SectionOcclusionGraph sectionOcclusionGraph = new SectionOcclusionGraph();
@@ -458,6 +459,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         profilerFiller.popPush("extractEntities");
         this.extractVisibleEntities(camera, frustum, deltaTracker, this.levelRenderState);
+        profilerFiller.popPush("extractBlockEntities");
+        this.extractVisibleBlockEntities(camera, f, this.levelRenderState);
         profilerFiller.popPush("terrain_setup");
         this.setupRender(camera, frustum, bl3, this.minecraft.player.isSpectator());
         profilerFiller.popPush("compile_sections");
@@ -505,7 +508,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             postChain2.addToFrame(frameGraphBuilder, i, j, this.targets);
         }
 
-        this.addParticlesPass(frameGraphBuilder, camera, f, gpuBufferSlice);
+        this.minecraft.particleEngine.extract(this.particlesRenderState, new Frustum(frustum).offset(-3.0F), camera, f);
+        this.addParticlesPass(frameGraphBuilder, gpuBufferSlice);
         CloudStatus cloudStatus = this.minecraft.options.getCloudsType();
         if (cloudStatus != CloudStatus.OFF) {
             Optional<Integer> optional = this.level.dimensionType().cloudHeight();
@@ -600,11 +604,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 MultiBufferSource.BufferSource bufferSource2 = this.renderBuffers.crumblingBufferSource();
                 profilerFiller.popPush("entities");
                 this.submitEntities(poseStack, camera, levelRenderState, this.submitNodeStorage);
-                this.featureRenderDispatcher.renderAllFeatures();
-                bufferSource.endLastBatch();
-                this.checkPoseStack(poseStack);
-                profilerFiller.popPush("blockentities");
-                this.renderBlockEntities(poseStack, camera, f);
+                profilerFiller.popPush("blockEntities");
+                this.submitBlockEntities(poseStack, camera, levelRenderState, this.submitNodeStorage);
+                profilerFiller.popPush("features");
                 this.featureRenderDispatcher.renderAllFeatures();
                 bufferSource.endLastBatch();
                 this.checkPoseStack(poseStack);
@@ -658,7 +660,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         );
     }
 
-    private void addParticlesPass(FrameGraphBuilder frameGraphBuilder, Camera camera, float f, GpuBufferSlice gpuBufferSlice) {
+    private void addParticlesPass(FrameGraphBuilder frameGraphBuilder, GpuBufferSlice gpuBufferSlice) {
         FramePass framePass = frameGraphBuilder.addPass("particles");
         if (this.targets.particles != null) {
             this.targets.particles = framePass.readsAndWrites(this.targets.particles);
@@ -675,8 +677,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 resourceHandle2.get().copyDepthFrom(resourceHandle.get());
             }
 
-            this.minecraft.particleEngine.render(camera, f, this.renderBuffers.bufferSource());
+            this.particlesRenderState.submit(this.submitNodeStorage);
             this.featureRenderDispatcher.renderAllFeatures();
+            this.particlesRenderState.reset();
         });
     }
 
@@ -786,25 +789,33 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    private void renderBlockEntities(PoseStack poseStack, Camera camera, float f) {
+    private void extractVisibleBlockEntities(Camera camera, float f, LevelRenderState levelRenderState) {
         Vec3 vec3 = camera.getPosition();
         double d = vec3.x();
         double e = vec3.y();
         double g = vec3.z();
+        PoseStack poseStack = new PoseStack();
 
         for (SectionRenderDispatcher.RenderSection renderSection : this.visibleSections) {
             List<BlockEntity> list = renderSection.getSectionMesh().getRenderableBlockEntities();
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getBlockPos();
-                    poseStack.pushPose();
-                    poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos.asLong());
-                    ModelFeatureRenderer.CrumblingOverlay crumblingOverlay = sortedSet != null && !sortedSet.isEmpty()
-                        ? new ModelFeatureRenderer.CrumblingOverlay(sortedSet.last().getProgress(), poseStack.last())
-                        : null;
-                    this.blockEntityRenderDispatcher.submit(blockEntity, f, poseStack, crumblingOverlay, this.submitNodeStorage);
-                    poseStack.popPose();
+                    ModelFeatureRenderer.CrumblingOverlay crumblingOverlay2;
+                    if (sortedSet != null && !sortedSet.isEmpty()) {
+                        poseStack.pushPose();
+                        poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
+                        crumblingOverlay2 = new ModelFeatureRenderer.CrumblingOverlay(sortedSet.last().getProgress(), poseStack.last());
+                        poseStack.popPose();
+                    } else {
+                        crumblingOverlay2 = null;
+                    }
+
+                    BlockEntityRenderState blockEntityRenderState = this.blockEntityRenderDispatcher.tryExtractRenderState(blockEntity, f, crumblingOverlay2);
+                    if (blockEntityRenderState != null) {
+                        levelRenderState.blockEntityRenderStates.add(blockEntityRenderState);
+                    }
                 }
             }
         }
@@ -816,12 +827,26 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             if (blockEntity2.isRemoved()) {
                 iterator.remove();
             } else {
-                BlockPos blockPos2 = blockEntity2.getBlockPos();
-                poseStack.pushPose();
-                poseStack.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
-                this.blockEntityRenderDispatcher.submit(blockEntity2, f, poseStack, null, this.submitNodeStorage);
-                poseStack.popPose();
+                BlockEntityRenderState blockEntityRenderState2 = this.blockEntityRenderDispatcher.tryExtractRenderState(blockEntity2, f, null);
+                if (blockEntityRenderState2 != null) {
+                    levelRenderState.blockEntityRenderStates.add(blockEntityRenderState2);
+                }
             }
+        }
+    }
+
+    private void submitBlockEntities(PoseStack poseStack, Camera camera, LevelRenderState levelRenderState, SubmitNodeStorage submitNodeStorage) {
+        Vec3 vec3 = camera.getPosition();
+        double d = vec3.x();
+        double e = vec3.y();
+        double f = vec3.z();
+
+        for (BlockEntityRenderState blockEntityRenderState : levelRenderState.blockEntityRenderStates) {
+            BlockPos blockPos = blockEntityRenderState.blockPos;
+            poseStack.pushPose();
+            poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
+            this.blockEntityRenderDispatcher.submit(blockEntityRenderState, poseStack, submitNodeStorage);
+            poseStack.popPose();
         }
     }
 
@@ -1208,7 +1233,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public void addParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
         try {
-            this.addParticleInternal(particleOptions, bl, bl2, d, e, f, g, h, i);
+            Camera camera = this.minecraft.gameRenderer.getMainCamera();
+            ParticleStatus particleStatus = this.calculateParticleLevel(bl2);
+            if (bl) {
+                this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
+            } else if (!(camera.getPosition().distanceToSqr(d, e, f) > 1024.0)) {
+                if (particleStatus != ParticleStatus.MINIMAL) {
+                    this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
+                }
+            }
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while adding particle");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being added");
@@ -1224,24 +1257,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public <T extends ParticleOptions> void addParticle(T particleOptions, double d, double e, double f, double g, double h, double i) {
         this.addParticle(particleOptions, particleOptions.getType().getOverrideLimiter(), d, e, f, g, h, i);
-    }
-
-    @Nullable
-    Particle addParticleInternal(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
-        return this.addParticleInternal(particleOptions, bl, false, d, e, f, g, h, i);
-    }
-
-    @Nullable
-    private Particle addParticleInternal(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
-        Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        ParticleStatus particleStatus = this.calculateParticleLevel(bl2);
-        if (bl) {
-            return this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
-        } else if (camera.getPosition().distanceToSqr(d, e, f) > 1024.0) {
-            return null;
-        } else {
-            return particleStatus == ParticleStatus.MINIMAL ? null : this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
-        }
     }
 
     private ParticleStatus calculateParticleLevel(boolean bl) {

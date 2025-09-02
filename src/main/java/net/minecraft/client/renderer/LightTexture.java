@@ -99,36 +99,41 @@ public class LightTexture implements AutoCloseable {
             ClientLevel clientLevel = this.minecraft.level;
             if (clientLevel != null) {
                 float g = clientLevel.getSkyDarken(1.0F);
-                float h;
+                float i;
                 Vector3f vector3f;
                 if (clientLevel.effects().hasEndFlashes()) {
                     vector3f = new Vector3f(0.99F, 1.12F, 1.0F);
                     EndFlashState endFlashState = clientLevel.endFlashState();
                     if (endFlashState != null && !this.minecraft.options.hideLightningFlash().get()) {
-                        h = endFlashState.getIntensity(f);
+                        float h = endFlashState.getIntensity(f);
+                        if (this.minecraft.gui.getBossOverlay().shouldCreateWorldFog()) {
+                            i = h / 3.0F;
+                        } else {
+                            i = h;
+                        }
                     } else {
-                        h = 0.0F;
+                        i = 0.0F;
                     }
                 } else {
                     vector3f = new Vector3f(1.0F, 1.0F, 1.0F);
                     if (clientLevel.getSkyFlashTime() > 0) {
-                        h = 1.0F;
+                        i = 1.0F;
                     } else {
-                        h = g * 0.95F + 0.05F;
+                        i = g * 0.95F + 0.05F;
                     }
                 }
 
-                float l = this.minecraft.options.darknessEffectScale().get().floatValue();
-                float m = this.minecraft.player.getEffectBlendFactor(MobEffects.DARKNESS, f) * l;
-                float n = this.calculateDarknessScale(this.minecraft.player, m, f) * l;
-                float o = this.minecraft.player.getWaterVision();
-                float p;
+                float n = this.minecraft.options.darknessEffectScale().get().floatValue();
+                float o = this.minecraft.player.getEffectBlendFactor(MobEffects.DARKNESS, f) * n;
+                float p = this.calculateDarknessScale(this.minecraft.player, o, f) * n;
+                float q = this.minecraft.player.getWaterVision();
+                float r;
                 if (this.minecraft.player.hasEffect(MobEffects.NIGHT_VISION)) {
-                    p = GameRenderer.getNightVisionScale(this.minecraft.player, f);
-                } else if (o > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
-                    p = o;
+                    r = GameRenderer.getNightVisionScale(this.minecraft.player, f);
+                } else if (q > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
+                    r = q;
                 } else {
-                    p = 0.0F;
+                    r = 0.0F;
                 }
 
                 Vector3f vector3f3;
@@ -138,20 +143,20 @@ public class LightTexture implements AutoCloseable {
                     vector3f3 = new Vector3f(g, g, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
                 }
 
-                float s = this.blockLightRedFlicker + 1.5F;
-                float t = clientLevel.dimensionType().ambientLight();
-                float u = this.minecraft.options.gamma().get().floatValue();
+                float u = this.blockLightRedFlicker + 1.5F;
+                float v = clientLevel.dimensionType().ambientLight();
+                float w = this.minecraft.options.gamma().get().floatValue();
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.ubo.currentBuffer(), false, true)) {
                     Std140Builder.intoBuffer(mappedView.data())
-                        .putFloat(t)
-                        .putFloat(h)
-                        .putFloat(s)
+                        .putFloat(v)
+                        .putFloat(i)
+                        .putFloat(u)
+                        .putFloat(r)
                         .putFloat(p)
-                        .putFloat(n)
                         .putFloat(this.renderer.getDarkenWorldAmount(f))
-                        .putFloat(Math.max(0.0F, u - m))
+                        .putFloat(Math.max(0.0F, w - o))
                         .putVec3(vector3f3)
                         .putVec3(vector3f);
                 }

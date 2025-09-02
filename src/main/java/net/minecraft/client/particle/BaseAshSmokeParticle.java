@@ -6,7 +6,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class BaseAshSmokeParticle extends TextureSheetParticle {
+public abstract class BaseAshSmokeParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
     protected BaseAshSmokeParticle(
@@ -27,7 +27,7 @@ public class BaseAshSmokeParticle extends TextureSheetParticle {
         float p,
         boolean bl
     ) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, spriteSet.first());
         this.friction = 0.96F;
         this.gravity = p;
         this.speedUpWhenYMotionIsBlocked = true;
@@ -38,20 +38,20 @@ public class BaseAshSmokeParticle extends TextureSheetParticle {
         this.xd += j;
         this.yd += k;
         this.zd += l;
-        float q = clientLevel.random.nextFloat() * n;
+        float q = this.random.nextFloat() * n;
         this.rCol = q;
         this.gCol = q;
         this.bCol = q;
         this.quadSize *= 0.75F * m;
-        this.lifetime = (int)(o / (clientLevel.random.nextFloat() * 0.8 + 0.2) * m);
+        this.lifetime = (int)(o / (this.random.nextFloat() * 0.8 + 0.2) * m);
         this.lifetime = Math.max(this.lifetime, 1);
         this.setSpriteFromAge(spriteSet);
         this.hasPhysics = bl;
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override

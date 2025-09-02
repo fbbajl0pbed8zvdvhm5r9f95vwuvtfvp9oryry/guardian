@@ -215,10 +215,6 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
         }
 
         Level level = this.level();
-        if (level.isClientSide()) {
-            return InteractionResult.CONSUME;
-        }
-
         if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
             if (level instanceof ServerLevel serverLevel) {
                 this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
@@ -228,6 +224,10 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
 
             return InteractionResult.SUCCESS;
         } else {
+            if (level.isClientSide()) {
+                return InteractionResult.PASS;
+            }
+
             if (itemStack.is(Items.HONEYCOMB) && this.nextWeatheringTick != -2L) {
                 level.levelEvent(this, 3003, this.blockPosition(), 0);
                 this.nextWeatheringTick = -2L;

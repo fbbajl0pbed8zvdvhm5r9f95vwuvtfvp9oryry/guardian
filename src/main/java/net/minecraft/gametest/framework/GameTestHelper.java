@@ -498,8 +498,7 @@ public class GameTestHelper {
     }
 
     public void assertEntityPresent(EntityType<?> entityType) {
-        List<? extends Entity> list = this.getLevel().getEntities(entityType, this.getBounds(), Entity::isAlive);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(entityType, this.getBounds(), Entity::isAlive)) {
             throw this.assertionException("test.error.expected_entity_in_test", entityType.getDescription());
         }
     }
@@ -510,16 +509,14 @@ public class GameTestHelper {
 
     public void assertEntityPresent(EntityType<?> entityType, BlockPos blockPos) {
         BlockPos blockPos2 = this.absolutePos(blockPos);
-        List<? extends Entity> list = this.getLevel().getEntities(entityType, new AABB(blockPos2), Entity::isAlive);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(entityType, new AABB(blockPos2), Entity::isAlive)) {
             throw this.assertionException(blockPos, "test.error.expected_entity", entityType.getDescription());
         }
     }
 
     public void assertEntityPresent(EntityType<?> entityType, AABB aABB) {
         AABB aABB2 = this.absoluteAABB(aABB);
-        List<? extends Entity> list = this.getLevel().getEntities(entityType, aABB2, Entity::isAlive);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(entityType, aABB2, Entity::isAlive)) {
             throw this.assertionException(BlockPos.containing(aABB.getCenter()), "test.error.expected_entity", entityType.getDescription());
         }
     }
@@ -588,45 +585,31 @@ public class GameTestHelper {
 
     public void assertItemEntityPresent(Item item, BlockPos blockPos, double d) {
         BlockPos blockPos2 = this.absolutePos(blockPos);
-
-        for (Entity entity : this.getLevel().getEntities(EntityType.ITEM, new AABB(blockPos2).inflate(d), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                return;
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getItem().is(item);
+        if (!this.getLevel().hasEntities(EntityType.ITEM, new AABB(blockPos2).inflate(d), predicate)) {
+            throw this.assertionException(blockPos, "test.error.expected_item", item.getName());
         }
-
-        throw this.assertionException(blockPos, "test.error.expected_item", item.getName());
     }
 
     public void assertItemEntityNotPresent(Item item, BlockPos blockPos, double d) {
         BlockPos blockPos2 = this.absolutePos(blockPos);
-
-        for (Entity entity : this.getLevel().getEntities(EntityType.ITEM, new AABB(blockPos2).inflate(d), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                throw this.assertionException(blockPos, "test.error.unexpected_item", item.getName());
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getItem().is(item);
+        if (this.getLevel().hasEntities(EntityType.ITEM, new AABB(blockPos2).inflate(d), predicate)) {
+            throw this.assertionException(blockPos, "test.error.unexpected_item", item.getName());
         }
     }
 
     public void assertItemEntityPresent(Item item) {
-        for (Entity entity : this.getLevel().getEntities(EntityType.ITEM, this.getBounds(), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                return;
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getItem().is(item);
+        if (!this.getLevel().hasEntities(EntityType.ITEM, this.getBounds(), predicate)) {
+            throw this.assertionException("test.error.expected_item", item.getName());
         }
-
-        throw this.assertionException("test.error.expected_item", item.getName());
     }
 
     public void assertItemEntityNotPresent(Item item) {
-        for (Entity entity : this.getLevel().getEntities(EntityType.ITEM, this.getBounds(), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getItem().getItem().equals(item)) {
-                throw this.assertionException("test.error.unexpected_item", item.getName());
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getItem().is(item);
+        if (this.getLevel().hasEntities(EntityType.ITEM, this.getBounds(), predicate)) {
+            throw this.assertionException("test.error.unexpected_item", item.getName());
         }
     }
 
@@ -643,8 +626,7 @@ public class GameTestHelper {
 
     public void assertEntityNotPresent(EntityType<?> entityType, BlockPos blockPos) {
         BlockPos blockPos2 = this.absolutePos(blockPos);
-        List<? extends Entity> list = this.getLevel().getEntities(entityType, new AABB(blockPos2), Entity::isAlive);
-        if (!list.isEmpty()) {
+        if (this.getLevel().hasEntities(entityType, new AABB(blockPos2), Entity::isAlive)) {
             throw this.assertionException(blockPos, "test.error.unexpected_entity", entityType.getDescription());
         }
     }
@@ -661,8 +643,7 @@ public class GameTestHelper {
         Vec3 vec3 = new Vec3(d, e, f);
         Vec3 vec32 = this.absoluteVec(vec3);
         Predicate<? super Entity> predicate = entity -> entity.getBoundingBox().intersects(vec32, vec32);
-        List<? extends Entity> list = this.getLevel().getEntities(entityType, this.getBounds(), predicate);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(entityType, this.getBounds(), predicate)) {
             throw this.assertionException("test.error.expected_entity_touching", entityType.getDescription(), vec32.x(), vec32.y(), vec32.z(), d, e, f);
         }
     }
@@ -671,8 +652,7 @@ public class GameTestHelper {
         Vec3 vec3 = new Vec3(d, e, f);
         Vec3 vec32 = this.absoluteVec(vec3);
         Predicate<? super Entity> predicate = entity -> !entity.getBoundingBox().intersects(vec32, vec32);
-        List<? extends Entity> list = this.getLevel().getEntities(entityType, this.getBounds(), predicate);
-        if (list.isEmpty()) {
+        if (!this.getLevel().hasEntities(entityType, this.getBounds(), predicate)) {
             throw this.assertionException("test.error.expected_entity_not_touching", entityType.getDescription(), vec32.x(), vec32.y(), vec32.z(), d, e, f);
         }
     }

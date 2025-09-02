@@ -1,71 +1,32 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ItemPickupParticle extends Particle {
-    private static final int LIFE_TIME = 3;
+    protected static final int LIFE_TIME = 3;
     private final Entity target;
-    private int life;
-    private final EntityRenderDispatcher entityRenderDispatcher;
-    private final EntityRenderState itemRenderState;
-    private double targetX;
-    private double targetY;
-    private double targetZ;
-    private double targetXOld;
-    private double targetYOld;
-    private double targetZOld;
+    protected int life;
+    protected final EntityRenderState itemRenderState;
+    protected double targetX;
+    protected double targetY;
+    protected double targetZ;
+    protected double targetXOld;
+    protected double targetYOld;
+    protected double targetZOld;
 
-    public ItemPickupParticle(EntityRenderDispatcher entityRenderDispatcher, ClientLevel clientLevel, Entity entity, Entity entity2) {
-        this(entityRenderDispatcher, clientLevel, entity, entity2, entity.getDeltaMovement());
-    }
-
-    private ItemPickupParticle(EntityRenderDispatcher entityRenderDispatcher, ClientLevel clientLevel, Entity entity, Entity entity2, Vec3 vec3) {
-        super(clientLevel, entity.getX(), entity.getY(), entity.getZ(), vec3.x, vec3.y, vec3.z);
-        this.target = entity2;
-        this.entityRenderDispatcher = entityRenderDispatcher;
-        this.itemRenderState = entityRenderDispatcher.extractEntity(entity, 1.0F);
+    public ItemPickupParticle(ClientLevel clientLevel, EntityRenderState entityRenderState, Entity entity, Vec3 vec3) {
+        super(clientLevel, entityRenderState.x, entityRenderState.y, entityRenderState.z, vec3.x, vec3.y, vec3.z);
+        this.target = entity;
+        this.itemRenderState = entityRenderState;
         this.itemRenderState.outlineColor = 0;
         this.updatePosition();
         this.saveOldPosition();
-    }
-
-    @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
-
-    @Override
-    public void renderCustom(PoseStack poseStack, MultiBufferSource multiBufferSource, Camera camera, float f) {
-        float g = (this.life + f) / 3.0F;
-        g *= g;
-        double d = Mth.lerp(f, this.targetXOld, this.targetX);
-        double e = Mth.lerp(f, this.targetYOld, this.targetY);
-        double h = Mth.lerp(f, this.targetZOld, this.targetZ);
-        double i = Mth.lerp(g, this.itemRenderState.x, d);
-        double j = Mth.lerp(g, this.itemRenderState.y, e);
-        double k = Mth.lerp(g, this.itemRenderState.z, h);
-        Vec3 vec3 = camera.getPosition();
-        this.entityRenderDispatcher
-            .submit(
-                this.itemRenderState, i - vec3.x(), j - vec3.y(), k - vec3.z(), new PoseStack(), Minecraft.getInstance().gameRenderer.getSubmitNodeStorage()
-            );
-    }
-
-    @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float f) {
     }
 
     @Override
@@ -77,6 +38,11 @@ public class ItemPickupParticle extends Particle {
 
         this.saveOldPosition();
         this.updatePosition();
+    }
+
+    @Override
+    public ParticleRenderType getGroup() {
+        return ParticleRenderType.ITEM_PICKUP;
     }
 
     private void updatePosition() {

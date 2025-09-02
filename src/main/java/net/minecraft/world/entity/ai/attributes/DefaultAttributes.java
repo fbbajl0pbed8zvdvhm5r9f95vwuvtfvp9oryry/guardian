@@ -130,6 +130,7 @@ public class DefaultAttributes {
         .put(EntityType.IRON_GOLEM, IronGolem.createAttributes().build())
         .put(EntityType.LLAMA, Llama.createAttributes().build())
         .put(EntityType.MAGMA_CUBE, MagmaCube.createAttributes().build())
+        .put(EntityType.MANNEQUIN, LivingEntity.createLivingAttributes().build())
         .put(EntityType.MOOSHROOM, Cow.createAttributes().build())
         .put(EntityType.MULE, AbstractChestedHorse.createBaseChestedHorseAttributes().build())
         .put(EntityType.OCELOT, Ocelot.createAttributes().build())

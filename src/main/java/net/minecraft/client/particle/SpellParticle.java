@@ -7,17 +7,18 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.particles.SpellParticleOption;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class SpellParticle extends TextureSheetParticle {
+public class SpellParticle extends SingleQuadParticle {
     private static final RandomSource RANDOM = RandomSource.create();
     private final SpriteSet sprites;
     private float originalAlpha = 1.0F;
 
     SpellParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.5 - RANDOM.nextDouble(), h, 0.5 - RANDOM.nextDouble());
+        super(clientLevel, d, e, f, 0.5 - RANDOM.nextDouble(), h, 0.5 - RANDOM.nextDouble(), spriteSet.first());
         this.friction = 0.96F;
         this.gravity = -0.1F;
         this.speedUpWhenYMotionIsBlocked = true;
@@ -38,8 +39,8 @@ public class SpellParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -69,7 +70,7 @@ public class SpellParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class InstantProvider implements ParticleProvider<SimpleParticleType> {
+    public static class InstantProvider implements ParticleProvider<SpellParticleOption> {
         private final SpriteSet sprite;
 
         public InstantProvider(SpriteSet spriteSet) {
@@ -77,9 +78,20 @@ public class SpellParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SpellParticleOption spellParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
+            SpellParticle spellParticle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
+            spellParticle.setColor(spellParticleOption.getRed(), spellParticleOption.getGreen(), spellParticleOption.getBlue());
+            spellParticle.setPower(spellParticleOption.getPower());
+            return spellParticle;
         }
     }
 
@@ -92,12 +104,20 @@ public class SpellParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            ColorParticleOption colorParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            ColorParticleOption colorParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            Particle particle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
-            particle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
-            particle.setAlpha(colorParticleOption.getAlpha());
-            return particle;
+            SpellParticle spellParticle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
+            spellParticle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
+            spellParticle.setAlpha(colorParticleOption.getAlpha());
+            return spellParticle;
         }
     }
 
@@ -110,7 +130,15 @@ public class SpellParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             return new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
         }
@@ -125,10 +153,18 @@ public class SpellParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             SpellParticle spellParticle = new SpellParticle(clientLevel, d, e, f, g, h, i, this.sprite);
-            float j = clientLevel.random.nextFloat() * 0.5F + 0.35F;
+            float j = randomSource.nextFloat() * 0.5F + 0.35F;
             spellParticle.setColor(1.0F * j, 0.0F * j, 1.0F * j);
             return spellParticle;
         }

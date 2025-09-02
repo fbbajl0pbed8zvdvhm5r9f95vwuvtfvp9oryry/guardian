@@ -10,8 +10,8 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
@@ -60,13 +60,13 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
 
     @Nullable
     private static ResourceLocation getPlayerElytraTexture(HumanoidRenderState humanoidRenderState) {
-        if (humanoidRenderState instanceof PlayerRenderState playerRenderState) {
-            PlayerSkin playerSkin = playerRenderState.skin;
+        if (humanoidRenderState instanceof AvatarRenderState avatarRenderState) {
+            PlayerSkin playerSkin = avatarRenderState.skin;
             if (playerSkin.elytraTexture() != null) {
                 return playerSkin.elytraTexture();
             }
 
-            if (playerSkin.capeTexture() != null && playerRenderState.showCape) {
+            if (playerSkin.capeTexture() != null && avatarRenderState.showCape) {
                 return playerSkin.capeTexture();
             }
         }

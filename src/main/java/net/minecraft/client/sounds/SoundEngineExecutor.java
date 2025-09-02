@@ -34,6 +34,13 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
     }
 
     @Override
+    public void schedule(Runnable runnable) {
+        if (!this.shutdown) {
+            super.schedule(runnable);
+        }
+    }
+
+    @Override
     protected boolean shouldRun(Runnable runnable) {
         return !this.shutdown;
     }
@@ -54,8 +61,9 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
         LockSupport.park("waiting for tasks");
     }
 
-    public void flush() {
+    public void shutDown() {
         this.shutdown = true;
+        this.dropAllTasks();
         this.thread.interrupt();
 
         try {
@@ -63,8 +71,9 @@ public class SoundEngineExecutor extends BlockableEventLoop<Runnable> {
         } catch (InterruptedException interruptedException) {
             Thread.currentThread().interrupt();
         }
+    }
 
-        this.dropAllTasks();
+    public void startUp() {
         this.shutdown = false;
         this.thread = this.createThread();
     }

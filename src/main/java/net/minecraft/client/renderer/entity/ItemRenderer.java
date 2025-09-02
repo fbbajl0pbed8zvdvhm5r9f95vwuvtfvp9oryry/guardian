@@ -6,24 +6,17 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import com.mojang.math.MatrixUtil;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
-import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer {
@@ -33,12 +26,6 @@ public class ItemRenderer {
     public static final float SPECIAL_FOIL_FIRST_PERSON_SCALE = 0.75F;
     public static final float SPECIAL_FOIL_TEXTURE_SCALE = 0.0078125F;
     public static final int NO_TINT = -1;
-    private final ItemModelResolver resolver;
-    private final ItemStackRenderState scratchItemStackRenderState = new ItemStackRenderState();
-
-    public ItemRenderer(ItemModelResolver itemModelResolver) {
-        this.resolver = itemModelResolver;
-    }
 
     public static void renderItem(
         ItemDisplayContext itemDisplayContext,
@@ -130,30 +117,6 @@ public class ItemRenderer {
 
             vertexConsumer.putBulkData(pose, bakedQuad, g, h, l, f, i, j);
         }
-    }
-
-    public AABB getBoundingBox(ItemStack itemStack, ItemDisplayContext itemDisplayContext, @Nullable Level level, @Nullable ItemOwner itemOwner, int i) {
-        this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, i);
-        return this.scratchItemStackRenderState.getModelBoundingBox();
-    }
-
-    public void renderUpwardsFrom(
-        @Nullable ItemOwner itemOwner,
-        ItemStack itemStack,
-        ItemDisplayContext itemDisplayContext,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        @Nullable Level level,
-        int i,
-        int j,
-        int k
-    ) {
-        ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
-        this.resolver.updateForTopItem(itemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, k);
-        AABB aABB = itemStackRenderState.getModelBoundingBox();
-        double d = -aABB.minY;
-        poseStack.translate(0.0, d, 0.0);
-        itemStackRenderState.submit(poseStack, submitNodeCollector, i, j, 0);
     }
 }
 

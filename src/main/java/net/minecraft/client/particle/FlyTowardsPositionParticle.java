@@ -1,28 +1,39 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class FlyTowardsPositionParticle extends TextureSheetParticle {
+public class FlyTowardsPositionParticle extends SingleQuadParticle {
     private final double xStart;
     private final double yStart;
     private final double zStart;
     private final boolean isGlowing;
     private final Particle.LifetimeAlpha lifetimeAlpha;
 
-    FlyTowardsPositionParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-        this(clientLevel, d, e, f, g, h, i, false, Particle.LifetimeAlpha.ALWAYS_OPAQUE);
+    FlyTowardsPositionParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        this(clientLevel, d, e, f, g, h, i, false, Particle.LifetimeAlpha.ALWAYS_OPAQUE, textureAtlasSprite);
     }
 
     FlyTowardsPositionParticle(
-        ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, boolean bl, Particle.LifetimeAlpha lifetimeAlpha
+        ClientLevel clientLevel,
+        double d,
+        double e,
+        double f,
+        double g,
+        double h,
+        double i,
+        boolean bl,
+        Particle.LifetimeAlpha lifetimeAlpha,
+        TextureAtlasSprite textureAtlasSprite
     ) {
-        super(clientLevel, d, e, f);
+        super(clientLevel, d, e, f, textureAtlasSprite);
         this.isGlowing = bl;
         this.lifetimeAlpha = lifetimeAlpha;
         this.setAlpha(lifetimeAlpha.startAlpha());
@@ -48,8 +59,8 @@ public class FlyTowardsPositionParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return this.lifetimeAlpha.isOpaque() ? ParticleRenderType.PARTICLE_SHEET_OPAQUE : ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return this.lifetimeAlpha.isOpaque() ? SingleQuadParticle.Layer.OPAQUE : SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -98,9 +109,9 @@ public class FlyTowardsPositionParticle extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float f) {
+    public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
         this.setAlpha(this.lifetimeAlpha.currentAlphaForAge(this.age, this.lifetime, f));
-        super.render(vertexConsumer, camera, f);
+        super.extract(quadParticleRenderState, camera, f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -112,11 +123,17 @@ public class FlyTowardsPositionParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            FlyTowardsPositionParticle flyTowardsPositionParticle = new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i);
-            flyTowardsPositionParticle.pickSprite(this.sprite);
-            return flyTowardsPositionParticle;
+            return new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 
@@ -129,11 +146,17 @@ public class FlyTowardsPositionParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            FlyTowardsPositionParticle flyTowardsPositionParticle = new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i);
-            flyTowardsPositionParticle.pickSprite(this.sprite);
-            return flyTowardsPositionParticle;
+            return new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 
@@ -146,13 +169,20 @@ public class FlyTowardsPositionParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             FlyTowardsPositionParticle flyTowardsPositionParticle = new FlyTowardsPositionParticle(
-                clientLevel, d, e, f, g, h, i, true, new Particle.LifetimeAlpha(0.0F, 0.6F, 0.25F, 1.0F)
+                clientLevel, d, e, f, g, h, i, true, new Particle.LifetimeAlpha(0.0F, 0.6F, 0.25F, 1.0F), this.sprite.get(randomSource)
             );
             flyTowardsPositionParticle.scale(1.5F);
-            flyTowardsPositionParticle.pickSprite(this.sprite);
             return flyTowardsPositionParticle;
         }
     }

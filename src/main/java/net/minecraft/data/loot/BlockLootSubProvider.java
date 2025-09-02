@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CaveVines;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
@@ -382,6 +383,22 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                         LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
                             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CaveVines.BERRIES, true))
                     )
+            );
+    }
+
+    protected LootTable.Builder createCopperGolemStatueBlock(Block block) {
+        return LootTable.lootTable()
+            .withPool(
+                this.applyExplosionCondition(
+                    block,
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            LootItem.lootTableItem(block)
+                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.CUSTOM_NAME))
+                                .apply(CopyBlockState.copyState(block).copy(CopperGolemStatueBlock.POSE))
+                        )
+                )
             );
     }
 

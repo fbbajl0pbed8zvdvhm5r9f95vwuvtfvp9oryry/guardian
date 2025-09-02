@@ -521,6 +521,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         )
                 )
         );
+        this.add(EntityType.MANNEQUIN, LootTable.lootTable());
         this.add(
             EntityType.MULE,
             LootTable.lootTable()

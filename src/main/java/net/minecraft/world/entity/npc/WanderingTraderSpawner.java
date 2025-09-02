@@ -50,7 +50,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
     }
 
     @Override
-    public void tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
+    public void tick(ServerLevel serverLevel, boolean bl) {
         if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DO_TRADER_SPAWNING)) {
             if (--this.tickDelay <= 0) {
                 this.tickDelay = 1200;
@@ -58,14 +58,12 @@ public class WanderingTraderSpawner implements CustomSpawner {
                 this.serverLevelData.setWanderingTraderSpawnDelay(this.spawnDelay);
                 if (this.spawnDelay <= 0) {
                     this.spawnDelay = 24000;
-                    if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
-                        int i = this.spawnChance;
-                        this.spawnChance = Mth.clamp(this.spawnChance + 25, 25, 75);
-                        this.serverLevelData.setWanderingTraderSpawnChance(this.spawnChance);
-                        if (this.random.nextInt(100) <= i) {
-                            if (this.spawn(serverLevel)) {
-                                this.spawnChance = 25;
-                            }
+                    int i = this.spawnChance;
+                    this.spawnChance = Mth.clamp(this.spawnChance + 25, 25, 75);
+                    this.serverLevelData.setWanderingTraderSpawnChance(this.spawnChance);
+                    if (this.random.nextInt(100) <= i) {
+                        if (this.spawn(serverLevel)) {
+                            this.spawnChance = 25;
                         }
                     }
                 }

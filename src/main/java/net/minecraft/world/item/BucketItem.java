@@ -162,5 +162,9 @@ public class BucketItem extends Item implements DispensibleContainerItem {
         levelAccessor.playSound(livingEntity, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
         levelAccessor.gameEvent(livingEntity, GameEvent.FLUID_PLACE, blockPos);
     }
+
+    public Fluid getContent() {
+        return this.content;
+    }
 }
 

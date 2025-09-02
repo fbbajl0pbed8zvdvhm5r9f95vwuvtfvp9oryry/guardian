@@ -37,7 +37,7 @@ public abstract class AgeableWaterCreature extends AgeableMob {
     protected void handleAirSupply(int i) {
         if (this.isAlive() && !this.isInWater()) {
             this.setAirSupply(i - 1);
-            if (this.getAirSupply() == -20) {
+            if (this.shouldTakeDrowningDamage()) {
                 this.setAirSupply(0);
                 this.hurt(this.damageSources().drown(), 2.0F);
             }

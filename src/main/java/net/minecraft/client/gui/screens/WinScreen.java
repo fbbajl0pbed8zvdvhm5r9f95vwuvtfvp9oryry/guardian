@@ -19,8 +19,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -90,33 +91,33 @@ public class WinScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 265) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.isUp()) {
             this.direction = -1;
-        } else if (i == 341 || i == 345) {
-            this.speedupModifiers.add(i);
-        } else if (i == 32) {
+        } else if (keyEvent.key() == 341 || keyEvent.key() == 345) {
+            this.speedupModifiers.add(keyEvent.key());
+        } else if (keyEvent.key() == 32) {
             this.speedupActive = true;
         }
 
         this.scrollSpeed = this.calculateScrollSpeed();
-        return super.keyPressed(i, j, k);
+        return super.keyPressed(keyEvent);
     }
 
     @Override
-    public boolean keyReleased(int i, int j, int k) {
-        if (i == 265) {
+    public boolean keyReleased(KeyEvent keyEvent) {
+        if (keyEvent.isUp()) {
             this.direction = 1;
         }
 
-        if (i == 32) {
+        if (keyEvent.key() == 32) {
             this.speedupActive = false;
-        } else if (i == 341 || i == 345) {
-            this.speedupModifiers.remove(i);
+        } else if (keyEvent.key() == 341 || keyEvent.key() == 345) {
+            this.speedupModifiers.remove(keyEvent.key());
         }
 
         this.scrollSpeed = this.calculateScrollSpeed();
-        return super.keyReleased(i, j, k);
+        return super.keyReleased(keyEvent);
     }
 
     @Override
@@ -289,8 +290,8 @@ public class WinScreen extends Screen {
         if (this.poem) {
             TextureManager textureManager = Minecraft.getInstance().getTextureManager();
             TextureSetup textureSetup = TextureSetup.doubleTexture(
-                textureManager.getTexture(TheEndPortalRenderer.END_SKY_LOCATION).getTextureView(),
-                textureManager.getTexture(TheEndPortalRenderer.END_PORTAL_LOCATION).getTextureView()
+                textureManager.getTexture(AbstractEndPortalRenderer.END_SKY_LOCATION).getTextureView(),
+                textureManager.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION).getTextureView()
             );
             guiGraphics.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
         } else {

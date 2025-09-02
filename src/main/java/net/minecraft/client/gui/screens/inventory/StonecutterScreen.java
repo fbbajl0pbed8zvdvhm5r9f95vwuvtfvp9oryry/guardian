@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -123,45 +124,45 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
         this.scrolling = false;
         if (this.displayRecipes) {
-            int j = this.leftPos + 52;
-            int k = this.topPos + 14;
-            int l = this.startIndex + 12;
+            int i = this.leftPos + 52;
+            int j = this.topPos + 14;
+            int k = this.startIndex + 12;
 
-            for (int m = this.startIndex; m < l; m++) {
-                int n = m - this.startIndex;
-                double f = d - (j + n % 4 * 16);
-                double g = e - (k + n / 4 * 18);
-                if (f >= 0.0 && g >= 0.0 && f < 16.0 && g < 18.0 && this.menu.clickMenuButton(this.minecraft.player, m)) {
+            for (int l = this.startIndex; l < k; l++) {
+                int m = l - this.startIndex;
+                double d = mouseButtonEvent.x() - (i + m % 4 * 16);
+                double e = mouseButtonEvent.y() - (j + m / 4 * 18);
+                if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && this.menu.clickMenuButton(this.minecraft.player, l)) {
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
-                    this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, m);
+                    this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, l);
                     return true;
                 }
             }
 
-            j = this.leftPos + 119;
-            k = this.topPos + 9;
-            if (d >= j && d < j + 12 && e >= k && e < k + 54) {
+            i = this.leftPos + 119;
+            j = this.topPos + 9;
+            if (mouseButtonEvent.x() >= i && mouseButtonEvent.x() < i + 12 && mouseButtonEvent.y() >= j && mouseButtonEvent.y() < j + 54) {
                 this.scrolling = true;
             }
         }
 
-        return super.mouseClicked(d, e, i, bl);
+        return super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
         if (this.scrolling && this.isScrollBarActive()) {
-            int j = this.topPos + 14;
-            int k = j + 54;
-            this.scrollOffs = ((float)e - j - 7.5F) / (k - j - 15.0F);
+            int i = this.topPos + 14;
+            int j = i + 54;
+            this.scrollOffs = ((float)mouseButtonEvent.y() - i - 7.5F) / (j - i - 15.0F);
             this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
             this.startIndex = (int)(this.scrollOffs * this.getOffscreenRows() + 0.5) * 4;
             return true;
         } else {
-            return super.mouseDragged(d, e, i, f, g);
+            return super.mouseDragged(mouseButtonEvent, d, e);
         }
     }
 

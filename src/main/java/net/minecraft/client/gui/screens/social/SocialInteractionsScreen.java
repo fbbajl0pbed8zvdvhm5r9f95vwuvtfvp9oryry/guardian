@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -246,12 +247,12 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (!this.searchBox.isFocused() && this.minecraft.options.keySocialInteractions.matches(i, j)) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (!this.searchBox.isFocused() && this.minecraft.options.keySocialInteractions.matches(keyEvent)) {
             this.onClose();
             return true;
         } else {
-            return super.keyPressed(i, j, k);
+            return super.keyPressed(keyEvent);
         }
     }
 

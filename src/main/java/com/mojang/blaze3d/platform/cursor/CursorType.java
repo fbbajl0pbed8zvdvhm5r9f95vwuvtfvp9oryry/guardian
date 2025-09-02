@@ -17,7 +17,7 @@ public class CursorType {
     }
 
     public void select(Window window) {
-        GLFW.glfwSetCursor(window.getWindow(), this.handle);
+        GLFW.glfwSetCursor(window.handle(), this.handle);
     }
 
     @Override

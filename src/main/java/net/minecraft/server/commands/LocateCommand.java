@@ -31,6 +31,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 public class LocateCommand {
@@ -105,8 +106,8 @@ public class LocateCommand {
         Registry<Structure> registry = commandSourceStack.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE);
         HolderSet<Structure> holderSet = (HolderSet<Structure>)getHolders(result, registry)
             .orElseThrow(() -> ERROR_STRUCTURE_INVALID.create(result.asPrintable()));
-        BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
         ServerLevel serverLevel = commandSourceStack.getLevel();
+        BlockPos blockPos = getSourceWithinLevelBounds(serverLevel, commandSourceStack.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
         Pair<BlockPos, Holder<Structure>> pair = serverLevel.getChunkSource()
             .getGenerator()
@@ -120,9 +121,10 @@ public class LocateCommand {
     }
 
     private static int locateBiome(CommandSourceStack commandSourceStack, ResourceOrTagArgument.Result<Biome> result) throws CommandSyntaxException {
-        BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        BlockPos blockPos = getSourceWithinLevelBounds(serverLevel, commandSourceStack.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
-        Pair<BlockPos, Holder<Biome>> pair = commandSourceStack.getLevel().findClosestBiome3d(result, blockPos, 6400, 32, 64);
+        Pair<BlockPos, Holder<Biome>> pair = serverLevel.findClosestBiome3d(result, blockPos, 6400, 32, 64);
         stopwatch.stop();
         if (pair == null) {
             throw ERROR_BIOME_NOT_FOUND.create(result.asPrintable());
@@ -132,8 +134,8 @@ public class LocateCommand {
     }
 
     private static int locatePoi(CommandSourceStack commandSourceStack, ResourceOrTagArgument.Result<PoiType> result) throws CommandSyntaxException {
-        BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
         ServerLevel serverLevel = commandSourceStack.getLevel();
+        BlockPos blockPos = getSourceWithinLevelBounds(serverLevel, commandSourceStack.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
         Optional<Pair<Holder<PoiType>, BlockPos>> optional = serverLevel.getPoiManager().findClosestWithType(result, blockPos, 256, PoiManager.Occupancy.ANY);
         stopwatch.stop();
@@ -201,6 +203,11 @@ public class LocateCommand {
         int m = k - i;
         int n = l - j;
         return Mth.sqrt(m * m + n * n);
+    }
+
+    private static BlockPos getSourceWithinLevelBounds(ServerLevel serverLevel, Vec3 vec3) {
+        double d = Mth.clamp(vec3.y(), serverLevel.getMinY(), serverLevel.getMaxY());
+        return BlockPos.containing(vec3.x(), d, vec3.z());
     }
 }
 

@@ -6,7 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.navigation.CommonInputs;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +27,7 @@ public abstract class AbstractButton extends AbstractWidget {
         super(i, j, k, l, component);
     }
 
-    public abstract void onPress();
+    public abstract void onPress(InputWithModifiers inputWithModifiers);
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
@@ -51,17 +53,17 @@ public abstract class AbstractButton extends AbstractWidget {
     }
 
     @Override
-    public void onClick(double d, double e, boolean bl) {
-        this.onPress();
+    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        this.onPress(mouseButtonEvent);
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
+    public boolean keyPressed(KeyEvent keyEvent) {
         if (!this.isActive()) {
             return false;
-        } else if (CommonInputs.selected(i)) {
+        } else if (keyEvent.isSelection()) {
             this.playDownSound(Minecraft.getInstance().getSoundManager());
-            this.onPress();
+            this.onPress(keyEvent);
             return true;
         } else {
             return false;

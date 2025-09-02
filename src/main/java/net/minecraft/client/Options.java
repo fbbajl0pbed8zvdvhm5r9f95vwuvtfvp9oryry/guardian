@@ -44,6 +44,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.InputQuirks;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.MusicManager;
@@ -290,7 +291,7 @@ public class Options {
     private final OptionInstance<Boolean> narratorHotkey = OptionInstance.createBoolean(
         "options.accessibility.narrator_hotkey",
         OptionInstance.cachedConstantTooltip(
-            Minecraft.ON_OSX
+            InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY
                 ? Component.translatable("options.accessibility.narrator_hotkey.mac.tooltip")
                 : Component.translatable("options.accessibility.narrator_hotkey.tooltip")
         ),
@@ -544,43 +545,44 @@ public class Options {
     private final OptionInstance<Boolean> saveChatDrafts = OptionInstance.createBoolean(
         "options.chat.drafts", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_SAVE_DRAFTS), false
     );
-    public final KeyMapping keyUp = new KeyMapping("key.forward", 87, "key.categories.movement");
-    public final KeyMapping keyLeft = new KeyMapping("key.left", 65, "key.categories.movement");
-    public final KeyMapping keyDown = new KeyMapping("key.back", 83, "key.categories.movement");
-    public final KeyMapping keyRight = new KeyMapping("key.right", 68, "key.categories.movement");
-    public final KeyMapping keyJump = new KeyMapping("key.jump", 32, "key.categories.movement");
-    public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, "key.categories.movement", this.toggleCrouch::get);
-    public final KeyMapping keySprint = new ToggleKeyMapping("key.sprint", 341, "key.categories.movement", this.toggleSprint::get);
-    public final KeyMapping keyInventory = new KeyMapping("key.inventory", 69, "key.categories.inventory");
-    public final KeyMapping keySwapOffhand = new KeyMapping("key.swapOffhand", 70, "key.categories.inventory");
-    public final KeyMapping keyDrop = new KeyMapping("key.drop", 81, "key.categories.inventory");
-    public final KeyMapping keyUse = new ToggleKeyMapping("key.use", InputConstants.Type.MOUSE, 1, "key.categories.gameplay", this.toggleUse::get);
-    public final KeyMapping keyAttack = new ToggleKeyMapping("key.attack", InputConstants.Type.MOUSE, 0, "key.categories.gameplay", this.toggleAttack::get);
-    public final KeyMapping keyPickItem = new KeyMapping("key.pickItem", InputConstants.Type.MOUSE, 2, "key.categories.gameplay");
-    public final KeyMapping keyChat = new KeyMapping("key.chat", 84, "key.categories.multiplayer");
-    public final KeyMapping keyPlayerList = new KeyMapping("key.playerlist", 258, "key.categories.multiplayer");
-    public final KeyMapping keyCommand = new KeyMapping("key.command", 47, "key.categories.multiplayer");
-    public final KeyMapping keySocialInteractions = new KeyMapping("key.socialInteractions", 80, "key.categories.multiplayer");
-    public final KeyMapping keyScreenshot = new KeyMapping("key.screenshot", 291, "key.categories.misc");
-    public final KeyMapping keyTogglePerspective = new KeyMapping("key.togglePerspective", 294, "key.categories.misc");
-    public final KeyMapping keySmoothCamera = new KeyMapping("key.smoothCamera", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
-    public final KeyMapping keyFullscreen = new KeyMapping("key.fullscreen", 300, "key.categories.misc");
-    public final KeyMapping keySpectatorOutlines = new KeyMapping("key.spectatorOutlines", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
-    public final KeyMapping keyAdvancements = new KeyMapping("key.advancements", 76, "key.categories.misc");
-    public final KeyMapping keyQuickActions = new KeyMapping("key.quickActions", 71, "key.categories.misc");
+    public final KeyMapping keyUp = new KeyMapping("key.forward", 87, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyLeft = new KeyMapping("key.left", 65, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyDown = new KeyMapping("key.back", 83, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyRight = new KeyMapping("key.right", 68, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyJump = new KeyMapping("key.jump", 32, KeyMapping.Category.MOVEMENT);
+    public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, KeyMapping.Category.MOVEMENT, this.toggleCrouch::get);
+    public final KeyMapping keySprint = new ToggleKeyMapping("key.sprint", 341, KeyMapping.Category.MOVEMENT, this.toggleSprint::get);
+    public final KeyMapping keyInventory = new KeyMapping("key.inventory", 69, KeyMapping.Category.INVENTORY);
+    public final KeyMapping keySwapOffhand = new KeyMapping("key.swapOffhand", 70, KeyMapping.Category.INVENTORY);
+    public final KeyMapping keyDrop = new KeyMapping("key.drop", 81, KeyMapping.Category.INVENTORY);
+    public final KeyMapping keyUse = new ToggleKeyMapping("key.use", InputConstants.Type.MOUSE, 1, KeyMapping.Category.GAMEPLAY, this.toggleUse::get);
+    public final KeyMapping keyAttack = new ToggleKeyMapping("key.attack", InputConstants.Type.MOUSE, 0, KeyMapping.Category.GAMEPLAY, this.toggleAttack::get);
+    public final KeyMapping keyPickItem = new KeyMapping("key.pickItem", InputConstants.Type.MOUSE, 2, KeyMapping.Category.GAMEPLAY);
+    public final KeyMapping keyChat = new KeyMapping("key.chat", 84, KeyMapping.Category.MULTIPLAYER);
+    public final KeyMapping keyPlayerList = new KeyMapping("key.playerlist", 258, KeyMapping.Category.MULTIPLAYER);
+    public final KeyMapping keyCommand = new KeyMapping("key.command", 47, KeyMapping.Category.MULTIPLAYER);
+    public final KeyMapping keySocialInteractions = new KeyMapping("key.socialInteractions", 80, KeyMapping.Category.MULTIPLAYER);
+    public final KeyMapping keyScreenshot = new KeyMapping("key.screenshot", 291, KeyMapping.Category.MISC);
+    public final KeyMapping keyTogglePerspective = new KeyMapping("key.togglePerspective", 294, KeyMapping.Category.MISC);
+    public final KeyMapping keySmoothCamera = new KeyMapping("key.smoothCamera", InputConstants.UNKNOWN.getValue(), KeyMapping.Category.MISC);
+    public final KeyMapping keyFullscreen = new KeyMapping("key.fullscreen", 300, KeyMapping.Category.MISC);
+    public final KeyMapping keyAdvancements = new KeyMapping("key.advancements", 76, KeyMapping.Category.MISC);
+    public final KeyMapping keyQuickActions = new KeyMapping("key.quickActions", 71, KeyMapping.Category.MISC);
     public final KeyMapping[] keyHotbarSlots = new KeyMapping[]{
-        new KeyMapping("key.hotbar.1", 49, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.2", 50, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.3", 51, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.4", 52, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.5", 53, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.6", 54, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.7", 55, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.8", 56, "key.categories.inventory"),
-        new KeyMapping("key.hotbar.9", 57, "key.categories.inventory")
+        new KeyMapping("key.hotbar.1", 49, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.2", 50, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.3", 51, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.4", 52, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.5", 53, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.6", 54, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.7", 55, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.8", 56, KeyMapping.Category.INVENTORY),
+        new KeyMapping("key.hotbar.9", 57, KeyMapping.Category.INVENTORY)
     };
-    public final KeyMapping keySaveHotbarActivator = new KeyMapping("key.saveToolbarActivator", 67, "key.categories.creative");
-    public final KeyMapping keyLoadHotbarActivator = new KeyMapping("key.loadToolbarActivator", 88, "key.categories.creative");
+    public final KeyMapping keySaveHotbarActivator = new KeyMapping("key.saveToolbarActivator", 67, KeyMapping.Category.CREATIVE);
+    public final KeyMapping keyLoadHotbarActivator = new KeyMapping("key.loadToolbarActivator", 88, KeyMapping.Category.CREATIVE);
+    public final KeyMapping keySpectatorOutlines = new KeyMapping("key.spectatorOutlines", InputConstants.UNKNOWN.getValue(), KeyMapping.Category.SPECTATOR);
+    public final KeyMapping keySpectatorHotbar = new KeyMapping("key.spectatorHotbar", InputConstants.Type.MOUSE, 2, KeyMapping.Category.SPECTATOR);
     public final KeyMapping[] keyMappings = ArrayUtils.addAll(
         new KeyMapping[]{
             this.keyAttack,
@@ -604,6 +606,7 @@ public class Options {
             this.keySmoothCamera,
             this.keyFullscreen,
             this.keySpectatorOutlines,
+            this.keySpectatorHotbar,
             this.keySwapOffhand,
             this.keySaveHotbarActivator,
             this.keyLoadHotbarActivator,

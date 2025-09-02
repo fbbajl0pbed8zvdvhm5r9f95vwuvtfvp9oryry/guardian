@@ -9,9 +9,10 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
@@ -113,24 +114,24 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             }
 
             @Override
-            public boolean keyPressed(int i, int j, int k) {
-                if (CommonInputs.selected(i)) {
+            public boolean keyPressed(KeyEvent keyEvent) {
+                if (keyEvent.isSelection()) {
                     this.select();
                     LanguageSelectScreen.this.onDone();
                     return true;
                 } else {
-                    return super.keyPressed(i, j, k);
+                    return super.keyPressed(keyEvent);
                 }
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i, boolean bl) {
+            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
                 this.select();
                 if (bl) {
                     LanguageSelectScreen.this.onDone();
                 }
 
-                return super.mouseClicked(d, e, i, bl);
+                return super.mouseClicked(mouseButtonEvent, bl);
             }
 
             private void select() {

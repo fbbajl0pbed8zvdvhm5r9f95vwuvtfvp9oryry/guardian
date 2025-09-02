@@ -13,15 +13,14 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -33,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher implements ResourceManagerReloadListener {
-    private Map<BlockEntityType<?>, BlockEntityRenderer<?>> renderers = ImmutableMap.of();
+    private Map<BlockEntityType<?>, BlockEntityRenderer<?, ?>> renderers = ImmutableMap.of();
     private final Font font;
     private final Supplier<EntityModelSet> entityModelSet;
     public Level level;
@@ -67,8 +66,13 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     }
 
     @Nullable
-    public <E extends BlockEntity> BlockEntityRenderer<E> getRenderer(E blockEntity) {
-        return (BlockEntityRenderer<E>)this.renderers.get(blockEntity.getType());
+    public <E extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRenderer<E, S> getRenderer(E blockEntity) {
+        return (BlockEntityRenderer<E, S>)this.renderers.get(blockEntity.getType());
+    }
+
+    @Nullable
+    public <E extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRenderer<E, S> getRenderer(S blockEntityRenderState) {
+        return (BlockEntityRenderer<E, S>)this.renderers.get(blockEntityRenderState.blockEntityType);
     }
 
     public void prepare(Level level, Camera camera, HitResult hitResult) {
@@ -80,25 +84,39 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         this.cameraHitResult = hitResult;
     }
 
-    public <E extends BlockEntity> void submit(
-        E blockEntity, float f, PoseStack poseStack, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay, SubmitNodeCollector submitNodeCollector
+    @Nullable
+    public <E extends BlockEntity, S extends BlockEntityRenderState> S tryExtractRenderState(
+        E blockEntity, float f, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockEntityRenderer<E> blockEntityRenderer = this.getRenderer(blockEntity);
+        BlockEntityRenderer<E, S> blockEntityRenderer = this.getRenderer(blockEntity);
+        if (blockEntityRenderer == null) {
+            return null;
+        }
+
+        if (!blockEntity.hasLevel() || !blockEntity.getType().isValid(blockEntity.getBlockState())) {
+            return null;
+        }
+
+        if (!blockEntityRenderer.shouldRender(blockEntity, this.camera.getPosition())) {
+            return null;
+        }
+
+        Vec3 vec3 = this.camera.getPosition();
+        S blockEntityRenderState = blockEntityRenderer.createRenderState();
+        blockEntityRenderer.extractRenderState(blockEntity, blockEntityRenderState, f, vec3, crumblingOverlay);
+        return blockEntityRenderState;
+    }
+
+    public <S extends BlockEntityRenderState> void submit(S blockEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        BlockEntityRenderer<?, S> blockEntityRenderer = this.getRenderer(blockEntityRenderState);
         if (blockEntityRenderer != null) {
-            if (blockEntity.hasLevel() && blockEntity.getType().isValid(blockEntity.getBlockState())) {
-                if (blockEntityRenderer.shouldRender(blockEntity, this.camera.getPosition())) {
-                    try {
-                        Vec3 vec3 = this.camera.getPosition();
-                        Level level = blockEntity.getLevel();
-                        int i = level != null ? LevelRenderer.getLightColor(level, blockEntity.getBlockPos()) : 15728880;
-                        blockEntityRenderer.submit(blockEntity, f, poseStack, i, OverlayTexture.NO_OVERLAY, vec3, crumblingOverlay, submitNodeCollector);
-                    } catch (Throwable throwable) {
-                        CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Block Entity");
-                        CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");
-                        blockEntity.fillCrashReportCategory(crashReportCategory);
-                        throw new ReportedException(crashReport);
-                    }
-                }
+            try {
+                blockEntityRenderer.submit(blockEntityRenderState, poseStack, submitNodeCollector);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Block Entity");
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");
+                blockEntityRenderState.fillCrashReportCategory(crashReportCategory);
+                throw new ReportedException(crashReport);
             }
         }
     }
