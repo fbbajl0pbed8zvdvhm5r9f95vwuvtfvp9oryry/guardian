@@ -140,16 +140,62 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         int l,
         @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        this.wasUsed = true;
-        SubmitNodeStorage.ModelSubmit<S> modelSubmit = new SubmitNodeStorage.ModelSubmit<>(
-            poseStack.last().copy(), model, object, i, j, k, textureAtlasSprite, l, crumblingOverlay
-        );
-        if (renderType.pipeline().getBlendFunction().isEmpty()) {
-            this.opaqueModelSubmits.computeIfAbsent(renderType, renderTypex -> new ArrayList<>()).add(modelSubmit);
-        } else {
-            Vector3f vector3f = poseStack.last().pose().transformPosition(new Vector3f());
-            this.translucentModelSubmits.add(new SubmitNodeStorage.TranslucentModelSubmit<>(modelSubmit, renderType, vector3f));
-        }
+        // $VF: Couldn't be decompiled
+        // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+        //
+        // Bytecode:
+        // 00: aload 0
+        // 01: bipush 1
+        // 02: putfield net/minecraft/client/renderer/SubmitNodeCollection.wasUsed Z
+        // 05: new net/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit
+        // 08: dup
+        // 09: aload 3
+        // 0a: invokevirtual com/mojang/blaze3d/vertex/PoseStack.last ()Lcom/mojang/blaze3d/vertex/PoseStack$Pose;
+        // 0d: invokevirtual com/mojang/blaze3d/vertex/PoseStack$Pose.copy ()Lcom/mojang/blaze3d/vertex/PoseStack$Pose;
+        // 10: aload 1
+        // 11: aload 2
+        // 12: iload 5
+        // 14: iload 6
+        // 16: iload 7
+        // 18: aload 8
+        // 1a: iload 9
+        // 1c: aload 10
+        // 1e: invokespecial net/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit.<init> (Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/model/Model;Ljava/lang/Object;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V
+        // 21: astore 11
+        // 23: aload 4
+        // 25: invokevirtual net/minecraft/client/renderer/RenderType.pipeline ()Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+        // 28: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline.getBlendFunction ()Ljava/util/Optional;
+        // 2b: invokevirtual java/util/Optional.isEmpty ()Z
+        // 2e: ifeq 4f
+        // 31: aload 0
+        // 32: getfield net/minecraft/client/renderer/SubmitNodeCollection.opaqueModelSubmits Ljava/util/Map;
+        // 35: aload 4
+        // 37: invokedynamic apply ()Ljava/util/function/Function; bsm=java/lang/invoke/LambdaMetafactory.metafactory (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite; args=[ (Ljava/lang/Object;)Ljava/lang/Object;, net/minecraft/client/renderer/SubmitNodeCollection.lambda$submitModel$0 (Lnet/minecraft/client/renderer/RenderType;)Ljava/util/List;, (Lnet/minecraft/client/renderer/RenderType;)Ljava/util/List; ]
+        // 3c: invokeinterface java/util/Map.computeIfAbsent (Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object; 3
+        // 41: checkcast java/util/List
+        // 44: aload 11
+        // 46: invokeinterface java/util/List.add (Ljava/lang/Object;)Z 2
+        // 4b: pop
+        // 4c: goto 79
+        // 4f: aload 3
+        // 50: invokevirtual com/mojang/blaze3d/vertex/PoseStack.last ()Lcom/mojang/blaze3d/vertex/PoseStack$Pose;
+        // 53: invokevirtual com/mojang/blaze3d/vertex/PoseStack$Pose.pose ()Lorg/joml/Matrix4f;
+        // 56: new org/joml/Vector3f
+        // 59: dup
+        // 5a: invokespecial org/joml/Vector3f.<init> ()V
+        // 5d: invokevirtual org/joml/Matrix4f.transformPosition (Lorg/joml/Vector3f;)Lorg/joml/Vector3f;
+        // 60: astore 12
+        // 62: aload 0
+        // 63: getfield net/minecraft/client/renderer/SubmitNodeCollection.translucentModelSubmits Ljava/util/List;
+        // 66: new net/minecraft/client/renderer/SubmitNodeStorage$TranslucentModelSubmit
+        // 69: dup
+        // 6a: aload 11
+        // 6c: aload 4
+        // 6e: aload 12
+        // 70: invokespecial net/minecraft/client/renderer/SubmitNodeStorage$TranslucentModelSubmit.<init> (Lnet/minecraft/client/renderer/SubmitNodeStorage$ModelSubmit;Lnet/minecraft/client/renderer/RenderType;Lorg/joml/Vector3f;)V
+        // 73: invokeinterface java/util/List.add (Ljava/lang/Object;)Z 2
+        // 78: pop
+        // 79: return
     }
 
     @Override

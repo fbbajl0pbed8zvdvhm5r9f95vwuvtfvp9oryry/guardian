@@ -18,7 +18,6 @@ import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
@@ -96,7 +95,9 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
 
     public <T extends Entity> EntityRenderer<? super T, ?> getRenderer(T entity) {
         return switch (entity) {
-            case LocalPlayer localPlayer -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.playerRenderers, (T)localPlayer);
+            case AbstractClientPlayer abstractClientPlayer -> this.getAvatarRenderer(
+                (Map<PlayerModelType, AvatarRenderer<T>>)this.playerRenderers, (T)abstractClientPlayer
+            );
             case ClientMannequin clientMannequin -> this.getAvatarRenderer((Map<PlayerModelType, AvatarRenderer<T>>)this.mannequinRenderers, (T)clientMannequin);
             default -> (EntityRenderer)this.renderers.get(entity.getType());
         };
