@@ -73,7 +73,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
         }
 
         chestRenderState.open = neighborCombineResult.apply(ChestBlock.opennessCombiner(blockEntity)).get(f);
-        if (blockState.getValue(ChestBlock.TYPE) == ChestType.SINGLE) {
+        if (chestRenderState.type != ChestType.SINGLE) {
             chestRenderState.lightCoords = neighborCombineResult.apply(new BrightnessCombiner<>()).applyAsInt(chestRenderState.lightCoords);
         }
     }
