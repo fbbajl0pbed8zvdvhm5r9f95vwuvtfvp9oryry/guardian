@@ -7,13 +7,13 @@ import net.minecraft.core.particles.ScalableParticleOptionsBase;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class DustParticleBase<T extends ScalableParticleOptionsBase> extends TextureSheetParticle {
+public class DustParticleBase<T extends ScalableParticleOptionsBase> extends SingleQuadParticle {
     private final SpriteSet sprites;
 
     protected DustParticleBase(
         ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, T scalableParticleOptionsBase, SpriteSet spriteSet
     ) {
-        super(clientLevel, d, e, f, g, h, i);
+        super(clientLevel, d, e, f, g, h, i, spriteSet.first());
         this.friction = 0.96F;
         this.speedUpWhenYMotionIsBlocked = true;
         this.sprites = spriteSet;
@@ -31,8 +31,8 @@ public class DustParticleBase<T extends ScalableParticleOptionsBase> extends Tex
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override

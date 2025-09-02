@@ -125,15 +125,7 @@ public class ItemFrame extends HangingEntity {
         }
 
         BlockState blockState = this.level().getBlockState(this.pos.relative(this.getDirection().getOpposite()));
-        return blockState.isSolid() || this.getDirection().getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
-            ? this.level()
-                .getEntities(
-                    this,
-                    this.getBoundingBox(),
-                    HANGING_ENTITY.and(entity -> !(entity instanceof ItemFrame itemFrame && itemFrame.getDirection() != this.getDirection()))
-                )
-                .isEmpty()
-            : false;
+        return blockState.isSolid() || this.getDirection().getAxis().isHorizontal() && DiodeBlock.isDiode(blockState) ? this.canCoexist(true) : false;
     }
 
     @Override

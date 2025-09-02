@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -174,48 +175,48 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
         this.scrolling = false;
         if (this.displayPatterns) {
-            int j = this.leftPos + 60;
-            int k = this.topPos + 13;
+            int i = this.leftPos + 60;
+            int j = this.topPos + 13;
 
-            for (int l = 0; l < 4; l++) {
-                for (int m = 0; m < 4; m++) {
-                    double f = d - (j + m * 14);
-                    double g = e - (k + l * 14);
-                    int n = l + this.startRow;
-                    int o = n * 4 + m;
-                    if (f >= 0.0 && g >= 0.0 && f < 14.0 && g < 14.0 && this.menu.clickMenuButton(this.minecraft.player, o)) {
+            for (int k = 0; k < 4; k++) {
+                for (int l = 0; l < 4; l++) {
+                    double d = mouseButtonEvent.x() - (i + l * 14);
+                    double e = mouseButtonEvent.y() - (j + k * 14);
+                    int m = k + this.startRow;
+                    int n = m * 4 + l;
+                    if (d >= 0.0 && e >= 0.0 && d < 14.0 && e < 14.0 && this.menu.clickMenuButton(this.minecraft.player, n)) {
                         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_LOOM_SELECT_PATTERN, 1.0F));
-                        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, o);
+                        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, n);
                         return true;
                     }
                 }
             }
 
-            j = this.leftPos + 119;
-            k = this.topPos + 9;
-            if (d >= j && d < j + 12 && e >= k && e < k + 56) {
+            i = this.leftPos + 119;
+            j = this.topPos + 9;
+            if (mouseButtonEvent.x() >= i && mouseButtonEvent.x() < i + 12 && mouseButtonEvent.y() >= j && mouseButtonEvent.y() < j + 56) {
                 this.scrolling = true;
             }
         }
 
-        return super.mouseClicked(d, e, i, bl);
+        return super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        int j = this.totalRowCount() - 4;
-        if (this.scrolling && this.displayPatterns && j > 0) {
-            int k = this.topPos + 13;
-            int l = k + 56;
-            this.scrollOffs = ((float)e - k - 7.5F) / (l - k - 15.0F);
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        int i = this.totalRowCount() - 4;
+        if (this.scrolling && this.displayPatterns && i > 0) {
+            int j = this.topPos + 13;
+            int k = j + 56;
+            this.scrollOffs = ((float)mouseButtonEvent.y() - j - 7.5F) / (k - j - 15.0F);
             this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
-            this.startRow = Math.max((int)(this.scrollOffs * j + 0.5), 0);
+            this.startRow = Math.max((int)(this.scrollOffs * i + 0.5), 0);
             return true;
         } else {
-            return super.mouseDragged(d, e, i, f, g);
+            return super.mouseDragged(mouseButtonEvent, d, e);
         }
     }
 
@@ -236,7 +237,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     }
 
     @Override
-    protected boolean hasClickedOutside(double d, double e, int i, int j, int k) {
+    protected boolean hasClickedOutside(double d, double e, int i, int j) {
         return d < i || e < j || d >= i + this.imageWidth || e >= j + this.imageHeight;
     }
 

@@ -99,7 +99,7 @@ public record PlayerPredicate(
 
             if (!this.advancements.isEmpty()) {
                 PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-                ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+                ServerAdvancementManager serverAdvancementManager = serverPlayer.level().getServer().getAdvancements();
 
                 for (java.util.Map.Entry<ResourceLocation, PlayerPredicate.AdvancementPredicate> entry2 : this.advancements.entrySet()) {
                     AdvancementHolder advancementHolder = serverAdvancementManager.get(entry2.getKey());

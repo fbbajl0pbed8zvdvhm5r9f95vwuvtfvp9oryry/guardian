@@ -10,6 +10,8 @@ import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -129,21 +131,17 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (this.commandSuggestions.keyPressed(i, j, k)) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (this.commandSuggestions.keyPressed(keyEvent)) {
             return true;
-        }
-
-        if (super.keyPressed(i, j, k)) {
+        } else if (super.keyPressed(keyEvent)) {
             return true;
-        }
-
-        if (i != 257 && i != 335) {
+        } else if (keyEvent.isConfirmation()) {
+            this.onDone();
+            return true;
+        } else {
             return false;
         }
-
-        this.onDone();
-        return true;
     }
 
     @Override
@@ -152,8 +150,8 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        return this.commandSuggestions.mouseClicked(d, e, i) ? true : super.mouseClicked(d, e, i, bl);
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        return this.commandSuggestions.mouseClicked(mouseButtonEvent) ? true : super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override

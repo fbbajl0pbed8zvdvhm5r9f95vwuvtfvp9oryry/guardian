@@ -67,7 +67,7 @@ public class WorldBorderCommand {
                                                 commandContext.getSource(),
                                                 commandContext.getSource().getLevel().getWorldBorder().getSize()
                                                     + DoubleArgumentType.getDouble(commandContext, "distance"),
-                                                commandContext.getSource().getLevel().getWorldBorder().getLerpRemainingTime()
+                                                commandContext.getSource().getLevel().getWorldBorder().getLerpTime()
                                                     + IntegerArgumentType.getInteger(commandContext, "time") * 1000L
                                             )
                                         )
@@ -151,18 +151,18 @@ public class WorldBorderCommand {
     }
 
     private static int setDamageBuffer(CommandSourceStack commandSourceStack, float f) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getServer().overworld().getWorldBorder();
-        if (worldBorder.getDamageSafeZone() == f) {
+        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
+        if (worldBorder.getSafeZone() == f) {
             throw ERROR_SAME_DAMAGE_BUFFER.create();
         }
 
-        worldBorder.setDamageSafeZone(f);
+        worldBorder.setSafeZone(f);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", f)), true);
         return (int)f;
     }
 
     private static int setDamageAmount(CommandSourceStack commandSourceStack, float f) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getServer().overworld().getWorldBorder();
+        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
         if (worldBorder.getDamagePerBlock() == f) {
             throw ERROR_SAME_DAMAGE_AMOUNT.create();
         }
@@ -173,7 +173,7 @@ public class WorldBorderCommand {
     }
 
     private static int setWarningTime(CommandSourceStack commandSourceStack, int i) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getServer().overworld().getWorldBorder();
+        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
         if (worldBorder.getWarningTime() == i) {
             throw ERROR_SAME_WARNING_TIME.create();
         }
@@ -184,7 +184,7 @@ public class WorldBorderCommand {
     }
 
     private static int setWarningDistance(CommandSourceStack commandSourceStack, int i) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getServer().overworld().getWorldBorder();
+        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
         if (worldBorder.getWarningBlocks() == i) {
             throw ERROR_SAME_WARNING_DISTANCE.create();
         }
@@ -195,13 +195,13 @@ public class WorldBorderCommand {
     }
 
     private static int getSize(CommandSourceStack commandSourceStack) {
-        double d = commandSourceStack.getServer().overworld().getWorldBorder().getSize();
+        double d = commandSourceStack.getLevel().getWorldBorder().getSize();
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", d)), false);
         return Mth.floor(d + 0.5);
     }
 
     private static int setCenter(CommandSourceStack commandSourceStack, Vec2 vec2) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getServer().overworld().getWorldBorder();
+        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
         if (worldBorder.getCenterX() == vec2.x && worldBorder.getCenterZ() == vec2.y) {
             throw ERROR_SAME_CENTER.create();
         } else if (!(Math.abs(vec2.x) > 2.9999984E7) && !(Math.abs(vec2.y) > 2.9999984E7)) {
@@ -219,7 +219,7 @@ public class WorldBorderCommand {
     }
 
     private static int setSize(CommandSourceStack commandSourceStack, double d, long l) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getServer().overworld().getWorldBorder();
+        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
         double e = worldBorder.getSize();
         if (e == d) {
             throw ERROR_SAME_SIZE.create();

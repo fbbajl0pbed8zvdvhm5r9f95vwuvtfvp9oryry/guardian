@@ -3,14 +3,16 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class WaterDropParticle extends TextureSheetParticle {
-    protected WaterDropParticle(ClientLevel clientLevel, double d, double e, double f) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+public class WaterDropParticle extends SingleQuadParticle {
+    protected WaterDropParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.xd *= 0.3F;
         this.yd = Math.random() * 0.2F + 0.1F;
         this.zd *= 0.3F;
@@ -20,8 +22,8 @@ public class WaterDropParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -69,11 +71,17 @@ public class WaterDropParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            WaterDropParticle waterDropParticle = new WaterDropParticle(clientLevel, d, e, f);
-            waterDropParticle.pickSprite(this.sprite);
-            return waterDropParticle;
+            return new WaterDropParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
         }
     }
 }

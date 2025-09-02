@@ -16,20 +16,22 @@ public class TradeWithPlayerGoal extends Goal {
     public boolean canUse() {
         if (!this.mob.isAlive()) {
             return false;
-        } else if (this.mob.isInWater()) {
-            return false;
-        } else if (!this.mob.onGround()) {
-            return false;
-        } else if (this.mob.hurtMarked) {
-            return false;
-        } else {
-            Player player = this.mob.getTradingPlayer();
-            if (player == null) {
-                return false;
-            } else {
-                return this.mob.distanceToSqr(player) > 16.0 ? false : player.containerMenu != null;
-            }
         }
+
+        if (this.mob.isInWater()) {
+            return false;
+        }
+
+        if (!this.mob.onGround()) {
+            return false;
+        }
+
+        if (this.mob.hurtMarked) {
+            return false;
+        }
+
+        Player player = this.mob.getTradingPlayer();
+        return player == null ? false : !(this.mob.distanceToSqr(player) > 16.0);
     }
 
     @Override

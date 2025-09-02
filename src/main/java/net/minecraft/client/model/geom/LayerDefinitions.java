@@ -324,9 +324,9 @@ public class LayerDefinitions {
         builder.put(ModelLayers.HORSE_BABY_SADDLE, layerDefinition7.apply(meshTransformer3));
         MeshTransformer meshTransformer4 = MeshTransformer.scaling(1.0625F);
         builder.put(ModelLayers.HUSK, layerDefinition.apply(meshTransformer4));
-        ModelLayers.HUSK_ARMOR.putFrom(armorModelSet, builder);
+        ModelLayers.HUSK_ARMOR.putFrom(armorModelSet.map(layerDefinitionx -> layerDefinitionx.apply(meshTransformer4)), builder);
         builder.put(ModelLayers.HUSK_BABY, layerDefinition.apply(HumanoidModel.BABY_TRANSFORMER).apply(meshTransformer4));
-        ModelLayers.HUSK_BABY_ARMOR.putFrom(armorModelSet2, builder);
+        ModelLayers.HUSK_BABY_ARMOR.putFrom(armorModelSet2.map(layerDefinitionx -> layerDefinitionx.apply(meshTransformer4)), builder);
         builder.put(ModelLayers.ILLUSIONER, layerDefinition8);
         builder.put(ModelLayers.IRON_GOLEM, IronGolemModel.createBodyLayer());
         builder.put(ModelLayers.LEASH_KNOT, LeashKnotModel.createBodyLayer());

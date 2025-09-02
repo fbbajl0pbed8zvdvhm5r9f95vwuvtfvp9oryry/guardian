@@ -19,7 +19,7 @@ public class PatrolSpawner implements CustomSpawner {
     private int nextTick;
 
     @Override
-    public void tick(ServerLevel serverLevel, boolean bl, boolean bl2) {
+    public void tick(ServerLevel serverLevel, boolean bl) {
         if (bl) {
             if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)) {
                 RandomSource randomSource = serverLevel.random;

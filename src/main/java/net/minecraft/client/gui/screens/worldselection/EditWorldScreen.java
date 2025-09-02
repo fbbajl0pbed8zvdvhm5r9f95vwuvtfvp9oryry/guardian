@@ -21,9 +21,9 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.network.chat.CommonComponents;
@@ -131,13 +131,13 @@ public class EditWorldScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (this.nameEdit.isFocused() && CommonInputs.confirm(i)) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (this.nameEdit.isFocused() && keyEvent.isConfirmation()) {
             this.onRename(this.nameEdit.getValue());
             this.onClose();
             return true;
         } else {
-            return super.keyPressed(i, j, k);
+            return super.keyPressed(keyEvent);
         }
     }
 

@@ -24,6 +24,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -201,11 +202,12 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         }
     }
 
-    public boolean keyPressed(int i) {
-        if (Screen.hasControlDown()) {
-            int j = this.getNextTabIndex(i);
-            if (j != -1) {
-                this.selectTab(Mth.clamp(j, 0, this.tabs.size() - 1), true);
+    @Override
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.hasControlDown()) {
+            int i = this.getNextTabIndex(keyEvent);
+            if (i != -1) {
+                this.selectTab(Mth.clamp(i, 0, this.tabs.size() - 1), true);
                 return true;
             }
         }
@@ -213,17 +215,18 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         return false;
     }
 
-    private int getNextTabIndex(int i) {
-        return this.getNextTabIndex(this.currentTabIndex(), i);
+    private int getNextTabIndex(KeyEvent keyEvent) {
+        return this.getNextTabIndex(this.currentTabIndex(), keyEvent);
     }
 
-    private int getNextTabIndex(int i, int j) {
-        if (j >= 49 && j <= 57) {
-            return j - 49;
-        } else if (j == 258 && i != -1) {
-            int k = Screen.hasShiftDown() ? i - 1 : i + 1;
+    private int getNextTabIndex(int i, KeyEvent keyEvent) {
+        int j = keyEvent.getDigit();
+        if (j != -1) {
+            return Math.floorMod(j - 1, 10);
+        } else if (keyEvent.isCycleFocus() && i != -1) {
+            int k = keyEvent.hasShiftDown() ? i - 1 : i + 1;
             int l = Math.floorMod(k, this.tabs.size());
-            return this.tabButtons.get(l).active ? l : this.getNextTabIndex(l, j);
+            return this.tabButtons.get(l).active ? l : this.getNextTabIndex(l, keyEvent);
         } else {
             return -1;
         }

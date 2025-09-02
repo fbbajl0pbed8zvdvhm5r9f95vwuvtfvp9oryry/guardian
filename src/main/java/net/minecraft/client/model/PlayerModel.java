@@ -13,12 +13,12 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
-public class PlayerModel extends HumanoidModel<PlayerRenderState> {
+public class PlayerModel extends HumanoidModel<AvatarRenderState> {
     protected static final String LEFT_SLEEVE = "left_sleeve";
     protected static final String RIGHT_SLEEVE = "right_sleeve";
     protected static final String LEFT_PANTS = "left_pants";
@@ -122,20 +122,20 @@ public class PlayerModel extends HumanoidModel<PlayerRenderState> {
         });
     }
 
-    public void setupAnim(PlayerRenderState playerRenderState) {
-        boolean bl = !playerRenderState.isSpectator;
+    public void setupAnim(AvatarRenderState avatarRenderState) {
+        boolean bl = !avatarRenderState.isSpectator;
         this.body.visible = bl;
         this.rightArm.visible = bl;
         this.leftArm.visible = bl;
         this.rightLeg.visible = bl;
         this.leftLeg.visible = bl;
-        this.hat.visible = playerRenderState.showHat;
-        this.jacket.visible = playerRenderState.showJacket;
-        this.leftPants.visible = playerRenderState.showLeftPants;
-        this.rightPants.visible = playerRenderState.showRightPants;
-        this.leftSleeve.visible = playerRenderState.showLeftSleeve;
-        this.rightSleeve.visible = playerRenderState.showRightSleeve;
-        super.setupAnim(playerRenderState);
+        this.hat.visible = avatarRenderState.showHat;
+        this.jacket.visible = avatarRenderState.showJacket;
+        this.leftPants.visible = avatarRenderState.showLeftPants;
+        this.rightPants.visible = avatarRenderState.showRightPants;
+        this.leftSleeve.visible = avatarRenderState.showLeftSleeve;
+        this.rightSleeve.visible = avatarRenderState.showRightSleeve;
+        super.setupAnim(avatarRenderState);
     }
 
     @Override
@@ -148,7 +148,7 @@ public class PlayerModel extends HumanoidModel<PlayerRenderState> {
         this.jacket.visible = bl;
     }
 
-    public void translateToHand(PlayerRenderState playerRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(AvatarRenderState avatarRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
         this.root().translateAndRotate(poseStack);
         ModelPart modelPart = this.getArm(humanoidArm);
         if (this.slim) {

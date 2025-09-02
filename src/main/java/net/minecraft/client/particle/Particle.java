@@ -1,17 +1,13 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleGroup;
+import net.minecraft.core.particles.ParticleLimit;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -43,12 +39,6 @@ public abstract class Particle {
     protected int age;
     protected int lifetime;
     protected float gravity;
-    protected float rCol = 1.0F;
-    protected float gCol = 1.0F;
-    protected float bCol = 1.0F;
-    protected float alpha = 1.0F;
-    protected float roll;
-    protected float oRoll;
     protected float friction = 0.98F;
     protected boolean speedUpWhenYMotionIsBlocked = false;
 
@@ -92,16 +82,6 @@ public abstract class Particle {
         return this;
     }
 
-    public void setColor(float f, float g, float h) {
-        this.rCol = f;
-        this.gCol = g;
-        this.bCol = h;
-    }
-
-    protected void setAlpha(float f) {
-        this.alpha = f;
-    }
-
     public void setLifetime(int i) {
         this.lifetime = i;
     }
@@ -134,32 +114,11 @@ public abstract class Particle {
         }
     }
 
-    public abstract void render(VertexConsumer vertexConsumer, Camera camera, float f);
-
-    public void renderCustom(PoseStack poseStack, MultiBufferSource multiBufferSource, Camera camera, float f) {
-    }
-
-    public abstract ParticleRenderType getRenderType();
+    public abstract ParticleRenderType getGroup();
 
     @Override
     public String toString() {
-        return this.getClass().getSimpleName()
-            + ", Pos ("
-            + this.x
-            + ","
-            + this.y
-            + ","
-            + this.z
-            + "), RGBA ("
-            + this.rCol
-            + ","
-            + this.gCol
-            + ","
-            + this.bCol
-            + ","
-            + this.alpha
-            + "), Age "
-            + this.age;
+        return this.getClass().getSimpleName() + ", Pos (" + this.x + "," + this.y + "," + this.z + "), Age " + this.age;
     }
 
     public void remove() {
@@ -242,7 +201,7 @@ public abstract class Particle {
         this.bb = aABB;
     }
 
-    public Optional<ParticleGroup> getParticleGroup() {
+    public Optional<ParticleLimit> getParticleLimit() {
         return Optional.empty();
     }
 

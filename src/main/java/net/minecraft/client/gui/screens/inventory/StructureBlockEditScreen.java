@@ -12,6 +12,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.CommonComponents;
@@ -178,8 +180,10 @@ public class StructureBlockEditScreen extends Screen {
         }).bounds(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20).build());
         this.nameEdit = new EditBox(this.font, this.width / 2 - 152, 40, 300, 20, Component.translatable("structure_block.structure_name")) {
             @Override
-            public boolean charTyped(char c, int i) {
-                return !StructureBlockEditScreen.this.isValidCharacterForName(this.getValue(), c, this.getCursorPosition()) ? false : super.charTyped(c, i);
+            public boolean charTyped(CharacterEvent characterEvent) {
+                return !StructureBlockEditScreen.this.isValidCharacterForName(this.getValue(), characterEvent.codepoint(), this.getCursorPosition())
+                    ? false
+                    : super.charTyped(characterEvent);
             }
         };
         this.nameEdit.setMaxLength(128);
@@ -404,17 +408,15 @@ public class StructureBlockEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (super.keyPressed(i, j, k)) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (super.keyPressed(keyEvent)) {
             return true;
-        }
-
-        if (i != 257 && i != 335) {
+        } else if (keyEvent.isConfirmation()) {
+            this.onDone();
+            return true;
+        } else {
             return false;
         }
-
-        this.onDone();
-        return true;
     }
 
     @Override

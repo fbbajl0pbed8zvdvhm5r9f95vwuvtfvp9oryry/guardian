@@ -13,6 +13,8 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -101,30 +103,30 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        if (i == 0) {
-            int j = (this.width - 252) / 2;
-            int k = (this.height - 140) / 2;
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        if (mouseButtonEvent.button() == 0) {
+            int i = (this.width - 252) / 2;
+            int j = (this.height - 140) / 2;
 
             for (AdvancementTab advancementTab : this.tabs.values()) {
-                if (advancementTab.isMouseOver(j, k, d, e)) {
+                if (advancementTab.isMouseOver(i, j, mouseButtonEvent.x(), mouseButtonEvent.y())) {
                     this.advancements.setSelectedTab(advancementTab.getRootNode().holder(), true);
                     break;
                 }
             }
         }
 
-        return super.mouseClicked(d, e, i, bl);
+        return super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (this.minecraft.options.keyAdvancements.matches(i, j)) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (this.minecraft.options.keyAdvancements.matches(keyEvent)) {
             this.minecraft.setScreen(null);
             this.minecraft.mouseHandler.grabMouse();
             return true;
         } else {
-            return super.keyPressed(i, j, k);
+            return super.keyPressed(keyEvent);
         }
     }
 
@@ -141,8 +143,8 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        if (i != 0) {
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        if (mouseButtonEvent.button() != 0) {
             this.isScrolling = false;
             return false;
         }
@@ -150,7 +152,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         if (!this.isScrolling) {
             this.isScrolling = true;
         } else if (this.selectedTab != null) {
-            this.selectedTab.scroll(f, g);
+            this.selectedTab.scroll(d, e);
         }
 
         return true;

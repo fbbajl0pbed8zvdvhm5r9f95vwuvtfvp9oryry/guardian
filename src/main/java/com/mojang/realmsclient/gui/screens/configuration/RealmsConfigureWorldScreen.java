@@ -39,6 +39,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -178,8 +179,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        return this.tabNavigationBar.keyPressed(i) ? true : super.keyPressed(i, j, k);
+    public boolean keyPressed(KeyEvent keyEvent) {
+        return this.tabNavigationBar.keyPressed(keyEvent) ? true : super.keyPressed(keyEvent);
     }
 
     @Override

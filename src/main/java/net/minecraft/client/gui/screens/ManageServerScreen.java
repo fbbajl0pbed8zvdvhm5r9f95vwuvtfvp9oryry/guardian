@@ -14,9 +14,9 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
-public class EditServerScreen extends Screen {
-    private static final Component NAME_LABEL = Component.translatable("addServer.enterName");
-    private static final Component IP_LABEL = Component.translatable("addServer.enterIp");
+public class ManageServerScreen extends Screen {
+    private static final Component NAME_LABEL = Component.translatable("manageServer.enterName");
+    private static final Component IP_LABEL = Component.translatable("manageServer.enterIp");
     private static final Component DEFAULT_SERVER_NAME = Component.translatable("selectServer.defaultName");
     private Button addButton;
     private final BooleanConsumer callback;
@@ -25,8 +25,8 @@ public class EditServerScreen extends Screen {
     private EditBox nameEdit;
     private final Screen lastScreen;
 
-    public EditServerScreen(Screen screen, BooleanConsumer booleanConsumer, ServerData serverData) {
-        super(Component.translatable("addServer.title"));
+    public ManageServerScreen(Screen screen, Component component, BooleanConsumer booleanConsumer, ServerData serverData) {
+        super(component);
         this.lastScreen = screen;
         this.callback = booleanConsumer;
         this.serverData = serverData;
@@ -34,12 +34,12 @@ public class EditServerScreen extends Screen {
 
     @Override
     protected void init() {
-        this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 66, 200, 20, Component.translatable("addServer.enterName"));
+        this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 66, 200, 20, NAME_LABEL);
         this.nameEdit.setValue(this.serverData.name);
         this.nameEdit.setHint(DEFAULT_SERVER_NAME);
         this.nameEdit.setResponder(string -> this.updateAddButtonStatus());
         this.addWidget(this.nameEdit);
-        this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 106, 200, 20, Component.translatable("addServer.enterIp"));
+        this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 106, 200, 20, IP_LABEL);
         this.ipEdit.setMaxLength(128);
         this.ipEdit.setValue(this.serverData.ip);
         this.ipEdit.setResponder(string -> this.updateAddButtonStatus());
@@ -53,14 +53,12 @@ public class EditServerScreen extends Screen {
                     this.height / 4 + 72,
                     200,
                     20,
-                    Component.translatable("addServer.resourcePack"),
+                    Component.translatable("manageServer.resourcePack"),
                     (cycleButton, serverPackStatus) -> this.serverData.setResourcePackStatus(serverPackStatus)
                 )
         );
         this.addButton = this.addRenderableWidget(
-            Button.builder(Component.translatable("addServer.add"), button -> this.onAdd())
-                .bounds(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20)
-                .build()
+            Button.builder(CommonComponents.GUI_DONE, button -> this.onAdd()).bounds(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20).build()
         );
         this.addRenderableWidget(
             Button.builder(CommonComponents.GUI_CANCEL, button -> this.callback.accept(false))

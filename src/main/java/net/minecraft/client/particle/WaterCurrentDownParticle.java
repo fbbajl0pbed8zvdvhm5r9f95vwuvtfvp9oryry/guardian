@@ -3,17 +3,19 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class WaterCurrentDownParticle extends TextureSheetParticle {
+public class WaterCurrentDownParticle extends SingleQuadParticle {
     private float angle;
 
-    WaterCurrentDownParticle(ClientLevel clientLevel, double d, double e, double f) {
-        super(clientLevel, d, e, f);
+    WaterCurrentDownParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, textureAtlasSprite);
         this.lifetime = (int)(Math.random() * 60.0) + 30;
         this.hasPhysics = false;
         this.xd = 0.0;
@@ -25,8 +27,8 @@ public class WaterCurrentDownParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -60,11 +62,17 @@ public class WaterCurrentDownParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            WaterCurrentDownParticle waterCurrentDownParticle = new WaterCurrentDownParticle(clientLevel, d, e, f);
-            waterCurrentDownParticle.pickSprite(this.sprite);
-            return waterCurrentDownParticle;
+            return new WaterCurrentDownParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
         }
     }
 }

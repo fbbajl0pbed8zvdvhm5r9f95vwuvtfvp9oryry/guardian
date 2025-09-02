@@ -4,13 +4,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class WakeParticle extends TextureSheetParticle {
+public class WakeParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
     WakeParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, spriteSet.first());
         this.sprites = spriteSet;
         this.xd *= 0.3F;
         this.yd = Math.random() * 0.2F + 0.1F;
@@ -25,8 +26,8 @@ public class WakeParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -58,7 +59,15 @@ public class WakeParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             return new WakeParticle(clientLevel, d, e, f, g, h, i, this.sprites);
         }

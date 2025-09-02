@@ -39,7 +39,6 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ErrorScreen;
@@ -49,6 +48,8 @@ import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.NoticeWithLinkScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.nbt.NbtException;
@@ -581,8 +582,9 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i, boolean bl) {
-            if (this.canInteract() && (bl || d - this.list.getRowLeft() <= 32.0 && this.list.entryType == WorldSelectionList.EntryType.SINGLEPLAYER)) {
+        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+            if (this.canInteract()
+                && (bl || mouseButtonEvent.x() - this.list.getRowLeft() <= 32.0 && this.list.entryType == WorldSelectionList.EntryType.SINGLEPLAYER)) {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 Consumer<WorldSelectionList.WorldListEntry> consumer = this.list.onEntryInteract;
                 if (consumer != null) {
@@ -591,12 +593,12 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 }
             }
 
-            return super.mouseClicked(d, e, i, bl);
+            return super.mouseClicked(mouseButtonEvent, bl);
         }
 
         @Override
-        public boolean keyPressed(int i, int j, int k) {
-            if (CommonInputs.selected(i) && this.canInteract()) {
+        public boolean keyPressed(KeyEvent keyEvent) {
+            if (keyEvent.isSelection() && this.canInteract()) {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 Consumer<WorldSelectionList.WorldListEntry> consumer = this.list.onEntryInteract;
                 if (consumer != null) {
@@ -605,7 +607,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 }
             }
 
-            return super.keyPressed(i, j, k);
+            return super.keyPressed(keyEvent);
         }
 
         public boolean canInteract() {

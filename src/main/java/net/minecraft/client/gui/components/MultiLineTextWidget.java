@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.SingleKeyCache;
@@ -107,16 +108,16 @@ public class MultiLineTextWidget extends AbstractStringWidget {
     }
 
     @Override
-    public void onClick(double d, double e, boolean bl) {
+    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
         if (this.componentClickHandler != null) {
-            Style style = this.getComponentStyleAt(d, e);
+            Style style = this.getComponentStyleAt(mouseButtonEvent.x(), mouseButtonEvent.y());
             if (style != null) {
                 this.componentClickHandler.accept(style);
                 return;
             }
         }
 
-        super.onClick(d, e, bl);
+        super.onClick(mouseButtonEvent, bl);
     }
 
     private MultiLineTextWidget.CacheKey getFreshCacheKey() {

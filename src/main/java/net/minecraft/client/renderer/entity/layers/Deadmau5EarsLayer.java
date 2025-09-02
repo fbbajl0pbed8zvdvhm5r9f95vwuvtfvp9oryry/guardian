@@ -12,22 +12,22 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 @Environment(EnvType.CLIENT)
-public class Deadmau5EarsLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
-    private final HumanoidModel<PlayerRenderState> model;
+public class Deadmau5EarsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    private final HumanoidModel<AvatarRenderState> model;
 
-    public Deadmau5EarsLayer(RenderLayerParent<PlayerRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet) {
+    public Deadmau5EarsLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet) {
         super(renderLayerParent);
         this.model = new PlayerEarsModel(entityModelSet.bakeLayer(ModelLayers.PLAYER_EARS));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, PlayerRenderState playerRenderState, float f, float g) {
-        if ("deadmau5".equals(playerRenderState.name) && !playerRenderState.isInvisible) {
-            int j = LivingEntityRenderer.getOverlayCoords(playerRenderState, 0.0F);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
+        if (avatarRenderState.showDeadMouseEars && !avatarRenderState.isInvisible) {
+            int j = LivingEntityRenderer.getOverlayCoords(avatarRenderState, 0.0F);
             submitNodeCollector.submitModel(
-                this.model, playerRenderState, poseStack, RenderType.entitySolid(playerRenderState.skin.texture()), i, j, playerRenderState.outlineColor, null
+                this.model, avatarRenderState, poseStack, RenderType.entitySolid(avatarRenderState.skin.texture()), i, j, avatarRenderState.outlineColor, null
             );
         }
     }

@@ -3,18 +3,20 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class FlameParticle extends RisingParticle {
-    FlameParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-        super(clientLevel, d, e, f, g, h, i);
+    FlameParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -53,11 +55,17 @@ public class FlameParticle extends RisingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            FlameParticle flameParticle = new FlameParticle(clientLevel, d, e, f, g, h, i);
-            flameParticle.pickSprite(this.sprite);
-            return flameParticle;
+            return new FlameParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 
@@ -70,10 +78,17 @@ public class FlameParticle extends RisingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            FlameParticle flameParticle = new FlameParticle(clientLevel, d, e, f, g, h, i);
-            flameParticle.pickSprite(this.sprite);
+            FlameParticle flameParticle = new FlameParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
             flameParticle.scale(0.5F);
             return flameParticle;
         }

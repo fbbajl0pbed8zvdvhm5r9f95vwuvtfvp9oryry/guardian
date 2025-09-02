@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Holder;
@@ -18,12 +19,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.block.CopperChestBlock;
 import net.minecraft.world.level.block.entity.BannerPattern;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotPattern;
-import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
-import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 
@@ -203,30 +200,22 @@ public class Sheets {
         return resourceKey == null ? null : DECORATED_POT_MATERIALS.get(resourceKey);
     }
 
-    public static Material chooseMaterial(BlockEntity blockEntity, ChestType chestType, boolean bl) {
-        if (blockEntity instanceof EnderChestBlockEntity) {
-            return ENDER_CHEST_LOCATION;
-        } else if (bl) {
-            return chooseMaterial(chestType, CHEST_XMAS_LOCATION, CHEST_XMAS_LOCATION_LEFT, CHEST_XMAS_LOCATION_RIGHT);
-        } else if (blockEntity instanceof TrappedChestBlockEntity) {
-            return chooseMaterial(chestType, CHEST_TRAP_LOCATION, CHEST_TRAP_LOCATION_LEFT, CHEST_TRAP_LOCATION_RIGHT);
-        } else {
-            return blockEntity.getBlockState().getBlock() instanceof CopperChestBlock copperChestBlock
-                ? chooseCopperMaterial(chestType, copperChestBlock)
-                : chooseMaterial(chestType, CHEST_LOCATION, CHEST_LOCATION_LEFT, CHEST_LOCATION_RIGHT);
-        }
-    }
-
-    private static Material chooseCopperMaterial(ChestType chestType, CopperChestBlock copperChestBlock) {
-        return switch (copperChestBlock.getState()) {
-            case UNAFFECTED -> chooseMaterial(chestType, COPPER_CHEST_LOCATION, COPPER_CHEST_LOCATION_LEFT, COPPER_CHEST_LOCATION_RIGHT);
-            case EXPOSED -> chooseMaterial(chestType, EXPOSED_COPPER_CHEST_LOCATION, EXPOSED_COPPER_CHEST_LOCATION_LEFT, EXPOSED_COPPER_CHEST_LOCATION_RIGHT);
-            case WEATHERED -> chooseMaterial(
+    public static Material chooseMaterial(ChestRenderState.ChestMaterialType chestMaterialType, ChestType chestType) {
+        return switch (chestMaterialType) {
+            case ENDER_CHEST -> ENDER_CHEST_LOCATION;
+            case CHRISTMAS -> chooseMaterial(chestType, CHEST_XMAS_LOCATION, CHEST_XMAS_LOCATION_LEFT, CHEST_XMAS_LOCATION_RIGHT);
+            case TRAPPED -> chooseMaterial(chestType, CHEST_TRAP_LOCATION, CHEST_TRAP_LOCATION_LEFT, CHEST_TRAP_LOCATION_RIGHT);
+            case COPPER_UNAFFECTED -> chooseMaterial(chestType, COPPER_CHEST_LOCATION, COPPER_CHEST_LOCATION_LEFT, COPPER_CHEST_LOCATION_RIGHT);
+            case COPPER_EXPOSED -> chooseMaterial(
+                chestType, EXPOSED_COPPER_CHEST_LOCATION, EXPOSED_COPPER_CHEST_LOCATION_LEFT, EXPOSED_COPPER_CHEST_LOCATION_RIGHT
+            );
+            case COPPER_WEATHERED -> chooseMaterial(
                 chestType, WEATHERED_COPPER_CHEST_LOCATION, WEATHERED_COPPER_CHEST_LOCATION_LEFT, WEATHERED_COPPER_CHEST_LOCATION_RIGHT
             );
-            case OXIDIZED -> chooseMaterial(
+            case COPPER_OXIDIZED -> chooseMaterial(
                 chestType, OXIDIZED_COPPER_CHEST_LOCATION, OXIDIZED_COPPER_CHEST_LOCATION_LEFT, OXIDIZED_COPPER_CHEST_LOCATION_RIGHT
             );
+            case REGULAR -> chooseMaterial(chestType, CHEST_LOCATION, CHEST_LOCATION_LEFT, CHEST_LOCATION_RIGHT);
         };
     }
 

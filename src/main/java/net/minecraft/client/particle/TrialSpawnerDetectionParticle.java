@@ -5,14 +5,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class TrialSpawnerDetectionParticle extends TextureSheetParticle {
+public class TrialSpawnerDetectionParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
     private static final int BASE_LIFETIME = 8;
 
     protected TrialSpawnerDetectionParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, float j, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, spriteSet.first());
         this.sprites = spriteSet;
         this.friction = 0.96F;
         this.gravity = -0.1F;
@@ -31,8 +32,8 @@ public class TrialSpawnerDetectionParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -65,7 +66,15 @@ public class TrialSpawnerDetectionParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             return new TrialSpawnerDetectionParticle(clientLevel, d, e, f, g, h, i, 1.5F, this.sprites);
         }

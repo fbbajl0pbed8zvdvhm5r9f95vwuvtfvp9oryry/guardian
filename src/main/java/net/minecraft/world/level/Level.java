@@ -61,9 +61,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityTypeTest;
@@ -83,6 +83,7 @@ import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
+import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registries.DIMENSION);
@@ -119,11 +120,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     private final Holder<DimensionType> dimensionTypeRegistration;
     protected final WritableLevelData levelData;
     private final boolean isClientSide;
-    private final WorldBorder worldBorder;
     private final BiomeManager biomeManager;
     private final ResourceKey<Level> dimension;
     private final RegistryAccess registryAccess;
     private final DamageSources damageSources;
+    private final PalettedContainerFactory palettedContainerFactory;
     private long subTickCount;
 
     protected Level(
@@ -138,30 +139,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     ) {
         this.levelData = writableLevelData;
         this.dimensionTypeRegistration = holder;
-        final DimensionType dimensionType = holder.value();
+        DimensionType dimensionType = holder.value();
         this.dimension = resourceKey;
         this.isClientSide = bl;
-        if (dimensionType.coordinateScale() != 1.0) {
-            this.worldBorder = new WorldBorder() {
-                @Override
-                public double getCenterX() {
-                    return super.getCenterX() / dimensionType.coordinateScale();
-                }
-
-                @Override
-                public double getCenterZ() {
-                    return super.getCenterZ() / dimensionType.coordinateScale();
-                }
-            };
-        } else {
-            this.worldBorder = new WorldBorder();
-        }
-
         this.thread = Thread.currentThread();
         this.biomeManager = new BiomeManager(this, l);
         this.isDebug = bl2;
         this.neighborUpdater = new CollectingNeighborUpdater(this, i);
         this.registryAccess = registryAccess;
+        this.palettedContainerFactory = PalettedContainerFactory.create(registryAccess);
         this.damageSources = new DamageSources(registryAccess);
     }
 
@@ -759,6 +745,30 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         });
     }
 
+    public <T extends Entity> boolean hasEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB aABB, Predicate<? super T> predicate) {
+        Profiler.get().incrementCounter("hasEntities");
+        MutableBoolean mutableBoolean = new MutableBoolean();
+        this.getEntities().get(entityTypeTest, aABB, entity -> {
+            if (predicate.test(entity)) {
+                mutableBoolean.setTrue();
+                return AbortableIterationConsumer.Continuation.ABORT;
+            }
+
+            if (entity instanceof EnderDragon enderDragon) {
+                for (EnderDragonPart enderDragonPart : enderDragon.getSubEntities()) {
+                    T entity2 = entityTypeTest.tryCast(enderDragonPart);
+                    if (entity2 != null && predicate.test(entity2)) {
+                        mutableBoolean.setTrue();
+                        return AbortableIterationConsumer.Continuation.ABORT;
+                    }
+                }
+            }
+
+            return AbortableIterationConsumer.Continuation.CONTINUE;
+        });
+        return mutableBoolean.isTrue();
+    }
+
     public List<Entity> getPushableEntities(Entity entity, AABB aABB) {
         return this.getEntities(entity, aABB, EntitySelector.pushableBy(entity));
     }
@@ -943,11 +953,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void setSkyFlashTime(int i) {
     }
 
-    @Override
-    public WorldBorder getWorldBorder() {
-        return this.worldBorder;
-    }
-
     public void sendPacketToServer(Packet<?> packet) {
         throw new UnsupportedOperationException("Can't send packets to server unless you're on the client.");
     }
@@ -1023,6 +1028,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public int getClientLeafTintColor(BlockPos blockPos) {
         return 0;
+    }
+
+    public PalettedContainerFactory palettedContainerFactory() {
+        return this.palettedContainerFactory;
     }
 
     public enum ExplosionInteraction implements StringRepresentable {

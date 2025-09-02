@@ -15,6 +15,7 @@ import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -124,8 +125,8 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i, boolean bl) {
-            return ContainerEventHandler.super.mouseClicked(d, e, i, bl);
+        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+            return ContainerEventHandler.super.mouseClicked(mouseButtonEvent, bl);
         }
 
         @Override

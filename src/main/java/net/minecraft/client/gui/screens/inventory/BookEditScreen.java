@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
@@ -170,16 +171,16 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        switch (i) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        switch (keyEvent.key()) {
             case 266:
-                this.backButton.onPress();
+                this.backButton.onPress(keyEvent);
                 return true;
             case 267:
-                this.forwardButton.onPress();
+                this.forwardButton.onPress(keyEvent);
                 return true;
             default:
-                return super.keyPressed(i, j, k);
+                return super.keyPressed(keyEvent);
         }
     }
 

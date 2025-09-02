@@ -129,5 +129,7 @@ public interface OrderedSubmitNodeCollector {
     );
 
     void submitCustomGeometry(PoseStack poseStack, RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer);
+
+    void submitParticleGroup(SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer);
 }
 

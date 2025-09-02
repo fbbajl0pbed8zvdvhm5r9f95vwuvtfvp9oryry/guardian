@@ -9,38 +9,34 @@ import net.minecraft.network.VarInt;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
 
 public class HashMapPalette<T> implements Palette<T> {
-    private final IdMap<T> registry;
     private final CrudeIncrementalIntIdentityHashBiMap<T> values;
-    private final PaletteResize<T> resizeHandler;
     private final int bits;
 
-    public HashMapPalette(IdMap<T> idMap, int i, PaletteResize<T> paletteResize, List<T> list) {
-        this(idMap, i, paletteResize);
+    public HashMapPalette(int i, List<T> list) {
+        this(i);
         list.forEach(this.values::add);
     }
 
-    public HashMapPalette(IdMap<T> idMap, int i, PaletteResize<T> paletteResize) {
-        this(idMap, i, paletteResize, CrudeIncrementalIntIdentityHashBiMap.create(1 << i));
+    public HashMapPalette(int i) {
+        this(i, CrudeIncrementalIntIdentityHashBiMap.create(1 << i));
     }
 
-    private HashMapPalette(IdMap<T> idMap, int i, PaletteResize<T> paletteResize, CrudeIncrementalIntIdentityHashBiMap<T> crudeIncrementalIntIdentityHashBiMap) {
-        this.registry = idMap;
+    private HashMapPalette(int i, CrudeIncrementalIntIdentityHashBiMap<T> crudeIncrementalIntIdentityHashBiMap) {
         this.bits = i;
-        this.resizeHandler = paletteResize;
         this.values = crudeIncrementalIntIdentityHashBiMap;
     }
 
-    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list) {
-        return new HashMapPalette<>(idMap, i, paletteResize, list);
+    public static <A> Palette<A> create(int i, List<A> list) {
+        return new HashMapPalette<>(i, list);
     }
 
     @Override
-    public int idFor(T object) {
+    public int idFor(T object, PaletteResize<T> paletteResize) {
         int i = this.values.getId(object);
         if (i == -1) {
             i = this.values.add(object);
             if (i >= 1 << this.bits) {
-                i = this.resizeHandler.onResize(this.bits + 1, object);
+                i = paletteResize.onResize(this.bits + 1, object);
             }
         }
 
@@ -69,31 +65,31 @@ public class HashMapPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) {
+    public void read(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
         this.values.clear();
         int i = friendlyByteBuf.readVarInt();
 
         for (int j = 0; j < i; j++) {
-            this.values.add(this.registry.byIdOrThrow(friendlyByteBuf.readVarInt()));
+            this.values.add(idMap.byIdOrThrow(friendlyByteBuf.readVarInt()));
         }
     }
 
     @Override
-    public void write(FriendlyByteBuf friendlyByteBuf) {
+    public void write(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
         int i = this.getSize();
         friendlyByteBuf.writeVarInt(i);
 
         for (int j = 0; j < i; j++) {
-            friendlyByteBuf.writeVarInt(this.registry.getId(this.values.byId(j)));
+            friendlyByteBuf.writeVarInt(idMap.getId(this.values.byId(j)));
         }
     }
 
     @Override
-    public int getSerializedSize() {
+    public int getSerializedSize(IdMap<T> idMap) {
         int i = VarInt.getByteSize(this.getSize());
 
         for (int j = 0; j < this.getSize(); j++) {
-            i += VarInt.getByteSize(this.registry.getId(this.values.byId(j)));
+            i += VarInt.getByteSize(idMap.getId(this.values.byId(j)));
         }
 
         return i;
@@ -111,8 +107,8 @@ public class HashMapPalette<T> implements Palette<T> {
     }
 
     @Override
-    public Palette<T> copy(PaletteResize<T> paletteResize) {
-        return new HashMapPalette<>(this.registry, this.bits, paletteResize, this.values.copy());
+    public Palette<T> copy() {
+        return new HashMapPalette<>(this.bits, this.values.copy());
     }
 }
 

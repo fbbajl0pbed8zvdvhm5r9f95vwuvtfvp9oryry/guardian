@@ -3,11 +3,12 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class DragonBreathParticle extends TextureSheetParticle {
+public class DragonBreathParticle extends SingleQuadParticle {
     private static final int COLOR_MIN = 11993298;
     private static final int COLOR_MAX = 14614777;
     private static final float COLOR_MIN_RED = 0.7176471F;
@@ -20,7 +21,7 @@ public class DragonBreathParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
     DragonBreathParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f);
+        super(clientLevel, d, e, f, spriteSet.first());
         this.friction = 0.96F;
         this.xd = g;
         this.yd = h;
@@ -69,8 +70,8 @@ public class DragonBreathParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -79,7 +80,7 @@ public class DragonBreathParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Provider implements ParticleProvider<SimpleParticleType> {
+    public static class Provider implements ParticleProvider<PowerParticleOption> {
         private final SpriteSet sprites;
 
         public Provider(SpriteSet spriteSet) {
@@ -87,9 +88,19 @@ public class DragonBreathParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            PowerParticleOption powerParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new DragonBreathParticle(clientLevel, d, e, f, g, h, i, this.sprites);
+            DragonBreathParticle dragonBreathParticle = new DragonBreathParticle(clientLevel, d, e, f, g, h, i, this.sprites);
+            dragonBreathParticle.setPower(powerParticleOption.getPower());
+            return dragonBreathParticle;
         }
     }
 }

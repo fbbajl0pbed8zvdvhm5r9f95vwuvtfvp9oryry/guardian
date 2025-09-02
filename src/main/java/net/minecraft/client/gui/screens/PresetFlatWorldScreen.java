@@ -17,8 +17,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -281,12 +282,12 @@ public class PresetFlatWorldScreen extends Screen {
         }
 
         @Override
-        public boolean keyPressed(int i, int j, int k) {
-            if (super.keyPressed(i, j, k)) {
+        public boolean keyPressed(KeyEvent keyEvent) {
+            if (super.keyPressed(keyEvent)) {
                 return true;
             }
 
-            if (CommonInputs.selected(i) && this.getSelected() != null) {
+            if (keyEvent.isSelection() && this.getSelected() != null) {
                 this.getSelected().select();
             }
 
@@ -313,9 +314,9 @@ public class PresetFlatWorldScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i, boolean bl) {
+            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
                 this.select();
-                return super.mouseClicked(d, e, i, bl);
+                return super.mouseClicked(mouseButtonEvent, bl);
             }
 
             void select() {

@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -9,20 +8,23 @@ import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.component.FireworkExplosion;
 
 @Environment(EnvType.CLIENT)
 public class FireworkParticles {
     @Environment(EnvType.CLIENT)
-    public static class FlashProvider implements ParticleProvider<SimpleParticleType> {
+    public static class FlashProvider implements ParticleProvider<ColorParticleOption> {
         private final SpriteSet sprite;
 
         public FlashProvider(SpriteSet spriteSet) {
@@ -30,30 +32,39 @@ public class FireworkParticles {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            ColorParticleOption colorParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            FireworkParticles.OverlayParticle overlayParticle = new FireworkParticles.OverlayParticle(clientLevel, d, e, f);
-            overlayParticle.pickSprite(this.sprite);
+            FireworkParticles.OverlayParticle overlayParticle = new FireworkParticles.OverlayParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
+            overlayParticle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
+            overlayParticle.setAlpha(colorParticleOption.getAlpha());
             return overlayParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class OverlayParticle extends TextureSheetParticle {
-        OverlayParticle(ClientLevel clientLevel, double d, double e, double f) {
-            super(clientLevel, d, e, f);
+    public static class OverlayParticle extends SingleQuadParticle {
+        OverlayParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
+            super(clientLevel, d, e, f, textureAtlasSprite);
             this.lifetime = 4;
         }
 
         @Override
-        public ParticleRenderType getRenderType() {
-            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        public SingleQuadParticle.Layer getLayer() {
+            return SingleQuadParticle.Layer.TRANSLUCENT;
         }
 
         @Override
-        public void render(VertexConsumer vertexConsumer, Camera camera, float f) {
+        public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
             this.setAlpha(0.6F - (this.age + f - 1.0F) * 0.25F * 0.5F);
-            super.render(vertexConsumer, camera, f);
+            super.extract(quadParticleRenderState, camera, f);
         }
 
         @Override
@@ -92,9 +103,9 @@ public class FireworkParticles {
         }
 
         @Override
-        public void render(VertexConsumer vertexConsumer, Camera camera, float f) {
+        public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
             if (!this.twinkle || this.age < this.lifetime / 3 || (this.age + this.lifetime) / 3 % 2 == 0) {
-                super.render(vertexConsumer, camera, f);
+                super.extract(quadParticleRenderState, camera, f);
             }
         }
 
@@ -130,7 +141,15 @@ public class FireworkParticles {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             FireworkParticles.SparkParticle sparkParticle = new FireworkParticles.SparkParticle(
                 clientLevel, d, e, f, g, h, i, Minecraft.getInstance().particleEngine, this.sprites
@@ -237,8 +256,7 @@ public class FireworkParticles {
                 }
 
                 int j = intList.getInt(0);
-                Particle particle = this.engine.createParticle(ParticleTypes.FLASH, this.x, this.y, this.z, 0.0, 0.0, 0.0);
-                particle.setColor(ARGB.red(j) / 255.0F, ARGB.green(j) / 255.0F, ARGB.blue(j) / 255.0F);
+                this.engine.createParticle(ColorParticleOption.create(ParticleTypes.FLASH, j), this.x, this.y, this.z, 0.0, 0.0, 0.0);
             }
 
             this.life++;

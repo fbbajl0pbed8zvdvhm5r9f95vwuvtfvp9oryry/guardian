@@ -19,20 +19,20 @@ public class MacosUtil {
     private static final int NS_RESIZABLE_WINDOW_MASK = 8;
     private static final int NS_FULL_SCREEN_WINDOW_MASK = 16384;
 
-    public static void exitNativeFullscreen(long l) {
-        getNsWindow(l).filter(MacosUtil::isInNativeFullscreen).ifPresent(MacosUtil::toggleNativeFullscreen);
+    public static void exitNativeFullscreen(Window window) {
+        getNsWindow(window).filter(MacosUtil::isInNativeFullscreen).ifPresent(MacosUtil::toggleNativeFullscreen);
     }
 
-    public static void clearResizableBit(long l) {
-        getNsWindow(l).ifPresent(nSObject -> {
-            long lx = getStyleMask(nSObject);
-            nSObject.send("setStyleMask:", lx & -9L);
+    public static void clearResizableBit(Window window) {
+        getNsWindow(window).ifPresent(nSObject -> {
+            long l = getStyleMask(nSObject);
+            nSObject.send("setStyleMask:", l & -9L);
         });
     }
 
-    private static Optional<NSObject> getNsWindow(long l) {
-        long m = GLFWNativeCocoa.glfwGetCocoaWindow(l);
-        return m != 0L ? Optional.of(new NSObject(new Pointer(m))) : Optional.empty();
+    private static Optional<NSObject> getNsWindow(Window window) {
+        long l = GLFWNativeCocoa.glfwGetCocoaWindow(window.handle());
+        return l != 0L ? Optional.of(new NSObject(new Pointer(l))) : Optional.empty();
     }
 
     private static boolean isInNativeFullscreen(NSObject nSObject) {

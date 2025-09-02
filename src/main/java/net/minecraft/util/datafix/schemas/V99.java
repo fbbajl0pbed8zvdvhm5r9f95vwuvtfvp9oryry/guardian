@@ -320,6 +320,7 @@ public class V99 extends Schema {
             References.SAVED_DATA_STRUCTURE_FEATURE_INDICES,
             () -> DSL.optionalFields("data", DSL.optionalFields("Features", DSL.compoundList(References.STRUCTURE_FEATURE.in(schema))))
         );
+        schema.registerType(false, References.SAVED_DATA_WORLD_BORDER, DSL::remainder);
         schema.registerType(false, References.STRUCTURE_FEATURE, DSL::remainder);
         schema.registerType(false, References.OBJECTIVE, DSL::remainder);
         schema.registerType(

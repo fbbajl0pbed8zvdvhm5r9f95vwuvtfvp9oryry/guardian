@@ -17,25 +17,25 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BedRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Unit;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoubleBlockCombiner;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
+public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRenderState> {
     private final MaterialSet materials;
     private final Model.Simple headModel;
     private final Model.Simple footModel;
@@ -88,43 +88,45 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void submit(
-        BedBlockEntity bedBlockEntity,
-        float f,
-        PoseStack poseStack,
-        int i,
-        int j,
-        Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+    public BedRenderState createRenderState() {
+        return new BedRenderState();
+    }
+
+    public void extractRenderState(
+        BedBlockEntity bedBlockEntity, BedRenderState bedRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        Level level = bedBlockEntity.getLevel();
-        if (level != null) {
-            Material material = Sheets.getBedMaterial(bedBlockEntity.getColor());
-            BlockState blockState = bedBlockEntity.getBlockState();
+        BlockEntityRenderer.super.extractRenderState(bedBlockEntity, bedRenderState, f, vec3, crumblingOverlay);
+        bedRenderState.color = bedBlockEntity.getColor();
+        bedRenderState.facing = bedBlockEntity.getBlockState().getValue(BedBlock.FACING);
+        bedRenderState.isHead = bedBlockEntity.getBlockState().getValue(BedBlock.PART) == BedPart.HEAD;
+        if (bedBlockEntity.getLevel() != null) {
             DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborCombineResult = DoubleBlockCombiner.combineWithNeigbour(
                 BlockEntityType.BED,
                 BedBlock::getBlockType,
                 BedBlock::getConnectedDirection,
                 ChestBlock.FACING,
-                blockState,
-                level,
+                bedBlockEntity.getBlockState(),
+                bedBlockEntity.getLevel(),
                 bedBlockEntity.getBlockPos(),
                 (levelAccessor, blockPos) -> false
             );
-            int k = neighborCombineResult.apply(new BrightnessCombiner<>()).get(i);
-            this.submitPiece(
-                poseStack,
-                submitNodeCollector,
-                blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headModel : this.footModel,
-                blockState.getValue(BedBlock.FACING),
-                material,
-                k,
-                j,
-                false,
-                crumblingOverlay
-            );
+            bedRenderState.lightCoords = neighborCombineResult.apply(new BrightnessCombiner<>()).get(bedRenderState.lightCoords);
         }
+    }
+
+    public void submit(BedRenderState bedRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        Material material = Sheets.getBedMaterial(bedRenderState.color);
+        this.submitPiece(
+            poseStack,
+            submitNodeCollector,
+            bedRenderState.isHead ? this.headModel : this.footModel,
+            bedRenderState.facing,
+            material,
+            bedRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            false,
+            bedRenderState.breakProgress
+        );
     }
 
     public void submitSpecial(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, Material material) {

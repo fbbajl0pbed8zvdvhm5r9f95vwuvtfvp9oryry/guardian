@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
@@ -21,12 +21,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
 
 @Environment(EnvType.CLIENT)
-public class CapeLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
-    private final HumanoidModel<PlayerRenderState> model;
+public class CapeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    private final HumanoidModel<AvatarRenderState> model;
     private final EquipmentAssetManager equipmentAssets;
 
     public CapeLayer(
-        RenderLayerParent<PlayerRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet, EquipmentAssetManager equipmentAssetManager
+        RenderLayerParent<AvatarRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet, EquipmentAssetManager equipmentAssetManager
     ) {
         super(renderLayerParent);
         this.model = new PlayerCapeModel(entityModelSet.bakeLayer(ModelLayers.PLAYER_CAPE));
@@ -43,24 +43,24 @@ public class CapeLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
         }
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, PlayerRenderState playerRenderState, float f, float g) {
-        if (!playerRenderState.isInvisible && playerRenderState.showCape) {
-            PlayerSkin playerSkin = playerRenderState.skin;
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
+        if (!avatarRenderState.isInvisible && avatarRenderState.showCape) {
+            PlayerSkin playerSkin = avatarRenderState.skin;
             if (playerSkin.capeTexture() != null) {
-                if (!this.hasLayer(playerRenderState.chestEquipment, EquipmentClientInfo.LayerType.WINGS)) {
+                if (!this.hasLayer(avatarRenderState.chestEquipment, EquipmentClientInfo.LayerType.WINGS)) {
                     poseStack.pushPose();
-                    if (this.hasLayer(playerRenderState.chestEquipment, EquipmentClientInfo.LayerType.HUMANOID)) {
+                    if (this.hasLayer(avatarRenderState.chestEquipment, EquipmentClientInfo.LayerType.HUMANOID)) {
                         poseStack.translate(0.0F, -0.053125F, 0.06875F);
                     }
 
                     submitNodeCollector.submitModel(
                         this.model,
-                        playerRenderState,
+                        avatarRenderState,
                         poseStack,
                         RenderType.entitySolid(playerSkin.capeTexture()),
                         i,
                         OverlayTexture.NO_OVERLAY,
-                        playerRenderState.outlineColor,
+                        avatarRenderState.outlineColor,
                         null
                     );
                     poseStack.popPose();

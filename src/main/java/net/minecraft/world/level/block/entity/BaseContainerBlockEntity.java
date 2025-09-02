@@ -79,6 +79,10 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
         }
     }
 
+    public boolean isLocked() {
+        return !this.lockKey.equals(LockCode.NO_LOCK);
+    }
+
     protected abstract NonNullList<ItemStack> getItems();
 
     protected abstract void setItems(NonNullList<ItemStack> nonNullList);
@@ -151,7 +155,7 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     protected void collectImplicitComponents(DataComponentMap.Builder builder) {
         super.collectImplicitComponents(builder);
         builder.set(DataComponents.CUSTOM_NAME, this.name);
-        if (!this.lockKey.equals(LockCode.NO_LOCK)) {
+        if (this.isLocked()) {
             builder.set(DataComponents.LOCK, this.lockKey);
         }
 

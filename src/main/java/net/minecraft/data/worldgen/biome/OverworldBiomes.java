@@ -281,7 +281,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultOres(builder2);
         BiomeDefaultFeatures.addDefaultSoftDisks(builder2);
         BiomeDefaultFeatures.addMushroomFieldVegetation(builder2);
-        BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
+        BiomeDefaultFeatures.addNearWaterVegetation(builder2);
         return biome(true, 0.9F, 1.0F, builder, builder2, NORMAL_MUSIC);
     }
 

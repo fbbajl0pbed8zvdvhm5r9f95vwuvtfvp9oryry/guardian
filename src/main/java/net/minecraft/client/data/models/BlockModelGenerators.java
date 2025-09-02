@@ -68,6 +68,7 @@ import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.CrafterBlock;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.DriedGhastBlock;
@@ -3504,7 +3505,30 @@ public class BlockModelGenerators {
         );
         ResourceLocation resourceLocation = ModelLocationUtils.decorateItemModelLocation("template_copper_golem_statue");
         this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
-        this.itemModelOutput.accept(block.asItem(), ItemModelUtils.specialModel(resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState)));
+        this.itemModelOutput
+            .accept(
+                block.asItem(),
+                ItemModelUtils.selectBlockItemProperty(
+                    CopperGolemStatueBlock.POSE,
+                    ItemModelUtils.specialModel(
+                        resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.STANDING)
+                    ),
+                    Map.of(
+                        CopperGolemStatueBlock.Pose.SITTING,
+                        ItemModelUtils.specialModel(
+                            resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.SITTING)
+                        ),
+                        CopperGolemStatueBlock.Pose.STAR,
+                        ItemModelUtils.specialModel(
+                            resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.STAR)
+                        ),
+                        CopperGolemStatueBlock.Pose.RUNNING,
+                        ItemModelUtils.specialModel(
+                            resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.RUNNING)
+                        )
+                    )
+                )
+            );
     }
 
     private void createBanner(Block block, Block block2, DyeColor dyeColor) {
@@ -3560,7 +3584,7 @@ public class BlockModelGenerators {
         this.createChest(Blocks.COPPER_CHEST, Blocks.COPPER_BLOCK, ChestSpecialRenderer.COPPER_CHEST_TEXTURE, false);
         this.createChest(Blocks.EXPOSED_COPPER_CHEST, Blocks.EXPOSED_COPPER, ChestSpecialRenderer.EXPOSED_COPPER_CHEST_TEXTURE, false);
         this.createChest(Blocks.WEATHERED_COPPER_CHEST, Blocks.WEATHERED_COPPER, ChestSpecialRenderer.WEATHERED_COPPER_CHEST_TEXTURE, false);
-        this.createChest(Blocks.OXIDIZED_COPPER_CHEST, Blocks.OXIDIZED_COPPER, ChestSpecialRenderer.OXIDIZED_CHEST_TEXTURE, false);
+        this.createChest(Blocks.OXIDIZED_COPPER_CHEST, Blocks.OXIDIZED_COPPER, ChestSpecialRenderer.OXIDIZED_COPPER_CHEST_TEXTURE, false);
         this.copyModel(Blocks.COPPER_CHEST, Blocks.WAXED_COPPER_CHEST);
         this.copyModel(Blocks.EXPOSED_COPPER_CHEST, Blocks.WAXED_EXPOSED_COPPER_CHEST);
         this.copyModel(Blocks.WEATHERED_COPPER_CHEST, Blocks.WAXED_WEATHERED_COPPER_CHEST);

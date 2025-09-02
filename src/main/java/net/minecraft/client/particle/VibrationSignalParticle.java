@@ -1,27 +1,29 @@
 package net.minecraft.client.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.QuadParticleRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
-public class VibrationSignalParticle extends TextureSheetParticle {
+public class VibrationSignalParticle extends SingleQuadParticle {
     private final PositionSource target;
     private float rot;
     private float rotO;
     private float pitch;
     private float pitchO;
 
-    VibrationSignalParticle(ClientLevel clientLevel, double d, double e, double f, PositionSource positionSource, int i) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+    VibrationSignalParticle(ClientLevel clientLevel, double d, double e, double f, PositionSource positionSource, int i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.quadSize = 0.3F;
         this.target = positionSource;
         this.lifetime = i;
@@ -37,15 +39,15 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float f) {
+    public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
         float g = Mth.sin((this.age + f - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
         float h = Mth.lerp(f, this.rotO, this.rot);
         float i = Mth.lerp(f, this.pitchO, this.pitch) + (float) (Math.PI / 2);
         Quaternionf quaternionf = new Quaternionf();
         quaternionf.rotationY(h).rotateX(-i).rotateY(g);
-        this.renderRotatedQuad(vertexConsumer, camera, quaternionf, f);
+        this.extractRotatedQuad(quadParticleRenderState, camera, quaternionf, f);
         quaternionf.rotationY((float) -Math.PI + h).rotateX(i).rotateY(g);
-        this.renderRotatedQuad(vertexConsumer, camera, quaternionf, f);
+        this.extractRotatedQuad(quadParticleRenderState, camera, quaternionf, f);
     }
 
     @Override
@@ -54,8 +56,8 @@ public class VibrationSignalParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -96,12 +98,19 @@ public class VibrationSignalParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            VibrationParticleOption vibrationParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            VibrationParticleOption vibrationParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             VibrationSignalParticle vibrationSignalParticle = new VibrationSignalParticle(
-                clientLevel, d, e, f, vibrationParticleOption.getDestination(), vibrationParticleOption.getArrivalInTicks()
+                clientLevel, d, e, f, vibrationParticleOption.getDestination(), vibrationParticleOption.getArrivalInTicks(), this.sprite.get(randomSource)
             );
-            vibrationSignalParticle.pickSprite(this.sprite);
             vibrationSignalParticle.setAlpha(1.0F);
             return vibrationSignalParticle;
         }

@@ -10,8 +10,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.data.worldgen.TerrainProvider;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.BoundedFloatFunction;
 import net.minecraft.util.CubicSpline;
-import net.minecraft.util.ToFloatFunction;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
@@ -153,9 +153,9 @@ public final class OverworldBiomeBuilder {
                 Biomes.PLAINS
             )
         );
-        if (TerrainProvider.buildErosionOffsetSpline(coordinate2, coordinate3, -0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, ToFloatFunction.IDENTITY) instanceof CubicSpline.Multipoint<?, ?> multipoint
-            )
-         {
+        if (TerrainProvider.buildErosionOffsetSpline(
+            coordinate2, coordinate3, -0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, BoundedFloatFunction.IDENTITY
+        ) instanceof CubicSpline.Multipoint<?, ?> multipoint) {
             ResourceKey<Biome> resourceKey = Biomes.DESERT;
 
             for (float f : multipoint.locations()) {

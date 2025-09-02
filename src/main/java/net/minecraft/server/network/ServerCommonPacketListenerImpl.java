@@ -97,13 +97,13 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
 
     @Override
     public void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundCustomClickActionPacket, this, this.server);
+        PacketUtils.ensureRunningOnSameThread(serverboundCustomClickActionPacket, this, this.server.packetProcessor());
         this.server.handleCustomClickAction(serverboundCustomClickActionPacket.id(), serverboundCustomClickActionPacket.payload());
     }
 
     @Override
     public void handleResourcePackResponse(ServerboundResourcePackPacket serverboundResourcePackPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundResourcePackPacket, this, this.server);
+        PacketUtils.ensureRunningOnSameThread(serverboundResourcePackPacket, this, this.server.packetProcessor());
         if (serverboundResourcePackPacket.action() == ServerboundResourcePackPacket.Action.DECLINED && this.server.isResourcePackRequired()) {
             LOGGER.info("Disconnecting {} due to resource pack {} rejection", this.playerProfile().name(), serverboundResourcePackPacket.id());
             this.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));

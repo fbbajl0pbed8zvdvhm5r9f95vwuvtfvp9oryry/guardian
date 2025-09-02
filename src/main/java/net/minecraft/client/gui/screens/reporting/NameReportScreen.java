@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.CommonLayouts;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.chat.report.NameReport;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import net.minecraft.network.chat.Component;
@@ -48,11 +49,11 @@ public class NameReportScreen extends AbstractReportScreen<NameReport.Builder> {
     }
 
     @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        if (super.mouseReleased(d, e, i)) {
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        if (super.mouseReleased(mouseButtonEvent)) {
             return true;
         } else {
-            return this.commentBox != null ? this.commentBox.mouseReleased(d, e, i) : false;
+            return this.commentBox != null ? this.commentBox.mouseReleased(mouseButtonEvent) : false;
         }
     }
 }

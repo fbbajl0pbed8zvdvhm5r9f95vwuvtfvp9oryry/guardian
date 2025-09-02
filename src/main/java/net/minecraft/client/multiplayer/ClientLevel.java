@@ -25,6 +25,7 @@ import net.minecraft.client.color.block.BlockTintCache;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler;
 import net.minecraft.client.particle.FireworkParticles;
+import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BiomeColors;
@@ -86,9 +87,11 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityTickList;
@@ -156,6 +159,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final BlockStatePredictionHandler blockStatePredictionHandler = new BlockStatePredictionHandler();
     private final Set<BlockEntity> globallyRenderedBlockEntities = new ReferenceOpenHashSet<>();
     private final ClientExplosionTracker explosionTracker = new ClientExplosionTracker();
+    private final WorldBorder worldBorder = new WorldBorder();
     private final int seaLevel;
     private boolean tickDayTime;
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
@@ -166,7 +170,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
     @Override
     public void onBlockEntityAdded(BlockEntity blockEntity) {
-        BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.minecraft.getBlockEntityRenderDispatcher().getRenderer(blockEntity);
+        BlockEntityRenderer<BlockEntity, ?> blockEntityRenderer = this.minecraft.getBlockEntityRenderDispatcher().getRenderer(blockEntity);
         if (blockEntityRenderer != null && blockEntityRenderer.shouldRenderOffScreen()) {
             this.globallyRenderedBlockEntities.add(blockEntity);
         }
@@ -613,6 +617,11 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
+    public WorldBorder getWorldBorder() {
+        return this.worldBorder;
+    }
+
+    @Override
     public RecipeAccess recipeAccess() {
         return this.connection.recipes();
     }
@@ -901,7 +910,87 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
     @Override
     public void addDestroyBlockEffect(BlockPos blockPos, BlockState blockState) {
-        this.minecraft.particleEngine.destroy(blockPos, blockState);
+        if (!blockState.isAir() && blockState.shouldSpawnTerrainParticles()) {
+            VoxelShape voxelShape = blockState.getShape(this, blockPos);
+            double d = 0.25;
+            voxelShape.forAllBoxes(
+                (dx, e, f, g, h, i) -> {
+                    double j = Math.min(1.0, g - dx);
+                    double k = Math.min(1.0, h - e);
+                    double l = Math.min(1.0, i - f);
+                    int m = Math.max(2, Mth.ceil(j / 0.25));
+                    int n = Math.max(2, Mth.ceil(k / 0.25));
+                    int o = Math.max(2, Mth.ceil(l / 0.25));
+
+                    for (int p = 0; p < m; p++) {
+                        for (int q = 0; q < n; q++) {
+                            for (int r = 0; r < o; r++) {
+                                double s = (p + 0.5) / m;
+                                double t = (q + 0.5) / n;
+                                double u = (r + 0.5) / o;
+                                double v = s * j + dx;
+                                double w = t * k + e;
+                                double x = u * l + f;
+                                this.minecraft
+                                    .particleEngine
+                                    .add(
+                                        new TerrainParticle(
+                                            this,
+                                            blockPos.getX() + v,
+                                            blockPos.getY() + w,
+                                            blockPos.getZ() + x,
+                                            s - 0.5,
+                                            t - 0.5,
+                                            u - 0.5,
+                                            blockState,
+                                            blockPos
+                                        )
+                                    );
+                            }
+                        }
+                    }
+                }
+            );
+        }
+    }
+
+    public void addBreakingBlockEffect(BlockPos blockPos, Direction direction) {
+        BlockState blockState = this.getBlockState(blockPos);
+        if (blockState.getRenderShape() != RenderShape.INVISIBLE && blockState.shouldSpawnTerrainParticles()) {
+            int i = blockPos.getX();
+            int j = blockPos.getY();
+            int k = blockPos.getZ();
+            float f = 0.1F;
+            AABB aABB = blockState.getShape(this, blockPos).bounds();
+            double d = i + this.random.nextDouble() * (aABB.maxX - aABB.minX - 0.2F) + 0.1F + aABB.minX;
+            double e = j + this.random.nextDouble() * (aABB.maxY - aABB.minY - 0.2F) + 0.1F + aABB.minY;
+            double g = k + this.random.nextDouble() * (aABB.maxZ - aABB.minZ - 0.2F) + 0.1F + aABB.minZ;
+            if (direction == Direction.DOWN) {
+                e = j + aABB.minY - 0.1F;
+            }
+
+            if (direction == Direction.UP) {
+                e = j + aABB.maxY + 0.1F;
+            }
+
+            if (direction == Direction.NORTH) {
+                g = k + aABB.minZ - 0.1F;
+            }
+
+            if (direction == Direction.SOUTH) {
+                g = k + aABB.maxZ + 0.1F;
+            }
+
+            if (direction == Direction.WEST) {
+                d = i + aABB.minX - 0.1F;
+            }
+
+            if (direction == Direction.EAST) {
+                d = i + aABB.maxX + 0.1F;
+            }
+
+            this.minecraft.particleEngine.add(new TerrainParticle(this, d, e, g, 0.0, 0.0, 0.0, blockState, blockPos).setPower(0.2F).scale(0.6F));
+        }
     }
 
     public void setServerSimulationDistance(int i) {

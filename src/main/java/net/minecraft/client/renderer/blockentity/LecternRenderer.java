@@ -9,15 +9,16 @@ import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.LecternRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> {
+public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, LecternRenderState> {
     private final MaterialSet materials;
     private final BookModel bookModel;
     private final BookModel.State bookState = new BookModel.State(0.0F, 0.1F, 0.9F, 1.2F);
@@ -27,22 +28,27 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> 
         this.bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
 
-    public void submit(
+    public LecternRenderState createRenderState() {
+        return new LecternRenderState();
+    }
+
+    public void extractRenderState(
         LecternBlockEntity lecternBlockEntity,
+        LecternRenderState lecternRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        BlockState blockState = lecternBlockEntity.getBlockState();
-        if (blockState.getValue(LecternBlock.HAS_BOOK)) {
+        BlockEntityRenderer.super.extractRenderState(lecternBlockEntity, lecternRenderState, f, vec3, crumblingOverlay);
+        lecternRenderState.hasBook = lecternBlockEntity.getBlockState().getValue(LecternBlock.HAS_BOOK);
+        lecternRenderState.yRot = lecternBlockEntity.getBlockState().getValue(LecternBlock.FACING).getClockWise().toYRot();
+    }
+
+    public void submit(LecternRenderState lecternRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        if (lecternRenderState.hasBook) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.0625F, 0.5F);
-            float g = blockState.getValue(LecternBlock.FACING).getClockWise().toYRot();
-            poseStack.mulPose(Axis.YP.rotationDegrees(-g));
+            poseStack.mulPose(Axis.YP.rotationDegrees(-lecternRenderState.yRot));
             poseStack.mulPose(Axis.ZP.rotationDegrees(67.5F));
             poseStack.translate(0.0F, -0.125F, 0.0F);
             submitNodeCollector.submitModel(
@@ -50,12 +56,12 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity> 
                 this.bookState,
                 poseStack,
                 EnchantTableRenderer.BOOK_LOCATION.renderType(RenderType::entitySolid),
-                i,
-                j,
+                lecternRenderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
                 -1,
                 this.materials.get(EnchantTableRenderer.BOOK_LOCATION),
                 0,
-                crumblingOverlay
+                lecternRenderState.breakProgress
             );
             poseStack.popPose();
         }

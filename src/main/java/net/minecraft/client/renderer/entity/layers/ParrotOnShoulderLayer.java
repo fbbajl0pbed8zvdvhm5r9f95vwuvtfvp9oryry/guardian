@@ -10,29 +10,29 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ParrotRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.ParrotRenderState;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.animal.Parrot;
 
 @Environment(EnvType.CLIENT)
-public class ParrotOnShoulderLayer extends RenderLayer<PlayerRenderState, PlayerModel> {
+public class ParrotOnShoulderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private final ParrotModel model;
 
-    public ParrotOnShoulderLayer(RenderLayerParent<PlayerRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet) {
+    public ParrotOnShoulderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet) {
         super(renderLayerParent);
         this.model = new ParrotModel(entityModelSet.bakeLayer(ModelLayers.PARROT));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, PlayerRenderState playerRenderState, float f, float g) {
-        Parrot.Variant variant = playerRenderState.parrotOnLeftShoulder;
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
+        Parrot.Variant variant = avatarRenderState.parrotOnLeftShoulder;
         if (variant != null) {
-            this.submitOnShoulder(poseStack, submitNodeCollector, i, playerRenderState, variant, f, g, true);
+            this.submitOnShoulder(poseStack, submitNodeCollector, i, avatarRenderState, variant, f, g, true);
         }
 
-        Parrot.Variant variant2 = playerRenderState.parrotOnRightShoulder;
+        Parrot.Variant variant2 = avatarRenderState.parrotOnRightShoulder;
         if (variant2 != null) {
-            this.submitOnShoulder(poseStack, submitNodeCollector, i, playerRenderState, variant2, f, g, false);
+            this.submitOnShoulder(poseStack, submitNodeCollector, i, avatarRenderState, variant2, f, g, false);
         }
     }
 
@@ -40,19 +40,19 @@ public class ParrotOnShoulderLayer extends RenderLayer<PlayerRenderState, Player
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
         int i,
-        PlayerRenderState playerRenderState,
+        AvatarRenderState avatarRenderState,
         Parrot.Variant variant,
         float f,
         float g,
         boolean bl
     ) {
         poseStack.pushPose();
-        poseStack.translate(bl ? 0.4F : -0.4F, playerRenderState.isCrouching ? -1.3F : -1.5F, 0.0F);
+        poseStack.translate(bl ? 0.4F : -0.4F, avatarRenderState.isCrouching ? -1.3F : -1.5F, 0.0F);
         ParrotRenderState parrotRenderState = new ParrotRenderState();
         parrotRenderState.pose = ParrotModel.Pose.ON_SHOULDER;
-        parrotRenderState.ageInTicks = playerRenderState.ageInTicks;
-        parrotRenderState.walkAnimationPos = playerRenderState.walkAnimationPos;
-        parrotRenderState.walkAnimationSpeed = playerRenderState.walkAnimationSpeed;
+        parrotRenderState.ageInTicks = avatarRenderState.ageInTicks;
+        parrotRenderState.walkAnimationPos = avatarRenderState.walkAnimationPos;
+        parrotRenderState.walkAnimationSpeed = avatarRenderState.walkAnimationSpeed;
         parrotRenderState.yRot = f;
         parrotRenderState.xRot = g;
         submitNodeCollector.submitModel(
@@ -62,7 +62,7 @@ public class ParrotOnShoulderLayer extends RenderLayer<PlayerRenderState, Player
             this.model.renderType(ParrotRenderer.getVariantTexture(variant)),
             i,
             OverlayTexture.NO_OVERLAY,
-            playerRenderState.outlineColor,
+            avatarRenderState.outlineColor,
             null
         );
         poseStack.popPose();

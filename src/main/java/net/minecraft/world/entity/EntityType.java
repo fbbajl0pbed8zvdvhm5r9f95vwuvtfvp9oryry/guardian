@@ -81,6 +81,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
+import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -452,7 +453,12 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Evoker> EVOKER = register(
         "evoker",
-        EntityType.Builder.of(Evoker::new, MobCategory.MONSTER).sized(0.6F, 1.95F).passengerAttachments(2.0F).ridingOffset(-0.6F).clientTrackingRange(8)
+        EntityType.Builder.of(Evoker::new, MobCategory.MONSTER)
+            .sized(0.6F, 1.95F)
+            .passengerAttachments(2.0F)
+            .ridingOffset(-0.6F)
+            .clientTrackingRange(8)
+            .notInPeaceful()
     );
     public static final EntityType<EvokerFangs> EVOKER_FANGS = register(
         "evoker_fangs",
@@ -694,6 +700,15 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .sized(1.375F, 0.5625F)
             .eyeHeight(0.5625F)
             .clientTrackingRange(10)
+    );
+    public static final EntityType<Mannequin> MANNEQUIN = register(
+        "mannequin",
+        EntityType.Builder.<Mannequin>of(Mannequin::new, MobCategory.MISC)
+            .sized(0.6F, 1.8F)
+            .eyeHeight(1.62F)
+            .vehicleAttachment(Avatar.DEFAULT_VEHICLE_ATTACHMENT)
+            .clientTrackingRange(32)
+            .updateInterval(2)
     );
     public static final EntityType<Marker> MARKER = register(
         "marker", EntityType.Builder.of(Marker::new, MobCategory.MISC).noLootTable().sized(0.0F, 0.0F).clientTrackingRange(0)
@@ -1153,7 +1168,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .noSummon()
             .sized(0.6F, 1.8F)
             .eyeHeight(1.62F)
-            .vehicleAttachment(Player.DEFAULT_VEHICLE_ATTACHMENT)
+            .vehicleAttachment(Avatar.DEFAULT_VEHICLE_ATTACHMENT)
             .clientTrackingRange(32)
             .updateInterval(2)
     );

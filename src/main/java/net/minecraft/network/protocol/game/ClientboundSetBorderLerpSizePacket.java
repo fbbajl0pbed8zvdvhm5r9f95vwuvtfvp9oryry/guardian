@@ -17,7 +17,7 @@ public class ClientboundSetBorderLerpSizePacket implements Packet<ClientGamePack
     public ClientboundSetBorderLerpSizePacket(WorldBorder worldBorder) {
         this.oldSize = worldBorder.getSize();
         this.newSize = worldBorder.getLerpTarget();
-        this.lerpTime = worldBorder.getLerpRemainingTime();
+        this.lerpTime = worldBorder.getLerpTime();
     }
 
     private ClientboundSetBorderLerpSizePacket(FriendlyByteBuf friendlyByteBuf) {

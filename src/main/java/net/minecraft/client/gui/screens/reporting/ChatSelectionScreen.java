@@ -17,9 +17,10 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.chat.ChatTrustLevel;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
 import net.minecraft.client.multiplayer.chat.report.ChatReport;
@@ -213,9 +214,9 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Override
-        public boolean keyPressed(int i, int j, int k) {
+        public boolean keyPressed(KeyEvent keyEvent) {
             ChatSelectionScreen.ChatSelectionList.Entry entry = this.getSelected();
-            return entry != null && entry.keyPressed(i, j, k) ? true : super.keyPressed(i, j, k);
+            return entry != null && entry.keyPressed(keyEvent) ? true : super.keyPressed(keyEvent);
         }
 
         public int getFooterTop() {
@@ -266,7 +267,7 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i, boolean bl) {
+            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
                 return this.canSelect();
             }
         }
@@ -372,14 +373,14 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i, boolean bl) {
+            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
                 ChatSelectionList.this.setSelected((ChatSelectionScreen.ChatSelectionList.Entry)null);
                 return this.toggleReport();
             }
 
             @Override
-            public boolean keyPressed(int i, int j, int k) {
-                return CommonInputs.selected(i) ? this.toggleReport() : false;
+            public boolean keyPressed(KeyEvent keyEvent) {
+                return keyEvent.isSelection() ? this.toggleReport() : false;
             }
 
             @Override

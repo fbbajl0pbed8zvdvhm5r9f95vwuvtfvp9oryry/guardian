@@ -9,6 +9,7 @@ import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.platform.GLX;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -127,10 +128,10 @@ public class RenderSystem {
         return pollingEvents.get() && Util.getMillis() - pollEventsWaitStart.get() > 200L;
     }
 
-    public static void flipFrame(long l, @Nullable TracyFrameCapture tracyFrameCapture) {
+    public static void flipFrame(Window window, @Nullable TracyFrameCapture tracyFrameCapture) {
         pollEvents();
         Tesselator.getInstance().clear();
-        GLFW.glfwSwapBuffers(l);
+        GLFW.glfwSwapBuffers(window.handle());
         if (tracyFrameCapture != null) {
             tracyFrameCapture.endFrame();
         }

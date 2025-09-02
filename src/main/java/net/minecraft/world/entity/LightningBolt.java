@@ -190,24 +190,14 @@ public class LightningBolt extends Entity {
 
     private static void clearCopperOnLightningStrike(Level level, BlockPos blockPos) {
         BlockState blockState = level.getBlockState(blockPos);
-        BlockPos blockPos2;
-        BlockState blockState2;
-        if (blockState.is(BlockTags.LIGHTNING_RODS)) {
-            blockPos2 = blockPos.relative(blockState.getValue(LightningRodBlock.FACING).getOpposite());
-            blockState2 = level.getBlockState(blockPos2);
-        } else {
-            blockPos2 = blockPos;
-            blockState2 = blockState;
-        }
-
-        if (blockState2.getBlock() instanceof WeatheringCopper) {
-            level.setBlockAndUpdate(blockPos2, WeatheringCopper.getFirst(level.getBlockState(blockPos2)));
+        if (blockState.getBlock() instanceof WeatheringCopper) {
+            level.setBlockAndUpdate(blockPos, WeatheringCopper.getFirst(level.getBlockState(blockPos)));
             BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
             int i = level.random.nextInt(3) + 3;
 
             for (int j = 0; j < i; j++) {
                 int k = level.random.nextInt(8) + 1;
-                randomWalkCleaningCopper(level, blockPos2, mutableBlockPos, k);
+                randomWalkCleaningCopper(level, blockPos, mutableBlockPos, k);
             }
         }
     }

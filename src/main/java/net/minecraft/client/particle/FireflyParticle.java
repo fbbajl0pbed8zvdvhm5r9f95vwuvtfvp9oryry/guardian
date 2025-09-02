@@ -3,12 +3,14 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class FireflyParticle extends TextureSheetParticle {
+public class FireflyParticle extends SingleQuadParticle {
     private static final float PARTICLE_FADE_OUT_LIGHT_TIME = 0.3F;
     private static final float PARTICLE_FADE_IN_LIGHT_TIME = 0.1F;
     private static final float PARTICLE_FADE_OUT_ALPHA_TIME = 0.5F;
@@ -16,8 +18,8 @@ public class FireflyParticle extends TextureSheetParticle {
     private static final int PARTICLE_MIN_LIFETIME = 200;
     private static final int PARTICLE_MAX_LIFETIME = 300;
 
-    FireflyParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-        super(clientLevel, d, e, f, g, h, i);
+    FireflyParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
         this.speedUpWhenYMotionIsBlocked = true;
         this.friction = 0.96F;
         this.quadSize *= 0.75F;
@@ -27,8 +29,8 @@ public class FireflyParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -70,14 +72,28 @@ public class FireflyParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             FireflyParticle fireflyParticle = new FireflyParticle(
-                clientLevel, d, e, f, 0.5 - clientLevel.random.nextDouble(), clientLevel.random.nextBoolean() ? h : -h, 0.5 - clientLevel.random.nextDouble()
+                clientLevel,
+                d,
+                e,
+                f,
+                0.5 - randomSource.nextDouble(),
+                randomSource.nextBoolean() ? h : -h,
+                0.5 - randomSource.nextDouble(),
+                this.sprite.get(randomSource)
             );
-            fireflyParticle.setLifetime(clientLevel.random.nextIntBetweenInclusive(200, 300));
+            fireflyParticle.setLifetime(randomSource.nextIntBetweenInclusive(200, 300));
             fireflyParticle.scale(1.5F);
-            fireflyParticle.pickSprite(this.sprite);
             fireflyParticle.setAlpha(0.0F);
             return fireflyParticle;
         }

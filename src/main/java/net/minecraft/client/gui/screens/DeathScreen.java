@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.ClickEvent;
@@ -146,15 +147,15 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        if (this.causeOfDeath != null && e > 85.0 && e < 85 + 9) {
-            Style style = this.getClickedComponentStyleAt((int)d);
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        if (this.causeOfDeath != null && mouseButtonEvent.y() > 85.0 && mouseButtonEvent.y() < 85 + 9) {
+            Style style = this.getClickedComponentStyleAt((int)mouseButtonEvent.x());
             if (style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl) {
                 return clickUrlAction(this.minecraft, this, openUrl.uri());
             }
         }
 
-        return super.mouseClicked(d, e, i, bl);
+        return super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override

@@ -3,14 +3,16 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class BubbleParticle extends TextureSheetParticle {
-    BubbleParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-        super(clientLevel, d, e, f);
+public class BubbleParticle extends SingleQuadParticle {
+    BubbleParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
+        super(clientLevel, d, e, f, textureAtlasSprite);
         this.setSize(0.02F, 0.02F);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.2F);
         this.xd = g * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
@@ -39,8 +41,8 @@ public class BubbleParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -52,11 +54,17 @@ public class BubbleParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            BubbleParticle bubbleParticle = new BubbleParticle(clientLevel, d, e, f, g, h, i);
-            bubbleParticle.pickSprite(this.sprite);
-            return bubbleParticle;
+            return new BubbleParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
         }
     }
 }

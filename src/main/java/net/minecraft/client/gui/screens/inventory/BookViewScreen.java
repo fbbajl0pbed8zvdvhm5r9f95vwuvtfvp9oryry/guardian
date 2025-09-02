@@ -10,6 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
@@ -138,17 +140,17 @@ public class BookViewScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (super.keyPressed(i, j, k)) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (super.keyPressed(keyEvent)) {
             return true;
         }
 
-        switch (i) {
+        switch (keyEvent.key()) {
             case 266:
-                this.backButton.onPress();
+                this.backButton.onPress(keyEvent);
                 return true;
             case 267:
-                this.forwardButton.onPress();
+                this.forwardButton.onPress(keyEvent);
                 return true;
             default:
                 return false;
@@ -189,15 +191,15 @@ public class BookViewScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        if (i == 0) {
-            Style style = this.getClickedComponentStyleAt(d, e);
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        if (mouseButtonEvent.button() == 0) {
+            Style style = this.getClickedComponentStyleAt(mouseButtonEvent.x(), mouseButtonEvent.y());
             if (style != null && this.handleComponentClicked(style)) {
                 return true;
             }
         }
 
-        return super.mouseClicked(d, e, i, bl);
+        return super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override

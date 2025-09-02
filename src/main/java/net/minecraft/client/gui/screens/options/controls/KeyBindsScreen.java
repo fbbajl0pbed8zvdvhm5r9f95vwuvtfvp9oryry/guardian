@@ -12,6 +12,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
@@ -58,24 +60,24 @@ public class KeyBindsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
         if (this.selectedKey != null) {
-            this.selectedKey.setKey(InputConstants.Type.MOUSE.getOrCreate(i));
+            this.selectedKey.setKey(InputConstants.Type.MOUSE.getOrCreate(mouseButtonEvent.button()));
             this.selectedKey = null;
             this.keyBindsList.resetMappingAndUpdateButtons();
             return true;
         } else {
-            return super.mouseClicked(d, e, i, bl);
+            return super.mouseClicked(mouseButtonEvent, bl);
         }
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
+    public boolean keyPressed(KeyEvent keyEvent) {
         if (this.selectedKey != null) {
-            if (i == 256) {
+            if (keyEvent.isEscape()) {
                 this.selectedKey.setKey(InputConstants.UNKNOWN);
             } else {
-                this.selectedKey.setKey(InputConstants.getKey(i, j));
+                this.selectedKey.setKey(InputConstants.getKey(keyEvent));
             }
 
             this.selectedKey = null;
@@ -83,7 +85,7 @@ public class KeyBindsScreen extends OptionsSubScreen {
             this.keyBindsList.resetMappingAndUpdateButtons();
             return true;
         } else {
-            return super.keyPressed(i, j, k);
+            return super.keyPressed(keyEvent);
         }
     }
 

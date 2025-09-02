@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.CopperGolemStatueBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -58,6 +59,10 @@ public class WeatheringCopperGolemStatueBlock extends CopperGolemStatueBlock imp
     ) {
         if (level.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
             if (!itemStack.is(ItemTags.AXES)) {
+                if (itemStack.is(Items.HONEYCOMB)) {
+                    return InteractionResult.PASS;
+                }
+
                 this.updatePose(level, blockState, blockPos, player);
                 return InteractionResult.SUCCESS;
             }

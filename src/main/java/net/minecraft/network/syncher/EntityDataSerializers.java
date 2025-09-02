@@ -1,5 +1,6 @@
 package net.minecraft.network.syncher;
 
+import com.mojang.datafixers.util.Either;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
@@ -12,7 +13,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Rotations;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.VarInt;
 import net.minecraft.network.chat.Component;
@@ -33,9 +33,11 @@ import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
 import net.minecraft.world.entity.animal.wolf.WolfVariant;
+import net.minecraft.world.entity.decoration.MannequinProfile;
 import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
@@ -96,16 +98,6 @@ public class EntityDataSerializers {
     public static final EntityDataSerializer<Optional<GlobalPos>> OPTIONAL_GLOBAL_POS = EntityDataSerializer.forValueType(
         GlobalPos.STREAM_CODEC.apply(ByteBufCodecs::optional)
     );
-    public static final EntityDataSerializer<CompoundTag> COMPOUND_TAG = new EntityDataSerializer<CompoundTag>() {
-        @Override
-        public StreamCodec<? super RegistryFriendlyByteBuf, CompoundTag> codec() {
-            return ByteBufCodecs.TRUSTED_COMPOUND_TAG;
-        }
-
-        public CompoundTag copy(CompoundTag compoundTag) {
-            return compoundTag.copy();
-        }
-    };
     public static final EntityDataSerializer<VillagerData> VILLAGER_DATA = EntityDataSerializer.forValueType(VillagerData.STREAM_CODEC);
     private static final StreamCodec<ByteBuf, OptionalInt> OPTIONAL_UNSIGNED_INT_CODEC = new StreamCodec<ByteBuf, OptionalInt>() {
         public OptionalInt decode(ByteBuf byteBuf) {
@@ -137,6 +129,9 @@ public class EntityDataSerializers {
     public static final EntityDataSerializer<CopperGolemState> COPPER_GOLEM_STATE = EntityDataSerializer.forValueType(CopperGolemState.STREAM_CODEC);
     public static final EntityDataSerializer<Vector3f> VECTOR3 = EntityDataSerializer.forValueType(ByteBufCodecs.VECTOR3F);
     public static final EntityDataSerializer<Quaternionf> QUATERNION = EntityDataSerializer.forValueType(ByteBufCodecs.QUATERNIONF);
+    public static final EntityDataSerializer<Either<MannequinProfile, ResolvableProfile>> MANNEQUIN_PROFILE = EntityDataSerializer.forValueType(
+        MannequinProfile.PLAYER_OR_MANNEQUIN_STREAM_CODEC
+    );
 
     public static void registerSerializer(EntityDataSerializer<?> entityDataSerializer) {
         SERIALIZERS.add(entityDataSerializer);
@@ -171,7 +166,6 @@ public class EntityDataSerializers {
         registerSerializer(OPTIONAL_LIVING_ENTITY_REFERENCE);
         registerSerializer(BLOCK_STATE);
         registerSerializer(OPTIONAL_BLOCK_STATE);
-        registerSerializer(COMPOUND_TAG);
         registerSerializer(PARTICLE);
         registerSerializer(PARTICLES);
         registerSerializer(VILLAGER_DATA);
@@ -192,6 +186,7 @@ public class EntityDataSerializers {
         registerSerializer(WEATHERING_COPPER_STATE);
         registerSerializer(VECTOR3);
         registerSerializer(QUATERNION);
+        registerSerializer(MANNEQUIN_PROFILE);
     }
 }
 

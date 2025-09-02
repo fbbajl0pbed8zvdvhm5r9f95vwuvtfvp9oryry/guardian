@@ -9,7 +9,7 @@ import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
@@ -17,7 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
-public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends EntityModel<S> & ArmedModel & HeadedModel> extends ItemInHandLayer<S, M> {
+public class PlayerItemInHandLayer<S extends AvatarRenderState, M extends EntityModel<S> & ArmedModel & HeadedModel> extends ItemInHandLayer<S, M> {
     private static final float X_ROT_MIN = (float) (-Math.PI / 6);
     private static final float X_ROT_MAX = (float) (Math.PI / 2);
 
@@ -26,7 +26,7 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
     }
 
     protected void submitArmWithItem(
-        S playerRenderState,
+        S avatarRenderState,
         ItemStackRenderState itemStackRenderState,
         HumanoidArm humanoidArm,
         PoseStack poseStack,
@@ -34,19 +34,19 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
         int i
     ) {
         if (!itemStackRenderState.isEmpty()) {
-            InteractionHand interactionHand = humanoidArm == playerRenderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-            if (playerRenderState.isUsingItem
-                && playerRenderState.useItemHand == interactionHand
-                && playerRenderState.attackTime < 1.0E-5F
-                && !playerRenderState.heldOnHead.isEmpty()) {
-                this.renderItemHeldToEye(playerRenderState, humanoidArm, poseStack, submitNodeCollector, i);
+            InteractionHand interactionHand = humanoidArm == avatarRenderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+            if (avatarRenderState.isUsingItem
+                && avatarRenderState.useItemHand == interactionHand
+                && avatarRenderState.attackTime < 1.0E-5F
+                && !avatarRenderState.heldOnHead.isEmpty()) {
+                this.renderItemHeldToEye(avatarRenderState, humanoidArm, poseStack, submitNodeCollector, i);
             } else {
-                super.submitArmWithItem(playerRenderState, itemStackRenderState, humanoidArm, poseStack, submitNodeCollector, i);
+                super.submitArmWithItem(avatarRenderState, itemStackRenderState, humanoidArm, poseStack, submitNodeCollector, i);
             }
         }
     }
 
-    private void renderItemHeldToEye(S playerRenderState, HumanoidArm humanoidArm, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i) {
+    private void renderItemHeldToEye(S avatarRenderState, HumanoidArm humanoidArm, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i) {
         poseStack.pushPose();
         this.getParentModel().root().translateAndRotate(poseStack);
         ModelPart modelPart = this.getParentModel().getHead();
@@ -57,7 +57,7 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
         CustomHeadLayer.translateToHead(poseStack, CustomHeadLayer.Transforms.DEFAULT);
         boolean bl = humanoidArm == HumanoidArm.LEFT;
         poseStack.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
-        playerRenderState.heldOnHead.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, playerRenderState.outlineColor);
+        avatarRenderState.heldOnHead.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, avatarRenderState.outlineColor);
         poseStack.popPose();
     }
 }

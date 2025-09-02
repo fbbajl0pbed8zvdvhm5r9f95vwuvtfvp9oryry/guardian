@@ -51,6 +51,7 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
     private KnownPacksManager knownPacks;
     @Nullable
     protected ChatComponent.State chatState;
+    private boolean seenCodeOfConduct;
 
     public ClientConfigurationPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         super(minecraft, connection, commonListenerCookie);
@@ -77,13 +78,13 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
 
     @Override
     public void handleRegistryData(ClientboundRegistryDataPacket clientboundRegistryDataPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundRegistryDataPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundRegistryDataPacket, this, this.minecraft.packetProcessor());
         this.registryDataCollector.appendContents(clientboundRegistryDataPacket.registry(), clientboundRegistryDataPacket.entries());
     }
 
     @Override
     public void handleUpdateTags(ClientboundUpdateTagsPacket clientboundUpdateTagsPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundUpdateTagsPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundUpdateTagsPacket, this, this.minecraft.packetProcessor());
         this.registryDataCollector.appendTags(clientboundUpdateTagsPacket.getTags());
     }
 
@@ -94,7 +95,7 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
 
     @Override
     public void handleSelectKnownPacks(ClientboundSelectKnownPacks clientboundSelectKnownPacks) {
-        PacketUtils.ensureRunningOnSameThread(clientboundSelectKnownPacks, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundSelectKnownPacks, this, this.minecraft.packetProcessor());
         if (this.knownPacks == null) {
             this.knownPacks = new KnownPacksManager();
         }
@@ -120,25 +121,31 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
 
     @Override
     public void handleCodeOfConduct(ClientboundCodeOfConductPacket clientboundCodeOfConductPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundCodeOfConductPacket, this, this.minecraft.packetProcessor());
+        if (this.seenCodeOfConduct) {
+            throw new IllegalStateException("Server sent duplicate Code of Conduct");
+        }
+
+        this.seenCodeOfConduct = true;
         String string = clientboundCodeOfConductPacket.codeOfConduct();
         if (this.serverData != null && this.serverData.hasAcceptedCodeOfConduct(string)) {
             this.send(ServerboundAcceptCodeOfConductPacket.INSTANCE);
         } else {
             Screen screen = this.minecraft.screen;
-            this.minecraft.execute(() -> this.minecraft.setScreen(new CodeOfConductScreen(this.serverData, string, bl -> {
+            this.minecraft.setScreen(new CodeOfConductScreen(this.serverData, screen, string, bl -> {
                 if (bl) {
                     this.send(ServerboundAcceptCodeOfConductPacket.INSTANCE);
                     this.minecraft.setScreen(screen);
                 } else {
                     this.minecraft.disconnectFromWorld(Component.translatable("multiplayer.disconnect.code_of_conduct"));
                 }
-            })));
+            }));
         }
     }
 
     @Override
     public void handleConfigurationFinished(ClientboundFinishConfigurationPacket clientboundFinishConfigurationPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundFinishConfigurationPacket, this, this.minecraft);
+        PacketUtils.ensureRunningOnSameThread(clientboundFinishConfigurationPacket, this, this.minecraft.packetProcessor());
         RegistryAccess.Frozen frozen = this.runWithResources(
             resourceProvider -> this.registryDataCollector
                 .collectGameRegistries(resourceProvider, this.receivedRegistries, this.connection.isMemoryConnection())

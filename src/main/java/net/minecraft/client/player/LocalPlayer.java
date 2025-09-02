@@ -925,7 +925,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         float f = (float)(this.getX() - d);
         float g = (float)(this.getZ() - e);
         this.updateAutoJump(f, g);
-        this.walkDist = this.walkDist + Mth.length(f, g) * 0.6F;
+        this.addWalkedDistance(Mth.length(f, g) * 0.6F);
     }
 
     public boolean isAutoJumpEnabled() {

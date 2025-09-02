@@ -19,6 +19,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public final class ModelPart {
@@ -127,13 +128,15 @@ public final class ModelPart {
 
     public void getExtentsForGui(PoseStack poseStack, Set<Vector3f> set) {
         this.visit(poseStack, (pose, string, i, cube) -> {
+            Vector3f vector3f = new Vector3f();
+
             for (ModelPart.Polygon polygon : cube.polygons) {
                 for (ModelPart.Vertex vertex : polygon.vertices()) {
-                    float f = vertex.pos().x() / 16.0F;
-                    float g = vertex.pos().y() / 16.0F;
-                    float h = vertex.pos().z() / 16.0F;
-                    Vector3f vector3f = pose.pose().transformPosition(f, g, h, new Vector3f());
-                    set.add(vector3f);
+                    float f = vertex.worldX();
+                    float g = vertex.worldY();
+                    float h = vertex.worldZ();
+                    Vector3f vector3f2 = pose.pose().transformPosition(f, g, h, vector3f);
+                    set.add(vector3f2);
                 }
             }
         });
@@ -315,9 +318,9 @@ public final class ModelPart {
                 float h = vector3f2.z();
 
                 for (ModelPart.Vertex vertex : polygon.vertices) {
-                    float l = vertex.pos.x() / 16.0F;
-                    float m = vertex.pos.y() / 16.0F;
-                    float n = vertex.pos.z() / 16.0F;
+                    float l = vertex.worldX();
+                    float m = vertex.worldY();
+                    float n = vertex.worldZ();
                     Vector3f vector3f3 = matrix4f.transformPosition(l, m, n, vector3f);
                     vertexConsumer.addVertex(vector3f3.x(), vector3f3.y(), vector3f3.z(), k, vertex.u, vertex.v, j, i, f, g, h);
                 }
@@ -326,9 +329,9 @@ public final class ModelPart {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Polygon(ModelPart.Vertex[] vertices, Vector3f normal) {
+    public record Polygon(ModelPart.Vertex[] vertices, Vector3fc normal) {
         public Polygon(ModelPart.Vertex[] vertexs, float f, float g, float h, float i, float j, float k, boolean bl, Direction direction) {
-            this(vertexs, direction.step());
+            this(vertexs, (bl ? mirrorFacing(direction) : direction).getUnitVec3f());
             float l = 0.0F / j;
             float m = 0.0F / k;
             vertexs[0] = vertexs[0].remap(h / j - l, g / k + m);
@@ -344,21 +347,31 @@ public final class ModelPart {
                     vertexs[n - 1 - o] = vertex;
                 }
             }
+        }
 
-            if (bl) {
-                this.normal.mul(-1.0F, 1.0F, 1.0F);
-            }
+        private static Direction mirrorFacing(Direction direction) {
+            return direction.getAxis() == Direction.Axis.X ? direction.getOpposite() : direction;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public record Vertex(Vector3f pos, float u, float v) {
-        public Vertex(float f, float g, float h, float i, float j) {
-            this(new Vector3f(f, g, h), i, j);
-        }
+    public record Vertex(float x, float y, float z, float u, float v) {
+        public static final float SCALE_FACTOR = 16.0F;
 
         public ModelPart.Vertex remap(float f, float g) {
-            return new ModelPart.Vertex(this.pos, f, g);
+            return new ModelPart.Vertex(this.x, this.y, this.z, f, g);
+        }
+
+        public float worldX() {
+            return this.x / 16.0F;
+        }
+
+        public float worldY() {
+            return this.y / 16.0F;
+        }
+
+        public float worldZ() {
+            return this.z / 16.0F;
         }
     }
 

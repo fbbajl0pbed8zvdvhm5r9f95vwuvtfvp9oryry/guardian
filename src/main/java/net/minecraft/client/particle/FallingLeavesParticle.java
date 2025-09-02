@@ -3,32 +3,39 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class FallingLeavesParticle extends TextureSheetParticle {
+public class FallingLeavesParticle extends SingleQuadParticle {
     private static final float ACCELERATION_SCALE = 0.0025F;
     private static final int INITIAL_LIFETIME = 300;
     private static final int CURVE_ENDPOINT_TIME = 300;
-    private float rotSpeed;
-    private final float particleRandom;
-    private final float spinAcceleration;
+    private float rotSpeed = (float)Math.toRadians(this.random.nextBoolean() ? -30.0 : 30.0);
+    private final float spinAcceleration = (float)Math.toRadians(this.random.nextBoolean() ? -5.0 : 5.0);
     private final float windBig;
-    private boolean swirl;
-    private boolean flowAway;
-    private double xaFlowScale;
-    private double zaFlowScale;
-    private double swirlPeriod;
+    private final boolean swirl;
+    private final boolean flowAway;
+    private final double xaFlowScale;
+    private final double zaFlowScale;
+    private final double swirlPeriod;
 
     protected FallingLeavesParticle(
-        ClientLevel clientLevel, double d, double e, double f, SpriteSet spriteSet, float g, float h, boolean bl, boolean bl2, float i, float j
+        ClientLevel clientLevel,
+        double d,
+        double e,
+        double f,
+        TextureAtlasSprite textureAtlasSprite,
+        float g,
+        float h,
+        boolean bl,
+        boolean bl2,
+        float i,
+        float j
     ) {
-        super(clientLevel, d, e, f);
-        this.setSprite(spriteSet.get(this.random.nextInt(12), 12));
-        this.rotSpeed = (float)Math.toRadians(this.random.nextBoolean() ? -30.0 : 30.0);
-        this.particleRandom = this.random.nextFloat();
-        this.spinAcceleration = (float)Math.toRadians(this.random.nextBoolean() ? -5.0 : 5.0);
+        super(clientLevel, d, e, f, textureAtlasSprite);
         this.windBig = h;
         this.swirl = bl;
         this.flowAway = bl2;
@@ -39,14 +46,15 @@ public class FallingLeavesParticle extends TextureSheetParticle {
         this.setSize(k, k);
         this.friction = 1.0F;
         this.yd = -j;
-        this.xaFlowScale = Math.cos(Math.toRadians(this.particleRandom * 60.0F)) * this.windBig;
-        this.zaFlowScale = Math.sin(Math.toRadians(this.particleRandom * 60.0F)) * this.windBig;
-        this.swirlPeriod = Math.toRadians(1000.0F + this.particleRandom * 3000.0F);
+        float l = this.random.nextFloat();
+        this.xaFlowScale = Math.cos(Math.toRadians(l * 60.0F)) * this.windBig;
+        this.zaFlowScale = Math.sin(Math.toRadians(l * 60.0F)) * this.windBig;
+        this.swirlPeriod = Math.toRadians(1000.0F + l * 3000.0F);
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     @Override
@@ -101,9 +109,17 @@ public class FallingLeavesParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new FallingLeavesParticle(clientLevel, d, e, f, this.sprites, 0.25F, 2.0F, false, true, 1.0F, 0.0F);
+            return new FallingLeavesParticle(clientLevel, d, e, f, this.sprites.get(randomSource), 0.25F, 2.0F, false, true, 1.0F, 0.0F);
         }
     }
 
@@ -116,9 +132,17 @@ public class FallingLeavesParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            return new FallingLeavesParticle(clientLevel, d, e, f, this.sprites, 0.07F, 10.0F, true, false, 2.0F, 0.021F);
+            return new FallingLeavesParticle(clientLevel, d, e, f, this.sprites.get(randomSource), 0.07F, 10.0F, true, false, 2.0F, 0.021F);
         }
     }
 
@@ -131,11 +155,21 @@ public class FallingLeavesParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            ColorParticleOption colorParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            ColorParticleOption colorParticleOption,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            Particle particle = new FallingLeavesParticle(clientLevel, d, e, f, this.sprites, 0.07F, 10.0F, true, false, 2.0F, 0.021F);
-            particle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
-            return particle;
+            FallingLeavesParticle fallingLeavesParticle = new FallingLeavesParticle(
+                clientLevel, d, e, f, this.sprites.get(randomSource), 0.07F, 10.0F, true, false, 2.0F, 0.021F
+            );
+            fallingLeavesParticle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
+            return fallingLeavesParticle;
         }
     }
 }

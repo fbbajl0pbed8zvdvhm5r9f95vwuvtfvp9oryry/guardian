@@ -12,8 +12,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.ShulkerBoxRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
@@ -24,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity> {
+public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity, ShulkerBoxRenderState> {
     private final MaterialSet materials;
     private final ShulkerBoxRenderer.ShulkerBoxModel model;
 
@@ -41,18 +43,25 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         this.model = new ShulkerBoxRenderer.ShulkerBoxModel(entityModelSet.bakeLayer(ModelLayers.SHULKER_BOX));
     }
 
-    public void submit(
+    public ShulkerBoxRenderState createRenderState() {
+        return new ShulkerBoxRenderState();
+    }
+
+    public void extractRenderState(
         ShulkerBoxBlockEntity shulkerBoxBlockEntity,
+        ShulkerBoxRenderState shulkerBoxRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        Direction direction = shulkerBoxBlockEntity.getBlockState().getValueOrElse(ShulkerBoxBlock.FACING, Direction.UP);
-        DyeColor dyeColor = shulkerBoxBlockEntity.getColor();
+        BlockEntityRenderer.super.extractRenderState(shulkerBoxBlockEntity, shulkerBoxRenderState, f, vec3, crumblingOverlay);
+        shulkerBoxRenderState.direction = shulkerBoxBlockEntity.getBlockState().getValueOrElse(ShulkerBoxBlock.FACING, Direction.UP);
+        shulkerBoxRenderState.color = shulkerBoxBlockEntity.getColor();
+        shulkerBoxRenderState.progress = shulkerBoxBlockEntity.getProgress(f);
+    }
+
+    public void submit(ShulkerBoxRenderState shulkerBoxRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        DyeColor dyeColor = shulkerBoxRenderState.color;
         Material material;
         if (dyeColor == null) {
             material = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION;
@@ -60,8 +69,16 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
             material = Sheets.getShulkerBoxMaterial(dyeColor);
         }
 
-        float g = shulkerBoxBlockEntity.getProgress(f);
-        this.submit(poseStack, submitNodeCollector, i, j, direction, g, crumblingOverlay, material);
+        this.submit(
+            poseStack,
+            submitNodeCollector,
+            shulkerBoxRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            shulkerBoxRenderState.direction,
+            shulkerBoxRenderState.progress,
+            shulkerBoxRenderState.breakProgress,
+            material
+        );
     }
 
     public void submit(

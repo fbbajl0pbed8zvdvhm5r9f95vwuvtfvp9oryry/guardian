@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -255,31 +256,35 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        int j = this.menu.getOffers().size();
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        int i = this.menu.getOffers().size();
         if (this.isDragging) {
-            int k = this.topPos + 18;
-            int l = k + 139;
-            int m = j - 7;
-            float h = ((float)e - k - 13.5F) / (l - k - 27.0F);
-            h = h * m + 0.5F;
-            this.scrollOff = Mth.clamp((int)h, 0, m);
+            int j = this.topPos + 18;
+            int k = j + 139;
+            int l = i - 7;
+            float f = ((float)mouseButtonEvent.y() - j - 13.5F) / (k - j - 27.0F);
+            f = f * l + 0.5F;
+            this.scrollOff = Mth.clamp((int)f, 0, l);
             return true;
         } else {
-            return super.mouseDragged(d, e, i, f, g);
+            return super.mouseDragged(mouseButtonEvent, d, e);
         }
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
         this.isDragging = false;
-        int j = (this.width - this.imageWidth) / 2;
-        int k = (this.height - this.imageHeight) / 2;
-        if (this.canScroll(this.menu.getOffers().size()) && d > j + 94 && d < j + 94 + 6 && e > k + 18 && e <= k + 18 + 139 + 1) {
+        int i = (this.width - this.imageWidth) / 2;
+        int j = (this.height - this.imageHeight) / 2;
+        if (this.canScroll(this.menu.getOffers().size())
+            && mouseButtonEvent.x() > i + 94
+            && mouseButtonEvent.x() < i + 94 + 6
+            && mouseButtonEvent.y() > j + 18
+            && mouseButtonEvent.y() <= j + 18 + 139 + 1) {
             this.isDragging = true;
         }
 
-        return super.mouseClicked(d, e, i, bl);
+        return super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Environment(EnvType.CLIENT)

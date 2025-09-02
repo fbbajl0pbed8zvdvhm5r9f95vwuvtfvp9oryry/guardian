@@ -28,7 +28,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.QuartPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -88,7 +87,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         ChunkPos chunkPos,
         UpgradeData upgradeData,
         LevelHeightAccessor levelHeightAccessor,
-        Registry<Biome> registry,
+        PalettedContainerFactory palettedContainerFactory,
         long l,
         @Nullable LevelChunkSection[] levelChunkSections,
         @Nullable BlendingData blendingData
@@ -109,13 +108,13 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
             }
         }
 
-        replaceMissingSections(registry, this.sections);
+        replaceMissingSections(palettedContainerFactory, this.sections);
     }
 
-    private static void replaceMissingSections(Registry<Biome> registry, LevelChunkSection[] levelChunkSections) {
+    private static void replaceMissingSections(PalettedContainerFactory palettedContainerFactory, LevelChunkSection[] levelChunkSections) {
         for (int i = 0; i < levelChunkSections.length; i++) {
             if (levelChunkSections[i] == null) {
-                levelChunkSections[i] = new LevelChunkSection(registry);
+                levelChunkSections[i] = new LevelChunkSection(palettedContainerFactory);
             }
         }
     }

@@ -200,6 +200,7 @@ import net.minecraft.world.level.block.entity.TestBlockEntity;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -1286,7 +1287,8 @@ public class ServerGamePacketListenerImpl
         }
 
         Item item = itemStack.getItem();
-        return (item instanceof BlockItem || item instanceof BucketItem) && !serverPlayer.getCooldowns().isOnCooldown(itemStack);
+        return (item instanceof BlockItem || item instanceof BucketItem bucketItem && bucketItem.getContent() != Fluids.EMPTY)
+            && !serverPlayer.getCooldowns().isOnCooldown(itemStack);
     }
 
     @Override
@@ -2019,7 +2021,7 @@ public class ServerGamePacketListenerImpl
             LOGGER.warn(
                 "Player {} tried to change game mode to {} without required permissions",
                 this.player.getGameProfile().name(),
-                serverboundChangeGameModePacket.mode().getShortDisplayName()
+                serverboundChangeGameModePacket.mode().getShortDisplayName().getString()
             );
         } else {
             GameModeCommand.setGameMode(this.player, serverboundChangeGameModePacket.mode());

@@ -6,24 +6,24 @@ import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 
 public interface Palette<T> {
-    int idFor(T object);
+    int idFor(T object, PaletteResize<T> paletteResize);
 
     boolean maybeHas(Predicate<T> predicate);
 
     T valueFor(int i);
 
-    void read(FriendlyByteBuf friendlyByteBuf);
+    void read(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap);
 
-    void write(FriendlyByteBuf friendlyByteBuf);
+    void write(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap);
 
-    int getSerializedSize();
+    int getSerializedSize(IdMap<T> idMap);
 
     int getSize();
 
-    Palette<T> copy(PaletteResize<T> paletteResize);
+    Palette<T> copy();
 
     interface Factory {
-        <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list);
+        <A> Palette<A> create(int i, List<A> list);
     }
 }
 

@@ -20,8 +20,10 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.DecoratedPotRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
@@ -35,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity> {
+public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity, DecoratedPotRenderState> {
     private final MaterialSet materials;
     private static final String NECK = "neck";
     private static final String FRONT = "front";
@@ -118,41 +120,53 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         return Sheets.DECORATED_POT_SIDE;
     }
 
-    public void submit(
+    public DecoratedPotRenderState createRenderState() {
+        return new DecoratedPotRenderState();
+    }
+
+    public void extractRenderState(
         DecoratedPotBlockEntity decoratedPotBlockEntity,
+        DecoratedPotRenderState decoratedPotRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
+        BlockEntityRenderer.super.extractRenderState(decoratedPotBlockEntity, decoratedPotRenderState, f, vec3, crumblingOverlay);
+        decoratedPotRenderState.decorations = decoratedPotBlockEntity.getDecorations();
+        decoratedPotRenderState.direction = decoratedPotBlockEntity.getDirection();
+        DecoratedPotBlockEntity.WobbleStyle wobbleStyle = decoratedPotBlockEntity.lastWobbleStyle;
+        if (wobbleStyle != null && decoratedPotBlockEntity.getLevel() != null) {
+            decoratedPotRenderState.wobbleProgress = (
+                    (float)(decoratedPotBlockEntity.getLevel().getGameTime() - decoratedPotBlockEntity.wobbleStartedAtTick) + f
+                )
+                / wobbleStyle.duration;
+        } else {
+            decoratedPotRenderState.wobbleProgress = 0.0F;
+        }
+    }
+
+    public void submit(DecoratedPotRenderState decoratedPotRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
-        Direction direction = decoratedPotBlockEntity.getDirection();
+        Direction direction = decoratedPotRenderState.direction;
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - direction.toYRot()));
         poseStack.translate(-0.5, 0.0, -0.5);
-        DecoratedPotBlockEntity.WobbleStyle wobbleStyle = decoratedPotBlockEntity.lastWobbleStyle;
-        if (wobbleStyle != null && decoratedPotBlockEntity.getLevel() != null) {
-            float g = ((float)(decoratedPotBlockEntity.getLevel().getGameTime() - decoratedPotBlockEntity.wobbleStartedAtTick) + f) / wobbleStyle.duration;
-            if (g >= 0.0F && g <= 1.0F) {
-                if (wobbleStyle == DecoratedPotBlockEntity.WobbleStyle.POSITIVE) {
-                    float h = 0.015625F;
-                    float k = g * (float) (Math.PI * 2);
-                    float l = -1.5F * (Mth.cos(k) + 0.5F) * Mth.sin(k / 2.0F);
-                    poseStack.rotateAround(Axis.XP.rotation(l * 0.015625F), 0.5F, 0.0F, 0.5F);
-                    float m = Mth.sin(k);
-                    poseStack.rotateAround(Axis.ZP.rotation(m * 0.015625F), 0.5F, 0.0F, 0.5F);
-                } else {
-                    float n = Mth.sin(-g * 3.0F * (float) Math.PI) * 0.125F;
-                    float o = 1.0F - g;
-                    poseStack.rotateAround(Axis.YP.rotation(n * o), 0.5F, 0.0F, 0.5F);
-                }
+        if (decoratedPotRenderState.wobbleProgress >= 0.0F && decoratedPotRenderState.wobbleProgress <= 1.0F) {
+            if (decoratedPotRenderState.wobbleStyle == DecoratedPotBlockEntity.WobbleStyle.POSITIVE) {
+                float f = 0.015625F;
+                float g = decoratedPotRenderState.wobbleProgress * (float) (Math.PI * 2);
+                float h = -1.5F * (Mth.cos(g) + 0.5F) * Mth.sin(g / 2.0F);
+                poseStack.rotateAround(Axis.XP.rotation(h * 0.015625F), 0.5F, 0.0F, 0.5F);
+                float i = Mth.sin(g);
+                poseStack.rotateAround(Axis.ZP.rotation(i * 0.015625F), 0.5F, 0.0F, 0.5F);
+            } else {
+                float j = Mth.sin(-decoratedPotRenderState.wobbleProgress * 3.0F * (float) Math.PI) * 0.125F;
+                float k = 1.0F - decoratedPotRenderState.wobbleProgress;
+                poseStack.rotateAround(Axis.YP.rotation(j * k), 0.5F, 0.0F, 0.5F);
             }
         }
 
-        this.submit(poseStack, submitNodeCollector, i, j, decoratedPotBlockEntity.getDecorations());
+        this.submit(poseStack, submitNodeCollector, decoratedPotRenderState.lightCoords, OverlayTexture.NO_OVERLAY, decoratedPotRenderState.decorations);
         poseStack.popPose();
     }
 

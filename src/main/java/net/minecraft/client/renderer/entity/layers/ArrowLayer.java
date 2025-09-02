@@ -9,11 +9,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.TippableArrowRenderer;
 import net.minecraft.client.renderer.entity.state.ArrowRenderState;
-import net.minecraft.client.renderer.entity.state.PlayerRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 @Environment(EnvType.CLIENT)
 public class ArrowLayer<M extends PlayerModel> extends StuckInBodyLayer<M, ArrowRenderState> {
-    public ArrowLayer(LivingEntityRenderer<?, PlayerRenderState, M> livingEntityRenderer, EntityRendererProvider.Context context) {
+    public ArrowLayer(LivingEntityRenderer<?, AvatarRenderState, M> livingEntityRenderer, EntityRendererProvider.Context context) {
         super(
             livingEntityRenderer,
             new ArrowModel(context.bakeLayer(ModelLayers.ARROW)),
@@ -24,8 +24,8 @@ public class ArrowLayer<M extends PlayerModel> extends StuckInBodyLayer<M, Arrow
     }
 
     @Override
-    protected int numStuck(PlayerRenderState playerRenderState) {
-        return playerRenderState.arrowCount;
+    protected int numStuck(AvatarRenderState avatarRenderState) {
+        return avatarRenderState.arrowCount;
     }
 }
 

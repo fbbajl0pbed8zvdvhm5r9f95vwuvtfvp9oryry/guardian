@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BeaconRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -21,43 +21,55 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements BlockEntityRenderer<T> {
+public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements BlockEntityRenderer<T, BeaconRenderState> {
     public static final ResourceLocation BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
     public static final int MAX_RENDER_Y = 2048;
     private static final float BEAM_SCALE_THRESHOLD = 96.0F;
     public static final float SOLID_BEAM_RADIUS = 0.2F;
     public static final float BEAM_GLOW_RADIUS = 0.25F;
 
-    public BeaconRenderer(BlockEntityRendererProvider.Context context) {
+    public BeaconRenderState createRenderState() {
+        return new BeaconRenderState();
     }
 
-    @Override
-    public void submit(
-        T blockEntity,
-        float f,
-        PoseStack poseStack,
-        int i,
-        int j,
-        Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+    public void extractRenderState(
+        T blockEntity, BeaconRenderState beaconRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        long l = blockEntity.getLevel().getGameTime();
-        float g = (float)vec3.subtract(blockEntity.getBlockPos().getCenter()).horizontalDistance();
-        LocalPlayer localPlayer = Minecraft.getInstance().player;
-        float h = localPlayer != null && localPlayer.isScoping() ? 1.0F : Math.max(1.0F, g / 96.0F);
-        List<BeaconBeamOwner.Section> list = blockEntity.getBeamSections();
-        int k = 0;
+        BlockEntityRenderer.super.extractRenderState(blockEntity, beaconRenderState, f, vec3, crumblingOverlay);
+        extract(blockEntity, beaconRenderState, f, vec3);
+    }
 
-        for (int m = 0; m < list.size(); m++) {
-            BeaconBeamOwner.Section section = list.get(m);
-            submitBeaconBeam(poseStack, submitNodeCollector, f, h, l, k, m == list.size() - 1 ? 2048 : section.getHeight(), section.getColor());
-            k += section.getHeight();
+    public static <T extends BlockEntity & BeaconBeamOwner> void extract(T blockEntity, BeaconRenderState beaconRenderState, float f, Vec3 vec3) {
+        beaconRenderState.animationTime = blockEntity.getLevel() != null ? Math.floorMod(blockEntity.getLevel().getGameTime(), 40) + f : 0.0F;
+        beaconRenderState.sections = blockEntity.getBeamSections()
+            .stream()
+            .map(section -> new BeaconRenderState.Section(section.getColor(), section.getHeight()))
+            .toList();
+        float g = (float)vec3.subtract(beaconRenderState.blockPos.getCenter()).horizontalDistance();
+        LocalPlayer localPlayer = Minecraft.getInstance().player;
+        beaconRenderState.beamRadiusScale = localPlayer != null && localPlayer.isScoping() ? 1.0F : Math.max(1.0F, g / 96.0F);
+    }
+
+    public void submit(BeaconRenderState beaconRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        int i = 0;
+
+        for (int j = 0; j < beaconRenderState.sections.size(); j++) {
+            BeaconRenderState.Section section = beaconRenderState.sections.get(j);
+            submitBeaconBeam(
+                poseStack,
+                submitNodeCollector,
+                beaconRenderState.beamRadiusScale,
+                beaconRenderState.animationTime,
+                i,
+                j == beaconRenderState.sections.size() - 1 ? 2048 : section.height(),
+                section.color()
+            );
+            i += section.height();
         }
     }
 
-    private static void submitBeaconBeam(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, float f, float g, long l, int i, int j, int k) {
-        submitBeaconBeam(poseStack, submitNodeCollector, BEAM_LOCATION, f, 1.0F, l, i, j, k, 0.2F * g, 0.25F * g);
+    private static void submitBeaconBeam(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, float f, float g, int i, int j, int k) {
+        submitBeaconBeam(poseStack, submitNodeCollector, BEAM_LOCATION, 1.0F, g, i, j, k, 0.2F * f, 0.25F * f);
     }
 
     public static void submitBeaconBeam(
@@ -66,55 +78,53 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         ResourceLocation resourceLocation,
         float f,
         float g,
-        long l,
         int i,
         int j,
         int k,
         float h,
-        float m
+        float l
     ) {
-        int n = i + j;
+        int m = i + j;
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
-        float o = Math.floorMod(l, 40) + f;
-        float p = j < 0 ? o : -o;
-        float q = Mth.frac(p * 0.2F - Mth.floor(p * 0.1F));
+        float n = j < 0 ? g : -g;
+        float o = Mth.frac(n * 0.2F - Mth.floor(n * 0.1F));
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(o * 2.25F - 45.0F));
-        float r = 0.0F;
-        float s = h;
-        float t = h;
+        poseStack.mulPose(Axis.YP.rotationDegrees(g * 2.25F - 45.0F));
+        float p = 0.0F;
+        float q = h;
+        float r = h;
+        float s = 0.0F;
+        float t = -h;
         float u = 0.0F;
-        float v = -h;
-        float w = 0.0F;
+        float v = 0.0F;
+        float w = -h;
         float x = 0.0F;
-        float y = -h;
-        float z = 0.0F;
-        float ab = 1.0F;
-        float bb = -1.0F + q;
-        float cb = j * g * (0.5F / h) + bb;
+        float y = 1.0F;
+        float z = -1.0F + o;
+        float ab = j * f * (0.5F / h) + z;
         submitNodeCollector.submitCustomGeometry(
             poseStack,
             RenderType.beaconBeam(resourceLocation, false),
-            (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, k, i, n, 0.0F, s, t, 0.0F, v, 0.0F, 0.0F, y, 0.0F, 1.0F, cb, bb)
+            (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, k, i, m, 0.0F, q, r, 0.0F, t, 0.0F, 0.0F, w, 0.0F, 1.0F, ab, z)
         );
         poseStack.popPose();
-        r = -m;
-        s = -m;
-        t = m;
-        u = -m;
-        v = -m;
-        w = m;
-        x = m;
-        y = m;
-        z = 0.0F;
-        ab = 1.0F;
-        bb = -1.0F + q;
-        cb = j * g + bb;
+        p = -l;
+        q = -l;
+        r = l;
+        s = -l;
+        t = -l;
+        u = l;
+        v = l;
+        w = l;
+        x = 0.0F;
+        y = 1.0F;
+        z = -1.0F + o;
+        ab = j * f + z;
         submitNodeCollector.submitCustomGeometry(
             poseStack,
             RenderType.beaconBeam(resourceLocation, true),
-            (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, ARGB.color(32, k), i, n, r, s, t, u, v, w, x, y, 0.0F, 1.0F, cb, bb)
+            (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, ARGB.color(32, k), i, m, p, q, r, s, t, u, v, w, 0.0F, 1.0F, ab, z)
         );
         poseStack.popPose();
     }

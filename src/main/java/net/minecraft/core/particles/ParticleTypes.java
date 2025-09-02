@@ -21,7 +21,9 @@ public class ParticleTypes {
     public static final SimpleParticleType COPPER_FIRE_FLAME = register("copper_fire_flame", false);
     public static final SimpleParticleType CRIT = register("crit", false);
     public static final SimpleParticleType DAMAGE_INDICATOR = register("damage_indicator", true);
-    public static final SimpleParticleType DRAGON_BREATH = register("dragon_breath", false);
+    public static final ParticleType<PowerParticleOption> DRAGON_BREATH = register(
+        "dragon_breath", false, PowerParticleOption::codec, PowerParticleOption::streamCodec
+    );
     public static final SimpleParticleType DRIPPING_LAVA = register("dripping_lava", false);
     public static final SimpleParticleType FALLING_LAVA = register("falling_lava", false);
     public static final SimpleParticleType LANDING_LAVA = register("landing_lava", false);
@@ -33,7 +35,7 @@ public class ParticleTypes {
     public static final ParticleType<DustColorTransitionOptions> DUST_COLOR_TRANSITION = register(
         "dust_color_transition", false, particleType -> DustColorTransitionOptions.CODEC, particleType -> DustColorTransitionOptions.STREAM_CODEC
     );
-    public static final SimpleParticleType EFFECT = register("effect", false);
+    public static final ParticleType<SpellParticleOption> EFFECT = register("effect", false, SpellParticleOption::codec, SpellParticleOption::streamCodec);
     public static final SimpleParticleType ELDER_GUARDIAN = register("elder_guardian", true);
     public static final SimpleParticleType ENCHANTED_HIT = register("enchanted_hit", false);
     public static final SimpleParticleType ENCHANT = register("enchant", false);
@@ -67,11 +69,13 @@ public class ParticleTypes {
     public static final SimpleParticleType SCULK_CHARGE_POP = register("sculk_charge_pop", true);
     public static final SimpleParticleType SOUL_FIRE_FLAME = register("soul_fire_flame", false);
     public static final SimpleParticleType SOUL = register("soul", false);
-    public static final SimpleParticleType FLASH = register("flash", false);
+    public static final ParticleType<ColorParticleOption> FLASH = register("flash", false, ColorParticleOption::codec, ColorParticleOption::streamCodec);
     public static final SimpleParticleType HAPPY_VILLAGER = register("happy_villager", false);
     public static final SimpleParticleType COMPOSTER = register("composter", false);
     public static final SimpleParticleType HEART = register("heart", false);
-    public static final SimpleParticleType INSTANT_EFFECT = register("instant_effect", false);
+    public static final ParticleType<SpellParticleOption> INSTANT_EFFECT = register(
+        "instant_effect", false, SpellParticleOption::codec, SpellParticleOption::streamCodec
+    );
     public static final ParticleType<ItemParticleOption> ITEM = register("item", false, ItemParticleOption::codec, ItemParticleOption::streamCodec);
     public static final ParticleType<VibrationParticleOption> VIBRATION = register(
         "vibration", true, particleType -> VibrationParticleOption.CODEC, particleType -> VibrationParticleOption.STREAM_CODEC

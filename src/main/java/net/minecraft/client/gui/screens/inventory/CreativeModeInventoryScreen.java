@@ -18,6 +18,9 @@ import net.minecraft.client.HotbarManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.SessionSearchTrees;
 import net.minecraft.client.player.LocalPlayer;
@@ -369,7 +372,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     }
 
     @Override
-    public boolean charTyped(char c, int i) {
+    public boolean charTyped(CharacterEvent characterEvent) {
         if (this.ignoreTextInput) {
             return false;
         }
@@ -379,7 +382,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
 
         String string = this.searchBox.getValue();
-        if (this.searchBox.charTyped(c, i)) {
+        if (this.searchBox.charTyped(characterEvent)) {
             if (!Objects.equals(string, this.searchBox.getValue())) {
                 this.refreshSearchResults();
             }
@@ -391,41 +394,41 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
+    public boolean keyPressed(KeyEvent keyEvent) {
         this.ignoreTextInput = false;
         if (selectedTab.getType() != CreativeModeTab.Type.SEARCH) {
-            if (this.minecraft.options.keyChat.matches(i, j)) {
+            if (this.minecraft.options.keyChat.matches(keyEvent)) {
                 this.ignoreTextInput = true;
                 this.selectTab(CreativeModeTabs.searchTab());
                 return true;
             } else {
-                return super.keyPressed(i, j, k);
+                return super.keyPressed(keyEvent);
             }
         } else {
             boolean bl = !this.isCreativeSlot(this.hoveredSlot) || this.hoveredSlot.hasItem();
-            boolean bl2 = InputConstants.getKey(i, j).getNumericKeyValue().isPresent();
-            if (bl && bl2 && this.checkHotbarKeyPressed(i, j)) {
+            boolean bl2 = InputConstants.getKey(keyEvent).getNumericKeyValue().isPresent();
+            if (bl && bl2 && this.checkHotbarKeyPressed(keyEvent)) {
                 this.ignoreTextInput = true;
                 return true;
             }
 
             String string = this.searchBox.getValue();
-            if (this.searchBox.keyPressed(i, j, k)) {
+            if (this.searchBox.keyPressed(keyEvent)) {
                 if (!Objects.equals(string, this.searchBox.getValue())) {
                     this.refreshSearchResults();
                 }
 
                 return true;
             } else {
-                return this.searchBox.isFocused() && this.searchBox.isVisible() && i != 256 ? true : super.keyPressed(i, j, k);
+                return this.searchBox.isFocused() && this.searchBox.isVisible() && !keyEvent.isEscape() ? true : super.keyPressed(keyEvent);
             }
         }
     }
 
     @Override
-    public boolean keyReleased(int i, int j, int k) {
+    public boolean keyReleased(KeyEvent keyEvent) {
         this.ignoreTextInput = false;
-        return super.keyReleased(i, j, k);
+        return super.keyReleased(keyEvent);
     }
 
     private void refreshSearchResults() {
@@ -477,42 +480,42 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        if (i == 0) {
-            double f = d - this.leftPos;
-            double g = e - this.topPos;
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        if (mouseButtonEvent.button() == 0) {
+            double d = mouseButtonEvent.x() - this.leftPos;
+            double e = mouseButtonEvent.y() - this.topPos;
 
             for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
-                if (this.checkTabClicked(creativeModeTab, f, g)) {
+                if (this.checkTabClicked(creativeModeTab, d, e)) {
                     return true;
                 }
             }
 
-            if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && this.insideScrollbar(d, e)) {
+            if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && this.insideScrollbar(mouseButtonEvent.x(), mouseButtonEvent.y())) {
                 this.scrolling = this.canScroll();
                 return true;
             }
         }
 
-        return super.mouseClicked(d, e, i, bl);
+        return super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override
-    public boolean mouseReleased(double d, double e, int i) {
-        if (i == 0) {
-            double f = d - this.leftPos;
-            double g = e - this.topPos;
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        if (mouseButtonEvent.button() == 0) {
+            double d = mouseButtonEvent.x() - this.leftPos;
+            double e = mouseButtonEvent.y() - this.topPos;
             this.scrolling = false;
 
             for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
-                if (this.checkTabClicked(creativeModeTab, f, g)) {
+                if (this.checkTabClicked(creativeModeTab, d, e)) {
                     this.selectTab(creativeModeTab);
                     return true;
                 }
             }
         }
 
-        return super.mouseReleased(d, e, i);
+        return super.mouseReleased(mouseButtonEvent);
     }
 
     private boolean canScroll() {
@@ -634,7 +637,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     }
 
     @Override
-    protected boolean hasClickedOutside(double d, double e, int i, int j, int k) {
+    protected boolean hasClickedOutside(double d, double e, int i, int j) {
         boolean bl = d < i || e < j || d >= i + this.imageWidth || e >= j + this.imageHeight;
         this.hasClickedOutside = bl && !this.checkTabClicked(selectedTab, d, e);
         return this.hasClickedOutside;
@@ -651,16 +654,16 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
         if (this.scrolling) {
-            int j = this.topPos + 18;
-            int k = j + 112;
-            this.scrollOffs = ((float)e - j - 7.5F) / (k - j - 15.0F);
+            int i = this.topPos + 18;
+            int j = i + 112;
+            this.scrollOffs = ((float)mouseButtonEvent.y() - i - 7.5F) / (j - i - 15.0F);
             this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
             this.menu.scrollTo(this.scrollOffs);
             return true;
         } else {
-            return super.mouseDragged(d, e, i, f, g);
+            return super.mouseDragged(mouseButtonEvent, d, e);
         }
     }
 

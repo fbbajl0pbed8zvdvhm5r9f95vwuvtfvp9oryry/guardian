@@ -10,5 +10,7 @@ public interface SpriteSet {
     TextureAtlasSprite get(int i, int j);
 
     TextureAtlasSprite get(RandomSource randomSource);
+
+    TextureAtlasSprite first();
 }
 

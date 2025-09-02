@@ -33,9 +33,13 @@ public class SelectWorldScreen extends Screen {
     public static final WorldOptions TEST_OPTIONS = new WorldOptions("test1".hashCode(), true, false);
     protected final Screen lastScreen;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 8 + 9 + 8 + 20 + 4, 60);
+    @Nullable
     private Button deleteButton;
+    @Nullable
     private Button selectButton;
+    @Nullable
     private Button renameButton;
+    @Nullable
     private Button copyButton;
     @Nullable
     protected EditBox searchBox;
@@ -73,18 +77,32 @@ public class SelectWorldScreen extends Screen {
                     .onEntryInteract(consumer)
                     .build()
             );
+        this.createFooterButtons(consumer, this.list);
+        this.layout.visitWidgets(guiEventListener -> {
+            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        });
+        this.repositionElements();
+        this.updateButtonStatus(null);
+    }
+
+    private void createFooterButtons(Consumer<WorldSelectionList.WorldListEntry> consumer, WorldSelectionList worldSelectionList) {
         GridLayout gridLayout = this.layout.addToFooter(new GridLayout().columnSpacing(8).rowSpacing(4));
         gridLayout.defaultCellSetting().alignHorizontallyCenter();
         GridLayout.RowHelper rowHelper = gridLayout.createRowHelper(4);
-        this.selectButton = rowHelper.addChild(Button.builder(LevelSummary.PLAY_WORLD, button -> this.list.getSelectedOpt().ifPresent(consumer)).build(), 2);
+        this.selectButton = rowHelper.addChild(
+            Button.builder(LevelSummary.PLAY_WORLD, button -> worldSelectionList.getSelectedOpt().ifPresent(consumer)).build(), 2
+        );
         rowHelper.addChild(
-            Button.builder(Component.translatable("selectWorld.create"), button -> CreateWorldScreen.openFresh(this.minecraft, this.list::returnToScreen))
+            Button.builder(
+                    Component.translatable("selectWorld.create"), button -> CreateWorldScreen.openFresh(this.minecraft, worldSelectionList::returnToScreen)
+                )
                 .build(),
             2
         );
         this.renameButton = rowHelper.addChild(
             Button.builder(
-                    Component.translatable("selectWorld.edit"), button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::editWorld)
+                    Component.translatable("selectWorld.edit"),
+                    button -> worldSelectionList.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::editWorld)
                 )
                 .width(71)
                 .build()
@@ -92,7 +110,7 @@ public class SelectWorldScreen extends Screen {
         this.deleteButton = rowHelper.addChild(
             Button.builder(
                     Component.translatable("selectWorld.delete"),
-                    button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::deleteWorld)
+                    button -> worldSelectionList.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::deleteWorld)
                 )
                 .width(71)
                 .build()
@@ -100,17 +118,12 @@ public class SelectWorldScreen extends Screen {
         this.copyButton = rowHelper.addChild(
             Button.builder(
                     Component.translatable("selectWorld.recreate"),
-                    button -> this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::recreateWorld)
+                    button -> worldSelectionList.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::recreateWorld)
                 )
                 .width(71)
                 .build()
         );
         rowHelper.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen)).width(71).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
-        });
-        this.repositionElements();
-        this.updateButtonStatus(null);
     }
 
     private Button createDebugWorldRecreateButton() {
@@ -119,7 +132,7 @@ public class SelectWorldScreen extends Screen {
                 button -> {
                     try {
                         String string = "DEBUG world";
-                        if (!this.list.children().isEmpty()) {
+                        if (this.list != null && !this.list.children().isEmpty()) {
                             WorldSelectionList.Entry entry = this.list.children().getFirst();
                             if (entry instanceof WorldSelectionList.WorldListEntry worldListEntry && worldListEntry.getLevelName().equals("DEBUG world")) {
                                 worldListEntry.doDeleteWorld();
@@ -159,7 +172,9 @@ public class SelectWorldScreen extends Screen {
 
     @Override
     protected void setInitialFocus() {
-        this.setInitialFocus(this.searchBox);
+        if (this.searchBox != null) {
+            this.setInitialFocus(this.searchBox);
+        }
     }
 
     @Override
@@ -168,18 +183,20 @@ public class SelectWorldScreen extends Screen {
     }
 
     public void updateButtonStatus(@Nullable LevelSummary levelSummary) {
-        if (levelSummary == null) {
-            this.selectButton.setMessage(LevelSummary.PLAY_WORLD);
-            this.selectButton.active = false;
-            this.renameButton.active = false;
-            this.copyButton.active = false;
-            this.deleteButton.active = false;
-        } else {
-            this.selectButton.setMessage(levelSummary.primaryActionMessage());
-            this.selectButton.active = levelSummary.primaryActionActive();
-            this.renameButton.active = levelSummary.canEdit();
-            this.copyButton.active = levelSummary.canRecreate();
-            this.deleteButton.active = levelSummary.canDelete();
+        if (this.selectButton != null && this.renameButton != null && this.copyButton != null && this.deleteButton != null) {
+            if (levelSummary == null) {
+                this.selectButton.setMessage(LevelSummary.PLAY_WORLD);
+                this.selectButton.active = false;
+                this.renameButton.active = false;
+                this.copyButton.active = false;
+                this.deleteButton.active = false;
+            } else {
+                this.selectButton.setMessage(levelSummary.primaryActionMessage());
+                this.selectButton.active = levelSummary.primaryActionActive();
+                this.renameButton.active = levelSummary.canEdit();
+                this.copyButton.active = levelSummary.canRecreate();
+                this.deleteButton.active = levelSummary.canDelete();
+            }
         }
     }
 

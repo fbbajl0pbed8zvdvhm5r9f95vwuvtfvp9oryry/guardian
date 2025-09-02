@@ -28,6 +28,7 @@ import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.SkinTextureDownloader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Services;
+import net.minecraft.world.entity.player.PlayerModelType;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -99,14 +100,14 @@ public class SkinManager {
     CompletableFuture<PlayerSkin> registerTextures(UUID uUID, MinecraftProfileTextures minecraftProfileTextures) {
         MinecraftProfileTexture minecraftProfileTexture = minecraftProfileTextures.skin();
         CompletableFuture<ResourceLocation> completableFuture;
-        PlayerSkin.Model model;
+        PlayerModelType playerModelType;
         if (minecraftProfileTexture != null) {
             completableFuture = this.skinTextures.getOrLoad(minecraftProfileTexture);
-            model = PlayerSkin.Model.byName(minecraftProfileTexture.getMetadata("model"));
+            playerModelType = PlayerModelType.byName(minecraftProfileTexture.getMetadata("model"));
         } else {
             PlayerSkin playerSkin = DefaultPlayerSkin.get(uUID);
             completableFuture = CompletableFuture.completedFuture(playerSkin.texture());
-            model = playerSkin.model();
+            playerModelType = playerSkin.model();
         }
 
         String string = Optionull.map(minecraftProfileTexture, MinecraftProfileTexture::getUrl);
@@ -125,7 +126,7 @@ public class SkinManager {
                     string,
                     completableFuture3.join(),
                     completableFuture4.join(),
-                    model,
+                    playerModelType,
                     minecraftProfileTextures.signatureState() == SignatureState.SIGNED
                 )
             );

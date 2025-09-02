@@ -31,6 +31,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -152,8 +153,8 @@ public class StatsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        return this.tabNavigationBar != null && this.tabNavigationBar.keyPressed(i) ? true : super.keyPressed(i, j, k);
+    public boolean keyPressed(KeyEvent keyEvent) {
+        return this.tabNavigationBar != null && this.tabNavigationBar.keyPressed(keyEvent) ? true : super.keyPressed(keyEvent);
     }
 
     @Override

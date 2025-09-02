@@ -11,7 +11,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.MapRenderState;
@@ -160,7 +160,7 @@ public class ItemInHandRenderer {
     }
 
     private void renderMapHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, HumanoidArm humanoidArm) {
-        PlayerRenderer playerRenderer = (PlayerRenderer)this.entityRenderDispatcher.<AbstractClientPlayer>getRenderer(this.minecraft.player);
+        AvatarRenderer<AbstractClientPlayer> avatarRenderer = this.entityRenderDispatcher.getPlayerRenderer(this.minecraft.player);
         poseStack.pushPose();
         float f = humanoidArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
         poseStack.mulPose(Axis.YP.rotationDegrees(92.0F));
@@ -169,11 +169,11 @@ public class ItemInHandRenderer {
         poseStack.translate(f * 0.3F, -1.1F, 0.45F);
         ResourceLocation resourceLocation = this.minecraft.player.getSkin().texture();
         if (humanoidArm == HumanoidArm.RIGHT) {
-            playerRenderer.renderRightHand(
+            avatarRenderer.renderRightHand(
                 poseStack, submitNodeCollector, i, resourceLocation, this.minecraft.player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE)
             );
         } else {
-            playerRenderer.renderLeftHand(
+            avatarRenderer.renderLeftHand(
                 poseStack, submitNodeCollector, i, resourceLocation, this.minecraft.player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE)
             );
         }
@@ -270,14 +270,14 @@ public class ItemInHandRenderer {
         poseStack.mulPose(Axis.XP.rotationDegrees(200.0F));
         poseStack.mulPose(Axis.YP.rotationDegrees(h * -135.0F));
         poseStack.translate(h * 5.6F, 0.0F, 0.0F);
-        PlayerRenderer playerRenderer = (PlayerRenderer)this.entityRenderDispatcher.<AbstractClientPlayer>getRenderer(abstractClientPlayer);
+        AvatarRenderer<AbstractClientPlayer> avatarRenderer = this.entityRenderDispatcher.getPlayerRenderer(abstractClientPlayer);
         ResourceLocation resourceLocation = abstractClientPlayer.getSkin().texture();
         if (bl) {
-            playerRenderer.renderRightHand(
+            avatarRenderer.renderRightHand(
                 poseStack, submitNodeCollector, i, resourceLocation, abstractClientPlayer.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE)
             );
         } else {
-            playerRenderer.renderLeftHand(
+            avatarRenderer.renderLeftHand(
                 poseStack, submitNodeCollector, i, resourceLocation, abstractClientPlayer.isModelPartShown(PlayerModelPart.LEFT_SLEEVE)
             );
         }

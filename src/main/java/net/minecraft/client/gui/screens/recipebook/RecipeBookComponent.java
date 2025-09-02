@@ -22,10 +22,12 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.LanguageInfo;
@@ -304,7 +306,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         if (this.isVisible()) {
-            if (!Screen.hasControlDown()) {
+            if (!this.minecraft.hasControlDown()) {
                 this.time += f;
             }
 
@@ -336,13 +338,13 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
         if (this.isVisible() && !this.minecraft.player.isSpectator()) {
-            if (this.recipeBookPage.mouseClicked(d, e, i, this.getXOrigin(), this.getYOrigin(), 147, 166, bl)) {
+            if (this.recipeBookPage.mouseClicked(mouseButtonEvent, this.getXOrigin(), this.getYOrigin(), 147, 166, bl)) {
                 RecipeDisplayId recipeDisplayId = this.recipeBookPage.getLastClickedRecipe();
                 RecipeCollection recipeCollection = this.recipeBookPage.getLastClickedRecipeCollection();
                 if (recipeDisplayId != null && recipeCollection != null) {
-                    if (!this.tryPlaceRecipe(recipeCollection, recipeDisplayId)) {
+                    if (!this.tryPlaceRecipe(recipeCollection, recipeDisplayId, mouseButtonEvent.hasShiftDown())) {
                         return false;
                     }
 
@@ -356,8 +358,9 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                 return true;
             } else {
                 if (this.searchBox != null) {
-                    boolean bl2 = this.magnifierIconPlacement != null && this.magnifierIconPlacement.containsPoint(Mth.floor(d), Mth.floor(e));
-                    if (bl2 || this.searchBox.mouseClicked(d, e, i, bl)) {
+                    boolean bl2 = this.magnifierIconPlacement != null
+                        && this.magnifierIconPlacement.containsPoint(Mth.floor(mouseButtonEvent.x()), Mth.floor(mouseButtonEvent.y()));
+                    if (bl2 || this.searchBox.mouseClicked(mouseButtonEvent, bl)) {
                         this.searchBox.setFocused(true);
                         return true;
                     }
@@ -365,7 +368,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                     this.searchBox.setFocused(false);
                 }
 
-                if (this.filterButton.mouseClicked(d, e, i, bl)) {
+                if (this.filterButton.mouseClicked(mouseButtonEvent, bl)) {
                     boolean bl3 = this.toggleFiltering();
                     this.filterButton.setStateTriggered(bl3);
                     this.updateFilterButtonTooltip();
@@ -375,7 +378,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                 }
 
                 for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                    if (recipeBookTabButton.mouseClicked(d, e, i, bl)) {
+                    if (recipeBookTabButton.mouseClicked(mouseButtonEvent, bl)) {
                         if (this.selectedTab != recipeBookTabButton) {
                             if (this.selectedTab != null) {
                                 this.selectedTab.setStateTriggered(false);
@@ -398,18 +401,18 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.searchBox != null && this.searchBox.isFocused() ? this.searchBox.mouseDragged(d, e, i, f, g) : false;
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        return this.searchBox != null && this.searchBox.isFocused() ? this.searchBox.mouseDragged(mouseButtonEvent, d, e) : false;
     }
 
-    private boolean tryPlaceRecipe(RecipeCollection recipeCollection, RecipeDisplayId recipeDisplayId) {
+    private boolean tryPlaceRecipe(RecipeCollection recipeCollection, RecipeDisplayId recipeDisplayId, boolean bl) {
         if (!recipeCollection.isCraftable(recipeDisplayId) && recipeDisplayId.equals(this.lastPlacedRecipe)) {
             return false;
         }
 
         this.lastPlacedRecipe = recipeDisplayId;
         this.ghostSlots.clear();
-        this.minecraft.gameMode.handlePlaceRecipe(this.minecraft.player.containerMenu.containerId, recipeDisplayId, Screen.hasShiftDown());
+        this.minecraft.gameMode.handlePlaceRecipe(this.minecraft.player.containerMenu.containerId, recipeDisplayId, bl);
         return true;
     }
 
@@ -420,7 +423,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         return bl;
     }
 
-    public boolean hasClickedOutside(double d, double e, int i, int j, int k, int l, int m) {
+    public boolean hasClickedOutside(double d, double e, int i, int j, int k, int l) {
         if (!this.isVisible()) {
             return true;
         }
@@ -431,47 +434,47 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
+    public boolean keyPressed(KeyEvent keyEvent) {
         this.ignoreTextInput = false;
         if (!this.isVisible() || this.minecraft.player.isSpectator()) {
             return false;
-        } else if (i == 256 && !this.isOffsetNextToMainGUI()) {
+        } else if (keyEvent.isEscape() && !this.isOffsetNextToMainGUI()) {
             this.setVisible(false);
             return true;
-        } else if (this.searchBox.keyPressed(i, j, k)) {
+        } else if (this.searchBox.keyPressed(keyEvent)) {
             this.checkSearchStringUpdate();
             return true;
-        } else if (this.searchBox.isFocused() && this.searchBox.isVisible() && i != 256) {
+        } else if (this.searchBox.isFocused() && this.searchBox.isVisible() && !keyEvent.isEscape()) {
             return true;
-        } else if (this.minecraft.options.keyChat.matches(i, j) && !this.searchBox.isFocused()) {
+        } else if (this.minecraft.options.keyChat.matches(keyEvent) && !this.searchBox.isFocused()) {
             this.ignoreTextInput = true;
             this.searchBox.setFocused(true);
             return true;
-        } else if (CommonInputs.selected(i) && this.lastRecipeCollection != null && this.lastRecipe != null) {
+        } else if (keyEvent.isSelection() && this.lastRecipeCollection != null && this.lastRecipe != null) {
             AbstractWidget.playButtonClickSound(Minecraft.getInstance().getSoundManager());
-            return this.tryPlaceRecipe(this.lastRecipeCollection, this.lastRecipe);
+            return this.tryPlaceRecipe(this.lastRecipeCollection, this.lastRecipe, keyEvent.hasShiftDown());
         } else {
             return false;
         }
     }
 
     @Override
-    public boolean keyReleased(int i, int j, int k) {
+    public boolean keyReleased(KeyEvent keyEvent) {
         this.ignoreTextInput = false;
-        return GuiEventListener.super.keyReleased(i, j, k);
+        return GuiEventListener.super.keyReleased(keyEvent);
     }
 
     @Override
-    public boolean charTyped(char c, int i) {
+    public boolean charTyped(CharacterEvent characterEvent) {
         if (this.ignoreTextInput) {
             return false;
         } else if (!this.isVisible() || this.minecraft.player.isSpectator()) {
             return false;
-        } else if (this.searchBox.charTyped(c, i)) {
+        } else if (this.searchBox.charTyped(characterEvent)) {
             this.checkSearchStringUpdate();
             return true;
         } else {
-            return GuiEventListener.super.charTyped(c, i);
+            return GuiEventListener.super.charTyped(characterEvent);
         }
     }
 

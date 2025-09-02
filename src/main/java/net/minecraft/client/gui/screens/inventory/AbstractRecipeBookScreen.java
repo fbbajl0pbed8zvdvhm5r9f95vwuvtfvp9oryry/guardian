@@ -7,6 +7,9 @@ import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
@@ -78,28 +81,28 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
-    public boolean charTyped(char c, int i) {
-        return this.recipeBookComponent.charTyped(c, i) ? true : super.charTyped(c, i);
+    public boolean charTyped(CharacterEvent characterEvent) {
+        return this.recipeBookComponent.charTyped(characterEvent) ? true : super.charTyped(characterEvent);
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        return this.recipeBookComponent.keyPressed(i, j, k) ? true : super.keyPressed(i, j, k);
+    public boolean keyPressed(KeyEvent keyEvent) {
+        return this.recipeBookComponent.keyPressed(keyEvent) ? true : super.keyPressed(keyEvent);
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i, boolean bl) {
-        if (this.recipeBookComponent.mouseClicked(d, e, i, bl)) {
+    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        if (this.recipeBookComponent.mouseClicked(mouseButtonEvent, bl)) {
             this.setFocused(this.recipeBookComponent);
             return true;
         } else {
-            return this.widthTooNarrow && this.recipeBookComponent.isVisible() ? true : super.mouseClicked(d, e, i, bl);
+            return this.widthTooNarrow && this.recipeBookComponent.isVisible() ? true : super.mouseClicked(mouseButtonEvent, bl);
         }
     }
 
     @Override
-    public boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.recipeBookComponent.mouseDragged(d, e, i, f, g) ? true : super.mouseDragged(d, e, i, f, g);
+    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        return this.recipeBookComponent.mouseDragged(mouseButtonEvent, d, e) ? true : super.mouseDragged(mouseButtonEvent, d, e);
     }
 
     @Override
@@ -108,9 +111,9 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
-    protected boolean hasClickedOutside(double d, double e, int i, int j, int k) {
+    protected boolean hasClickedOutside(double d, double e, int i, int j) {
         boolean bl = d < i || e < j || d >= i + this.imageWidth || e >= j + this.imageHeight;
-        return this.recipeBookComponent.hasClickedOutside(d, e, this.leftPos, this.topPos, this.imageWidth, this.imageHeight, k) && bl;
+        return this.recipeBookComponent.hasClickedOutside(d, e, this.leftPos, this.topPos, this.imageWidth, this.imageHeight) && bl;
     }
 
     @Override

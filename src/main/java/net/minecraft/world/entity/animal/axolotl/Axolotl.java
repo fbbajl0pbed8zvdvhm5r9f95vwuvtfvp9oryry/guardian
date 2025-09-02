@@ -222,7 +222,7 @@ public class Axolotl extends Animal implements Bucketable {
     protected void handleAirSupply(ServerLevel serverLevel, int i) {
         if (this.isAlive() && !this.isInWaterOrRain()) {
             this.setAirSupply(i - 1);
-            if (this.getAirSupply() == -20) {
+            if (this.shouldTakeDrowningDamage()) {
                 this.setAirSupply(0);
                 this.hurtServer(serverLevel, this.damageSources().dryOut(), 2.0F);
             }

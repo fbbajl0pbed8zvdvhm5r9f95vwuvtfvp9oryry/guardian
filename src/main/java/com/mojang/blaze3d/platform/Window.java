@@ -41,7 +41,7 @@ public final class Window implements AutoCloseable {
     private final GLFWErrorCallback defaultErrorCallback = GLFWErrorCallback.create(this::defaultErrorCallback);
     private final WindowEventHandler eventHandler;
     private final ScreenManager screenManager;
-    private final long window;
+    private final long handle;
     private int windowedX;
     private int windowedY;
     private int windowedWidth;
@@ -93,7 +93,7 @@ public final class Window implements AutoCloseable {
         GLFW.glfwWindowHint(139267, 2);
         GLFW.glfwWindowHint(139272, 204801);
         GLFW.glfwWindowHint(139270, 1);
-        this.window = GLFW.glfwCreateWindow(this.width, this.height, string2, this.fullscreen && monitor != null ? monitor.getMonitor() : 0L, 0L);
+        this.handle = GLFW.glfwCreateWindow(this.width, this.height, string2, this.fullscreen && monitor != null ? monitor.getMonitor() : 0L, 0L);
         if (monitor != null) {
             VideoMode videoMode = monitor.getPreferredVidMode(this.fullscreen ? this.preferredFullscreenVideoMode : Optional.empty());
             this.windowedX = this.x = monitor.getX() + videoMode.getWidth() / 2 - this.width / 2;
@@ -101,19 +101,19 @@ public final class Window implements AutoCloseable {
         } else {
             int[] is = new int[1];
             int[] js = new int[1];
-            GLFW.glfwGetWindowPos(this.window, is, js);
+            GLFW.glfwGetWindowPos(this.handle, is, js);
             this.windowedX = this.x = is[0];
             this.windowedY = this.y = js[0];
         }
 
         this.setMode();
         this.refreshFramebufferSize();
-        GLFW.glfwSetFramebufferSizeCallback(this.window, this::onFramebufferResize);
-        GLFW.glfwSetWindowPosCallback(this.window, this::onMove);
-        GLFW.glfwSetWindowSizeCallback(this.window, this::onResize);
-        GLFW.glfwSetWindowFocusCallback(this.window, this::onFocus);
-        GLFW.glfwSetCursorEnterCallback(this.window, this::onEnter);
-        GLFW.glfwSetWindowIconifyCallback(this.window, this::onIconify);
+        GLFW.glfwSetFramebufferSizeCallback(this.handle, this::onFramebufferResize);
+        GLFW.glfwSetWindowPosCallback(this.handle, this::onMove);
+        GLFW.glfwSetWindowSizeCallback(this.handle, this::onResize);
+        GLFW.glfwSetWindowFocusCallback(this.handle, this::onFocus);
+        GLFW.glfwSetCursorEnterCallback(this.handle, this::onEnter);
+        GLFW.glfwSetWindowIconifyCallback(this.handle, this::onIconify);
     }
 
     public static String getPlatform() {
@@ -174,7 +174,7 @@ public final class Window implements AutoCloseable {
                         }
                     }
 
-                    GLFW.glfwSetWindowIcon(this.window, buffer.position(0));
+                    GLFW.glfwSetWindowIcon(this.handle, buffer.position(0));
                     break;
                 } finally {
                     list2.forEach(MemoryUtil::memFree);
@@ -229,9 +229,9 @@ public final class Window implements AutoCloseable {
     @Override
     public void close() {
         RenderSystem.assertOnRenderThread();
-        Callbacks.glfwFreeCallbacks(this.window);
+        Callbacks.glfwFreeCallbacks(this.handle);
         this.defaultErrorCallback.close();
-        GLFW.glfwDestroyWindow(this.window);
+        GLFW.glfwDestroyWindow(this.handle);
         GLFW.glfwTerminate();
     }
 
@@ -241,7 +241,7 @@ public final class Window implements AutoCloseable {
     }
 
     private void onFramebufferResize(long l, int i, int j) {
-        if (l == this.window) {
+        if (l == this.handle) {
             int k = this.getWidth();
             int m = this.getHeight();
             if (i != 0 && j != 0) {
@@ -268,7 +268,7 @@ public final class Window implements AutoCloseable {
     private void refreshFramebufferSize() {
         int[] is = new int[1];
         int[] js = new int[1];
-        GLFW.glfwGetFramebufferSize(this.window, is, js);
+        GLFW.glfwGetFramebufferSize(this.handle, is, js);
         this.framebufferWidth = is[0] > 0 ? is[0] : 1;
         this.framebufferHeight = js[0] > 0 ? js[0] : 1;
     }
@@ -279,7 +279,7 @@ public final class Window implements AutoCloseable {
     }
 
     private void onFocus(long l, boolean bl) {
-        if (l == this.window) {
+        if (l == this.handle) {
             this.eventHandler.setWindowActive(bl);
         }
     }
@@ -295,7 +295,7 @@ public final class Window implements AutoCloseable {
     }
 
     public void updateDisplay(@Nullable TracyFrameCapture tracyFrameCapture) {
-        RenderSystem.flipFrame(this.window, tracyFrameCapture);
+        RenderSystem.flipFrame(this, tracyFrameCapture);
         if (this.fullscreen != this.actuallyFullscreen) {
             this.actuallyFullscreen = this.fullscreen;
             this.updateFullscreen(this.vsync, tracyFrameCapture);
@@ -323,7 +323,7 @@ public final class Window implements AutoCloseable {
     }
 
     private void setMode() {
-        boolean bl = GLFW.glfwGetWindowMonitor(this.window) != 0L;
+        boolean bl = GLFW.glfwGetWindowMonitor(this.handle) != 0L;
         if (this.fullscreen) {
             Monitor monitor = this.screenManager.findBestMonitor(this);
             if (monitor == null) {
@@ -331,7 +331,7 @@ public final class Window implements AutoCloseable {
                 this.fullscreen = false;
             } else {
                 if (MacosUtil.IS_MACOS) {
-                    MacosUtil.exitNativeFullscreen(this.window);
+                    MacosUtil.exitNativeFullscreen(this);
                 }
 
                 VideoMode videoMode = monitor.getPreferredVidMode(this.preferredFullscreenVideoMode);
@@ -346,9 +346,9 @@ public final class Window implements AutoCloseable {
                 this.y = 0;
                 this.width = videoMode.getWidth();
                 this.height = videoMode.getHeight();
-                GLFW.glfwSetWindowMonitor(this.window, monitor.getMonitor(), this.x, this.y, this.width, this.height, videoMode.getRefreshRate());
+                GLFW.glfwSetWindowMonitor(this.handle, monitor.getMonitor(), this.x, this.y, this.width, this.height, videoMode.getRefreshRate());
                 if (MacosUtil.IS_MACOS) {
-                    MacosUtil.clearResizableBit(this.window);
+                    MacosUtil.clearResizableBit(this);
                 }
             }
         } else {
@@ -356,7 +356,7 @@ public final class Window implements AutoCloseable {
             this.y = this.windowedY;
             this.width = this.windowedWidth;
             this.height = this.windowedHeight;
-            GLFW.glfwSetWindowMonitor(this.window, 0L, this.x, this.y, this.width, this.height, -1);
+            GLFW.glfwSetWindowMonitor(this.handle, 0L, this.x, this.y, this.width, this.height, -1);
         }
     }
 
@@ -414,11 +414,11 @@ public final class Window implements AutoCloseable {
     }
 
     public void setTitle(String string) {
-        GLFW.glfwSetWindowTitle(this.window, string);
+        GLFW.glfwSetWindowTitle(this.handle, string);
     }
 
-    public long getWindow() {
-        return this.window;
+    public long handle() {
+        return this.handle;
     }
 
     public boolean isFullscreen() {
@@ -479,11 +479,11 @@ public final class Window implements AutoCloseable {
     }
 
     public void updateRawMouseInput(boolean bl) {
-        InputConstants.updateRawMouseInput(this.window, bl);
+        InputConstants.updateRawMouseInput(this, bl);
     }
 
     public void setWindowCloseCallback(Runnable runnable) {
-        GLFWWindowCloseCallback gLFWWindowCloseCallback = GLFW.glfwSetWindowCloseCallback(this.window, l -> runnable.run());
+        GLFWWindowCloseCallback gLFWWindowCloseCallback = GLFW.glfwSetWindowCloseCallback(this.handle, l -> runnable.run());
         if (gLFWWindowCloseCallback != null) {
             gLFWWindowCloseCallback.free();
         }

@@ -161,7 +161,7 @@ public class ServerData {
         private final Component name;
 
         ServerPackStatus(final String string) {
-            this.name = Component.translatable("addServer.resourcePack." + string);
+            this.name = Component.translatable("manageServer.resourcePack." + string);
         }
 
         public Component getName() {

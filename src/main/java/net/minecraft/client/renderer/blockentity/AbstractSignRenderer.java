@@ -12,7 +12,9 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.SignRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.BlockPos;
@@ -30,7 +32,7 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBlockEntity> {
+public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBlockEntity, SignRenderState> {
     private static final int BLACK_TEXT_OUTLINE_COLOR = -988212;
     private static final int OUTLINE_RENDER_DISTANCE = Mth.square(16);
     private final Font font;
@@ -53,27 +55,16 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
 
     protected abstract void translateSign(PoseStack poseStack, float f, BlockState blockState);
 
-    public void submit(
-        SignBlockEntity signBlockEntity,
-        float f,
-        PoseStack poseStack,
-        int i,
-        int j,
-        Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
-    ) {
-        BlockState blockState = signBlockEntity.getBlockState();
+    public void submit(SignRenderState signRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        BlockState blockState = signRenderState.blockState;
         SignBlock signBlock = (SignBlock)blockState.getBlock();
         Model.Simple simple = this.getSignModel(blockState, signBlock.type());
-        this.submitSignWithText(signBlockEntity, poseStack, i, j, blockState, signBlock, signBlock.type(), simple, crumblingOverlay, submitNodeCollector);
+        this.submitSignWithText(signRenderState, poseStack, blockState, signBlock, signBlock.type(), simple, signRenderState.breakProgress, submitNodeCollector);
     }
 
     private void submitSignWithText(
-        SignBlockEntity signBlockEntity,
+        SignRenderState signRenderState,
         PoseStack poseStack,
-        int i,
-        int j,
         BlockState blockState,
         SignBlock signBlock,
         WoodType woodType,
@@ -83,34 +74,15 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
     ) {
         poseStack.pushPose();
         this.translateSign(poseStack, -signBlock.getYRotationDegrees(blockState), blockState);
-        this.submitSign(poseStack, i, j, woodType, simple, crumblingOverlay, submitNodeCollector);
-        this.submitSignText(
-            signBlockEntity.getBlockPos(),
-            signBlockEntity.getFrontText(),
-            poseStack,
-            submitNodeCollector,
-            i,
-            signBlockEntity.getTextLineHeight(),
-            signBlockEntity.getMaxTextLineWidth(),
-            true
-        );
-        this.submitSignText(
-            signBlockEntity.getBlockPos(),
-            signBlockEntity.getBackText(),
-            poseStack,
-            submitNodeCollector,
-            i,
-            signBlockEntity.getTextLineHeight(),
-            signBlockEntity.getMaxTextLineWidth(),
-            false
-        );
+        this.submitSign(poseStack, signRenderState.lightCoords, woodType, simple, crumblingOverlay, submitNodeCollector);
+        this.submitSignText(signRenderState, poseStack, submitNodeCollector, true);
+        this.submitSignText(signRenderState, poseStack, submitNodeCollector, false);
         poseStack.popPose();
     }
 
     protected void submitSign(
         PoseStack poseStack,
         int i,
-        int j,
         WoodType woodType,
         Model.Simple simple,
         @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
@@ -121,41 +93,46 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
         poseStack.scale(f, -f, -f);
         Material material = this.getSignMaterial(woodType);
         RenderType renderType = material.renderType(simple::renderType);
-        submitNodeCollector.submitModel(simple, Unit.INSTANCE, poseStack, renderType, i, j, -1, this.materials.get(material), 0, crumblingOverlay);
+        submitNodeCollector.submitModel(
+            simple, Unit.INSTANCE, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, -1, this.materials.get(material), 0, crumblingOverlay
+        );
         poseStack.popPose();
     }
 
-    private void submitSignText(
-        BlockPos blockPos, SignText signText, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, int k, boolean bl
-    ) {
-        poseStack.pushPose();
-        this.translateSignText(poseStack, bl, this.getTextOffset());
-        int l = getDarkColor(signText);
-        int m = 4 * j / 2;
-        FormattedCharSequence[] formattedCharSequences = signText.getRenderMessages(Minecraft.getInstance().isTextFilteringEnabled(), component -> {
-            List<FormattedCharSequence> list = this.font.split(component, k);
-            return list.isEmpty() ? FormattedCharSequence.EMPTY : list.get(0);
-        });
-        int n;
-        boolean bl2;
-        int o;
-        if (signText.hasGlowingText()) {
-            n = signText.getColor().getTextColor();
-            bl2 = isOutlineVisible(blockPos, n);
-            o = 15728880;
-        } else {
-            n = l;
-            bl2 = false;
-            o = i;
-        }
+    private void submitSignText(SignRenderState signRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, boolean bl) {
+        SignText signText = bl ? signRenderState.frontText : signRenderState.backText;
+        if (signText != null) {
+            poseStack.pushPose();
+            this.translateSignText(poseStack, bl, this.getTextOffset());
+            int i = getDarkColor(signText);
+            int j = 4 * signRenderState.textLineHeight / 2;
+            FormattedCharSequence[] formattedCharSequences = signText.getRenderMessages(signRenderState.isTextFilteringEnabled, component -> {
+                List<FormattedCharSequence> list = this.font.split(component, signRenderState.maxTextLineWidth);
+                return list.isEmpty() ? FormattedCharSequence.EMPTY : list.get(0);
+            });
+            int k;
+            boolean bl2;
+            int l;
+            if (signText.hasGlowingText()) {
+                k = signText.getColor().getTextColor();
+                bl2 = k == DyeColor.BLACK.getTextColor() || signRenderState.drawOutline;
+                l = 15728880;
+            } else {
+                k = i;
+                bl2 = false;
+                l = signRenderState.lightCoords;
+            }
 
-        for (int r = 0; r < 4; r++) {
-            FormattedCharSequence formattedCharSequence = formattedCharSequences[r];
-            float f = -this.font.width(formattedCharSequence) / 2;
-            submitNodeCollector.submitText(poseStack, f, r * j - m, formattedCharSequence, false, Font.DisplayMode.POLYGON_OFFSET, o, n, 0, bl2 ? l : 0);
-        }
+            for (int o = 0; o < 4; o++) {
+                FormattedCharSequence formattedCharSequence = formattedCharSequences[o];
+                float f = -this.font.width(formattedCharSequence) / 2;
+                submitNodeCollector.submitText(
+                    poseStack, f, o * signRenderState.textLineHeight - j, formattedCharSequence, false, Font.DisplayMode.POLYGON_OFFSET, l, k, 0, bl2 ? i : 0
+                );
+            }
 
-        poseStack.popPose();
+            poseStack.popPose();
+        }
     }
 
     private void translateSignText(PoseStack poseStack, boolean bl, Vec3 vec3) {
@@ -168,11 +145,7 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
         poseStack.scale(f, -f, f);
     }
 
-    private static boolean isOutlineVisible(BlockPos blockPos, int i) {
-        if (i == DyeColor.BLACK.getTextColor()) {
-            return true;
-        }
-
+    private static boolean isOutlineVisible(BlockPos blockPos) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer localPlayer = minecraft.player;
         if (localPlayer != null && minecraft.options.getCameraType().isFirstPerson() && localPlayer.isScoping()) {
@@ -186,6 +159,22 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
     public static int getDarkColor(SignText signText) {
         int i = signText.getColor().getTextColor();
         return i == DyeColor.BLACK.getTextColor() && signText.hasGlowingText() ? -988212 : ARGB.scaleRGB(i, 0.4F);
+    }
+
+    public SignRenderState createRenderState() {
+        return new SignRenderState();
+    }
+
+    public void extractRenderState(
+        SignBlockEntity signBlockEntity, SignRenderState signRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+    ) {
+        BlockEntityRenderer.super.extractRenderState(signBlockEntity, signRenderState, f, vec3, crumblingOverlay);
+        signRenderState.maxTextLineWidth = signBlockEntity.getMaxTextLineWidth();
+        signRenderState.textLineHeight = signBlockEntity.getTextLineHeight();
+        signRenderState.frontText = signBlockEntity.getFrontText();
+        signRenderState.backText = signBlockEntity.getBackText();
+        signRenderState.isTextFilteringEnabled = Minecraft.getInstance().isTextFilteringEnabled();
+        signRenderState.drawOutline = isOutlineVisible(signBlockEntity.getBlockPos());
     }
 }
 

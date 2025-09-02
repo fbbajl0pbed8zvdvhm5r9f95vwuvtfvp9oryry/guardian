@@ -9,10 +9,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityWithBoundingBoxRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BoundingBoxRenderable;
@@ -23,31 +23,76 @@ import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & BoundingBoxRenderable> implements BlockEntityRenderer<T> {
-    public BlockEntityWithBoundingBoxRenderer(BlockEntityRendererProvider.Context context) {
+public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & BoundingBoxRenderable>
+    implements BlockEntityRenderer<T, BlockEntityWithBoundingBoxRenderState> {
+    public BlockEntityWithBoundingBoxRenderState createRenderState() {
+        return new BlockEntityWithBoundingBoxRenderState();
     }
 
-    @Override
-    public void submit(
+    public void extractRenderState(
         T blockEntity,
+        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState,
         float f,
-        PoseStack poseStack,
-        int i,
-        int j,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        SubmitNodeCollector submitNodeCollector
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        if (Minecraft.getInstance().player.canUseGameMasterBlocks() || Minecraft.getInstance().player.isSpectator()) {
-            BoundingBoxRenderable.Mode mode = blockEntity.renderMode();
+        BlockEntityRenderer.super.extractRenderState(blockEntity, blockEntityWithBoundingBoxRenderState, f, vec3, crumblingOverlay);
+        extract(blockEntity, blockEntityWithBoundingBoxRenderState);
+    }
+
+    public static <T extends BlockEntity & BoundingBoxRenderable> void extract(
+        T blockEntity, BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState
+    ) {
+        blockEntityWithBoundingBoxRenderState.isVisible = Minecraft.getInstance().player.canUseGameMasterBlocks()
+            && !Minecraft.getInstance().player.isSpectator();
+        blockEntityWithBoundingBoxRenderState.box = blockEntity.getRenderableBox();
+        blockEntityWithBoundingBoxRenderState.mode = blockEntity.renderMode();
+        BlockPos blockPos = blockEntityWithBoundingBoxRenderState.box.localPos();
+        Vec3i vec3i = blockEntityWithBoundingBoxRenderState.box.size();
+        BlockPos blockPos2 = blockEntityWithBoundingBoxRenderState.blockPos;
+        BlockPos blockPos3 = blockPos2.offset(blockPos);
+        if (blockEntity.getLevel() != null && blockEntityWithBoundingBoxRenderState.mode == BoundingBoxRenderable.Mode.BOX_AND_INVISIBLE_BLOCKS) {
+            blockEntityWithBoundingBoxRenderState.invisibleBlocks = new BlockEntityWithBoundingBoxRenderState.InvisibleBlockType[vec3i.getX()
+                * vec3i.getY()
+                * vec3i.getZ()];
+
+            for (int i = 0; i < vec3i.getX(); i++) {
+                for (int j = 0; j < vec3i.getY(); j++) {
+                    for (int k = 0; k < vec3i.getZ(); k++) {
+                        int l = k * vec3i.getX() * vec3i.getY() + j * vec3i.getX() + i;
+                        BlockState blockState = blockEntity.getLevel().getBlockState(blockPos3.offset(i, j, k));
+                        if (blockState.isAir()) {
+                            blockEntityWithBoundingBoxRenderState.invisibleBlocks[l] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.AIR;
+                        } else if (blockState.is(Blocks.STRUCTURE_VOID)) {
+                            blockEntityWithBoundingBoxRenderState.invisibleBlocks[l] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.STRUCUTRE_VOID;
+                        } else if (blockState.is(Blocks.BARRIER)) {
+                            blockEntityWithBoundingBoxRenderState.invisibleBlocks[l] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.BARRIER;
+                        } else if (blockState.is(Blocks.LIGHT)) {
+                            blockEntityWithBoundingBoxRenderState.invisibleBlocks[l] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.LIGHT;
+                        }
+                    }
+                }
+            }
+        } else {
+            blockEntityWithBoundingBoxRenderState.invisibleBlocks = null;
+        }
+
+        blockEntityWithBoundingBoxRenderState.structureVoids = null;
+    }
+
+    public void submit(
+        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector
+    ) {
+        if (blockEntityWithBoundingBoxRenderState.isVisible) {
+            BoundingBoxRenderable.Mode mode = blockEntityWithBoundingBoxRenderState.mode;
             if (mode != BoundingBoxRenderable.Mode.NONE) {
-                BoundingBoxRenderable.RenderableBox renderableBox = blockEntity.getRenderableBox();
+                BoundingBoxRenderable.RenderableBox renderableBox = blockEntityWithBoundingBoxRenderState.box;
                 BlockPos blockPos = renderableBox.localPos();
                 Vec3i vec3i = renderableBox.size();
                 if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
-                    float g = 1.0F;
-                    float h = 0.9F;
-                    float k = 0.5F;
+                    float f = 1.0F;
+                    float g = 0.9F;
+                    float h = 0.5F;
                     BlockPos blockPos2 = blockPos.offset(vec3i);
                     submitNodeCollector.submitCustomGeometry(
                         poseStack,
@@ -70,70 +115,88 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
                             0.5F
                         )
                     );
-                    if (mode == BoundingBoxRenderable.Mode.BOX_AND_INVISIBLE_BLOCKS && blockEntity.getLevel() != null) {
-                        this.submitInvisibleBlocks(blockEntity, blockEntity.getLevel(), blockPos, vec3i, submitNodeCollector, poseStack);
-                    }
+                    this.submitInvisibleBlocks(blockEntityWithBoundingBoxRenderState, blockPos, vec3i, submitNodeCollector, poseStack);
                 }
             }
         }
     }
 
     private void submitInvisibleBlocks(
-        T blockEntity, BlockGetter blockGetter, BlockPos blockPos, Vec3i vec3i, SubmitNodeCollector submitNodeCollector, PoseStack poseStack
+        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState,
+        BlockPos blockPos,
+        Vec3i vec3i,
+        SubmitNodeCollector submitNodeCollector,
+        PoseStack poseStack
     ) {
-        BlockPos blockPos2 = blockEntity.getBlockPos();
-        BlockPos blockPos3 = blockPos2.offset(blockPos);
-        submitNodeCollector.submitCustomGeometry(poseStack, RenderType.lines(), (pose, vertexConsumer) -> {
-            for (BlockPos blockPos3x : BlockPos.betweenClosed(blockPos3, blockPos3.offset(vec3i).offset(-1, -1, -1))) {
-                BlockState blockState = blockGetter.getBlockState(blockPos3x);
-                boolean bl = blockState.isAir();
-                boolean bl2 = blockState.is(Blocks.STRUCTURE_VOID);
-                boolean bl3 = blockState.is(Blocks.BARRIER);
-                boolean bl4 = blockState.is(Blocks.LIGHT);
-                boolean bl5 = bl2 || bl3 || bl4;
-                if (bl || bl5) {
-                    float f = bl ? 0.05F : 0.0F;
-                    double d = blockPos3x.getX() - blockPos2.getX() + 0.45F - f;
-                    double e = blockPos3x.getY() - blockPos2.getY() + 0.45F - f;
-                    double g = blockPos3x.getZ() - blockPos2.getZ() + 0.45F - f;
-                    double h = blockPos3x.getX() - blockPos2.getX() + 0.55F + f;
-                    double i = blockPos3x.getY() - blockPos2.getY() + 0.55F + f;
-                    double j = blockPos3x.getZ() - blockPos2.getZ() + 0.55F + f;
-                    if (bl) {
-                        ShapeRenderer.renderLineBox(pose, vertexConsumer, d, e, g, h, i, j, 0.5F, 0.5F, 1.0F, 1.0F, 0.5F, 0.5F, 1.0F);
-                    } else if (bl2) {
-                        ShapeRenderer.renderLineBox(pose, vertexConsumer, d, e, g, h, i, j, 1.0F, 0.75F, 0.75F, 1.0F, 1.0F, 0.75F, 0.75F);
-                    } else if (bl3) {
-                        ShapeRenderer.renderLineBox(pose, vertexConsumer, d, e, g, h, i, j, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
-                    } else if (bl4) {
-                        ShapeRenderer.renderLineBox(pose, vertexConsumer, d, e, g, h, i, j, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F);
+        if (blockEntityWithBoundingBoxRenderState.invisibleBlocks != null) {
+            BlockPos blockPos2 = blockEntityWithBoundingBoxRenderState.blockPos;
+            BlockPos blockPos3 = blockPos2.offset(blockPos);
+            submitNodeCollector.submitCustomGeometry(
+                poseStack,
+                RenderType.lines(),
+                (pose, vertexConsumer) -> {
+                    for (int i = 0; i < vec3i.getX(); i++) {
+                        for (int j = 0; j < vec3i.getY(); j++) {
+                            for (int k = 0; k < vec3i.getZ(); k++) {
+                                int l = k * vec3i.getX() * vec3i.getY() + j * vec3i.getX() + i;
+                                BlockEntityWithBoundingBoxRenderState.InvisibleBlockType invisibleBlockType = blockEntityWithBoundingBoxRenderState.invisibleBlocks[l];
+                                if (invisibleBlockType != null) {
+                                    float f = invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.AIR ? 0.05F : 0.0F;
+                                    double d = blockPos3.getX() + i - blockPos2.getX() + 0.45F - f;
+                                    double e = blockPos3.getY() + j - blockPos2.getY() + 0.45F - f;
+                                    double g = blockPos3.getZ() + k - blockPos2.getZ() + 0.45F - f;
+                                    double h = blockPos3.getX() + i - blockPos2.getX() + 0.55F + f;
+                                    double m = blockPos3.getY() + j - blockPos2.getY() + 0.55F + f;
+                                    double n = blockPos3.getZ() + k - blockPos2.getZ() + 0.55F + f;
+                                    if (invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.AIR) {
+                                        ShapeRenderer.renderLineBox(pose, vertexConsumer, d, e, g, h, m, n, 0.5F, 0.5F, 1.0F, 1.0F, 0.5F, 0.5F, 1.0F);
+                                    } else if (invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.STRUCUTRE_VOID) {
+                                        ShapeRenderer.renderLineBox(pose, vertexConsumer, d, e, g, h, m, n, 1.0F, 0.75F, 0.75F, 1.0F, 1.0F, 0.75F, 0.75F);
+                                    } else if (invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.BARRIER) {
+                                        ShapeRenderer.renderLineBox(pose, vertexConsumer, d, e, g, h, m, n, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
+                                    } else if (invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.LIGHT) {
+                                        ShapeRenderer.renderLineBox(pose, vertexConsumer, d, e, g, h, m, n, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+        }
+    }
+
+    private void renderStructureVoids(
+        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState,
+        BlockPos blockPos,
+        Vec3i vec3i,
+        VertexConsumer vertexConsumer,
+        Matrix4f matrix4f
+    ) {
+        if (blockEntityWithBoundingBoxRenderState.structureVoids != null) {
+            BlockPos blockPos2 = blockEntityWithBoundingBoxRenderState.blockPos;
+            DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+
+            for (int i = 0; i < vec3i.getX(); i++) {
+                for (int j = 0; j < vec3i.getY(); j++) {
+                    for (int k = 0; k < vec3i.getZ(); k++) {
+                        int l = k * vec3i.getX() * vec3i.getY() + j * vec3i.getX() + i;
+                        if (blockEntityWithBoundingBoxRenderState.structureVoids[l]) {
+                            discreteVoxelShape.fill(i, j, k);
+                        }
                     }
                 }
             }
-        });
-    }
 
-    private void renderStructureVoids(T blockEntity, BlockPos blockPos, Vec3i vec3i, VertexConsumer vertexConsumer, Matrix4f matrix4f) {
-        BlockGetter blockGetter = blockEntity.getLevel();
-        if (blockGetter != null) {
-            BlockPos blockPos2 = blockEntity.getBlockPos();
-            DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(vec3i.getX(), vec3i.getY(), vec3i.getZ());
-
-            for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos, blockPos.offset(vec3i).offset(-1, -1, -1))) {
-                if (blockGetter.getBlockState(blockPos3).is(Blocks.STRUCTURE_VOID)) {
-                    discreteVoxelShape.fill(blockPos3.getX() - blockPos.getX(), blockPos3.getY() - blockPos.getY(), blockPos3.getZ() - blockPos.getZ());
-                }
-            }
-
-            discreteVoxelShape.forAllFaces((direction, i, j, k) -> {
+            discreteVoxelShape.forAllFaces((direction, ix, jx, kx) -> {
                 float f = 0.48F;
-                float g = i + blockPos.getX() - blockPos2.getX() + 0.5F - 0.48F;
-                float h = j + blockPos.getY() - blockPos2.getY() + 0.5F - 0.48F;
-                float l = k + blockPos.getZ() - blockPos2.getZ() + 0.5F - 0.48F;
-                float m = i + blockPos.getX() - blockPos2.getX() + 0.5F + 0.48F;
-                float n = j + blockPos.getY() - blockPos2.getY() + 0.5F + 0.48F;
-                float o = k + blockPos.getZ() - blockPos2.getZ() + 0.5F + 0.48F;
-                ShapeRenderer.renderFace(matrix4f, vertexConsumer, direction, g, h, l, m, n, o, 0.75F, 0.75F, 1.0F, 0.2F);
+                float g = ix + blockPos.getX() - blockPos2.getX() + 0.5F - 0.48F;
+                float h = jx + blockPos.getY() - blockPos2.getY() + 0.5F - 0.48F;
+                float lx = kx + blockPos.getZ() - blockPos2.getZ() + 0.5F - 0.48F;
+                float m = ix + blockPos.getX() - blockPos2.getX() + 0.5F + 0.48F;
+                float n = jx + blockPos.getY() - blockPos2.getY() + 0.5F + 0.48F;
+                float o = kx + blockPos.getZ() - blockPos2.getZ() + 0.5F + 0.48F;
+                ShapeRenderer.renderFace(matrix4f, vertexConsumer, direction, g, h, lx, m, n, o, 0.75F, 0.75F, 1.0F, 0.2F);
             });
         }
     }

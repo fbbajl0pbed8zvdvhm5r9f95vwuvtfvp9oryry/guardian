@@ -67,7 +67,6 @@ public class ServerChunkCache extends ChunkSource {
     private final TicketStorage ticketStorage;
     private long lastInhabitedUpdate;
     private boolean spawnEnemies = true;
-    private boolean spawnFriendlies = true;
     private static final int CACHE_SIZE = 4;
     private final long[] lastChunkPos = new long[4];
     private final ChunkStatus[] lastChunkStatus = new ChunkStatus[4];
@@ -373,19 +372,18 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     private void tickChunks(ProfilerFiller profilerFiller, long l) {
-        profilerFiller.popPush("naturalSpawnCount");
+        profilerFiller.push("naturalSpawnCount");
         int i = this.distanceManager.getNaturalSpawnChunkCount();
         NaturalSpawner.SpawnState spawnState = NaturalSpawner.createState(
             i, this.level.getAllEntities(), this::getFullChunk, new LocalMobCapCalculator(this.chunkMap)
         );
         this.lastSpawnState = spawnState;
-        profilerFiller.popPush("spawnAndTick");
         boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);
         int j = this.level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
         List<MobCategory> list;
-        if (bl && (this.spawnEnemies || this.spawnFriendlies)) {
+        if (bl) {
             boolean bl2 = this.level.getLevelData().getGameTime() % 400L == 0L;
-            list = NaturalSpawner.getFilteredSpawningCategories(spawnState, this.spawnFriendlies, this.spawnEnemies, bl2);
+            list = NaturalSpawner.getFilteredSpawningCategories(spawnState, true, this.spawnEnemies, bl2);
         } else {
             list = List.of();
         }
@@ -393,7 +391,7 @@ public class ServerChunkCache extends ChunkSource {
         List<LevelChunk> list3 = this.spawningChunks;
 
         try {
-            profilerFiller.push("filteringSpawningChunks");
+            profilerFiller.popPush("filteringSpawningChunks");
             this.chunkMap.collectSpawningChunks(list3);
             profilerFiller.popPush("shuffleSpawningChunks");
             Util.shuffle(list3, this.level.random);
@@ -408,11 +406,12 @@ public class ServerChunkCache extends ChunkSource {
 
         profilerFiller.popPush("tickTickingChunks");
         this.chunkMap.forEachBlockTickingChunk(levelChunkx -> this.level.tickChunk(levelChunkx, j));
-        profilerFiller.pop();
-        profilerFiller.popPush("customSpawners");
         if (bl) {
-            this.level.tickCustomSpawners(this.spawnEnemies, this.spawnFriendlies);
+            profilerFiller.popPush("customSpawners");
+            this.level.tickCustomSpawners(this.spawnEnemies);
         }
+
+        profilerFiller.pop();
     }
 
     private void tickSpawningChunk(LevelChunk levelChunk, long l, List<MobCategory> list, NaturalSpawner.SpawnState spawnState) {
@@ -560,7 +559,6 @@ public class ServerChunkCache extends ChunkSource {
     @Override
     public void setSpawnSettings(boolean bl) {
         this.spawnEnemies = bl;
-        this.spawnFriendlies = this.spawnFriendlies;
     }
 
     public String getChunkDebugData(ChunkPos chunkPos) {

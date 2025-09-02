@@ -10,12 +10,12 @@ public class ToggleKeyMapping extends KeyMapping {
     private final BooleanSupplier needsToggle;
     private boolean releasedByScreenWhenDown;
 
-    public ToggleKeyMapping(String string, int i, String string2, BooleanSupplier booleanSupplier) {
-        this(string, InputConstants.Type.KEYSYM, i, string2, booleanSupplier);
+    public ToggleKeyMapping(String string, int i, KeyMapping.Category category, BooleanSupplier booleanSupplier) {
+        this(string, InputConstants.Type.KEYSYM, i, category, booleanSupplier);
     }
 
-    public ToggleKeyMapping(String string, InputConstants.Type type, int i, String string2, BooleanSupplier booleanSupplier) {
-        super(string, type, i, string2);
+    public ToggleKeyMapping(String string, InputConstants.Type type, int i, KeyMapping.Category category, BooleanSupplier booleanSupplier) {
+        super(string, type, i, category);
         this.needsToggle = booleanSupplier;
     }
 
@@ -37,7 +37,7 @@ public class ToggleKeyMapping extends KeyMapping {
 
     @Override
     protected void release() {
-        if (this.isDown() || this.releasedByScreenWhenDown) {
+        if (this.needsToggle.getAsBoolean() && this.isDown() || this.releasedByScreenWhenDown) {
             this.releasedByScreenWhenDown = true;
         }
 
@@ -45,7 +45,7 @@ public class ToggleKeyMapping extends KeyMapping {
     }
 
     public boolean shouldRestoreStateOnScreenClosed() {
-        boolean bl = this.key.getType() == InputConstants.Type.KEYSYM && this.releasedByScreenWhenDown;
+        boolean bl = this.needsToggle.getAsBoolean() && this.key.getType() == InputConstants.Type.KEYSYM && this.releasedByScreenWhenDown;
         this.releasedByScreenWhenDown = false;
         return bl;
     }

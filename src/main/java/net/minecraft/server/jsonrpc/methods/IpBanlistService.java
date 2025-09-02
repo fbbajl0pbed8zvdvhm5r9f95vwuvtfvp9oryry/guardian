@@ -100,21 +100,19 @@ public class IpBanlistService {
 
         IpBanlistService.IpBan toIpBan(ServerPlayer serverPlayer) {
             return new IpBanlistService.IpBan(
-                serverPlayer.getIpAddress(), this.reason().orElse("Banned by an operator."), this.source().orElse("Management server"), this.expires()
+                serverPlayer.getIpAddress(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires()
             );
         }
 
         @Nullable
         IpBanlistService.IpBan toIpBan() {
             return !this.ip().isEmpty() && InetAddresses.isInetAddress(this.ip().get())
-                ? new IpBanlistService.IpBan(
-                    this.ip().get(), this.reason().orElse("Banned by an operator."), this.source().orElse("Management server"), this.expires()
-                )
+                ? new IpBanlistService.IpBan(this.ip().get(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires())
                 : null;
         }
     }
 
-    record IpBan(String ip, String reason, String source, Optional<Instant> expires) {
+    record IpBan(String ip, @Nullable String reason, String source, Optional<Instant> expires) {
         static IpBanlistService.IpBan from(IpBanListEntry ipBanListEntry) {
             return new IpBanlistService.IpBan(
                 Objects.requireNonNull(ipBanListEntry.getUser()),
@@ -141,7 +139,7 @@ public class IpBanlistService {
         );
 
         private static IpBanlistService.IpBanDto from(IpBanlistService.IpBan ipBan) {
-            return new IpBanlistService.IpBanDto(ipBan.ip(), Optional.of(ipBan.reason()), Optional.of(ipBan.source()), ipBan.expires());
+            return new IpBanlistService.IpBanDto(ipBan.ip(), Optional.ofNullable(ipBan.reason()), Optional.of(ipBan.source()), ipBan.expires());
         }
 
         public static IpBanlistService.IpBanDto from(IpBanListEntry ipBanListEntry) {
@@ -149,9 +147,7 @@ public class IpBanlistService {
         }
 
         private IpBanlistService.IpBan toIpBan() {
-            return new IpBanlistService.IpBan(
-                this.ip(), this.reason().orElse("Banned by an operator."), this.source().orElse("Management server"), this.expires()
-            );
+            return new IpBanlistService.IpBan(this.ip(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires());
         }
     }
 }

@@ -61,10 +61,7 @@ public class BellModel extends Model<BellModel.State> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class State {
-        public float ticks;
-        @Nullable
-        public Direction shakeDirection;
+    public record State(float ticks, @Nullable Direction shakeDirection) {
     }
 }
 

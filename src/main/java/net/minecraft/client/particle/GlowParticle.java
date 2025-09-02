@@ -8,12 +8,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
-public class GlowParticle extends TextureSheetParticle {
-    static final RandomSource RANDOM = RandomSource.create();
+public class GlowParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
     GlowParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, g, h, i);
+        super(clientLevel, d, e, f, g, h, i, spriteSet.first());
         this.friction = 0.96F;
         this.speedUpWhenYMotionIsBlocked = true;
         this.sprites = spriteSet;
@@ -23,8 +22,8 @@ public class GlowParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     @Override
@@ -50,7 +49,7 @@ public class GlowParticle extends TextureSheetParticle {
 
     @Environment(EnvType.CLIENT)
     public static class ElectricSparkProvider implements ParticleProvider<SimpleParticleType> {
-        private final double SPEED_FACTOR = 0.25;
+        private static final double SPEED_FACTOR = 0.25;
         private final SpriteSet sprite;
 
         public ElectricSparkProvider(SpriteSet spriteSet) {
@@ -58,14 +57,22 @@ public class GlowParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.0, 0.0, 0.0, this.sprite);
             glowParticle.setColor(1.0F, 0.9F, 1.0F);
             glowParticle.setParticleSpeed(g * 0.25, h * 0.25, i * 0.25);
             int j = 2;
             int k = 4;
-            glowParticle.setLifetime(clientLevel.random.nextInt(2) + 2);
+            glowParticle.setLifetime(randomSource.nextInt(2) + 2);
             return glowParticle;
         }
     }
@@ -79,12 +86,18 @@ public class GlowParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
-            GlowParticle glowParticle = new GlowParticle(
-                clientLevel, d, e, f, 0.5 - GlowParticle.RANDOM.nextDouble(), h, 0.5 - GlowParticle.RANDOM.nextDouble(), this.sprite
-            );
-            if (clientLevel.random.nextBoolean()) {
+            GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.5 - randomSource.nextDouble(), h, 0.5 - randomSource.nextDouble(), this.sprite);
+            if (randomSource.nextBoolean()) {
                 glowParticle.setColor(0.6F, 1.0F, 0.8F);
             } else {
                 glowParticle.setColor(0.08F, 0.4F, 0.4F);
@@ -96,14 +109,14 @@ public class GlowParticle extends TextureSheetParticle {
                 glowParticle.zd *= 0.1F;
             }
 
-            glowParticle.setLifetime((int)(8.0 / (clientLevel.random.nextDouble() * 0.8 + 0.2)));
+            glowParticle.setLifetime((int)(8.0 / (randomSource.nextDouble() * 0.8 + 0.2)));
             return glowParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class ScrapeProvider implements ParticleProvider<SimpleParticleType> {
-        private final double SPEED_FACTOR = 0.01;
+        private static final double SPEED_FACTOR = 0.01;
         private final SpriteSet sprite;
 
         public ScrapeProvider(SpriteSet spriteSet) {
@@ -111,10 +124,18 @@ public class GlowParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.0, 0.0, 0.0, this.sprite);
-            if (clientLevel.random.nextBoolean()) {
+            if (randomSource.nextBoolean()) {
                 glowParticle.setColor(0.29F, 0.58F, 0.51F);
             } else {
                 glowParticle.setColor(0.43F, 0.77F, 0.62F);
@@ -123,14 +144,14 @@ public class GlowParticle extends TextureSheetParticle {
             glowParticle.setParticleSpeed(g * 0.01, h * 0.01, i * 0.01);
             int j = 10;
             int k = 40;
-            glowParticle.setLifetime(clientLevel.random.nextInt(30) + 10);
+            glowParticle.setLifetime(randomSource.nextInt(30) + 10);
             return glowParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class WaxOffProvider implements ParticleProvider<SimpleParticleType> {
-        private final double SPEED_FACTOR = 0.01;
+        private static final double SPEED_FACTOR = 0.01;
         private final SpriteSet sprite;
 
         public WaxOffProvider(SpriteSet spriteSet) {
@@ -138,21 +159,29 @@ public class GlowParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.0, 0.0, 0.0, this.sprite);
             glowParticle.setColor(1.0F, 0.9F, 1.0F);
             glowParticle.setParticleSpeed(g * 0.01 / 2.0, h * 0.01, i * 0.01 / 2.0);
             int j = 10;
             int k = 40;
-            glowParticle.setLifetime(clientLevel.random.nextInt(30) + 10);
+            glowParticle.setLifetime(randomSource.nextInt(30) + 10);
             return glowParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class WaxOnProvider implements ParticleProvider<SimpleParticleType> {
-        private final double SPEED_FACTOR = 0.01;
+        private static final double SPEED_FACTOR = 0.01;
         private final SpriteSet sprite;
 
         public WaxOnProvider(SpriteSet spriteSet) {
@@ -160,14 +189,22 @@ public class GlowParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType,
+            ClientLevel clientLevel,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            RandomSource randomSource
         ) {
             GlowParticle glowParticle = new GlowParticle(clientLevel, d, e, f, 0.0, 0.0, 0.0, this.sprite);
             glowParticle.setColor(0.91F, 0.55F, 0.08F);
             glowParticle.setParticleSpeed(g * 0.01 / 2.0, h * 0.01, i * 0.01 / 2.0);
             int j = 10;
             int k = 40;
-            glowParticle.setLifetime(clientLevel.random.nextInt(30) + 10);
+            glowParticle.setLifetime(randomSource.nextInt(30) + 10);
             return glowParticle;
         }
     }

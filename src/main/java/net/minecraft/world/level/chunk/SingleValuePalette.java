@@ -9,28 +9,24 @@ import net.minecraft.network.VarInt;
 import org.apache.commons.lang3.Validate;
 
 public class SingleValuePalette<T> implements Palette<T> {
-    private final IdMap<T> registry;
     @Nullable
     private T value;
-    private final PaletteResize<T> resizeHandler;
 
-    public SingleValuePalette(IdMap<T> idMap, PaletteResize<T> paletteResize, List<T> list) {
-        this.registry = idMap;
-        this.resizeHandler = paletteResize;
+    public SingleValuePalette(List<T> list) {
         if (list.size() > 0) {
             Validate.isTrue(list.size() <= 1, "Can't initialize SingleValuePalette with %d values.", list.size());
             this.value = list.get(0);
         }
     }
 
-    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list) {
-        return new SingleValuePalette<>(idMap, paletteResize, list);
+    public static <A> Palette<A> create(int i, List<A> list) {
+        return new SingleValuePalette<>(list);
     }
 
     @Override
-    public int idFor(T object) {
+    public int idFor(T object, PaletteResize<T> paletteResize) {
         if (this.value != null && this.value != object) {
-            return this.resizeHandler.onResize(1, object);
+            return paletteResize.onResize(1, object);
         }
 
         this.value = object;
@@ -56,25 +52,25 @@ public class SingleValuePalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(FriendlyByteBuf friendlyByteBuf) {
-        this.value = this.registry.byIdOrThrow(friendlyByteBuf.readVarInt());
+    public void read(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
+        this.value = idMap.byIdOrThrow(friendlyByteBuf.readVarInt());
     }
 
     @Override
-    public void write(FriendlyByteBuf friendlyByteBuf) {
+    public void write(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
         if (this.value == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         }
 
-        friendlyByteBuf.writeVarInt(this.registry.getId(this.value));
+        friendlyByteBuf.writeVarInt(idMap.getId(this.value));
     }
 
     @Override
-    public int getSerializedSize() {
+    public int getSerializedSize(IdMap<T> idMap) {
         if (this.value == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         } else {
-            return VarInt.getByteSize(this.registry.getId(this.value));
+            return VarInt.getByteSize(idMap.getId(this.value));
         }
     }
 
@@ -84,7 +80,7 @@ public class SingleValuePalette<T> implements Palette<T> {
     }
 
     @Override
-    public Palette<T> copy(PaletteResize<T> paletteResize) {
+    public Palette<T> copy() {
         if (this.value == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         } else {

@@ -18,6 +18,9 @@ import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.joml.Vector2i;
 
 @Environment(EnvType.CLIENT)
@@ -35,16 +38,16 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     @Override
-    default boolean mouseClicked(double d, double e, int i, boolean bl) {
-        Optional<GuiEventListener> optional = this.getChildAt(d, e);
+    default boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+        Optional<GuiEventListener> optional = this.getChildAt(mouseButtonEvent.x(), mouseButtonEvent.y());
         if (optional.isEmpty()) {
             return false;
         }
 
         GuiEventListener guiEventListener = optional.get();
-        if (guiEventListener.mouseClicked(d, e, i, bl) && guiEventListener.shouldTakeFocusAfterInteraction()) {
+        if (guiEventListener.mouseClicked(mouseButtonEvent, bl) && guiEventListener.shouldTakeFocusAfterInteraction()) {
             this.setFocused(guiEventListener);
-            if (i == 0) {
+            if (mouseButtonEvent.button() == 0) {
                 this.setDragging(true);
             }
         }
@@ -53,11 +56,11 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     @Override
-    default boolean mouseReleased(double d, double e, int i) {
-        if (i == 0 && this.isDragging()) {
+    default boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        if (mouseButtonEvent.button() == 0 && this.isDragging()) {
             this.setDragging(false);
             if (this.getFocused() != null) {
-                return this.getFocused().mouseReleased(d, e, i);
+                return this.getFocused().mouseReleased(mouseButtonEvent);
             }
         }
 
@@ -65,8 +68,10 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     @Override
-    default boolean mouseDragged(double d, double e, int i, double f, double g) {
-        return this.getFocused() != null && this.isDragging() && i == 0 ? this.getFocused().mouseDragged(d, e, i, f, g) : false;
+    default boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
+        return this.getFocused() != null && this.isDragging() && mouseButtonEvent.button() == 0
+            ? this.getFocused().mouseDragged(mouseButtonEvent, d, e)
+            : false;
     }
 
     boolean isDragging();
@@ -79,18 +84,18 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     @Override
-    default boolean keyPressed(int i, int j, int k) {
-        return this.getFocused() != null && this.getFocused().keyPressed(i, j, k);
+    default boolean keyPressed(KeyEvent keyEvent) {
+        return this.getFocused() != null && this.getFocused().keyPressed(keyEvent);
     }
 
     @Override
-    default boolean keyReleased(int i, int j, int k) {
-        return this.getFocused() != null && this.getFocused().keyReleased(i, j, k);
+    default boolean keyReleased(KeyEvent keyEvent) {
+        return this.getFocused() != null && this.getFocused().keyReleased(keyEvent);
     }
 
     @Override
-    default boolean charTyped(char c, int i) {
-        return this.getFocused() != null && this.getFocused().charTyped(c, i);
+    default boolean charTyped(CharacterEvent characterEvent) {
+        return this.getFocused() != null && this.getFocused().charTyped(characterEvent);
     }
 
     @Nullable

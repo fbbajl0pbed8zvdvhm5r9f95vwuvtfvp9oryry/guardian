@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import java.net.URI;
 import java.nio.file.Path;
@@ -35,6 +34,7 @@ import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.commands.Commands;
@@ -116,18 +116,18 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     @Override
-    public boolean keyPressed(int i, int j, int k) {
-        if (i == 256 && this.shouldCloseOnEsc()) {
+    public boolean keyPressed(KeyEvent keyEvent) {
+        if (keyEvent.isEscape() && this.shouldCloseOnEsc()) {
             this.onClose();
             return true;
         }
 
-        if (super.keyPressed(i, j, k)) {
+        if (super.keyPressed(keyEvent)) {
             return true;
         }
 
-        FocusNavigationEvent focusNavigationEvent = switch (i) {
-            case 258 -> this.createTabEvent();
+        FocusNavigationEvent focusNavigationEvent = switch (keyEvent.key()) {
+            case 258 -> this.createTabEvent(!keyEvent.hasShiftDown());
             default -> null;
             case 262 -> this.createArrowEvent(ScreenDirection.RIGHT);
             case 263 -> this.createArrowEvent(ScreenDirection.LEFT);
@@ -149,8 +149,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return false;
     }
 
-    private FocusNavigationEvent.TabNavigation createTabEvent() {
-        boolean bl = !hasShiftDown();
+    private FocusNavigationEvent.TabNavigation createTabEvent(boolean bl) {
         return new FocusNavigationEvent.TabNavigation(bl);
     }
 
@@ -247,7 +246,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     public boolean handleComponentClicked(Style style) {
         ClickEvent clickEvent = style.getClickEvent();
-        if (hasShiftDown()) {
+        if (this.minecraft.hasShiftDown()) {
             if (style.getInsertion() != null) {
                 this.insertText(style.getInsertion(), false);
             }
@@ -450,40 +449,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return this.isPauseScreen();
     }
 
-    public static boolean hasControlDown() {
-        return Minecraft.ON_OSX
-            ? InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 343)
-                || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 347)
-            : InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 341)
-                || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 345);
-    }
-
-    public static boolean hasShiftDown() {
-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 340)
-            || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 344);
-    }
-
-    public static boolean hasAltDown() {
-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 342)
-            || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 346);
-    }
-
-    public static boolean isCut(int i) {
-        return i == 88 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
-    public static boolean isPaste(int i) {
-        return i == 86 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
-    public static boolean isCopy(int i) {
-        return i == 67 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
-    public static boolean isSelectAll(int i) {
-        return i == 65 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
     protected void repositionElements() {
         this.rebuildWidgets();
     }
@@ -499,13 +464,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         crashReportCategory.setDetail("Screen name", () -> this.getClass().getCanonicalName());
     }
 
-    protected boolean isValidCharacterForName(String string, char c, int i) {
-        int j = string.indexOf(58);
-        int k = string.indexOf(47);
-        if (c == ':') {
-            return (k == -1 || i <= k) && j == -1;
+    protected boolean isValidCharacterForName(String string, int i, int j) {
+        int k = string.indexOf(58);
+        int l = string.indexOf(47);
+        if (i == 58) {
+            return (l == -1 || j <= l) && k == -1;
         } else {
-            return c == '/' ? i > j : c == '_' || c == '-' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '.';
+            return i == 47 ? j > k : i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 46;
         }
     }
 
