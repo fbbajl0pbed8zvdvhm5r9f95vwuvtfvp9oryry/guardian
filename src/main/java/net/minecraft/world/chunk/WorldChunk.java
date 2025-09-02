@@ -27,7 +27,6 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.s2c.play.ChunkData;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ChunkLevelType;
 import net.minecraft.server.world.ServerWorld;
@@ -102,7 +101,7 @@ public class WorldChunk extends Chunk {
         @Nullable WorldChunk.EntityLoader entityLoader,
         @Nullable BlendingData blendingData
     ) {
-        super(pos, upgradeData, world, world.getRegistryManager().getOrThrow(RegistryKeys.BIOME), inhabitedTime, sectionArrayInitializer, blendingData);
+        super(pos, upgradeData, world, world.method_74142(), inhabitedTime, sectionArrayInitializer, blendingData);
         this.world = world;
         this.gameEventDispatchers = new Int2ObjectOpenHashMap<>();
 

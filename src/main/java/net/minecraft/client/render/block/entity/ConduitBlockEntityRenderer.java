@@ -3,6 +3,7 @@ package net.minecraft.client.render.block.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11961;
 import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
@@ -12,6 +13,7 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -28,7 +30,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBlockEntity> {
+public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBlockEntity, class_11961> {
     public static final SpriteMapper SPRITE_MAPPER = new SpriteMapper(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, "entity/conduit");
     public static final SpriteIdentifier BASE_TEXTURE = SPRITE_MAPPER.mapVanilla("base");
     public static final SpriteIdentifier CAGE_TEXTURE = SPRITE_MAPPER.mapVanilla("cage");
@@ -80,73 +82,90 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
         return TexturedModelData.of(modelData, 32, 16);
     }
 
-    public void render(
+    public class_11961 method_74335() {
+        return new class_11961();
+    }
+
+    public void method_74331(
         ConduitBlockEntity conduitBlockEntity,
+        class_11961 lvt2,
         float f,
-        MatrixStack matrixStack,
-        int i,
-        int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        float g = conduitBlockEntity.ticks + f;
-        if (!conduitBlockEntity.isActive()) {
-            float h = conduitBlockEntity.getRotation(0.0F);
+        BlockEntityRenderer.super.method_74331(conduitBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
+        lvt2.field_62707 = conduitBlockEntity.isActive();
+        lvt2.field_62708 = conduitBlockEntity.getRotation(conduitBlockEntity.isActive() ? f : 0.0F);
+        lvt2.field_62706 = conduitBlockEntity.ticks + f;
+        lvt2.field_62709 = conduitBlockEntity.ticks / 66 % 3;
+        lvt2.field_62707 = conduitBlockEntity.isEyeOpen();
+    }
+
+    public void render(class_11961 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+        if (!lvt1.field_62707) {
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
-            matrixStack.multiply(new Quaternionf().rotationY(h * (float) (Math.PI / 180.0)));
+            matrixStack.multiply(new Quaternionf().rotationY(lvt1.field_62708 * (float) (Math.PI / 180.0)));
             orderedRenderCommandQueue.submitModelPart(
-                this.conduitShell, matrixStack, BASE_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid), i, j, this.field_61785.getSprite(BASE_TEXTURE)
+                this.conduitShell,
+                matrixStack,
+                BASE_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
+                lvt1.field_62676,
+                OverlayTexture.DEFAULT_UV,
+                this.field_61785.getSprite(BASE_TEXTURE)
             );
             matrixStack.pop();
         } else {
-            float k = conduitBlockEntity.getRotation(f) * (180.0F / (float)Math.PI);
-            float l = MathHelper.sin(g * 0.1F) / 2.0F + 0.5F;
-            l = l * l + l;
+            float f = lvt1.field_62708 * (180.0F / (float)Math.PI);
+            float g = MathHelper.sin(lvt1.field_62706 * 0.1F) / 2.0F + 0.5F;
+            g = g * g + g;
             matrixStack.push();
-            matrixStack.translate(0.5F, 0.3F + l * 0.2F, 0.5F);
+            matrixStack.translate(0.5F, 0.3F + g * 0.2F, 0.5F);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F).normalize();
-            matrixStack.multiply(new Quaternionf().rotationAxis(k * (float) (Math.PI / 180.0), vector3f));
+            matrixStack.multiply(new Quaternionf().rotationAxis(f * (float) (Math.PI / 180.0), vector3f));
             orderedRenderCommandQueue.submitModelPart(
-                this.conduit, matrixStack, CAGE_TEXTURE.getRenderLayer(RenderLayer::getEntityCutoutNoCull), i, j, this.field_61785.getSprite(CAGE_TEXTURE)
+                this.conduit,
+                matrixStack,
+                CAGE_TEXTURE.getRenderLayer(RenderLayer::getEntityCutoutNoCull),
+                lvt1.field_62676,
+                OverlayTexture.DEFAULT_UV,
+                this.field_61785.getSprite(CAGE_TEXTURE)
             );
             matrixStack.pop();
-            int m = conduitBlockEntity.ticks / 66 % 3;
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
-            if (m == 1) {
+            if (lvt1.field_62709 == 1) {
                 matrixStack.multiply(new Quaternionf().rotationX((float) (Math.PI / 2)));
-            } else if (m == 2) {
+            } else if (lvt1.field_62709 == 2) {
                 matrixStack.multiply(new Quaternionf().rotationZ((float) (Math.PI / 2)));
             }
 
-            SpriteIdentifier spriteIdentifier = m == 1 ? WIND_VERTICAL_TEXTURE : WIND_TEXTURE;
+            SpriteIdentifier spriteIdentifier = lvt1.field_62709 == 1 ? WIND_VERTICAL_TEXTURE : WIND_TEXTURE;
             RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutoutNoCull);
             Sprite sprite = this.field_61785.getSprite(spriteIdentifier);
-            orderedRenderCommandQueue.submitModelPart(this.conduitWind, matrixStack, renderLayer, i, j, sprite);
+            orderedRenderCommandQueue.submitModelPart(this.conduitWind, matrixStack, renderLayer, lvt1.field_62676, OverlayTexture.DEFAULT_UV, sprite);
             matrixStack.pop();
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
             matrixStack.scale(0.875F, 0.875F, 0.875F);
             matrixStack.multiply(new Quaternionf().rotationXYZ((float) Math.PI, 0.0F, (float) Math.PI));
-            orderedRenderCommandQueue.submitModelPart(this.conduitWind, matrixStack, renderLayer, i, j, sprite);
+            orderedRenderCommandQueue.submitModelPart(this.conduitWind, matrixStack, renderLayer, lvt1.field_62676, OverlayTexture.DEFAULT_UV, sprite);
             matrixStack.pop();
             Camera camera = this.dispatcher.camera;
             matrixStack.push();
-            matrixStack.translate(0.5F, 0.3F + l * 0.2F, 0.5F);
+            matrixStack.translate(0.5F, 0.3F + g * 0.2F, 0.5F);
             matrixStack.scale(0.5F, 0.5F, 0.5F);
-            float n = -camera.getYaw();
-            matrixStack.multiply(new Quaternionf().rotationYXZ(n * (float) (Math.PI / 180.0), camera.getPitch() * (float) (Math.PI / 180.0), (float) Math.PI));
-            float o = 1.3333334F;
+            float h = -camera.getYaw();
+            matrixStack.multiply(new Quaternionf().rotationYXZ(h * (float) (Math.PI / 180.0), camera.getPitch() * (float) (Math.PI / 180.0), (float) Math.PI));
+            float i = 1.3333334F;
             matrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
-            SpriteIdentifier spriteIdentifier2 = conduitBlockEntity.isEyeOpen() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
+            SpriteIdentifier spriteIdentifier2 = lvt1.field_62710 ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
             orderedRenderCommandQueue.submitModelPart(
                 this.conduitEye,
                 matrixStack,
                 spriteIdentifier2.getRenderLayer(RenderLayer::getEntityCutoutNoCull),
-                i,
-                j,
+                lvt1.field_62676,
+                OverlayTexture.DEFAULT_UV,
                 this.field_61785.getSprite(spriteIdentifier2)
             );
             matrixStack.pop();

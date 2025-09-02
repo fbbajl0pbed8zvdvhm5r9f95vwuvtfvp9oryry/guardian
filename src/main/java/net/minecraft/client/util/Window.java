@@ -296,7 +296,7 @@ public final class Window implements AutoCloseable {
     }
 
     public void swapBuffers(@Nullable TracyFrameCapturer capturer) {
-        RenderSystem.flipFrame(this.handle, capturer);
+        RenderSystem.flipFrame(this, capturer);
         if (this.fullscreen != this.currentFullscreen) {
             this.currentFullscreen = this.fullscreen;
             this.updateFullscreen(this.vsync, capturer);
@@ -332,7 +332,7 @@ public final class Window implements AutoCloseable {
                 this.fullscreen = false;
             } else {
                 if (MacWindowUtil.IS_MAC) {
-                    MacWindowUtil.toggleFullscreen(this.handle);
+                    MacWindowUtil.toggleFullscreen(this);
                 }
 
                 VideoMode videoMode = monitor.findClosestVideoMode(this.fullscreenVideoMode);
@@ -349,7 +349,7 @@ public final class Window implements AutoCloseable {
                 this.height = videoMode.getHeight();
                 GLFW.glfwSetWindowMonitor(this.handle, monitor.getHandle(), this.x, this.y, this.width, this.height, videoMode.getRefreshRate());
                 if (MacWindowUtil.IS_MAC) {
-                    MacWindowUtil.fixStyleMask(this.handle);
+                    MacWindowUtil.fixStyleMask(this);
                 }
             }
         } else {
@@ -480,7 +480,7 @@ public final class Window implements AutoCloseable {
     }
 
     public void setRawMouseMotion(boolean rawMouseMotion) {
-        InputUtil.setRawMouseMotionMode(this.handle, rawMouseMotion);
+        InputUtil.setRawMouseMotionMode(this, rawMouseMotion);
     }
 
     public void setCloseCallback(Runnable callback) {

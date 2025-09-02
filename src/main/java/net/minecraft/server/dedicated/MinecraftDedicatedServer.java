@@ -45,6 +45,7 @@ import net.minecraft.server.rcon.RconCommandOutput;
 import net.minecraft.server.rcon.RconListener;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ApiServices;
+import net.minecraft.util.StringHelper;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.TimeHelper;
 import net.minecraft.util.Util;
@@ -131,7 +132,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
                         }
 
                         try {
-                            builder.put(string2, Files.readString(path2));
+                            String string3 = String.join("\n", Files.readAllLines(path2, StandardCharsets.UTF_8));
+                            builder.put(string2, StringHelper.stripTextFormat(string3));
                         } catch (IOException iOException) {
                             throw new IllegalArgumentException("Failed to read Code of Conduct file " + string, iOException);
                         }

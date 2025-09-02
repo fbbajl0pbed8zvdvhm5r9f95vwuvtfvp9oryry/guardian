@@ -380,7 +380,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         entry.render(context, mouseX, mouseY, Objects.equals(this.hoveredEntry, entry), delta);
     }
 
-    protected void drawSelectionHighlight(DrawContext context, EntryListWidget.Entry<?> entry, int color) {
+    protected void drawSelectionHighlight(DrawContext context, E entry, int color) {
         int i = entry.getX();
         int j = entry.getY();
         int k = i + entry.getWidth();

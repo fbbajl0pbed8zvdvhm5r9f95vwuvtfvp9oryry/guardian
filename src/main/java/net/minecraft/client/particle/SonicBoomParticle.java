@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class SonicBoomParticle extends ExplosionLargeParticle {
@@ -11,7 +12,7 @@ public class SonicBoomParticle extends ExplosionLargeParticle {
         super(clientWorld, d, e, f, g, spriteProvider);
         this.maxAge = 16;
         this.scale = 1.5F;
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
     }
 
     @Environment(EnvType.CLIENT)
@@ -23,7 +24,7 @@ public class SonicBoomParticle extends ExplosionLargeParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new SonicBoomParticle(clientWorld, d, e, f, g, this.spriteProvider);
         }

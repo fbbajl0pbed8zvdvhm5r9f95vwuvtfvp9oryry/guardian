@@ -57,7 +57,7 @@ public class PlayerSkinCache {
     }
 
     public PlayerSkinCache.Entry get(ProfileComponent profile) {
-        PlayerSkinCache.Entry entry = this.fetchingCache.getUnchecked(profile).getNow(Optional.empty()).orElse(null);
+        PlayerSkinCache.Entry entry = this.method_74320(profile).getNow(Optional.empty()).orElse(null);
         return entry != null ? entry : this.immediateCache.getUnchecked(profile);
     }
 
@@ -71,6 +71,10 @@ public class PlayerSkinCache {
         } else {
             return () -> completableFuture.getNow(Optional.empty()).orElse(entry);
         }
+    }
+
+    public CompletableFuture<Optional<PlayerSkinCache.Entry>> method_74320(ProfileComponent profileComponent) {
+        return this.fetchingCache.getUnchecked(profileComponent);
     }
 
     static RenderLayer getRenderLayer(SkinTextures skinTextures) {

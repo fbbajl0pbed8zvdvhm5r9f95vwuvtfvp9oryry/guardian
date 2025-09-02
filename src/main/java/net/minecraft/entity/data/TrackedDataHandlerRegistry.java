@@ -1,13 +1,16 @@
 package net.minecraft.entity.data;
 
+import com.mojang.datafixers.util.Either;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
+import net.minecraft.class_11892;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Oxidizable;
+import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
@@ -23,7 +26,6 @@ import net.minecraft.entity.passive.SnifferEntity;
 import net.minecraft.entity.passive.WolfSoundVariant;
 import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -96,16 +98,6 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<Optional<GlobalPos>> OPTIONAL_GLOBAL_POS = TrackedDataHandler.create(
         GlobalPos.PACKET_CODEC.collect(PacketCodecs::optional)
     );
-    public static final TrackedDataHandler<NbtCompound> NBT_COMPOUND = new TrackedDataHandler<NbtCompound>() {
-        @Override
-        public PacketCodec<? super RegistryByteBuf, NbtCompound> codec() {
-            return PacketCodecs.UNLIMITED_NBT_COMPOUND;
-        }
-
-        public NbtCompound copy(NbtCompound nbtCompound) {
-            return nbtCompound.copy();
-        }
-    };
     public static final TrackedDataHandler<VillagerData> VILLAGER_DATA = TrackedDataHandler.create(VillagerData.PACKET_CODEC);
     private static final PacketCodec<ByteBuf, OptionalInt> OPTIONAL_INT_CODEC = new PacketCodec<ByteBuf, OptionalInt>() {
         public OptionalInt decode(ByteBuf byteBuf) {
@@ -133,6 +125,7 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<CopperGolemState> COPPER_GOLEM_STATE = TrackedDataHandler.create(CopperGolemState.PACKET_CODEC);
     public static final TrackedDataHandler<Vector3f> VECTOR_3F = TrackedDataHandler.create(PacketCodecs.VECTOR_3F);
     public static final TrackedDataHandler<Quaternionf> QUATERNION_F = TrackedDataHandler.create(PacketCodecs.QUATERNION_F);
+    public static final TrackedDataHandler<Either<class_11892, ProfileComponent>> field_62501 = TrackedDataHandler.create(class_11892.field_62526);
 
     public static void register(TrackedDataHandler<?> handler) {
         DATA_HANDLERS.add(handler);
@@ -167,7 +160,6 @@ public class TrackedDataHandlerRegistry {
         register(LAZY_ENTITY_REFERENCE);
         register(BLOCK_STATE);
         register(OPTIONAL_BLOCK_STATE);
-        register(NBT_COMPOUND);
         register(PARTICLE);
         register(PARTICLE_LIST);
         register(VILLAGER_DATA);
@@ -188,6 +180,7 @@ public class TrackedDataHandlerRegistry {
         register(OXIDATION_LEVEL);
         register(VECTOR_3F);
         register(QUATERNION_F);
+        register(field_62501);
     }
 }
 

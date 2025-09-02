@@ -2,6 +2,7 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11979;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
@@ -11,13 +12,13 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class SpellParticle extends SpriteBillboardParticle {
+public class SpellParticle extends BillboardParticle {
     private static final Random RANDOM = Random.create();
     private final SpriteProvider spriteProvider;
     private float defaultAlpha = 1.0F;
 
     SpellParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, 0.5 - RANDOM.nextDouble(), velocityY, 0.5 - RANDOM.nextDouble());
+        super(world, x, y, z, 0.5 - RANDOM.nextDouble(), velocityY, 0.5 - RANDOM.nextDouble(), spriteProvider.method_74304());
         this.velocityMultiplier = 0.96F;
         this.gravityStrength = -0.1F;
         this.ascending = true;
@@ -31,32 +32,32 @@ public class SpellParticle extends SpriteBillboardParticle {
         this.scale *= 0.75F;
         this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2));
         this.collidesWithWorld = false;
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
         if (this.isInvisible()) {
-            this.setAlpha(0.0F);
+            this.method_74308(0.0F);
         }
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.TRANSLUCENT;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.setSpriteForAge(this.spriteProvider);
+        this.method_74306(this.spriteProvider);
         if (this.isInvisible()) {
-            this.alpha = 0.0F;
+            this.field_62636 = 0.0F;
         } else {
-            this.alpha = MathHelper.lerp(0.05F, this.alpha, this.defaultAlpha);
+            this.field_62636 = MathHelper.lerp(0.05F, this.field_62636, this.defaultAlpha);
         }
     }
 
     @Override
-    protected void setAlpha(float alpha) {
-        super.setAlpha(alpha);
-        this.defaultAlpha = alpha;
+    protected void method_74308(float f) {
+        super.method_74308(f);
+        this.defaultAlpha = f;
     }
 
     private boolean isInvisible() {
@@ -77,7 +78,7 @@ public class SpellParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
         }
@@ -92,17 +93,17 @@ public class SpellParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            TintedParticleEffect tintedParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            TintedParticleEffect tintedParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            Particle particle = new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            particle.setColor(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
-            particle.setAlpha(tintedParticleEffect.getAlpha());
-            return particle;
+            SpellParticle spellParticle = new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
+            spellParticle.method_74305(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
+            spellParticle.method_74308(tintedParticleEffect.getAlpha());
+            return spellParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class InstantFactory implements ParticleFactory<SimpleParticleType> {
+    public static class InstantFactory implements ParticleFactory<class_11979> {
         private final SpriteProvider spriteProvider;
 
         public InstantFactory(SpriteProvider spriteProvider) {
@@ -110,9 +111,12 @@ public class SpellParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            class_11979 particleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            return new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
+            SpellParticle spellParticle = new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
+            spellParticle.method_74305(particleEffect.method_74423(), particleEffect.method_74427(), particleEffect.method_74429());
+            spellParticle.move(particleEffect.method_74431());
+            return spellParticle;
         }
     }
 
@@ -125,11 +129,11 @@ public class SpellParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SpellParticle spellParticle = new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            float j = clientWorld.random.nextFloat() * 0.5F + 0.35F;
-            spellParticle.setColor(1.0F * j, 0.0F * j, 1.0F * j);
+            float j = random.nextFloat() * 0.5F + 0.35F;
+            spellParticle.method_74305(1.0F * j, 0.0F * j, 1.0F * j);
             return spellParticle;
         }
     }

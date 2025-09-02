@@ -2,6 +2,9 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenPos;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookProvider;
@@ -78,28 +81,28 @@ public abstract class RecipeBookScreen<T extends AbstractRecipeScreenHandler> ex
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        return this.recipeBook.charTyped(chr, modifiers) ? true : super.charTyped(chr, modifiers);
+    public boolean charTyped(class_11905 record) {
+        return this.recipeBook.charTyped(record) ? true : super.charTyped(record);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.recipeBook.keyPressed(keyCode, scanCode, modifiers) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(class_11908 record) {
+        return this.recipeBook.keyPressed(record) ? true : super.keyPressed(record);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        if (this.recipeBook.mouseClicked(mouseX, mouseY, button, doubleClick)) {
+    public boolean mouseClicked(class_11909 record, boolean bl) {
+        if (this.recipeBook.mouseClicked(record, bl)) {
             this.setFocused(this.recipeBook);
             return true;
         } else {
-            return this.narrow && this.recipeBook.isOpen() ? true : super.mouseClicked(mouseX, mouseY, button, doubleClick);
+            return this.narrow && this.recipeBook.isOpen() ? true : super.mouseClicked(record, bl);
         }
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        return this.recipeBook.mouseDragged(mouseX, mouseY, button, deltaX, deltaY) ? true : super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    public boolean mouseDragged(class_11909 record, double d, double e) {
+        return this.recipeBook.mouseDragged(record, d, e) ? true : super.mouseDragged(record, d, e);
     }
 
     @Override
@@ -108,9 +111,9 @@ public abstract class RecipeBookScreen<T extends AbstractRecipeScreenHandler> ex
     }
 
     @Override
-    protected boolean isClickOutsideBounds(double mouseX, double mouseY, int left, int top, int button) {
+    protected boolean isClickOutsideBounds(double mouseX, double mouseY, int left, int top) {
         boolean bl = mouseX < left || mouseY < top || mouseX >= left + this.backgroundWidth || mouseY >= top + this.backgroundHeight;
-        return this.recipeBook.isClickOutsideBounds(mouseX, mouseY, this.x, this.y, this.backgroundWidth, this.backgroundHeight, button) && bl;
+        return this.recipeBook.isClickOutsideBounds(mouseX, mouseY, this.x, this.y, this.backgroundWidth, this.backgroundHeight) && bl;
     }
 
     @Override

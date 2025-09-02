@@ -16,6 +16,7 @@ import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11902;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.CameraSubmersionType;
@@ -438,12 +439,12 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
 
     private void bobView(MatrixStack matrices, float tickProgress) {
         if (this.client.getCameraEntity() instanceof AbstractClientPlayerEntity abstractClientPlayerEntity) {
-            float f = abstractClientPlayerEntity.distanceMoved - abstractClientPlayerEntity.lastDistanceMoved;
-            float g = -(abstractClientPlayerEntity.distanceMoved + f * tickProgress);
-            float h = MathHelper.lerp(tickProgress, abstractClientPlayerEntity.lastStrideDistance, abstractClientPlayerEntity.strideDistance);
-            matrices.translate(MathHelper.sin(g * (float) Math.PI) * h * 0.5F, -Math.abs(MathHelper.cos(g * (float) Math.PI) * h), 0.0F);
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(g * (float) Math.PI) * h * 3.0F));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(Math.abs(MathHelper.cos(g * (float) Math.PI - 0.2F) * h) * 5.0F));
+            class_11902 lvt4 = abstractClientPlayerEntity.method_74192();
+            float f = lvt4.method_74205(tickProgress);
+            float g = lvt4.method_74204(tickProgress);
+            matrices.translate(MathHelper.sin(f * (float) Math.PI) * g * 0.5F, -Math.abs(MathHelper.cos(f * (float) Math.PI) * g), 0.0F);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(f * (float) Math.PI) * g * 3.0F));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(Math.abs(MathHelper.cos(f * (float) Math.PI - 0.2F) * g) * 5.0F));
         }
     }
 
@@ -549,11 +550,10 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(framebuffer.getDepthAttachment(), 1.0);
             this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
             this.guiState.clear();
+            profiler.swap("guiExtraction");
             DrawContext drawContext = new DrawContext(this.client, this.guiState);
             if (bl && tick && this.client.world != null) {
-                profiler.swap("gui");
                 this.client.inGameHud.render(drawContext, tickCounter);
-                profiler.pop();
             }
 
             if (this.client.getOverlay() != null) {
@@ -603,8 +603,10 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             }
 
             this.client.inGameHud.renderDeferredSubtitles();
+            profiler.swap("guiRendering");
             this.guiRenderer.render(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
             this.guiRenderer.incrementFrame();
+            profiler.pop();
             drawContext.applyCursorTo(this.client.getWindow());
             this.orderedRenderCommandQueue.onNextFrame();
             this.pool.decrementLifespan();
@@ -747,7 +749,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         );
         RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.client.getFramebuffer().getDepthAttachment(), 1.0);
         this.renderHand(f, bl3, matrix4f3);
-        profiler.swap("screen effects");
+        profiler.swap("screenEffects");
         VertexConsumerProvider.Immediate immediate = this.buffers.getEntityVertexConsumers();
         this.overlayRenderer.renderOverlays(bl3, f, this.orderedRenderCommandQueue);
         this.entityRenderDispatcher.render();

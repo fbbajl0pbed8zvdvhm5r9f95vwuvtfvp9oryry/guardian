@@ -2,31 +2,33 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.TrailParticleEffect;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class TrailParticle extends SpriteBillboardParticle {
+public class TrailParticle extends BillboardParticle {
     private final Vec3d target;
 
-    TrailParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, Vec3d target, int color) {
-        super(world, x, y, z, velocityX, velocityY, velocityZ);
+    TrailParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, Vec3d target, int color, Sprite sprite) {
+        super(world, x, y, z, velocityX, velocityY, velocityZ, sprite);
         color = ColorHelper.scaleRgb(
             color, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F
         );
-        this.red = ColorHelper.getRed(color) / 255.0F;
-        this.green = ColorHelper.getGreen(color) / 255.0F;
-        this.blue = ColorHelper.getBlue(color) / 255.0F;
+        this.field_62633 = ColorHelper.getRed(color) / 255.0F;
+        this.field_62634 = ColorHelper.getGreen(color) / 255.0F;
+        this.field_62635 = ColorHelper.getBlue(color) / 255.0F;
         this.scale = 0.26F;
         this.target = target;
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -59,10 +61,11 @@ public class TrailParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            TrailParticleEffect trailParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            TrailParticleEffect trailParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            TrailParticle trailParticle = new TrailParticle(clientWorld, d, e, f, g, h, i, trailParticleEffect.target(), trailParticleEffect.color());
-            trailParticle.setSprite(this.spriteProvider);
+            TrailParticle trailParticle = new TrailParticle(
+                clientWorld, d, e, f, g, h, i, trailParticleEffect.target(), trailParticleEffect.color(), this.spriteProvider.getSprite(random)
+            );
             trailParticle.setMaxAge(trailParticleEffect.duration());
             return trailParticle;
         }

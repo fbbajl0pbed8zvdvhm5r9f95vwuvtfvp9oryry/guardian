@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
@@ -26,6 +27,7 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PendingUpdateManager;
+import net.minecraft.client.particle.BlockDustParticle;
 import net.minecraft.client.particle.FireworksSparkParticle;
 import net.minecraft.client.render.DimensionEffects;
 import net.minecraft.client.render.EndLightFlashManager;
@@ -97,6 +99,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.ColorResolver;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.entity.ClientEntityManager;
@@ -147,6 +150,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private final PendingUpdateManager pendingUpdateManager = new PendingUpdateManager();
     private final Set<BlockEntity> blockEntities = new ReferenceOpenHashSet<>();
     private final BlockParticleEffectsManager blockParticlesManager = new BlockParticleEffectsManager();
+    private final WorldBorder field_62596 = new WorldBorder();
     private final int seaLevel;
     private boolean shouldTickTimeOfDay;
     private static final Set<Item> BLOCK_MARKER_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
@@ -157,7 +161,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
 
     @Override
     public void loadBlockEntity(BlockEntity blockEntity) {
-        BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.client.getBlockEntityRenderDispatcher().get(blockEntity);
+        BlockEntityRenderer<BlockEntity, ?> blockEntityRenderer = this.client.getBlockEntityRenderDispatcher().get(blockEntity);
         if (blockEntityRenderer != null && blockEntityRenderer.rendersOutsideBoundingBox()) {
             this.blockEntities.add(blockEntity);
         }
@@ -610,6 +614,11 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     @Override
+    public WorldBorder getWorldBorder() {
+        return this.field_62596;
+    }
+
+    @Override
     public RecipeManager getRecipeManager() {
         return this.networkHandler.getRecipeManager();
     }
@@ -903,7 +912,77 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
 
     @Override
     public void addBlockBreakParticles(BlockPos pos, BlockState state) {
-        this.client.particleManager.addBlockBreakParticles(pos, state);
+        if (!state.isAir() && state.hasBlockBreakParticles()) {
+            VoxelShape voxelShape = state.getOutlineShape(this, pos);
+            double d = 0.25;
+            voxelShape.forEachBox(
+                (dx, e, f, g, h, i) -> {
+                    double j = Math.min(1.0, g - dx);
+                    double k = Math.min(1.0, h - e);
+                    double l = Math.min(1.0, i - f);
+                    int m = Math.max(2, MathHelper.ceil(j / 0.25));
+                    int n = Math.max(2, MathHelper.ceil(k / 0.25));
+                    int o = Math.max(2, MathHelper.ceil(l / 0.25));
+
+                    for (int p = 0; p < m; p++) {
+                        for (int q = 0; q < n; q++) {
+                            for (int r = 0; r < o; r++) {
+                                double s = (p + 0.5) / m;
+                                double t = (q + 0.5) / n;
+                                double u = (r + 0.5) / o;
+                                double v = s * j + dx;
+                                double w = t * k + e;
+                                double x = u * l + f;
+                                this.client
+                                    .particleManager
+                                    .addParticle(
+                                        new BlockDustParticle(this, pos.getX() + v, pos.getY() + w, pos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, state, pos)
+                                    );
+                            }
+                        }
+                    }
+                }
+            );
+        }
+    }
+
+    public void method_74254(BlockPos blockPos, Direction direction) {
+        BlockState blockState = this.getBlockState(blockPos);
+        if (blockState.getRenderType() != BlockRenderType.INVISIBLE && blockState.hasBlockBreakParticles()) {
+            int i = blockPos.getX();
+            int j = blockPos.getY();
+            int k = blockPos.getZ();
+            float f = 0.1F;
+            Box box = blockState.getOutlineShape(this, blockPos).getBoundingBox();
+            double d = i + this.random.nextDouble() * (box.maxX - box.minX - 0.2F) + 0.1F + box.minX;
+            double e = j + this.random.nextDouble() * (box.maxY - box.minY - 0.2F) + 0.1F + box.minY;
+            double g = k + this.random.nextDouble() * (box.maxZ - box.minZ - 0.2F) + 0.1F + box.minZ;
+            if (direction == Direction.DOWN) {
+                e = j + box.minY - 0.1F;
+            }
+
+            if (direction == Direction.UP) {
+                e = j + box.maxY + 0.1F;
+            }
+
+            if (direction == Direction.NORTH) {
+                g = k + box.minZ - 0.1F;
+            }
+
+            if (direction == Direction.SOUTH) {
+                g = k + box.maxZ + 0.1F;
+            }
+
+            if (direction == Direction.WEST) {
+                d = i + box.minX - 0.1F;
+            }
+
+            if (direction == Direction.EAST) {
+                d = i + box.maxX + 0.1F;
+            }
+
+            this.client.particleManager.addParticle(new BlockDustParticle(this, d, e, g, 0.0, 0.0, 0.0, blockState, blockPos).move(0.2F).scale(0.6F));
+        }
     }
 
     public void setSimulationDistance(int simulationDistance) {

@@ -21,7 +21,7 @@ public class PhantomSpawner implements SpecialSpawner {
     private int cooldown;
 
     @Override
-    public void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
+    public void spawn(ServerWorld world, boolean spawnMonsters) {
         if (spawnMonsters) {
             if (world.getGameRules().getBoolean(GameRules.DO_INSOMNIA)) {
                 Random random = world.random;

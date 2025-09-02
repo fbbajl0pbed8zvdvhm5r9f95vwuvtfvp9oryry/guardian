@@ -26,6 +26,7 @@ import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChiseledBookshelfBlock;
+import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.block.CrafterBlock;
 import net.minecraft.block.CreakingHeartBlock;
 import net.minecraft.block.DriedGhastBlock;
@@ -3619,7 +3620,22 @@ public class BlockStateModelGenerator {
         );
         Identifier identifier = ModelIds.getMinecraftNamespacedItem("template_copper_golem_statue");
         this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
-        this.itemModelOutput.accept(block.asItem(), ItemModels.special(identifier, new CopperGolemStatueModelRenderer.Unbaked(oxidationLevel)));
+        this.itemModelOutput
+            .accept(
+                block.asItem(),
+                ItemModels.select(
+                    CopperGolemStatueBlock.POSE,
+                    ItemModels.special(identifier, new CopperGolemStatueModelRenderer.Unbaked(oxidationLevel, CopperGolemStatueBlock.Pose.STANDING)),
+                    Map.of(
+                        CopperGolemStatueBlock.Pose.SITTING,
+                        ItemModels.special(identifier, new CopperGolemStatueModelRenderer.Unbaked(oxidationLevel, CopperGolemStatueBlock.Pose.SITTING)),
+                        CopperGolemStatueBlock.Pose.STAR,
+                        ItemModels.special(identifier, new CopperGolemStatueModelRenderer.Unbaked(oxidationLevel, CopperGolemStatueBlock.Pose.STAR)),
+                        CopperGolemStatueBlock.Pose.RUNNING,
+                        ItemModels.special(identifier, new CopperGolemStatueModelRenderer.Unbaked(oxidationLevel, CopperGolemStatueBlock.Pose.RUNNING))
+                    )
+                )
+            );
     }
 
     private void registerBanner(Block block, Block wallBlock, DyeColor color) {

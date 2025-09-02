@@ -2,21 +2,23 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11944;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class ConnectionParticle extends SpriteBillboardParticle {
+public class ConnectionParticle extends BillboardParticle {
     private final double startX;
     private final double startY;
     private final double startZ;
     private final boolean fullBrightness;
     private final Particle.DynamicAlpha dynamicAlpha;
 
-    ConnectionParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i) {
-        this(clientWorld, d, e, f, g, h, i, false, Particle.DynamicAlpha.OPAQUE);
+    ConnectionParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
+        this(clientWorld, d, e, f, g, h, i, false, Particle.DynamicAlpha.OPAQUE, sprite);
     }
 
     ConnectionParticle(
@@ -28,12 +30,13 @@ public class ConnectionParticle extends SpriteBillboardParticle {
         double velocityY,
         double velocityZ,
         boolean fullBrightness,
-        Particle.DynamicAlpha dynamicAlpha
+        Particle.DynamicAlpha dynamicAlpha,
+        Sprite sprite
     ) {
-        super(world, x, y, z);
+        super(world, x, y, z, sprite);
         this.fullBrightness = fullBrightness;
         this.dynamicAlpha = dynamicAlpha;
-        this.setAlpha(dynamicAlpha.startAlpha());
+        this.method_74308(dynamicAlpha.startAlpha());
         this.velocityX = velocityX;
         this.velocityY = velocityY;
         this.velocityZ = velocityZ;
@@ -48,16 +51,16 @@ public class ConnectionParticle extends SpriteBillboardParticle {
         this.z = this.lastZ;
         this.scale = 0.1F * (this.random.nextFloat() * 0.5F + 0.2F);
         float f = this.random.nextFloat() * 0.6F + 0.4F;
-        this.red = 0.9F * f;
-        this.green = 0.9F * f;
-        this.blue = f;
+        this.field_62633 = 0.9F * f;
+        this.field_62634 = 0.9F * f;
+        this.field_62635 = f;
         this.collidesWithWorld = false;
         this.maxAge = (int)(Math.random() * 10.0) + 30;
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return this.dynamicAlpha.isOpaque() ? ParticleTextureSheet.PARTICLE_SHEET_OPAQUE : ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    public BillboardParticle.class_11941 method_74255() {
+        return this.dynamicAlpha.isOpaque() ? BillboardParticle.class_11941.OPAQUE : BillboardParticle.class_11941.TRANSLUCENT;
     }
 
     @Override
@@ -106,9 +109,9 @@ public class ConnectionParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
-        this.setAlpha(this.dynamicAlpha.getAlpha(this.age, this.maxAge, tickProgress));
-        super.render(vertexConsumer, camera, tickProgress);
+    public void render(class_11944 lvt1, Camera camera, float f) {
+        this.method_74308(this.dynamicAlpha.getAlpha(this.age, this.maxAge, f));
+        super.render(lvt1, camera, f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -120,11 +123,9 @@ public class ConnectionParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            ConnectionParticle connectionParticle = new ConnectionParticle(clientWorld, d, e, f, g, h, i);
-            connectionParticle.setSprite(this.spriteProvider);
-            return connectionParticle;
+            return new ConnectionParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
         }
     }
 
@@ -137,11 +138,9 @@ public class ConnectionParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            ConnectionParticle connectionParticle = new ConnectionParticle(clientWorld, d, e, f, g, h, i);
-            connectionParticle.setSprite(this.spriteProvider);
-            return connectionParticle;
+            return new ConnectionParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
         }
     }
 
@@ -154,13 +153,12 @@ public class ConnectionParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             ConnectionParticle connectionParticle = new ConnectionParticle(
-                clientWorld, d, e, f, g, h, i, true, new Particle.DynamicAlpha(0.0F, 0.6F, 0.25F, 1.0F)
+                clientWorld, d, e, f, g, h, i, true, new Particle.DynamicAlpha(0.0F, 0.6F, 0.25F, 1.0F), this.spriteProvider.getSprite(random)
             );
             connectionParticle.scale(1.5F);
-            connectionParticle.setSprite(this.spriteProvider);
             return connectionParticle;
         }
     }

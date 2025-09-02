@@ -8,6 +8,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.class_11897;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -17,7 +18,6 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.storage.NbtWriteView;
@@ -53,8 +53,8 @@ public class ProtoChunk extends Chunk {
     private final SimpleTickScheduler<Block> blockTickScheduler;
     private final SimpleTickScheduler<Fluid> fluidTickScheduler;
 
-    public ProtoChunk(ChunkPos pos, UpgradeData upgradeData, HeightLimitView world, Registry<Biome> biomeRegistry, @Nullable BlendingData blendingData) {
-        this(pos, upgradeData, null, new SimpleTickScheduler<>(), new SimpleTickScheduler<>(), world, biomeRegistry, blendingData);
+    public ProtoChunk(ChunkPos pos, UpgradeData upgradeData, HeightLimitView world, class_11897 record, @Nullable BlendingData blendingData) {
+        this(pos, upgradeData, null, new SimpleTickScheduler<>(), new SimpleTickScheduler<>(), world, record, blendingData);
     }
 
     public ProtoChunk(
@@ -64,10 +64,10 @@ public class ProtoChunk extends Chunk {
         SimpleTickScheduler<Block> blockTickScheduler,
         SimpleTickScheduler<Fluid> fluidTickScheduler,
         HeightLimitView world,
-        Registry<Biome> biomeRegistry,
+        class_11897 record,
         @Nullable BlendingData blendingData
     ) {
-        super(pos, upgradeData, world, biomeRegistry, 0L, sections, blendingData);
+        super(pos, upgradeData, world, record, 0L, sections, blendingData);
         this.blockTickScheduler = blockTickScheduler;
         this.fluidTickScheduler = fluidTickScheduler;
     }

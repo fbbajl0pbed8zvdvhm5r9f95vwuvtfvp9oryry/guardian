@@ -10,12 +10,12 @@ public class StickyKeyBinding extends KeyBinding {
     private final BooleanSupplier toggleGetter;
     private boolean field_62108;
 
-    public StickyKeyBinding(String id, int code, String category, BooleanSupplier toggleGetter) {
-        this(id, InputUtil.Type.KEYSYM, code, category, toggleGetter);
+    public StickyKeyBinding(String id, int code, KeyBinding.class_11900 enum_, BooleanSupplier toggleGetter) {
+        this(id, InputUtil.Type.KEYSYM, code, enum_, toggleGetter);
     }
 
-    public StickyKeyBinding(String string, InputUtil.Type type, int i, String string2, BooleanSupplier booleanSupplier) {
-        super(string, type, i, string2);
+    public StickyKeyBinding(String string, InputUtil.Type type, int i, KeyBinding.class_11900 enum_, BooleanSupplier booleanSupplier) {
+        super(string, type, i, enum_);
         this.toggleGetter = booleanSupplier;
     }
 
@@ -37,7 +37,7 @@ public class StickyKeyBinding extends KeyBinding {
 
     @Override
     protected void reset() {
-        if (this.isPressed() || this.field_62108) {
+        if (this.toggleGetter.getAsBoolean() && this.isPressed() || this.field_62108) {
             this.field_62108 = true;
         }
 
@@ -45,7 +45,7 @@ public class StickyKeyBinding extends KeyBinding {
     }
 
     public boolean method_73364() {
-        boolean bl = this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.field_62108;
+        boolean bl = this.toggleGetter.getAsBoolean() && this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.field_62108;
         this.field_62108 = false;
         return bl;
     }

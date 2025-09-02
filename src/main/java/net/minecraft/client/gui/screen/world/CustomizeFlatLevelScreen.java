@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11909;
 import net.minecraft.class_413$class_4192$class_11770;
 import net.minecraft.class_413$class_4192$class_11771;
 import net.minecraft.block.BlockState;
@@ -237,9 +238,9 @@ public class CustomizeFlatLevelScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+            public boolean mouseClicked(class_11909 record, boolean bl) {
                 SuperflatLayersListWidget.this.setSelected(this);
-                return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+                return super.mouseClicked(record, bl);
             }
 
             private void renderIcon(DrawContext context, int x, int y, ItemStack iconItem) {

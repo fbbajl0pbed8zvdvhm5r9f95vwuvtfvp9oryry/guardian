@@ -2,13 +2,15 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class CampfireSmokeParticle extends SpriteBillboardParticle {
-    CampfireSmokeParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, boolean signal) {
-        super(world, x, y, z);
+public class CampfireSmokeParticle extends BillboardParticle {
+    CampfireSmokeParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, boolean signal, Sprite sprite) {
+        super(world, x, y, z, sprite);
         this.scale(3.0F);
         this.setBoundingBoxSpacing(0.25F, 0.25F);
         if (signal) {
@@ -28,13 +30,13 @@ public class CampfireSmokeParticle extends SpriteBillboardParticle {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        if (this.age++ < this.maxAge && !(this.alpha <= 0.0F)) {
+        if (this.age++ < this.maxAge && !(this.field_62636 <= 0.0F)) {
             this.velocityX = this.velocityX + this.random.nextFloat() / 5000.0F * (this.random.nextBoolean() ? 1 : -1);
             this.velocityZ = this.velocityZ + this.random.nextFloat() / 5000.0F * (this.random.nextBoolean() ? 1 : -1);
             this.velocityY = this.velocityY - this.gravityStrength;
             this.move(this.velocityX, this.velocityY, this.velocityZ);
-            if (this.age >= this.maxAge - 60 && this.alpha > 0.01F) {
-                this.alpha -= 0.015F;
+            if (this.age >= this.maxAge - 60 && this.field_62636 > 0.01F) {
+                this.field_62636 -= 0.015F;
             }
         } else {
             this.markDead();
@@ -42,8 +44,8 @@ public class CampfireSmokeParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.TRANSLUCENT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -55,11 +57,10 @@ public class CampfireSmokeParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientWorld, d, e, f, g, h, i, false);
-            campfireSmokeParticle.setAlpha(0.9F);
-            campfireSmokeParticle.setSprite(this.spriteProvider);
+            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientWorld, d, e, f, g, h, i, false, this.spriteProvider.getSprite(random));
+            campfireSmokeParticle.method_74308(0.9F);
             return campfireSmokeParticle;
         }
     }
@@ -73,11 +74,10 @@ public class CampfireSmokeParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientWorld, d, e, f, g, h, i, true);
-            campfireSmokeParticle.setAlpha(0.95F);
-            campfireSmokeParticle.setSprite(this.spriteProvider);
+            CampfireSmokeParticle campfireSmokeParticle = new CampfireSmokeParticle(clientWorld, d, e, f, g, h, i, true, this.spriteProvider.getSprite(random));
+            campfireSmokeParticle.method_74308(0.95F);
             return campfireSmokeParticle;
         }
     }

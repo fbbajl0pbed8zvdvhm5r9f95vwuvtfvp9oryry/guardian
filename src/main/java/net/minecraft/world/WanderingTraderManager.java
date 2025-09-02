@@ -47,7 +47,7 @@ public class WanderingTraderManager implements SpecialSpawner {
     }
 
     @Override
-    public void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
+    public void spawn(ServerWorld world, boolean spawnMonsters) {
         if (world.getGameRules().getBoolean(GameRules.DO_TRADER_SPAWNING)) {
             if (--this.spawnTimer <= 0) {
                 this.spawnTimer = 1200;
@@ -55,14 +55,12 @@ public class WanderingTraderManager implements SpecialSpawner {
                 this.properties.setWanderingTraderSpawnDelay(this.spawnDelay);
                 if (this.spawnDelay <= 0) {
                     this.spawnDelay = 24000;
-                    if (world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
-                        int i = this.spawnChance;
-                        this.spawnChance = MathHelper.clamp(this.spawnChance + 25, 25, 75);
-                        this.properties.setWanderingTraderSpawnChance(this.spawnChance);
-                        if (this.random.nextInt(100) <= i) {
-                            if (this.trySpawn(world)) {
-                                this.spawnChance = 25;
-                            }
+                    int i = this.spawnChance;
+                    this.spawnChance = MathHelper.clamp(this.spawnChance + 25, 25, 75);
+                    this.properties.setWanderingTraderSpawnChance(this.spawnChance);
+                    if (this.random.nextInt(100) <= i) {
+                        if (this.trySpawn(world)) {
+                            this.spawnChance = 25;
                         }
                     }
                 }

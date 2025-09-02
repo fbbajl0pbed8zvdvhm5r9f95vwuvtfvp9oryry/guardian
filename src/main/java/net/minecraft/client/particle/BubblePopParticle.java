@@ -4,20 +4,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class BubblePopParticle extends SpriteBillboardParticle {
+public class BubblePopParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     BubblePopParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z);
+        super(world, x, y, z, spriteProvider.method_74304());
         this.spriteProvider = spriteProvider;
         this.maxAge = 4;
         this.gravityStrength = 0.008F;
         this.velocityX = velocityX;
         this.velocityY = velocityY;
         this.velocityZ = velocityZ;
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
     }
 
     @Override
@@ -30,13 +31,13 @@ public class BubblePopParticle extends SpriteBillboardParticle {
         } else {
             this.velocityY = this.velocityY - this.gravityStrength;
             this.move(this.velocityX, this.velocityY, this.velocityZ);
-            this.setSpriteForAge(this.spriteProvider);
+            this.method_74306(this.spriteProvider);
         }
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -48,7 +49,7 @@ public class BubblePopParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new BubblePopParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
         }

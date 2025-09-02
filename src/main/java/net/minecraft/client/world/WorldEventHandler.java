@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11978;
+import net.minecraft.class_11979;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BrushableBlock;
@@ -16,7 +18,6 @@ import net.minecraft.block.entity.VaultBlockEntity;
 import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.block.spawner.TrialSpawnerLogic;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -26,7 +27,7 @@ import net.minecraft.item.BoneMealItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ItemStackParticleEffect;
-import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.particle.ParticleUtil;
 import net.minecraft.particle.SculkChargeParticleEffect;
@@ -433,7 +434,9 @@ public class WorldEventHandler {
                 float h = (data >> 16 & 0xFF) / 255.0F;
                 float k = (data >> 8 & 0xFF) / 255.0F;
                 float l = (data >> 0 & 0xFF) / 255.0F;
-                ParticleEffect particleEffect = eventId == WorldEvents.INSTANT_SPLASH_POTION_SPLASHED ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
+                ParticleType<class_11979> particleType = eventId == WorldEvents.INSTANT_SPLASH_POTION_SPLASHED
+                    ? ParticleTypes.INSTANT_EFFECT
+                    : ParticleTypes.EFFECT;
 
                 for (int m = 0; m < 100; m++) {
                     double n = random.nextDouble() * 4.0;
@@ -441,15 +444,10 @@ public class WorldEventHandler {
                     double p = Math.cos(o) * n;
                     double q = 0.01 + random.nextDouble() * 0.5;
                     double r = Math.sin(o) * n;
-                    Particle particle = this.worldRenderer
-                        .spawnParticle(
-                            particleEffect, particleEffect.getType().shouldAlwaysSpawn(), vec3d.x + p * 0.1, vec3d.y + 0.3, vec3d.z + r * 0.1, p, q, r
-                        );
-                    if (particle != null) {
-                        float s = 0.75F + random.nextFloat() * 0.25F;
-                        particle.setColor(h * s, k * s, l * s);
-                        particle.move((float)n);
-                    }
+                    float s = 0.75F + random.nextFloat() * 0.25F;
+                    class_11979 particleEffect = class_11979.method_74418(particleType, h * s, k * s, l * s, (float)n);
+                    this.worldRenderer
+                        .addParticle(particleEffect, particleType.shouldAlwaysSpawn(), vec3d.x + p * 0.1, vec3d.y + 0.3, vec3d.z + r * 0.1, p, q, r);
                 }
 
                 this.world
@@ -498,11 +496,17 @@ public class WorldEventHandler {
                     double dc = MathHelper.cos(cc) * bc;
                     double ec = 0.01 + random.nextDouble() * 0.5;
                     double fc = MathHelper.sin(cc) * bc;
-                    Particle particle2 = this.worldRenderer
-                        .spawnParticle(ParticleTypes.DRAGON_BREATH, false, pos.getX() + dc * 0.1, pos.getY() + 0.3, pos.getZ() + fc * 0.1, dc, ec, fc);
-                    if (particle2 != null) {
-                        particle2.move(bc);
-                    }
+                    this.worldRenderer
+                        .addParticle(
+                            class_11978.method_74410(ParticleTypes.DRAGON_BREATH, bc),
+                            false,
+                            pos.getX() + dc * 0.1,
+                            pos.getY() + 0.3,
+                            pos.getZ() + fc * 0.1,
+                            dc,
+                            ec,
+                            fc
+                        );
                 }
 
                 if (data == 1) {

@@ -25,7 +25,7 @@ public class Deadmau5FeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
     public void render(
         MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, PlayerEntityRenderState playerEntityRenderState, float f, float g
     ) {
-        if ("deadmau5".equals(playerEntityRenderState.name) && !playerEntityRenderState.invisible) {
+        if (playerEntityRenderState.field_62758 && !playerEntityRenderState.invisible) {
             int j = LivingEntityRenderer.getOverlay(playerEntityRenderState, 0.0F);
             orderedRenderCommandQueue.submitModel(
                 this.model,

@@ -2,12 +2,13 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11978;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class DragonBreathParticle extends SpriteBillboardParticle {
+public class DragonBreathParticle extends BillboardParticle {
     private static final int MIN_COLOR = 11993298;
     private static final int MAX_COLOR = 14614777;
     private static final float MIN_RED = 0.7176471F;
@@ -20,20 +21,20 @@ public class DragonBreathParticle extends SpriteBillboardParticle {
     private final SpriteProvider spriteProvider;
 
     DragonBreathParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z);
+        super(world, x, y, z, spriteProvider.method_74304());
         this.velocityMultiplier = 0.96F;
         this.velocityX = velocityX;
         this.velocityY = velocityY;
         this.velocityZ = velocityZ;
-        this.red = MathHelper.nextFloat(this.random, 0.7176471F, 0.8745098F);
-        this.green = MathHelper.nextFloat(this.random, 0.0F, 0.0F);
-        this.blue = MathHelper.nextFloat(this.random, 0.8235294F, 0.9764706F);
+        this.field_62633 = MathHelper.nextFloat(this.random, 0.7176471F, 0.8745098F);
+        this.field_62634 = MathHelper.nextFloat(this.random, 0.0F, 0.0F);
+        this.field_62635 = MathHelper.nextFloat(this.random, 0.8235294F, 0.9764706F);
         this.scale *= 0.75F;
         this.maxAge = (int)(20.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.reachedGround = false;
         this.collidesWithWorld = false;
         this.spriteProvider = spriteProvider;
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
     }
 
     @Override
@@ -44,7 +45,7 @@ public class DragonBreathParticle extends SpriteBillboardParticle {
         if (this.age++ >= this.maxAge) {
             this.markDead();
         } else {
-            this.setSpriteForAge(this.spriteProvider);
+            this.method_74306(this.spriteProvider);
             if (this.onGround) {
                 this.velocityY = 0.0;
                 this.reachedGround = true;
@@ -69,8 +70,8 @@ public class DragonBreathParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -79,7 +80,7 @@ public class DragonBreathParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Factory implements ParticleFactory<SimpleParticleType> {
+    public static class Factory implements ParticleFactory<class_11978> {
         private final SpriteProvider spriteProvider;
 
         public Factory(SpriteProvider spriteProvider) {
@@ -87,9 +88,11 @@ public class DragonBreathParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            class_11978 particleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            return new DragonBreathParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
+            DragonBreathParticle dragonBreathParticle = new DragonBreathParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
+            dragonBreathParticle.move(particleEffect.method_74413());
+            return dragonBreathParticle;
         }
     }
 }

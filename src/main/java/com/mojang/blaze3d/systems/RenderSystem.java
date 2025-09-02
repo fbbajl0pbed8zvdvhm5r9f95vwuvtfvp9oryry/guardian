@@ -23,6 +23,7 @@ import net.minecraft.client.gl.DynamicUniforms;
 import net.minecraft.client.gl.GlBackend;
 import net.minecraft.client.gl.ScissorState;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.util.Window;
 import net.minecraft.client.util.tracy.TracyFrameCapturer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TimeSupplier;
@@ -127,12 +128,12 @@ public class RenderSystem {
         return pollingEvents.get() && Util.getMeasuringTimeMs() - pollEventsWaitStart.get() > 200L;
     }
 
-    public static void flipFrame(long window, @Nullable TracyFrameCapturer capturer) {
+    public static void flipFrame(Window window, @Nullable TracyFrameCapturer tracyFrameCapturer) {
         pollEvents();
         Tessellator.getInstance().clear();
-        GLFW.glfwSwapBuffers(window);
-        if (capturer != null) {
-            capturer.markFrame();
+        GLFW.glfwSwapBuffers(window.getHandle());
+        if (tracyFrameCapturer != null) {
+            tracyFrameCapturer.markFrame();
         }
 
         dynamicUniforms.clear();

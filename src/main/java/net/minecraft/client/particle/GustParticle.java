@@ -4,23 +4,24 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class GustParticle extends SpriteBillboardParticle {
+public class GustParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     protected GustParticle(ClientWorld world, double x, double y, double z, SpriteProvider spriteProvider) {
-        super(world, x, y, z);
+        super(world, x, y, z, spriteProvider.method_74304());
         this.spriteProvider = spriteProvider;
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
         this.maxAge = 12 + this.random.nextInt(4);
         this.scale = 1.0F;
         this.setBoundingBoxSpacing(1.0F, 1.0F);
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -33,7 +34,7 @@ public class GustParticle extends SpriteBillboardParticle {
         if (this.age++ >= this.maxAge) {
             this.markDead();
         } else {
-            this.setSpriteForAge(this.spriteProvider);
+            this.method_74306(this.spriteProvider);
         }
     }
 
@@ -46,7 +47,7 @@ public class GustParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new GustParticle(clientWorld, d, e, f, this.spriteProvider);
         }
@@ -61,7 +62,7 @@ public class GustParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             Particle particle = new GustParticle(clientWorld, d, e, f, this.field_50230);
             particle.scale(0.15F);

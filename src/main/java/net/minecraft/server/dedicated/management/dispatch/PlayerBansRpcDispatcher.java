@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.dedicated.management.ManagementConnectionId;
@@ -110,7 +111,7 @@ public class PlayerBansRpcDispatcher {
         return get(dispatcher);
     }
 
-    record ConfigEntry(PlayerConfigEntry player, String reason, String source, Optional<Instant> expires) {
+    record ConfigEntry(PlayerConfigEntry player, @Nullable String reason, String source, Optional<Instant> expires) {
         static PlayerBansRpcDispatcher.ConfigEntry of(BannedPlayerEntry entry) {
             return new PlayerBansRpcDispatcher.ConfigEntry(
                 Objects.requireNonNull(entry.getKey()), entry.getReason(), entry.getSource(), Optional.ofNullable(entry.getExpiryDate()).map(Date::toInstant)
@@ -140,7 +141,9 @@ public class PlayerBansRpcDispatcher {
         );
 
         private static PlayerBansRpcDispatcher.RpcEntry of(PlayerBansRpcDispatcher.ConfigEntry entry) {
-            return new PlayerBansRpcDispatcher.RpcEntry(RpcPlayer.of(entry.player()), Optional.of(entry.reason()), Optional.of(entry.source()), entry.expires());
+            return new PlayerBansRpcDispatcher.RpcEntry(
+                RpcPlayer.of(entry.player()), Optional.ofNullable(entry.reason()), Optional.of(entry.source()), entry.expires()
+            );
         }
 
         public static PlayerBansRpcDispatcher.RpcEntry of(BannedPlayerEntry entry) {
@@ -148,9 +151,7 @@ public class PlayerBansRpcDispatcher {
         }
 
         private PlayerBansRpcDispatcher.ConfigEntry toConfigEntry(PlayerConfigEntry player) {
-            return new PlayerBansRpcDispatcher.ConfigEntry(
-                player, this.reason().orElse("Banned by an operator."), this.source().orElse("Management server"), this.expires()
-            );
+            return new PlayerBansRpcDispatcher.ConfigEntry(player, this.reason().orElse(null), this.source().orElse("Management server"), this.expires());
         }
     }
 }

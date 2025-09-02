@@ -166,7 +166,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
                 player.networkHandler.getLatency(),
                 player.getGameMode(),
                 player.getPlayerListName(),
-                player.isPartVisible(PlayerModelPart.HAT),
+                player.method_74091(PlayerModelPart.HAT),
                 player.getPlayerListOrder(),
                 Nullables.map(player.getSession(), PublicPlayerSession::toSerialized)
             );

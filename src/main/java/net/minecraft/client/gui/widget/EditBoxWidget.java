@@ -3,17 +3,18 @@ package net.minecraft.client.gui.widget;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.EditBox;
 import net.minecraft.client.gui.cursor.StandardCursors;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
-import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
 
 /**
@@ -115,31 +116,31 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY, boolean bl) {
+    public void onClick(class_11909 record, boolean bl) {
         if (bl) {
             this.editBox.method_72748();
         } else {
-            this.editBox.setSelecting(Screen.hasShiftDown());
-            this.moveCursor(mouseX, mouseY);
+            this.editBox.setSelecting(record.method_74239());
+            this.moveCursor(record.x(), record.y());
         }
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
+    protected void onDrag(class_11909 record, double d, double e) {
         this.editBox.setSelecting(true);
-        this.moveCursor(mouseX, mouseY);
-        this.editBox.setSelecting(Screen.hasShiftDown());
+        this.moveCursor(record.x(), record.y());
+        this.editBox.setSelecting(record.method_74239());
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.editBox.handleSpecialKey(keyCode);
+    public boolean keyPressed(class_11908 record) {
+        return this.editBox.handleSpecialKey(record);
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        if (this.visible && this.isFocused() && StringHelper.isValidChar(chr)) {
-            this.editBox.replaceSelection(Character.toString(chr));
+    public boolean charTyped(class_11905 record) {
+        if (this.visible && this.isFocused() && record.method_74227()) {
+            this.editBox.replaceSelection(record.method_74226());
             return true;
         } else {
             return false;

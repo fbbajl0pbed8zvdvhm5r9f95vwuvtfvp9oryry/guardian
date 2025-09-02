@@ -27,8 +27,7 @@ public class FollowCustomerTask extends MultiTickTask<VillagerEntity> {
             && playerEntity != null
             && !villagerEntity.isTouchingWater()
             && !villagerEntity.velocityModified
-            && villagerEntity.squaredDistanceTo(playerEntity) <= 16.0
-            && playerEntity.currentScreenHandler != null;
+            && villagerEntity.squaredDistanceTo(playerEntity) <= 16.0;
     }
 
     protected boolean shouldKeepRunning(ServerWorld serverWorld, VillagerEntity villagerEntity, long l) {

@@ -150,8 +150,7 @@ public class HeldItemRenderer {
     }
 
     private void renderArm(MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light, Arm arm) {
-        PlayerEntityRenderer playerEntityRenderer = (PlayerEntityRenderer)this.entityRenderDispatcher
-            .<AbstractClientPlayerEntity>getRenderer(this.client.player);
+        PlayerEntityRenderer<AbstractClientPlayerEntity> playerEntityRenderer = this.entityRenderDispatcher.method_74405(this.client.player);
         matrices.push();
         float f = arm == Arm.RIGHT ? 1.0F : -1.0F;
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(92.0F));
@@ -161,11 +160,11 @@ public class HeldItemRenderer {
         Identifier identifier = this.client.player.getSkinTextures().texture();
         if (arm == Arm.RIGHT) {
             playerEntityRenderer.renderRightArm(
-                matrices, orderedRenderCommandQueue, light, identifier, this.client.player.isPartVisible(PlayerModelPart.RIGHT_SLEEVE)
+                matrices, orderedRenderCommandQueue, light, identifier, this.client.player.method_74091(PlayerModelPart.RIGHT_SLEEVE)
             );
         } else {
             playerEntityRenderer.renderLeftArm(
-                matrices, orderedRenderCommandQueue, light, identifier, this.client.player.isPartVisible(PlayerModelPart.LEFT_SLEEVE)
+                matrices, orderedRenderCommandQueue, light, identifier, this.client.player.method_74091(PlayerModelPart.LEFT_SLEEVE)
             );
         }
 
@@ -269,13 +268,12 @@ public class HeldItemRenderer {
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(200.0F));
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f * -135.0F));
         matrices.translate(f * 5.6F, 0.0F, 0.0F);
-        PlayerEntityRenderer playerEntityRenderer = (PlayerEntityRenderer)this.entityRenderDispatcher
-            .<AbstractClientPlayerEntity>getRenderer(abstractClientPlayerEntity);
+        PlayerEntityRenderer<AbstractClientPlayerEntity> playerEntityRenderer = this.entityRenderDispatcher.method_74405(abstractClientPlayerEntity);
         Identifier identifier = abstractClientPlayerEntity.getSkinTextures().texture();
         if (bl) {
-            playerEntityRenderer.renderRightArm(matrices, queue, light, identifier, abstractClientPlayerEntity.isPartVisible(PlayerModelPart.RIGHT_SLEEVE));
+            playerEntityRenderer.renderRightArm(matrices, queue, light, identifier, abstractClientPlayerEntity.method_74091(PlayerModelPart.RIGHT_SLEEVE));
         } else {
-            playerEntityRenderer.renderLeftArm(matrices, queue, light, identifier, abstractClientPlayerEntity.isPartVisible(PlayerModelPart.LEFT_SLEEVE));
+            playerEntityRenderer.renderLeftArm(matrices, queue, light, identifier, abstractClientPlayerEntity.method_74091(PlayerModelPart.LEFT_SLEEVE));
         }
     }
 

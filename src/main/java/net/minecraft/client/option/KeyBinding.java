@@ -1,65 +1,56 @@
 package net.minecraft.client.option;
 
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.util.Window;
 import net.minecraft.text.Text;
-import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class KeyBinding implements Comparable<KeyBinding> {
     private static final Map<String, KeyBinding> KEYS_BY_ID = Maps.newHashMap();
-    private static final Map<InputUtil.Key, KeyBinding> KEY_TO_BINDINGS = Maps.newHashMap();
-    private static final Set<String> KEY_CATEGORIES = Sets.newHashSet();
-    public static final String MOVEMENT_CATEGORY = "key.categories.movement";
-    public static final String MISC_CATEGORY = "key.categories.misc";
-    public static final String MULTIPLAYER_CATEGORY = "key.categories.multiplayer";
-    public static final String GAMEPLAY_CATEGORY = "key.categories.gameplay";
-    public static final String INVENTORY_CATEGORY = "key.categories.inventory";
-    public static final String UI_CATEGORY = "key.categories.ui";
-    public static final String CREATIVE_CATEGORY = "key.categories.creative";
-    private static final Map<String, Integer> CATEGORY_ORDER_MAP = Util.make(Maps.newHashMap(), map -> {
-        map.put("key.categories.movement", 1);
-        map.put("key.categories.gameplay", 2);
-        map.put("key.categories.inventory", 3);
-        map.put("key.categories.creative", 4);
-        map.put("key.categories.multiplayer", 5);
-        map.put("key.categories.ui", 6);
-        map.put("key.categories.misc", 7);
-    });
+    private static final Map<InputUtil.Key, List<KeyBinding>> KEY_TO_BINDINGS = Maps.newHashMap();
     private final String translationKey;
     private final InputUtil.Key defaultKey;
-    private final String category;
+    private final KeyBinding.class_11900 category;
     protected InputUtil.Key boundKey;
     private boolean pressed;
     private int timesPressed;
 
     public static void onKeyPressed(InputUtil.Key key) {
-        KeyBinding keyBinding = KEY_TO_BINDINGS.get(key);
-        if (keyBinding != null) {
-            keyBinding.timesPressed++;
-        }
+        method_74179(key, keyBinding -> keyBinding.timesPressed++);
     }
 
     public static void setKeyPressed(InputUtil.Key key, boolean pressed) {
-        KeyBinding keyBinding = KEY_TO_BINDINGS.get(key);
-        if (keyBinding != null) {
-            keyBinding.setPressed(pressed);
+        method_74179(key, keyBinding -> keyBinding.setPressed(pressed));
+    }
+
+    private static void method_74179(InputUtil.Key key, Consumer<KeyBinding> consumer) {
+        List<KeyBinding> list = KEY_TO_BINDINGS.get(key);
+        if (list != null && !list.isEmpty()) {
+            for (KeyBinding keyBinding : list) {
+                consumer.accept(keyBinding);
+            }
         }
     }
 
     public static void updatePressedStates() {
+        Window window = MinecraftClient.getInstance().getWindow();
+
         for (KeyBinding keyBinding : KEYS_BY_ID.values()) {
             if (keyBinding.method_72701()) {
-                keyBinding.setPressed(InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), keyBinding.boundKey.getCode()));
+                keyBinding.setPressed(InputUtil.isKeyPressed(window, keyBinding.boundKey.getCode()));
             }
         }
     }
@@ -90,22 +81,21 @@ public class KeyBinding implements Comparable<KeyBinding> {
         KEY_TO_BINDINGS.clear();
 
         for (KeyBinding keyBinding : KEYS_BY_ID.values()) {
-            KEY_TO_BINDINGS.put(keyBinding.boundKey, keyBinding);
+            keyBinding.method_74181(keyBinding.boundKey);
         }
     }
 
-    public KeyBinding(String translationKey, int code, String category) {
-        this(translationKey, InputUtil.Type.KEYSYM, code, category);
+    public KeyBinding(String translationKey, int code, KeyBinding.class_11900 enum_) {
+        this(translationKey, InputUtil.Type.KEYSYM, code, enum_);
     }
 
-    public KeyBinding(String translationKey, InputUtil.Type type, int code, String category) {
+    public KeyBinding(String translationKey, InputUtil.Type type, int code, KeyBinding.class_11900 enum_) {
         this.translationKey = translationKey;
         this.boundKey = type.createFromCode(code);
         this.defaultKey = this.boundKey;
-        this.category = category;
+        this.category = enum_;
         KEYS_BY_ID.put(translationKey, this);
-        KEY_TO_BINDINGS.put(this.boundKey, this);
-        KEY_CATEGORIES.add(category);
+        this.method_74181(this.boundKey);
     }
 
     /**
@@ -121,7 +111,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
         return this.pressed;
     }
 
-    public String getCategory() {
+    public KeyBinding.class_11900 getCategory() {
         return this.category;
     }
 
@@ -175,9 +165,9 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     public int compareTo(KeyBinding keyBinding) {
-        return this.category.equals(keyBinding.category)
+        return this.category == keyBinding.category
             ? I18n.translate(this.translationKey).compareTo(I18n.translate(keyBinding.translationKey))
-            : CATEGORY_ORDER_MAP.get(this.category).compareTo(CATEGORY_ORDER_MAP.get(keyBinding.category));
+            : Integer.compare(this.category.ordinal(), keyBinding.category.ordinal());
     }
 
     public static Supplier<Text> getLocalizedName(String id) {
@@ -193,14 +183,14 @@ public class KeyBinding implements Comparable<KeyBinding> {
         return this.boundKey.equals(InputUtil.UNKNOWN_KEY);
     }
 
-    public boolean matchesKey(int keyCode, int scanCode) {
-        return keyCode == InputUtil.UNKNOWN_KEY.getCode()
-            ? this.boundKey.getCategory() == InputUtil.Type.SCANCODE && this.boundKey.getCode() == scanCode
-            : this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.boundKey.getCode() == keyCode;
+    public boolean matchesKey(class_11908 record) {
+        return record.key() == InputUtil.UNKNOWN_KEY.getCode()
+            ? this.boundKey.getCategory() == InputUtil.Type.SCANCODE && this.boundKey.getCode() == record.scancode()
+            : this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.boundKey.getCode() == record.key();
     }
 
-    public boolean matchesMouse(int code) {
-        return this.boundKey.getCategory() == InputUtil.Type.MOUSE && this.boundKey.getCode() == code;
+    public boolean matchesMouse(class_11909 record) {
+        return this.boundKey.getCategory() == InputUtil.Type.MOUSE && this.boundKey.getCode() == record.method_74245();
     }
 
     public Text getBoundKeyLocalizedText() {
@@ -219,9 +209,35 @@ public class KeyBinding implements Comparable<KeyBinding> {
         this.pressed = pressed;
     }
 
+    private void method_74181(InputUtil.Key key) {
+        KEY_TO_BINDINGS.computeIfAbsent(key, keyx -> new ArrayList<>()).add(this);
+    }
+
     @Nullable
     public static KeyBinding byId(String id) {
         return KEYS_BY_ID.get(id);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum class_11900 {
+        MOVEMENT("key.categories.movement"),
+        MISC("key.categories.misc"),
+        MULTIPLAYER("key.categories.multiplayer"),
+        GAMEPLAY("key.categories.gameplay"),
+        INVENTORY("key.categories.inventory"),
+        INTERFACE("key.categories.ui"),
+        CREATIVE("key.categories.creative"),
+        SPECTATOR("key.categories.spectator");
+
+        private final String field_62563;
+
+        class_11900(final String string) {
+            this.field_62563 = string;
+        }
+
+        public String method_74184() {
+            return this.field_62563;
+        }
     }
 }
 

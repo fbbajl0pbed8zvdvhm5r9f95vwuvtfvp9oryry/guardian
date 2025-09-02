@@ -10,6 +10,9 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -25,7 +28,6 @@ import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.ToggleButtonWidget;
-import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.recipebook.ClientRecipeBook;
 import net.minecraft.client.recipebook.RecipeBookType;
@@ -48,7 +50,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.context.ContextParameterMap;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> implements Drawable, Element, Selectable {
@@ -302,7 +303,7 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.isOpen()) {
-            if (!Screen.hasControlDown()) {
+            if (!this.client.method_74188()) {
                 this.displayTime += deltaTicks;
             }
 
@@ -334,13 +335,13 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+    public boolean mouseClicked(class_11909 record, boolean bl) {
         if (this.isOpen() && !this.client.player.isSpectator()) {
-            if (this.recipesArea.mouseClicked(mouseX, mouseY, button, this.getLeft(), this.getTop(), 147, 166, doubleClick)) {
+            if (this.recipesArea.mouseClicked(record, this.getLeft(), this.getTop(), 147, 166, bl)) {
                 NetworkRecipeId networkRecipeId = this.recipesArea.getLastClickedRecipe();
                 RecipeResultCollection recipeResultCollection = this.recipesArea.getLastClickedResults();
                 if (networkRecipeId != null && recipeResultCollection != null) {
-                    if (!this.select(recipeResultCollection, networkRecipeId)) {
+                    if (!this.select(recipeResultCollection, networkRecipeId, record.method_74239())) {
                         return false;
                     }
 
@@ -354,8 +355,8 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
                 return true;
             } else {
                 if (this.searchField != null) {
-                    boolean bl = this.searchFieldRect != null && this.searchFieldRect.contains(MathHelper.floor(mouseX), MathHelper.floor(mouseY));
-                    if (bl || this.searchField.mouseClicked(mouseX, mouseY, button, doubleClick)) {
+                    boolean bl2 = this.searchFieldRect != null && this.searchFieldRect.contains(MathHelper.floor(record.x()), MathHelper.floor(record.y()));
+                    if (bl2 || this.searchField.mouseClicked(record, bl)) {
                         this.searchField.setFocused(true);
                         return true;
                     }
@@ -363,17 +364,17 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
                     this.searchField.setFocused(false);
                 }
 
-                if (this.toggleCraftableButton.mouseClicked(mouseX, mouseY, button, doubleClick)) {
-                    boolean bl2 = this.toggleFilteringCraftable();
-                    this.toggleCraftableButton.setToggled(bl2);
+                if (this.toggleCraftableButton.mouseClicked(record, bl)) {
+                    boolean bl3 = this.toggleFilteringCraftable();
+                    this.toggleCraftableButton.setToggled(bl3);
                     this.updateTooltip();
                     this.sendBookDataPacket();
-                    this.refreshResults(false, bl2);
+                    this.refreshResults(false, bl3);
                     return true;
                 }
 
                 for (RecipeGroupButtonWidget recipeGroupButtonWidget : this.tabButtons) {
-                    if (recipeGroupButtonWidget.mouseClicked(mouseX, mouseY, button, doubleClick)) {
+                    if (recipeGroupButtonWidget.mouseClicked(record, bl)) {
                         if (this.currentTab != recipeGroupButtonWidget) {
                             if (this.currentTab != null) {
                                 this.currentTab.setToggled(false);
@@ -396,18 +397,18 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        return this.searchField != null && this.searchField.isFocused() ? this.searchField.mouseDragged(mouseX, mouseY, button, deltaX, deltaY) : false;
+    public boolean mouseDragged(class_11909 record, double d, double e) {
+        return this.searchField != null && this.searchField.isFocused() ? this.searchField.mouseDragged(record, d, e) : false;
     }
 
-    private boolean select(RecipeResultCollection results, NetworkRecipeId recipeId) {
+    private boolean select(RecipeResultCollection results, NetworkRecipeId recipeId, boolean bl) {
         if (!results.isCraftable(recipeId) && recipeId.equals(this.selectedRecipeId)) {
             return false;
         }
 
         this.selectedRecipeId = recipeId;
         this.ghostRecipe.clear();
-        this.client.interactionManager.clickRecipe(this.client.player.currentScreenHandler.syncId, recipeId, Screen.hasShiftDown());
+        this.client.interactionManager.clickRecipe(this.client.player.currentScreenHandler.syncId, recipeId, bl);
         return true;
     }
 
@@ -418,7 +419,7 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
         return bl;
     }
 
-    public boolean isClickOutsideBounds(double mouseX, double mouseY, int x, int y, int backgroundWidth, int backgroundHeight, int button) {
+    public boolean isClickOutsideBounds(double mouseX, double mouseY, int x, int y, int backgroundWidth, int backgroundHeight) {
         if (!this.isOpen()) {
             return true;
         }
@@ -429,47 +430,47 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(class_11908 record) {
         this.searching = false;
         if (!this.isOpen() || this.client.player.isSpectator()) {
             return false;
-        } else if (keyCode == GLFW.GLFW_KEY_ESCAPE && !this.isWide()) {
+        } else if (record.method_74231() && !this.isWide()) {
             this.setOpen(false);
             return true;
-        } else if (this.searchField.keyPressed(keyCode, scanCode, modifiers)) {
+        } else if (this.searchField.keyPressed(record)) {
             this.refreshSearchResults();
             return true;
-        } else if (this.searchField.isFocused() && this.searchField.isVisible() && keyCode != GLFW.GLFW_KEY_ESCAPE) {
+        } else if (this.searchField.isFocused() && this.searchField.isVisible() && !record.method_74231()) {
             return true;
-        } else if (this.client.options.chatKey.matchesKey(keyCode, scanCode) && !this.searchField.isFocused()) {
+        } else if (this.client.options.chatKey.matchesKey(record) && !this.searchField.isFocused()) {
             this.searching = true;
             this.searchField.setFocused(true);
             return true;
-        } else if (KeyCodes.isToggle(keyCode) && this.selectedRecipeResults != null && this.selectedRecipe != null) {
+        } else if (record.method_74229() && this.selectedRecipeResults != null && this.selectedRecipe != null) {
             ClickableWidget.playClickSound(MinecraftClient.getInstance().getSoundManager());
-            return this.select(this.selectedRecipeResults, this.selectedRecipe);
+            return this.select(this.selectedRecipeResults, this.selectedRecipe, record.method_74239());
         } else {
             return false;
         }
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    public boolean keyReleased(class_11908 record) {
         this.searching = false;
-        return Element.super.keyReleased(keyCode, scanCode, modifiers);
+        return Element.super.keyReleased(record);
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean charTyped(class_11905 record) {
         if (this.searching) {
             return false;
         } else if (!this.isOpen() || this.client.player.isSpectator()) {
             return false;
-        } else if (this.searchField.charTyped(chr, modifiers)) {
+        } else if (this.searchField.charTyped(record)) {
             this.refreshSearchResults();
             return true;
         } else {
-            return Element.super.charTyped(chr, modifiers);
+            return Element.super.charTyped(record);
         }
     }
 

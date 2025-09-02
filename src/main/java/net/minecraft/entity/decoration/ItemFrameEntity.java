@@ -126,15 +126,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
         BlockState blockState = this.getEntityWorld().getBlockState(this.attachedBlockPos.offset(this.getHorizontalFacing().getOpposite()));
         return blockState.isSolid() || this.getHorizontalFacing().getAxis().isHorizontal() && AbstractRedstoneGateBlock.isRedstoneGate(blockState)
-            ? this.getEntityWorld()
-                .getOtherEntities(
-                    this,
-                    this.getBoundingBox(),
-                    PREDICATE.and(
-                        entity -> !(entity instanceof ItemFrameEntity itemFrameEntity && itemFrameEntity.getHorizontalFacing() != this.getHorizontalFacing())
-                    )
-                )
-                .isEmpty()
+            ? this.method_74095(true)
             : false;
     }
 

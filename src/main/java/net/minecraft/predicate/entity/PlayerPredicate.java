@@ -101,7 +101,7 @@ public record PlayerPredicate(
 
             if (!this.advancements.isEmpty()) {
                 PlayerAdvancementTracker playerAdvancementTracker = serverPlayerEntity.getAdvancementTracker();
-                ServerAdvancementLoader serverAdvancementLoader = serverPlayerEntity.getServer().getAdvancementLoader();
+                ServerAdvancementLoader serverAdvancementLoader = serverPlayerEntity.getEntityWorld().getServer().getAdvancementLoader();
 
                 for (java.util.Map.Entry<Identifier, PlayerPredicate.AdvancementPredicate> entry2 : this.advancements.entrySet()) {
                     AdvancementEntry advancementEntry = serverAdvancementLoader.get(entry2.getKey());

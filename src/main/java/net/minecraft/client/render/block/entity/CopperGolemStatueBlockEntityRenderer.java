@@ -5,6 +5,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11962;
 import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.block.entity.CopperGolemStatueBlockEntity;
 import net.minecraft.client.render.OverlayTexture;
@@ -21,7 +22,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class CopperGolemStatueBlockEntityRenderer implements BlockEntityRenderer<CopperGolemStatueBlockEntity> {
+public class CopperGolemStatueBlockEntityRenderer implements BlockEntityRenderer<CopperGolemStatueBlockEntity, class_11962> {
     private final Map<CopperGolemStatueBlock.Pose, CopperGolemStatueModel> models = new HashMap<>();
 
     public CopperGolemStatueBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
@@ -34,24 +35,31 @@ public class CopperGolemStatueBlockEntityRenderer implements BlockEntityRenderer
         this.models.put(CopperGolemStatueBlock.Pose.STAR, new CopperGolemStatueModel(loadedEntityModels.getModelPart(EntityModelLayers.COPPER_GOLEM_STAR)));
     }
 
-    public void render(
+    public class_11962 method_74335() {
+        return new class_11962();
+    }
+
+    public void method_74331(
         CopperGolemStatueBlockEntity copperGolemStatueBlockEntity,
+        class_11962 lvt2,
         float f,
-        MatrixStack matrixStack,
-        int i,
-        int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        if (copperGolemStatueBlockEntity.getCachedState().getBlock() instanceof CopperGolemStatueBlock copperGolemStatueBlock) {
+        BlockEntityRenderer.super.method_74331(copperGolemStatueBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
+        lvt2.field_62712 = copperGolemStatueBlockEntity.getCachedState().get(CopperGolemStatueBlock.FACING);
+        lvt2.field_62711 = copperGolemStatueBlockEntity.getCachedState().get(Properties.COPPER_GOLEM_POSE);
+    }
+
+    public void render(class_11962 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+        if (lvt1.field_62674.getBlock() instanceof CopperGolemStatueBlock copperGolemStatueBlock) {
             matrixStack.push();
             matrixStack.translate(0.5F, 0.0F, 0.5F);
-            CopperGolemStatueModel copperGolemStatueModel = this.models.get(copperGolemStatueBlockEntity.getCachedState().get(Properties.COPPER_GOLEM_POSE));
-            Direction direction = copperGolemStatueBlockEntity.getCachedState().get(CopperGolemStatueBlock.FACING);
+            CopperGolemStatueModel copperGolemStatueModel = this.models.get(lvt1.field_62711);
+            Direction direction = lvt1.field_62712;
             RenderLayer renderLayer = RenderLayer.getEntityCutoutNoCull(CopperGolemOxidationLevels.get(copperGolemStatueBlock.getOxidationLevel()).texture());
             orderedRenderCommandQueue.submitModel(
-                copperGolemStatueModel, direction, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, 0, crumblingOverlayCommand
+                copperGolemStatueModel, direction, matrixStack, renderLayer, lvt1.field_62676, OverlayTexture.DEFAULT_UV, 0, lvt1.field_62677
             );
             matrixStack.pop();
         }

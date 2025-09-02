@@ -5,6 +5,8 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.PlacedAdvancement;
@@ -102,30 +104,30 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        if (button == 0) {
+    public boolean mouseClicked(class_11909 record, boolean bl) {
+        if (record.method_74245() == 0) {
             int i = (this.width - 252) / 2;
             int j = (this.height - 140) / 2;
 
             for (AdvancementTab advancementTab : this.tabs.values()) {
-                if (advancementTab.isClickOnTab(i, j, mouseX, mouseY)) {
+                if (advancementTab.isClickOnTab(i, j, record.x(), record.y())) {
                     this.advancementHandler.selectTab(advancementTab.getRoot().getAdvancementEntry(), true);
                     break;
                 }
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+        return super.mouseClicked(record, bl);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.client.options.advancementsKey.matchesKey(keyCode, scanCode)) {
+    public boolean keyPressed(class_11908 record) {
+        if (this.client.options.advancementsKey.matchesKey(record)) {
             this.client.setScreen(null);
             this.client.mouse.lockCursor();
             return true;
         } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(record);
         }
     }
 
@@ -142,8 +144,8 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (button != 0) {
+    public boolean mouseDragged(class_11909 record, double d, double e) {
+        if (record.method_74245() != 0) {
             this.movingTab = false;
             return false;
         }
@@ -151,7 +153,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
         if (!this.movingTab) {
             this.movingTab = true;
         } else if (this.selectedTab != null) {
-            this.selectedTab.move(deltaX, deltaY);
+            this.selectedTab.move(d, e);
         }
 
         return true;

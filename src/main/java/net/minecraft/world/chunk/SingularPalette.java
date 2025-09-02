@@ -13,17 +13,13 @@ import org.apache.commons.lang3.Validate;
  * single biome.
  */
 public class SingularPalette<T> implements Palette<T> {
-    private final IndexedIterable<T> idList;
     @Nullable
     private T entry;
-    private final PaletteResizeListener<T> listener;
 
-    public SingularPalette(IndexedIterable<T> idList, PaletteResizeListener<T> listener, List<T> entries) {
-        this.idList = idList;
-        this.listener = listener;
-        if (entries.size() > 0) {
-            Validate.isTrue(entries.size() <= 1, "Can't initialize SingleValuePalette with %d values.", entries.size());
-            this.entry = entries.get(0);
+    public SingularPalette(List<T> list) {
+        if (list.size() > 0) {
+            Validate.isTrue(list.size() <= 1, "Can't initialize SingleValuePalette with %d values.", list.size());
+            this.entry = list.get(0);
         }
     }
 
@@ -32,14 +28,14 @@ public class SingularPalette<T> implements Palette<T> {
      * 
      * @param bitSize {@code 0}, as this palette has only 2<sup>0</sup>=1 entry
      */
-    public static <A> Palette<A> create(int bitSize, IndexedIterable<A> idList, PaletteResizeListener<A> listener, List<A> entries) {
-        return new SingularPalette<>(idList, listener, entries);
+    public static <A> Palette<A> create(int bitSize, List<A> list) {
+        return new SingularPalette<>(list);
     }
 
     @Override
-    public int index(T object) {
+    public int index(T object, PaletteResizeListener<T> paletteResizeListener) {
         if (this.entry != null && this.entry != object) {
-            return this.listener.onResize(1, object);
+            return paletteResizeListener.onResize(1, object);
         }
 
         this.entry = object;
@@ -65,25 +61,25 @@ public class SingularPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void readPacket(PacketByteBuf buf) {
-        this.entry = this.idList.getOrThrow(buf.readVarInt());
+    public void readPacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
+        this.entry = indexedIterable.getOrThrow(buf.readVarInt());
     }
 
     @Override
-    public void writePacket(PacketByteBuf buf) {
+    public void writePacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
         if (this.entry == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         }
 
-        buf.writeVarInt(this.idList.getRawId(this.entry));
+        buf.writeVarInt(indexedIterable.getRawId(this.entry));
     }
 
     @Override
-    public int getPacketSize() {
+    public int getPacketSize(IndexedIterable<T> indexedIterable) {
         if (this.entry == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         } else {
-            return VarInts.getSizeInBytes(this.idList.getRawId(this.entry));
+            return VarInts.getSizeInBytes(indexedIterable.getRawId(this.entry));
         }
     }
 
@@ -93,7 +89,7 @@ public class SingularPalette<T> implements Palette<T> {
     }
 
     @Override
-    public Palette<T> copy(PaletteResizeListener<T> resizeListener) {
+    public Palette<T> copy() {
         if (this.entry == null) {
             throw new IllegalStateException("Use of an uninitialized palette");
         } else {

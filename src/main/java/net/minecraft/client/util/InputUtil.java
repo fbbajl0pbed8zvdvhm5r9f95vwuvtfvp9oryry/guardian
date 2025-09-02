@@ -15,6 +15,7 @@ import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.text.Text;
 import net.minecraft.util.Language;
 import net.minecraft.util.Lazy;
@@ -152,14 +153,19 @@ public class InputUtil {
     public static final int field_32000 = 0;
     public static final int field_32001 = 2;
     public static final int field_32002 = 1;
+    public static final int field_62548 = 1;
     public static final int field_32003 = 2;
+    public static final int field_62549 = 4;
+    public static final int field_62550 = 8;
+    public static final int field_62551 = 16;
+    public static final int field_62552 = 32;
     public static final int GLFW_CURSOR = 208897;
     public static final int GLFW_CURSOR_DISABLED = 212995;
     public static final int GLFW_CURSOR_NORMAL = 212993;
     public static final InputUtil.Key UNKNOWN_KEY;
 
-    public static InputUtil.Key fromKeyCode(int keyCode, int scanCode) {
-        return keyCode == GLFW.GLFW_KEY_UNKNOWN ? InputUtil.Type.SCANCODE.createFromCode(scanCode) : InputUtil.Type.KEYSYM.createFromCode(keyCode);
+    public static InputUtil.Key fromKeyCode(class_11908 record) {
+        return record.key() == -1 ? InputUtil.Type.SCANCODE.createFromCode(record.scancode()) : InputUtil.Type.KEYSYM.createFromCode(record.key());
     }
 
     public static InputUtil.Key fromTranslationKey(String translationKey) {
@@ -182,31 +188,31 @@ public class InputUtil {
         throw new IllegalArgumentException("Unknown key name: " + translationKey);
     }
 
-    public static boolean isKeyPressed(long handle, int code) {
-        return GLFW.glfwGetKey(handle, code) == 1;
+    public static boolean isKeyPressed(Window window, int i) {
+        return GLFW.glfwGetKey(window.getHandle(), i) == 1;
     }
 
-    public static void setKeyboardCallbacks(long handle, GLFWKeyCallbackI keyCallback, GLFWCharModsCallbackI charModsCallback) {
-        GLFW.glfwSetKeyCallback(handle, keyCallback);
-        GLFW.glfwSetCharModsCallback(handle, charModsCallback);
+    public static void setKeyboardCallbacks(Window window, GLFWKeyCallbackI gLFWKeyCallbackI, GLFWCharModsCallbackI gLFWCharModsCallbackI) {
+        GLFW.glfwSetKeyCallback(window.getHandle(), gLFWKeyCallbackI);
+        GLFW.glfwSetCharModsCallback(window.getHandle(), gLFWCharModsCallbackI);
     }
 
     public static void setMouseCallbacks(
-        long handle,
-        GLFWCursorPosCallbackI cursorPosCallback,
-        GLFWMouseButtonCallbackI mouseButtonCallback,
-        GLFWScrollCallbackI scrollCallback,
-        GLFWDropCallbackI dropCallback
+        Window window,
+        GLFWCursorPosCallbackI gLFWCursorPosCallbackI,
+        GLFWMouseButtonCallbackI gLFWMouseButtonCallbackI,
+        GLFWScrollCallbackI gLFWScrollCallbackI,
+        GLFWDropCallbackI gLFWDropCallbackI
     ) {
-        GLFW.glfwSetCursorPosCallback(handle, cursorPosCallback);
-        GLFW.glfwSetMouseButtonCallback(handle, mouseButtonCallback);
-        GLFW.glfwSetScrollCallback(handle, scrollCallback);
-        GLFW.glfwSetDropCallback(handle, dropCallback);
+        GLFW.glfwSetCursorPosCallback(window.getHandle(), gLFWCursorPosCallbackI);
+        GLFW.glfwSetMouseButtonCallback(window.getHandle(), gLFWMouseButtonCallbackI);
+        GLFW.glfwSetScrollCallback(window.getHandle(), gLFWScrollCallbackI);
+        GLFW.glfwSetDropCallback(window.getHandle(), gLFWDropCallbackI);
     }
 
-    public static void setCursorParameters(long handler, int inputModeValue, double x, double y) {
-        GLFW.glfwSetCursorPos(handler, x, y);
-        GLFW.glfwSetInputMode(handler, GLFW_CURSOR, inputModeValue);
+    public static void setCursorParameters(Window window, int i, double d, double e) {
+        GLFW.glfwSetCursorPos(window.getHandle(), d, e);
+        GLFW.glfwSetInputMode(window.getHandle(), GLFW_CURSOR, i);
     }
 
     public static boolean isRawMouseMotionSupported() {
@@ -217,9 +223,9 @@ public class InputUtil {
         }
     }
 
-    public static void setRawMouseMotionMode(long window, boolean value) {
+    public static void setRawMouseMotionMode(Window window, boolean bl) {
         if (isRawMouseMotionSupported()) {
-            GLFW.glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, value ? 1 : 0);
+            GLFW.glfwSetInputMode(window.getHandle(), GLFW_RAW_MOUSE_MOTION, bl ? 1 : 0);
         }
     }
 

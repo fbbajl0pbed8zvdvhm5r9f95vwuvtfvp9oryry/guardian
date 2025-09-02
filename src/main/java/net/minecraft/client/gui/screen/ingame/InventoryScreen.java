@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.ingame;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -160,12 +161,12 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(class_11909 record) {
         if (this.mouseDown) {
             this.mouseDown = false;
             return true;
         } else {
-            return super.mouseReleased(mouseX, mouseY, button);
+            return super.mouseReleased(record);
         }
     }
 }

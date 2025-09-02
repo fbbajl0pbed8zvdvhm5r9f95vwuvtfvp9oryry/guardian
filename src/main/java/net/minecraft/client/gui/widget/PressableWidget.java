@@ -2,13 +2,15 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11907;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.ButtonTextures;
-import net.minecraft.client.input.KeyCodes;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
@@ -29,7 +31,7 @@ public abstract class PressableWidget extends ClickableWidget {
         super(i, j, k, l, text);
     }
 
-    public abstract void onPress();
+    public abstract void onPress(class_11907 var1);
 
     @Override
     protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
@@ -55,17 +57,17 @@ public abstract class PressableWidget extends ClickableWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY, boolean bl) {
-        this.onPress();
+    public void onClick(class_11909 record, boolean bl) {
+        this.onPress(record);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(class_11908 record) {
         if (!this.isInteractable()) {
             return false;
-        } else if (KeyCodes.isToggle(keyCode)) {
+        } else if (record.method_74229()) {
             this.playDownSound(MinecraftClient.getInstance().getSoundManager());
-            this.onPress();
+            this.onPress(record);
             return true;
         } else {
             return false;

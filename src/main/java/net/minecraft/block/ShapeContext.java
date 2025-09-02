@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
+import net.minecraft.class_3727$class_11898;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -14,7 +15,11 @@ import net.minecraft.world.CollisionView;
 
 public interface ShapeContext {
     static ShapeContext absent() {
-        return EntityShapeContext.ABSENT;
+        return class_3727$class_11898.field_62546;
+    }
+
+    static ShapeContext method_74169() {
+        return class_3727$class_11898.field_62547;
     }
 
     static ShapeContext of(Entity entity) {

@@ -236,31 +236,31 @@ public abstract class PlayerManager {
         }
     }
 
-    public void setMainWorld(ServerWorld world) {
+    public void setMainWorld(final ServerWorld world) {
         world.getWorldBorder().addListener(new WorldBorderListener() {
             @Override
             public void onSizeChange(WorldBorder border, double size) {
-                PlayerManager.this.sendToAll(new WorldBorderSizeChangedS2CPacket(border));
+                PlayerManager.this.sendToDimension(new WorldBorderSizeChangedS2CPacket(border), world.getRegistryKey());
             }
 
             @Override
             public void onInterpolateSize(WorldBorder border, double fromSize, double toSize, long time) {
-                PlayerManager.this.sendToAll(new WorldBorderInterpolateSizeS2CPacket(border));
+                PlayerManager.this.sendToDimension(new WorldBorderInterpolateSizeS2CPacket(border), world.getRegistryKey());
             }
 
             @Override
             public void onCenterChanged(WorldBorder border, double centerX, double centerZ) {
-                PlayerManager.this.sendToAll(new WorldBorderCenterChangedS2CPacket(border));
+                PlayerManager.this.sendToDimension(new WorldBorderCenterChangedS2CPacket(border), world.getRegistryKey());
             }
 
             @Override
             public void onWarningTimeChanged(WorldBorder border, int warningTime) {
-                PlayerManager.this.sendToAll(new WorldBorderWarningTimeChangedS2CPacket(border));
+                PlayerManager.this.sendToDimension(new WorldBorderWarningTimeChangedS2CPacket(border), world.getRegistryKey());
             }
 
             @Override
             public void onWarningBlocksChanged(WorldBorder border, int warningBlockDistance) {
-                PlayerManager.this.sendToAll(new WorldBorderWarningBlocksChangedS2CPacket(border));
+                PlayerManager.this.sendToDimension(new WorldBorderWarningBlocksChangedS2CPacket(border), world.getRegistryKey());
             }
 
             @Override
@@ -335,7 +335,7 @@ public abstract class PlayerManager {
     public Text checkCanJoin(SocketAddress address, PlayerConfigEntry playerConfigEntry) {
         if (this.bannedProfiles.contains(playerConfigEntry)) {
             BannedPlayerEntry bannedPlayerEntry = this.bannedProfiles.get(playerConfigEntry);
-            MutableText mutableText = Text.translatable("multiplayer.disconnect.banned.reason", bannedPlayerEntry.getReason());
+            MutableText mutableText = Text.translatable("multiplayer.disconnect.banned.reason", this.method_74083(bannedPlayerEntry));
             if (bannedPlayerEntry.getExpiryDate() != null) {
                 mutableText.append(Text.translatable("multiplayer.disconnect.banned.expiration", DATE_FORMATTER.format(bannedPlayerEntry.getExpiryDate())));
             }
@@ -348,7 +348,7 @@ public abstract class PlayerManager {
 
             if (this.bannedIps.isBanned(address)) {
                 BannedIpEntry bannedIpEntry = this.bannedIps.get(address);
-                MutableText mutableText2 = Text.translatable("multiplayer.disconnect.banned_ip.reason", bannedIpEntry.getReason());
+                MutableText mutableText2 = Text.translatable("multiplayer.disconnect.banned_ip.reason", this.method_74083(bannedIpEntry));
                 if (bannedIpEntry.getExpiryDate() != null) {
                     mutableText2.append(Text.translatable("multiplayer.disconnect.banned_ip.expiration", DATE_FORMATTER.format(bannedIpEntry.getExpiryDate())));
                 }
@@ -360,6 +360,11 @@ public abstract class PlayerManager {
                     : null;
             }
         }
+    }
+
+    private Text method_74083(BanEntry<?> banEntry) {
+        String string = banEntry.getReason();
+        return string == null ? Text.translatable("multiplayer.disconnect.banned.reason.default") : Text.literal(string);
     }
 
     public boolean disconnectDuplicateLogins(UUID uUID) {
@@ -384,15 +389,15 @@ public abstract class PlayerManager {
     }
 
     public ServerPlayerEntity respawnPlayer(ServerPlayerEntity player, boolean alive, Entity.RemovalReason removalReason) {
+        TeleportTarget teleportTarget = player.getRespawnTarget(!alive, TeleportTarget.NO_OP);
         this.players.remove(player);
         player.getEntityWorld().removePlayer(player, removalReason);
-        TeleportTarget teleportTarget = player.getRespawnTarget(!alive, TeleportTarget.NO_OP);
         ServerWorld serverWorld = teleportTarget.world();
         ServerPlayerEntity serverPlayerEntity = new ServerPlayerEntity(this.server, serverWorld, player.getGameProfile(), player.getClientOptions());
         serverPlayerEntity.networkHandler = player.networkHandler;
         serverPlayerEntity.copyFrom(player, alive);
         serverPlayerEntity.setId(player.getId());
-        serverPlayerEntity.setMainArm(player.getMainArm());
+        serverPlayerEntity.method_74090(player.getMainArm());
         if (!teleportTarget.missingRespawnBlock()) {
             serverPlayerEntity.setSpawnPointFrom(player);
         }
@@ -642,7 +647,7 @@ public abstract class PlayerManager {
     }
 
     public void sendWorldInfo(ServerPlayerEntity player, ServerWorld world) {
-        WorldBorder worldBorder = this.server.getOverworld().getWorldBorder();
+        WorldBorder worldBorder = world.getWorldBorder();
         player.networkHandler.sendPacket(new WorldBorderInitializeS2CPacket(worldBorder));
         player.networkHandler
             .sendPacket(new WorldTimeUpdateS2CPacket(world.getTime(), world.getTimeOfDay(), world.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)));

@@ -6,6 +6,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11972;
 import net.minecraft.class_5598$class_11652;
 import net.minecraft.block.AbstractSkullBlock;
 import net.minecraft.block.BlockState;
@@ -32,7 +33,7 @@ import net.minecraft.util.math.RotationPropertyHelper;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockEntity> {
+public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockEntity, class_11972> {
     private final Function<SkullBlock.SkullType, SkullBlockEntityModel> models;
     private static final Map<SkullBlock.SkullType, Identifier> TEXTURES = Util.make(Maps.newHashMap(), map -> {
         map.put(SkullBlock.Type.SKELETON, Identifier.ofVanilla("textures/entity/skeleton/skeleton.png"));
@@ -68,26 +69,42 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         this.models = Util.memoize(type -> getModels(loadedEntityModels, type));
     }
 
-    public void render(
+    public class_11972 method_74335() {
+        return new class_11972();
+    }
+
+    public void method_74331(
         SkullBlockEntity skullBlockEntity,
+        class_11972 lvt2,
         float f,
-        MatrixStack matrixStack,
-        int i,
-        int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        float g = skullBlockEntity.getPoweredTicks(f);
+        BlockEntityRenderer.super.method_74331(skullBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
+        lvt2.field_62745 = skullBlockEntity.getPoweredTicks(f);
         BlockState blockState = skullBlockEntity.getCachedState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
-        Direction direction = bl ? blockState.get(WallSkullBlock.FACING) : null;
-        int k = bl ? RotationPropertyHelper.fromDirection(direction.getOpposite()) : blockState.get(SkullBlock.ROTATION);
-        float h = RotationPropertyHelper.toDegrees(k);
-        SkullBlock.SkullType skullType = ((AbstractSkullBlock)blockState.getBlock()).getSkullType();
-        SkullBlockEntityModel skullBlockEntityModel = this.models.apply(skullType);
-        RenderLayer renderLayer = this.renderSkull(skullType, skullBlockEntity);
-        method_72958(direction, h, g, matrixStack, orderedRenderCommandQueue, i, skullBlockEntityModel, renderLayer, 0, crumblingOverlayCommand);
+        lvt2.field_62746 = bl ? blockState.get(WallSkullBlock.FACING) : null;
+        int i = bl ? RotationPropertyHelper.fromDirection(lvt2.field_62746.getOpposite()) : blockState.get(SkullBlock.ROTATION);
+        lvt2.field_62747 = RotationPropertyHelper.toDegrees(i);
+        lvt2.field_62748 = ((AbstractSkullBlock)blockState.getBlock()).getSkullType();
+        lvt2.field_62749 = this.renderSkull(lvt2.field_62748, skullBlockEntity);
+    }
+
+    public void render(class_11972 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+        SkullBlockEntityModel skullBlockEntityModel = this.models.apply(lvt1.field_62748);
+        method_72958(
+            lvt1.field_62746,
+            lvt1.field_62747,
+            lvt1.field_62745,
+            matrixStack,
+            orderedRenderCommandQueue,
+            lvt1.field_62676,
+            skullBlockEntityModel,
+            lvt1.field_62749,
+            0,
+            lvt1.field_62677
+        );
     }
 
     public static void method_72958(

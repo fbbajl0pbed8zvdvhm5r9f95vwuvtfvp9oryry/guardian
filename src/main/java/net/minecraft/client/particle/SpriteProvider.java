@@ -10,5 +10,7 @@ public interface SpriteProvider {
     Sprite getSprite(int age, int maxAge);
 
     Sprite getSprite(Random random);
+
+    Sprite method_74304();
 }
 

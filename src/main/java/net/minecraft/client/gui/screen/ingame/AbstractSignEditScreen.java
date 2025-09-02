@@ -4,6 +4,8 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
 import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.WoodType;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -20,7 +22,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.math.ColorHelper;
 import org.joml.Vector3f;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSignEditScreen extends Screen {
@@ -77,23 +78,23 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_UP) {
+    public boolean keyPressed(class_11908 record) {
+        if (record.method_74234()) {
             this.currentRow = this.currentRow - 1 & 3;
             this.selectionManager.putCursorAtEnd();
             return true;
-        } else if (keyCode == GLFW.GLFW_KEY_DOWN || keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+        } else if (record.method_74235() || record.method_74230()) {
             this.currentRow = this.currentRow + 1 & 3;
             this.selectionManager.putCursorAtEnd();
             return true;
         } else {
-            return this.selectionManager.handleSpecialKey(keyCode) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+            return this.selectionManager.handleSpecialKey(record) ? true : super.keyPressed(record);
         }
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        this.selectionManager.insert(chr);
+    public boolean charTyped(class_11905 record) {
+        this.selectionManager.insert(record);
         return true;
     }
 

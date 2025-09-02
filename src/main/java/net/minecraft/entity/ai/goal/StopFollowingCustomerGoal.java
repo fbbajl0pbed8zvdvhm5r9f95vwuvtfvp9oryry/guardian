@@ -16,20 +16,22 @@ public class StopFollowingCustomerGoal extends Goal {
     public boolean canStart() {
         if (!this.merchant.isAlive()) {
             return false;
-        } else if (this.merchant.isTouchingWater()) {
-            return false;
-        } else if (!this.merchant.isOnGround()) {
-            return false;
-        } else if (this.merchant.velocityModified) {
-            return false;
-        } else {
-            PlayerEntity playerEntity = this.merchant.getCustomer();
-            if (playerEntity == null) {
-                return false;
-            } else {
-                return this.merchant.squaredDistanceTo(playerEntity) > 16.0 ? false : playerEntity.currentScreenHandler != null;
-            }
         }
+
+        if (this.merchant.isTouchingWater()) {
+            return false;
+        }
+
+        if (!this.merchant.isOnGround()) {
+            return false;
+        }
+
+        if (this.merchant.velocityModified) {
+            return false;
+        }
+
+        PlayerEntity playerEntity = this.merchant.getCustomer();
+        return playerEntity == null ? false : !(this.merchant.squaredDistanceTo(playerEntity) > 16.0);
     }
 
     @Override

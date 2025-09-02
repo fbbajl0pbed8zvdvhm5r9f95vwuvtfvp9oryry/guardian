@@ -6,9 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-public class class_9943$class_11649 {
-    public float field_61662;
+public class class_11953 extends class_11954 {
     @Nullable
-    public Direction field_61663;
+    public Direction field_62671;
+    public float field_62672;
 }
 

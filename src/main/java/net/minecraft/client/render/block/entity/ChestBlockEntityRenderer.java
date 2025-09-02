@@ -4,15 +4,19 @@ import java.util.Calendar;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.AbstractChestBlock;
+import net.minecraft.class_11959;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.block.CopperChestBlock;
 import net.minecraft.block.DoubleBlockProperties;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
+import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.LidOpenable;
+import net.minecraft.block.entity.TrappedChestBlockEntity;
 import net.minecraft.block.enums.ChestType;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.model.ChestBlockModel;
@@ -26,10 +30,9 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> implements BlockEntityRenderer<T> {
+public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> implements BlockEntityRenderer<T, class_11959> {
     private final SpriteHolder field_61784;
     private final ChestBlockModel singleChest;
     private final ChestBlockModel doubleChestLeft;
@@ -49,57 +52,84 @@ public class ChestBlockEntityRenderer<T extends BlockEntity & LidOpenable> imple
         return calendar.get(2) + 1 == 12 && calendar.get(5) >= 24 && calendar.get(5) <= 26;
     }
 
-    @Override
-    public void render(
-        T entity,
-        float tickProgress,
-        MatrixStack matrices,
-        int light,
-        int overlay,
-        Vec3d cameraPos,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+    public class_11959 method_74335() {
+        return new class_11959();
+    }
+
+    public void method_74331(
+        T blockEntity, class_11959 lvt2, float f, Vec3d vec3d, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        World world = entity.getWorld();
-        boolean bl = world != null;
-        BlockState blockState = bl ? entity.getCachedState() : Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.SOUTH);
-        ChestType chestType = blockState.contains(ChestBlock.CHEST_TYPE) ? blockState.get(ChestBlock.CHEST_TYPE) : ChestType.SINGLE;
-        if (blockState.getBlock() instanceof AbstractChestBlock<?> abstractChestBlock) {
-            boolean bl2 = chestType != ChestType.SINGLE;
-            matrices.push();
-            float f = blockState.get(ChestBlock.FACING).getPositiveHorizontalDegrees();
-            matrices.translate(0.5F, 0.5F, 0.5F);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-f));
-            matrices.translate(-0.5F, -0.5F, -0.5F);
-            DoubleBlockProperties.PropertySource<? extends ChestBlockEntity> propertySource;
-            if (bl) {
-                propertySource = abstractChestBlock.getBlockEntitySource(blockState, world, entity.getPos(), true);
-            } else {
-                propertySource = DoubleBlockProperties.PropertyRetriever::getFallback;
-            }
+        BlockEntityRenderer.super.method_74331(blockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
+        boolean bl = blockEntity.getWorld() != null;
+        BlockState blockState = bl ? blockEntity.getCachedState() : Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.SOUTH);
+        lvt2.field_62693 = blockState.contains(ChestBlock.CHEST_TYPE) ? blockState.get(ChestBlock.CHEST_TYPE) : ChestType.SINGLE;
+        lvt2.field_62695 = blockState.get(ChestBlock.FACING).getPositiveHorizontalDegrees();
+        lvt2.field_62696 = this.method_74366(blockEntity, this.christmas);
+        DoubleBlockProperties.PropertySource<? extends ChestBlockEntity> propertySource;
+        if (bl && blockState.getBlock() instanceof ChestBlock chestBlock) {
+            propertySource = chestBlock.getBlockEntitySource(blockState, blockEntity.getWorld(), blockEntity.getPos(), true);
+        } else {
+            propertySource = DoubleBlockProperties.PropertyRetriever::getFallback;
+        }
 
-            float g = propertySource.apply(ChestBlock.getAnimationProgressRetriever(entity)).get(tickProgress);
-            g = 1.0F - g;
-            g = 1.0F - g * g * g;
-            int i = propertySource.apply(new LightmapCoordinatesRetriever<>()).applyAsInt(light);
-            SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getChestTextureId(entity, chestType, this.christmas);
-            RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutout);
-            Sprite sprite = this.field_61784.getSprite(spriteIdentifier);
-            if (bl2) {
-                if (chestType == ChestType.LEFT) {
-                    orderedRenderCommandQueue.submitModel(
-                        this.doubleChestLeft, g, matrices, renderLayer, light, overlay, -1, sprite, 0, crumblingOverlayCommand
-                    );
-                } else {
-                    orderedRenderCommandQueue.submitModel(
-                        this.doubleChestRight, g, matrices, renderLayer, light, overlay, -1, sprite, 0, crumblingOverlayCommand
-                    );
-                }
-            } else {
-                orderedRenderCommandQueue.submitModel(this.singleChest, g, matrices, renderLayer, i, overlay, -1, sprite, 0, crumblingOverlayCommand);
-            }
+        lvt2.field_62694 = propertySource.apply(ChestBlock.getAnimationProgressRetriever(blockEntity)).get(f);
+        if (blockState.get(ChestBlock.CHEST_TYPE) == ChestType.SINGLE) {
+            lvt2.field_62676 = propertySource.apply(new LightmapCoordinatesRetriever<>()).applyAsInt(lvt2.field_62676);
+        }
+    }
 
-            matrices.pop();
+    public void render(class_11959 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+        matrixStack.push();
+        matrixStack.translate(0.5F, 0.5F, 0.5F);
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-lvt1.field_62695));
+        matrixStack.translate(-0.5F, -0.5F, -0.5F);
+        float f = lvt1.field_62694;
+        f = 1.0F - f;
+        f = 1.0F - f * f * f;
+        SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getChestTextureId(lvt1.field_62696, lvt1.field_62693);
+        RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutout);
+        Sprite sprite = this.field_61784.getSprite(spriteIdentifier);
+        if (lvt1.field_62693 != ChestType.SINGLE) {
+            if (lvt1.field_62693 == ChestType.LEFT) {
+                orderedRenderCommandQueue.submitModel(
+                    this.doubleChestLeft, f, matrixStack, renderLayer, lvt1.field_62676, OverlayTexture.DEFAULT_UV, -1, sprite, 0, lvt1.field_62677
+                );
+            } else {
+                orderedRenderCommandQueue.submitModel(
+                    this.doubleChestRight, f, matrixStack, renderLayer, lvt1.field_62676, OverlayTexture.DEFAULT_UV, -1, sprite, 0, lvt1.field_62677
+                );
+            }
+        } else {
+            orderedRenderCommandQueue.submitModel(
+                this.singleChest, f, matrixStack, renderLayer, lvt1.field_62676, OverlayTexture.DEFAULT_UV, -1, sprite, 0, lvt1.field_62677
+            );
+        }
+
+        matrixStack.pop();
+    }
+
+    private class_11959.class_11960 method_74366(BlockEntity blockEntity, boolean bl) {
+        if (blockEntity instanceof EnderChestBlockEntity) {
+            return class_11959.class_11960.ENDER_CHEST;
+        }
+
+        if (bl) {
+            return class_11959.class_11960.CHRISTMAS;
+        }
+
+        if (blockEntity instanceof TrappedChestBlockEntity) {
+            return class_11959.class_11960.TRAPPED;
+        }
+
+        if (blockEntity.getCachedState().getBlock() instanceof CopperChestBlock copperChestBlock) {
+            return switch (copperChestBlock.getOxidationLevel()) {
+                case UNAFFECTED -> class_11959.class_11960.COPPER_UNAFFECTED;
+                case EXPOSED -> class_11959.class_11960.COPPER_EXPOSED;
+                case WEATHERED -> class_11959.class_11960.COPPER_WEATHERED;
+                case OXIDIZED -> class_11959.class_11960.COPPER_OXIDIZED;
+            };
+        } else {
+            return class_11959.class_11960.REGULAR;
         }
     }
 }

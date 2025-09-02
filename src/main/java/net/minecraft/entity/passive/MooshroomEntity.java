@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
+import net.minecraft.class_11979;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SuspiciousStewIngredient;
@@ -141,11 +142,12 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
                 }
             } else {
                 itemStack.decrementUnlessCreative(1, player);
+                class_11979 particleEffect = class_11979.method_74419(ParticleTypes.EFFECT, -1, 1.0F);
 
                 for (int j = 0; j < 4; j++) {
                     this.getEntityWorld()
                         .addParticleClient(
-                            ParticleTypes.EFFECT,
+                            particleEffect,
                             this.getX() + this.random.nextDouble() / 2.0,
                             this.getBodyY(0.5),
                             this.getZ() + this.random.nextDouble() / 2.0,

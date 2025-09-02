@@ -7,7 +7,7 @@ package net.minecraft.world.chunk;
  * 
  * @see Palette#index(Object)
  */
-interface PaletteResizeListener<T> {
+public interface PaletteResizeListener<T> {
     /**
      * Callback for a palette's request to resize to at least {@code newBits}
      * for each entry and to update the storage correspondingly in order to
@@ -17,5 +17,11 @@ interface PaletteResizeListener<T> {
      * @return the ID for the {@code object} in the (possibly new) palette
      */
     int onResize(int newBits, T object);
+
+    static <T> PaletteResizeListener<T> method_74153() {
+        return (i, object) -> {
+            throw new IllegalArgumentException("Unexpected palette resize, bits = " + i + ", added value = " + object);
+        };
+    }
 }
 

@@ -155,7 +155,6 @@ public class SoundSystem {
     public void stopAll() {
         if (this.started) {
             this.taskQueue.restart();
-            this.sources.values().forEach(source -> source.run(Source::stop));
             this.sources.clear();
             this.channel.close();
             this.soundStartTicks.clear();
@@ -163,6 +162,7 @@ public class SoundSystem {
             this.sounds.clear();
             this.soundEndTicks.clear();
             this.soundsToPlayNextTick.clear();
+            this.taskQueue.method_74408();
         }
     }
 

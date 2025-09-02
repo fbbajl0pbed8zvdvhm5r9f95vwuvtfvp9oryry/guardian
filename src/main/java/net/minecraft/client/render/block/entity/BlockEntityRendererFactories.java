@@ -6,20 +6,22 @@ import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11948;
+import net.minecraft.class_11954;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.registry.Registries;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRendererFactories {
-    private static final Map<BlockEntityType<?>, BlockEntityRendererFactory<?>> FACTORIES = Maps.newHashMap();
+    private static final Map<BlockEntityType<?>, BlockEntityRendererFactory<?, ?>> FACTORIES = Maps.newHashMap();
 
-    private static <T extends BlockEntity> void register(BlockEntityType<? extends T> type, BlockEntityRendererFactory<T> factory) {
+    private static <T extends BlockEntity, S extends class_11954> void register(BlockEntityType<? extends T> type, BlockEntityRendererFactory<T, S> factory) {
         FACTORIES.put(type, factory);
     }
 
-    public static Map<BlockEntityType<?>, BlockEntityRenderer<?>> reload(BlockEntityRendererFactory.Context args) {
-        Builder<BlockEntityType<?>, BlockEntityRenderer<?>> builder = ImmutableMap.builder();
+    public static Map<BlockEntityType<?>, BlockEntityRenderer<?, ?>> reload(BlockEntityRendererFactory.Context args) {
+        Builder<BlockEntityType<?>, BlockEntityRenderer<?, ?>> builder = ImmutableMap.builder();
         FACTORIES.forEach((type, factory) -> {
             try {
                 builder.put((BlockEntityType<?>)type, factory.create(args));
@@ -34,19 +36,19 @@ public class BlockEntityRendererFactories {
         register(BlockEntityType.SIGN, SignBlockEntityRenderer::new);
         register(BlockEntityType.HANGING_SIGN, HangingSignBlockEntityRenderer::new);
         register(BlockEntityType.MOB_SPAWNER, MobSpawnerBlockEntityRenderer::new);
-        register(BlockEntityType.PISTON, PistonBlockEntityRenderer::new);
+        register(BlockEntityType.PISTON, context -> new PistonBlockEntityRenderer());
         register(BlockEntityType.CHEST, ChestBlockEntityRenderer::new);
         register(BlockEntityType.ENDER_CHEST, ChestBlockEntityRenderer::new);
         register(BlockEntityType.TRAPPED_CHEST, ChestBlockEntityRenderer::new);
         register(BlockEntityType.ENCHANTING_TABLE, EnchantingTableBlockEntityRenderer::new);
         register(BlockEntityType.LECTERN, LecternBlockEntityRenderer::new);
-        register(BlockEntityType.END_PORTAL, EndPortalBlockEntityRenderer::new);
-        register(BlockEntityType.END_GATEWAY, EndGatewayBlockEntityRenderer::new);
-        register(BlockEntityType.BEACON, BeaconBlockEntityRenderer::new);
+        register(BlockEntityType.END_PORTAL, context -> new class_11948());
+        register(BlockEntityType.END_GATEWAY, context -> new EndGatewayBlockEntityRenderer());
+        register(BlockEntityType.BEACON, context -> new BeaconBlockEntityRenderer());
         register(BlockEntityType.SKULL, SkullBlockEntityRenderer::new);
         register(BlockEntityType.BANNER, BannerBlockEntityRenderer::new);
-        register(BlockEntityType.STRUCTURE_BLOCK, StructureBlockBlockEntityRenderer::new);
-        register(BlockEntityType.TEST_INSTANCE_BLOCK, TestInstanceBlockEntityRenderer::new);
+        register(BlockEntityType.STRUCTURE_BLOCK, context -> new StructureBlockBlockEntityRenderer());
+        register(BlockEntityType.TEST_INSTANCE_BLOCK, context -> new TestInstanceBlockEntityRenderer());
         register(BlockEntityType.SHULKER_BOX, ShulkerBoxBlockEntityRenderer::new);
         register(BlockEntityType.BED, BedBlockEntityRenderer::new);
         register(BlockEntityType.CONDUIT, ConduitBlockEntityRenderer::new);

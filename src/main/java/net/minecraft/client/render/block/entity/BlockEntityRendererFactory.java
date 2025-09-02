@@ -2,6 +2,7 @@ package net.minecraft.client.render.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11954;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
@@ -16,8 +17,8 @@ import net.minecraft.client.texture.SpriteHolder;
 
 @FunctionalInterface
 @Environment(EnvType.CLIENT)
-public interface BlockEntityRendererFactory<T extends BlockEntity> {
-    BlockEntityRenderer<T> create(BlockEntityRendererFactory.Context ctx);
+public interface BlockEntityRendererFactory<T extends BlockEntity, S extends class_11954> {
+    BlockEntityRenderer<T, S> create(BlockEntityRendererFactory.Context ctx);
 
     @Environment(EnvType.CLIENT)
     record Context(

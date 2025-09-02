@@ -6,6 +6,7 @@ import java.util.ListIterator;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -172,16 +173,16 @@ public class BookEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        switch (keyCode) {
+    public boolean keyPressed(class_11908 record) {
+        switch (record.key()) {
             case 266:
-                this.previousPageButton.onPress();
+                this.previousPageButton.onPress(record);
                 return true;
             case 267:
-                this.nextPageButton.onPress();
+                this.nextPageButton.onPress(record);
                 return true;
             default:
-                return super.keyPressed(keyCode, scanCode, modifiers);
+                return super.keyPressed(record);
         }
     }
 

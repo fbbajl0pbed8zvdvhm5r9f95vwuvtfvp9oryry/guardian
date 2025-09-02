@@ -192,24 +192,14 @@ public class LightningEntity extends Entity {
 
     private static void cleanOxidation(World world, BlockPos pos) {
         BlockState blockState = world.getBlockState(pos);
-        BlockPos blockPos;
-        BlockState blockState2;
-        if (blockState.isIn(BlockTags.LIGHTNING_RODS)) {
-            blockPos = pos.offset(blockState.get(LightningRodBlock.FACING).getOpposite());
-            blockState2 = world.getBlockState(blockPos);
-        } else {
-            blockPos = pos;
-            blockState2 = blockState;
-        }
-
-        if (blockState2.getBlock() instanceof Oxidizable) {
-            world.setBlockState(blockPos, Oxidizable.getUnaffectedOxidationState(world.getBlockState(blockPos)));
+        if (blockState.getBlock() instanceof Oxidizable) {
+            world.setBlockState(pos, Oxidizable.getUnaffectedOxidationState(world.getBlockState(pos)));
             BlockPos.Mutable mutable = pos.mutableCopy();
             int i = world.random.nextInt(3) + 3;
 
             for (int j = 0; j < i; j++) {
                 int k = world.random.nextInt(8) + 1;
-                cleanOxidationAround(world, blockPos, mutable, k);
+                cleanOxidationAround(world, pos, mutable, k);
             }
         }
     }

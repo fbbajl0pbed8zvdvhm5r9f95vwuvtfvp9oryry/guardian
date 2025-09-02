@@ -12,38 +12,34 @@ import net.minecraft.util.collection.Int2ObjectBiMap;
  * A palette backed by a bidirectional hash table.
  */
 public class BiMapPalette<T> implements Palette<T> {
-    private final IndexedIterable<T> idList;
     private final Int2ObjectBiMap<T> map;
-    private final PaletteResizeListener<T> listener;
     private final int indexBits;
 
-    public BiMapPalette(IndexedIterable<T> idList, int bits, PaletteResizeListener<T> listener, List<T> entries) {
-        this(idList, bits, listener);
-        entries.forEach(this.map::add);
+    public BiMapPalette(int i, List<T> list) {
+        this(i);
+        list.forEach(this.map::add);
     }
 
-    public BiMapPalette(IndexedIterable<T> idList, int indexBits, PaletteResizeListener<T> listener) {
-        this(idList, indexBits, listener, Int2ObjectBiMap.create(1 << indexBits));
+    public BiMapPalette(int i) {
+        this(i, Int2ObjectBiMap.create(1 << i));
     }
 
-    private BiMapPalette(IndexedIterable<T> idList, int indexBits, PaletteResizeListener<T> listener, Int2ObjectBiMap<T> map) {
-        this.idList = idList;
-        this.indexBits = indexBits;
-        this.listener = listener;
-        this.map = map;
+    private BiMapPalette(int i, Int2ObjectBiMap<T> int2ObjectBiMap) {
+        this.indexBits = i;
+        this.map = int2ObjectBiMap;
     }
 
-    public static <A> Palette<A> create(int bits, IndexedIterable<A> idList, PaletteResizeListener<A> listener, List<A> entries) {
-        return new BiMapPalette<>(idList, bits, listener, entries);
+    public static <A> Palette<A> create(int bits, List<A> list) {
+        return new BiMapPalette<>(bits, list);
     }
 
     @Override
-    public int index(T object) {
+    public int index(T object, PaletteResizeListener<T> paletteResizeListener) {
         int i = this.map.getRawId(object);
         if (i == -1) {
             i = this.map.add(object);
             if (i >= 1 << this.indexBits) {
-                i = this.listener.onResize(this.indexBits + 1, object);
+                i = paletteResizeListener.onResize(this.indexBits + 1, object);
             }
         }
 
@@ -72,31 +68,31 @@ public class BiMapPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void readPacket(PacketByteBuf buf) {
+    public void readPacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
         this.map.clear();
         int i = buf.readVarInt();
 
         for (int j = 0; j < i; j++) {
-            this.map.add(this.idList.getOrThrow(buf.readVarInt()));
+            this.map.add(indexedIterable.getOrThrow(buf.readVarInt()));
         }
     }
 
     @Override
-    public void writePacket(PacketByteBuf buf) {
+    public void writePacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
         int i = this.getSize();
         buf.writeVarInt(i);
 
         for (int j = 0; j < i; j++) {
-            buf.writeVarInt(this.idList.getRawId(this.map.get(j)));
+            buf.writeVarInt(indexedIterable.getRawId(this.map.get(j)));
         }
     }
 
     @Override
-    public int getPacketSize() {
+    public int getPacketSize(IndexedIterable<T> indexedIterable) {
         int i = VarInts.getSizeInBytes(this.getSize());
 
         for (int j = 0; j < this.getSize(); j++) {
-            i += VarInts.getSizeInBytes(this.idList.getRawId(this.map.get(j)));
+            i += VarInts.getSizeInBytes(indexedIterable.getRawId(this.map.get(j)));
         }
 
         return i;
@@ -114,8 +110,8 @@ public class BiMapPalette<T> implements Palette<T> {
     }
 
     @Override
-    public Palette<T> copy(PaletteResizeListener<T> resizeListener) {
-        return new BiMapPalette<>(this.idList, this.indexBits, resizeListener, this.map.copy());
+    public Palette<T> copy() {
+        return new BiMapPalette<>(this.indexBits, this.map.copy());
     }
 }
 

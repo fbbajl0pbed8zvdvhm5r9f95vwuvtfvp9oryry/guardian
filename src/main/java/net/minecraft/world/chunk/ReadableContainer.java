@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.DataResult;
 import java.util.List;
 import java.util.Optional;
@@ -7,7 +8,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.util.collection.IndexedIterable;
 
 public interface ReadableContainer<T> {
     T get(int x, int y, int z);
@@ -23,6 +23,9 @@ public interface ReadableContainer<T> {
 
     int getPacketSize();
 
+    @VisibleForTesting
+    int method_74157();
+
     /**
      * {@return {@code true} if any object in this container's palette matches
      * this predicate}
@@ -35,10 +38,10 @@ public interface ReadableContainer<T> {
 
     PalettedContainer<T> slice();
 
-    ReadableContainer.Serialized<T> serialize(IndexedIterable<T> idList, PalettedContainer.PaletteProvider paletteProvider);
+    ReadableContainer.Serialized<T> serialize(PaletteProvider<T> paletteProvider);
 
     interface Reader<T, C extends ReadableContainer<T>> {
-        DataResult<C> read(IndexedIterable<T> idList, PalettedContainer.PaletteProvider paletteProvider, ReadableContainer.Serialized<T> serialize);
+        DataResult<C> read(PaletteProvider<T> paletteProvider, ReadableContainer.Serialized<T> serialized);
     }
 
     /**
@@ -49,7 +52,12 @@ public interface ReadableContainer<T> {
      * 
      * @see PalettedContainer#createCodec
      */
-    record Serialized<T>(List<T> paletteEntries, Optional<LongStream> storage) {
+    record Serialized<T>(List<T> paletteEntries, Optional<LongStream> storage, int bitsPerEntry) {
+        public static final int field_62540 = -1;
+
+        public Serialized(List<T> list, Optional<LongStream> optional) {
+            this(list, optional, -1);
+        }
     }
 }
 

@@ -8,13 +8,15 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.ButtonTextures;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.sound.SoundManager;
@@ -176,8 +178,8 @@ public class TextFieldWidget extends ClickableWidget {
         this.updateTextPosition();
     }
 
-    private void erase(int offset) {
-        if (Screen.hasControlDown()) {
+    private void erase(int offset, boolean bl) {
+        if (bl) {
             this.eraseWords(offset);
         } else {
             this.eraseCharacters(offset);
@@ -285,12 +287,12 @@ public class TextFieldWidget extends ClickableWidget {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(class_11908 record) {
         if (this.isInteractable() && this.isFocused()) {
-            switch (keyCode) {
+            switch (record.key()) {
                 case 259:
                     if (this.editable) {
-                        this.erase(-1);
+                        this.erase(-1, record.method_74240());
                     }
 
                     return true;
@@ -300,21 +302,21 @@ public class TextFieldWidget extends ClickableWidget {
                 case 266:
                 case 267:
                 default:
-                    if (Screen.isSelectAll(keyCode)) {
+                    if (record.method_74241()) {
                         this.setCursorToEnd(false);
                         this.setSelectionEnd(0);
                         return true;
-                    } else if (Screen.isCopy(keyCode)) {
+                    } else if (record.method_74242()) {
                         MinecraftClient.getInstance().keyboard.setClipboard(this.getSelectedText());
                         return true;
-                    } else if (Screen.isPaste(keyCode)) {
+                    } else if (record.method_74243()) {
                         if (this.isEditable()) {
                             this.write(MinecraftClient.getInstance().keyboard.getClipboard());
                         }
 
                         return true;
                     } else {
-                        if (Screen.isCut(keyCode)) {
+                        if (record.method_74244()) {
                             MinecraftClient.getInstance().keyboard.setClipboard(this.getSelectedText());
                             if (this.isEditable()) {
                                 this.write("");
@@ -327,31 +329,31 @@ public class TextFieldWidget extends ClickableWidget {
                     }
                 case 261:
                     if (this.editable) {
-                        this.erase(1);
+                        this.erase(1, record.method_74240());
                     }
 
                     return true;
                 case 262:
-                    if (Screen.hasControlDown()) {
-                        this.setCursor(this.getWordSkipPosition(1), Screen.hasShiftDown());
+                    if (record.method_74240()) {
+                        this.setCursor(this.getWordSkipPosition(1), record.method_74239());
                     } else {
-                        this.moveCursor(1, Screen.hasShiftDown());
+                        this.moveCursor(1, record.method_74239());
                     }
 
                     return true;
                 case 263:
-                    if (Screen.hasControlDown()) {
-                        this.setCursor(this.getWordSkipPosition(-1), Screen.hasShiftDown());
+                    if (record.method_74240()) {
+                        this.setCursor(this.getWordSkipPosition(-1), record.method_74239());
                     } else {
-                        this.moveCursor(-1, Screen.hasShiftDown());
+                        this.moveCursor(-1, record.method_74239());
                     }
 
                     return true;
                 case 268:
-                    this.setCursorToStart(Screen.hasShiftDown());
+                    this.setCursorToStart(record.method_74239());
                     return true;
                 case 269:
-                    this.setCursorToEnd(Screen.hasShiftDown());
+                    this.setCursorToEnd(record.method_74239());
                     return true;
             }
         } else {
@@ -364,14 +366,14 @@ public class TextFieldWidget extends ClickableWidget {
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean charTyped(class_11905 record) {
         if (!this.isActive()) {
             return false;
         }
 
-        if (StringHelper.isValidChar(chr)) {
+        if (record.method_74227()) {
             if (this.editable) {
-                this.write(Character.toString(chr));
+                this.write(record.method_74226());
             }
 
             return true;
@@ -380,20 +382,32 @@ public class TextFieldWidget extends ClickableWidget {
         }
     }
 
-    private void method_74039(double d, boolean bl) {
-        int i = Math.min(MathHelper.floor(d) - this.textX, this.getInnerWidth());
+    private int method_74215(class_11909 record) {
+        int i = Math.min(MathHelper.floor(record.x()) - this.textX, this.getInnerWidth());
         String string = this.text.substring(this.firstCharacterIndex);
-        this.setCursor(this.firstCharacterIndex + this.textRenderer.trimToWidth(string, i).length(), bl);
+        return this.firstCharacterIndex + this.textRenderer.trimToWidth(string, i).length();
+    }
+
+    private void method_74216(class_11909 record) {
+        int i = this.method_74215(record);
+        int j = this.getWordSkipPosition(-1, i);
+        int k = this.getWordSkipPosition(1, i);
+        this.setCursor(j, false);
+        this.setCursor(k, true);
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY, boolean bl) {
-        this.method_74039(mouseX, Screen.hasShiftDown());
+    public void onClick(class_11909 record, boolean bl) {
+        if (bl) {
+            this.method_74216(record);
+        } else {
+            this.setCursor(this.method_74215(record), record.method_74239());
+        }
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
-        this.method_74039(mouseX, true);
+    protected void onDrag(class_11909 record, double d, double e) {
+        this.setCursor(this.method_74215(record), true);
     }
 
     @Override

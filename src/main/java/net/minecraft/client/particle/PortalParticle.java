@@ -2,17 +2,19 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class PortalParticle extends SpriteBillboardParticle {
+public class PortalParticle extends BillboardParticle {
     private final double startX;
     private final double startY;
     private final double startZ;
 
-    protected PortalParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i) {
-        super(clientWorld, d, e, f);
+    protected PortalParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
+        super(clientWorld, d, e, f, sprite);
         this.velocityX = g;
         this.velocityY = h;
         this.velocityZ = i;
@@ -24,15 +26,15 @@ public class PortalParticle extends SpriteBillboardParticle {
         this.startZ = this.z;
         this.scale = 0.1F * (this.random.nextFloat() * 0.2F + 0.5F);
         float j = this.random.nextFloat() * 0.6F + 0.4F;
-        this.red = j * 0.9F;
-        this.green = j * 0.3F;
-        this.blue = j;
+        this.field_62633 = j * 0.9F;
+        this.field_62634 = j * 0.3F;
+        this.field_62635 = j;
         this.maxAge = (int)(Math.random() * 10.0) + 40;
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -93,11 +95,9 @@ public class PortalParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            PortalParticle portalParticle = new PortalParticle(clientWorld, d, e, f, g, h, i);
-            portalParticle.setSprite(this.spriteProvider);
-            return portalParticle;
+            return new PortalParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
         }
     }
 }

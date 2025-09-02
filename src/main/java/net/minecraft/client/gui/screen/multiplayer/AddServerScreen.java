@@ -17,8 +17,8 @@ import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
 public class AddServerScreen extends Screen {
-    private static final Text ENTER_NAME_TEXT = Text.translatable("addServer.enterName");
-    private static final Text ENTER_IP_TEXT = Text.translatable("addServer.enterIp");
+    private static final Text ENTER_NAME_TEXT = Text.translatable("manageServer.enterName");
+    private static final Text ENTER_IP_TEXT = Text.translatable("manageServer.enterIp");
     private static final Text field_62476 = Text.translatable("selectServer.defaultName");
     private ButtonWidget addButton;
     private final BooleanConsumer callback;
@@ -27,21 +27,21 @@ public class AddServerScreen extends Screen {
     private TextFieldWidget serverNameField;
     private final Screen parent;
 
-    public AddServerScreen(Screen parent, BooleanConsumer callback, ServerInfo server) {
-        super(Text.translatable("addServer.title"));
+    public AddServerScreen(Screen parent, Text text, BooleanConsumer booleanConsumer, ServerInfo serverInfo) {
+        super(text);
         this.parent = parent;
-        this.callback = callback;
-        this.server = server;
+        this.callback = booleanConsumer;
+        this.server = serverInfo;
     }
 
     @Override
     protected void init() {
-        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20, Text.translatable("addServer.enterName"));
+        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20, ENTER_NAME_TEXT);
         this.serverNameField.setText(this.server.name);
         this.serverNameField.setPlaceholder(field_62476);
         this.serverNameField.setChangedListener(serverName -> this.updateAddButton());
         this.addSelectableChild(this.serverNameField);
-        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20, Text.translatable("addServer.enterIp"));
+        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20, ENTER_IP_TEXT);
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.address);
         this.addressField.setChangedListener(address -> this.updateAddButton());
@@ -55,14 +55,12 @@ public class AddServerScreen extends Screen {
                     this.height / 4 + 72,
                     200,
                     20,
-                    Text.translatable("addServer.resourcePack"),
+                    Text.translatable("manageServer.resourcePack"),
                     (button, resourcePackPolicy) -> this.server.setResourcePackPolicy(resourcePackPolicy)
                 )
         );
         this.addButton = this.addDrawableChild(
-            ButtonWidget.builder(Text.translatable("addServer.add"), button -> this.addAndClose())
-                .dimensions(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20)
-                .build()
+            ButtonWidget.builder(ScreenTexts.DONE, button -> this.addAndClose()).dimensions(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20).build()
         );
         this.addDrawableChild(
             ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.callback.accept(false))

@@ -7,8 +7,12 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11906;
+import net.minecraft.class_11909;
+import net.minecraft.class_11910;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.navigation.GuiNavigationType;
@@ -28,7 +32,6 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Smoother;
 import org.joml.Vector2i;
-import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWDropCallback;
 import org.slf4j.Logger;
 
@@ -45,7 +48,8 @@ public class Mouse {
     protected long lastMouseButtonClickTimeMs;
     protected int lastMouseButton;
     private int controlLeftClicks;
-    private int activeButton = -1;
+    @Nullable
+    private class_11910 activeButton = null;
     private boolean hasResolutionChanged = true;
     private int field_1796;
     private double glfwTime;
@@ -62,7 +66,7 @@ public class Mouse {
         this.scroller = new Scroller();
     }
 
-    private void onMouseButton(long window, int button, int action, int mods) {
+    private void onMouseButton(long window, class_11910 record, int action) {
         Window window2 = this.client.getWindow();
         if (window == window2.getHandle()) {
             this.client.getInactivityFpsLimiter().onInput();
@@ -71,32 +75,20 @@ public class Mouse {
             }
 
             boolean bl = action == 1;
-            if (MinecraftClient.IS_SYSTEM_MAC && button == 0) {
-                if (bl) {
-                    if ((mods & 2) == 2) {
-                        button = 1;
-                        this.controlLeftClicks++;
-                    }
-                } else if (this.controlLeftClicks > 0) {
-                    button = 1;
-                    this.controlLeftClicks--;
-                }
-            }
-
-            int i = button;
+            class_11910 record2 = this.method_74190(record, bl);
             if (bl) {
                 if (this.client.options.getTouchscreen().getValue() && this.field_1796++ > 0) {
                     return;
                 }
 
-                this.activeButton = i;
+                this.activeButton = record2;
                 this.glfwTime = GlfwUtil.getTime();
-            } else if (this.activeButton != -1) {
+            } else if (this.activeButton != null) {
                 if (this.client.options.getTouchscreen().getValue() && --this.field_1796 > 0) {
                     return;
                 }
 
-                this.activeButton = -1;
+                this.activeButton = null;
             }
 
             if (this.client.getOverlay() == null) {
@@ -108,15 +100,16 @@ public class Mouse {
                     double d = this.getScaledX(window2);
                     double e = this.getScaledY(window2);
                     Screen screen = this.client.currentScreen;
+                    class_11909 record3 = new class_11909(d, e, record2);
                     if (bl) {
                         screen.applyMousePressScrollNarratorDelay();
 
                         try {
                             long l = Util.getMeasuringTimeMs();
-                            boolean bl2 = l - this.lastMouseButtonClickTimeMs < 250L && this.lastMouseButton == i;
-                            if (screen.mouseClicked(d, e, i, bl2)) {
+                            boolean bl2 = l - this.lastMouseButtonClickTimeMs < 250L && this.lastMouseButton == record3.method_74245();
+                            if (screen.mouseClicked(record3, bl2)) {
                                 this.lastMouseButtonClickTimeMs = l;
-                                this.lastMouseButton = i;
+                                this.lastMouseButton = record2.button();
                                 return;
                             }
                         } catch (Throwable throwable) {
@@ -124,12 +117,12 @@ public class Mouse {
                             screen.addCrashReportSection(crashReport);
                             CrashReportSection crashReportSection = crashReport.addElement("Mouse");
                             this.addCrashReportSection(crashReportSection, window2);
-                            crashReportSection.add("Button", i);
+                            crashReportSection.add("Button", record3.method_74245());
                             throw new CrashException(crashReport);
                         }
                     } else {
                         try {
-                            if (screen.mouseReleased(d, e, i)) {
+                            if (screen.mouseReleased(record3)) {
                                 return;
                             }
                         } catch (Throwable throwable2) {
@@ -137,7 +130,7 @@ public class Mouse {
                             screen.addCrashReportSection(crashReport2);
                             CrashReportSection crashReportSection2 = crashReport2.addElement("Mouse");
                             this.addCrashReportSection(crashReportSection2, window2);
-                            crashReportSection2.add("Button", i);
+                            crashReportSection2.add("Button", record3.method_74245());
                             throw new CrashException(crashReport2);
                         }
                     }
@@ -145,24 +138,37 @@ public class Mouse {
             }
 
             if (this.client.currentScreen == null && this.client.getOverlay() == null) {
-                if (i == 0) {
+                if (record2.button() == 0) {
                     this.leftButtonClicked = bl;
-                } else if (i == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
+                } else if (record2.button() == 2) {
                     this.middleButtonClicked = bl;
-                } else if (i == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                } else if (record2.button() == 1) {
                     this.rightButtonClicked = bl;
                 }
 
-                KeyBinding.setKeyPressed(InputUtil.Type.MOUSE.createFromCode(i), bl);
+                InputUtil.Key key = InputUtil.Type.MOUSE.createFromCode(record2.button());
+                KeyBinding.setKeyPressed(key, bl);
                 if (bl) {
-                    if (this.client.player.isSpectator() && i == GLFW.GLFW_MOUSE_BUTTON_MIDDLE) {
-                        this.client.inGameHud.getSpectatorHud().useSelectedCommand();
-                    } else {
-                        KeyBinding.onKeyPressed(InputUtil.Type.MOUSE.createFromCode(i));
-                    }
+                    KeyBinding.onKeyPressed(key);
                 }
             }
         }
+    }
+
+    private class_11910 method_74190(class_11910 record, boolean bl) {
+        if (class_11906.field_62590 && record.button() == 0) {
+            if (bl) {
+                if ((record.modifiers() & 2) == 2) {
+                    this.controlLeftClicks++;
+                    return new class_11910(1, record.modifiers());
+                }
+            } else if (this.controlLeftClicks > 0) {
+                this.controlLeftClicks--;
+                return new class_11910(1, record.modifiers());
+            }
+        }
+
+        return record;
     }
 
     public void addCrashReportSection(CrashReportSection section, Window window) {
@@ -192,7 +198,7 @@ public class Mouse {
      * @param vertical the vertical scroll distance
      */
     private void onMouseScroll(long window, double horizontal, double vertical) {
-        if (window == MinecraftClient.getInstance().getWindow().getHandle()) {
+        if (window == this.client.getWindow().getHandle()) {
             this.client.getInactivityFpsLimiter().onInput();
             boolean bl = this.client.options.getDiscreteMouseScroll().getValue();
             double d = this.client.options.getMouseWheelSensitivity().getValue();
@@ -238,13 +244,12 @@ public class Mouse {
         }
     }
 
-    public void setup(long window) {
+    public void setup(Window window) {
         InputUtil.setMouseCallbacks(
-            window,
-            (windowx, x, y) -> this.client.execute(() -> this.onCursorPos(windowx, x, y)),
-            (windowx, button, action, modifiers) -> this.client.execute(() -> this.onMouseButton(windowx, button, action, modifiers)),
-            (windowx, offsetX, offsetY) -> this.client.execute(() -> this.onMouseScroll(windowx, offsetX, offsetY)),
-            (windowx, count, names) -> {
+            window, (windowx, x, y) -> this.client.execute(() -> this.onCursorPos(windowx, x, y)), (windowx, button, action, modifiers) -> {
+                class_11910 record = new class_11910(button, modifiers);
+                this.client.execute(() -> this.onMouseButton(windowx, record, action));
+            }, (windowx, offsetX, offsetY) -> this.client.execute(() -> this.onMouseScroll(windowx, offsetX, offsetY)), (windowx, count, names) -> {
                 List<Path> list = new ArrayList<>(count);
                 int i = 0;
 
@@ -268,7 +273,7 @@ public class Mouse {
     }
 
     private void onCursorPos(long window, double x, double y) {
-        if (window == MinecraftClient.getInstance().getWindow().getHandle()) {
+        if (window == this.client.getWindow().getHandle()) {
             if (this.hasResolutionChanged) {
                 this.x = x;
                 this.y = y;
@@ -311,12 +316,12 @@ public class Mouse {
                     throw new CrashException(crashReport);
                 }
 
-                if (this.activeButton != -1 && this.glfwTime > 0.0) {
+                if (this.activeButton != null && this.glfwTime > 0.0) {
                     double h = scaleX(window, this.cursorDeltaX);
                     double i = scaleY(window, this.cursorDeltaY);
 
                     try {
-                        screen.mouseDragged(f, g, this.activeButton, h, i);
+                        screen.mouseDragged(new class_11909(f, g, this.activeButton), h, i);
                     } catch (Throwable throwable2) {
                         CrashReport crashReport2 = CrashReport.create(throwable2, "mouseDragged event handler");
                         screen.addCrashReportSection(crashReport2);
@@ -416,14 +421,14 @@ public class Mouse {
     public void lockCursor() {
         if (this.client.isWindowFocused()) {
             if (!this.cursorLocked) {
-                if (!MinecraftClient.IS_SYSTEM_MAC) {
+                if (class_11906.field_62591) {
                     KeyBinding.updatePressedStates();
                 }
 
                 this.cursorLocked = true;
                 this.x = this.client.getWindow().getWidth() / 2;
                 this.y = this.client.getWindow().getHeight() / 2;
-                InputUtil.setCursorParameters(this.client.getWindow().getHandle(), InputUtil.GLFW_CURSOR_DISABLED, this.x, this.y);
+                InputUtil.setCursorParameters(this.client.getWindow(), 212995, this.x, this.y);
                 this.client.setScreen(null);
                 this.client.attackCooldown = 10000;
                 this.hasResolutionChanged = true;
@@ -436,7 +441,7 @@ public class Mouse {
             this.cursorLocked = false;
             this.x = this.client.getWindow().getWidth() / 2;
             this.y = this.client.getWindow().getHeight() / 2;
-            InputUtil.setCursorParameters(this.client.getWindow().getHandle(), InputUtil.GLFW_CURSOR_NORMAL, this.x, this.y);
+            InputUtil.setCursorParameters(this.client.getWindow(), 212993, this.x, this.y);
         }
     }
 

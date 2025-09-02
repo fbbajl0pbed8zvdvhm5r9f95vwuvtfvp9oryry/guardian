@@ -68,7 +68,6 @@ public class ServerChunkManager extends ChunkManager {
     private final ChunkTicketManager ticketManager;
     private long lastTickTime;
     private boolean spawnMonsters = true;
-    private boolean spawnAnimals = true;
     private static final int CACHE_SIZE = 4;
     private final long[] chunkPosCache = new long[4];
     private final ChunkStatus[] chunkStatusCache = new ChunkStatus[4];
@@ -375,17 +374,16 @@ public class ServerChunkManager extends ChunkManager {
     }
 
     private void tickChunks(Profiler profiler, long timeDelta) {
-        profiler.swap("naturalSpawnCount");
+        profiler.push("naturalSpawnCount");
         int i = this.levelManager.getTickedChunkCount();
         SpawnHelper.Info info = SpawnHelper.setupSpawn(i, this.world.iterateEntities(), this::ifChunkLoaded, new SpawnDensityCapper(this.chunkLoadingManager));
         this.spawnInfo = info;
-        profiler.swap("spawnAndTick");
         boolean bl = this.world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING);
         int j = this.world.getGameRules().getInt(GameRules.RANDOM_TICK_SPEED);
         List<SpawnGroup> list;
-        if (bl && (this.spawnMonsters || this.spawnAnimals)) {
+        if (bl) {
             boolean bl2 = this.world.getLevelProperties().getTime() % 400L == 0L;
-            list = SpawnHelper.collectSpawnableGroups(info, this.spawnAnimals, this.spawnMonsters, bl2);
+            list = SpawnHelper.collectSpawnableGroups(info, true, this.spawnMonsters, bl2);
         } else {
             list = List.of();
         }
@@ -393,7 +391,7 @@ public class ServerChunkManager extends ChunkManager {
         List<WorldChunk> list3 = this.spawningChunks;
 
         try {
-            profiler.push("filteringSpawningChunks");
+            profiler.swap("filteringSpawningChunks");
             this.chunkLoadingManager.collectSpawningChunks(list3);
             profiler.swap("shuffleSpawningChunks");
             Util.shuffle(list3, this.world.random);
@@ -408,11 +406,12 @@ public class ServerChunkManager extends ChunkManager {
 
         profiler.swap("tickTickingChunks");
         this.chunkLoadingManager.forEachBlockTickingChunk(chunk -> this.world.tickChunk(chunk, j));
-        profiler.pop();
-        profiler.swap("customSpawners");
         if (bl) {
-            this.world.tickSpawners(this.spawnMonsters, this.spawnAnimals);
+            profiler.swap("customSpawners");
+            this.world.tickSpawners(this.spawnMonsters);
         }
+
+        profiler.pop();
     }
 
     private void tickSpawningChunk(WorldChunk chunk, long timeDelta, List<SpawnGroup> spawnableGroups, SpawnHelper.Info info) {
@@ -567,7 +566,6 @@ public class ServerChunkManager extends ChunkManager {
     @Override
     public void setMobSpawnOptions(boolean spawnMonsters) {
         this.spawnMonsters = spawnMonsters;
-        this.spawnAnimals = this.spawnAnimals;
     }
 
     public String getChunkLoadingDebugInfo(ChunkPos pos) {

@@ -37,7 +37,7 @@ public record ArmorTrimAssets(ArmorTrimAssets.AssetId base, Map<RegistryKey<Equi
     public static final ArmorTrimAssets IRON = of("iron", Map.of(EquipmentAssetKeys.IRON, "iron_darker"));
     public static final ArmorTrimAssets NETHERITE = of("netherite", Map.of(EquipmentAssetKeys.NETHERITE, "netherite_darker"));
     public static final ArmorTrimAssets REDSTONE = of("redstone");
-    public static final ArmorTrimAssets COPPER = of("copper");
+    public static final ArmorTrimAssets COPPER = of("copper", Map.of(EquipmentAssetKeys.COPPER, "copper_darker"));
     public static final ArmorTrimAssets GOLD = of("gold", Map.of(EquipmentAssetKeys.GOLD, "gold_darker"));
     public static final ArmorTrimAssets EMERALD = of("emerald");
     public static final ArmorTrimAssets DIAMOND = of("diamond", Map.of(EquipmentAssetKeys.DIAMOND, "diamond_darker"));

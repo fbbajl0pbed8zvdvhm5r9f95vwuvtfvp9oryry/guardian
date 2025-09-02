@@ -110,7 +110,7 @@ public class ProfilerSystem implements ReadableProfiler {
         } else {
             long l = Util.getMeasuringTimeNano();
             long m = this.timeList.removeLong(this.timeList.size() - 1);
-            this.path.remove(this.path.size() - 1);
+            this.path.removeLast();
             long n = l - m;
             ProfilerSystem.LocatedInfo locatedInfo = this.getCurrentInfo();
             locatedInfo.totalTime += n;
@@ -125,7 +125,7 @@ public class ProfilerSystem implements ReadableProfiler {
                 );
             }
 
-            this.fullPath = this.path.isEmpty() ? "" : this.path.get(this.path.size() - 1);
+            this.fullPath = this.path.isEmpty() ? "" : this.path.getLast();
             this.currentInfo = null;
         }
     }

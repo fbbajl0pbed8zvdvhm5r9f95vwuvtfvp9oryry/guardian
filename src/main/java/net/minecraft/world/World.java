@@ -11,6 +11,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.class_11897;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -70,7 +71,6 @@ import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.block.ChainRestrictedNeighborUpdater;
 import net.minecraft.world.block.NeighborUpdater;
 import net.minecraft.world.block.WireOrientation;
-import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.BlockEntityTickInvoker;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
@@ -82,6 +82,7 @@ import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
 import net.minecraft.world.tick.TickManager;
+import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public abstract class World implements WorldAccess, AutoCloseable {
     public static final Codec<RegistryKey<World>> CODEC = RegistryKey.createCodec(RegistryKeys.WORLD);
@@ -118,11 +119,11 @@ public abstract class World implements WorldAccess, AutoCloseable {
     private final RegistryEntry<DimensionType> dimensionEntry;
     protected final MutableWorldProperties properties;
     private final boolean isClient;
-    private final WorldBorder border;
     private final BiomeAccess biomeAccess;
     private final RegistryKey<World> registryKey;
     private final DynamicRegistryManager registryManager;
     private final DamageSources damageSources;
+    private final class_11897 field_62535;
     private long tickOrder;
 
     protected World(
@@ -137,30 +138,15 @@ public abstract class World implements WorldAccess, AutoCloseable {
     ) {
         this.properties = properties;
         this.dimensionEntry = dimensionEntry;
-        final DimensionType dimensionType = dimensionEntry.value();
+        DimensionType dimensionType = dimensionEntry.value();
         this.registryKey = registryRef;
         this.isClient = isClient;
-        if (dimensionType.coordinateScale() != 1.0) {
-            this.border = new WorldBorder() {
-                @Override
-                public double getCenterX() {
-                    return super.getCenterX() / dimensionType.coordinateScale();
-                }
-
-                @Override
-                public double getCenterZ() {
-                    return super.getCenterZ() / dimensionType.coordinateScale();
-                }
-            };
-        } else {
-            this.border = new WorldBorder();
-        }
-
         this.thread = Thread.currentThread();
         this.biomeAccess = new BiomeAccess(this, seed);
         this.debugWorld = debugWorld;
         this.neighborUpdater = new ChainRestrictedNeighborUpdater(this, maxChainedNeighborUpdates);
         this.registryManager = registryManager;
+        this.field_62535 = class_11897.method_74159(registryManager);
         this.damageSources = new DamageSources(registryManager);
     }
 
@@ -904,6 +890,30 @@ public abstract class World implements WorldAccess, AutoCloseable {
         });
     }
 
+    public <T extends Entity> boolean method_74143(TypeFilter<Entity, T> typeFilter, Box box, Predicate<? super T> predicate) {
+        Profilers.get().visit("hasEntities");
+        MutableBoolean mutableBoolean = new MutableBoolean();
+        this.getEntityLookup().forEachIntersects(typeFilter, box, entity -> {
+            if (predicate.test(entity)) {
+                mutableBoolean.setTrue();
+                return LazyIterationConsumer.NextIteration.ABORT;
+            }
+
+            if (entity instanceof EnderDragonEntity enderDragonEntity) {
+                for (EnderDragonPart enderDragonPart : enderDragonEntity.getBodyParts()) {
+                    T entity2 = typeFilter.downcast(enderDragonPart);
+                    if (entity2 != null && predicate.test(entity2)) {
+                        mutableBoolean.setTrue();
+                        return LazyIterationConsumer.NextIteration.ABORT;
+                    }
+                }
+            }
+
+            return LazyIterationConsumer.NextIteration.CONTINUE;
+        });
+        return mutableBoolean.isTrue();
+    }
+
     public List<Entity> getCrammedEntities(Entity entity, Box box) {
         return this.getOtherEntities(entity, box, EntityPredicates.canBePushedBy(entity));
     }
@@ -1144,11 +1154,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
     public void setLightningTicksLeft(int lightningTicksLeft) {
     }
 
-    @Override
-    public WorldBorder getWorldBorder() {
-        return this.border;
-    }
-
     public void sendPacket(Packet<?> packet) {
         throw new UnsupportedOperationException("Can't send packets to server unless you're on the client.");
     }
@@ -1233,6 +1238,10 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     public int getBlockColor(BlockPos pos) {
         return 0;
+    }
+
+    public class_11897 method_74142() {
+        return this.field_62535;
     }
 
     public enum ExplosionSourceType implements StringIdentifiable {

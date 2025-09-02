@@ -5,17 +5,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.ParticleEffect;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public interface ParticleFactory<T extends ParticleEffect> {
     @Nullable
-    Particle createParticle(T parameters, ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ);
+    Particle createParticle(T parameters, ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, Random random);
 
     @Environment(EnvType.CLIENT)
     interface BlockLeakParticleFactory<T extends ParticleEffect> {
         @Nullable
-        SpriteBillboardParticle createParticle(
-            T parameters, ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ
+        BillboardParticle createParticle(
+            T parameters, ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, Random random
         );
     }
 }

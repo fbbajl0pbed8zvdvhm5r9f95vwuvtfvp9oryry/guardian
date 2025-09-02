@@ -31,13 +31,13 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         this.parent = parent;
         KeyBinding[] keyBindings = ArrayUtils.clone(client.options.allKeys);
         Arrays.sort(keyBindings);
-        String string = null;
+        KeyBinding.class_11900 enum_ = null;
 
         for (KeyBinding keyBinding : keyBindings) {
-            String string2 = keyBinding.getCategory();
-            if (!string2.equals(string)) {
-                string = string2;
-                this.addEntry(new ControlsListWidget.CategoryEntry(Text.translatable(string2)));
+            KeyBinding.class_11900 enum_2 = keyBinding.getCategory();
+            if (enum_2 != enum_) {
+                enum_ = enum_2;
+                this.addEntry(new ControlsListWidget.CategoryEntry(Text.translatable(enum_2.method_74184())));
             }
 
             Text text = Text.translatable(keyBinding.getTranslationKey());
@@ -151,7 +151,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             if (this.duplicate) {
                 int l = 3;
                 int m = this.editButton.getX() - 6;
-                context.fill(m, this.getContentY() - 1, m + 3, this.getContentBottomEnd(), Colors.RED);
+                context.fill(m, this.getContentY() - 1, m + 3, this.getContentBottomEnd(), Colors.YELLOW);
             }
         }
 
@@ -173,7 +173,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             MutableText mutableText = Text.empty();
             if (!this.binding.isUnbound()) {
                 for (KeyBinding keyBinding : ControlsListWidget.this.client.options.allKeys) {
-                    if (keyBinding != this.binding && this.binding.equals(keyBinding)) {
+                    if (keyBinding != this.binding && this.binding.equals(keyBinding) && (!keyBinding.isDefault() || !this.binding.isDefault())) {
                         if (this.duplicate) {
                             mutableText.append(", ");
                         }
@@ -187,7 +187,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             if (this.duplicate) {
                 this.editButton
                     .setMessage(
-                        Text.literal("[ ").append(this.editButton.getMessage().copy().formatted(Formatting.WHITE)).append(" ]").formatted(Formatting.RED)
+                        Text.literal("[ ").append(this.editButton.getMessage().copy().formatted(Formatting.WHITE)).append(" ]").formatted(Formatting.YELLOW)
                     );
                 this.editButton.setTooltip(Tooltip.of(Text.translatable("controls.keybinds.duplicateKeybinds", mutableText)));
             } else {

@@ -53,6 +53,7 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
     private ClientDataPackManager dataPackManager;
     @Nullable
     protected ChatHud.ChatState chatState;
+    private boolean field_62595;
 
     public ClientConfigurationNetworkHandler(MinecraftClient minecraftClient, ClientConnection clientConnection, ClientConnectionState clientConnectionState) {
         super(minecraftClient, clientConnection, clientConnectionState);
@@ -79,13 +80,13 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
 
     @Override
     public void onDynamicRegistries(DynamicRegistriesS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.clientRegistries.putDynamicRegistry(packet.registry(), packet.entries());
     }
 
     @Override
     public void onSynchronizeTags(SynchronizeTagsS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.clientRegistries.putTags(packet.getGroups());
     }
 
@@ -96,7 +97,7 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
 
     @Override
     public void onSelectKnownPacks(SelectKnownPacksS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.dataPackManager == null) {
             this.dataPackManager = new ClientDataPackManager();
         }
@@ -122,25 +123,31 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
 
     @Override
     public void onCodeOfConduct(CodeOfConduct codeOfConduct) {
+        NetworkThreadUtils.forceMainThread(codeOfConduct, this, this.client.method_74186());
+        if (this.field_62595) {
+            throw new IllegalStateException("Server sent duplicate Code of Conduct");
+        }
+
+        this.field_62595 = true;
         String string = codeOfConduct.codeOfConduct();
         if (this.serverInfo != null && this.serverInfo.hasAcceptedCodeOfConduct(string)) {
             this.sendPacket(AcceptCodeOfConductS2CPacket.INSTANCE);
         } else {
             Screen screen = this.client.currentScreen;
-            this.client.execute(() -> this.client.setScreen(new CodeOfConductScreen(this.serverInfo, string, acknowledged -> {
+            this.client.setScreen(new CodeOfConductScreen(this.serverInfo, screen, string, acknowledged -> {
                 if (acknowledged) {
                     this.sendPacket(AcceptCodeOfConductS2CPacket.INSTANCE);
                     this.client.setScreen(screen);
                 } else {
                     this.client.disconnect(Text.translatable("multiplayer.disconnect.code_of_conduct"));
                 }
-            })));
+            }));
         }
     }
 
     @Override
     public void onReady(ReadyS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         DynamicRegistryManager.Immutable immutable = this.openClientDataPack(
             factory -> this.clientRegistries.createRegistryManager(factory, this.registryManager, this.connection.isLocal())
         );

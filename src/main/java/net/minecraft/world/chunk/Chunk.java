@@ -21,13 +21,13 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11897;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.structure.StructureStart;
@@ -91,7 +91,7 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         ChunkPos pos,
         UpgradeData upgradeData,
         HeightLimitView heightLimitView,
-        Registry<Biome> biomeRegistry,
+        class_11897 record,
         long inhabitedTime,
         @Nullable ChunkSection[] sectionArray,
         @Nullable BlendingData blendingData
@@ -112,13 +112,13 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
             }
         }
 
-        fillSectionArray(biomeRegistry, this.sectionArray);
+        fillSectionArray(record, this.sectionArray);
     }
 
-    private static void fillSectionArray(Registry<Biome> biomeRegistry, ChunkSection[] sectionArray) {
+    private static void fillSectionArray(class_11897 record, ChunkSection[] sectionArray) {
         for (int i = 0; i < sectionArray.length; i++) {
             if (sectionArray[i] == null) {
-                sectionArray[i] = new ChunkSection(biomeRegistry);
+                sectionArray[i] = new ChunkSection(record);
             }
         }
     }

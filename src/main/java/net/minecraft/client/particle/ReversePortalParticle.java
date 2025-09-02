@@ -2,13 +2,15 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class ReversePortalParticle extends PortalParticle {
-    ReversePortalParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i) {
-        super(clientWorld, d, e, f, g, h, i);
+    ReversePortalParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
+        super(clientWorld, d, e, f, g, h, i, sprite);
         this.scale *= 1.5F;
         this.maxAge = (int)(Math.random() * 2.0) + 60;
     }
@@ -43,11 +45,9 @@ public class ReversePortalParticle extends PortalParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            ReversePortalParticle reversePortalParticle = new ReversePortalParticle(clientWorld, d, e, f, g, h, i);
-            reversePortalParticle.setSprite(this.spriteProvider);
-            return reversePortalParticle;
+            return new ReversePortalParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
         }
     }
 }

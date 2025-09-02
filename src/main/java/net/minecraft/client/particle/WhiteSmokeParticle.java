@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class WhiteSmokeParticle extends AscendingParticle {
@@ -21,9 +22,9 @@ public class WhiteSmokeParticle extends AscendingParticle {
         SpriteProvider spriteProvider
     ) {
         super(world, x, y, z, 0.1F, 0.1F, 0.1F, velocityX, velocityY, velocityZ, scaleMultiplier, spriteProvider, 0.3F, 8, -0.1F, true);
-        this.red = 0.7294118F;
-        this.green = 0.69411767F;
-        this.blue = 0.7607843F;
+        this.field_62633 = 0.7294118F;
+        this.field_62634 = 0.69411767F;
+        this.field_62635 = 0.7607843F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -35,7 +36,7 @@ public class WhiteSmokeParticle extends AscendingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new WhiteSmokeParticle(clientWorld, d, e, f, g, h, i, 1.0F, this.spriteProvider);
         }

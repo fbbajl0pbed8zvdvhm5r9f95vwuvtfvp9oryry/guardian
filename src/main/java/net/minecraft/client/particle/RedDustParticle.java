@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DustParticleEffect;
+import net.minecraft.util.math.random.Random;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -22,9 +23,9 @@ public class RedDustParticle extends AbstractDustParticle<DustParticleEffect> {
         super(world, x, y, z, velocityX, velocityY, velocityZ, parameters, spriteProvider);
         float f = this.random.nextFloat() * 0.4F + 0.6F;
         Vector3f vector3f = parameters.getColor();
-        this.red = this.darken(vector3f.x(), f);
-        this.green = this.darken(vector3f.y(), f);
-        this.blue = this.darken(vector3f.z(), f);
+        this.field_62633 = this.darken(vector3f.x(), f);
+        this.field_62634 = this.darken(vector3f.y(), f);
+        this.field_62635 = this.darken(vector3f.z(), f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -36,7 +37,7 @@ public class RedDustParticle extends AbstractDustParticle<DustParticleEffect> {
         }
 
         public Particle createParticle(
-            DustParticleEffect dustParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            DustParticleEffect dustParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new RedDustParticle(clientWorld, d, e, f, g, h, i, dustParticleEffect, this.spriteProvider);
         }

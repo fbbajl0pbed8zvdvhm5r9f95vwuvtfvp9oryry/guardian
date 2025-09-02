@@ -15,7 +15,6 @@ import org.joml.Vector3f;
 public class Animation {
     private final AnimationDefinition definition;
     private final List<Animation.TransformationEntry> entries;
-    private final Vector3f field_60866 = new Vector3f();
 
     private Animation(AnimationDefinition definition, List<Animation.TransformationEntry> entries) {
         this.definition = definition;
@@ -62,9 +61,10 @@ public class Animation {
 
     public void apply(long timeInMilliseconds, float scale) {
         float f = this.getRunningSeconds(timeInMilliseconds);
+        Vector3f vector3f = new Vector3f();
 
         for (Animation.TransformationEntry transformationEntry : this.entries) {
-            transformationEntry.apply(f, scale, this.field_60866);
+            transformationEntry.apply(f, scale, vector3f);
         }
     }
 

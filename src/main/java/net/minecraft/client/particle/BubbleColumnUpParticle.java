@@ -2,15 +2,17 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class BubbleColumnUpParticle extends SpriteBillboardParticle {
-    BubbleColumnUpParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i) {
-        super(clientWorld, d, e, f);
+public class BubbleColumnUpParticle extends BillboardParticle {
+    BubbleColumnUpParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
+        super(clientWorld, d, e, f, sprite);
         this.gravityStrength = -0.125F;
         this.velocityMultiplier = 0.85F;
         this.setBoundingBoxSpacing(0.02F, 0.02F);
@@ -30,8 +32,8 @@ public class BubbleColumnUpParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -43,11 +45,9 @@ public class BubbleColumnUpParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            BubbleColumnUpParticle bubbleColumnUpParticle = new BubbleColumnUpParticle(clientWorld, d, e, f, g, h, i);
-            bubbleColumnUpParticle.setSprite(this.spriteProvider);
-            return bubbleColumnUpParticle;
+            return new BubbleColumnUpParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
         }
     }
 }

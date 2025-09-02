@@ -2,10 +2,11 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11944;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DustColorTransitionParticleEffect;
+import net.minecraft.util.math.random.Random;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -37,15 +38,15 @@ public class DustColorTransitionParticle extends AbstractDustParticle<DustColorT
     private void updateColor(float tickProgress) {
         float f = (this.age + tickProgress) / (this.maxAge + 1.0F);
         Vector3f vector3f = new Vector3f(this.startColor).lerp(this.endColor, f);
-        this.red = vector3f.x();
-        this.green = vector3f.y();
-        this.blue = vector3f.z();
+        this.field_62633 = vector3f.x();
+        this.field_62634 = vector3f.y();
+        this.field_62635 = vector3f.z();
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
-        this.updateColor(tickProgress);
-        super.render(vertexConsumer, camera, tickProgress);
+    public void render(class_11944 lvt1, Camera camera, float f) {
+        this.updateColor(f);
+        super.render(lvt1, camera, f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -64,7 +65,8 @@ public class DustColorTransitionParticle extends AbstractDustParticle<DustColorT
             double f,
             double g,
             double h,
-            double i
+            double i,
+            Random random
         ) {
             return new DustColorTransitionParticle(clientWorld, d, e, f, g, h, i, dustColorTransitionParticleEffect, this.spriteProvider);
         }

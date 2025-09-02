@@ -137,6 +137,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.BlockEntityTickInvoker;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkSection;
@@ -263,7 +264,6 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         this.portalForcer = new PortalForcer(this);
         this.calculateAmbientDarkness();
         this.initWeatherGradients();
-        this.getWorldBorder().setMaxRadius(server.getMaxWorldBorderRadius());
         this.raidManager = this.getPersistentStateManager().getOrCreate(RaidManager.getPersistentStateType(this.getDimensionEntry()));
         if (!server.isSingleplayer()) {
             properties.setGameMode(server.getDefaultGameMode());
@@ -478,9 +478,9 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         this.worldProperties.setTimeOfDay(timeOfDay);
     }
 
-    public void tickSpawners(boolean spawnMonsters, boolean spawnAnimals) {
+    public void tickSpawners(boolean spawnMonsters) {
         for (SpecialSpawner specialSpawner : this.spawners) {
-            specialSpawner.spawn(this, spawnMonsters, spawnAnimals);
+            specialSpawner.spawn(this, spawnMonsters);
         }
     }
 
@@ -1499,6 +1499,11 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
                 this.getChunkManager().getNoiseConfig().getMultiNoiseSampler(),
                 this
             );
+    }
+
+    @Override
+    public WorldBorder getWorldBorder() {
+        return this.getPersistentStateManager().getOrCreate(WorldBorder.field_62537);
     }
 
     public ServerRecipeManager getRecipeManager() {

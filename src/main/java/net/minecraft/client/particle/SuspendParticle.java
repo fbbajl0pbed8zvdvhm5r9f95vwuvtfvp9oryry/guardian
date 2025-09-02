@@ -2,17 +2,19 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class SuspendParticle extends SpriteBillboardParticle {
-    SuspendParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i) {
-        super(clientWorld, d, e, f, g, h, i);
+public class SuspendParticle extends BillboardParticle {
+    SuspendParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
+        super(clientWorld, d, e, f, g, h, i, sprite);
         float j = this.random.nextFloat() * 0.1F + 0.2F;
-        this.red = j;
-        this.green = j;
-        this.blue = j;
+        this.field_62633 = j;
+        this.field_62634 = j;
+        this.field_62635 = j;
         this.setBoundingBoxSpacing(0.02F, 0.02F);
         this.scale = this.scale * (this.random.nextFloat() * 0.6F + 0.5F);
         this.velocityX *= 0.02F;
@@ -22,8 +24,8 @@ public class SuspendParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -56,12 +58,11 @@ public class SuspendParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i);
-            suspendParticle.setColor(0.3F, 0.5F, 1.0F);
-            suspendParticle.setSprite(this.spriteProvider);
-            suspendParticle.setAlpha(1.0F - clientWorld.random.nextFloat() * 0.7F);
+            SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
+            suspendParticle.method_74305(0.3F, 0.5F, 1.0F);
+            suspendParticle.method_74308(1.0F - random.nextFloat() * 0.7F);
             suspendParticle.setMaxAge(suspendParticle.getMaxAge() / 2);
             return suspendParticle;
         }
@@ -76,11 +77,10 @@ public class SuspendParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i);
-            suspendParticle.setSprite(this.spriteProvider);
-            suspendParticle.setColor(1.0F, 1.0F, 1.0F);
+            SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
+            suspendParticle.method_74305(1.0F, 1.0F, 1.0F);
             return suspendParticle;
         }
     }
@@ -94,11 +94,10 @@ public class SuspendParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i);
-            suspendParticle.setSprite(this.spriteProvider);
-            suspendParticle.setColor(1.0F, 1.0F, 1.0F);
+            SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
+            suspendParticle.method_74305(1.0F, 1.0F, 1.0F);
             suspendParticle.setMaxAge(3 + clientWorld.getRandom().nextInt(5));
             return suspendParticle;
         }
@@ -113,11 +112,10 @@ public class SuspendParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i);
-            suspendParticle.setSprite(this.spriteProvider);
-            suspendParticle.setColor(1.0F, 1.0F, 1.0F);
+            SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
+            suspendParticle.method_74305(1.0F, 1.0F, 1.0F);
             return suspendParticle;
         }
     }
@@ -131,11 +129,9 @@ public class SuspendParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i);
-            suspendParticle.setSprite(this.spriteProvider);
-            return suspendParticle;
+            return new SuspendParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
         }
     }
 }

@@ -6,6 +6,7 @@ import net.minecraft.block.entity.CopperGolemStatueBlockEntity;
 import net.minecraft.entity.passive.CopperGolemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
@@ -50,6 +51,10 @@ public class OxidizableCopperGolemStatueBlock extends CopperGolemStatueBlock imp
     protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (world.getBlockEntity(pos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
             if (!stack.isIn(ItemTags.AXES)) {
+                if (stack.isOf(Items.HONEYCOMB)) {
+                    return ActionResult.PASS;
+                }
+
                 this.changePose(world, state, pos, player);
                 return ActionResult.SUCCESS;
             }

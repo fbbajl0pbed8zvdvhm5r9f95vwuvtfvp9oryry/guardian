@@ -238,8 +238,12 @@ public class ItemStackComponentizationFix extends DataFix {
     }
 
     private static Dynamic<?> fixDisplay(ItemStackComponentizationFix.StackData data, Dynamic<?> dynamic, int hideFlags) {
-        data.setComponent("minecraft:custom_name", dynamic.get("Name"));
-        data.setComponent("minecraft:lore", dynamic.get("Lore"));
+        dynamic.get("Name").result().filter(TextFixes::method_74084).ifPresent(dynamicx -> data.setComponent("minecraft:custom_name", dynamicx));
+        OptionalDynamic<?> optionalDynamic = dynamic.get("Lore");
+        if (optionalDynamic.result().isPresent()) {
+            data.setComponent("minecraft:lore", dynamic.createList(dynamic.get("Lore").asStream().filter(TextFixes::method_74084)));
+        }
+
         Optional<Integer> optional = dynamic.get("color").asNumber().result().map(Number::intValue);
         boolean bl = (hideFlags & 64) != 0;
         if (optional.isPresent() || bl) {
@@ -331,6 +335,7 @@ public class ItemStackComponentizationFix extends DataFix {
         List<Pair<String, Integer>> list = optionalDynamic.asList(Function.identity())
             .stream()
             .flatMap(enchantmentsDynamic -> getEnchantmentAndLevelPair((Dynamic<?>)enchantmentsDynamic).stream())
+            .filter(pairx -> (Integer)pairx.getSecond() > 0)
             .toList();
         if (!list.isEmpty() || hideInTooltip) {
             Dynamic<?> dynamic2 = dynamic.emptyMap();

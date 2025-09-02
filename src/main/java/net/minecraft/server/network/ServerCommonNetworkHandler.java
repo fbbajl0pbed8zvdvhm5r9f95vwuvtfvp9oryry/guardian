@@ -97,13 +97,13 @@ public abstract class ServerCommonNetworkHandler implements ServerCommonPacketLi
 
     @Override
     public void onCustomClickAction(CustomClickActionC2SPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.server);
+        NetworkThreadUtils.forceMainThread(packet, this, this.server.method_74432());
         this.server.handleCustomClickAction(packet.id(), packet.payload());
     }
 
     @Override
     public void onResourcePackStatus(ResourcePackStatusC2SPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.server);
+        NetworkThreadUtils.forceMainThread(packet, this, this.server.method_74432());
         if (packet.status() == ResourcePackStatusC2SPacket.Status.DECLINED && this.server.requireResourcePack()) {
             LOGGER.info("Disconnecting {} due to resource pack {} rejection", this.getProfile().name(), packet.id());
             this.disconnect(Text.translatable("multiplayer.requiredTexturePrompt.disconnect"));

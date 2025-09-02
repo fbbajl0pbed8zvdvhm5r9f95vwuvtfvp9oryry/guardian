@@ -55,13 +55,13 @@ public interface SideChaining {
         neighbors.getRightNeighbor().disconnectFromLeft();
     }
 
-    default void connectNeighbors(WorldAccess world, BlockPos pos, BlockState state, BlockState oldState) {
+    default void connectNeighbors(WorldAccess worldAccess, BlockPos pos, BlockState state, BlockState oldState) {
         if (this.canChainWith(state)) {
             if (!this.isAlreadyConnected(state, oldState)) {
-                SideChaining.Neighbors neighbors = this.getNeighbors(world, pos, this.getFacing(state));
+                SideChaining.Neighbors neighbors = this.getNeighbors(worldAccess, pos, this.getFacing(state));
                 SideChainPart sideChainPart = SideChainPart.UNCONNECTED;
-                int i = this.getPositionsInChain(world, neighbors.getLeftNeighbor().pos()).size();
-                int j = this.getPositionsInChain(world, neighbors.getRightNeighbor().pos()).size();
+                int i = neighbors.getLeftNeighbor().method_74144() ? this.getPositionsInChain(worldAccess, neighbors.getLeftNeighbor().pos()).size() : 0;
+                int j = neighbors.getRightNeighbor().method_74144() ? this.getPositionsInChain(worldAccess, neighbors.getRightNeighbor().pos()).size() : 0;
                 int k = 1;
                 if (this.canAddChainLength(i, k)) {
                     sideChainPart = sideChainPart.connectToLeft();
@@ -74,7 +74,7 @@ public interface SideChaining {
                     neighbors.getRightNeighbor().connectToLeft();
                 }
 
-                this.setSideChainPart(world, pos, sideChainPart);
+                this.setSideChainPart(worldAccess, pos, sideChainPart);
             }
         }
     }
@@ -102,6 +102,11 @@ public interface SideChaining {
 
     record EmptyNeighbor(BlockPos pos) implements SideChaining.Neighbor {
         @Override
+        public boolean method_74144() {
+            return false;
+        }
+
+        @Override
         public boolean isNotCenter() {
             return true;
         }
@@ -114,6 +119,8 @@ public interface SideChaining {
 
     sealed interface Neighbor permits SideChaining.EmptyNeighbor, SideChaining.SideChainNeighbor {
         BlockPos pos();
+
+        boolean method_74144();
 
         boolean isNotCenter();
 
@@ -165,6 +172,11 @@ public interface SideChaining {
     }
 
     record SideChainNeighbor(WorldAccess level, SideChaining block, BlockPos pos, SideChainPart part) implements SideChaining.Neighbor {
+        @Override
+        public boolean method_74144() {
+            return true;
+        }
+
         @Override
         public boolean isNotCenter() {
             return this.part.isNotCenter();

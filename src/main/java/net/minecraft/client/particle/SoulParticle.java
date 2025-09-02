@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class SoulParticle extends AbstractSlowingParticle {
@@ -11,10 +12,10 @@ public class SoulParticle extends AbstractSlowingParticle {
     protected boolean sculk;
 
     SoulParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, velocityX, velocityY, velocityZ);
+        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.method_74304());
         this.spriteProvider = spriteProvider;
         this.scale(1.5F);
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
     }
 
     @Override
@@ -23,14 +24,14 @@ public class SoulParticle extends AbstractSlowingParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.TRANSLUCENT;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.setSpriteForAge(this.spriteProvider);
+        this.method_74306(this.spriteProvider);
     }
 
     @Environment(EnvType.CLIENT)
@@ -42,10 +43,10 @@ public class SoulParticle extends AbstractSlowingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SoulParticle soulParticle = new SoulParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            soulParticle.setAlpha(1.0F);
+            soulParticle.method_74308(1.0F);
             return soulParticle;
         }
     }
@@ -59,10 +60,10 @@ public class SoulParticle extends AbstractSlowingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SoulParticle soulParticle = new SoulParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            soulParticle.setAlpha(1.0F);
+            soulParticle.method_74308(1.0F);
             soulParticle.sculk = true;
             return soulParticle;
         }

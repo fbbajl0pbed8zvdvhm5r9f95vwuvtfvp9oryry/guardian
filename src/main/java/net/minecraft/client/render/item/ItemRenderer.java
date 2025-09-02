@@ -1,28 +1,21 @@
 package net.minecraft.client.render.item;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayVertexConsumer;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumers;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MatrixUtil;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer {
@@ -32,12 +25,6 @@ public class ItemRenderer {
     public static final float field_60155 = 0.75F;
     public static final float field_60156 = 0.0078125F;
     public static final int NO_TINT = -1;
-    private final ItemModelManager itemModelManager;
-    private final ItemRenderState itemRenderState = new ItemRenderState();
-
-    public ItemRenderer(ItemModelManager itemModelManager) {
-        this.itemModelManager = itemModelManager;
-    }
 
     public static void renderItem(
         ItemDisplayContext displayContext,
@@ -129,30 +116,6 @@ public class ItemRenderer {
 
             vertexConsumer.quad(entry, bakedQuad, g, h, j, f, light, overlay);
         }
-    }
-
-    public Box getBox(ItemStack stack, ItemDisplayContext displayContext, @Nullable World world, @Nullable HeldItemContext heldContext, int seed) {
-        this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, heldContext, seed);
-        return this.itemRenderState.getModelBoundingBox();
-    }
-
-    public void renderAbove(
-        @Nullable HeldItemContext itemContext,
-        ItemStack stack,
-        ItemDisplayContext displayContext,
-        MatrixStack matrices,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        @Nullable World world,
-        int light,
-        int overlay,
-        int outline
-    ) {
-        ItemRenderState itemRenderState = new ItemRenderState();
-        this.itemModelManager.clearAndUpdate(itemRenderState, stack, displayContext, world, itemContext, outline);
-        Box box = itemRenderState.getModelBoundingBox();
-        double d = -box.minY;
-        matrices.translate(0.0, d, 0.0);
-        itemRenderState.render(matrices, orderedRenderCommandQueue, light, overlay, 0);
     }
 }
 

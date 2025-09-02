@@ -25,6 +25,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -86,7 +87,6 @@ import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelStorage;
 import org.apache.commons.lang3.mutable.MutableObject;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -342,21 +342,17 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.tabNavigation.trySwitchTabsWithKey(keyCode)) {
+    public boolean keyPressed(class_11908 record) {
+        if (this.tabNavigation.keyPressed(record)) {
             return true;
-        }
-
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+        } else if (super.keyPressed(record)) {
             return true;
-        }
-
-        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
+        } else if (record.method_74230()) {
+            this.createLevel();
+            return true;
+        } else {
             return false;
         }
-
-        this.createLevel();
-        return true;
     }
 
     @Override

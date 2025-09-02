@@ -6,6 +6,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11907;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -201,7 +202,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(class_11907 lvt1) {
             BeaconScreen.this.client.player.closeHandledScreen();
         }
 
@@ -217,7 +218,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(class_11907 lvt1) {
             BeaconScreen.this.client
                 .getNetworkHandler()
                 .sendPacket(
@@ -257,7 +258,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(class_11907 lvt1) {
             if (!this.isDisabled()) {
                 if (this.primary) {
                     BeaconScreen.this.primaryEffect = this.effect;

@@ -119,36 +119,41 @@ public class LightmapTextureManager implements AutoCloseable {
             ClientWorld clientWorld = this.client.world;
             if (clientWorld != null) {
                 float f = clientWorld.getSkyBrightness(1.0F);
-                float g;
+                float h;
                 Vector3f vector3f;
                 if (clientWorld.getDimensionEffects().hasAlternateSkyColor()) {
                     vector3f = new Vector3f(0.99F, 1.12F, 1.0F);
                     EndLightFlashManager endLightFlashManager = clientWorld.getEndLightFlashManager();
                     if (endLightFlashManager != null && !this.client.options.getHideLightningFlashes().getValue()) {
-                        g = endLightFlashManager.getSkyFactor(tickProgress);
+                        float g = endLightFlashManager.getSkyFactor(tickProgress);
+                        if (this.client.inGameHud.getBossBarHud().shouldThickenFog()) {
+                            h = g / 3.0F;
+                        } else {
+                            h = g;
+                        }
                     } else {
-                        g = 0.0F;
+                        h = 0.0F;
                     }
                 } else {
                     vector3f = new Vector3f(1.0F, 1.0F, 1.0F);
                     if (clientWorld.getLightningTicksLeft() > 0) {
-                        g = 1.0F;
+                        h = 1.0F;
                     } else {
-                        g = f * 0.95F + 0.05F;
+                        h = f * 0.95F + 0.05F;
                     }
                 }
 
-                float k = this.client.options.getDarknessEffectScale().getValue().floatValue();
-                float l = this.client.player.getEffectFadeFactor(StatusEffects.DARKNESS, tickProgress) * k;
-                float m = this.getDarkness(this.client.player, l, tickProgress) * k;
-                float n = this.client.player.getUnderwaterVisibility();
-                float o;
+                float m = this.client.options.getDarknessEffectScale().getValue().floatValue();
+                float n = this.client.player.getEffectFadeFactor(StatusEffects.DARKNESS, tickProgress) * m;
+                float o = this.getDarkness(this.client.player, n, tickProgress) * m;
+                float p = this.client.player.getUnderwaterVisibility();
+                float q;
                 if (this.client.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-                    o = GameRenderer.getNightVisionStrength(this.client.player, tickProgress);
-                } else if (n > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
-                    o = n;
+                    q = GameRenderer.getNightVisionStrength(this.client.player, tickProgress);
+                } else if (p > 0.0F && this.client.player.hasStatusEffect(StatusEffects.CONDUIT_POWER)) {
+                    q = p;
                 } else {
-                    o = 0.0F;
+                    q = 0.0F;
                 }
 
                 Vector3f vector3f3;
@@ -158,20 +163,20 @@ public class LightmapTextureManager implements AutoCloseable {
                     vector3f3 = new Vector3f(f, f, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
                 }
 
-                float r = this.flickerIntensity + 1.5F;
-                float s = clientWorld.getDimension().ambientLight();
-                float t = this.client.options.getGamma().getValue().floatValue();
+                float t = this.flickerIntensity + 1.5F;
+                float u = clientWorld.getDimension().ambientLight();
+                float v = this.client.options.getGamma().getValue().floatValue();
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.buffer.getBlocking(), false, true)) {
                     Std140Builder.intoBuffer(mappedView.data())
-                        .putFloat(s)
-                        .putFloat(g)
-                        .putFloat(r)
+                        .putFloat(u)
+                        .putFloat(h)
+                        .putFloat(t)
+                        .putFloat(q)
                         .putFloat(o)
-                        .putFloat(m)
                         .putFloat(this.renderer.getSkyDarkness(tickProgress))
-                        .putFloat(Math.max(0.0F, t - l))
+                        .putFloat(Math.max(0.0F, v - n))
                         .putVec3(vector3f3)
                         .putVec3(vector3f);
                 }

@@ -5,16 +5,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class TrialSpawnerDetectionParticle extends SpriteBillboardParticle {
+public class TrialSpawnerDetectionParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
     private static final int field_47460 = 8;
 
     protected TrialSpawnerDetectionParticle(
         ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, float scale, SpriteProvider spriteProvider
     ) {
-        super(world, x, y, z, 0.0, 0.0, 0.0);
+        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.method_74304());
         this.spriteProvider = spriteProvider;
         this.velocityMultiplier = 0.96F;
         this.gravityStrength = -0.1F;
@@ -28,13 +29,13 @@ public class TrialSpawnerDetectionParticle extends SpriteBillboardParticle {
         this.scale *= 0.75F * scale;
         this.maxAge = (int)(8.0F / MathHelper.nextBetween(this.random, 0.5F, 1.0F) * scale);
         this.maxAge = Math.max(this.maxAge, 1);
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
         this.collidesWithWorld = true;
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -50,7 +51,7 @@ public class TrialSpawnerDetectionParticle extends SpriteBillboardParticle {
     @Override
     public void tick() {
         super.tick();
-        this.setSpriteForAge(this.spriteProvider);
+        this.method_74306(this.spriteProvider);
     }
 
     @Override
@@ -67,7 +68,7 @@ public class TrialSpawnerDetectionParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new TrialSpawnerDetectionParticle(clientWorld, d, e, f, g, h, i, 1.5F, this.spriteProvider);
         }

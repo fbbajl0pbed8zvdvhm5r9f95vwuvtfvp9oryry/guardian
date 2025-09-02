@@ -11,7 +11,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestTypes;
 
@@ -26,25 +25,23 @@ public class CatSpawner implements SpecialSpawner {
     private int cooldown;
 
     @Override
-    public void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
-        if (spawnAnimals && world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
-            this.cooldown--;
-            if (this.cooldown <= 0) {
-                this.cooldown = 1200;
-                PlayerEntity playerEntity = world.getRandomAlivePlayer();
-                if (playerEntity != null) {
-                    Random random = world.random;
-                    int i = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-                    int j = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-                    BlockPos blockPos = playerEntity.getBlockPos().add(i, 0, j);
-                    int k = 10;
-                    if (world.isRegionLoaded(blockPos.getX() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getZ() + 10)) {
-                        if (SpawnRestriction.isSpawnPosAllowed(EntityType.CAT, world, blockPos)) {
-                            if (world.isNearOccupiedPointOfInterest(blockPos, 2)) {
-                                this.spawnInHouse(world, blockPos);
-                            } else if (world.getStructureAccessor().getStructureContaining(blockPos, StructureTags.CATS_SPAWN_IN).hasChildren()) {
-                                this.spawnInStructure(world, blockPos);
-                            }
+    public void spawn(ServerWorld world, boolean spawnMonsters) {
+        this.cooldown--;
+        if (this.cooldown <= 0) {
+            this.cooldown = 1200;
+            PlayerEntity playerEntity = world.getRandomAlivePlayer();
+            if (playerEntity != null) {
+                Random random = world.random;
+                int i = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+                int j = (8 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+                BlockPos blockPos = playerEntity.getBlockPos().add(i, 0, j);
+                int k = 10;
+                if (world.isRegionLoaded(blockPos.getX() - 10, blockPos.getZ() - 10, blockPos.getX() + 10, blockPos.getZ() + 10)) {
+                    if (SpawnRestriction.isSpawnPosAllowed(EntityType.CAT, world, blockPos)) {
+                        if (world.isNearOccupiedPointOfInterest(blockPos, 2)) {
+                            this.spawnInHouse(world, blockPos);
+                        } else if (world.getStructureAccessor().getStructureContaining(blockPos, StructureTags.CATS_SPAWN_IN).hasChildren()) {
+                            this.spawnInStructure(world, blockPos);
                         }
                     }
                 }

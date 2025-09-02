@@ -271,7 +271,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         if (entity instanceof PlayerEntity || entity.hasCustomName()) {
             String string = Formatting.strip(entity.getName().getString());
             if ("Dinnerbone".equals(string) || "Grumm".equals(string)) {
-                return !(entity instanceof PlayerEntity playerEntity && !playerEntity.isPartVisible(PlayerModelPart.CAPE));
+                return !(entity instanceof PlayerEntity playerEntity && !playerEntity.method_74091(PlayerModelPart.CAPE));
             }
         }
 

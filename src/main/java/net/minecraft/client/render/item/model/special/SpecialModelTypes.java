@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.WoodType;
@@ -155,14 +156,43 @@ public class SpecialModelTypes {
         .put(Blocks.CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.NORMAL_ID))
         .put(Blocks.TRAPPED_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.TRAPPED_ID))
         .put(Blocks.ENDER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.ENDER_ID))
-        .put(Blocks.COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.UNAFFECTED))
-        .put(Blocks.EXPOSED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.EXPOSED))
-        .put(Blocks.WEATHERED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.WEATHERED))
-        .put(Blocks.OXIDIZED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.OXIDIZED))
-        .put(Blocks.WAXED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.UNAFFECTED))
-        .put(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.EXPOSED))
-        .put(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.WEATHERED))
-        .put(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.OXIDIZED))
+        .put(Blocks.COPPER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.COPPER_ID))
+        .put(Blocks.EXPOSED_COPPER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.EXPOSED_COPPER_ID))
+        .put(Blocks.WEATHERED_COPPER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.WEATHERED_COPPER_ID))
+        .put(Blocks.OXIDIZED_COPPER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.OXIDIZED_COPPER_ID))
+        .put(Blocks.WAXED_COPPER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.COPPER_ID))
+        .put(Blocks.WAXED_EXPOSED_COPPER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.EXPOSED_COPPER_ID))
+        .put(Blocks.WAXED_WEATHERED_COPPER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.WEATHERED_COPPER_ID))
+        .put(Blocks.WAXED_OXIDIZED_COPPER_CHEST, new ChestModelRenderer.Unbaked(ChestModelRenderer.OXIDIZED_COPPER_ID))
+        .put(Blocks.COPPER_GOLEM_STATUE, new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.UNAFFECTED, CopperGolemStatueBlock.Pose.STANDING))
+        .put(
+            Blocks.EXPOSED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.EXPOSED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WEATHERED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.WEATHERED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.OXIDIZED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.OXIDIZED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WAXED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.UNAFFECTED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.EXPOSED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.WEATHERED, CopperGolemStatueBlock.Pose.STANDING)
+        )
+        .put(
+            Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE,
+            new CopperGolemStatueModelRenderer.Unbaked(Oxidizable.OxidationLevel.OXIDIZED, CopperGolemStatueBlock.Pose.STANDING)
+        )
         .put(Blocks.DECORATED_POT, new DecoratedPotModelRenderer.Unbaked())
         .build();
     private static final ChestModelRenderer.Unbaked CHRISTMAS_CHEST = new ChestModelRenderer.Unbaked(ChestModelRenderer.CHRISTMAS_ID);

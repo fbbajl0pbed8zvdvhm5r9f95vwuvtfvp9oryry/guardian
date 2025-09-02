@@ -17,9 +17,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.class_11897;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -50,7 +50,6 @@ import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.gen.carver.CarvingMask;
 import net.minecraft.world.gen.chunk.BlendingData;
@@ -63,7 +62,7 @@ import net.minecraft.world.tick.Tick;
 import org.slf4j.Logger;
 
 public record SerializedChunk(
-    Registry<Biome> biomeRegistry,
+    class_11897 containerFactory,
     ChunkPos chunkPos,
     int minSectionY,
     long lastUpdateTime,
@@ -82,9 +81,6 @@ public record SerializedChunk(
     List<NbtCompound> blockEntities,
     NbtCompound structureData
 ) {
-    private static final Codec<PalettedContainer<BlockState>> CODEC = PalettedContainer.createPalettedContainerCodec(
-        Block.STATE_IDS, BlockState.CODEC, PalettedContainer.PaletteProvider.BLOCK_STATE, Blocks.AIR.getDefaultState()
-    );
     private static final Codec<List<Tick<Block>>> BLOCK_TICKS_CODEC = Tick.createCodec(Registries.BLOCK.getCodec()).listOf();
     private static final Codec<List<Tick<Fluid>>> FLUID_TICKS_CODEC = Tick.createCodec(Registries.FLUID.getCodec()).listOf();
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -100,7 +96,7 @@ public record SerializedChunk(
     public static final String SKY_LIGHT_KEY = "SkyLight";
 
     @Nullable
-    public static SerializedChunk fromNbt(HeightLimitView world, DynamicRegistryManager registryManager, NbtCompound nbt) {
+    public static SerializedChunk fromNbt(HeightLimitView world, class_11897 record, NbtCompound nbt) {
         if (nbt.getString("Status").isEmpty()) {
             return null;
         }
@@ -142,8 +138,8 @@ public record SerializedChunk(
         NbtCompound nbtCompound = nbt.getCompoundOrEmpty("structures");
         NbtList nbtList3 = nbt.getListOrEmpty("sections");
         List<SerializedChunk.SectionData> list5 = new ArrayList<>(nbtList3.size());
-        Registry<Biome> registry = registryManager.getOrThrow(RegistryKeys.BIOME);
-        Codec<ReadableContainer<RegistryEntry<Biome>>> codec = createCodec(registry);
+        Codec<ReadableContainer<RegistryEntry<Biome>>> codec = record.biomeContainerCodec();
+        Codec<PalettedContainer<BlockState>> codec2 = record.blockStatesContainerCodec();
 
         for (int k = 0; k < nbtList3.size(); k++) {
             Optional<NbtCompound> optional = nbtList3.getCompound(k);
@@ -154,22 +150,18 @@ public record SerializedChunk(
                 if (n >= world.getBottomSectionCoord() && n <= world.getTopSectionCoord()) {
                     PalettedContainer<BlockState> palettedContainer = nbtCompound2.getCompound("block_states")
                         .map(
-                            blockStates -> CODEC.parse(NbtOps.INSTANCE, blockStates)
+                            nbtCompoundx -> codec2.parse(NbtOps.INSTANCE, nbtCompoundx)
                                 .promotePartial(error -> logRecoverableError(chunkPos, n, error))
                                 .getOrThrow(SerializedChunk.ChunkLoadingException::new)
                         )
-                        .orElseGet(() -> new PalettedContainer<>(Block.STATE_IDS, Blocks.AIR.getDefaultState(), PalettedContainer.PaletteProvider.BLOCK_STATE));
+                        .orElseGet(record::method_74158);
                     ReadableContainer<RegistryEntry<Biome>> readableContainer = nbtCompound2.getCompound("biomes")
                         .map(
                             biomes -> codec.parse(NbtOps.INSTANCE, biomes)
                                 .promotePartial(error -> logRecoverableError(chunkPos, n, error))
                                 .getOrThrow(SerializedChunk.ChunkLoadingException::new)
                         )
-                        .orElseGet(
-                            () -> new PalettedContainer<>(
-                                registry.getIndexedEntries(), registry.getOrThrow(BiomeKeys.PLAINS), PalettedContainer.PaletteProvider.BIOME
-                            )
-                        );
+                        .orElseGet(record::method_74160);
                     chunkSection = new ChunkSection(palettedContainer, readableContainer);
                 } else {
                     chunkSection = null;
@@ -182,7 +174,7 @@ public record SerializedChunk(
         }
 
         return new SerializedChunk(
-            registry,
+            record,
             chunkPos,
             world.getBottomSectionCoord(),
             l,
@@ -214,7 +206,7 @@ public record SerializedChunk(
         boolean bl = world.getDimension().hasSkyLight();
         ChunkManager chunkManager = world.getChunkManager();
         LightingProvider lightingProvider = chunkManager.getLightingProvider();
-        Registry<Biome> registry = world.getRegistryManager().getOrThrow(RegistryKeys.BIOME);
+        class_11897 record = world.method_74142();
         boolean bl2 = false;
 
         for (SerializedChunk.SectionData sectionData : this.sectionData) {
@@ -268,7 +260,7 @@ public record SerializedChunk(
                 simpleTickScheduler,
                 simpleTickScheduler2,
                 world,
-                registry,
+                record,
                 BlendingData.fromSerialized(this.blendingData)
             );
             chunk = protoChunk;
@@ -326,15 +318,6 @@ public record SerializedChunk(
 
     private static void logRecoverableError(ChunkPos chunkPos, int y, String message) {
         LOGGER.error("Recoverable errors when loading section [{}, {}, {}]: {}", chunkPos.x, y, chunkPos.z, message);
-    }
-
-    private static Codec<ReadableContainer<RegistryEntry<Biome>>> createCodec(Registry<Biome> biomeRegistry) {
-        return PalettedContainer.createReadableContainerCodec(
-            biomeRegistry.getIndexedEntries(),
-            biomeRegistry.getEntryCodec(),
-            PalettedContainer.PaletteProvider.BIOME,
-            biomeRegistry.getOrThrow(BiomeKeys.PLAINS)
-        );
     }
 
     public static SerializedChunk fromChunk(ServerWorld world, Chunk chunk) {
@@ -395,7 +378,7 @@ public record SerializedChunk(
             .toArray(ShortList[]::new);
         NbtCompound nbtCompound2 = writeStructures(StructureContext.from(world), chunkPos, chunk.getStructureStarts(), chunk.getStructureReferences());
         return new SerializedChunk(
-            world.getRegistryManager().getOrThrow(RegistryKeys.BIOME),
+            world.method_74142(),
             chunkPos,
             chunk.getBottomSectionCoord(),
             world.getTime(),
@@ -431,14 +414,15 @@ public record SerializedChunk(
         }
 
         NbtList nbtList = new NbtList();
-        Codec<ReadableContainer<RegistryEntry<Biome>>> codec = createCodec(this.biomeRegistry);
+        Codec<PalettedContainer<BlockState>> codec = this.containerFactory.blockStatesContainerCodec();
+        Codec<ReadableContainer<RegistryEntry<Biome>>> codec2 = this.containerFactory.biomeContainerCodec();
 
         for (SerializedChunk.SectionData sectionData : this.sectionData) {
             NbtCompound nbtCompound2 = new NbtCompound();
             ChunkSection chunkSection = sectionData.chunkSection;
             if (chunkSection != null) {
-                nbtCompound2.put("block_states", CODEC, chunkSection.getBlockStateContainer());
-                nbtCompound2.put("biomes", codec, chunkSection.getBiomeContainer());
+                nbtCompound2.put("block_states", codec, chunkSection.getBlockStateContainer());
+                nbtCompound2.put("biomes", codec2, chunkSection.getBiomeContainer());
             }
 
             if (sectionData.blockLight != null) {

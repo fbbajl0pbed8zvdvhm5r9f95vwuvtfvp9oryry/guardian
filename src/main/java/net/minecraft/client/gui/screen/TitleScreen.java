@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.LogoDrawer;
@@ -316,10 +317,8 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        return super.mouseClicked(mouseX, mouseY, button, doubleClick)
-            ? true
-            : this.isRealmsNotificationsGuiDisplayed() && this.realmsNotificationGui.mouseClicked(mouseX, mouseY, button, doubleClick);
+    public boolean mouseClicked(class_11909 record, boolean bl) {
+        return super.mouseClicked(record, bl) ? true : this.isRealmsNotificationsGuiDisplayed() && this.realmsNotificationGui.mouseClicked(record, bl);
     }
 
     @Override

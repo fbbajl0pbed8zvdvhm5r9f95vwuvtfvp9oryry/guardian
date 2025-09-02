@@ -1,6 +1,7 @@
 package net.minecraft.world.level;
 
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.server.MinecraftServer;
@@ -72,9 +73,11 @@ public interface ServerWorldProperties extends MutableWorldProperties {
 
     GameMode getGameMode();
 
-    void setWorldBorder(WorldBorder.Properties worldBorder);
+    @Deprecated
+    Optional<WorldBorder.Properties> getWorldBorder();
 
-    WorldBorder.Properties getWorldBorder();
+    @Deprecated
+    void setWorldBorder(Optional<WorldBorder.Properties> optional);
 
     boolean isInitialized();
 

@@ -2,12 +2,13 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.text.Text;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class SleepingChatScreen extends ChatScreen {
@@ -41,28 +42,26 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        return !this.client.getChatRestriction().allowsChat(this.client.isInSingleplayer()) ? true : super.charTyped(chr, modifiers);
+    public boolean charTyped(class_11905 record) {
+        return !this.client.getChatRestriction().allowsChat(this.client.isInSingleplayer()) ? true : super.charTyped(record);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(class_11908 record) {
+        if (record.method_74231()) {
             this.stopSleeping();
         }
 
         if (!this.client.getChatRestriction().allowsChat(this.client.isInSingleplayer())) {
             return true;
+        } else if (record.method_74230()) {
+            this.sendMessage(this.chatField.getText(), true);
+            this.chatField.setText("");
+            this.client.inGameHud.getChatHud().resetScroll();
+            return true;
+        } else {
+            return super.keyPressed(record);
         }
-
-        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
-
-        this.sendMessage(this.chatField.getText(), true);
-        this.chatField.setText("");
-        this.client.inGameHud.getChatHud().resetScroll();
-        return true;
     }
 
     private void stopSleeping() {

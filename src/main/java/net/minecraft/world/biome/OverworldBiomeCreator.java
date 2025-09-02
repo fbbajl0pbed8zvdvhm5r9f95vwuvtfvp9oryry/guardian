@@ -298,7 +298,7 @@ public class OverworldBiomeCreator {
         DefaultBiomeFeatures.addDefaultOres(lookupBackedBuilder);
         DefaultBiomeFeatures.addDefaultDisks(lookupBackedBuilder);
         DefaultBiomeFeatures.addMushroomFieldsFeatures(lookupBackedBuilder);
-        DefaultBiomeFeatures.addDefaultVegetation(lookupBackedBuilder, true);
+        DefaultBiomeFeatures.method_74442(lookupBackedBuilder);
         return createBiome(true, 0.9F, 1.0F, builder, lookupBackedBuilder, DEFAULT_MUSIC);
     }
 

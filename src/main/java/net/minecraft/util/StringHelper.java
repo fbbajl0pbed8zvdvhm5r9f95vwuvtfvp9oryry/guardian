@@ -102,8 +102,8 @@ public class StringHelper {
      * 
      * <p>Characters are valid if they are not an ASCII control code or {@code §}.
      */
-    public static boolean isValidChar(char c) {
-        return c != 167 && c >= ' ' && c != 127;
+    public static boolean isValidChar(int i) {
+        return i != 167 && i >= 32 && i != 127;
     }
 
     public static boolean isValidPlayerName(String name) {

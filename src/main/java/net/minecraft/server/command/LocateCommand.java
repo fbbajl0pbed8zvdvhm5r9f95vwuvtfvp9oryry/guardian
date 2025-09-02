@@ -25,6 +25,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.poi.PointOfInterestStorage;
@@ -106,8 +107,8 @@ public class LocateCommand {
         Registry<Structure> registry = source.getWorld().getRegistryManager().getOrThrow(RegistryKeys.STRUCTURE);
         RegistryEntryList<Structure> registryEntryList = (RegistryEntryList<Structure>)getStructureListForPredicate(predicate, registry)
             .orElseThrow(() -> STRUCTURE_INVALID_EXCEPTION.create(predicate.asString()));
-        BlockPos blockPos = BlockPos.ofFloored(source.getPosition());
         ServerWorld serverWorld = source.getWorld();
+        BlockPos blockPos = method_74071(serverWorld, source.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
         Pair<BlockPos, RegistryEntry<Structure>> pair = serverWorld.getChunkManager()
             .getChunkGenerator()
@@ -121,9 +122,10 @@ public class LocateCommand {
     }
 
     private static int executeLocateBiome(ServerCommandSource source, RegistryEntryPredicateArgumentType.EntryPredicate<Biome> predicate) throws CommandSyntaxException {
-        BlockPos blockPos = BlockPos.ofFloored(source.getPosition());
+        ServerWorld serverWorld = source.getWorld();
+        BlockPos blockPos = method_74071(serverWorld, source.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
-        Pair<BlockPos, RegistryEntry<Biome>> pair = source.getWorld().locateBiome(predicate, blockPos, 6400, 32, 64);
+        Pair<BlockPos, RegistryEntry<Biome>> pair = serverWorld.locateBiome(predicate, blockPos, 6400, 32, 64);
         stopwatch.stop();
         if (pair == null) {
             throw BIOME_NOT_FOUND_EXCEPTION.create(predicate.asString());
@@ -133,8 +135,8 @@ public class LocateCommand {
     }
 
     private static int executeLocatePoi(ServerCommandSource source, RegistryEntryPredicateArgumentType.EntryPredicate<PointOfInterestType> predicate) throws CommandSyntaxException {
-        BlockPos blockPos = BlockPos.ofFloored(source.getPosition());
         ServerWorld serverWorld = source.getWorld();
+        BlockPos blockPos = method_74071(serverWorld, source.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
         Optional<Pair<RegistryEntry<PointOfInterestType>, BlockPos>> optional = serverWorld.getPointOfInterestStorage()
             .getNearestTypeAndPosition(predicate, blockPos, 256, PointOfInterestStorage.OccupationStatus.ANY);
@@ -201,6 +203,11 @@ public class LocateCommand {
         int i = x2 - x1;
         int j = y2 - y1;
         return MathHelper.sqrt(i * i + j * j);
+    }
+
+    private static BlockPos method_74071(ServerWorld serverWorld, Vec3d vec3d) {
+        double d = MathHelper.clamp(vec3d.getY(), serverWorld.getBottomY(), serverWorld.getTopYInclusive());
+        return BlockPos.ofFloored(vec3d.getX(), d, vec3d.getZ());
     }
 }
 

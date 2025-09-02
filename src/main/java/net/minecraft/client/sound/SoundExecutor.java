@@ -34,6 +34,13 @@ public class SoundExecutor extends ThreadExecutor<Runnable> {
     }
 
     @Override
+    public void send(Runnable runnable) {
+        if (!this.stopped) {
+            super.send(runnable);
+        }
+    }
+
+    @Override
     protected boolean canExecute(Runnable task) {
         return !this.stopped;
     }
@@ -56,6 +63,7 @@ public class SoundExecutor extends ThreadExecutor<Runnable> {
 
     public void restart() {
         this.stopped = true;
+        this.cancelTasks();
         this.thread.interrupt();
 
         try {
@@ -63,8 +71,9 @@ public class SoundExecutor extends ThreadExecutor<Runnable> {
         } catch (InterruptedException interruptedException) {
             Thread.currentThread().interrupt();
         }
+    }
 
-        this.cancelTasks();
+    public void method_74408() {
         this.stopped = false;
         this.thread = this.createThread();
     }

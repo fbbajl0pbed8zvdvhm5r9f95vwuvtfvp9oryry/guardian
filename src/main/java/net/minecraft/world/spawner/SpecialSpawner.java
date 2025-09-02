@@ -22,8 +22,7 @@ public interface SpecialSpawner {
      * @return the number of entities spawned
      * 
      * @param spawnMonsters whether monsters should be spawned
-     * @param spawnAnimals whether animals should be spawned
      */
-    void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals);
+    void spawn(ServerWorld world, boolean spawnMonsters);
 }
 

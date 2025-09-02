@@ -1,10 +1,11 @@
 package net.minecraft.client.render.entity;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11890;
+import net.minecraft.class_11901;
+import net.minecraft.class_11902;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -24,23 +25,12 @@ import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.passive.ParrotEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.consume.UseAction;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.scoreboard.ReadableScoreboardScore;
-import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.scoreboard.ScoreboardDisplaySlot;
-import net.minecraft.scoreboard.ScoreboardObjective;
-import net.minecraft.scoreboard.number.StyledNumberFormat;
-import net.minecraft.screen.ScreenTexts;
-import net.minecraft.text.Text;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -49,7 +39,8 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPlayerEntity, PlayerEntityRenderState, PlayerEntityModel> {
+public class PlayerEntityRenderer<AvatarlikeEntity extends class_11890 & class_11901>
+    extends LivingEntityRenderer<AvatarlikeEntity, PlayerEntityRenderState, PlayerEntityModel> {
     public PlayerEntityRenderer(EntityRendererFactory.Context ctx, boolean slim) {
         super(ctx, new PlayerEntityModel(ctx.getPart(slim ? EntityModelLayers.PLAYER_SLIM : EntityModelLayers.PLAYER), slim), 0.5F);
         this.addFeature(
@@ -83,28 +74,28 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         return playerEntityRenderState.isInSneakingPose ? vec3d.add(0.0, playerEntityRenderState.baseScale * -2.0F / 16.0, 0.0) : vec3d;
     }
 
-    private static BipedEntityModel.ArmPose getArmPose(AbstractClientPlayerEntity player, Arm arm) {
-        ItemStack itemStack = player.getStackInHand(Hand.MAIN_HAND);
-        ItemStack itemStack2 = player.getStackInHand(Hand.OFF_HAND);
-        BipedEntityModel.ArmPose armPose = getArmPose(player, itemStack, Hand.MAIN_HAND);
-        BipedEntityModel.ArmPose armPose2 = getArmPose(player, itemStack2, Hand.OFF_HAND);
+    private static BipedEntityModel.ArmPose getArmPose(class_11890 livingEntity, Arm arm) {
+        ItemStack itemStack = livingEntity.getStackInHand(Hand.MAIN_HAND);
+        ItemStack itemStack2 = livingEntity.getStackInHand(Hand.OFF_HAND);
+        BipedEntityModel.ArmPose armPose = getArmPose(livingEntity, itemStack, Hand.MAIN_HAND);
+        BipedEntityModel.ArmPose armPose2 = getArmPose(livingEntity, itemStack2, Hand.OFF_HAND);
         if (armPose.isTwoHanded()) {
             armPose2 = itemStack2.isEmpty() ? BipedEntityModel.ArmPose.EMPTY : BipedEntityModel.ArmPose.ITEM;
         }
 
-        return player.getMainArm() == arm ? armPose : armPose2;
+        return livingEntity.getMainArm() == arm ? armPose : armPose2;
     }
 
-    private static BipedEntityModel.ArmPose getArmPose(PlayerEntity player, ItemStack stack, Hand hand) {
+    private static BipedEntityModel.ArmPose getArmPose(class_11890 livingEntity, ItemStack stack, Hand hand) {
         if (stack.isEmpty()) {
             return BipedEntityModel.ArmPose.EMPTY;
         }
 
-        if (!player.handSwinging && stack.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(stack)) {
+        if (!livingEntity.handSwinging && stack.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(stack)) {
             return BipedEntityModel.ArmPose.CROSSBOW_HOLD;
         }
 
-        if (player.getActiveHand() == hand && player.getItemUseTimeLeft() > 0) {
+        if (livingEntity.getActiveHand() == hand && livingEntity.getItemUseTimeLeft() > 0) {
             UseAction useAction = stack.getUseAction();
             if (useAction == UseAction.BLOCK) {
                 return BipedEntityModel.ArmPose.BLOCK;
@@ -181,95 +172,76 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
         return new PlayerEntityRenderState();
     }
 
-    public void updateRenderState(AbstractClientPlayerEntity abstractClientPlayerEntity, PlayerEntityRenderState playerEntityRenderState, float f) {
-        super.updateRenderState(abstractClientPlayerEntity, playerEntityRenderState, f);
-        BipedEntityRenderer.updateBipedRenderState(abstractClientPlayerEntity, playerEntityRenderState, f, this.itemModelResolver);
-        playerEntityRenderState.leftArmPose = getArmPose(abstractClientPlayerEntity, Arm.LEFT);
-        playerEntityRenderState.rightArmPose = getArmPose(abstractClientPlayerEntity, Arm.RIGHT);
-        playerEntityRenderState.skinTextures = abstractClientPlayerEntity.getSkinTextures();
-        playerEntityRenderState.stuckArrowCount = abstractClientPlayerEntity.getStuckArrowCount();
-        playerEntityRenderState.stingerCount = abstractClientPlayerEntity.getStingerCount();
-        playerEntityRenderState.spectator = abstractClientPlayerEntity.isSpectator();
-        playerEntityRenderState.hatVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.HAT);
-        playerEntityRenderState.jacketVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.JACKET);
-        playerEntityRenderState.leftPantsLegVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.LEFT_PANTS_LEG);
-        playerEntityRenderState.rightPantsLegVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.RIGHT_PANTS_LEG);
-        playerEntityRenderState.leftSleeveVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.LEFT_SLEEVE);
-        playerEntityRenderState.rightSleeveVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.RIGHT_SLEEVE);
-        playerEntityRenderState.capeVisible = abstractClientPlayerEntity.isPartVisible(PlayerModelPart.CAPE);
-        updateGliding(abstractClientPlayerEntity, playerEntityRenderState, f);
-        updateCape(abstractClientPlayerEntity, playerEntityRenderState, f);
+    public void updateRenderState(AvatarlikeEntity livingEntity, PlayerEntityRenderState playerEntityRenderState, float f) {
+        super.updateRenderState(livingEntity, playerEntityRenderState, f);
+        BipedEntityRenderer.updateBipedRenderState(livingEntity, playerEntityRenderState, f, this.itemModelResolver);
+        playerEntityRenderState.leftArmPose = getArmPose(livingEntity, Arm.LEFT);
+        playerEntityRenderState.rightArmPose = getArmPose(livingEntity, Arm.RIGHT);
+        playerEntityRenderState.skinTextures = livingEntity.getSkinTextures();
+        playerEntityRenderState.stuckArrowCount = livingEntity.getStuckArrowCount();
+        playerEntityRenderState.stingerCount = livingEntity.getStingerCount();
+        playerEntityRenderState.spectator = livingEntity.isSpectator();
+        playerEntityRenderState.hatVisible = livingEntity.method_74091(PlayerModelPart.HAT);
+        playerEntityRenderState.jacketVisible = livingEntity.method_74091(PlayerModelPart.JACKET);
+        playerEntityRenderState.leftPantsLegVisible = livingEntity.method_74091(PlayerModelPart.LEFT_PANTS_LEG);
+        playerEntityRenderState.rightPantsLegVisible = livingEntity.method_74091(PlayerModelPart.RIGHT_PANTS_LEG);
+        playerEntityRenderState.leftSleeveVisible = livingEntity.method_74091(PlayerModelPart.LEFT_SLEEVE);
+        playerEntityRenderState.rightSleeveVisible = livingEntity.method_74091(PlayerModelPart.RIGHT_SLEEVE);
+        playerEntityRenderState.capeVisible = livingEntity.method_74091(PlayerModelPart.CAPE);
+        this.updateGliding(livingEntity, playerEntityRenderState, f);
+        this.updateCape(livingEntity, playerEntityRenderState, f);
         if (playerEntityRenderState.squaredDistanceToCamera < 100.0) {
-            Scoreboard scoreboard = abstractClientPlayerEntity.getScoreboard();
-            ScoreboardObjective scoreboardObjective = scoreboard.getObjectiveForSlot(ScoreboardDisplaySlot.BELOW_NAME);
-            if (scoreboardObjective != null) {
-                ReadableScoreboardScore readableScoreboardScore = scoreboard.getScore(abstractClientPlayerEntity, scoreboardObjective);
-                Text text = ReadableScoreboardScore.getFormattedScore(readableScoreboardScore, scoreboardObjective.getNumberFormatOr(StyledNumberFormat.EMPTY));
-                playerEntityRenderState.playerName = Text.empty().append(text).append(ScreenTexts.SPACE).append(scoreboardObjective.getDisplayName());
-            } else {
-                playerEntityRenderState.playerName = null;
-            }
+            playerEntityRenderState.playerName = livingEntity.method_74193();
         } else {
             playerEntityRenderState.playerName = null;
         }
 
-        playerEntityRenderState.leftShoulderParrotVariant = getShoulderParrotVariant(abstractClientPlayerEntity, true);
-        playerEntityRenderState.rightShoulderParrotVariant = getShoulderParrotVariant(abstractClientPlayerEntity, false);
-        playerEntityRenderState.id = abstractClientPlayerEntity.getId();
-        playerEntityRenderState.name = abstractClientPlayerEntity.getGameProfile().name();
+        playerEntityRenderState.leftShoulderParrotVariant = livingEntity.method_74191(true);
+        playerEntityRenderState.rightShoulderParrotVariant = livingEntity.method_74191(false);
+        playerEntityRenderState.id = livingEntity.getId();
+        playerEntityRenderState.field_62758 = livingEntity.method_74194();
         playerEntityRenderState.spyglassState.clear();
         if (playerEntityRenderState.isUsingItem) {
-            ItemStack itemStack = abstractClientPlayerEntity.getStackInHand(playerEntityRenderState.activeHand);
+            ItemStack itemStack = livingEntity.getStackInHand(playerEntityRenderState.activeHand);
             if (itemStack.isOf(Items.SPYGLASS)) {
-                this.itemModelResolver
-                    .updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ItemDisplayContext.HEAD, abstractClientPlayerEntity);
+                this.itemModelResolver.updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ItemDisplayContext.HEAD, livingEntity);
             }
         }
     }
 
-    private static void updateGliding(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickProgress) {
-        state.glidingTicks = player.getGlidingTicks() + tickProgress;
-        Vec3d vec3d = player.getRotationVec(tickProgress);
-        Vec3d vec3d2 = player.lerpVelocity(tickProgress);
+    private void updateGliding(AvatarlikeEntity livingEntity, PlayerEntityRenderState playerEntityRenderState, float f) {
+        playerEntityRenderState.glidingTicks = livingEntity.getGlidingTicks() + f;
+        Vec3d vec3d = livingEntity.getRotationVec(f);
+        Vec3d vec3d2 = livingEntity.method_74192().method_74195().lerp(livingEntity.getVelocity(), f);
         if (vec3d2.horizontalLengthSquared() > 1.0E-5F && vec3d.horizontalLengthSquared() > 1.0E-5F) {
-            state.applyFlyingRotation = true;
+            playerEntityRenderState.applyFlyingRotation = true;
             double d = vec3d2.getHorizontal().normalize().dotProduct(vec3d.getHorizontal().normalize());
             double e = vec3d2.x * vec3d.z - vec3d2.z * vec3d.x;
-            state.flyingRotation = (float)(Math.signum(e) * Math.acos(Math.min(1.0, Math.abs(d))));
+            playerEntityRenderState.flyingRotation = (float)(Math.signum(e) * Math.acos(Math.min(1.0, Math.abs(d))));
         } else {
-            state.applyFlyingRotation = false;
-            state.flyingRotation = 0.0F;
+            playerEntityRenderState.applyFlyingRotation = false;
+            playerEntityRenderState.flyingRotation = 0.0F;
         }
     }
 
-    private static void updateCape(AbstractClientPlayerEntity player, PlayerEntityRenderState state, float tickProgress) {
-        double d = MathHelper.lerp(tickProgress, player.lastCapeX, player.capeX) - MathHelper.lerp(tickProgress, player.lastX, player.getX());
-        double e = MathHelper.lerp(tickProgress, player.lastCapeY, player.capeY) - MathHelper.lerp(tickProgress, player.lastY, player.getY());
-        double f = MathHelper.lerp(tickProgress, player.lastCapeZ, player.capeZ) - MathHelper.lerp(tickProgress, player.lastZ, player.getZ());
-        float g = MathHelper.lerpAngleDegrees(tickProgress, player.lastBodyYaw, player.bodyYaw);
-        double h = MathHelper.sin(g * (float) (Math.PI / 180.0));
-        double i = -MathHelper.cos(g * (float) (Math.PI / 180.0));
-        state.field_53536 = (float)e * 10.0F;
-        state.field_53536 = MathHelper.clamp(state.field_53536, -6.0F, 32.0F);
-        state.field_53537 = (float)(d * h + f * i) * 100.0F;
-        state.field_53537 = state.field_53537 * (1.0F - state.getGlidingProgress());
-        state.field_53537 = MathHelper.clamp(state.field_53537, 0.0F, 150.0F);
-        state.field_53538 = (float)(d * i - f * h) * 100.0F;
-        state.field_53538 = MathHelper.clamp(state.field_53538, -20.0F, 20.0F);
-        float j = MathHelper.lerp(tickProgress, player.lastStrideDistance, player.strideDistance);
-        float k = MathHelper.lerp(tickProgress, player.lastDistanceMoved, player.distanceMoved);
-        state.field_53536 = state.field_53536 + MathHelper.sin(k * 6.0F) * 32.0F * j;
-    }
-
-    @Nullable
-    private static ParrotEntity.Variant getShoulderParrotVariant(AbstractClientPlayerEntity player, boolean left) {
-        NbtCompound nbtCompound = left ? player.getShoulderEntityLeft() : player.getShoulderEntityRight();
-        if (nbtCompound.isEmpty()) {
-            return null;
-        }
-
-        EntityType<?> entityType = nbtCompound.get("id", EntityType.CODEC).orElse(null);
-        return entityType == EntityType.PARROT ? nbtCompound.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.RED_BLUE) : null;
+    private void updateCape(AvatarlikeEntity livingEntity, PlayerEntityRenderState playerEntityRenderState, float f) {
+        class_11902 lvt4 = livingEntity.method_74192();
+        double d = lvt4.method_74200(f) - MathHelper.lerp(f, livingEntity.lastX, livingEntity.getX());
+        double e = lvt4.method_74201(f) - MathHelper.lerp(f, livingEntity.lastY, livingEntity.getY());
+        double g = lvt4.method_74202(f) - MathHelper.lerp(f, livingEntity.lastZ, livingEntity.getZ());
+        float h = MathHelper.lerpAngleDegrees(f, livingEntity.lastBodyYaw, livingEntity.bodyYaw);
+        double i = MathHelper.sin(h * (float) (Math.PI / 180.0));
+        double j = -MathHelper.cos(h * (float) (Math.PI / 180.0));
+        playerEntityRenderState.field_53536 = (float)e * 10.0F;
+        playerEntityRenderState.field_53536 = MathHelper.clamp(playerEntityRenderState.field_53536, -6.0F, 32.0F);
+        playerEntityRenderState.field_53537 = (float)(d * i + g * j) * 100.0F;
+        playerEntityRenderState.field_53537 = playerEntityRenderState.field_53537 * (1.0F - playerEntityRenderState.getGlidingProgress());
+        playerEntityRenderState.field_53537 = MathHelper.clamp(playerEntityRenderState.field_53537, 0.0F, 150.0F);
+        playerEntityRenderState.field_53538 = (float)(d * j - g * i) * 100.0F;
+        playerEntityRenderState.field_53538 = MathHelper.clamp(playerEntityRenderState.field_53538, -20.0F, 20.0F);
+        float k = lvt4.method_74204(f);
+        float l = lvt4.method_74206(f);
+        playerEntityRenderState.field_53536 = playerEntityRenderState.field_53536 + MathHelper.sin(l * 6.0F) * 32.0F * k;
     }
 
     public void renderRightArm(

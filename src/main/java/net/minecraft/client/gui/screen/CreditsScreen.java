@@ -13,6 +13,7 @@ import java.io.Reader;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -32,7 +33,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.random.Random;
 import org.apache.commons.lang3.StringUtils;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -92,33 +92,33 @@ public class CreditsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_UP) {
+    public boolean keyPressed(class_11908 record) {
+        if (record.method_74234()) {
             this.speedMultiplier = -1;
-        } else if (keyCode == GLFW.GLFW_KEY_LEFT_CONTROL || keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL) {
-            this.pressedCtrlKeys.add(keyCode);
-        } else if (keyCode == GLFW.GLFW_KEY_SPACE) {
+        } else if (record.key() == 341 || record.key() == 345) {
+            this.pressedCtrlKeys.add(record.key());
+        } else if (record.key() == 32) {
             this.spaceKeyPressed = true;
         }
 
         this.speed = this.getSpeed();
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(record);
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_UP) {
+    public boolean keyReleased(class_11908 record) {
+        if (record.method_74234()) {
             this.speedMultiplier = 1;
         }
 
-        if (keyCode == GLFW.GLFW_KEY_SPACE) {
+        if (record.key() == 32) {
             this.spaceKeyPressed = false;
-        } else if (keyCode == GLFW.GLFW_KEY_LEFT_CONTROL || keyCode == GLFW.GLFW_KEY_RIGHT_CONTROL) {
-            this.pressedCtrlKeys.remove(keyCode);
+        } else if (record.key() == 341 || record.key() == 345) {
+            this.pressedCtrlKeys.remove(record.key());
         }
 
         this.speed = this.getSpeed();
-        return super.keyReleased(keyCode, scanCode, modifiers);
+        return super.keyReleased(record);
     }
 
     @Override

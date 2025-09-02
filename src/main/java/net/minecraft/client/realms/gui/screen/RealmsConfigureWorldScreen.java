@@ -8,6 +8,7 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenRect;
@@ -177,8 +178,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.tabNavigation.trySwitchTabsWithKey(keyCode) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(class_11908 record) {
+        return this.tabNavigation.keyPressed(record) ? true : super.keyPressed(record);
     }
 
     @Override

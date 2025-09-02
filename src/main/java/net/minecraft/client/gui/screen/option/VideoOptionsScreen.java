@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.GraphicsWarningScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -143,8 +144,8 @@ public class VideoOptionsScreen extends GameOptionsScreen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        if (super.mouseClicked(mouseX, mouseY, button, doubleClick)) {
+    public boolean mouseClicked(class_11909 record, boolean bl) {
+        if (super.mouseClicked(record, bl)) {
             if (this.warningManager.shouldWarn()) {
                 List<Text> list = Lists.newArrayList(GRAPHICS_WARNING_MESSAGE_TEXT, ScreenTexts.LINE_BREAK);
                 String string = this.warningManager.getRendererWarning();
@@ -170,12 +171,12 @@ public class VideoOptionsScreen extends GameOptionsScreen {
                         new GraphicsWarningScreen(
                             GRAPHICS_WARNING_TITLE_TEXT,
                             list,
-                            ImmutableList.of(new GraphicsWarningScreen.ChoiceButton(GRAPHICS_WARNING_ACCEPT_TEXT, buttonx -> {
+                            ImmutableList.of(new GraphicsWarningScreen.ChoiceButton(GRAPHICS_WARNING_ACCEPT_TEXT, button -> {
                                 this.gameOptions.getGraphicsMode().setValue(GraphicsMode.FABULOUS);
                                 MinecraftClient.getInstance().worldRenderer.reload();
                                 this.warningManager.acceptAfterWarnings();
                                 this.client.setScreen(this);
-                            }), new GraphicsWarningScreen.ChoiceButton(GRAPHICS_WARNING_CANCEL_TEXT, buttonx -> {
+                            }), new GraphicsWarningScreen.ChoiceButton(GRAPHICS_WARNING_CANCEL_TEXT, button -> {
                                 this.warningManager.cancelAfterWarnings();
                                 this.client.setScreen(this);
                             }))
@@ -191,7 +192,7 @@ public class VideoOptionsScreen extends GameOptionsScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (Screen.hasControlDown()) {
+        if (this.client.method_74188()) {
             SimpleOption<Integer> simpleOption = this.gameOptions.getGuiScale();
             if (simpleOption.getCallbacks() instanceof SimpleOption.MaxSuppliableIntCallbacks maxSuppliableIntCallbacks) {
                 int i = simpleOption.getValue();

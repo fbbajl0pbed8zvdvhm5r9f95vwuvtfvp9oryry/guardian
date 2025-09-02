@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
@@ -150,11 +151,11 @@ public class RecipeBookResults {
         this.alternatesWidget.setVisible(false);
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button, int areaLeft, int areaTop, int areaWidth, int areaHeight, boolean bl) {
+    public boolean mouseClicked(class_11909 record, int i, int j, int k, int l, boolean bl) {
         this.lastClickedRecipe = null;
         this.resultCollection = null;
         if (this.alternatesWidget.isVisible()) {
-            if (this.alternatesWidget.mouseClicked(mouseX, mouseY, button, bl)) {
+            if (this.alternatesWidget.mouseClicked(record, bl)) {
                 this.lastClickedRecipe = this.alternatesWidget.getLastClickedRecipe();
                 this.resultCollection = this.alternatesWidget.getResults();
             } else {
@@ -163,13 +164,13 @@ public class RecipeBookResults {
 
             return true;
         } else {
-            if (this.nextPageButton.mouseClicked(mouseX, mouseY, button, bl)) {
+            if (this.nextPageButton.mouseClicked(record, bl)) {
                 this.currentPage++;
                 this.refreshResultButtons();
                 return true;
             }
 
-            if (this.prevPageButton.mouseClicked(mouseX, mouseY, button, bl)) {
+            if (this.prevPageButton.mouseClicked(record, bl)) {
                 this.currentPage--;
                 this.refreshResultButtons();
                 return true;
@@ -178,11 +179,11 @@ public class RecipeBookResults {
             ContextParameterMap contextParameterMap = SlotDisplayContexts.createParameters(this.client.world);
 
             for (AnimatedResultButton animatedResultButton : this.resultButtons) {
-                if (animatedResultButton.mouseClicked(mouseX, mouseY, button, bl)) {
-                    if (button == 0) {
+                if (animatedResultButton.mouseClicked(record, bl)) {
+                    if (record.method_74245() == 0) {
                         this.lastClickedRecipe = animatedResultButton.getCurrentId();
                         this.resultCollection = animatedResultButton.getResultCollection();
-                    } else if (button == 1 && !this.alternatesWidget.isVisible() && !animatedResultButton.hasSingleResult()) {
+                    } else if (record.method_74245() == 1 && !this.alternatesWidget.isVisible() && !animatedResultButton.hasSingleResult()) {
                         this.alternatesWidget
                             .showAlternativesForResult(
                                 animatedResultButton.getResultCollection(),
@@ -190,8 +191,8 @@ public class RecipeBookResults {
                                 this.filteringCraftable,
                                 animatedResultButton.getX(),
                                 animatedResultButton.getY(),
-                                areaLeft + areaWidth / 2,
-                                areaTop + 13 + areaHeight / 2,
+                                i + k / 2,
+                                j + 13 + l / 2,
                                 animatedResultButton.getWidth()
                             );
                     }

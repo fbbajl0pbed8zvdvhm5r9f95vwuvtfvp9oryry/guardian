@@ -64,7 +64,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
 
     @Override
     public void onDisconnected(DisconnectionInfo info) {
-        LOGGER.info("{} lost connection: {}", this.profile, info.reason().getString());
+        LOGGER.info("{} ({}) lost connection: {}", this.profile.name(), this.profile.id(), info.reason().getString());
         if (this.prepareSpawnTask != null) {
             this.prepareSpawnTask.onDisconnected();
             this.prepareSpawnTask = null;
@@ -140,7 +140,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
 
     @Override
     public void onSelectKnownPacks(SelectKnownPacksC2SPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.server);
+        NetworkThreadUtils.forceMainThread(packet, this, this.server.method_74432());
         if (this.synchronizedRegistriesTask == null) {
             throw new IllegalStateException("Unexpected response from client: received pack selection, but no negotiation ongoing");
         }
@@ -156,7 +156,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
 
     @Override
     public void onReady(ReadyC2SPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.server);
+        NetworkThreadUtils.forceMainThread(packet, this, this.server.method_74432());
         this.onTaskFinished(JoinWorldTask.KEY);
         this.connection.transitionOutbound(PlayStateFactories.S2C.bind(RegistryByteBuf.makeFactory(this.server.getRegistryManager())));
 

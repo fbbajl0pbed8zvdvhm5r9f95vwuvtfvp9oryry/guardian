@@ -9,5 +9,8 @@ public abstract class Overlay implements Drawable {
     public boolean pausesGame() {
         return true;
     }
+
+    public void method_74217() {
+    }
 }
 

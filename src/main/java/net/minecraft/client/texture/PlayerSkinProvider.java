@@ -24,6 +24,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.DefaultSkinHelper;
+import net.minecraft.client.util.Model;
 import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.Identifier;
@@ -99,10 +100,10 @@ public class PlayerSkinProvider {
     CompletableFuture<SkinTextures> fetchSkinTextures(UUID uuid, MinecraftProfileTextures textures) {
         MinecraftProfileTexture minecraftProfileTexture = textures.skin();
         CompletableFuture<Identifier> completableFuture;
-        SkinTextures.Model model;
+        Model model;
         if (minecraftProfileTexture != null) {
             completableFuture = this.skinCache.get(minecraftProfileTexture);
-            model = SkinTextures.Model.fromName(minecraftProfileTexture.getMetadata("model"));
+            model = Model.fromName(minecraftProfileTexture.getMetadata("model"));
         } else {
             SkinTextures skinTextures = DefaultSkinHelper.getSkinTextures(uuid);
             completableFuture = CompletableFuture.completedFuture(skinTextures.texture());

@@ -2,15 +2,17 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class WaterBubbleParticle extends SpriteBillboardParticle {
-    WaterBubbleParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i) {
-        super(clientWorld, d, e, f);
+public class WaterBubbleParticle extends BillboardParticle {
+    WaterBubbleParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
+        super(clientWorld, d, e, f, sprite);
         this.setBoundingBoxSpacing(0.02F, 0.02F);
         this.scale = this.scale * (this.random.nextFloat() * 0.6F + 0.2F);
         this.velocityX = g * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
@@ -39,8 +41,8 @@ public class WaterBubbleParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -52,11 +54,9 @@ public class WaterBubbleParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            WaterBubbleParticle waterBubbleParticle = new WaterBubbleParticle(clientWorld, d, e, f, g, h, i);
-            waterBubbleParticle.setSprite(this.spriteProvider);
-            return waterBubbleParticle;
+            return new WaterBubbleParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
         }
     }
 }

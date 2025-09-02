@@ -12,40 +12,34 @@ import org.apache.commons.lang3.Validate;
  * to their indices in the array.
  */
 public class ArrayPalette<T> implements Palette<T> {
-    private final IndexedIterable<T> idList;
     private final T[] array;
-    private final PaletteResizeListener<T> listener;
     private final int indexBits;
     private int size;
 
-    private ArrayPalette(IndexedIterable<T> idList, int bits, PaletteResizeListener<T> listener, List<T> list) {
-        this.idList = idList;
-        this.array = (T[])(new Object[1 << bits]);
-        this.indexBits = bits;
-        this.listener = listener;
+    private ArrayPalette(int i, List<T> list) {
+        this.array = (T[])(new Object[1 << i]);
+        this.indexBits = i;
         Validate.isTrue(list.size() <= this.array.length, "Can't initialize LinearPalette of size %d with %d entries", this.array.length, list.size());
 
-        for (int i = 0; i < list.size(); i++) {
-            this.array[i] = list.get(i);
+        for (int j = 0; j < list.size(); j++) {
+            this.array[j] = list.get(j);
         }
 
         this.size = list.size();
     }
 
-    private ArrayPalette(IndexedIterable<T> idList, T[] array, PaletteResizeListener<T> listener, int indexBits, int size) {
-        this.idList = idList;
-        this.array = array;
-        this.listener = listener;
-        this.indexBits = indexBits;
-        this.size = size;
+    private ArrayPalette(T[] objects, int i, int j) {
+        this.array = objects;
+        this.indexBits = i;
+        this.size = j;
     }
 
-    public static <A> Palette<A> create(int bits, IndexedIterable<A> idList, PaletteResizeListener<A> listener, List<A> list) {
-        return new ArrayPalette<>(idList, bits, listener, list);
+    public static <A> Palette<A> create(int bits, List<A> list) {
+        return new ArrayPalette<>(bits, list);
     }
 
     @Override
-    public int index(T object) {
+    public int index(T object, PaletteResizeListener<T> paletteResizeListener) {
         for (int i = 0; i < this.size; i++) {
             if (this.array[i] == object) {
                 return i;
@@ -58,7 +52,7 @@ public class ArrayPalette<T> implements Palette<T> {
             this.size++;
             return j;
         } else {
-            return this.listener.onResize(this.indexBits + 1, object);
+            return paletteResizeListener.onResize(this.indexBits + 1, object);
         }
     }
 
@@ -83,29 +77,29 @@ public class ArrayPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void readPacket(PacketByteBuf buf) {
+    public void readPacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
         this.size = buf.readVarInt();
 
         for (int i = 0; i < this.size; i++) {
-            this.array[i] = this.idList.getOrThrow(buf.readVarInt());
+            this.array[i] = indexedIterable.getOrThrow(buf.readVarInt());
         }
     }
 
     @Override
-    public void writePacket(PacketByteBuf buf) {
+    public void writePacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
         buf.writeVarInt(this.size);
 
         for (int i = 0; i < this.size; i++) {
-            buf.writeVarInt(this.idList.getRawId(this.array[i]));
+            buf.writeVarInt(indexedIterable.getRawId(this.array[i]));
         }
     }
 
     @Override
-    public int getPacketSize() {
+    public int getPacketSize(IndexedIterable<T> indexedIterable) {
         int i = VarInts.getSizeInBytes(this.getSize());
 
         for (int j = 0; j < this.getSize(); j++) {
-            i += VarInts.getSizeInBytes(this.idList.getRawId(this.array[j]));
+            i += VarInts.getSizeInBytes(indexedIterable.getRawId(this.array[j]));
         }
 
         return i;
@@ -117,8 +111,8 @@ public class ArrayPalette<T> implements Palette<T> {
     }
 
     @Override
-    public Palette<T> copy(PaletteResizeListener<T> resizeListener) {
-        return new ArrayPalette<>(this.idList, (T[])((Object[])this.array.clone()), resizeListener, this.indexBits, this.size);
+    public Palette<T> copy() {
+        return new ArrayPalette<>((T[])((Object[])this.array.clone()), this.indexBits, this.size);
     }
 }
 

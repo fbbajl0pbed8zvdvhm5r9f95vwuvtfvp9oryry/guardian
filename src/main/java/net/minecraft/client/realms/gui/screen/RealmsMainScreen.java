@@ -18,6 +18,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -47,7 +49,6 @@ import net.minecraft.client.gui.widget.SimplePositioningWidget;
 import net.minecraft.client.gui.widget.TextIconButtonWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
-import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.realms.Ping;
 import net.minecraft.client.realms.RealmsAvailability;
 import net.minecraft.client.realms.RealmsClient;
@@ -443,7 +444,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     private void refresh() {
-        this.realmSelectionList.refresh(this, this.getSelectedServer());
+        this.realmSelectionList.refresh(this);
         this.updateLoadStatus();
         this.refreshButtons();
     }
@@ -950,48 +951,53 @@ public class RealmsMainScreen extends RealmsScreen {
             return 300;
         }
 
-        void refresh(RealmsMainScreen mainScreen, @Nullable RealmsServer selectedServer) {
+        void refresh(RealmsMainScreen mainScreen) {
+            RealmsMainScreen.Entry entry = this.getSelectedOrNull();
             this.clearEntries();
 
             for (RealmsNotification realmsNotification : RealmsMainScreen.this.notifications) {
                 if (realmsNotification instanceof RealmsNotification.VisitUrl visitUrl) {
-                    this.addVisitEntries(visitUrl, mainScreen);
+                    this.addVisitEntries(visitUrl, mainScreen, entry);
                     RealmsMainScreen.this.markAsSeen(List.of(realmsNotification));
                     break;
                 }
             }
 
-            this.addServerEntries(selectedServer);
+            this.addServerEntries(entry);
         }
 
-        private void addServerEntries(@Nullable RealmsServer selectedServer) {
+        private void addVisitEntries(RealmsNotification.VisitUrl url, RealmsMainScreen mainScreen, @Nullable RealmsMainScreen.Entry entry) {
+            Text text = url.getDefaultMessage();
+            int i = RealmsMainScreen.this.textRenderer.getWrappedLinesHeight(text, RealmsMainScreen.VisitUrlNotification.method_74178(this.getRowWidth()));
+            RealmsMainScreen.VisitUrlNotification visitUrlNotification = RealmsMainScreen.this.new VisitUrlNotification(mainScreen, i, text, url);
+            this.addEntry(visitUrlNotification, 38 + i);
+            if (entry instanceof RealmsMainScreen.VisitUrlNotification visitUrlNotification2 && visitUrlNotification2.method_74177().equals(text)) {
+                this.setSelected(visitUrlNotification);
+            }
+        }
+
+        private void addServerEntries(@Nullable RealmsMainScreen.Entry entry) {
             for (RealmsServer realmsServer : RealmsMainScreen.this.availableSnapshotServers) {
                 this.addEntry(RealmsMainScreen.this.new SnapshotEntry(realmsServer));
             }
 
             for (RealmsServer realmsServer2 : RealmsMainScreen.this.serverFilterer) {
-                RealmsMainScreen.Entry entry;
+                RealmsMainScreen.Entry entry2;
                 if (RealmsMainScreen.isSnapshotRealmsEligible() && !realmsServer2.isPrerelease()) {
                     if (realmsServer2.state == RealmsServer.State.UNINITIALIZED) {
                         continue;
                     }
 
-                    entry = RealmsMainScreen.this.new ParentRealmSelectionListEntry(realmsServer2);
+                    entry2 = RealmsMainScreen.this.new ParentRealmSelectionListEntry(realmsServer2);
                 } else {
-                    entry = RealmsMainScreen.this.new RealmSelectionListEntry(realmsServer2);
+                    entry2 = RealmsMainScreen.this.new RealmSelectionListEntry(realmsServer2);
                 }
 
-                this.addEntry(entry);
-                if (selectedServer != null && selectedServer.id == realmsServer2.id) {
-                    this.setSelected(entry);
+                this.addEntry(entry2);
+                if (entry instanceof RealmsMainScreen.RealmSelectionListEntry realmSelectionListEntry && realmSelectionListEntry.server.id == realmsServer2.id) {
+                    this.setSelected(entry2);
                 }
             }
-        }
-
-        private void addVisitEntries(RealmsNotification.VisitUrl url, RealmsMainScreen mainScreen) {
-            Text text = url.getDefaultMessage();
-            int i = RealmsMainScreen.this.textRenderer.getWrappedLinesHeight(text, this.getRowWidth());
-            this.addEntry(RealmsMainScreen.this.new VisitUrlNotification(mainScreen, i, text, url), 48 + i);
         }
     }
 
@@ -1001,7 +1007,7 @@ public class RealmsMainScreen extends RealmsScreen {
         private static final int field_52120 = 9;
         private static final int field_62084 = 3;
         private static final int field_32054 = 36;
-        private final RealmsServer server;
+        final RealmsServer server;
         private final TooltipState tooltip = new TooltipState();
 
         public RealmSelectionListEntry(final RealmsServer server) {
@@ -1099,10 +1105,10 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+        public boolean mouseClicked(class_11909 record, boolean bl) {
             if (this.server.state == RealmsServer.State.UNINITIALIZED) {
                 this.createRealm();
-            } else if (this.server.shouldAllowPlay() && doubleClick && this.isFocused()) {
+            } else if (this.server.shouldAllowPlay() && bl && this.isFocused()) {
                 this.play();
             }
 
@@ -1110,8 +1116,8 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (KeyCodes.isToggle(keyCode)) {
+        public boolean keyPressed(class_11908 record) {
+            if (record.method_74229()) {
                 if (this.server.state == RealmsServer.State.UNINITIALIZED) {
                     this.createRealm();
                     return true;
@@ -1123,7 +1129,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 }
             }
 
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(record);
         }
 
         @Override
@@ -1181,18 +1187,18 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+        public boolean mouseClicked(class_11909 record, boolean bl) {
             this.showPopup();
             return true;
         }
 
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (KeyCodes.isToggle(keyCode)) {
+        public boolean keyPressed(class_11908 record) {
+            if (record.method_74229()) {
                 this.showPopup();
                 return false;
             } else {
-                return super.keyPressed(keyCode, scanCode, modifiers);
+                return super.keyPressed(record);
             }
         }
 
@@ -1225,7 +1231,8 @@ public class RealmsMainScreen extends RealmsScreen {
     @Environment(EnvType.CLIENT)
     class VisitUrlNotification extends RealmsMainScreen.Entry {
         private static final int field_43002 = 40;
-        public static final int field_62082 = 48;
+        public static final int field_62554 = 7;
+        public static final int field_62082 = 38;
         private final Text message;
         private final List<ClickableWidget> gridChildren = new ArrayList<>();
         @Nullable
@@ -1239,7 +1246,6 @@ public class RealmsMainScreen extends RealmsScreen {
         public VisitUrlNotification(final RealmsMainScreen realmsMainScreen, final int lines, final Text text, final RealmsNotification.VisitUrl visitUrl) {
             this.message = text;
             this.grid = new GridWidget();
-            int i = 7;
             this.grid.add(IconWidget.create(20, 20, RealmsMainScreen.INFO_ICON_TEXTURE), 0, 0, this.grid.copyPositioner().margin(7, 7, 0, 0));
             this.grid.add(EmptyWidget.ofWidth(40), 0, 0);
             this.textGrid = this.grid.add(new SimplePositioningWidget(0, lines), 0, 1, this.grid.copyPositioner().marginTop(7));
@@ -1268,47 +1274,56 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (this.dismissButton != null && this.dismissButton.keyPressed(keyCode, scanCode, modifiers)) {
+        public boolean keyPressed(class_11908 record) {
+            if (this.dismissButton != null && this.dismissButton.keyPressed(record)) {
                 return true;
             } else {
-                return this.field_62083.keyPressed(keyCode, scanCode, modifiers) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+                return this.field_62083.keyPressed(record) ? true : super.keyPressed(record);
             }
         }
 
-        private void setWidth(int width) {
-            if (this.width != width) {
-                this.updateWidth(width);
-                this.width = width;
+        private void setWidth() {
+            int i = this.getContentWidth();
+            if (this.width != i) {
+                this.updateWidth(i);
+                this.width = i;
             }
         }
 
         private void updateWidth(int width) {
-            int i = width - 80;
+            int i = method_74178(width);
             this.textGrid.setMinWidth(i);
             this.textWidget.setMaxWidth(i);
             this.grid.refreshPositions();
         }
 
+        public static int method_74178(int i) {
+            return i - 80;
+        }
+
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             this.grid.setPosition(this.getContentX(), this.getContentY());
-            this.setWidth(this.getContentWidth() - 4);
+            this.setWidth();
             this.gridChildren.forEach(clickableWidget -> clickableWidget.render(context, mouseX, mouseY, deltaTicks));
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-            if (this.dismissButton != null && this.dismissButton.mouseClicked(mouseX, mouseY, button, doubleClick)) {
+        public boolean mouseClicked(class_11909 record, boolean bl) {
+            if (this.dismissButton != null && this.dismissButton.mouseClicked(record, bl)) {
                 return true;
             } else {
-                return this.field_62083.mouseClicked(mouseX, mouseY, button, doubleClick) ? true : super.mouseClicked(mouseX, mouseY, button, doubleClick);
+                return this.field_62083.mouseClicked(record, bl) ? true : super.mouseClicked(record, bl);
             }
+        }
+
+        public Text method_74177() {
+            return this.message;
         }
 
         @Override
         public Text getNarration() {
-            return this.message;
+            return this.method_74177();
         }
     }
 }

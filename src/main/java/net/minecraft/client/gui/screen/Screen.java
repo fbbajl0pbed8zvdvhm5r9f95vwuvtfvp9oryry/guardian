@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
@@ -33,7 +34,6 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.NarratorMode;
-import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
@@ -47,7 +47,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -117,18 +116,18 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE && this.shouldCloseOnEsc()) {
+    public boolean keyPressed(class_11908 record) {
+        if (record.method_74231() && this.shouldCloseOnEsc()) {
             this.close();
             return true;
         }
 
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+        if (super.keyPressed(record)) {
             return true;
         }
 
-        GuiNavigation guiNavigation = switch (keyCode) {
-            case 258 -> this.getTabNavigation();
+        GuiNavigation guiNavigation = switch (record.key()) {
+            case 258 -> this.getTabNavigation(!record.method_74239());
             default -> null;
             case 262 -> this.getArrowNavigation(NavigationDirection.RIGHT);
             case 263 -> this.getArrowNavigation(NavigationDirection.LEFT);
@@ -150,8 +149,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return false;
     }
 
-    private GuiNavigation.Tab getTabNavigation() {
-        boolean bl = !hasShiftDown();
+    private GuiNavigation.Tab getTabNavigation(boolean bl) {
         return new GuiNavigation.Tab(bl);
     }
 
@@ -261,7 +259,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
     public boolean handleTextClick(Style style) {
         ClickEvent clickEvent = style.getClickEvent();
-        if (hasShiftDown()) {
+        if (this.client.method_74187()) {
             if (style.getInsertion() != null) {
                 this.insertText(style.getInsertion(), false);
             }
@@ -483,40 +481,6 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return this.shouldPause();
     }
 
-    public static boolean hasControlDown() {
-        return MinecraftClient.IS_SYSTEM_MAC
-            ? InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_SUPER)
-                || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SUPER)
-            : InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_CONTROL)
-                || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_CONTROL);
-    }
-
-    public static boolean hasShiftDown() {
-        return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_SHIFT)
-            || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT);
-    }
-
-    public static boolean hasAltDown() {
-        return InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_LEFT_ALT)
-            || InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_ALT);
-    }
-
-    public static boolean isCut(int code) {
-        return code == 88 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
-    public static boolean isPaste(int code) {
-        return code == 86 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
-    public static boolean isCopy(int code) {
-        return code == 67 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
-    public static boolean isSelectAll(int code) {
-        return code == 65 && hasControlDown() && !hasShiftDown() && !hasAltDown();
-    }
-
     protected void refreshWidgetPositions() {
         this.clearAndInit();
     }
@@ -532,15 +496,13 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         crashReportSection.add("Screen name", () -> this.getClass().getCanonicalName());
     }
 
-    protected boolean isValidCharacterForName(String name, char character, int cursorPos) {
-        int i = name.indexOf(58);
-        int j = name.indexOf(47);
-        if (character == ':') {
-            return (j == -1 || cursorPos <= j) && i == -1;
+    protected boolean isValidCharacterForName(String name, int i, int cursorPos) {
+        int j = name.indexOf(58);
+        int k = name.indexOf(47);
+        if (i == 58) {
+            return (k == -1 || cursorPos <= k) && j == -1;
         } else {
-            return character == '/'
-                ? cursorPos > i
-                : character == '_' || character == '-' || character >= 'a' && character <= 'z' || character >= '0' && character <= '9' || character == '.';
+            return i == 47 ? cursorPos > j : i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 46;
         }
     }
 

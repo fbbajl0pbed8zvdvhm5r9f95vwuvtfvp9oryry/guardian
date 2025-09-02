@@ -1,6 +1,7 @@
 package net.minecraft.entity.boss.dragon.phase;
 
 import javax.annotation.Nullable;
+import net.minecraft.class_11978;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
@@ -33,7 +34,15 @@ public class LandingPhase extends AbstractPhase {
             Vec3d vec3d2 = this.dragon.getVelocity();
             this.dragon
                 .getEntityWorld()
-                .addParticleClient(ParticleTypes.DRAGON_BREATH, g, h, j, -vec3d.x * 0.08F + vec3d2.x, -vec3d.y * 0.3F + vec3d2.y, -vec3d.z * 0.08F + vec3d2.z);
+                .addParticleClient(
+                    class_11978.method_74410(ParticleTypes.DRAGON_BREATH, 1.0F),
+                    g,
+                    h,
+                    j,
+                    -vec3d.x * 0.08F + vec3d2.x,
+                    -vec3d.y * 0.3F + vec3d2.y,
+                    -vec3d.z * 0.08F + vec3d2.z
+                );
             vec3d.rotateY((float) (Math.PI / 16));
         }
     }

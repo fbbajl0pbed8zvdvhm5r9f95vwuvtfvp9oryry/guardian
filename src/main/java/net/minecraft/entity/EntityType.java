@@ -10,6 +10,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.class_11890;
+import net.minecraft.class_11891;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -502,6 +504,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .passengerAttachments(2.0F)
             .vehicleAttachment(-0.6F)
             .maxTrackingRange(8)
+            .notAllowedInPeaceful()
     );
     public static final EntityType<EvokerFangsEntity> EVOKER_FANGS = register(
         "evoker_fangs",
@@ -784,6 +787,15 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(1.375F, 0.5625F)
             .eyeHeight(0.5625F)
             .maxTrackingRange(10)
+    );
+    public static final EntityType<class_11891> MANNEQUIN = register(
+        "mannequin",
+        EntityType.Builder.<class_11891>create(class_11891::new, SpawnGroup.MISC)
+            .dimensions(0.6F, 1.8F)
+            .eyeHeight(1.62F)
+            .vehicleAttachment(class_11890.field_62512)
+            .maxTrackingRange(32)
+            .trackingTickInterval(2)
     );
     public static final EntityType<MarkerEntity> MARKER = register(
         "marker", EntityType.Builder.create(MarkerEntity::new, SpawnGroup.MISC).dropsNothing().dimensions(0.0F, 0.0F).maxTrackingRange(0)
@@ -1306,7 +1318,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .disableSummon()
             .dimensions(0.6F, 1.8F)
             .eyeHeight(1.62F)
-            .vehicleAttachment(PlayerEntity.VEHICLE_ATTACHMENT_POS)
+            .vehicleAttachment(class_11890.field_62512)
             .maxTrackingRange(32)
             .trackingTickInterval(2)
     );

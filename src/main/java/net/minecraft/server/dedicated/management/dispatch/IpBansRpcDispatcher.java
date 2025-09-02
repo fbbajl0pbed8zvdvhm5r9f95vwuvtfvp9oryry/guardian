@@ -117,16 +117,14 @@ public class IpBansRpcDispatcher {
         );
 
         IpBansRpcDispatcher.IpBanInfo toIpBanInfoFromPlayer(ServerPlayerEntity player) {
-            return new IpBansRpcDispatcher.IpBanInfo(
-                player.getIp(), this.reason().orElse("Banned by an operator."), this.source().orElse("Management server"), this.expires()
-            );
+            return new IpBansRpcDispatcher.IpBanInfo(player.getIp(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires());
         }
 
         @Nullable
         IpBansRpcDispatcher.IpBanInfo toIpBanInfoOrNull() {
             return !this.ipAddress().isEmpty() && InetAddresses.isInetAddress(this.ipAddress().get())
                 ? new IpBansRpcDispatcher.IpBanInfo(
-                    this.ipAddress().get(), this.reason().orElse("Banned by an operator."), this.source().orElse("Management server"), this.expires()
+                    this.ipAddress().get(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires()
                 )
                 : null;
         }
@@ -145,7 +143,7 @@ public class IpBansRpcDispatcher {
 
         private static IpBansRpcDispatcher.IpBanData fromIpBanInfo(IpBansRpcDispatcher.IpBanInfo ipBanInfo) {
             return new IpBansRpcDispatcher.IpBanData(
-                ipBanInfo.ipAddress(), Optional.of(ipBanInfo.reason()), Optional.of(ipBanInfo.source()), ipBanInfo.expires()
+                ipBanInfo.ipAddress(), Optional.ofNullable(ipBanInfo.reason()), Optional.of(ipBanInfo.source()), ipBanInfo.expires()
             );
         }
 
@@ -154,13 +152,11 @@ public class IpBansRpcDispatcher {
         }
 
         private IpBansRpcDispatcher.IpBanInfo toIpBanInfo() {
-            return new IpBansRpcDispatcher.IpBanInfo(
-                this.ipAddress(), this.reason().orElse("Banned by an operator."), this.source().orElse("Management server"), this.expires()
-            );
+            return new IpBansRpcDispatcher.IpBanInfo(this.ipAddress(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires());
         }
     }
 
-    record IpBanInfo(String ipAddress, String reason, String source, Optional<Instant> expires) {
+    record IpBanInfo(String ipAddress, @Nullable String reason, String source, Optional<Instant> expires) {
         static IpBansRpcDispatcher.IpBanInfo fromBannedIpEntry(BannedIpEntry bannedIpEntry) {
             return new IpBansRpcDispatcher.IpBanInfo(
                 Objects.requireNonNull(bannedIpEntry.getKey()),

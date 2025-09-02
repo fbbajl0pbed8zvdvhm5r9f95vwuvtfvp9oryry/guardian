@@ -2,14 +2,16 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class EmotionParticle extends SpriteBillboardParticle {
-    EmotionParticle(ClientWorld clientWorld, double d, double e, double f) {
-        super(clientWorld, d, e, f, 0.0, 0.0, 0.0);
+public class EmotionParticle extends BillboardParticle {
+    EmotionParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {
+        super(clientWorld, d, e, f, 0.0, 0.0, 0.0, sprite);
         this.ascending = true;
         this.velocityMultiplier = 0.86F;
         this.velocityX *= 0.01F;
@@ -22,8 +24,8 @@ public class EmotionParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -40,11 +42,10 @@ public class EmotionParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            EmotionParticle emotionParticle = new EmotionParticle(clientWorld, d, e + 0.5, f);
-            emotionParticle.setSprite(this.spriteProvider);
-            emotionParticle.setColor(1.0F, 1.0F, 1.0F);
+            EmotionParticle emotionParticle = new EmotionParticle(clientWorld, d, e + 0.5, f, this.spriteProvider.getSprite(random));
+            emotionParticle.method_74305(1.0F, 1.0F, 1.0F);
             return emotionParticle;
         }
     }
@@ -58,11 +59,9 @@ public class EmotionParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            EmotionParticle emotionParticle = new EmotionParticle(clientWorld, d, e, f);
-            emotionParticle.setSprite(this.spriteProvider);
-            return emotionParticle;
+            return new EmotionParticle(clientWorld, d, e, f, this.spriteProvider.getSprite(random));
         }
     }
 }

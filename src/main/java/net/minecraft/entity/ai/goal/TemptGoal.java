@@ -35,18 +35,18 @@ public class TemptGoal extends Goal {
         this((MobEntity)entity, speed, temptItemPredicate, canBeScared, 2.5);
     }
 
-    public TemptGoal(PathAwareEntity entity, double speed, Predicate<ItemStack> temptItemPredicate, boolean canBeScared, double range) {
-        this((MobEntity)entity, speed, temptItemPredicate, canBeScared, range);
+    public TemptGoal(PathAwareEntity pathAwareEntity, double speed, Predicate<ItemStack> temptItemPredicate, boolean canBeScared, double range) {
+        this((MobEntity)pathAwareEntity, speed, temptItemPredicate, canBeScared, range);
     }
 
-    TemptGoal(MobEntity entity, double speed, Predicate<ItemStack> temptItemPredicate, boolean canBeScared, double range) {
-        this.mob = entity;
+    TemptGoal(MobEntity mobEntity, double speed, Predicate<ItemStack> predicate, boolean canBeScared, double range) {
+        this.mob = mobEntity;
         this.speed = speed;
-        this.temptItemPredicate = temptItemPredicate;
+        this.temptItemPredicate = predicate;
         this.canBeScared = canBeScared;
         this.range = range;
         this.setControls(EnumSet.of(Goal.Control.MOVE, Goal.Control.LOOK));
-        this.predicate = TEMPTING_ENTITY_PREDICATE.copy().setPredicate((entityx, world) -> this.isTemptedBy(entityx));
+        this.predicate = TEMPTING_ENTITY_PREDICATE.copy().setPredicate((livingEntity, serverWorld) -> this.isTemptedBy(livingEntity));
     }
 
     @Override

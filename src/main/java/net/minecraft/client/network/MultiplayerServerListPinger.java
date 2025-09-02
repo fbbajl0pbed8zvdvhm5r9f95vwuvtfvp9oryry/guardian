@@ -27,6 +27,7 @@ import net.minecraft.network.packet.c2s.query.QueryRequestC2SPacket;
 import net.minecraft.network.packet.s2c.query.PingResultS2CPacket;
 import net.minecraft.network.packet.s2c.query.QueryResponseS2CPacket;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.ServerMetadata;
 import net.minecraft.text.Text;
@@ -80,7 +81,14 @@ public class MultiplayerServerListPinger {
                                 List<Text> list = new ArrayList<>(players.sample().size());
 
                                 for (PlayerConfigEntry playerConfigEntry : players.sample()) {
-                                    list.add(Text.literal(playerConfigEntry.name()));
+                                    Text text;
+                                    if (playerConfigEntry.equals(MinecraftServer.ANONYMOUS_PLAYER_PROFILE)) {
+                                        text = Text.translatable("multiplayer.status.anonymous_player");
+                                    } else {
+                                        text = Text.literal(playerConfigEntry.name());
+                                    }
+
+                                    list.add(text);
                                 }
 
                                 if (players.sample().size() < players.online()) {

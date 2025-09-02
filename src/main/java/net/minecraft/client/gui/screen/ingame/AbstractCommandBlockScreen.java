@@ -2,6 +2,8 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatInputSuggestor;
@@ -15,7 +17,6 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.world.CommandBlockExecutor;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractCommandBlockScreen extends Screen {
@@ -139,21 +140,17 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.commandSuggestor.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(class_11908 record) {
+        if (this.commandSuggestor.keyPressed(record)) {
             return true;
-        }
-
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+        } else if (super.keyPressed(record)) {
             return true;
-        }
-
-        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
+        } else if (record.method_74230()) {
+            this.commitAndClose();
+            return true;
+        } else {
             return false;
         }
-
-        this.commitAndClose();
-        return true;
     }
 
     @Override
@@ -162,8 +159,8 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        return this.commandSuggestor.mouseClicked(mouseX, mouseY, button) ? true : super.mouseClicked(mouseX, mouseY, button, doubleClick);
+    public boolean mouseClicked(class_11909 record, boolean bl) {
+        return this.commandSuggestor.mouseClicked(record) ? true : super.mouseClicked(record, bl);
     }
 
     @Override

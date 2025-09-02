@@ -36,7 +36,7 @@ public class PlayerEntityRenderState extends BipedEntityRenderState {
     @Nullable
     public ParrotEntity.Variant rightShoulderParrotVariant;
     public int id;
-    public String name = "Steve";
+    public boolean field_62758 = false;
     public final ItemRenderState spyglassState = new ItemRenderState();
 
     public float getGlidingProgress() {

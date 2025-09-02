@@ -1,9 +1,9 @@
 package net.minecraft.client.render.block.entity;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11950;
 import net.minecraft.block.entity.BeamEmitter;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
@@ -22,54 +22,57 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> implements BlockEntityRenderer<T> {
+public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> implements BlockEntityRenderer<T, class_11950> {
     public static final Identifier BEAM_TEXTURE = Identifier.ofVanilla("textures/entity/beacon_beam.png");
     public static final int MAX_BEAM_HEIGHT = 2048;
     private static final float field_56505 = 96.0F;
     public static final float field_56503 = 0.2F;
     public static final float field_56504 = 0.25F;
 
-    public BeaconBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
+    public class_11950 method_74335() {
+        return new class_11950();
     }
 
-    @Override
-    public void render(
-        T entity,
-        float tickProgress,
-        MatrixStack matrices,
-        int light,
-        int overlay,
-        Vec3d cameraPos,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+    public void method_74331(
+        T blockEntity, class_11950 lvt2, float f, Vec3d vec3d, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        long l = entity.getWorld().getTime();
-        float f = (float)cameraPos.subtract(entity.getPos().toCenterPos()).horizontalLength();
+        BlockEntityRenderer.super.method_74331(blockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
+        method_74340(blockEntity, lvt2, f, vec3d);
+    }
+
+    public static <T extends BlockEntity & BeamEmitter> void method_74340(T blockEntity, class_11950 lvt1, float f, Vec3d vec3d) {
+        lvt1.field_62665 = blockEntity.getWorld() != null ? Math.floorMod(blockEntity.getWorld().getTime(), 40) + f : 0.0F;
+        lvt1.field_62667 = blockEntity.getBeamSegments()
+            .stream()
+            .map(beamSegment -> new class_11950.class_11951(beamSegment.getColor(), beamSegment.getHeight()))
+            .toList();
+        float g = (float)vec3d.subtract(lvt1.field_62673.toCenterPos()).horizontalLength();
         ClientPlayerEntity clientPlayerEntity = MinecraftClient.getInstance().player;
-        float g = clientPlayerEntity != null && clientPlayerEntity.isUsingSpyglass() ? 1.0F : Math.max(1.0F, f / 96.0F);
-        List<BeamEmitter.BeamSegment> list = entity.getBeamSegments();
+        lvt1.field_62666 = clientPlayerEntity != null && clientPlayerEntity.isUsingSpyglass() ? 1.0F : Math.max(1.0F, g / 96.0F);
+    }
+
+    public void render(class_11950 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         int i = 0;
 
-        for (int j = 0; j < list.size(); j++) {
-            BeamEmitter.BeamSegment beamSegment = list.get(j);
+        for (int j = 0; j < lvt1.field_62667.size(); j++) {
+            class_11950.class_11951 record = lvt1.field_62667.get(j);
             renderBeam(
-                matrices, orderedRenderCommandQueue, tickProgress, g, l, i, j == list.size() - 1 ? 2048 : beamSegment.getHeight(), beamSegment.getColor()
+                matrixStack,
+                orderedRenderCommandQueue,
+                lvt1.field_62666,
+                lvt1.field_62665,
+                i,
+                j == lvt1.field_62667.size() - 1 ? 2048 : record.height(),
+                record.color()
             );
-            i += beamSegment.getHeight();
+            i += record.height();
         }
     }
 
     private static void renderBeam(
-        MatrixStack matrices,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        float tickProgress,
-        float scale,
-        long worldTime,
-        int yOffset,
-        int maxY,
-        int color
+        MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, float tickProgress, float scale, int i, int j, int k
     ) {
-        renderBeam(matrices, orderedRenderCommandQueue, BEAM_TEXTURE, tickProgress, 1.0F, worldTime, yOffset, maxY, color, 0.2F * scale, 0.25F * scale);
+        renderBeam(matrices, orderedRenderCommandQueue, BEAM_TEXTURE, 1.0F, scale, i, j, k, 0.2F * tickProgress, 0.25F * tickProgress);
     }
 
     public static void renderBeam(
@@ -78,57 +81,53 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
         Identifier textureId,
         float tickProgress,
         float heightScale,
-        long worldTime,
-        int yOffset,
-        int maxY,
-        int color,
-        float innerRadius,
-        float outerRadius
+        int i,
+        int j,
+        int k,
+        float f,
+        float g
     ) {
-        int i = yOffset + maxY;
+        int l = i + j;
         matrixStack.push();
         matrixStack.translate(0.5, 0.0, 0.5);
-        float f = Math.floorMod(worldTime, 40) + tickProgress;
-        float g = maxY < 0 ? f : -f;
-        float h = MathHelper.fractionalPart(g * 0.2F - MathHelper.floor(g * 0.1F));
+        float h = j < 0 ? heightScale : -heightScale;
+        float m = MathHelper.fractionalPart(h * 0.2F - MathHelper.floor(h * 0.1F));
         matrixStack.push();
-        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f * 2.25F - 45.0F));
-        float j = 0.0F;
-        float k = innerRadius;
-        float l = innerRadius;
-        float m = 0.0F;
-        float n = -innerRadius;
-        float o = 0.0F;
-        float p = 0.0F;
-        float q = -innerRadius;
-        float r = 0.0F;
-        float s = 1.0F;
-        float t = -1.0F + h;
-        float u = maxY * heightScale * (0.5F / innerRadius) + t;
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(heightScale * 2.25F - 45.0F));
+        float n = 0.0F;
+        float o = f;
+        float p = f;
+        float q = 0.0F;
+        float r = -f;
+        float s = 0.0F;
+        float t = 0.0F;
+        float u = -f;
+        float v = 0.0F;
+        float w = 1.0F;
+        float x = -1.0F + m;
+        float y = j * tickProgress * (0.5F / f) + x;
         orderedRenderCommandQueue.submitCustom(
             matrixStack,
             RenderLayer.getBeaconBeam(textureId, false),
-            (entry, vertexConsumer) -> renderBeamLayer(entry, vertexConsumer, color, yOffset, i, 0.0F, k, l, 0.0F, n, 0.0F, 0.0F, q, 0.0F, 1.0F, u, t)
+            (entry, vertexConsumer) -> renderBeamLayer(entry, vertexConsumer, k, i, l, 0.0F, o, p, 0.0F, r, 0.0F, 0.0F, u, 0.0F, 1.0F, y, x)
         );
         matrixStack.pop();
-        j = -outerRadius;
-        k = -outerRadius;
-        l = outerRadius;
-        m = -outerRadius;
-        n = -outerRadius;
-        o = outerRadius;
-        p = outerRadius;
-        q = outerRadius;
-        r = 0.0F;
-        s = 1.0F;
-        t = -1.0F + h;
-        u = maxY * heightScale + t;
+        n = -g;
+        o = -g;
+        p = g;
+        q = -g;
+        r = -g;
+        s = g;
+        t = g;
+        u = g;
+        v = 0.0F;
+        w = 1.0F;
+        x = -1.0F + m;
+        y = j * tickProgress + x;
         orderedRenderCommandQueue.submitCustom(
             matrixStack,
             RenderLayer.getBeaconBeam(textureId, true),
-            (entry, vertexConsumer) -> renderBeamLayer(
-                entry, vertexConsumer, ColorHelper.withAlpha(32, color), yOffset, i, j, k, l, m, n, o, p, q, 0.0F, 1.0F, u, t
-            )
+            (entry, vertexConsumer) -> renderBeamLayer(entry, vertexConsumer, ColorHelper.withAlpha(32, k), i, l, n, o, p, q, r, s, t, u, 0.0F, 1.0F, y, x)
         );
         matrixStack.pop();
     }

@@ -45,7 +45,6 @@ import net.minecraft.storage.NbtWriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 import org.slf4j.Logger;
 
@@ -105,8 +104,8 @@ public class EntitySelectorOptions {
                 reader -> {
                     int i = reader.getReader().getCursor();
                     NumberRange.DoubleRange doubleRange = NumberRange.DoubleRange.parse(reader.getReader());
-                    if ((!doubleRange.min().isPresent() || !(doubleRange.min().get() < 0.0))
-                        && (!doubleRange.max().isPresent() || !(doubleRange.max().get() < 0.0))) {
+                    if ((!doubleRange.method_74106().isPresent() || !((Double)doubleRange.method_74106().get() < 0.0))
+                        && (!doubleRange.method_74107().isPresent() || !((Double)doubleRange.method_74107().get() < 0.0))) {
                         reader.setDistance(doubleRange);
                         reader.setLocalWorldOnly();
                     } else {
@@ -114,20 +113,26 @@ public class EntitySelectorOptions {
                         throw NEGATIVE_DISTANCE_EXCEPTION.createWithContext(reader.getReader());
                     }
                 },
-                reader -> reader.getDistance().isDummy(),
+                reader -> reader.getDistance() == null,
                 Text.translatable("argument.entity.options.distance.description")
             );
-            putOption("level", reader -> {
-                int i = reader.getReader().getCursor();
-                NumberRange.IntRange intRange = NumberRange.IntRange.parse(reader.getReader());
-                if ((!intRange.min().isPresent() || intRange.min().get() >= 0) && (!intRange.max().isPresent() || intRange.max().get() >= 0)) {
-                    reader.setLevelRange(intRange);
-                    reader.setIncludesNonPlayers(false);
-                } else {
-                    reader.getReader().setCursor(i);
-                    throw NEGATIVE_LEVEL_EXCEPTION.createWithContext(reader.getReader());
-                }
-            }, reader -> reader.getLevelRange().isDummy(), Text.translatable("argument.entity.options.level.description"));
+            putOption(
+                "level",
+                reader -> {
+                    int i = reader.getReader().getCursor();
+                    NumberRange.IntRange intRange = NumberRange.IntRange.parse(reader.getReader());
+                    if ((!intRange.method_74106().isPresent() || (Integer)intRange.method_74106().get() >= 0)
+                        && (!intRange.method_74107().isPresent() || (Integer)intRange.method_74107().get() >= 0)) {
+                        reader.setLevelRange(intRange);
+                        reader.setIncludesNonPlayers(false);
+                    } else {
+                        reader.getReader().setCursor(i);
+                        throw NEGATIVE_LEVEL_EXCEPTION.createWithContext(reader.getReader());
+                    }
+                },
+                reader -> reader.getLevelRange() == null,
+                Text.translatable("argument.entity.options.level.description")
+            );
             putOption("x", reader -> {
                 reader.setLocalWorldOnly();
                 reader.setX(reader.getReader().readDouble());
@@ -154,14 +159,14 @@ public class EntitySelectorOptions {
             }, reader -> reader.getDz() == null, Text.translatable("argument.entity.options.dz.description"));
             putOption(
                 "x_rotation",
-                reader -> reader.setPitchRange(FloatRangeArgument.parse(reader.getReader(), true, MathHelper::wrapDegrees)),
-                reader -> reader.getPitchRange() == FloatRangeArgument.ANY,
+                reader -> reader.setPitchRange(NumberRange.class_11894.method_74129(reader.getReader())),
+                reader -> reader.getPitchRange() == null,
                 Text.translatable("argument.entity.options.x_rotation.description")
             );
             putOption(
                 "y_rotation",
-                reader -> reader.setYawRange(FloatRangeArgument.parse(reader.getReader(), true, MathHelper::wrapDegrees)),
-                reader -> reader.getYawRange() == FloatRangeArgument.ANY,
+                reader -> reader.setYawRange(NumberRange.class_11894.method_74129(reader.getReader())),
+                reader -> reader.getYawRange() == null,
                 Text.translatable("argument.entity.options.y_rotation.description")
             );
             putOption("limit", reader -> {
@@ -357,7 +362,7 @@ public class EntitySelectorOptions {
                 stringReader.expect('}');
                 if (!map.isEmpty()) {
                     reader.addPredicate(entity -> {
-                        Scoreboard scoreboard = entity.getServer().getScoreboard();
+                        Scoreboard scoreboard = entity.getEntityWorld().getServer().getScoreboard();
 
                         for (Entry<String, NumberRange.IntRange> entry : map.entrySet()) {
                             ScoreboardObjective scoreboardObjective = scoreboard.getNullableObjective(entry.getKey());
@@ -444,7 +449,7 @@ public class EntitySelectorOptions {
                             return false;
                         } else {
                             PlayerAdvancementTracker playerAdvancementTracker = serverPlayerEntity.getAdvancementTracker();
-                            ServerAdvancementLoader serverAdvancementLoader = serverPlayerEntity.getServer().getAdvancementLoader();
+                            ServerAdvancementLoader serverAdvancementLoader = serverPlayerEntity.getEntityWorld().getServer().getAdvancementLoader();
 
                             for (Entry<Identifier, Predicate<AdvancementProgress>> entry : map.entrySet()) {
                                 AdvancementEntry advancementEntry = serverAdvancementLoader.get(entry.getKey());
@@ -468,27 +473,26 @@ public class EntitySelectorOptions {
                     RegistryKey<LootCondition> registryKey = RegistryKey.of(RegistryKeys.PREDICATE, Identifier.fromCommandInput(reader.getReader()));
                     reader.addPredicate(
                         entity -> {
-                            if (!(entity.getEntityWorld() instanceof ServerWorld)) {
+                            if (entity.getEntityWorld() instanceof ServerWorld serverWorld) {
+                                Optional<LootCondition> optional = serverWorld.getServer()
+                                    .getReloadableRegistries()
+                                    .createRegistryLookup()
+                                    .getOptionalEntry(registryKey)
+                                    .map(RegistryEntry::value);
+                                if (optional.isEmpty()) {
+                                    return false;
+                                }
+
+                                LootWorldContext lootWorldContext = new LootWorldContext.Builder(serverWorld)
+                                    .add(LootContextParameters.THIS_ENTITY, entity)
+                                    .add(LootContextParameters.ORIGIN, entity.getPos())
+                                    .build(LootContextTypes.SELECTOR);
+                                LootContext lootContext = new LootContext.Builder(lootWorldContext).build(Optional.empty());
+                                lootContext.markActive(LootContext.predicate(optional.get()));
+                                return bl ^ optional.get().test(lootContext);
+                            } else {
                                 return false;
                             }
-
-                            ServerWorld serverWorld = (ServerWorld)entity.getEntityWorld();
-                            Optional<LootCondition> optional = serverWorld.getServer()
-                                .getReloadableRegistries()
-                                .createRegistryLookup()
-                                .getOptionalEntry(registryKey)
-                                .map(RegistryEntry::value);
-                            if (optional.isEmpty()) {
-                                return false;
-                            }
-
-                            LootWorldContext lootWorldContext = new LootWorldContext.Builder(serverWorld)
-                                .add(LootContextParameters.THIS_ENTITY, entity)
-                                .add(LootContextParameters.ORIGIN, entity.getPos())
-                                .build(LootContextTypes.SELECTOR);
-                            LootContext lootContext = new LootContext.Builder(lootWorldContext).build(Optional.empty());
-                            lootContext.markActive(LootContext.predicate(optional.get()));
-                            return bl ^ optional.get().test(lootContext);
                         }
                     );
                 },
@@ -522,6 +526,7 @@ public class EntitySelectorOptions {
         }
     }
 
+    @FunctionalInterface
     public interface SelectorHandler {
         void handle(EntitySelectorReader reader) throws CommandSyntaxException;
     }

@@ -1,5 +1,6 @@
 package net.minecraft.world.level;
 
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportSection;
@@ -137,12 +138,12 @@ public class UnmodifiableLevelProperties implements ServerWorldProperties {
     }
 
     @Override
-    public WorldBorder.Properties getWorldBorder() {
+    public Optional<WorldBorder.Properties> getWorldBorder() {
         return this.worldProperties.getWorldBorder();
     }
 
     @Override
-    public void setWorldBorder(WorldBorder.Properties worldBorder) {
+    public void setWorldBorder(Optional<WorldBorder.Properties> optional) {
     }
 
     @Override

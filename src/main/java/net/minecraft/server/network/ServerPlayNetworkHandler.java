@@ -61,6 +61,7 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
+import net.minecraft.fluid.Fluids;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.Item;
@@ -1261,7 +1262,8 @@ public class ServerPlayNetworkHandler
         }
 
         Item item = stack.getItem();
-        return (item instanceof BlockItem || item instanceof BucketItem) && !player.getItemCooldownManager().isCoolingDown(stack);
+        return (item instanceof BlockItem || item instanceof BucketItem bucketItem && bucketItem.method_74140() != Fluids.EMPTY)
+            && !player.getItemCooldownManager().isCoolingDown(stack);
     }
 
     @Override
@@ -1972,9 +1974,9 @@ public class ServerPlayNetworkHandler
     @Override
     public void onClientOptions(ClientOptionsC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        boolean bl = this.player.isPartVisible(PlayerModelPart.HAT);
+        boolean bl = this.player.method_74091(PlayerModelPart.HAT);
         this.player.setClientOptions(packet.options());
-        if (this.player.isPartVisible(PlayerModelPart.HAT) != bl) {
+        if (this.player.method_74091(PlayerModelPart.HAT) != bl) {
             this.server.getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_HAT, this.player));
         }
     }
@@ -2000,7 +2002,7 @@ public class ServerPlayNetworkHandler
             LOGGER.warn(
                 "Player {} tried to change game mode to {} without required permissions",
                 this.player.getGameProfile().name(),
-                packet.mode().getSimpleTranslatableName()
+                packet.mode().getSimpleTranslatableName().getString()
             );
         } else {
             GameModeCommand.execute(this.player, packet.mode());

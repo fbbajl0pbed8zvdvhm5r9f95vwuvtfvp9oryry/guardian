@@ -219,10 +219,6 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
         }
 
         World world = this.getEntityWorld();
-        if (world.isClient()) {
-            return ActionResult.CONSUME;
-        }
-
         if (itemStack.isOf(Items.SHEARS) && this.isShearable()) {
             if (world instanceof ServerWorld serverWorld) {
                 this.sheared(serverWorld, SoundCategory.PLAYERS, itemStack);
@@ -232,6 +228,10 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
 
             return ActionResult.SUCCESS;
         } else {
+            if (world.isClient()) {
+                return ActionResult.PASS;
+            }
+
             if (itemStack.isOf(Items.HONEYCOMB) && this.nextOxidationAge != -2L) {
                 world.syncWorldEvent(this, WorldEvents.BLOCK_WAXED, this.getBlockPos(), 0);
                 this.nextOxidationAge = -2L;

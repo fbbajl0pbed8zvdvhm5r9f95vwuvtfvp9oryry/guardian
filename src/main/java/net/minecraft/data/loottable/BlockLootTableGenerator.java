@@ -14,6 +14,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CandleBlock;
 import net.minecraft.block.CaveVines;
+import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.MultifaceBlock;
@@ -385,6 +386,24 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                     .conditionally(
                         BlockStatePropertyLootCondition.builder(drop).properties(StatePredicate.Builder.create().exactMatch(CaveVines.BERRIES, true))
                     )
+            );
+    }
+
+    protected LootTable.Builder method_74433(Block block) {
+        return LootTable.builder()
+            .pool(
+                this.addSurvivesExplosionCondition(
+                    block,
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(
+                            ItemEntry.builder(block)
+                                .apply(
+                                    CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME)
+                                )
+                                .apply(CopyStateLootFunction.builder(block).addProperty(CopperGolemStatueBlock.POSE))
+                        )
+                )
             );
     }
 

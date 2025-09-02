@@ -6,6 +6,8 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
 import net.minecraft.block.enums.StructureBlockMode;
@@ -23,7 +25,6 @@ import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Colors;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class StructureBlockScreen extends Screen {
@@ -194,8 +195,10 @@ public class StructureBlockScreen extends Screen {
         }).dimensions(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20).build());
         this.inputName = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 40, 300, 20, Text.translatable("structure_block.structure_name")) {
             @Override
-            public boolean charTyped(char chr, int modifiers) {
-                return !StructureBlockScreen.this.isValidCharacterForName(this.getText(), chr, this.getCursor()) ? false : super.charTyped(chr, modifiers);
+            public boolean charTyped(class_11905 record) {
+                return !StructureBlockScreen.this.isValidCharacterForName(this.getText(), record.codepoint(), this.getCursor())
+                    ? false
+                    : super.charTyped(record);
             }
         };
         this.inputName.setMaxLength(128);
@@ -420,17 +423,15 @@ public class StructureBlockScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(class_11908 record) {
+        if (super.keyPressed(record)) {
             return true;
-        }
-
-        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
+        } else if (record.method_74230()) {
+            this.done();
+            return true;
+        } else {
             return false;
         }
-
-        this.done();
-        return true;
     }
 
     @Override

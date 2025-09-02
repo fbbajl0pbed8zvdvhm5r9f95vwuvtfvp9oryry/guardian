@@ -6,13 +6,14 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class CloudParticle extends SpriteBillboardParticle {
+public class CloudParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     CloudParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, 0.0, 0.0, 0.0);
+        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.method_74304());
         this.velocityMultiplier = 0.96F;
         this.spriteProvider = spriteProvider;
         float f = 2.5F;
@@ -23,19 +24,19 @@ public class CloudParticle extends SpriteBillboardParticle {
         this.velocityY += velocityY;
         this.velocityZ += velocityZ;
         float g = 1.0F - (float)(Math.random() * 0.3F);
-        this.red = g;
-        this.green = g;
-        this.blue = g;
+        this.field_62633 = g;
+        this.field_62634 = g;
+        this.field_62635 = g;
         this.scale *= 1.875F;
         int i = (int)(8.0 / (Math.random() * 0.8 + 0.3));
         this.maxAge = (int)Math.max(i * 2.5F, 1.0F);
         this.collidesWithWorld = false;
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.TRANSLUCENT;
     }
 
     @Override
@@ -47,7 +48,7 @@ public class CloudParticle extends SpriteBillboardParticle {
     public void tick() {
         super.tick();
         if (!this.dead) {
-            this.setSpriteForAge(this.spriteProvider);
+            this.method_74306(this.spriteProvider);
             PlayerEntity playerEntity = this.world.getClosestPlayer(this.x, this.y, this.z, 2.0, false);
             if (playerEntity != null) {
                 double d = playerEntity.getY();
@@ -69,7 +70,7 @@ public class CloudParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new CloudParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
         }
@@ -84,12 +85,12 @@ public class CloudParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            Particle particle = new CloudParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            particle.setColor(200.0F, 50.0F, 120.0F);
-            particle.setAlpha(0.4F);
-            return particle;
+            CloudParticle cloudParticle = new CloudParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
+            cloudParticle.method_74305(200.0F, 50.0F, 120.0F);
+            cloudParticle.method_74308(0.4F);
+            return cloudParticle;
         }
     }
 }

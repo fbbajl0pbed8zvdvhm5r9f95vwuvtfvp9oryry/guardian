@@ -12,6 +12,9 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.client.gui.navigation.NavigationAxis;
@@ -40,16 +43,16 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        Optional<Element> optional = this.hoveredElement(mouseX, mouseY);
+    default boolean mouseClicked(class_11909 record, boolean bl) {
+        Optional<Element> optional = this.hoveredElement(record.x(), record.y());
         if (optional.isEmpty()) {
             return false;
         }
 
         Element element = optional.get();
-        if (element.mouseClicked(mouseX, mouseY, button, doubleClick) && element.method_72784()) {
+        if (element.mouseClicked(record, bl) && element.method_72784()) {
             this.setFocused(element);
-            if (button == 0) {
+            if (record.method_74245() == 0) {
                 this.setDragging(true);
             }
         }
@@ -58,11 +61,11 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.isDragging()) {
+    default boolean mouseReleased(class_11909 record) {
+        if (record.method_74245() == 0 && this.isDragging()) {
             this.setDragging(false);
             if (this.getFocused() != null) {
-                return this.getFocused().mouseReleased(mouseX, mouseY, button);
+                return this.getFocused().mouseReleased(record);
             }
         }
 
@@ -70,8 +73,8 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        return this.getFocused() != null && this.isDragging() && button == 0 ? this.getFocused().mouseDragged(mouseX, mouseY, button, deltaX, deltaY) : false;
+    default boolean mouseDragged(class_11909 record, double d, double e) {
+        return this.getFocused() != null && this.isDragging() && record.method_74245() == 0 ? this.getFocused().mouseDragged(record, d, e) : false;
     }
 
     boolean isDragging();
@@ -84,18 +87,18 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.getFocused() != null && this.getFocused().keyPressed(keyCode, scanCode, modifiers);
+    default boolean keyPressed(class_11908 record) {
+        return this.getFocused() != null && this.getFocused().keyPressed(record);
     }
 
     @Override
-    default boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        return this.getFocused() != null && this.getFocused().keyReleased(keyCode, scanCode, modifiers);
+    default boolean keyReleased(class_11908 record) {
+        return this.getFocused() != null && this.getFocused().keyReleased(record);
     }
 
     @Override
-    default boolean charTyped(char chr, int modifiers) {
-        return this.getFocused() != null && this.getFocused().charTyped(chr, modifiers);
+    default boolean charTyped(class_11905 record) {
+        return this.getFocused() != null && this.getFocused().charTyped(record);
     }
 
     @Nullable

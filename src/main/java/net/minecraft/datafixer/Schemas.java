@@ -28,6 +28,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.class_11873;
+import net.minecraft.class_11888;
+import net.minecraft.class_11889;
 import net.minecraft.datafixer.fix.AddFlagIfNotPresentFix;
 import net.minecraft.datafixer.fix.AddTrappedChestFix;
 import net.minecraft.datafixer.fix.AdvancementCriteriaRenameFix;
@@ -1565,6 +1567,10 @@ public class Schemas {
         Schema schema275 = builder.addSchema(4541, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(BlockNameFix.create(schema275, "Rename chain to iron_chain", replacing("minecraft:chain", "minecraft:iron_chain")));
         builder.addFixer(ItemNameFix.create(schema275, "Rename chain to iron_chain", replacing("minecraft:chain", "minecraft:iron_chain")));
+        Schema schema276 = builder.addSchema(4543, class_11889::new);
+        builder.addFixer(new ChoiceTypesFix(schema276, "Added Mannequin", TypeReferences.ENTITY));
+        Schema schema277 = builder.addSchema(4544, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new class_11888(schema277));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

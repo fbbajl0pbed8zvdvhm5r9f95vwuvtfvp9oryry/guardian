@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -17,7 +18,6 @@ import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.StringHelper;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class BookSigningScreen extends Screen {
@@ -80,16 +80,14 @@ public class BookSigningScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!this.bookTitleTextField.isFocused()
-            || this.bookTitleTextField.getText().isEmpty()
-            || keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(class_11908 record) {
+        if (this.bookTitleTextField.isFocused() && !this.bookTitleTextField.getText().isEmpty() && record.method_74230()) {
+            this.onFinalize();
+            this.client.setScreen(null);
+            return true;
+        } else {
+            return super.keyPressed(record);
         }
-
-        this.onFinalize();
-        this.client.setScreen(null);
-        return true;
     }
 
     @Override

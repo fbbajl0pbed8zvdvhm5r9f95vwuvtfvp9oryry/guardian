@@ -6,20 +6,20 @@ import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class BlockMarkerParticle extends SpriteBillboardParticle {
+public class BlockMarkerParticle extends BillboardParticle {
     BlockMarkerParticle(ClientWorld world, double x, double y, double z, BlockState state) {
-        super(world, x, y, z);
-        this.setSprite(MinecraftClient.getInstance().getBlockRenderManager().getModels().getModelParticleSprite(state));
+        super(world, x, y, z, MinecraftClient.getInstance().getBlockRenderManager().getModels().getModelParticleSprite(state));
         this.gravityStrength = 0.0F;
         this.maxAge = 80;
         this.collidesWithWorld = false;
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.TERRAIN_SHEET;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.TERRAIN;
     }
 
     @Override
@@ -30,7 +30,15 @@ public class BlockMarkerParticle extends SpriteBillboardParticle {
     @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory<BlockStateParticleEffect> {
         public Particle createParticle(
-            BlockStateParticleEffect blockStateParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            BlockStateParticleEffect blockStateParticleEffect,
+            ClientWorld clientWorld,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            Random random
         ) {
             return new BlockMarkerParticle(clientWorld, d, e, f, blockStateParticleEffect.getBlockState());
         }

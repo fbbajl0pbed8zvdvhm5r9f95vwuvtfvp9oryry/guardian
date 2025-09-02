@@ -12,11 +12,11 @@ import net.minecraft.text.Text;
 public abstract class BanEntry<T> extends ServerConfigEntry<T> {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
     public static final String FOREVER = "forever";
-    public static final String field_62418 = "Banned by an operator.";
     protected final Date creationDate;
     protected final String source;
     @Nullable
     protected final Date expiryDate;
+    @Nullable
     protected final String reason;
 
     public BanEntry(@Nullable T key, @Nullable Date creationDate, @Nullable String source, @Nullable Date expiryDate, @Nullable String reason) {
@@ -24,7 +24,7 @@ public abstract class BanEntry<T> extends ServerConfigEntry<T> {
         this.creationDate = creationDate == null ? new Date() : creationDate;
         this.source = source == null ? "(Unknown)" : source;
         this.expiryDate = expiryDate;
-        this.reason = reason == null ? "Banned by an operator." : reason;
+        this.reason = reason;
     }
 
     protected BanEntry(@Nullable T key, JsonObject json) {
@@ -48,7 +48,7 @@ public abstract class BanEntry<T> extends ServerConfigEntry<T> {
         }
 
         this.expiryDate = date3;
-        this.reason = json.has("reason") ? json.get("reason").getAsString() : "Banned by an operator.";
+        this.reason = json.has("reason") ? json.get("reason").getAsString() : null;
     }
 
     public Date getCreationDate() {
@@ -64,6 +64,7 @@ public abstract class BanEntry<T> extends ServerConfigEntry<T> {
         return this.expiryDate;
     }
 
+    @Nullable
     public String getReason() {
         return this.reason;
     }

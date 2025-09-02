@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class EndRodParticle extends AnimatedParticle {
@@ -15,7 +16,7 @@ public class EndRodParticle extends AnimatedParticle {
         this.scale *= 0.75F;
         this.maxAge = 60 + this.random.nextInt(12);
         this.setTargetColor(15916745);
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
     }
 
     @Override
@@ -33,7 +34,7 @@ public class EndRodParticle extends AnimatedParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new EndRodParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
         }

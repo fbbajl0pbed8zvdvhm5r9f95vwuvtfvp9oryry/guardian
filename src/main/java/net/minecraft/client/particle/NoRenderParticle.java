@@ -2,8 +2,6 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.world.ClientWorld;
 
 /**
@@ -21,11 +19,7 @@ public class NoRenderParticle extends Particle {
     }
 
     @Override
-    public final void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
-    }
-
-    @Override
-    public ParticleTextureSheet getType() {
+    public ParticleTextureSheet method_74274() {
         return ParticleTextureSheet.NO_RENDER;
     }
 }

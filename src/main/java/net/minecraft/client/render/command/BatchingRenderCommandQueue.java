@@ -10,6 +10,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11659$class_11947;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -46,6 +47,7 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
     private final List<OrderedRenderCommandQueueImpl.MovingBlockCommand> movingBlockCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.BlockStateModelCommand> blockStateModelCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.ItemCommand> itemCommands = new ArrayList<>();
+    private final List<class_11659$class_11947> field_62657 = new ArrayList<>();
     private final Map<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> modelCommands = new HashMap<>();
     private final List<OrderedRenderCommandQueueImpl.BlendedModelCommand<?>> blendedModelCommands = new ArrayList<>();
     private final Set<RenderLayer> modelRenderLayers = new ObjectOpenHashSet<>();
@@ -241,6 +243,12 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         list.add(new OrderedRenderCommandQueueImpl.CustomCommand(matrices.peek().copy(), customRenderer));
     }
 
+    @Override
+    public void method_74315(class_11659$class_11947 lvt1) {
+        this.hasCommands = true;
+        this.field_62657.add(lvt1);
+    }
+
     public List<OrderedRenderCommandQueueImpl.ShadowPiecesCommand> getShadowPiecesCommands() {
         return this.shadowPiecesCommands;
     }
@@ -289,6 +297,10 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         return this.itemCommands;
     }
 
+    public List<class_11659$class_11947> method_74330() {
+        return this.field_62657;
+    }
+
     public Map<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> getModelCommands() {
         return this.modelCommands;
     }
@@ -318,6 +330,7 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         this.blockStateModelCommands.clear();
         this.itemCommands.clear();
         this.blendedModelCommands.clear();
+        this.field_62657.clear();
 
         for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> entry : this.modelCommands.entrySet()) {
             List<OrderedRenderCommandQueueImpl.ModelCommand<?>> list = entry.getValue();

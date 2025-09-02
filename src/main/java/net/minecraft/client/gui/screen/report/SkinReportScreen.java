@@ -4,6 +4,7 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11909;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
@@ -75,8 +76,8 @@ public class SkinReportScreen extends ReportScreen<SkinAbuseReport.Builder> {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        return super.mouseReleased(mouseX, mouseY, button) ? true : this.commentsBox.mouseReleased(mouseX, mouseY, button);
+    public boolean mouseReleased(class_11909 record) {
+        return super.mouseReleased(record) ? true : this.commentsBox.mouseReleased(record);
     }
 }
 

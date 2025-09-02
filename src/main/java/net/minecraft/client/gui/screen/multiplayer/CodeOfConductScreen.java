@@ -4,6 +4,8 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.ReconfiguringScreen;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.WarningScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
@@ -22,16 +24,18 @@ public class CodeOfConductScreen extends WarningScreen {
     private final ServerInfo serverInfo;
     private final String rawCodeOfConduct;
     private final BooleanConsumer callback;
+    private final Screen field_62585;
 
-    private CodeOfConductScreen(@Nullable ServerInfo serverInfo, Text codeOfConductText, String rawCodeOfConduct, BooleanConsumer callback) {
-        super(TITLE_TEXT, codeOfConductText, CHECK_TEXT, TITLE_TEXT.copy().append("\n").append(codeOfConductText));
+    private CodeOfConductScreen(@Nullable ServerInfo serverInfo, Screen screen, Text text, String string, BooleanConsumer booleanConsumer) {
+        super(TITLE_TEXT, text, CHECK_TEXT, TITLE_TEXT.copy().append("\n").append(text));
         this.serverInfo = serverInfo;
-        this.rawCodeOfConduct = rawCodeOfConduct;
-        this.callback = callback;
+        this.field_62585 = screen;
+        this.rawCodeOfConduct = string;
+        this.callback = booleanConsumer;
     }
 
-    public CodeOfConductScreen(@Nullable ServerInfo serverInfo, String codeOfConductText, BooleanConsumer callback) {
-        this(serverInfo, Text.literal(codeOfConductText), codeOfConductText, callback);
+    public CodeOfConductScreen(@Nullable ServerInfo serverInfo, Screen screen, String string, BooleanConsumer booleanConsumer) {
+        this(serverInfo, screen, Text.literal(string), string, booleanConsumer);
     }
 
     @Override
@@ -58,6 +62,14 @@ public class CodeOfConductScreen extends WarningScreen {
     @Override
     public boolean shouldCloseOnEsc() {
         return false;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.field_62585 instanceof ConnectScreen || this.field_62585 instanceof ReconfiguringScreen) {
+            this.field_62585.tick();
+        }
     }
 }
 

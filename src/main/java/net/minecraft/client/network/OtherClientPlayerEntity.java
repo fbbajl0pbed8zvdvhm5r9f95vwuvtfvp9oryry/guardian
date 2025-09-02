@@ -67,16 +67,8 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
             this.velocityLerpDivisor--;
         }
 
-        this.lastStrideDistance = this.strideDistance;
         this.tickHandSwing();
-        float g;
-        if (this.isOnGround() && !this.isDead()) {
-            g = (float)Math.min(0.1, this.getVelocity().horizontalLength());
-        } else {
-            g = 0.0F;
-        }
-
-        this.strideDistance = this.strideDistance + (g - this.strideDistance) * 0.4F;
+        this.method_74313();
 
         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("push")) {
             this.tickCramming();

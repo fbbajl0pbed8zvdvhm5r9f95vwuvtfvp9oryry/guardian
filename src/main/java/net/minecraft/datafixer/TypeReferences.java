@@ -34,8 +34,9 @@ public class TypeReferences {
     public static final TypeReference SAVED_DATA_IDCOUNTS = create("saved_data/idcounts");
     public static final TypeReference SAVED_DATA_RAIDS = create("saved_data/raids");
     public static final TypeReference SAVED_DATA_RANDOM_SEQUENCES = create("saved_data/random_sequences");
-    public static final TypeReference SAVED_DATA_STRUCTURE_FEATURE_INDICES = create("saved_data/structure_feature_indices");
     public static final TypeReference SAVED_DATA_SCOREBOARD = create("saved_data/scoreboard");
+    public static final TypeReference SAVED_DATA_STRUCTURE_FEATURE_INDICES = create("saved_data/structure_feature_indices");
+    public static final TypeReference WORLD_BORDER_SAVED_DATA = create("saved_data/world_border");
     public static final TypeReference ADVANCEMENTS = create("advancements");
     /**
      * A type reference which refers to the point of interest data in a chunk.

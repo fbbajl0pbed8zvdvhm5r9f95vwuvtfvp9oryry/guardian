@@ -16,7 +16,6 @@ import net.minecraft.client.render.entity.state.CopperGolemEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.CopperGolemState;
 import net.minecraft.util.Arm;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
@@ -85,7 +84,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
             ModelPartBuilder.create().uv(0, 27).cuboid(-4.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, Dilation.NONE),
-            ModelTransform.origin(0.0F, -5.0F, 0.015F)
+            ModelTransform.origin(0.0F, -5.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
@@ -98,43 +97,56 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
     public static TexturedModelData getRunningTexturedModelData() {
         ModelData modelData = new ModelData().transform(transform -> transform.moveOrigin(0.0F, 0.0F, 0.0F));
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild(
-            EntityModelPartNames.BODY,
-            ModelPartBuilder.create().uv(0, 15).cuboid(-4.0F, -6.0F, -3.5F, 8.0F, 6.0F, 6.0F, new Dilation(0.0F)),
-            ModelTransform.of(-1.0F, -4.8F, 0.5F, 0.1208F, 0.0802F, -0.0674F)
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.BODY, ModelPartBuilder.create(), ModelTransform.origin(-1.064F, -5.0F, 0.0F));
+        modelPartData2.addChild(
+            "body_r1",
+            ModelPartBuilder.create().uv(0, 15).cuboid(-4.02F, -6.116F, -3.5F, 8.0F, 6.0F, 6.0F, new Dilation(0.0F)),
+            ModelTransform.of(1.1F, 0.1F, 0.7F, 0.1204F, -0.0064F, -0.0779F)
         );
         modelPartData2.addChild(
             EntityModelPartNames.HEAD,
             ModelPartBuilder.create()
                 .uv(0, 0)
-                .cuboid(-4.0F, -5.0F, -5.0F, 8.0F, 5.0F, 10.0F, new Dilation(0.0F))
+                .cuboid(-4.0F, -5.1F, -5.0F, 8.0F, 5.0F, 10.0F, new Dilation(0.0F))
                 .uv(56, 0)
-                .cuboid(-1.0F, -2.0F, -6.0F, 2.0F, 3.0F, 2.0F, new Dilation(0.0F))
+                .cuboid(-1.02F, -2.1F, -6.0F, 2.0F, 3.0F, 2.0F, new Dilation(0.0F))
                 .uv(37, 8)
-                .cuboid(-1.0F, -9.0F, -1.0F, 2.0F, 4.0F, 2.0F, new Dilation(-0.015F))
+                .cuboid(-1.02F, -9.1F, -1.0F, 2.0F, 4.0F, 2.0F, new Dilation(-0.015F))
                 .uv(37, 0)
-                .cuboid(-2.0F, -13.0F, -2.0F, 4.0F, 4.0F, 4.0F, new Dilation(-0.015F)),
-            ModelTransform.origin(-0.3F, -5.6F, -2.0F)
+                .cuboid(-2.0F, -13.1F, -2.0F, 4.0F, 4.0F, 4.0F, new Dilation(-0.015F)),
+            ModelTransform.origin(0.7F, -5.6F, -1.8F)
         );
-        modelPartData2.addChild(
-            EntityModelPartNames.RIGHT_ARM,
-            ModelPartBuilder.create().uv(36, 16).cuboid(-3.0F, -1.0F, -2.0F, 3.0F, 10.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.of(-4.4F, -6.0F, -1.0F, 1.0036F, 0.0F, 0.0F)
+        ModelPartData modelPartData3 = modelPartData2.addChild(
+            EntityModelPartNames.RIGHT_ARM, ModelPartBuilder.create(), ModelTransform.origin(-4.0F, -6.0F, 0.0F)
         );
-        modelPartData2.addChild(
-            EntityModelPartNames.LEFT_ARM,
-            ModelPartBuilder.create().uv(50, 16).cuboid(0.0F, -1.0F, -2.0F, 3.0F, 10.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.of(3.6F, -6.0F, 0.0F, -0.8727F, 0.0F, 0.0F)
+        modelPartData3.addChild(
+            "right_arm_r1",
+            ModelPartBuilder.create().uv(36, 16).cuboid(-3.052F, -1.11F, -2.036F, 3.0F, 10.0F, 4.0F, new Dilation(0.0F)),
+            ModelTransform.of(0.7F, -0.248F, -1.62F, 1.0036F, 0.0F, 0.0F)
         );
-        modelPartData.addChild(
-            EntityModelPartNames.RIGHT_LEG,
-            ModelPartBuilder.create().uv(0, 27).cuboid(-1.9F, 0.0F, -1.09F, 4.0F, 5.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.of(-3.0F, -5.0F, -0.9F, -0.8727F, 0.0F, 0.0F)
+        ModelPartData modelPartData4 = modelPartData2.addChild(
+            EntityModelPartNames.LEFT_ARM, ModelPartBuilder.create(), ModelTransform.origin(4.0F, -6.0F, 0.0F)
         );
-        modelPartData.addChild(
-            EntityModelPartNames.LEFT_LEG,
-            ModelPartBuilder.create().uv(16, 27).cuboid(-2.1F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new Dilation(0.0F)),
-            ModelTransform.of(1.0F, -5.0F, 0.0F, 0.7854F, 0.0F, 0.0F)
+        modelPartData4.addChild(
+            "left_arm_r1",
+            ModelPartBuilder.create().uv(50, 16).cuboid(0.032F, -1.1F, -2.0F, 3.0F, 10.0F, 4.0F, new Dilation(0.0F)),
+            ModelTransform.of(0.732F, 0.0F, 0.0F, -0.8715F, -0.0535F, -0.0449F)
+        );
+        ModelPartData modelPartData5 = modelPartData.addChild(
+            EntityModelPartNames.RIGHT_LEG, ModelPartBuilder.create(), ModelTransform.origin(-3.064F, -5.0F, 0.0F)
+        );
+        modelPartData5.addChild(
+            "right_leg_r1",
+            ModelPartBuilder.create().uv(0, 27).cuboid(-1.856F, -0.1F, -1.09F, 4.0F, 5.0F, 4.0F, new Dilation(0.0F)),
+            ModelTransform.of(1.048F, 0.0F, -0.9F, -0.8727F, 0.0F, 0.0F)
+        );
+        ModelPartData modelPartData6 = modelPartData.addChild(
+            EntityModelPartNames.LEFT_LEG, ModelPartBuilder.create(), ModelTransform.origin(0.936F, -5.0F, 0.0F)
+        );
+        modelPartData6.addChild(
+            "left_leg_r1",
+            ModelPartBuilder.create().uv(16, 27).cuboid(-2.088F, -0.1F, -2.0F, 4.0F, 5.0F, 4.0F, new Dilation(0.0F)),
+            ModelTransform.of(1.0F, 0.0F, 0.0F, 0.7854F, 0.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 64);
     }
@@ -164,13 +176,10 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
                 .uv(37, 0)
                 .cuboid(-2.0F, -11.0F, -4.3F, 4.0F, 4.0F, 4.0F, new Dilation(-0.015F))
                 .uv(0, 0)
-                .cuboid(-4.0F, -3.0F, -7.325F, 8.0F, 5.0F, 10.0F, new Dilation(0.0F)),
+                .cuboid(-4.0F, -3.0F, -7.325F, 8.0F, 5.0F, 10.0F, new Dilation(0.0F))
+                .uv(56, 0)
+                .cuboid(-1.0F, 0.0F, -8.325F, 2.0F, 3.0F, 2.0F, new Dilation(0.0F)),
             ModelTransform.origin(0.0F, -6.0F, -0.2F)
-        );
-        modelPartData3.addChild(
-            "head_r1",
-            ModelPartBuilder.create().uv(56, 0).cuboid(-1.025F, -1.5F, -1.0F, 2.0F, 3.0F, 2.0F, new Dilation(0.0F)),
-            ModelTransform.of(0.0F, 1.5F, -7.125F, 0.0F, 1.5708F, 0.0F)
         );
         ModelPartData modelPartData4 = modelPartData2.addChild(
             EntityModelPartNames.RIGHT_ARM, ModelPartBuilder.create(), ModelTransform.of(-4.0F, -5.6F, -1.8F, 0.4363F, 0.0F, 0.0F)
@@ -269,12 +278,6 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
             transform.getRoot().resetChildrenExcept(Set.of("eyes"));
             return transform;
         });
-    }
-
-    public void setAnglesForFacing(Direction facing) {
-        this.root.originY = 0.0F;
-        this.root.yaw = facing.getOpposite().getPositiveHorizontalDegrees() * (float) (Math.PI / 180.0);
-        this.root.roll = (float) Math.PI;
     }
 
     public void setAngles(CopperGolemEntityRenderState copperGolemEntityRenderState) {

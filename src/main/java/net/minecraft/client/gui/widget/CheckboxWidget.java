@@ -3,6 +3,7 @@ package net.minecraft.client.gui.widget;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11907;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
@@ -58,7 +59,7 @@ public class CheckboxWidget extends PressableWidget {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(class_11907 lvt1) {
         this.checked = !this.checked;
         this.callback.onValueChange(this, this.checked);
     }

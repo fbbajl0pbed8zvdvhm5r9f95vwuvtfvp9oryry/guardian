@@ -2,21 +2,25 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class OminousSpawningParticle extends SpriteBillboardParticle {
+public class OminousSpawningParticle extends BillboardParticle {
     private final double startX;
     private final double startY;
     private final double startZ;
     private final int fromColor;
     private final int toColor;
 
-    OminousSpawningParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int fromColor, int toColor) {
-        super(world, x, y, z);
+    OminousSpawningParticle(
+        ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int fromColor, int toColor, Sprite sprite
+    ) {
+        super(world, x, y, z, sprite);
         this.velocityX = velocityX;
         this.velocityY = velocityY;
         this.velocityZ = velocityZ;
@@ -37,8 +41,8 @@ public class OminousSpawningParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -64,8 +68,8 @@ public class OminousSpawningParticle extends SpriteBillboardParticle {
             this.y = this.startY + this.velocityY * g;
             this.z = this.startZ + this.velocityZ * g;
             int i = ColorHelper.lerp(f, this.fromColor, this.toColor);
-            this.setColor(ColorHelper.getRed(i) / 255.0F, ColorHelper.getGreen(i) / 255.0F, ColorHelper.getBlue(i) / 255.0F);
-            this.setAlpha(ColorHelper.getAlpha(i) / 255.0F);
+            this.method_74305(ColorHelper.getRed(i) / 255.0F, ColorHelper.getGreen(i) / 255.0F, ColorHelper.getBlue(i) / 255.0F);
+            this.method_74308(ColorHelper.getAlpha(i) / 255.0F);
         }
     }
 
@@ -78,11 +82,12 @@ public class OminousSpawningParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            OminousSpawningParticle ominousSpawningParticle = new OminousSpawningParticle(clientWorld, d, e, f, g, h, i, -12210434, -1);
+            OminousSpawningParticle ominousSpawningParticle = new OminousSpawningParticle(
+                clientWorld, d, e, f, g, h, i, -12210434, -1, this.spriteProvider.getSprite(random)
+            );
             ominousSpawningParticle.scale(MathHelper.nextBetween(clientWorld.getRandom(), 3.0F, 5.0F));
-            ominousSpawningParticle.setSprite(this.spriteProvider);
             return ominousSpawningParticle;
         }
     }

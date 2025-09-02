@@ -3,6 +3,8 @@ package net.minecraft.client.gui.screen;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.ChatHud;
@@ -18,7 +20,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.StringUtils;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * A screen that allows player to input a chat message. It can be opened by
@@ -111,28 +112,29 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (this.chatInputSuggestor.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(class_11908 record) {
+        if (this.chatInputSuggestor.keyPressed(record)) {
             return true;
         }
 
-        if (this.draft && keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+        if (this.draft && record.key() == 259) {
             this.chatField.setText("");
             this.draft = false;
             return true;
         }
 
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+        if (super.keyPressed(record)) {
             return true;
         }
 
-        switch (keyCode) {
-            case 257:
-            case 335:
-                this.sendMessage(this.chatField.getText(), true);
-                this.closeReason = ChatScreen.CloseReason.DONE;
-                this.client.setScreen(null);
-                break;
+        if (record.method_74230()) {
+            this.sendMessage(this.chatField.getText(), true);
+            this.closeReason = ChatScreen.CloseReason.DONE;
+            this.client.setScreen(null);
+            return true;
+        }
+
+        switch (record.key()) {
             case 264:
                 this.setChatFromHistory(1);
                 break;
@@ -159,7 +161,7 @@ public class ChatScreen extends Screen {
             return true;
         }
 
-        if (!hasShiftDown()) {
+        if (!this.client.method_74187()) {
             verticalAmount *= 7.0;
         }
 
@@ -168,30 +170,30 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        if (this.chatInputSuggestor.mouseClicked((int)mouseX, (int)mouseY, button)) {
+    public boolean mouseClicked(class_11909 record, boolean bl) {
+        if (this.chatInputSuggestor.mouseClicked(record)) {
             return true;
         }
 
-        if (button == 0) {
+        if (record.method_74245() == 0) {
             ChatHud chatHud = this.client.inGameHud.getChatHud();
-            if (chatHud.mouseClicked(mouseX, mouseY)) {
+            if (chatHud.mouseClicked(record.x(), record.y())) {
                 return true;
             }
 
-            Style style = this.getTextStyleAt(mouseX, mouseY);
+            Style style = this.getTextStyleAt(record.x(), record.y());
             if (style != null && this.handleTextClick(style)) {
                 this.originalChatText = this.chatField.getText();
                 return true;
             }
         }
 
-        return this.chatField.mouseClicked(mouseX, mouseY, button, doubleClick) ? true : super.mouseClicked(mouseX, mouseY, button, doubleClick);
+        return this.chatField.mouseClicked(record, bl) ? true : super.mouseClicked(record, bl);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        return this.chatField.mouseDragged(mouseX, mouseY, button, deltaX, deltaY) ? true : super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    public boolean mouseDragged(class_11909 record, double d, double e) {
+        return this.chatField.mouseDragged(record, d, e) ? true : super.mouseDragged(record, d, e);
     }
 
     @Override

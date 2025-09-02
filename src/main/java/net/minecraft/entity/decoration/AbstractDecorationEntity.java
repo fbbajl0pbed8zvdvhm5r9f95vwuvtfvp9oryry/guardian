@@ -4,7 +4,6 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import net.minecraft.block.AbstractRedstoneGateBlock;
 import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.data.DataTracker;
@@ -14,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.TypeFilter;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -23,7 +23,6 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.Validate;
 
 public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
-    protected static final Predicate<Entity> PREDICATE = entity -> entity instanceof AbstractDecorationEntity;
     private static final TrackedData<Direction> FACING = DataTracker.registerData(AbstractDecorationEntity.class, TrackedDataHandlerRegistry.FACING);
     private static final Direction DEFAULT_FACING = Direction.SOUTH;
 
@@ -89,11 +88,20 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
             BlockState blockState = this.getEntityWorld().getBlockState(pos);
             return blockState.isSolid() || AbstractRedstoneGateBlock.isRedstoneGate(blockState);
         });
-        return !bl ? false : this.getEntityWorld().getOtherEntities(this, this.getBoundingBox(), PREDICATE).isEmpty();
+        return bl && this.method_74095(false);
     }
 
     protected Box getAttachmentBox() {
         return this.getBoundingBox().offset(this.getHorizontalFacing().getUnitVector().mul(-0.5F)).contract(1.0E-7);
+    }
+
+    protected boolean method_74095(boolean bl) {
+        Predicate<AbstractDecorationEntity> predicate = abstractDecorationEntity -> {
+            boolean bl2 = !bl && abstractDecorationEntity.getType() == this.getType();
+            boolean bl3 = abstractDecorationEntity.getHorizontalFacing() == this.getHorizontalFacing();
+            return abstractDecorationEntity != this && (bl2 || bl3);
+        };
+        return !this.getEntityWorld().method_74143(TypeFilter.instanceOf(AbstractDecorationEntity.class), this.getBoundingBox(), predicate);
     }
 
     public abstract void onPlace();

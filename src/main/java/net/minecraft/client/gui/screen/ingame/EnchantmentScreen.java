@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11909;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.entity.model.BookModel;
@@ -70,20 +71,20 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+    public boolean mouseClicked(class_11909 record, boolean bl) {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
 
         for (int k = 0; k < 3; k++) {
-            double d = mouseX - (i + 60);
-            double e = mouseY - (j + 14 + 19 * k);
+            double d = record.x() - (i + 60);
+            double e = record.y() - (j + 14 + 19 * k);
             if (d >= 0.0 && e >= 0.0 && d < 108.0 && e < 19.0 && this.handler.onButtonClick(this.client.player, k)) {
                 this.client.interactionManager.clickButton(this.handler.syncId, k);
                 return true;
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+        return super.mouseClicked(record, bl);
     }
 
     @Override

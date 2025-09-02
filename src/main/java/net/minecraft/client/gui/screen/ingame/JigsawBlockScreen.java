@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.block.JigsawBlock;
 import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.client.MinecraftClient;
@@ -20,7 +21,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class JigsawBlockScreen extends Screen {
@@ -212,17 +212,15 @@ public class JigsawBlockScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(class_11908 record) {
+        if (super.keyPressed(record)) {
             return true;
-        }
-
-        if (!this.doneButton.active || keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
+        } else if (this.doneButton.active && record.method_74230()) {
+            this.onDone();
+            return true;
+        } else {
             return false;
         }
-
-        this.onDone();
-        return true;
     }
 
     @Override

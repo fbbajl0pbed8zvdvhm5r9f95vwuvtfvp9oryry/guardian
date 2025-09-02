@@ -26,7 +26,7 @@ public interface Palette<T> {
      * 
      * @param object the object to look up
      */
-    int index(T object);
+    int index(T object, PaletteResizeListener<T> paletteResizeListener);
 
     /**
      * {@return {@code true} if any entry in this palette passes the {@code
@@ -49,26 +49,26 @@ public interface Palette<T> {
      * 
      * @param buf the packet byte buffer
      */
-    void readPacket(PacketByteBuf buf);
+    void readPacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable);
 
     /**
      * Writes this palette to the {@code buf}.
      * 
      * @param buf the packet byte buffer
      */
-    void writePacket(PacketByteBuf buf);
+    void writePacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable);
 
     /**
      * {@return the serialized size of this palette in a byte buf, in bytes}
      */
-    int getPacketSize();
+    int getPacketSize(IndexedIterable<T> indexedIterable);
 
     /**
      * {@return the size of the palette}
      */
     int getSize();
 
-    Palette<T> copy(PaletteResizeListener<T> resizeListener);
+    Palette<T> copy();
 
     /**
      * An interface for easy creation of palettes.
@@ -80,12 +80,8 @@ public interface Palette<T> {
          * @return the created new palette
          * 
          * @param bits the number of bits each entry uses in the storage
-         * @param idList the indices of possible palette entries and their full integer IDs;
-         * useful for palette serialization
-         * @param listener the resize listener, called when this palette runs out of capacity when
-         * assigning index to new entries
          */
-        <A> Palette<A> create(int bits, IndexedIterable<A> idList, PaletteResizeListener<A> listener, List<A> list);
+        <A> Palette<A> create(int bits, List<A> list);
     }
 }
 

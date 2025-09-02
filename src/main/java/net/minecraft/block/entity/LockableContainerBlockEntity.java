@@ -79,6 +79,10 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
         }
     }
 
+    public boolean method_74145() {
+        return !this.lock.equals(ContainerLock.EMPTY);
+    }
+
     protected abstract DefaultedList<ItemStack> getHeldStacks();
 
     protected abstract void setHeldStacks(DefaultedList<ItemStack> inventory);
@@ -151,7 +155,7 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
     protected void addComponents(ComponentMap.Builder builder) {
         super.addComponents(builder);
         builder.add(DataComponentTypes.CUSTOM_NAME, this.customName);
-        if (!this.lock.equals(ContainerLock.EMPTY)) {
+        if (this.method_74145()) {
             builder.add(DataComponentTypes.LOCK, this.lock);
         }
 

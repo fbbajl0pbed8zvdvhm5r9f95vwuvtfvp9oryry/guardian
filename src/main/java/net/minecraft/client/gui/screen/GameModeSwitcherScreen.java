@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
@@ -21,7 +22,6 @@ import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.GameMode;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class GameModeSwitcherScreen extends Screen {
@@ -119,7 +119,7 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private boolean checkForClose() {
-        if (!InputUtil.isKeyPressed(this.client.getWindow().getHandle(), GLFW.GLFW_KEY_F3)) {
+        if (!InputUtil.isKeyPressed(this.client.getWindow(), 292)) {
             this.apply();
             this.client.setScreen(null);
             return true;
@@ -129,13 +129,13 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_F4) {
+    public boolean keyPressed(class_11908 record) {
+        if (record.key() == 293) {
             this.mouseUsedForSelection = false;
             this.gameMode = this.gameMode.next();
             return true;
         } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(record);
         }
     }
 

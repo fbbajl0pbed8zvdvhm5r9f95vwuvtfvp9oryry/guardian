@@ -22,7 +22,7 @@ public abstract class TameableShoulderEntity extends TameableEntity {
             NbtWriteView nbtWriteView = NbtWriteView.create(logging, this.getRegistryManager());
             this.writeData(nbtWriteView);
             nbtWriteView.putString("id", this.getSavedEntityId());
-            if (player.addShoulderEntity(nbtWriteView.getNbt())) {
+            if (player.method_74073(nbtWriteView.getNbt())) {
                 this.discard();
                 return true;
             }

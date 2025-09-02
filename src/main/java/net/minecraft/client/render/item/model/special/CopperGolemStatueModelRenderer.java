@@ -2,13 +2,16 @@ package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.CopperGolemStatueBlock;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.model.CopperGolemStatueModel;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.CopperGolemOxidationLevels;
@@ -21,6 +24,16 @@ import org.joml.Vector3f;
 public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRenderer {
     private final CopperGolemStatueModel model;
     private final Identifier texture;
+    static final Map<CopperGolemStatueBlock.Pose, EntityModelLayer> field_62760 = Map.of(
+        CopperGolemStatueBlock.Pose.STANDING,
+        EntityModelLayers.COPPER_GOLEM,
+        CopperGolemStatueBlock.Pose.SITTING,
+        EntityModelLayers.COPPER_GOLEM_SITTING,
+        CopperGolemStatueBlock.Pose.STAR,
+        EntityModelLayers.COPPER_GOLEM_STAR,
+        CopperGolemStatueBlock.Pose.RUNNING,
+        EntityModelLayers.COPPER_GOLEM_RUNNING
+    );
 
     public CopperGolemStatueModelRenderer(CopperGolemStatueModel model, Identifier texture) {
         this.model = model;
@@ -46,14 +59,17 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(Identifier texture) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(Identifier texture, CopperGolemStatueBlock.Pose pose) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<CopperGolemStatueModelRenderer.Unbaked> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Identifier.CODEC.fieldOf("texture").forGetter(CopperGolemStatueModelRenderer.Unbaked::texture))
+            instance -> instance.group(
+                    Identifier.CODEC.fieldOf("texture").forGetter(CopperGolemStatueModelRenderer.Unbaked::texture),
+                    CopperGolemStatueBlock.Pose.CODEC.fieldOf("pose").forGetter(CopperGolemStatueModelRenderer.Unbaked::pose)
+                )
                 .apply(instance, CopperGolemStatueModelRenderer.Unbaked::new)
         );
 
-        public Unbaked(Oxidizable.OxidationLevel oxidationLevel) {
-            this(CopperGolemOxidationLevels.get(oxidationLevel).texture());
+        public Unbaked(Oxidizable.OxidationLevel oxidationLevel, CopperGolemStatueBlock.Pose pose) {
+            this(CopperGolemOxidationLevels.get(oxidationLevel).texture(), pose);
         }
 
         @Override
@@ -63,7 +79,9 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
 
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
-            CopperGolemStatueModel copperGolemStatueModel = new CopperGolemStatueModel(context.entityModelSet().getModelPart(EntityModelLayers.COPPER_GOLEM));
+            CopperGolemStatueModel copperGolemStatueModel = new CopperGolemStatueModel(
+                context.entityModelSet().getModelPart(CopperGolemStatueModelRenderer.field_62760.get(this.pose))
+            );
             return new CopperGolemStatueModelRenderer(copperGolemStatueModel, this.texture);
         }
     }

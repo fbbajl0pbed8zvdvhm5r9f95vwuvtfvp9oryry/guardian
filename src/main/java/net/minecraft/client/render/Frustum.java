@@ -34,6 +34,13 @@ public class Frustum {
         this.recession = frustum.recession;
     }
 
+    public Frustum method_74403(float f) {
+        this.x = this.x + this.recession.x * f;
+        this.y = this.y + this.recession.y * f;
+        this.z = this.z + this.recession.z * f;
+        return this;
+    }
+
     /**
      * Moves the frustum backwards until it entirely covers the cell containing the
      * current position in a cubic lattice with cell size {@code boxSize}.
@@ -91,6 +98,10 @@ public class Frustum {
         float j = (float)(maxY - this.y);
         float k = (float)(maxZ - this.z);
         return this.frustumIntersection.intersectAab(f, g, h, i, j, k);
+    }
+
+    public boolean method_74404(double d, double e, double f) {
+        return this.frustumIntersection.testPoint((float)(d - this.x), (float)(e - this.y), (float)(f - this.z));
     }
 
     public Vector4f[] getBoundaryPoints() {

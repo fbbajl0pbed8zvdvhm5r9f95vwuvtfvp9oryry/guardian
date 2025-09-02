@@ -17,8 +17,8 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
+import net.minecraft.class_11887;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.predicate.NumberRange;
@@ -69,8 +69,10 @@ public class EntitySelectorReader {
     private int limit;
     private boolean includesNonPlayers;
     private boolean localWorldOnly;
-    private NumberRange.DoubleRange distance = NumberRange.DoubleRange.ANY;
-    private NumberRange.IntRange levelRange = NumberRange.IntRange.ANY;
+    @Nullable
+    private NumberRange.DoubleRange distance;
+    @Nullable
+    private NumberRange.IntRange levelRange;
     @Nullable
     private Double x;
     @Nullable
@@ -83,8 +85,10 @@ public class EntitySelectorReader {
     private Double dy;
     @Nullable
     private Double dz;
-    private FloatRangeArgument pitchRange = FloatRangeArgument.ANY;
-    private FloatRangeArgument yawRange = FloatRangeArgument.ANY;
+    @Nullable
+    private NumberRange.class_11894 pitchRange;
+    @Nullable
+    private NumberRange.class_11894 yawRange;
     private final List<Predicate<Entity>> predicates = new ArrayList<>();
     private BiConsumer<Vec3d, List<? extends Entity>> sorter = EntitySelector.ARBITRARY;
     private boolean senderOnly;
@@ -121,8 +125,8 @@ public class EntitySelectorReader {
     public EntitySelector build() {
         Box box2;
         if (this.dx == null && this.dy == null && this.dz == null) {
-            if (this.distance.max().isPresent()) {
-                double d = this.distance.max().get();
+            if (this.distance != null && this.distance.method_74107().isPresent()) {
+                double d = (Double)this.distance.method_74107().get();
                 box2 = new Box(-d, -d, -d, d + 1.0, d + 1.0, d + 1.0);
             } else {
                 box2 = null;
@@ -169,25 +173,25 @@ public class EntitySelectorReader {
     }
 
     private void buildPredicate() {
-        if (this.pitchRange != FloatRangeArgument.ANY) {
+        if (this.pitchRange != null) {
             this.predicates.add(this.rotationPredicate(this.pitchRange, Entity::getPitch));
         }
 
-        if (this.yawRange != FloatRangeArgument.ANY) {
+        if (this.yawRange != null) {
             this.predicates.add(this.rotationPredicate(this.yawRange, Entity::getYaw));
         }
 
-        if (!this.levelRange.isDummy()) {
-            this.predicates.add(entity -> !(entity instanceof ServerPlayerEntity) ? false : this.levelRange.test(((ServerPlayerEntity)entity).experienceLevel));
+        if (this.levelRange != null) {
+            this.predicates.add(entity -> entity instanceof ServerPlayerEntity serverPlayerEntity && this.levelRange.test(serverPlayerEntity.experienceLevel));
         }
     }
 
-    private Predicate<Entity> rotationPredicate(FloatRangeArgument angleRange, ToDoubleFunction<Entity> entityToAngle) {
-        double d = MathHelper.wrapDegrees(angleRange.min() == null ? 0.0F : angleRange.min());
-        double e = MathHelper.wrapDegrees(angleRange.max() == null ? 359.0F : angleRange.max());
+    private Predicate<Entity> rotationPredicate(NumberRange.class_11894 record, class_11887<Entity> lvt2) {
+        float f = MathHelper.wrapDegrees(record.method_74106().orElse(0.0F));
+        float g = MathHelper.wrapDegrees(record.method_74107().orElse(359.0F));
         return entity -> {
-            double f = MathHelper.wrapDegrees(entityToAngle.applyAsDouble(entity));
-            return d > e ? f >= d || f <= e : f >= d && f <= e;
+            float h = MathHelper.wrapDegrees(lvt2.applyAsFloat(entity));
+            return f > g ? h >= f || h <= g : h >= f && h <= g;
         };
     }
 
@@ -357,6 +361,7 @@ public class EntitySelectorReader {
         this.localWorldOnly = true;
     }
 
+    @Nullable
     public NumberRange.DoubleRange getDistance() {
         return this.distance;
     }
@@ -365,6 +370,7 @@ public class EntitySelectorReader {
         this.distance = distance;
     }
 
+    @Nullable
     public NumberRange.IntRange getLevelRange() {
         return this.levelRange;
     }
@@ -373,19 +379,21 @@ public class EntitySelectorReader {
         this.levelRange = levelRange;
     }
 
-    public FloatRangeArgument getPitchRange() {
+    @Nullable
+    public NumberRange.class_11894 getPitchRange() {
         return this.pitchRange;
     }
 
-    public void setPitchRange(FloatRangeArgument pitchRange) {
+    public void setPitchRange(NumberRange.class_11894 pitchRange) {
         this.pitchRange = pitchRange;
     }
 
-    public FloatRangeArgument getYawRange() {
+    @Nullable
+    public NumberRange.class_11894 getYawRange() {
         return this.yawRange;
     }
 
-    public void setYawRange(FloatRangeArgument yawRange) {
+    public void setYawRange(NumberRange.class_11894 yawRange) {
         this.yawRange = yawRange;
     }
 

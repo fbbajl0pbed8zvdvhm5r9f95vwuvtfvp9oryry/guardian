@@ -9,9 +9,9 @@ import java.nio.FloatBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11899;
 import net.minecraft.client.util.BufferAllocator;
 import org.apache.commons.lang3.mutable.MutableLong;
-import org.joml.Vector3f;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
@@ -26,7 +26,7 @@ public class BuiltBuffer implements AutoCloseable {
         this.drawParameters = drawParameters;
     }
 
-    private static Vector3f[] collectCentroids(ByteBuffer buffer, int vertexCount, VertexFormat format) {
+    private static class_11899 collectCentroids(ByteBuffer buffer, int vertexCount, VertexFormat format) {
         int i = format.getOffset(VertexFormatElement.POSITION);
         if (i == -1) {
             throw new IllegalArgumentException("Cannot identify quad centers with no position element");
@@ -36,7 +36,7 @@ public class BuiltBuffer implements AutoCloseable {
         int j = format.getVertexSize() / 4;
         int k = j * 4;
         int l = vertexCount / 4;
-        Vector3f[] vector3fs = new Vector3f[l];
+        class_11899 lvt8 = new class_11899(l);
 
         for (int m = 0; m < l; m++) {
             int n = m * k + i;
@@ -47,10 +47,13 @@ public class BuiltBuffer implements AutoCloseable {
             float p = floatBuffer.get(o + 0);
             float q = floatBuffer.get(o + 1);
             float r = floatBuffer.get(o + 2);
-            vector3fs[m] = new Vector3f((f + p) / 2.0F, (g + q) / 2.0F, (h + r) / 2.0F);
+            float s = (f + p) / 2.0F;
+            float t = (g + q) / 2.0F;
+            float u = (h + r) / 2.0F;
+            lvt8.method_74172(m, s, t, u);
         }
 
-        return vector3fs;
+        return lvt8;
     }
 
     public ByteBuffer getBuffer() {
@@ -72,8 +75,8 @@ public class BuiltBuffer implements AutoCloseable {
             return null;
         }
 
-        Vector3f[] vector3fs = collectCentroids(this.buffer.getBuffer(), this.drawParameters.vertexCount(), this.drawParameters.format());
-        BuiltBuffer.SortState sortState = new BuiltBuffer.SortState(vector3fs, this.drawParameters.indexType());
+        class_11899 lvt3 = collectCentroids(this.buffer.getBuffer(), this.drawParameters.vertexCount(), this.drawParameters.format());
+        BuiltBuffer.SortState sortState = new BuiltBuffer.SortState(lvt3, this.drawParameters.indexType());
         this.sortedBuffer = sortState.sortAndStore(allocator, sorter);
         return sortState;
     }
@@ -91,7 +94,7 @@ public class BuiltBuffer implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    public record SortState(Vector3f[] centroids, VertexFormat.IndexType indexType) {
+    public record SortState(class_11899 centroids, VertexFormat.IndexType indexType) {
         @Nullable
         public BufferAllocator.CloseableBuffer sortAndStore(BufferAllocator allocator, VertexSorter sorter) {
             int[] is = sorter.sort(this.centroids);

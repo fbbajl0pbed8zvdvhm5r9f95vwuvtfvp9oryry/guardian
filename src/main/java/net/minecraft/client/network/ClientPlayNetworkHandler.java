@@ -32,6 +32,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11903;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
@@ -64,6 +65,7 @@ import net.minecraft.client.recipebook.ClientRecipeManager;
 import net.minecraft.client.render.debug.VillageDebugRenderer;
 import net.minecraft.client.render.debug.VillageSectionsDebugRenderer;
 import net.minecraft.client.render.debug.WorldGenAttemptDebugRenderer;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.search.SearchManager;
 import net.minecraft.client.sound.AbstractBeeSoundInstance;
 import net.minecraft.client.sound.AggressiveBeeSoundInstance;
@@ -490,7 +492,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onGameJoin(GameJoinS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.interactionManager = new ClientPlayerInteractionManager(this.client, this);
         CommonPlayerSpawnInfo commonPlayerSpawnInfo = packet.commonPlayerSpawnInfo();
         List<RegistryKey<World>> list = Lists.newArrayList(packet.dimensionIds());
@@ -564,7 +566,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntitySpawn(EntitySpawnS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.removedPlayerVehicleId.isPresent() && this.removedPlayerVehicleId.getAsInt() == packet.getEntityId()) {
             this.removedPlayerVehicleId = OptionalInt.empty();
         }
@@ -599,7 +601,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 return new OtherClientPlayerEntity(this.world, playerListEntry.getProfile());
             }
         } else {
-            return entityType.create(this.world, SpawnReason.LOAD);
+            return entityType == EntityType.MANNEQUIN
+                ? new class_11903(this.world, this.client.getPlayerSkinCache())
+                : entityType.create(this.world, SpawnReason.LOAD);
         }
     }
 
@@ -621,7 +625,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityVelocityUpdate(EntityVelocityUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.getEntityId());
         if (entity != null) {
             entity.setVelocityClient(packet.method_73085());
@@ -630,7 +634,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityTrackerUpdate(EntityTrackerUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.id());
         if (entity != null) {
             entity.getDataTracker().writeUpdatedEntries(packet.trackedValues());
@@ -639,7 +643,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityPositionSync(EntityPositionSyncS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.id());
         if (entity != null) {
             Vec3d vec3d = packet.values().position();
@@ -666,7 +670,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityPosition(EntityPositionS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.entityId());
         if (entity == null) {
             if (this.removedPlayerVehicleId.isPresent() && this.removedPlayerVehicleId.getAsInt() == packet.entityId()) {
@@ -704,7 +708,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onUpdateTickRate(UpdateTickRateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.client.world != null) {
             TickManager tickManager = this.client.world.getTickManager();
             tickManager.setTickRate(packet.tickRate());
@@ -714,7 +718,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onTickStep(TickStepS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.client.world != null) {
             TickManager tickManager = this.client.world.getTickManager();
             tickManager.setStepTicks(packet.tickSteps());
@@ -723,7 +727,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onUpdateSelectedSlot(UpdateSelectedSlotS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (PlayerInventory.isValidHotbarIndex(packet.slot())) {
             this.client.player.getInventory().setSelectedSlot(packet.slot());
         }
@@ -731,7 +735,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntity(EntityS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = packet.getEntity(this.world);
         if (entity != null) {
             if (entity.isLogicalSideForUpdatingMovement()) {
@@ -759,7 +763,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onMoveMinecartAlongTrack(MoveMinecartAlongTrackS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (packet.getEntity(this.world) instanceof AbstractMinecartEntity abstractMinecartEntity) {
             if (abstractMinecartEntity.getController() instanceof ExperimentalMinecartController experimentalMinecartController) {
                 experimentalMinecartController.stagingLerpSteps.addAll(packet.lerpSteps());
@@ -769,7 +773,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntitySetHeadYaw(EntitySetHeadYawS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = packet.getEntity(this.world);
         if (entity != null) {
             entity.updateTrackedHeadRotation(packet.getHeadYaw(), 3);
@@ -778,7 +782,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntitiesDestroy(EntitiesDestroyS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         packet.getEntityIds().forEach(id -> {
             Entity entity = this.world.getEntityById(id);
             if (entity != null) {
@@ -794,7 +798,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onPlayerPositionLook(PlayerPositionLookS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         PlayerEntity playerEntity = this.client.player;
         if (!playerEntity.hasVehicle()) {
             setPosition(packet.change(), packet.relatives(), playerEntity, false);
@@ -831,7 +835,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onPlayerRotation(PlayerRotationS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         PlayerEntity playerEntity = this.client.player;
         Set<PositionFlag> set = PositionFlag.combine(PositionFlag.DELTA, PositionFlag.method_73097(packet.relativeY(), packet.relativeX()));
         EntityPosition entityPosition = EntityPosition.fromEntity(playerEntity);
@@ -844,13 +848,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onChunkDeltaUpdate(ChunkDeltaUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         packet.visitUpdates((pos, state) -> this.world.handleBlockUpdate(pos, state, Block.NOTIFY_ALL | Block.FORCE_STATE));
     }
 
     @Override
     public void onChunkData(ChunkDataS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         int i = packet.getChunkX();
         int j = packet.getChunkZ();
         this.loadChunk(i, j, packet.getChunkData());
@@ -867,7 +871,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onChunkBiomeData(ChunkBiomeDataS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
 
         for (ChunkBiomeDataS2CPacket.Serialized serialized : packet.chunkBiomeData()) {
             this.world.getChunkManager().onChunkBiomeData(serialized.pos().x, serialized.pos().z, serialized.toReadingBuf());
@@ -908,7 +912,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onUnloadChunk(UnloadChunkS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.getChunkManager().unload(packet.pos());
         this.unloadChunk(packet);
     }
@@ -933,13 +937,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onBlockUpdate(BlockUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.handleBlockUpdate(packet.getPos(), packet.getState(), Block.NOTIFY_ALL | Block.FORCE_STATE);
     }
 
     @Override
     public void onEnterReconfiguration(EnterReconfigurationS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.getMessageHandler().processAll();
         this.sendAcknowledgment();
         ChatHud.ChatState chatState = this.client.inGameHud.getChatHud().toChatState();
@@ -974,7 +978,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onItemPickupAnimation(ItemPickupAnimationS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.getEntityId());
         LivingEntity livingEntity = (LivingEntity)this.world.getEntityById(packet.getCollectorEntityId());
         if (livingEntity == null) {
@@ -1008,7 +1012,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     );
             }
 
-            this.client.particleManager.addParticle(new ItemPickupParticle(this.client.getEntityRenderDispatcher(), this.world, entity, livingEntity));
+            EntityRenderState entityRenderState = this.client.getEntityRenderDispatcher().getAndUpdateRenderState(entity, 1.0F);
+            this.client.particleManager.addParticle(new ItemPickupParticle(this.world, entityRenderState, livingEntity, entity.getVelocity()));
             if (entity instanceof ItemEntity itemEntity) {
                 ItemStack itemStack = itemEntity.getStack();
                 if (!itemStack.isEmpty()) {
@@ -1026,13 +1031,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onGameMessage(GameMessageS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.getMessageHandler().onGameMessage(packet.content(), packet.overlay());
     }
 
     @Override
     public void onChatMessage(ChatMessageS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         int i = this.globalChatMessageIndex++;
         if (packet.globalIndex() != i) {
             LOGGER.error("Missing or out-of-order chat message from server, expected index {} but got {}", i, packet.globalIndex());
@@ -1074,13 +1079,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onProfilelessChatMessage(ProfilelessChatMessageS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.getMessageHandler().onProfilelessMessage(packet.message(), packet.chatType());
     }
 
     @Override
     public void onRemoveMessage(RemoveMessageS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Optional<MessageSignatureData> optional = packet.messageSignature().getSignature(this.signatureStorage);
         if (optional.isEmpty()) {
             this.connection.disconnect(INVALID_PACKET_TEXT);
@@ -1094,7 +1099,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityAnimation(EntityAnimationS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.getEntityId());
         if (entity != null) {
             if (packet.getAnimationId() == 0) {
@@ -1116,7 +1121,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onDamageTilt(DamageTiltS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.id());
         if (entity != null) {
             entity.animateDamage(packet.yaw());
@@ -1125,20 +1130,20 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onWorldTimeUpdate(WorldTimeUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.setTime(packet.time(), packet.timeOfDay(), packet.tickDayTime());
         this.worldSession.setTick(packet.time());
     }
 
     @Override
     public void onPlayerSpawnPosition(PlayerSpawnPositionS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.world.setSpawnPos(packet.getPos(), packet.getAngle());
     }
 
     @Override
     public void onEntityPassengersSet(EntityPassengersSetS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.getEntityId());
         if (entity == null) {
             LOGGER.warn("Received passengers for unknown entity");
@@ -1171,7 +1176,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityAttach(EntityAttachS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.world.getEntityById(packet.getAttachedEntityId()) instanceof Leashable leashable) {
             leashable.setUnresolvedLeashHolderId(packet.getHoldingEntityId());
         }
@@ -1190,7 +1195,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityStatus(EntityStatusS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = packet.getEntity(this.world);
         if (entity != null) {
             switch (packet.getStatus()) {
@@ -1217,7 +1222,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityDamage(EntityDamageS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.entityId());
         if (entity != null) {
             entity.onDamaged(packet.createDamageSource(this.world));
@@ -1226,7 +1231,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onHealthUpdate(HealthUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.player.updateHealth(packet.getHealth());
         this.client.player.getHungerManager().setFoodLevel(packet.getFood());
         this.client.player.getHungerManager().setSaturationLevel(packet.getSaturation());
@@ -1234,13 +1239,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onExperienceBarUpdate(ExperienceBarUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.player.setExperience(packet.getBarProgress(), packet.getExperienceLevel(), packet.getExperience());
     }
 
     @Override
     public void onPlayerRespawn(PlayerRespawnS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         CommonPlayerSpawnInfo commonPlayerSpawnInfo = packet.commonPlayerSpawnInfo();
         RegistryKey<World> registryKey = commonPlayerSpawnInfo.dimension();
         RegistryEntry<DimensionType> registryEntry = commonPlayerSpawnInfo.dimensionType();
@@ -1352,7 +1357,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onExplosion(ExplosionS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Vec3d vec3d = packet.center();
         this.client
             .world
@@ -1373,7 +1378,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onOpenHorseScreen(OpenHorseScreenS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.world.getEntityById(packet.getHorseId()) instanceof AbstractHorseEntity abstractHorseEntity) {
             ClientPlayerEntity clientPlayerEntity = this.client.player;
             int i = packet.getSlotColumnCount();
@@ -1388,13 +1393,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onOpenScreen(OpenScreenS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         HandledScreens.open(packet.getScreenHandlerType(), this.client, packet.getSyncId(), packet.getName());
     }
 
     @Override
     public void onScreenHandlerSlotUpdate(ScreenHandlerSlotUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         PlayerEntity playerEntity = this.client.player;
         ItemStack itemStack = packet.getStack();
         int i = packet.getSlot();
@@ -1427,7 +1432,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onSetCursorItem(SetCursorItemS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.getTutorialManager().onSlotUpdate(packet.contents());
         if (!(this.client.currentScreen instanceof CreativeInventoryScreen)) {
             this.client.player.currentScreenHandler.setCursorStack(packet.contents());
@@ -1436,14 +1441,14 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onSetPlayerInventory(SetPlayerInventoryS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.getTutorialManager().onSlotUpdate(packet.contents());
         this.client.player.getInventory().setStack(packet.slot(), packet.contents());
     }
 
     @Override
     public void onInventory(InventoryS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         PlayerEntity playerEntity = this.client.player;
         if (packet.syncId() == 0) {
             playerEntity.playerScreenHandler.updateSlotStacks(packet.revision(), packet.contents(), packet.cursorStack());
@@ -1454,7 +1459,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onSignEditorOpen(SignEditorOpenS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         BlockPos blockPos = packet.getPos();
         if (this.world.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity) {
             this.client.player.openEditSignScreen(signBlockEntity, packet.isFront());
@@ -1465,7 +1470,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onBlockEntityUpdate(BlockEntityUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         BlockPos blockPos = packet.getPos();
         this.client.world.getBlockEntity(blockPos, packet.getBlockEntityType()).ifPresent(blockEntity -> {
             ErrorReporter.Logging logging = new ErrorReporter.Logging(blockEntity.getReporterContext(), LOGGER);
@@ -1491,16 +1496,16 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onScreenHandlerPropertyUpdate(ScreenHandlerPropertyUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         PlayerEntity playerEntity = this.client.player;
-        if (playerEntity.currentScreenHandler != null && playerEntity.currentScreenHandler.syncId == packet.getSyncId()) {
+        if (playerEntity.currentScreenHandler.syncId == packet.getSyncId()) {
             playerEntity.currentScreenHandler.setProperty(packet.getPropertyId(), packet.getValue());
         }
     }
 
     @Override
     public void onEntityEquipmentUpdate(EntityEquipmentUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.world.getEntityById(packet.getEntityId()) instanceof LivingEntity livingEntity) {
             packet.getEquipmentList().forEach(pair -> livingEntity.equipStack(pair.getFirst(), pair.getSecond()));
         }
@@ -1508,25 +1513,25 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onCloseScreen(CloseScreenS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.player.closeScreen();
     }
 
     @Override
     public void onBlockEvent(BlockEventS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.world.addSyncedBlockEvent(packet.getPos(), packet.getBlock(), packet.getType(), packet.getData());
     }
 
     @Override
     public void onBlockBreakingProgress(BlockBreakingProgressS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.world.setBlockBreakingInfo(packet.getEntityId(), packet.getPos(), packet.getProgress());
     }
 
     @Override
     public void onGameStateChange(GameStateChangeS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         PlayerEntity playerEntity = this.client.player;
         GameStateChangeS2CPacket.Reason reason = packet.getReason();
         float f = packet.getValue();
@@ -1639,7 +1644,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onMapUpdate(MapUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         MapIdComponent mapIdComponent = packet.mapId();
         MapState mapState = this.client.world.getMapState(mapIdComponent);
         if (mapState == null) {
@@ -1653,7 +1658,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onWorldEvent(WorldEventS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (packet.isGlobal()) {
             this.client.world.syncGlobalEvent(packet.getEventId(), packet.getPos(), packet.getData());
         } else {
@@ -1663,13 +1668,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onAdvancements(AdvancementUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.advancementHandler.onAdvancements(packet);
     }
 
     @Override
     public void onSelectAdvancementTab(SelectAdvancementTabS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Identifier identifier = packet.getTabId();
         if (identifier == null) {
             this.advancementHandler.selectTab(null, false);
@@ -1681,7 +1686,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onCommandTree(CommandTreeS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.commandDispatcher = new CommandDispatcher<>(
             packet.getCommandTree(CommandRegistryAccess.of(this.combinedDynamicRegistries, this.enabledFeatures), COMMAND_NODE_FACTORY)
         );
@@ -1689,25 +1694,25 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onStopSound(StopSoundS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.getSoundManager().stopSounds(packet.getSoundId(), packet.getCategory());
     }
 
     @Override
     public void onCommandSuggestions(CommandSuggestionsS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.commandSource.onCommandSuggestions(packet.id(), packet.getSuggestions());
     }
 
     @Override
     public void onSynchronizeRecipes(SynchronizeRecipesS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.recipeManager = new ClientRecipeManager(packet.itemSets(), packet.stonecutterRecipes());
     }
 
     @Override
     public void onLookAt(LookAtS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Vec3d vec3d = packet.getTargetPosition(this.world);
         if (vec3d != null) {
             this.client.player.lookAt(packet.getSelfAnchor(), vec3d);
@@ -1716,7 +1721,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onNbtQueryResponse(NbtQueryResponseS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (!this.dataQueryHandler.handleQueryResponse(packet.getTransactionId(), packet.getNbt())) {
             LOGGER.debug("Got unhandled response to tag query {}", packet.getTransactionId());
         }
@@ -1724,7 +1729,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onStatistics(StatisticsS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
 
         for (Entry<Stat<?>> entry : packet.stats().object2IntEntrySet()) {
             Stat<?> stat = entry.getKey();
@@ -1739,7 +1744,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onRecipeBookAdd(RecipeBookAddS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         ClientRecipeBook clientRecipeBook = this.client.player.getRecipeBook();
         if (packet.replace()) {
             clientRecipeBook.clear();
@@ -1761,7 +1766,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onRecipeBookRemove(RecipeBookRemoveS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         ClientRecipeBook clientRecipeBook = this.client.player.getRecipeBook();
 
         for (NetworkRecipeId networkRecipeId : packet.recipes()) {
@@ -1773,7 +1778,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onRecipeBookSettings(RecipeBookSettingsS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         ClientRecipeBook clientRecipeBook = this.client.player.getRecipeBook();
         clientRecipeBook.setOptions(packet.bookSettings());
         this.refreshRecipeBook(clientRecipeBook);
@@ -1789,7 +1794,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityStatusEffect(EntityStatusEffectS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.getEntityId());
         if (entity instanceof LivingEntity) {
             RegistryEntry<StatusEffect> registryEntry = packet.getEffectId();
@@ -1811,7 +1816,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onSynchronizeTags(SynchronizeTagsS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         List<Registry.PendingTagLoad<?>> list = new ArrayList<>(packet.getGroups().size());
         boolean bl = this.connection.isLocal();
         packet.getGroups().forEach((registryRef, serialized) -> {
@@ -1835,7 +1840,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onDeathMessage(DeathMessageS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.playerId());
         if (entity == this.client.player) {
             if (this.client.player.showsDeathScreen()) {
@@ -1848,14 +1853,14 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onDifficulty(DifficultyS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.worldProperties.setDifficulty(packet.difficulty());
         this.worldProperties.setDifficultyLocked(packet.difficultyLocked());
     }
 
     @Override
     public void onSetCameraEntity(SetCameraEntityS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = packet.getEntity(this.world);
         if (entity != null) {
             this.client.setCameraEntity(entity);
@@ -1864,7 +1869,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onWorldBorderInitialize(WorldBorderInitializeS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         WorldBorder worldBorder = this.world.getWorldBorder();
         worldBorder.setCenter(packet.getCenterX(), packet.getCenterZ());
         long l = packet.getSizeLerpTime();
@@ -1881,37 +1886,37 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onWorldBorderCenterChanged(WorldBorderCenterChangedS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.getWorldBorder().setCenter(packet.getCenterX(), packet.getCenterZ());
     }
 
     @Override
     public void onWorldBorderInterpolateSize(WorldBorderInterpolateSizeS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.getWorldBorder().interpolateSize(packet.getSize(), packet.getSizeLerpTarget(), packet.getSizeLerpTime());
     }
 
     @Override
     public void onWorldBorderSizeChanged(WorldBorderSizeChangedS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.getWorldBorder().setSize(packet.getSizeLerpTarget());
     }
 
     @Override
     public void onWorldBorderWarningBlocksChanged(WorldBorderWarningBlocksChangedS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.getWorldBorder().setWarningBlocks(packet.getWarningBlocks());
     }
 
     @Override
     public void onWorldBorderWarningTimeChanged(WorldBorderWarningTimeChangedS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.getWorldBorder().setWarningTime(packet.getWarningTime());
     }
 
     @Override
     public void onTitleClear(ClearTitleS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.inGameHud.clearTitle();
         if (packet.shouldReset()) {
             this.client.inGameHud.setDefaultTitleFade();
@@ -1920,7 +1925,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onServerMetadata(ServerMetadataS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.serverInfo != null) {
             this.serverInfo.label = packet.description();
             packet.favicon().map(ServerInfo::validateFavicon).ifPresent(this.serverInfo::setFavicon);
@@ -1930,44 +1935,44 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onChatSuggestions(ChatSuggestionsS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.commandSource.onChatSuggestions(packet.action(), packet.entries());
     }
 
     @Override
     public void onOverlayMessage(OverlayMessageS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.inGameHud.setOverlayMessage(packet.text(), false);
     }
 
     @Override
     public void onTitle(TitleS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.inGameHud.setTitle(packet.text());
     }
 
     @Override
     public void onSubtitle(SubtitleS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.inGameHud.setSubtitle(packet.text());
     }
 
     @Override
     public void onTitleFade(TitleFadeS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.inGameHud.setTitleTicks(packet.getFadeInTicks(), packet.getStayTicks(), packet.getFadeOutTicks());
     }
 
     @Override
     public void onPlayerListHeader(PlayerListHeaderS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.inGameHud.getPlayerListHud().setHeader(packet.header().getString().isEmpty() ? null : packet.header());
         this.client.inGameHud.getPlayerListHud().setFooter(packet.footer().getString().isEmpty() ? null : packet.footer());
     }
 
     @Override
     public void onRemoveEntityStatusEffect(RemoveEntityStatusEffectS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (packet.getEntity(this.world) instanceof LivingEntity livingEntity) {
             livingEntity.removeStatusEffectInternal(packet.effect());
         }
@@ -1975,7 +1980,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onPlayerRemove(PlayerRemoveS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
 
         for (UUID uUID : packet.profileIds()) {
             this.client.getSocialInteractionsManager().setPlayerOffline(uUID);
@@ -1988,7 +1993,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onPlayerList(PlayerListS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
 
         for (PlayerListS2CPacket.Entry entry : packet.getPlayerAdditionEntries()) {
             PlayerListEntry playerListEntry = new PlayerListEntry(Objects.requireNonNull(entry.profile()), this.isSecureChatEnforced());
@@ -2072,7 +2077,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onPlayerAbilities(PlayerAbilitiesS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         PlayerEntity playerEntity = this.client.player;
         playerEntity.getAbilities().flying = packet.isFlying();
         playerEntity.getAbilities().creativeMode = packet.isCreativeMode();
@@ -2084,7 +2089,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onPlaySound(PlaySoundS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client
             .world
             .playSound(
@@ -2102,7 +2107,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onPlaySoundFromEntity(PlaySoundFromEntityS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.getEntityId());
         if (entity != null) {
             this.client
@@ -2115,13 +2120,13 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onBossBar(BossBarS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.client.inGameHud.getBossBarHud().handlePacket(packet);
     }
 
     @Override
     public void onCooldownUpdate(CooldownUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (packet.cooldown() == 0) {
             this.client.player.getItemCooldownManager().remove(packet.cooldownGroup());
         } else {
@@ -2131,7 +2136,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onVehicleMove(VehicleMoveS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.client.player.getRootVehicle();
         if (entity != this.client.player && entity.isLogicalSideForUpdatingMovement()) {
             Vec3d vec3d = packet.position();
@@ -2156,7 +2161,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onOpenWrittenBook(OpenWrittenBookS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         ItemStack itemStack = this.client.player.getStackInHand(packet.getHand());
         BookScreen.Contents contents = BookScreen.Contents.create(itemStack);
         if (contents != null) {
@@ -2254,7 +2259,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onScoreboardObjectiveUpdate(ScoreboardObjectiveUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         String string = packet.getName();
         if (packet.getMode() == 0) {
             this.scoreboard
@@ -2275,7 +2280,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onScoreboardScoreUpdate(ScoreboardScoreUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         String string = packet.objectiveName();
         ScoreHolder scoreHolder = ScoreHolder.fromName(packet.scoreHolderName());
         ScoreboardObjective scoreboardObjective = this.scoreboard.getNullableObjective(string);
@@ -2291,7 +2296,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onScoreboardScoreReset(ScoreboardScoreResetS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         String string = packet.objectiveName();
         ScoreHolder scoreHolder = ScoreHolder.fromName(packet.scoreHolderName());
         if (string == null) {
@@ -2308,7 +2313,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onScoreboardDisplay(ScoreboardDisplayS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         String string = packet.getName();
         ScoreboardObjective scoreboardObjective = string == null ? null : this.scoreboard.getNullableObjective(string);
         this.scoreboard.setObjectiveSlot(packet.getSlot(), scoreboardObjective);
@@ -2316,7 +2321,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onTeam(TeamS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         TeamS2CPacket.Operation operation = packet.getTeamOperation();
         Team team;
         if (operation == TeamS2CPacket.Operation.ADD) {
@@ -2362,7 +2367,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onParticle(ParticleS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (packet.getCount() == 0) {
             double d = packet.getSpeed() * packet.getOffsetX();
             double e = packet.getSpeed() * packet.getOffsetY();
@@ -2408,7 +2413,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onEntityAttributes(EntityAttributesS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         Entity entity = this.world.getEntityById(packet.getEntityId());
         if (entity != null) {
             if (!(entity instanceof LivingEntity)) {
@@ -2435,7 +2440,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onCraftFailedResponse(CraftFailedResponseS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         ScreenHandler screenHandler = this.client.player.currentScreenHandler;
         if (screenHandler.syncId == packet.syncId()) {
             if (this.client.currentScreen instanceof RecipeBookProvider recipeBookProvider) {
@@ -2446,7 +2451,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onLightUpdate(LightUpdateS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         int i = packet.getChunkX();
         int j = packet.getChunkZ();
         LightData lightData = packet.getData();
@@ -2468,7 +2473,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onSetTradeOffers(SetTradeOffersS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         ScreenHandler screenHandler = this.client.player.currentScreenHandler;
         if (packet.getSyncId() == screenHandler.syncId && screenHandler instanceof MerchantScreenHandler merchantScreenHandler) {
             merchantScreenHandler.setOffers(packet.getOffers());
@@ -2481,7 +2486,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onChunkLoadDistance(ChunkLoadDistanceS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.chunkLoadDistance = packet.getDistance();
         this.client.options.setServerViewDistance(this.chunkLoadDistance);
         this.world.getChunkManager().updateLoadDistance(packet.getDistance());
@@ -2489,26 +2494,26 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onSimulationDistance(SimulationDistanceS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.simulationDistance = packet.simulationDistance();
         this.world.setSimulationDistance(this.simulationDistance);
     }
 
     @Override
     public void onChunkRenderDistanceCenter(ChunkRenderDistanceCenterS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.getChunkManager().setChunkMapCenter(packet.getChunkX(), packet.getChunkZ());
     }
 
     @Override
     public void onPlayerActionResponse(PlayerActionResponseS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         this.world.handlePlayerActionResponse(packet.sequence());
     }
 
     @Override
     public void onBundle(BundleS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
 
         for (Packet<? super ClientPlayPacketListener> packet2 : packet.getPackets()) {
             packet2.apply(this);
@@ -2517,7 +2522,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onProjectilePower(ProjectilePowerS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.world.getEntityById(packet.getEntityId()) instanceof ExplosiveProjectileEntity explosiveProjectileEntity) {
             explosiveProjectileEntity.accelerationPower = packet.getAccelerationPower();
         }
@@ -2546,7 +2551,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onTestInstanceBlockStatus(TestInstanceBlockStatusS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         if (this.client.currentScreen instanceof TestInstanceBlockScreen testInstanceBlockScreen) {
             testInstanceBlockScreen.handleStatus(packet.status(), packet.size());
         }
@@ -2554,7 +2559,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onWaypoint(WaypointS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
         packet.apply(this.waypointHandler);
     }
 

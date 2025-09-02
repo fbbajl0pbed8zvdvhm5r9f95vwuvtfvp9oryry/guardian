@@ -2,20 +2,22 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11944;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.ShriekParticleEffect;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
-public class ShriekParticle extends SpriteBillboardParticle {
+public class ShriekParticle extends BillboardParticle {
     private static final float X_ROTATION = 1.0472F;
     private int delay;
 
-    ShriekParticle(ClientWorld world, double x, double y, double z, int delay) {
-        super(world, x, y, z, 0.0, 0.0, 0.0);
+    ShriekParticle(ClientWorld world, double x, double y, double z, int delay, Sprite sprite) {
+        super(world, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.scale = 0.85F;
         this.delay = delay;
         this.maxAge = 30;
@@ -31,14 +33,14 @@ public class ShriekParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
+    public void render(class_11944 lvt1, Camera camera, float f) {
         if (this.delay <= 0) {
-            this.alpha = 1.0F - MathHelper.clamp((this.age + tickProgress) / this.maxAge, 0.0F, 1.0F);
+            this.field_62636 = 1.0F - MathHelper.clamp((this.age + f) / this.maxAge, 0.0F, 1.0F);
             Quaternionf quaternionf = new Quaternionf();
             quaternionf.rotationX(-1.0472F);
-            this.render(vertexConsumer, camera, quaternionf, tickProgress);
+            this.render(lvt1, camera, quaternionf, f);
             quaternionf.rotationYXZ((float) -Math.PI, 1.0472F, 0.0F);
-            this.render(vertexConsumer, camera, quaternionf, tickProgress);
+            this.render(lvt1, camera, quaternionf, f);
         }
     }
 
@@ -48,8 +50,8 @@ public class ShriekParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.TRANSLUCENT;
     }
 
     @Override
@@ -70,11 +72,10 @@ public class ShriekParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            ShriekParticleEffect shriekParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            ShriekParticleEffect shriekParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            ShriekParticle shriekParticle = new ShriekParticle(clientWorld, d, e, f, shriekParticleEffect.getDelay());
-            shriekParticle.setSprite(this.spriteProvider);
-            shriekParticle.setAlpha(1.0F);
+            ShriekParticle shriekParticle = new ShriekParticle(clientWorld, d, e, f, shriekParticleEffect.getDelay(), this.spriteProvider.getSprite(random));
+            shriekParticle.method_74308(1.0F);
             return shriekParticle;
         }
     }

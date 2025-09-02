@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.LockableContainerBlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.brain.BlockPosLookTarget;
@@ -253,10 +254,9 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
         Box box = this.getSearchBoundingBox(pathAwareEntity);
         Set<GlobalPos> set = getVisitedPositions(pathAwareEntity);
         Set<GlobalPos> set2 = method_74022(pathAwareEntity);
-        BlockPos blockPos = pathAwareEntity.getBlockPos();
-        return ChunkPos.stream(new ChunkPos(blockPos), Math.floorDiv(this.horizontalRange, 16) + 1)
+        return ChunkPos.stream(new ChunkPos(pathAwareEntity.getBlockPos()), Math.floorDiv(this.horizontalRange, 16) + 1)
             .flatMap(positions -> serverWorld.getChunk(positions.x, positions.z).getBlockEntities().entrySet().stream())
-            .sorted(Comparator.comparing(entry -> entry.getKey().getSquaredDistanceFromCenter(blockPos.getX(), blockPos.getY(), blockPos.getZ())))
+            .sorted(Comparator.comparing(entry -> entry.getKey().getSquaredDistance(pathAwareEntity.getPos())))
             .flatMap(entry -> this.getStorageFor(pathAwareEntity, serverWorld, entry.getKey(), entry.getValue(), set, set2, box).stream())
             .findFirst();
     }
@@ -269,7 +269,12 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
                 storage -> this.testContainer(entity, storage.state)
                     && !this.hasVisited(visitedPositions, set, storage, world)
                     && box.contains(storage.pos.getX(), storage.pos.getY(), storage.pos.getZ())
+                    && !this.method_74093(storage)
             );
+    }
+
+    private boolean method_74093(MoveItemsTask.Storage storage) {
+        return storage.blockEntity instanceof LockableContainerBlockEntity lockableContainerBlockEntity && lockableContainerBlockEntity.method_74145();
     }
 
     private boolean hasValidTargetStorage(World world, PathAwareEntity entity) {
@@ -412,14 +417,16 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
         return false;
     }
 
-    private void takeStack(PathAwareEntity entity, Inventory inventory) {
-        entity.equipStack(EquipmentSlot.MAINHAND, extractStack(inventory));
-        entity.setDropGuaranteed(EquipmentSlot.MAINHAND);
-        this.resetVisitedPositions(entity);
+    private void takeStack(PathAwareEntity pathAwareEntity, Inventory inventory) {
+        pathAwareEntity.equipStack(EquipmentSlot.MAINHAND, extractStack(inventory));
+        pathAwareEntity.setDropGuaranteed(EquipmentSlot.MAINHAND);
+        inventory.markDirty();
+        this.resetVisitedPositions(pathAwareEntity);
     }
 
     private void placeStack(PathAwareEntity entity, Inventory inventory) {
         ItemStack itemStack = insertStack(entity, inventory);
+        inventory.markDirty();
         entity.equipStack(EquipmentSlot.MAINHAND, itemStack);
         if (itemStack.isEmpty()) {
             this.resetVisitedPositions(entity);

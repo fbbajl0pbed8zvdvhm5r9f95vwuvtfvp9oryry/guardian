@@ -138,6 +138,13 @@ public class CopperGolemStatueBlock extends BlockWithEntity implements Waterlogg
     }
 
     @Override
+    protected ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean includeData) {
+        return world.getBlockEntity(pos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity
+            ? copperGolemStatueBlockEntity.method_74146(this.asItem().getDefaultStack(), state.get(POSE))
+            : super.getPickStack(world, pos, state, includeData);
+    }
+
+    @Override
     protected void onStateReplaced(BlockState state, ServerWorld world, BlockPos pos, boolean moved) {
         world.updateComparators(pos, state.getBlock());
     }

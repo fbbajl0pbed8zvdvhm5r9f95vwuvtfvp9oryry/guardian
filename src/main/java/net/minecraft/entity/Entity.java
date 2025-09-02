@@ -83,7 +83,6 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.scoreboard.ScoreHolder;
 import net.minecraft.scoreboard.Team;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.EntityTrackerEntry;
@@ -4713,14 +4712,6 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
      */
     public StackReference getStackReference(int mappedIndex) {
         return StackReference.EMPTY;
-    }
-
-    /**
-     * {@return the server the entity is in, or {@code null} if called on the client side}
-     */
-    @Nullable
-    public MinecraftServer getServer() {
-        return this.getEntityWorld().getServer();
     }
 
     /**

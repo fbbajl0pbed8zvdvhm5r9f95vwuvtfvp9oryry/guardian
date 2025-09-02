@@ -2,6 +2,8 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -9,7 +11,6 @@ import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.navigation.GuiNavigationType;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
-import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -17,7 +18,6 @@ import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public abstract class SliderWidget extends ClickableWidget {
@@ -90,9 +90,9 @@ public abstract class SliderWidget extends ClickableWidget {
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY, boolean bl) {
+    public void onClick(class_11909 record, boolean bl) {
         this.field_62464 = this.active;
-        this.setValueFromMouse(mouseX);
+        this.setValueFromMouse(record);
     }
 
     @Override
@@ -109,15 +109,16 @@ public abstract class SliderWidget extends ClickableWidget {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (KeyCodes.isToggle(keyCode)) {
+    public boolean keyPressed(class_11908 record) {
+        if (record.method_74229()) {
             this.sliderFocused = !this.sliderFocused;
             return true;
         }
 
         if (this.sliderFocused) {
-            boolean bl = keyCode == GLFW.GLFW_KEY_LEFT;
-            if (bl || keyCode == GLFW.GLFW_KEY_RIGHT) {
+            boolean bl = record.method_74232();
+            boolean bl2 = record.method_74233();
+            if (bl || bl2) {
                 float f = bl ? -1.0F : 1.0F;
                 this.setValue(this.value + f / (this.width - 8));
                 return true;
@@ -135,8 +136,8 @@ public abstract class SliderWidget extends ClickableWidget {
      * 
      * @see #setValue
      */
-    private void setValueFromMouse(double mouseX) {
-        this.setValue((mouseX - (this.getX() + 4)) / (this.width - 8));
+    private void setValueFromMouse(class_11909 record) {
+        this.setValue((record.x() - (this.getX() + 4)) / (this.width - 8));
     }
 
     /**
@@ -153,9 +154,9 @@ public abstract class SliderWidget extends ClickableWidget {
     }
 
     @Override
-    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
-        this.setValueFromMouse(mouseX);
-        super.onDrag(mouseX, mouseY, deltaX, deltaY);
+    protected void onDrag(class_11909 record, double d, double e) {
+        this.setValueFromMouse(record);
+        super.onDrag(record, d, e);
     }
 
     @Override
@@ -163,7 +164,7 @@ public abstract class SliderWidget extends ClickableWidget {
     }
 
     @Override
-    public void onRelease(double mouseX, double mouseY) {
+    public void onRelease(class_11909 record) {
         this.field_62464 = false;
         super.playDownSound(MinecraftClient.getInstance().getSoundManager());
     }

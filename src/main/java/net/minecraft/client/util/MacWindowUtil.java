@@ -19,19 +19,19 @@ public class MacWindowUtil {
     private static final int field_46537 = 8;
     private static final int FULLSCREEN_MASK = 16384;
 
-    public static void toggleFullscreen(long handle) {
-        getCocoaWindow(handle).filter(MacWindowUtil::isFullscreen).ifPresent(MacWindowUtil::toggleFullscreen);
+    public static void toggleFullscreen(Window window) {
+        getCocoaWindow(window).filter(MacWindowUtil::isFullscreen).ifPresent(MacWindowUtil::toggleFullscreen);
     }
 
-    public static void fixStyleMask(long handle) {
-        getCocoaWindow(handle).ifPresent(windowHandle -> {
+    public static void fixStyleMask(Window window) {
+        getCocoaWindow(window).ifPresent(windowHandle -> {
             long l = getStyleMask(windowHandle);
             windowHandle.send("setStyleMask:", l & -9L);
         });
     }
 
-    private static Optional<NSObject> getCocoaWindow(long handle) {
-        long l = GLFWNativeCocoa.glfwGetCocoaWindow(handle);
+    private static Optional<NSObject> getCocoaWindow(Window window) {
+        long l = GLFWNativeCocoa.glfwGetCocoaWindow(window.getHandle());
         return l != 0L ? Optional.of(new NSObject(new Pointer(l))) : Optional.empty();
     }
 

@@ -11,13 +11,10 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.CopperChestBlock;
+import net.minecraft.class_11959;
 import net.minecraft.block.DecoratedPotPattern;
 import net.minecraft.block.WoodType;
 import net.minecraft.block.entity.BannerPattern;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.EnderChestBlockEntity;
-import net.minecraft.block.entity.TrappedChestBlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.SpriteIdentifier;
@@ -205,26 +202,16 @@ public class TexturedRenderLayers {
         return potPatternKey == null ? null : DECORATED_POT_PATTERN_TEXTURES.get(potPatternKey);
     }
 
-    public static SpriteIdentifier getChestTextureId(BlockEntity blockEntity, ChestType type, boolean christmas) {
-        if (blockEntity instanceof EnderChestBlockEntity) {
-            return ENDER_CHEST;
-        } else if (christmas) {
-            return getChestTextureId(type, CHRISTMAS_CHEST, CHRISTMAS_CHEST_LEFT, CHRISTMAS_CHEST_RIGHT);
-        } else if (blockEntity instanceof TrappedChestBlockEntity) {
-            return getChestTextureId(type, TRAPPED_CHEST, TRAPPED_CHEST_LEFT, TRAPPED_CHEST_RIGHT);
-        } else {
-            return blockEntity.getCachedState().getBlock() instanceof CopperChestBlock copperChestBlock
-                ? getCopperChestTextureId(type, copperChestBlock)
-                : getChestTextureId(type, CHEST, CHEST_LEFT, CHEST_RIGHT);
-        }
-    }
-
-    private static SpriteIdentifier getCopperChestTextureId(ChestType type, CopperChestBlock copperChestBlock) {
-        return switch (copperChestBlock.getOxidationLevel()) {
-            case UNAFFECTED -> getChestTextureId(type, COPPER_CHEST, COPPER_CHEST_LEFT, COPPER_CHEST_RIGHT);
-            case EXPOSED -> getChestTextureId(type, EXPOSED_COPPER_CHEST, EXPOSED_COPPER_CHEST_LEFT, EXPOSED_COPPER_CHEST_RIGHT);
-            case WEATHERED -> getChestTextureId(type, WEATHERED_COPPER_CHEST, WEATHERED_COPPER_CHEST_LEFT, WEATHERED_COPPER_CHEST_RIGHT);
-            case OXIDIZED -> getChestTextureId(type, OXIDIZED_COPPER_CHEST, OXIDIZED_COPPER_CHEST_LEFT, OXIDIZED_COPPER_CHEST_RIGHT);
+    public static SpriteIdentifier getChestTextureId(class_11959.class_11960 enum_, ChestType type) {
+        return switch (enum_) {
+            case ENDER_CHEST -> ENDER_CHEST;
+            case CHRISTMAS -> getChestTextureId(type, CHRISTMAS_CHEST, CHRISTMAS_CHEST_LEFT, CHRISTMAS_CHEST_RIGHT);
+            case TRAPPED -> getChestTextureId(type, TRAPPED_CHEST, TRAPPED_CHEST_LEFT, TRAPPED_CHEST_RIGHT);
+            case COPPER_UNAFFECTED -> getChestTextureId(type, COPPER_CHEST, COPPER_CHEST_LEFT, COPPER_CHEST_RIGHT);
+            case COPPER_EXPOSED -> getChestTextureId(type, EXPOSED_COPPER_CHEST, EXPOSED_COPPER_CHEST_LEFT, EXPOSED_COPPER_CHEST_RIGHT);
+            case COPPER_WEATHERED -> getChestTextureId(type, WEATHERED_COPPER_CHEST, WEATHERED_COPPER_CHEST_LEFT, WEATHERED_COPPER_CHEST_RIGHT);
+            case COPPER_OXIDIZED -> getChestTextureId(type, OXIDIZED_COPPER_CHEST, OXIDIZED_COPPER_CHEST_LEFT, OXIDIZED_COPPER_CHEST_RIGHT);
+            case REGULAR -> getChestTextureId(type, CHEST, CHEST_LEFT, CHEST_RIGHT);
         };
     }
 

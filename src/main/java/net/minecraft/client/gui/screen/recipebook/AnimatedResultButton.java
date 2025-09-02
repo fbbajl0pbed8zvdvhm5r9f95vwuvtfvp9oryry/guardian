@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11910;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -163,8 +164,8 @@ public class AnimatedResultButton extends ClickableWidget {
     }
 
     @Override
-    protected boolean isValidClickButton(int button) {
-        return button == 0 || button == 1;
+    protected boolean isValidClickButton(class_11910 record) {
+        return record.button() == 0 || record.button() == 1;
     }
 
     @Environment(EnvType.CLIENT)

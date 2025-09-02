@@ -2,19 +2,21 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class FlameParticle extends AbstractSlowingParticle {
-    FlameParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i) {
-        super(clientWorld, d, e, f, g, h, i);
+    FlameParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
+        super(clientWorld, d, e, f, g, h, i, sprite);
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -53,11 +55,9 @@ public class FlameParticle extends AbstractSlowingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            FlameParticle flameParticle = new FlameParticle(clientWorld, d, e, f, g, h, i);
-            flameParticle.setSprite(this.spriteProvider);
-            return flameParticle;
+            return new FlameParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
         }
     }
 
@@ -70,10 +70,9 @@ public class FlameParticle extends AbstractSlowingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            FlameParticle flameParticle = new FlameParticle(clientWorld, d, e, f, g, h, i);
-            flameParticle.setSprite(this.spriteProvider);
+            FlameParticle flameParticle = new FlameParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
             flameParticle.scale(0.5F);
             return flameParticle;
         }

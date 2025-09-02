@@ -12,6 +12,9 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -51,7 +54,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScreen.CreativeScreenHandler> {
@@ -379,7 +381,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
+    public boolean charTyped(class_11905 record) {
         if (this.ignoreTypedCharacter) {
             return false;
         }
@@ -389,7 +391,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         }
 
         String string = this.searchBox.getText();
-        if (this.searchBox.charTyped(chr, modifiers)) {
+        if (this.searchBox.charTyped(record)) {
             if (!Objects.equals(string, this.searchBox.getText())) {
                 this.search();
             }
@@ -401,43 +403,41 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(class_11908 record) {
         this.ignoreTypedCharacter = false;
         if (selectedTab.getType() != ItemGroup.Type.SEARCH) {
-            if (this.client.options.chatKey.matchesKey(keyCode, scanCode)) {
+            if (this.client.options.chatKey.matchesKey(record)) {
                 this.ignoreTypedCharacter = true;
                 this.setSelectedTab(ItemGroups.getSearchGroup());
                 return true;
             } else {
-                return super.keyPressed(keyCode, scanCode, modifiers);
+                return super.keyPressed(record);
             }
         } else {
             boolean bl = !this.isCreativeInventorySlot(this.focusedSlot) || this.focusedSlot.hasStack();
-            boolean bl2 = InputUtil.fromKeyCode(keyCode, scanCode).toInt().isPresent();
-            if (bl && bl2 && this.handleHotbarKeyPressed(keyCode, scanCode)) {
+            boolean bl2 = InputUtil.fromKeyCode(record).toInt().isPresent();
+            if (bl && bl2 && this.handleHotbarKeyPressed(record)) {
                 this.ignoreTypedCharacter = true;
                 return true;
             }
 
             String string = this.searchBox.getText();
-            if (this.searchBox.keyPressed(keyCode, scanCode, modifiers)) {
+            if (this.searchBox.keyPressed(record)) {
                 if (!Objects.equals(string, this.searchBox.getText())) {
                     this.search();
                 }
 
                 return true;
             } else {
-                return this.searchBox.isFocused() && this.searchBox.isVisible() && keyCode != GLFW.GLFW_KEY_ESCAPE
-                    ? true
-                    : super.keyPressed(keyCode, scanCode, modifiers);
+                return this.searchBox.isFocused() && this.searchBox.isVisible() && !record.method_74231() ? true : super.keyPressed(record);
             }
         }
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+    public boolean keyReleased(class_11908 record) {
         this.ignoreTypedCharacter = false;
-        return super.keyReleased(keyCode, scanCode, modifiers);
+        return super.keyReleased(record);
     }
 
     private void search() {
@@ -489,10 +489,10 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        if (button == 0) {
-            double d = mouseX - this.x;
-            double e = mouseY - this.y;
+    public boolean mouseClicked(class_11909 record, boolean bl) {
+        if (record.method_74245() == 0) {
+            double d = record.x() - this.x;
+            double e = record.y() - this.y;
 
             for (ItemGroup itemGroup : ItemGroups.getGroupsToDisplay()) {
                 if (this.isClickInTab(itemGroup, d, e)) {
@@ -500,20 +500,20 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
                 }
             }
 
-            if (selectedTab.getType() != ItemGroup.Type.INVENTORY && this.isClickInScrollbar(mouseX, mouseY)) {
+            if (selectedTab.getType() != ItemGroup.Type.INVENTORY && this.isClickInScrollbar(record.x(), record.y())) {
                 this.scrolling = this.hasScrollbar();
                 return true;
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+        return super.mouseClicked(record, bl);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            double d = mouseX - this.x;
-            double e = mouseY - this.y;
+    public boolean mouseReleased(class_11909 record) {
+        if (record.method_74245() == 0) {
+            double d = record.x() - this.x;
+            double e = record.y() - this.y;
             this.scrolling = false;
 
             for (ItemGroup itemGroup : ItemGroups.getGroupsToDisplay()) {
@@ -524,7 +524,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             }
         }
 
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(record);
     }
 
     private boolean hasScrollbar() {
@@ -646,7 +646,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    protected boolean isClickOutsideBounds(double mouseX, double mouseY, int left, int top, int button) {
+    protected boolean isClickOutsideBounds(double mouseX, double mouseY, int left, int top) {
         boolean bl = mouseX < left || mouseY < top || mouseX >= left + this.backgroundWidth || mouseY >= top + this.backgroundHeight;
         this.lastClickOutsideBounds = bl && !this.isClickInTab(selectedTab, mouseX, mouseY);
         return this.lastClickOutsideBounds;
@@ -663,16 +663,16 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+    public boolean mouseDragged(class_11909 record, double d, double e) {
         if (this.scrolling) {
             int i = this.y + 18;
             int j = i + 112;
-            this.scrollPosition = ((float)mouseY - i - 7.5F) / (j - i - 15.0F);
+            this.scrollPosition = ((float)record.y() - i - 7.5F) / (j - i - 15.0F);
             this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
             this.handler.scrollItems(this.scrollPosition);
             return true;
         } else {
-            return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+            return super.mouseDragged(record, d, e);
         }
     }
 

@@ -1,15 +1,12 @@
 package net.minecraft.world.chunk;
 
 import java.util.function.Predicate;
-import net.minecraft.block.Block;
+import net.minecraft.class_11897;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.BiomeSupplier;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 
@@ -38,11 +35,9 @@ public class ChunkSection {
         this.calculateCounts();
     }
 
-    public ChunkSection(Registry<Biome> biomeRegistry) {
-        this.blockStateContainer = new PalettedContainer<>(Block.STATE_IDS, Blocks.AIR.getDefaultState(), PalettedContainer.PaletteProvider.BLOCK_STATE);
-        this.biomeContainer = new PalettedContainer<>(
-            biomeRegistry.getIndexedEntries(), biomeRegistry.getOrThrow(BiomeKeys.PLAINS), PalettedContainer.PaletteProvider.BIOME
-        );
+    public ChunkSection(class_11897 record) {
+        this.blockStateContainer = record.method_74158();
+        this.biomeContainer = record.method_74160();
     }
 
     public BlockState getBlockState(int x, int y, int z) {

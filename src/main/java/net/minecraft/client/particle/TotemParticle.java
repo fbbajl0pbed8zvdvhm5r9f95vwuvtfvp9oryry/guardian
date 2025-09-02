@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class TotemParticle extends AnimatedParticle {
@@ -15,11 +16,11 @@ public class TotemParticle extends AnimatedParticle {
         this.velocityZ = velocityZ;
         this.scale *= 0.75F;
         this.maxAge = 60 + this.random.nextInt(12);
-        this.setSpriteForAge(spriteProvider);
+        this.method_74306(spriteProvider);
         if (this.random.nextInt(4) == 0) {
-            this.setColor(0.6F + this.random.nextFloat() * 0.2F, 0.6F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
+            this.method_74305(0.6F + this.random.nextFloat() * 0.2F, 0.6F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
         } else {
-            this.setColor(0.1F + this.random.nextFloat() * 0.2F, 0.4F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
+            this.method_74305(0.1F + this.random.nextFloat() * 0.2F, 0.4F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
         }
     }
 
@@ -32,7 +33,7 @@ public class TotemParticle extends AnimatedParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             return new TotemParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
         }

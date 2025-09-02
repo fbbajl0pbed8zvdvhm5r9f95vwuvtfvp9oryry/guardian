@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -20,7 +21,6 @@ import net.minecraft.client.option.ServerList;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -81,7 +81,7 @@ public class MultiplayerScreen extends Screen {
         }).width(100).build());
         directionalLayoutWidget2.add(ButtonWidget.builder(Text.translatable("selectServer.add"), button -> {
             this.selectedEntry = new ServerInfo("", "", ServerInfo.ServerType.OTHER);
-            this.client.setScreen(new AddServerScreen(this, this::addEntry, this.selectedEntry));
+            this.client.setScreen(new AddServerScreen(this, Text.translatable("manageServer.add.title"), this::addEntry, this.selectedEntry));
         }).width(100).build());
         this.buttonEdit = directionalLayoutWidget3.add(ButtonWidget.builder(Text.translatable("selectServer.edit"), button -> {
             MultiplayerServerListWidget.Entry entry = this.serverListWidget.getSelectedOrNull();
@@ -89,7 +89,7 @@ public class MultiplayerScreen extends Screen {
                 ServerInfo serverInfo = ((MultiplayerServerListWidget.ServerEntry)entry).getServer();
                 this.selectedEntry = new ServerInfo(serverInfo.name, serverInfo.address, ServerInfo.ServerType.OTHER);
                 this.selectedEntry.copyWithSettingsFrom(serverInfo);
-                this.client.setScreen(new AddServerScreen(this, this::editEntry, this.selectedEntry));
+                this.client.setScreen(new AddServerScreen(this, Text.translatable("manageServer.edit.title"), this::editEntry, this.selectedEntry));
             }
         }).width(74).build());
         this.buttonDelete = directionalLayoutWidget3.add(ButtonWidget.builder(Text.translatable("selectServer.delete"), button -> {
@@ -213,10 +213,10 @@ public class MultiplayerScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(class_11908 record) {
+        if (super.keyPressed(record)) {
             return true;
-        } else if (keyCode == GLFW.GLFW_KEY_F5) {
+        } else if (record.key() == 294) {
             this.refresh();
             return true;
         } else {

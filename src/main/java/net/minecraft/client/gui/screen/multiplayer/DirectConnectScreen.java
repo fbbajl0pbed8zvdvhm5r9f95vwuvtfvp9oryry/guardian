@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.multiplayer;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -13,11 +14,10 @@ import net.minecraft.client.network.ServerInfo;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class DirectConnectScreen extends Screen {
-    private static final Text ENTER_IP_TEXT = Text.translatable("addServer.enterIp");
+    private static final Text ENTER_IP_TEXT = Text.translatable("manageServer.enterIp");
     private ButtonWidget selectServerButton;
     private final ServerInfo serverEntry;
     private TextFieldWidget addressField;
@@ -32,18 +32,18 @@ public class DirectConnectScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!this.selectServerButton.active || this.getFocused() != this.addressField || keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(class_11908 record) {
+        if (this.selectServerButton.active && this.getFocused() == this.addressField && record.method_74230()) {
+            this.saveAndClose();
+            return true;
+        } else {
+            return super.keyPressed(record);
         }
-
-        this.saveAndClose();
-        return true;
     }
 
     @Override
     protected void init() {
-        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 116, 200, 20, Text.translatable("addServer.enterIp"));
+        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 116, 200, 20, ENTER_IP_TEXT);
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.client.options.lastServer);
         this.addressField.setChangedListener(text -> this.onAddressFieldChanged());

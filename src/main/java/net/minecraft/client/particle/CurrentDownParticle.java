@@ -2,21 +2,23 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class CurrentDownParticle extends SpriteBillboardParticle {
+public class CurrentDownParticle extends BillboardParticle {
     /**
      * The angle, in radians, of the horizontal acceleration of the particle.
      */
     private float accelerationAngle;
 
-    CurrentDownParticle(ClientWorld clientWorld, double d, double e, double f) {
-        super(clientWorld, d, e, f);
+    CurrentDownParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {
+        super(clientWorld, d, e, f, sprite);
         this.maxAge = (int)(Math.random() * 60.0) + 30;
         this.collidesWithWorld = false;
         this.velocityX = 0.0;
@@ -28,8 +30,8 @@ public class CurrentDownParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -63,11 +65,9 @@ public class CurrentDownParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            CurrentDownParticle currentDownParticle = new CurrentDownParticle(clientWorld, d, e, f);
-            currentDownParticle.setSprite(this.spriteProvider);
-            return currentDownParticle;
+            return new CurrentDownParticle(clientWorld, d, e, f, this.spriteProvider.getSprite(random));
         }
     }
 }

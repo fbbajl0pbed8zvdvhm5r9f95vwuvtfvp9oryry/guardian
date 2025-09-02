@@ -122,7 +122,7 @@ public class SectionBuilder {
     }
 
     private <E extends BlockEntity> void addBlockEntity(SectionBuilder.RenderData data, E blockEntity) {
-        BlockEntityRenderer<E> blockEntityRenderer = this.blockEntityRenderDispatcher.get(blockEntity);
+        BlockEntityRenderer<E, ?> blockEntityRenderer = this.blockEntityRenderDispatcher.get(blockEntity);
         if (blockEntityRenderer != null && !blockEntityRenderer.rendersOutsideBoundingBox()) {
             data.blockEntities.add(blockEntity);
         }

@@ -927,7 +927,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         float f = (float)(this.getX() - d);
         float g = (float)(this.getZ() - e);
         this.autoJump(f, g);
-        this.distanceMoved = this.distanceMoved + MathHelper.hypot(f, g) * 0.6F;
+        this.method_74312(MathHelper.hypot(f, g) * 0.6F);
     }
 
     public boolean isAutoJumpEnabled() {

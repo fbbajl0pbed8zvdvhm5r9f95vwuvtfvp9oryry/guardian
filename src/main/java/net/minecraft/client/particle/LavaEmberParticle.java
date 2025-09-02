@@ -2,14 +2,16 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class LavaEmberParticle extends SpriteBillboardParticle {
-    LavaEmberParticle(ClientWorld clientWorld, double d, double e, double f) {
-        super(clientWorld, d, e, f, 0.0, 0.0, 0.0);
+public class LavaEmberParticle extends BillboardParticle {
+    LavaEmberParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {
+        super(clientWorld, d, e, f, 0.0, 0.0, 0.0, sprite);
         this.gravityStrength = 0.75F;
         this.velocityMultiplier = 0.999F;
         this.velocityX *= 0.8F;
@@ -21,8 +23,8 @@ public class LavaEmberParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -59,11 +61,9 @@ public class LavaEmberParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            LavaEmberParticle lavaEmberParticle = new LavaEmberParticle(clientWorld, d, e, f);
-            lavaEmberParticle.setSprite(this.spriteProvider);
-            return lavaEmberParticle;
+            return new LavaEmberParticle(clientWorld, d, e, f, this.spriteProvider.getSprite(random));
         }
     }
 }

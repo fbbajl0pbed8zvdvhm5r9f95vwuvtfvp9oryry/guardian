@@ -8,6 +8,7 @@ import com.mojang.serialization.DynamicOps;
 import java.util.Optional;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.LenientJsonParser;
+import net.minecraft.util.StrictJsonParser;
 
 public class TextFixes {
     private static final String EMPTY_TEXT = text("");
@@ -58,6 +59,17 @@ public class TextFixes {
         } else {
             return EMPTY_TEXT;
         }
+    }
+
+    public static boolean method_74084(Dynamic<?> dynamic) {
+        return dynamic.asString().result().filter(string -> {
+            try {
+                StrictJsonParser.parse(string);
+                return true;
+            } catch (JsonParseException jsonParseException) {
+                return false;
+            }
+        }).isPresent();
     }
 
     public static Optional<String> getTranslate(String json) {

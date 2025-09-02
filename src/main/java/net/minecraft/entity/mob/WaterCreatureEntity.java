@@ -38,7 +38,7 @@ public abstract class WaterCreatureEntity extends PathAwareEntity {
     protected void tickWaterBreathingAir(ServerWorld world, int air) {
         if (this.isAlive() && !this.isTouchingWater()) {
             this.setAir(air - 1);
-            if (this.getAir() == -20) {
+            if (this.method_74092()) {
                 this.setAir(0);
                 this.damage(world, this.getDamageSources().drown(), 2.0F);
             }

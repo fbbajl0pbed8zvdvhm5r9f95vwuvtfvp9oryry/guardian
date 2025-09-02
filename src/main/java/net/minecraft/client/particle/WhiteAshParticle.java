@@ -23,9 +23,9 @@ public class WhiteAshParticle extends AscendingParticle {
         SpriteProvider spriteProvider
     ) {
         super(world, x, y, z, 0.1F, -0.1F, 0.1F, velocityX, velocityY, velocityZ, scaleMultiplier, spriteProvider, 0.0F, 20, 0.0125F, false);
-        this.red = ColorHelper.getRed(12235202) / 255.0F;
-        this.green = ColorHelper.getGreen(12235202) / 255.0F;
-        this.blue = ColorHelper.getBlue(12235202) / 255.0F;
+        this.field_62633 = ColorHelper.getRed(12235202) / 255.0F;
+        this.field_62634 = ColorHelper.getGreen(12235202) / 255.0F;
+        this.field_62635 = ColorHelper.getBlue(12235202) / 255.0F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -37,9 +37,8 @@ public class WhiteAshParticle extends AscendingParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            Random random = clientWorld.random;
             double j = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;
             double k = random.nextFloat() * -0.5 * random.nextFloat() * 0.1 * 5.0;
             double l = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;

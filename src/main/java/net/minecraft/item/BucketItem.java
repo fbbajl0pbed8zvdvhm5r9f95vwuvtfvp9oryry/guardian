@@ -160,5 +160,9 @@ public class BucketItem extends Item implements FluidModificationItem {
         world.playSound(user, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
         world.emitGameEvent(user, GameEvent.FLUID_PLACE, pos);
     }
+
+    public Fluid method_74140() {
+        return this.fluid;
+    }
 }
 

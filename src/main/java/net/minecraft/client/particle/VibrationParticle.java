@@ -3,25 +3,27 @@ package net.minecraft.client.particle;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11944;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.VibrationParticleEffect;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.event.PositionSource;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
-public class VibrationParticle extends SpriteBillboardParticle {
+public class VibrationParticle extends BillboardParticle {
     private final PositionSource vibration;
     private float field_28250;
     private float field_28248;
     private float field_40507;
     private float field_40508;
 
-    VibrationParticle(ClientWorld world, double x, double y, double z, PositionSource vibration, int maxAge) {
-        super(world, x, y, z, 0.0, 0.0, 0.0);
+    VibrationParticle(ClientWorld world, double x, double y, double z, PositionSource vibration, int maxAge, Sprite sprite) {
+        super(world, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.scale = 0.3F;
         this.vibration = vibration;
         this.maxAge = maxAge;
@@ -37,15 +39,15 @@ public class VibrationParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress) {
-        float f = MathHelper.sin((this.age + tickProgress - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
-        float g = MathHelper.lerp(tickProgress, this.field_28248, this.field_28250);
-        float h = MathHelper.lerp(tickProgress, this.field_40508, this.field_40507) + (float) (Math.PI / 2);
+    public void render(class_11944 lvt1, Camera camera, float f) {
+        float g = MathHelper.sin((this.age + f - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
+        float h = MathHelper.lerp(f, this.field_28248, this.field_28250);
+        float i = MathHelper.lerp(f, this.field_40508, this.field_40507) + (float) (Math.PI / 2);
         Quaternionf quaternionf = new Quaternionf();
-        quaternionf.rotationY(g).rotateX(-h).rotateY(f);
-        this.render(vertexConsumer, camera, quaternionf, tickProgress);
-        quaternionf.rotationY((float) -Math.PI + g).rotateX(h).rotateY(f);
-        this.render(vertexConsumer, camera, quaternionf, tickProgress);
+        quaternionf.rotationY(h).rotateX(-i).rotateY(g);
+        this.render(lvt1, camera, quaternionf, f);
+        quaternionf.rotationY((float) -Math.PI + h).rotateX(i).rotateY(g);
+        this.render(lvt1, camera, quaternionf, f);
     }
 
     @Override
@@ -54,8 +56,8 @@ public class VibrationParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.TRANSLUCENT;
     }
 
     @Override
@@ -96,13 +98,18 @@ public class VibrationParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            VibrationParticleEffect vibrationParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            VibrationParticleEffect vibrationParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             VibrationParticle vibrationParticle = new VibrationParticle(
-                clientWorld, d, e, f, vibrationParticleEffect.getVibration(), vibrationParticleEffect.getArrivalInTicks()
+                clientWorld,
+                d,
+                e,
+                f,
+                vibrationParticleEffect.getVibration(),
+                vibrationParticleEffect.getArrivalInTicks(),
+                this.spriteProvider.getSprite(random)
             );
-            vibrationParticle.setSprite(this.spriteProvider);
-            vibrationParticle.setAlpha(1.0F);
+            vibrationParticle.method_74308(1.0F);
             return vibrationParticle;
         }
     }

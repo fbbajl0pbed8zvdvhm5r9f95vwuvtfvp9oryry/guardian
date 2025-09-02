@@ -2,15 +2,17 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class RainSplashParticle extends SpriteBillboardParticle {
-    protected RainSplashParticle(ClientWorld clientWorld, double d, double e, double f) {
-        super(clientWorld, d, e, f, 0.0, 0.0, 0.0);
+public class RainSplashParticle extends BillboardParticle {
+    protected RainSplashParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {
+        super(clientWorld, d, e, f, 0.0, 0.0, 0.0, sprite);
         this.velocityX *= 0.3F;
         this.velocityY = Math.random() * 0.2F + 0.1F;
         this.velocityZ *= 0.3F;
@@ -20,8 +22,8 @@ public class RainSplashParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -69,11 +71,9 @@ public class RainSplashParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            RainSplashParticle rainSplashParticle = new RainSplashParticle(clientWorld, d, e, f);
-            rainSplashParticle.setSprite(this.spriteProvider);
-            return rainSplashParticle;
+            return new RainSplashParticle(clientWorld, d, e, f, this.spriteProvider.getSprite(random));
         }
     }
 }

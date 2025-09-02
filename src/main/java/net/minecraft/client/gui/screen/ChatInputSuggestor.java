@@ -28,6 +28,8 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -115,13 +117,13 @@ public class ChatInputSuggestor {
         this.canLeave = canLeave;
     }
 
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(class_11908 record) {
         boolean bl = this.window != null;
-        if (bl && this.window.keyPressed(keyCode, scanCode, modifiers)) {
+        if (bl && this.window.keyPressed(record)) {
             return true;
         }
 
-        if (this.owner.getFocused() != this.textField || keyCode != 258 || this.canLeave && !bl) {
+        if (this.owner.getFocused() != this.textField || !record.method_74236() || this.canLeave && !bl) {
             return false;
         }
 
@@ -133,8 +135,8 @@ public class ChatInputSuggestor {
         return this.window != null && this.window.mouseScrolled(MathHelper.clamp(amount, -1.0, 1.0));
     }
 
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return this.window != null && this.window.mouseClicked((int)mouseX, (int)mouseY, button);
+    public boolean mouseClicked(class_11909 record) {
+        return this.window != null && this.window.mouseClicked((int)record.x(), (int)record.y());
     }
 
     public void show(boolean narrateFirstSuggestion) {
@@ -505,7 +507,7 @@ public class ChatInputSuggestor {
             }
         }
 
-        public boolean mouseClicked(int x, int y, int button) {
+        public boolean mouseClicked(int x, int y) {
             if (!this.area.contains(x, y)) {
                 return false;
             }
@@ -532,27 +534,27 @@ public class ChatInputSuggestor {
             }
         }
 
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (keyCode == 265) {
+        public boolean keyPressed(class_11908 record) {
+            if (record.method_74234()) {
                 this.scroll(-1);
                 this.completed = false;
                 return true;
             }
 
-            if (keyCode == 264) {
+            if (record.method_74235()) {
                 this.scroll(1);
                 this.completed = false;
                 return true;
             }
 
-            if (keyCode == 258) {
+            if (record.method_74236()) {
                 if (this.completed) {
-                    this.scroll(Screen.hasShiftDown() ? -1 : 1);
+                    this.scroll(record.method_74239() ? -1 : 1);
                 }
 
                 this.complete();
                 return true;
-            } else if (keyCode == 256) {
+            } else if (record.method_74231()) {
                 ChatInputSuggestor.this.clearWindow();
                 ChatInputSuggestor.this.textField.setSuggestion(null);
                 return true;

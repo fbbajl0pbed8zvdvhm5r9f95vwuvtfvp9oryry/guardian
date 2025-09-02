@@ -3,6 +3,8 @@ package net.minecraft.client.gui.screen.option;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -13,7 +15,6 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class KeybindsScreen extends GameOptionsScreen {
@@ -58,24 +59,24 @@ public class KeybindsScreen extends GameOptionsScreen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+    public boolean mouseClicked(class_11909 record, boolean bl) {
         if (this.selectedKeyBinding != null) {
-            this.selectedKeyBinding.setBoundKey(InputUtil.Type.MOUSE.createFromCode(button));
+            this.selectedKeyBinding.setBoundKey(InputUtil.Type.MOUSE.createFromCode(record.method_74245()));
             this.selectedKeyBinding = null;
             this.controlsList.update();
             return true;
         } else {
-            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+            return super.mouseClicked(record, bl);
         }
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(class_11908 record) {
         if (this.selectedKeyBinding != null) {
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            if (record.method_74231()) {
                 this.selectedKeyBinding.setBoundKey(InputUtil.UNKNOWN_KEY);
             } else {
-                this.selectedKeyBinding.setBoundKey(InputUtil.fromKeyCode(keyCode, scanCode));
+                this.selectedKeyBinding.setBoundKey(InputUtil.fromKeyCode(record));
             }
 
             this.selectedKeyBinding = null;
@@ -83,7 +84,7 @@ public class KeybindsScreen extends GameOptionsScreen {
             this.controlsList.update();
             return true;
         } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(record);
         }
     }
 

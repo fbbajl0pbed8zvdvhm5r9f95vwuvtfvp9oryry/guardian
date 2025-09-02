@@ -27,6 +27,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.class_528$class_11782;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
@@ -42,7 +44,6 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.TextWidget;
-import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.toast.SystemToast;
@@ -488,9 +489,9 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+        public boolean mouseClicked(class_11909 record, boolean bl) {
             if (this.method_73465()
-                && (doubleClick || mouseX - this.field_62205.getRowLeft() <= 32.0 && this.field_62205.field_62188 == WorldListWidget.class_11781.SINGLEPLAYER)) {
+                && (bl || record.x() - this.field_62205.getRowLeft() <= 32.0 && this.field_62205.field_62188 == WorldListWidget.class_11781.SINGLEPLAYER)) {
                 this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 Consumer<WorldListWidget.WorldEntry> consumer = this.field_62205.field_62191;
                 if (consumer != null) {
@@ -499,12 +500,12 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 }
             }
 
-            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+            return super.mouseClicked(record, bl);
         }
 
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (KeyCodes.isToggle(keyCode) && this.method_73465()) {
+        public boolean keyPressed(class_11908 record) {
+            if (record.method_74229() && this.method_73465()) {
                 this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 Consumer<WorldListWidget.WorldEntry> consumer = this.field_62205.field_62191;
                 if (consumer != null) {
@@ -513,7 +514,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 }
             }
 
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(record);
         }
 
         public boolean method_73465() {

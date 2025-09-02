@@ -46,6 +46,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11906;
+import net.minecraft.class_11939;
+import net.minecraft.class_11980;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -160,6 +163,7 @@ import net.minecraft.client.util.ClientSamplerSource;
 import net.minecraft.client.util.CommandHistoryManager;
 import net.minecraft.client.util.GlException;
 import net.minecraft.client.util.Icons;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.client.util.Window;
@@ -303,7 +307,6 @@ import org.slf4j.Logger;
 public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implements WindowEventHandler {
     static MinecraftClient instance;
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final boolean IS_SYSTEM_MAC = Util.getOperatingSystem() == Util.OperatingSystem.OSX;
     private static final int field_32145 = 10;
     public static final Identifier DEFAULT_FONT_ID = Identifier.ofVanilla("default");
     public static final Identifier UNICODE_FONT_ID = Identifier.ofVanilla("uniform");
@@ -334,6 +337,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final ItemRenderer itemRenderer;
     private final MapRenderer mapRenderer;
     public final ParticleManager particleManager;
+    private final class_11939 field_62565;
     private final Session session;
     public final TextRenderer textRenderer;
     public final TextRenderer advanceValidatingTextRenderer;
@@ -476,6 +480,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private boolean finishedLoading;
     private final long startTime;
     private long uptimeInTicks;
+    private final class_11980 field_62566;
 
     public MinecraftClient(final RunArgs args) {
         super("Client");
@@ -574,9 +579,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         this.mouse = new Mouse(this);
-        this.mouse.setup(this.window.getHandle());
+        this.mouse.setup(this.window);
         this.keyboard = new Keyboard(this);
-        this.keyboard.setup(this.window.getHandle());
+        this.keyboard.setup(this.window);
         RenderSystem.initRenderer(
             this.window.getHandle(),
             this.options.glDebugVerbosity,
@@ -629,7 +634,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         EquipmentModelLoader equipmentModelLoader = new EquipmentModelLoader();
         this.resourceManager.registerReloader(equipmentModelLoader);
         this.itemModelManager = new ItemModelManager(this.bakedModelManager);
-        this.itemRenderer = new ItemRenderer(this.itemModelManager);
+        this.itemRenderer = new ItemRenderer();
         this.mapTextureManager = new MapTextureManager(this.textureManager);
         this.mapRenderer = new MapRenderer(this.atlasManager, this.mapTextureManager);
 
@@ -680,8 +685,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.playerSkinCache
         );
         this.resourceManager.registerReloader(this.blockEntityRenderManager);
-        this.particleManager = new ParticleManager(this.world);
-        this.resourceManager.registerReloader(this.particleManager);
+        this.field_62565 = new class_11939();
+        this.resourceManager.registerReloader(this.field_62565);
+        this.particleManager = new ParticleManager(this.world, this.field_62565);
+        this.field_62565.method_74296(this.particleManager::clearParticles);
         this.waypointStyleAssetManager = new WaypointStyleAssetManager();
         this.resourceManager.registerReloader(this.waypointStyleAssetManager);
         this.gameRenderer = new GameRenderer(this, this.entityRenderManager.getHeldItemRenderer(), this.bufferBuilders, this.blockRenderManager);
@@ -774,6 +781,23 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         } else {
             this.tracyFrameCapturer = null;
         }
+
+        this.field_62566 = new class_11980(this.thread);
+    }
+
+    public boolean method_74187() {
+        Window window = this.getWindow();
+        return InputUtil.isKeyPressed(window, 340) || InputUtil.isKeyPressed(window, 344);
+    }
+
+    public boolean method_74188() {
+        Window window = this.getWindow();
+        return InputUtil.isKeyPressed(window, class_11906.field_62587) || InputUtil.isKeyPressed(window, class_11906.field_62588);
+    }
+
+    public boolean method_74189() {
+        Window window = this.getWindow();
+        return InputUtil.isKeyPressed(window, 342) || InputUtil.isKeyPressed(window, 346);
     }
 
     private void onFinishedLoading(@Nullable MinecraftClient.LoadingContext loadingContext) {
@@ -1329,7 +1353,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         int i = this.renderTickCounter.beginRenderTick(Util.getMeasuringTimeMs(), tick);
         Profiler profiler = Profilers.get();
         if (tick) {
-            profiler.push("scheduledExecutables");
+            profiler.push("scheduledPacketProcessing");
+            this.field_62566.method_74449();
+            profiler.swap("scheduledExecutables");
             this.runTasks();
             profiler.pop();
             profiler.push("tick");
@@ -1661,7 +1687,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 if (!this.world.getBlockState(blockPos).isAir()) {
                     Direction direction = blockHitResult.getSide();
                     if (this.interactionManager.updateBlockBreakingProgress(blockPos, direction)) {
-                        this.particleManager.addBlockBreakingParticles(blockPos, direction);
+                        this.world.method_74254(blockPos, direction);
                         this.player.swingHand(Hand.MAIN_HAND);
                     }
                 }
@@ -1846,6 +1872,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         }
 
+        if (this.overlay != null) {
+            this.overlay.method_74217();
+        }
+
         if (!this.getDebugHud().shouldShowDebugHud()) {
             this.inGameHud.resetDebugHudChunk();
         }
@@ -2007,7 +2037,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         while (this.options.dropKey.wasPressed()) {
-            if (!this.player.isSpectator() && this.player.dropSelectedItem(Screen.hasControlDown())) {
+            if (!this.player.isSpectator() && this.player.dropSelectedItem(this.method_74188())) {
                 this.player.swingHand(Hand.MAIN_HAND);
             }
         }
@@ -2045,6 +2075,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
             while (this.options.pickItemKey.wasPressed()) {
                 this.doItemPick();
+            }
+
+            if (this.player.isSpectator()) {
+                while (this.options.field_62567.wasPressed()) {
+                    this.inGameHud.getSpectatorHud().useSelectedCommand();
+                }
             }
         }
 
@@ -2115,6 +2151,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         while (!this.server.isLoading() || this.overlay != null) {
             long m = Util.getMeasuringTimeNano() + l;
             levelLoadingScreen.tick();
+            if (this.overlay != null) {
+                this.overlay.method_74217();
+            }
+
             this.render(false);
             this.runTasks();
             this.runTasks(() -> Util.getMeasuringTimeNano() > m);
@@ -2359,7 +2399,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     private void doItemPick() {
         if (this.crosshairTarget != null && this.crosshairTarget.getType() != HitResult.Type.MISS) {
-            boolean bl = Screen.hasControlDown();
+            boolean bl = this.method_74188();
             switch (this.crosshairTarget) {
                 case BlockHitResult blockHitResult:
                     this.interactionManager.pickItemFromBlock(blockHitResult.getBlockPos(), bl);
@@ -2910,6 +2950,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     @Nullable
     public static String getLauncherBrand() {
         return System.getProperty("minecraft.launcher.brand");
+    }
+
+    public class_11980 method_74186() {
+        return this.field_62566;
     }
 
     /**

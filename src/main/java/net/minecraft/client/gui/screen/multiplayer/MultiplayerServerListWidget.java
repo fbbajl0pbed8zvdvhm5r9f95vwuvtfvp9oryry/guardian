@@ -13,14 +13,14 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.WorldIcon;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.LoadingWidget;
-import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
@@ -35,7 +35,6 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -182,21 +181,21 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-            if (doubleClick) {
+        public boolean mouseClicked(class_11909 record, boolean bl) {
+            if (bl) {
                 this.method_74043();
             }
 
-            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+            return super.mouseClicked(record, bl);
         }
 
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (KeyCodes.isToggle(keyCode)) {
+        public boolean keyPressed(class_11908 record) {
+            if (record.method_74229()) {
                 this.method_74043();
                 return true;
             } else {
-                return super.keyPressed(keyCode, scanCode, modifiers);
+                return super.keyPressed(record);
             }
         }
 
@@ -482,26 +481,26 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-            if (KeyCodes.isToggle(keyCode)) {
+        public boolean keyPressed(class_11908 record) {
+            if (record.method_74229()) {
                 this.method_74043();
                 return true;
             }
 
-            if (Screen.hasShiftDown()) {
+            if (record.method_74239()) {
                 MultiplayerServerListWidget multiplayerServerListWidget = this.screen.serverListWidget;
                 int i = multiplayerServerListWidget.children().indexOf(this);
                 if (i == -1) {
                     return true;
                 }
 
-                if (keyCode == GLFW.GLFW_KEY_DOWN && i < this.screen.getServerList().size() - 1 || keyCode == GLFW.GLFW_KEY_UP && i > 0) {
-                    this.swapEntries(i, keyCode == GLFW.GLFW_KEY_DOWN ? i + 1 : i - 1);
+                if (record.method_74235() && i < this.screen.getServerList().size() - 1 || record.method_74234() && i > 0) {
+                    this.swapEntries(i, record.method_74235() ? i + 1 : i - 1);
                     return true;
                 }
             }
 
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return super.keyPressed(record);
         }
 
         @Override
@@ -515,9 +514,9 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-            double d = mouseX - this.getX();
-            double e = mouseY - this.getY();
+        public boolean mouseClicked(class_11909 record, boolean bl) {
+            double d = record.x() - this.getX();
+            double e = record.y() - this.getY();
             if (d <= 32.0) {
                 if (d < 32.0 && d > 16.0 && this.canConnect()) {
                     this.method_74043();
@@ -536,11 +535,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 }
             }
 
-            if (doubleClick) {
+            if (bl) {
                 this.method_74043();
             }
 
-            return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+            return super.mouseClicked(record, bl);
         }
 
         public ServerInfo getServer() {

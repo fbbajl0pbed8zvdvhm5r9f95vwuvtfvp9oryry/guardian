@@ -19,6 +19,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public final class ModelPart {
@@ -127,13 +128,15 @@ public final class ModelPart {
 
     public void collectVertices(MatrixStack matrices, Set<Vector3f> vertices) {
         this.forEachCuboid(matrices, (matrix, path, index, cuboid) -> {
+            Vector3f vector3f = new Vector3f();
+
             for (ModelPart.Quad quad : cuboid.sides) {
                 for (ModelPart.Vertex vertex : quad.vertices()) {
-                    float f = vertex.pos().x() / 16.0F;
-                    float g = vertex.pos().y() / 16.0F;
-                    float h = vertex.pos().z() / 16.0F;
-                    Vector3f vector3f = matrix.getPositionMatrix().transformPosition(f, g, h, new Vector3f());
-                    vertices.add(vector3f);
+                    float f = vertex.method_74250();
+                    float g = vertex.method_74251();
+                    float h = vertex.method_74252();
+                    Vector3f vector3f2 = matrix.getPositionMatrix().transformPosition(f, g, h, vector3f);
+                    vertices.add(vector3f2);
                 }
             }
         });
@@ -341,9 +344,9 @@ public final class ModelPart {
                 float h = vector3f2.z();
 
                 for (ModelPart.Vertex vertex : quad.vertices) {
-                    float i = vertex.pos.x() / 16.0F;
-                    float j = vertex.pos.y() / 16.0F;
-                    float k = vertex.pos.z() / 16.0F;
+                    float i = vertex.method_74250();
+                    float j = vertex.method_74251();
+                    float k = vertex.method_74252();
                     Vector3f vector3f3 = matrix4f.transformPosition(i, j, k, vector3f);
                     vertexConsumer.vertex(vector3f3.x(), vector3f3.y(), vector3f3.z(), color, vertex.u, vertex.v, overlay, light, f, g, h);
                 }
@@ -368,9 +371,9 @@ public final class ModelPart {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Quad(ModelPart.Vertex[] vertices, Vector3f direction) {
+    public record Quad(ModelPart.Vertex[] vertices, Vector3fc direction) {
         public Quad(ModelPart.Vertex[] vertices, float u1, float v1, float u2, float v2, float squishU, float squishV, boolean flip, Direction direction) {
-            this(vertices, direction.getUnitVector());
+            this(vertices, (flip ? method_74249(direction) : direction).getFloatVector());
             float f = 0.0F / squishU;
             float g = 0.0F / squishV;
             vertices[0] = vertices[0].remap(u2 / squishU - f, v1 / squishV + g);
@@ -386,21 +389,31 @@ public final class ModelPart {
                     vertices[i - 1 - j] = vertex;
                 }
             }
+        }
 
-            if (flip) {
-                this.direction.mul(-1.0F, 1.0F, 1.0F);
-            }
+        private static Direction method_74249(Direction direction) {
+            return direction.getAxis() == Direction.Axis.X ? direction.getOpposite() : direction;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public record Vertex(Vector3f pos, float u, float v) {
-        public Vertex(float x, float y, float z, float u, float v) {
-            this(new Vector3f(x, y, z), u, v);
-        }
+    public record Vertex(float x, float y, float z, float u, float v) {
+        public static final float field_62594 = 16.0F;
 
         public ModelPart.Vertex remap(float u, float v) {
-            return new ModelPart.Vertex(this.pos, u, v);
+            return new ModelPart.Vertex(this.x, this.y, this.z, u, v);
+        }
+
+        public float method_74250() {
+            return this.x / 16.0F;
+        }
+
+        public float method_74251() {
+            return this.y / 16.0F;
+        }
+
+        public float method_74252() {
+            return this.z / 16.0F;
         }
     }
 }

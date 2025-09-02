@@ -6,6 +6,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11963;
 import net.minecraft.block.DecoratedPotPatterns;
 import net.minecraft.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.block.entity.Sherds;
@@ -16,6 +17,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.command.ModelCommandRenderer;
@@ -36,7 +38,7 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity> {
+public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity, class_11963> {
     private final SpriteHolder field_61787;
     private static final String NECK = "neck";
     private static final String FRONT = "front";
@@ -117,41 +119,50 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         return TexturedRenderLayers.DECORATED_POT_SIDE;
     }
 
-    public void render(
+    public class_11963 method_74335() {
+        return new class_11963();
+    }
+
+    public void method_74331(
         DecoratedPotBlockEntity decoratedPotBlockEntity,
+        class_11963 lvt2,
         float f,
-        MatrixStack matrixStack,
-        int i,
-        int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
+        BlockEntityRenderer.super.method_74331(decoratedPotBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
+        lvt2.field_62716 = decoratedPotBlockEntity.getSherds();
+        lvt2.field_62717 = decoratedPotBlockEntity.getHorizontalFacing();
+        DecoratedPotBlockEntity.WobbleType wobbleType = decoratedPotBlockEntity.lastWobbleType;
+        if (wobbleType != null && decoratedPotBlockEntity.getWorld() != null) {
+            lvt2.field_62715 = ((float)(decoratedPotBlockEntity.getWorld().getTime() - decoratedPotBlockEntity.lastWobbleTime) + f) / wobbleType.lengthInTicks;
+        } else {
+            lvt2.field_62715 = 0.0F;
+        }
+    }
+
+    public void render(class_11963 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         matrixStack.push();
-        Direction direction = decoratedPotBlockEntity.getHorizontalFacing();
+        Direction direction = lvt1.field_62717;
         matrixStack.translate(0.5, 0.0, 0.5);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - direction.getPositiveHorizontalDegrees()));
         matrixStack.translate(-0.5, 0.0, -0.5);
-        DecoratedPotBlockEntity.WobbleType wobbleType = decoratedPotBlockEntity.lastWobbleType;
-        if (wobbleType != null && decoratedPotBlockEntity.getWorld() != null) {
-            float g = ((float)(decoratedPotBlockEntity.getWorld().getTime() - decoratedPotBlockEntity.lastWobbleTime) + f) / wobbleType.lengthInTicks;
-            if (g >= 0.0F && g <= 1.0F) {
-                if (wobbleType == DecoratedPotBlockEntity.WobbleType.POSITIVE) {
-                    float h = 0.015625F;
-                    float k = g * (float) (Math.PI * 2);
-                    float l = -1.5F * (MathHelper.cos(k) + 0.5F) * MathHelper.sin(k / 2.0F);
-                    matrixStack.multiply(RotationAxis.POSITIVE_X.rotation(l * 0.015625F), 0.5F, 0.0F, 0.5F);
-                    float m = MathHelper.sin(k);
-                    matrixStack.multiply(RotationAxis.POSITIVE_Z.rotation(m * 0.015625F), 0.5F, 0.0F, 0.5F);
-                } else {
-                    float n = MathHelper.sin(-g * 3.0F * (float) Math.PI) * 0.125F;
-                    float o = 1.0F - g;
-                    matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation(n * o), 0.5F, 0.0F, 0.5F);
-                }
+        if (lvt1.field_62715 >= 0.0F && lvt1.field_62715 <= 1.0F) {
+            if (lvt1.field_62714 == DecoratedPotBlockEntity.WobbleType.POSITIVE) {
+                float f = 0.015625F;
+                float g = lvt1.field_62715 * (float) (Math.PI * 2);
+                float h = -1.5F * (MathHelper.cos(g) + 0.5F) * MathHelper.sin(g / 2.0F);
+                matrixStack.multiply(RotationAxis.POSITIVE_X.rotation(h * 0.015625F), 0.5F, 0.0F, 0.5F);
+                float i = MathHelper.sin(g);
+                matrixStack.multiply(RotationAxis.POSITIVE_Z.rotation(i * 0.015625F), 0.5F, 0.0F, 0.5F);
+            } else {
+                float j = MathHelper.sin(-lvt1.field_62715 * 3.0F * (float) Math.PI) * 0.125F;
+                float k = 1.0F - lvt1.field_62715;
+                matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation(j * k), 0.5F, 0.0F, 0.5F);
             }
         }
 
-        this.render(matrixStack, orderedRenderCommandQueue, i, j, decoratedPotBlockEntity.getSherds());
+        this.render(matrixStack, orderedRenderCommandQueue, lvt1.field_62676, OverlayTexture.DEFAULT_UV, lvt1.field_62716);
         matrixStack.pop();
     }
 

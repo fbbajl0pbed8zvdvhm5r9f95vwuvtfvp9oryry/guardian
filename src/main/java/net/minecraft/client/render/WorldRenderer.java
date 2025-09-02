@@ -26,6 +26,8 @@ import java.util.SortedSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11943;
+import net.minecraft.class_11954;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
@@ -39,7 +41,6 @@ import net.minecraft.client.gl.SimpleFramebufferFactory;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.particle.Particle;
 import net.minecraft.client.render.block.entity.BlockEntityRenderManager;
 import net.minecraft.client.render.chunk.AbstractChunkRenderData;
 import net.minecraft.client.render.chunk.Buffers;
@@ -116,6 +117,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private final CloudRenderer cloudRenderer = new CloudRenderer();
     private final WorldBorderRendering worldBorderRendering = new WorldBorderRendering();
     private final WeatherRendering weatherRendering = new WeatherRendering();
+    private final class_11943 field_62647 = new class_11943();
     @Nullable
     private ClientWorld world;
     private final ChunkRenderingDataPreparer chunkRenderingDataPreparer = new ChunkRenderingDataPreparer();
@@ -455,6 +457,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
         profiler.swap("extractEntities");
         this.fillEntityRenderStates(camera, frustum, tickCounter, this.entityRenderStates);
+        profiler.swap("extractBlockEntities");
+        this.method_74314(camera, f, this.entityRenderStates);
         profiler.swap("terrain_setup");
         this.setupTerrain(camera, frustum, bl, this.client.player.isSpectator());
         profiler.swap("compile_sections");
@@ -505,7 +509,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             postEffectProcessor2.render(frameGraphBuilder, i, j, this.framebufferSet);
         }
 
-        this.renderParticles(frameGraphBuilder, camera, f, fog);
+        this.client.particleManager.method_74283(this.field_62647, new Frustum(frustum).method_74403(-3.0F), camera, f);
+        this.renderParticles(frameGraphBuilder, fog);
         CloudRenderMode cloudRenderMode = this.client.options.getCloudRenderModeValue();
         if (cloudRenderMode != CloudRenderMode.OFF) {
             Optional<Integer> optional = this.world.getDimension().cloudHeight();
@@ -600,11 +605,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 VertexConsumerProvider.Immediate immediate2 = this.bufferBuilders.getEffectVertexConsumers();
                 profiler.swap("entities");
                 this.pushEntityRenders(matrixStack, camera, entityRenderStates, this.entityRenderCommandQueue);
-                this.entityRenderDispatcher.render();
-                immediate.drawCurrentLayer();
-                this.checkEmpty(matrixStack);
-                profiler.swap("blockentities");
-                this.renderBlockEntities(matrixStack, camera, f);
+                profiler.swap("blockEntities");
+                this.renderBlockEntities(matrixStack, camera, entityRenderStates, this.entityRenderCommandQueue);
+                profiler.swap("features");
                 this.entityRenderDispatcher.render();
                 immediate.drawCurrentLayer();
                 this.checkEmpty(matrixStack);
@@ -658,7 +661,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         );
     }
 
-    private void renderParticles(FrameGraphBuilder frameGraphBuilder, Camera camera, float tickProgress, GpuBufferSlice fog) {
+    private void renderParticles(FrameGraphBuilder frameGraphBuilder, GpuBufferSlice gpuBufferSlice) {
         FramePass framePass = frameGraphBuilder.createPass("particles");
         if (this.framebufferSet.particlesFramebuffer != null) {
             this.framebufferSet.particlesFramebuffer = framePass.transfer(this.framebufferSet.particlesFramebuffer);
@@ -670,13 +673,14 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         Handle<Framebuffer> handle = this.framebufferSet.mainFramebuffer;
         Handle<Framebuffer> handle2 = this.framebufferSet.particlesFramebuffer;
         framePass.setRenderer(() -> {
-            RenderSystem.setShaderFog(fog);
+            RenderSystem.setShaderFog(gpuBufferSlice);
             if (handle2 != null) {
                 handle2.get().copyDepthFrom(handle.get());
             }
 
-            this.client.particleManager.renderParticles(camera, tickProgress, this.bufferBuilders.getEntityVertexConsumers());
+            this.field_62647.method_74319(this.entityRenderCommandQueue);
             this.entityRenderDispatcher.render();
+            this.field_62647.method_74317();
         });
     }
 
@@ -785,25 +789,33 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private void renderBlockEntities(MatrixStack matrices, Camera camera, float f) {
+    private void method_74314(Camera camera, float f, EntityRenderStates entityRenderStates) {
         Vec3d vec3d = camera.getPos();
         double d = vec3d.getX();
         double e = vec3d.getY();
         double g = vec3d.getZ();
+        MatrixStack matrixStack = new MatrixStack();
 
         for (ChunkBuilder.BuiltChunk builtChunk : this.builtChunks) {
             List<BlockEntity> list = builtChunk.getCurrentRenderData().getBlockEntities();
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getPos();
-                    matrices.push();
-                    matrices.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
                     SortedSet<BlockBreakingInfo> sortedSet = this.blockBreakingProgressions.get(blockPos.asLong());
-                    ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand = sortedSet != null && !sortedSet.isEmpty()
-                        ? new ModelCommandRenderer.CrumblingOverlayCommand(sortedSet.last().getStage(), matrices.peek())
-                        : null;
-                    this.blockEntityRenderManager.render(blockEntity, f, matrices, crumblingOverlayCommand, this.entityRenderCommandQueue);
-                    matrices.pop();
+                    ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand2;
+                    if (sortedSet != null && !sortedSet.isEmpty()) {
+                        matrixStack.push();
+                        matrixStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
+                        crumblingOverlayCommand2 = new ModelCommandRenderer.CrumblingOverlayCommand(sortedSet.last().getStage(), matrixStack.peek());
+                        matrixStack.pop();
+                    } else {
+                        crumblingOverlayCommand2 = null;
+                    }
+
+                    class_11954 lvt20 = this.blockEntityRenderManager.method_74348(blockEntity, f, crumblingOverlayCommand2);
+                    if (lvt20 != null) {
+                        entityRenderStates.field_62646.add(lvt20);
+                    }
                 }
             }
         }
@@ -815,12 +827,28 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             if (blockEntity2.isRemoved()) {
                 iterator.remove();
             } else {
-                BlockPos blockPos2 = blockEntity2.getPos();
-                matrices.push();
-                matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
-                this.blockEntityRenderManager.render(blockEntity2, f, matrices, null, this.entityRenderCommandQueue);
-                matrices.pop();
+                class_11954 lvt14 = this.blockEntityRenderManager.method_74348(blockEntity2, f, null);
+                if (lvt14 != null) {
+                    entityRenderStates.field_62646.add(lvt14);
+                }
             }
+        }
+    }
+
+    private void renderBlockEntities(
+        MatrixStack matrices, Camera camera, EntityRenderStates entityRenderStates, OrderedRenderCommandQueueImpl orderedRenderCommandQueueImpl
+    ) {
+        Vec3d vec3d = camera.getPos();
+        double d = vec3d.getX();
+        double e = vec3d.getY();
+        double f = vec3d.getZ();
+
+        for (class_11954 lvt13 : entityRenderStates.field_62646) {
+            BlockPos blockPos = lvt13.field_62673;
+            matrices.push();
+            matrices.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
+            this.blockEntityRenderManager.render(lvt13, matrices, orderedRenderCommandQueueImpl);
+            matrices.pop();
         }
     }
 
@@ -1218,16 +1246,24 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     public void addParticle(
-        ParticleEffect parameters, boolean force, boolean canSpawnOnMinimal, double x, double y, double z, double velocityX, double velocityY, double velocityZ
+        ParticleEffect particleEffect, boolean bl, boolean bl2, double x, double y, double z, double velocityX, double velocityY, double velocityZ
     ) {
         try {
-            this.spawnParticle(parameters, force, canSpawnOnMinimal, x, y, z, velocityX, velocityY, velocityZ);
+            Camera camera = this.client.gameRenderer.getCamera();
+            ParticlesMode particlesMode = this.getRandomParticleSpawnChance(bl2);
+            if (bl) {
+                this.client.particleManager.addParticle(particleEffect, x, y, z, velocityX, velocityY, velocityZ);
+            } else if (!(camera.getPos().squaredDistanceTo(x, y, z) > 1024.0)) {
+                if (particlesMode != ParticlesMode.MINIMAL) {
+                    this.client.particleManager.addParticle(particleEffect, x, y, z, velocityX, velocityY, velocityZ);
+                }
+            }
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Exception while adding particle");
             CrashReportSection crashReportSection = crashReport.addElement("Particle being added");
-            crashReportSection.add("ID", Registries.PARTICLE_TYPE.getId(parameters.getType()));
+            crashReportSection.add("ID", Registries.PARTICLE_TYPE.getId(particleEffect.getType()));
             crashReportSection.add(
-                "Parameters", () -> ParticleTypes.TYPE_CODEC.encodeStart(this.world.getRegistryManager().getOps(NbtOps.INSTANCE), parameters).toString()
+                "Parameters", () -> ParticleTypes.TYPE_CODEC.encodeStart(this.world.getRegistryManager().getOps(NbtOps.INSTANCE), particleEffect).toString()
             );
             crashReportSection.add("Position", () -> CrashReportSection.createPositionString(this.world, x, y, z));
             throw new CrashException(crashReport);
@@ -1236,28 +1272,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
     public <T extends ParticleEffect> void addParticle(T parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
         this.addParticle(parameters, parameters.getType().shouldAlwaysSpawn(), x, y, z, velocityX, velocityY, velocityZ);
-    }
-
-    @Nullable
-    Particle spawnParticle(ParticleEffect parameters, boolean force, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
-        return this.spawnParticle(parameters, force, false, x, y, z, velocityX, velocityY, velocityZ);
-    }
-
-    @Nullable
-    private Particle spawnParticle(
-        ParticleEffect parameters, boolean force, boolean canSpawnOnMinimal, double x, double y, double z, double velocityX, double velocityY, double velocityZ
-    ) {
-        Camera camera = this.client.gameRenderer.getCamera();
-        ParticlesMode particlesMode = this.getRandomParticleSpawnChance(canSpawnOnMinimal);
-        if (force) {
-            return this.client.particleManager.addParticle(parameters, x, y, z, velocityX, velocityY, velocityZ);
-        } else if (camera.getPos().squaredDistanceTo(x, y, z) > 1024.0) {
-            return null;
-        } else {
-            return particlesMode == ParticlesMode.MINIMAL
-                ? null
-                : this.client.particleManager.addParticle(parameters, x, y, z, velocityX, velocityY, velocityZ);
-        }
     }
 
     private ParticlesMode getRandomParticleSpawnChance(boolean canSpawnOnMinimal) {

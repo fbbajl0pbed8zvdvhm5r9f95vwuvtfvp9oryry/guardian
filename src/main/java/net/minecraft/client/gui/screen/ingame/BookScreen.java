@@ -6,6 +6,8 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -140,17 +142,17 @@ public class BookScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+    public boolean keyPressed(class_11908 record) {
+        if (super.keyPressed(record)) {
             return true;
         }
 
-        switch (keyCode) {
+        switch (record.key()) {
             case 266:
-                this.previousPageButton.onPress();
+                this.previousPageButton.onPress(record);
                 return true;
             case 267:
-                this.nextPageButton.onPress();
+                this.nextPageButton.onPress(record);
                 return true;
             default:
                 return false;
@@ -191,15 +193,15 @@ public class BookScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
-        if (button == 0) {
-            Style style = this.getTextStyleAt(mouseX, mouseY);
+    public boolean mouseClicked(class_11909 record, boolean bl) {
+        if (record.method_74245() == 0) {
+            Style style = this.getTextStyleAt(record.x(), record.y());
             if (style != null && this.handleTextClick(style)) {
                 return true;
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+        return super.mouseClicked(record, bl);
     }
 
     @Override

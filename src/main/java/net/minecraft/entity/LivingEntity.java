@@ -432,7 +432,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                     && (!bl || !((PlayerEntity)this).getAbilities().invulnerable);
                 if (bl2) {
                     this.setAir(this.getNextAirUnderwater(this.getAir()));
-                    if (this.getAir() == -20) {
+                    if (this.method_74092()) {
                         this.setAir(0);
                         serverWorld2.sendEntityStatus(this, EntityStatuses.ADD_BUBBLE_PARTICLES);
                         this.damage(serverWorld2, this.getDamageSources().drown(), 2.0F);
@@ -492,6 +492,10 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.lastYaw = this.getYaw();
         this.lastPitch = this.getPitch();
         profiler.pop();
+    }
+
+    protected boolean method_74092() {
+        return this.getAir() <= -20;
     }
 
     @Override

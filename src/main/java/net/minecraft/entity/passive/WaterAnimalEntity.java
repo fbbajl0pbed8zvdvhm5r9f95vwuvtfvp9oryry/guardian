@@ -36,7 +36,7 @@ public abstract class WaterAnimalEntity extends PassiveEntity {
     protected void tickBreathing(int air) {
         if (this.isAlive() && !this.isTouchingWater()) {
             this.setAir(air - 1);
-            if (this.getAir() == -20) {
+            if (this.method_74092()) {
                 this.setAir(0);
                 this.serverDamage(this.getDamageSources().drown(), 2.0F);
             }

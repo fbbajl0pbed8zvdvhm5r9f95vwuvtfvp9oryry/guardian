@@ -4,11 +4,13 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11949;
 import net.minecraft.block.BannerBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.WallBannerBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.model.BannerBlockModel;
@@ -32,7 +34,7 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBlockEntity> {
+public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBlockEntity, class_11949> {
     private static final int ROTATIONS = 16;
     private static final float field_55282 = 0.6666667F;
     private final SpriteHolder field_61779;
@@ -57,46 +59,58 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         this.wallFlagModel = new BannerFlagBlockModel(models.getModelPart(EntityModelLayers.WALL_BANNER_FLAG));
     }
 
-    public void render(
+    public class_11949 method_74335() {
+        return new class_11949();
+    }
+
+    public void method_74331(
         BannerBlockEntity bannerBlockEntity,
+        class_11949 lvt2,
         float f,
-        MatrixStack matrixStack,
-        int i,
-        int j,
         Vec3d vec3d,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
+        BlockEntityRenderer.super.method_74331(bannerBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
+        lvt2.field_62660 = bannerBlockEntity.getColorForState();
+        lvt2.field_62661 = bannerBlockEntity.getPatterns();
         BlockState blockState = bannerBlockEntity.getCachedState();
+        if (blockState.getBlock() instanceof BannerBlock) {
+            lvt2.field_62663 = -RotationPropertyHelper.toDegrees(blockState.get(BannerBlock.ROTATION));
+            lvt2.field_62664 = true;
+        } else {
+            lvt2.field_62663 = -blockState.get(WallBannerBlock.FACING).getPositiveHorizontalDegrees();
+            lvt2.field_62664 = false;
+        }
+
+        long l = bannerBlockEntity.getWorld() != null ? bannerBlockEntity.getWorld().getTime() : 0L;
+        BlockPos blockPos = bannerBlockEntity.getPos();
+        lvt2.field_62662 = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
+    }
+
+    public void render(class_11949 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         BannerBlockModel bannerBlockModel;
         BannerFlagBlockModel bannerFlagBlockModel;
-        float g;
-        if (blockState.getBlock() instanceof BannerBlock) {
-            g = -RotationPropertyHelper.toDegrees(blockState.get(BannerBlock.ROTATION));
+        if (lvt1.field_62664) {
             bannerBlockModel = this.standingModel;
             bannerFlagBlockModel = this.standingFlagModel;
         } else {
-            g = -blockState.get(WallBannerBlock.FACING).getPositiveHorizontalDegrees();
             bannerBlockModel = this.wallModel;
             bannerFlagBlockModel = this.wallFlagModel;
         }
 
-        long l = bannerBlockEntity.getWorld().getTime();
-        BlockPos blockPos = bannerBlockEntity.getPos();
-        float k = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
         render(
             this.field_61779,
             matrixStack,
             orderedRenderCommandQueue,
-            i,
-            j,
-            g,
+            lvt1.field_62676,
+            OverlayTexture.DEFAULT_UV,
+            lvt1.field_62663,
             bannerBlockModel,
             bannerFlagBlockModel,
-            k,
-            bannerBlockEntity.getColorForState(),
-            bannerBlockEntity.getPatterns(),
-            crumblingOverlayCommand
+            lvt1.field_62662,
+            lvt1.field_62660,
+            lvt1.field_62661,
+            lvt1.field_62677
         );
     }
 
@@ -237,7 +251,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             SpriteIdentifier spriteIdentifier2 = bl
                 ? TexturedRenderLayers.getBannerPatternTextureId(layer.pattern())
                 : TexturedRenderLayers.getShieldPatternTextureId(layer.pattern());
-            renderLayer(spriteHolder, matrixStack, orderedRenderCommandQueue, i, j, modelPart, spriteIdentifier2, layer.color(), crumblingOverlayCommand);
+            renderLayer(spriteHolder, matrixStack, orderedRenderCommandQueue, i, j, modelPart, spriteIdentifier2, layer.color(), null);
         }
     }
 

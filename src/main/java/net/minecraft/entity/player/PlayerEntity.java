@@ -7,7 +7,6 @@ import com.google.common.collect.Lists;
 import com.google.common.math.IntMath;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
-import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +15,7 @@ import java.util.OptionalInt;
 import java.util.function.Predicate;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import net.minecraft.class_11890;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.JigsawBlockEntity;
@@ -47,7 +47,6 @@ import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.ProjectileDeflection;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
@@ -61,7 +60,6 @@ import net.minecraft.entity.effect.StatusEffectUtil;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.ParrotEntity;
-import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.inventory.EnderChestInventory;
@@ -86,7 +84,6 @@ import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.scoreboard.AbstractTeam;
-import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.PlayerScreenHandler;
@@ -99,7 +96,6 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
-import net.minecraft.storage.NbtReadView;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.ClickEvent;
@@ -108,7 +104,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Arm;
 import net.minecraft.util.ClickType;
-import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
@@ -126,12 +121,8 @@ import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
-import org.slf4j.Logger;
 
-public abstract class PlayerEntity extends LivingEntity implements ContainerUser {
-    private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Arm DEFAULT_MAIN_ARM = Arm.RIGHT;
-    public static final int field_46175 = 0;
+public abstract class PlayerEntity extends class_11890 implements ContainerUser {
     public static final int field_30644 = 20;
     public static final int field_30645 = 100;
     public static final int field_30646 = 10;
@@ -143,12 +134,10 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     public static final float field_30648 = 1.5F;
     public static final float field_30649 = 0.6F;
     public static final float field_30650 = 0.6F;
-    public static final float DEFAULT_EYE_HEIGHT = 1.62F;
     private static final int field_52222 = 40;
-    public static final Vec3d VEHICLE_ATTACHMENT_POS = new Vec3d(0.0, 0.6, 0.0);
     public static final EntityDimensions STANDING_DIMENSIONS = EntityDimensions.changing(0.6F, 1.8F)
         .withEyeHeight(1.62F)
-        .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.VEHICLE, VEHICLE_ATTACHMENT_POS));
+        .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.VEHICLE, field_62512));
     private static final Map<EntityPose, EntityDimensions> POSE_DIMENSIONS = ImmutableMap.<EntityPose, EntityDimensions>builder()
         .put(EntityPose.STANDING, STANDING_DIMENSIONS)
         .put(EntityPose.SLEEPING, SLEEPING_DIMENSIONS)
@@ -159,18 +148,14 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
             EntityPose.CROUCHING,
             EntityDimensions.changing(0.6F, 1.5F)
                 .withEyeHeight(1.27F)
-                .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.VEHICLE, VEHICLE_ATTACHMENT_POS))
+                .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.VEHICLE, field_62512))
         )
         .put(EntityPose.DYING, EntityDimensions.fixed(0.2F, 0.2F).withEyeHeight(1.62F))
         .build();
     private static final TrackedData<Float> ABSORPTION_AMOUNT = DataTracker.registerData(PlayerEntity.class, TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Integer> SCORE = DataTracker.registerData(PlayerEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    protected static final TrackedData<Byte> PLAYER_MODEL_PARTS = DataTracker.registerData(PlayerEntity.class, TrackedDataHandlerRegistry.BYTE);
-    protected static final TrackedData<Byte> MAIN_ARM = DataTracker.registerData(PlayerEntity.class, TrackedDataHandlerRegistry.BYTE);
-    protected static final TrackedData<NbtCompound> LEFT_SHOULDER_ENTITY = DataTracker.registerData(PlayerEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND);
-    protected static final TrackedData<NbtCompound> RIGHT_SHOULDER_ENTITY = DataTracker.registerData(
-        PlayerEntity.class, TrackedDataHandlerRegistry.NBT_COMPOUND
-    );
+    private static final TrackedData<OptionalInt> field_62530 = DataTracker.registerData(PlayerEntity.class, TrackedDataHandlerRegistry.OPTIONAL_INT);
+    private static final TrackedData<OptionalInt> field_62531 = DataTracker.registerData(PlayerEntity.class, TrackedDataHandlerRegistry.OPTIONAL_INT);
     public static final int field_55202 = 60;
     private static final short field_57725 = 0;
     private static final float field_57726 = 0.0F;
@@ -181,7 +166,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     private static final int field_57731 = 0;
     private static final boolean field_57723 = false;
     private static final int field_57724 = 0;
-    private long shoulderEntityAddedTime;
     final PlayerInventory inventory;
     protected EnderChestInventory enderChestInventory = new EnderChestInventory();
     public final PlayerScreenHandler playerScreenHandler;
@@ -190,15 +174,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     protected int abilityResyncCountdown;
     private boolean loaded = false;
     protected int remainingLoadTicks = 60;
-    public float lastStrideDistance;
-    public float strideDistance;
     public int experiencePickUpDelay;
-    public double lastCapeX;
-    public double lastCapeY;
-    public double lastCapeZ;
-    public double capeX;
-    public double capeY;
-    public double capeZ;
     private int sleepTimer = 0;
     protected boolean isSubmergedInWater;
     private final PlayerAbilities abilities = new PlayerAbilities();
@@ -276,10 +252,8 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         super.initDataTracker(builder);
         builder.add(ABSORPTION_AMOUNT, 0.0F);
         builder.add(SCORE, 0);
-        builder.add(PLAYER_MODEL_PARTS, (byte)0);
-        builder.add(MAIN_ARM, (byte)DEFAULT_MAIN_ARM.getId());
-        builder.add(LEFT_SHOULDER_ENTITY, new NbtCompound());
-        builder.add(RIGHT_SHOULDER_ENTITY, new NbtCompound());
+        builder.add(field_62530, OptionalInt.empty());
+        builder.add(field_62531, OptionalInt.empty());
     }
 
     @Override
@@ -311,29 +285,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
         this.updateWaterSubmersionState();
         super.tick();
-        if (!this.getEntityWorld().isClient() && this.currentScreenHandler != null && !this.currentScreenHandler.canUse(this)) {
-            this.closeHandledScreen();
-            this.currentScreenHandler = this.playerScreenHandler;
-        }
-
-        this.updateCapeAngles();
-        if (this instanceof ServerPlayerEntity serverPlayerEntity) {
-            this.hungerManager.update(serverPlayerEntity);
-            this.incrementStat(Stats.PLAY_TIME);
-            this.incrementStat(Stats.TOTAL_WORLD_TIME);
-            if (this.isAlive()) {
-                this.incrementStat(Stats.TIME_SINCE_DEATH);
-            }
-
-            if (this.isSneaky()) {
-                this.incrementStat(Stats.SNEAK_TIME);
-            }
-
-            if (!this.isSleeping()) {
-                this.incrementStat(Stats.TIME_SINCE_REST);
-            }
-        }
-
         int i = 29999999;
         double d = MathHelper.clamp(this.getX(), -2.9999999E7, 2.9999999E7);
         double e = MathHelper.clamp(this.getZ(), -2.9999999E7, 2.9999999E7);
@@ -416,49 +367,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
     protected ItemCooldownManager createCooldownManager() {
         return new ItemCooldownManager();
-    }
-
-    private void updateCapeAngles() {
-        this.lastCapeX = this.capeX;
-        this.lastCapeY = this.capeY;
-        this.lastCapeZ = this.capeZ;
-        double d = this.getX() - this.capeX;
-        double e = this.getY() - this.capeY;
-        double f = this.getZ() - this.capeZ;
-        double g = 10.0;
-        if (d > 10.0) {
-            this.capeX = this.getX();
-            this.lastCapeX = this.capeX;
-        }
-
-        if (f > 10.0) {
-            this.capeZ = this.getZ();
-            this.lastCapeZ = this.capeZ;
-        }
-
-        if (e > 10.0) {
-            this.capeY = this.getY();
-            this.lastCapeY = this.capeY;
-        }
-
-        if (d < -10.0) {
-            this.capeX = this.getX();
-            this.lastCapeX = this.capeX;
-        }
-
-        if (f < -10.0) {
-            this.capeZ = this.getZ();
-            this.lastCapeZ = this.capeZ;
-        }
-
-        if (e < -10.0) {
-            this.capeY = this.getY();
-            this.lastCapeY = this.capeY;
-        }
-
-        this.capeX += d * 0.25;
-        this.capeZ += f * 0.25;
-        this.capeY += e * 0.25;
     }
 
     protected void updatePose() {
@@ -578,8 +486,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
             this.setSneaking(false);
         } else {
             super.tickRiding();
-            this.lastStrideDistance = this.strideDistance;
-            this.strideDistance = 0.0F;
         }
     }
 
@@ -591,7 +497,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
 
         this.tickHunger();
         this.inventory.updateItems();
-        this.lastStrideDistance = this.strideDistance;
         if (this.abilities.flying && !this.hasVehicle()) {
             this.onLanding();
         }
@@ -600,14 +505,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         this.tickHandSwing();
         this.headYaw = this.getYaw();
         this.setMovementSpeed((float)this.getAttributeValue(EntityAttributes.MOVEMENT_SPEED));
-        float g;
-        if (this.isOnGround() && !this.isDead() && !this.isSwimming()) {
-            g = Math.min(0.1F, (float)this.getVelocity().horizontalLength());
-        } else {
-            g = 0.0F;
-        }
-
-        this.strideDistance = this.strideDistance + (g - this.strideDistance) * 0.4F;
         if (this.getHealth() > 0.0F && !this.isSpectator()) {
             Box box;
             if (this.hasVehicle() && !this.getVehicle().isRemoved()) {
@@ -632,38 +529,16 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
             }
         }
 
-        this.updateShoulderEntity(this.getShoulderEntityLeft());
-        this.updateShoulderEntity(this.getShoulderEntityRight());
-        if (!this.getEntityWorld().isClient() && (this.fallDistance > 0.5 || this.isTouchingWater())
-            || this.abilities.flying
-            || this.isSleeping()
-            || this.inPowderSnow) {
-            this.dropShoulderEntities();
-        }
+        this.method_74082();
     }
 
     protected void tickHunger() {
     }
 
-    private void updateShoulderEntity(NbtCompound entityNbt) {
-        if (!entityNbt.isEmpty() && !entityNbt.getBoolean("Silent", false)) {
-            if (this.getEntityWorld().random.nextInt(200) == 0) {
-                EntityType<?> entityType = entityNbt.get("id", EntityType.CODEC).orElse(null);
-                if (entityType == EntityType.PARROT && !ParrotEntity.imitateNearbyMob(this.getEntityWorld(), this)) {
-                    this.getEntityWorld()
-                        .playSound(
-                            null,
-                            this.getX(),
-                            this.getY(),
-                            this.getZ(),
-                            ParrotEntity.getRandomSound(this.getEntityWorld(), this.getEntityWorld().random),
-                            this.getSoundCategory(),
-                            1.0F,
-                            ParrotEntity.getSoundPitch(this.getEntityWorld().random)
-                        );
-                }
-            }
-        }
+    public void method_74082() {
+    }
+
+    protected void dropShoulderEntities() {
     }
 
     private void collideWithEntity(Entity entity) {
@@ -825,8 +700,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         view.read("abilities", PlayerAbilities.Packed.CODEC).ifPresent(this.abilities::unpack);
         this.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(this.abilities.getWalkSpeed());
         this.enderChestInventory.readData(view.getTypedListView("EnderItems", StackWithSlot.CODEC));
-        this.setShoulderEntityLeft(view.read("ShoulderEntityLeft", NbtCompound.CODEC).orElseGet(NbtCompound::new));
-        this.setShoulderEntityRight(view.read("ShoulderEntityRight", NbtCompound.CODEC).orElseGet(NbtCompound::new));
         this.setLastDeathPos(view.read("LastDeathLocation", GlobalPos.CODEC));
         this.currentExplosionImpactPos = view.read("current_explosion_impact_pos", Vec3d.CODEC).orElse(null);
         this.ignoreFallDamageFromCurrentExplosion = view.getBoolean("ignore_fall_damage_from_current_explosion", false);
@@ -848,14 +721,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         this.hungerManager.writeData(view);
         view.put("abilities", PlayerAbilities.Packed.CODEC, this.abilities.pack());
         this.enderChestInventory.writeData(view.getListAppender("EnderItems", StackWithSlot.CODEC));
-        if (!this.getShoulderEntityLeft().isEmpty()) {
-            view.put("ShoulderEntityLeft", NbtCompound.CODEC, this.getShoulderEntityLeft());
-        }
-
-        if (!this.getShoulderEntityRight().isEmpty()) {
-            view.put("ShoulderEntityRight", NbtCompound.CODEC, this.getShoulderEntityRight());
-        }
-
         this.lastDeathPos.ifPresent(pos -> view.put("LastDeathLocation", GlobalPos.CODEC, pos));
         view.putNullable("current_explosion_impact_pos", Vec3d.CODEC, this.currentExplosionImpactPos);
         view.putBoolean("ignore_fall_damage_from_current_explosion", this.ignoreFallDamageFromCurrentExplosion);
@@ -1414,7 +1279,7 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     public void remove(Entity.RemovalReason reason) {
         super.remove(reason);
         this.playerScreenHandler.onClosed(this);
-        if (this.currentScreenHandler != null && this.shouldCloseHandledScreenOnRespawn()) {
+        if (this.shouldCloseHandledScreenOnRespawn()) {
             this.onHandledScreenClosed();
         }
     }
@@ -1870,49 +1735,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         return this.inventory.insertStack(stack);
     }
 
-    public boolean addShoulderEntity(NbtCompound entityNbt) {
-        if (this.hasVehicle() || !this.isOnGround() || this.isTouchingWater() || this.inPowderSnow) {
-            return false;
-        } else if (this.getShoulderEntityLeft().isEmpty()) {
-            this.setShoulderEntityLeft(entityNbt);
-            this.shoulderEntityAddedTime = this.getEntityWorld().getTime();
-            return true;
-        } else if (this.getShoulderEntityRight().isEmpty()) {
-            this.setShoulderEntityRight(entityNbt);
-            this.shoulderEntityAddedTime = this.getEntityWorld().getTime();
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    protected void dropShoulderEntities() {
-        if (this.shoulderEntityAddedTime + 20L < this.getEntityWorld().getTime()) {
-            this.dropShoulderEntity(this.getShoulderEntityLeft());
-            this.setShoulderEntityLeft(new NbtCompound());
-            this.dropShoulderEntity(this.getShoulderEntityRight());
-            this.setShoulderEntityRight(new NbtCompound());
-        }
-    }
-
-    private void dropShoulderEntity(NbtCompound entityNbt) {
-        if (this.getEntityWorld() instanceof ServerWorld serverWorld && !entityNbt.isEmpty()) {
-            try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this.getErrorReporterContext(), LOGGER)) {
-                EntityType.getEntityFromData(
-                        NbtReadView.create(logging.makeChild(() -> ".shoulder"), serverWorld.getRegistryManager(), entityNbt), serverWorld, SpawnReason.LOAD
-                    )
-                    .ifPresent(entity -> {
-                        if (entity instanceof TameableEntity tameableEntity) {
-                            tameableEntity.setOwner(this);
-                        }
-
-                        entity.setPosition(this.getX(), this.getY() + 0.7F, this.getZ());
-                        serverWorld.tryLoadEntity(entity);
-                    });
-            }
-        }
-    }
-
     @Nullable
     public abstract GameMode getGameMode();
 
@@ -1938,10 +1760,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     @Override
     public boolean isPushedByFluids() {
         return !this.abilities.flying;
-    }
-
-    public Scoreboard getScoreboard() {
-        return this.getEntityWorld().getScoreboard();
     }
 
     @Override
@@ -1970,10 +1788,6 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
     @Override
     public float getAbsorptionAmount() {
         return this.getDataTracker().get(ABSORPTION_AMOUNT);
-    }
-
-    public boolean isPartVisible(PlayerModelPart modelPart) {
-        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
     }
 
     @Override
@@ -2031,29 +1845,39 @@ public abstract class PlayerEntity extends LivingEntity implements ContainerUser
         super.setFireTicks(this.abilities.invulnerable ? Math.min(fireTicks, 1) : fireTicks);
     }
 
-    @Override
-    public Arm getMainArm() {
-        return this.dataTracker.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    protected static Optional<ParrotEntity.Variant> method_74135(NbtCompound nbtCompound) {
+        if (!nbtCompound.isEmpty()) {
+            EntityType<?> entityType = nbtCompound.get("id", EntityType.CODEC).orElse(null);
+            if (entityType == EntityType.PARROT) {
+                return nbtCompound.get("Variant", ParrotEntity.Variant.INDEX_CODEC);
+            }
+        }
+
+        return Optional.empty();
     }
 
-    public void setMainArm(Arm arm) {
-        this.dataTracker.set(MAIN_ARM, (byte)(arm == Arm.LEFT ? 0 : 1));
+    protected static OptionalInt method_74131(Optional<ParrotEntity.Variant> optional) {
+        return optional.<OptionalInt>map(variant -> OptionalInt.of(variant.getIndex())).orElse(OptionalInt.empty());
     }
 
-    public NbtCompound getShoulderEntityLeft() {
-        return this.dataTracker.get(LEFT_SHOULDER_ENTITY);
+    private static Optional<ParrotEntity.Variant> method_74132(OptionalInt optionalInt) {
+        return optionalInt.isPresent() ? Optional.of(ParrotEntity.Variant.byIndex(optionalInt.getAsInt())) : Optional.empty();
     }
 
-    protected void setShoulderEntityLeft(NbtCompound entityNbt) {
-        this.dataTracker.set(LEFT_SHOULDER_ENTITY, entityNbt);
+    public void method_74133(Optional<ParrotEntity.Variant> optional) {
+        this.dataTracker.set(field_62530, method_74131(optional));
     }
 
-    public NbtCompound getShoulderEntityRight() {
-        return this.dataTracker.get(RIGHT_SHOULDER_ENTITY);
+    public Optional<ParrotEntity.Variant> method_74136() {
+        return method_74132(this.dataTracker.get(field_62530));
     }
 
-    protected void setShoulderEntityRight(NbtCompound entityNbt) {
-        this.dataTracker.set(RIGHT_SHOULDER_ENTITY, entityNbt);
+    public void method_74134(Optional<ParrotEntity.Variant> optional) {
+        this.dataTracker.set(field_62531, method_74131(optional));
+    }
+
+    public Optional<ParrotEntity.Variant> method_74137() {
+        return method_74132(this.dataTracker.get(field_62531));
     }
 
     public float getAttackCooldownProgressPerTick() {

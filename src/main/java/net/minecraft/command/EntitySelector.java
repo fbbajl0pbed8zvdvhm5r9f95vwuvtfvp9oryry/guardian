@@ -40,6 +40,7 @@ public class EntitySelector {
     private final boolean includesNonPlayers;
     private final boolean localWorldOnly;
     private final List<Predicate<Entity>> predicates;
+    @Nullable
     private final NumberRange.DoubleRange distance;
     private final Function<Vec3d, Vec3d> positionOffset;
     @Nullable
@@ -58,7 +59,7 @@ public class EntitySelector {
         boolean includesNonPlayers,
         boolean localWorldOnly,
         List<Predicate<Entity>> predicates,
-        NumberRange.DoubleRange distance,
+        @Nullable NumberRange.DoubleRange distance,
         Function<Vec3d, Vec3d> positionOffset,
         @Nullable Box box,
         BiConsumer<Vec3d, List<? extends Entity>> sorter,
@@ -240,7 +241,7 @@ public class EntitySelector {
     private Predicate<Entity> getPositionPredicate(Vec3d pos, @Nullable Box box, @Nullable FeatureSet enabledFeatures) {
         boolean bl = enabledFeatures != null;
         boolean bl2 = box != null;
-        boolean bl3 = !this.distance.isDummy();
+        boolean bl3 = this.distance != null;
         int i = (bl ? 1 : 0) + (bl2 ? 1 : 0) + (bl3 ? 1 : 0);
         List<Predicate<Entity>> list;
         if (i == 0) {

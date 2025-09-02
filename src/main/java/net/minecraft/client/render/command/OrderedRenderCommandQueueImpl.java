@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11659$class_11947;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.model.Model;
@@ -142,6 +143,11 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
     @Override
     public void submitCustom(MatrixStack matrices, RenderLayer renderLayer, OrderedRenderCommandQueue.Custom customRenderer) {
         this.getBatchingQueue(0).submitCustom(matrices, renderLayer, customRenderer);
+    }
+
+    @Override
+    public void method_74315(class_11659$class_11947 lvt1) {
+        this.getBatchingQueue(0).method_74315(lvt1);
     }
 
     public void clear() {

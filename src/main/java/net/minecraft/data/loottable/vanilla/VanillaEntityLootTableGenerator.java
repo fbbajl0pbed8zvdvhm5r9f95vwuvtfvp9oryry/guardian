@@ -525,6 +525,7 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         )
                 )
         );
+        this.register(EntityType.MANNEQUIN, LootTable.builder());
         this.register(
             EntityType.MULE,
             LootTable.builder()

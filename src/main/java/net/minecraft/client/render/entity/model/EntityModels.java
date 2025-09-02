@@ -233,9 +233,9 @@ public class EntityModels {
         builder.put(EntityModelLayers.HORSE_BABY_SADDLE, texturedModelData7.transform(modelTransformer3));
         ModelTransformer modelTransformer4 = ModelTransformer.scaling(1.0625F);
         builder.put(EntityModelLayers.HUSK, texturedModelData.transform(modelTransformer4));
-        EntityModelLayers.HUSK_EQUIPMENT.addTo(equipmentModelData, builder);
+        EntityModelLayers.HUSK_EQUIPMENT.addTo(equipmentModelData.map(texturedModelDatax -> texturedModelDatax.transform(modelTransformer4)), builder);
         builder.put(EntityModelLayers.HUSK_BABY, texturedModelData.transform(BipedEntityModel.BABY_TRANSFORMER).transform(modelTransformer4));
-        EntityModelLayers.HUSK_BABY_EQUIPMENT.addTo(equipmentModelData2, builder);
+        EntityModelLayers.HUSK_BABY_EQUIPMENT.addTo(equipmentModelData2.map(texturedModelDatax -> texturedModelDatax.transform(modelTransformer4)), builder);
         builder.put(EntityModelLayers.ILLUSIONER, texturedModelData8);
         builder.put(EntityModelLayers.IRON_GOLEM, IronGolemEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.LEASH_KNOT, LeashKnotEntityModel.getTexturedModelData());
@@ -355,7 +355,8 @@ public class EntityModels {
         builder.put(EntityModelLayers.WITHER_SKULL, WitherSkullEntityRenderer.getTexturedModelData());
         ModelTransformer modelTransformer5 = ModelTransformer.scaling(1.2F);
         builder.put(EntityModelLayers.WITHER_SKELETON, texturedModelData27.transform(modelTransformer5));
-        EntityModelLayers.WITHER_SKELETON_EQUIPMENT.addTo(equipmentModelData.map(modelData -> modelData.transform(modelTransformer5)), builder);
+        EntityModelLayers.WITHER_SKELETON_EQUIPMENT
+            .addTo(equipmentModelData.map(texturedModelDatax -> texturedModelDatax.transform(modelTransformer5)), builder);
         builder.put(EntityModelLayers.WITHER_SKELETON_SKULL, texturedModelData3);
         builder.put(EntityModelLayers.WOLF, texturedModelData44);
         builder.put(EntityModelLayers.WOLF_ARMOR, texturedModelData45);

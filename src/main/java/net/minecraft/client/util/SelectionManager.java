@@ -5,11 +5,11 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11905;
+import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextHandler;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 
@@ -54,61 +54,61 @@ public class SelectionManager {
         client.keyboard.setClipboard(clipboard);
     }
 
-    public boolean insert(char c) {
-        if (StringHelper.isValidChar(c)) {
-            this.insert(this.stringGetter.get(), Character.toString(c));
+    public boolean insert(class_11905 record) {
+        if (record.method_74227()) {
+            this.insert(this.stringGetter.get(), record.method_74226());
         }
 
         return true;
     }
 
-    public boolean handleSpecialKey(int keyCode) {
-        if (Screen.isSelectAll(keyCode)) {
+    public boolean handleSpecialKey(class_11908 record) {
+        if (record.method_74241()) {
             this.selectAll();
             return true;
         }
 
-        if (Screen.isCopy(keyCode)) {
+        if (record.method_74242()) {
             this.copy();
             return true;
         }
 
-        if (Screen.isPaste(keyCode)) {
+        if (record.method_74243()) {
             this.paste();
             return true;
         }
 
-        if (Screen.isCut(keyCode)) {
+        if (record.method_74244()) {
             this.cut();
             return true;
         }
 
-        SelectionManager.SelectionType selectionType = Screen.hasControlDown() ? SelectionManager.SelectionType.WORD : SelectionManager.SelectionType.CHARACTER;
-        if (keyCode == 259) {
+        SelectionManager.SelectionType selectionType = record.method_74240() ? SelectionManager.SelectionType.WORD : SelectionManager.SelectionType.CHARACTER;
+        if (record.key() == 259) {
             this.delete(-1, selectionType);
             return true;
         }
 
-        if (keyCode == 261) {
+        if (record.key() == 261) {
             this.delete(1, selectionType);
         } else {
-            if (keyCode == 263) {
-                this.moveCursor(-1, Screen.hasShiftDown(), selectionType);
+            if (record.method_74232()) {
+                this.moveCursor(-1, record.method_74239(), selectionType);
                 return true;
             }
 
-            if (keyCode == 262) {
-                this.moveCursor(1, Screen.hasShiftDown(), selectionType);
+            if (record.method_74233()) {
+                this.moveCursor(1, record.method_74239(), selectionType);
                 return true;
             }
 
-            if (keyCode == 268) {
-                this.moveCursorToStart(Screen.hasShiftDown());
+            if (record.key() == 268) {
+                this.moveCursorToStart(record.method_74239());
                 return true;
             }
 
-            if (keyCode == 269) {
-                this.moveCursorToEnd(Screen.hasShiftDown());
+            if (record.key() == 269) {
+                this.moveCursorToEnd(record.method_74239());
                 return true;
             }
         }

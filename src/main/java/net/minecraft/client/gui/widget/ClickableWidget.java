@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11909;
+import net.minecraft.class_11910;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -119,26 +121,26 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         drawScrollableText(context, textRenderer, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
     }
 
-    public void onClick(double mouseX, double mouseY, boolean bl) {
+    public void onClick(class_11909 record, boolean bl) {
     }
 
-    public void onRelease(double mouseX, double mouseY) {
+    public void onRelease(class_11909 record) {
     }
 
-    protected void onDrag(double mouseX, double mouseY, double deltaX, double deltaY) {
+    protected void onDrag(class_11909 record, double d, double e) {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+    public boolean mouseClicked(class_11909 record, boolean bl) {
         if (!this.isInteractable()) {
             return false;
         }
 
-        if (this.isValidClickButton(button)) {
-            boolean bl = this.isMouseOver(mouseX, mouseY);
-            if (bl) {
+        if (this.isValidClickButton(record.buttonInfo())) {
+            boolean bl2 = this.isMouseOver(record.x(), record.y());
+            if (bl2) {
                 this.playDownSound(MinecraftClient.getInstance().getSoundManager());
-                this.onClick(mouseX, mouseY, doubleClick);
+                this.onClick(record, bl);
                 return true;
             }
         }
@@ -147,23 +149,23 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (this.isValidClickButton(button)) {
-            this.onRelease(mouseX, mouseY);
+    public boolean mouseReleased(class_11909 record) {
+        if (this.isValidClickButton(record.buttonInfo())) {
+            this.onRelease(record);
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean isValidClickButton(int button) {
-        return button == 0;
+    protected boolean isValidClickButton(class_11910 record) {
+        return record.button() == 0;
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (this.isValidClickButton(button)) {
-            this.onDrag(mouseX, mouseY, deltaX, deltaY);
+    public boolean mouseDragged(class_11909 record, double d, double e) {
+        if (this.isValidClickButton(record.buttonInfo())) {
+            this.onDrag(record, d, e);
             return true;
         } else {
             return false;

@@ -491,8 +491,7 @@ public class TestContext {
     }
 
     public void expectEntity(EntityType<?> type) {
-        List<? extends Entity> list = this.getWorld().getEntitiesByType(type, this.getTestBox(), Entity::isAlive);
-        if (list.isEmpty()) {
+        if (!this.getWorld().method_74143(type, this.getTestBox(), Entity::isAlive)) {
             throw this.createError("test.error.expected_entity_in_test", type.getName());
         }
     }
@@ -503,16 +502,14 @@ public class TestContext {
 
     public void expectEntityAt(EntityType<?> type, BlockPos pos) {
         BlockPos blockPos = this.getAbsolutePos(pos);
-        List<? extends Entity> list = this.getWorld().getEntitiesByType(type, new Box(blockPos), Entity::isAlive);
-        if (list.isEmpty()) {
+        if (!this.getWorld().method_74143(type, new Box(blockPos), Entity::isAlive)) {
             throw this.createError(pos, "test.error.expected_entity", type.getName());
         }
     }
 
     public void expectEntityInside(EntityType<?> type, Box box) {
         Box box2 = this.getAbsolute(box);
-        List<? extends Entity> list = this.getWorld().getEntitiesByType(type, box2, Entity::isAlive);
-        if (list.isEmpty()) {
+        if (!this.getWorld().method_74143(type, box2, Entity::isAlive)) {
             throw this.createError(BlockPos.ofFloored(box.getCenter()), "test.error.expected_entity", type.getName());
         }
     }
@@ -578,45 +575,31 @@ public class TestContext {
 
     public void expectItemAt(Item item, BlockPos pos, double radius) {
         BlockPos blockPos = this.getAbsolutePos(pos);
-
-        for (Entity entity : this.getWorld().getEntitiesByType(EntityType.ITEM, new Box(blockPos).expand(radius), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getStack().getItem().equals(item)) {
-                return;
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getStack().isOf(item);
+        if (!this.getWorld().method_74143(EntityType.ITEM, new Box(blockPos).expand(radius), predicate)) {
+            throw this.createError(pos, "test.error.expected_item", item.getName());
         }
-
-        throw this.createError(pos, "test.error.expected_item", item.getName());
     }
 
     public void dontExpectItemAt(Item item, BlockPos pos, double radius) {
         BlockPos blockPos = this.getAbsolutePos(pos);
-
-        for (Entity entity : this.getWorld().getEntitiesByType(EntityType.ITEM, new Box(blockPos).expand(radius), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getStack().getItem().equals(item)) {
-                throw this.createError(pos, "test.error.unexpected_item", item.getName());
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getStack().isOf(item);
+        if (this.getWorld().method_74143(EntityType.ITEM, new Box(blockPos).expand(radius), predicate)) {
+            throw this.createError(pos, "test.error.unexpected_item", item.getName());
         }
     }
 
     public void expectItem(Item item) {
-        for (Entity entity : this.getWorld().getEntitiesByType(EntityType.ITEM, this.getTestBox(), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getStack().getItem().equals(item)) {
-                return;
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getStack().isOf(item);
+        if (!this.getWorld().method_74143(EntityType.ITEM, this.getTestBox(), predicate)) {
+            throw this.createError("test.error.expected_item", item.getName());
         }
-
-        throw this.createError("test.error.expected_item", item.getName());
     }
 
     public void dontExpectItem(Item item) {
-        for (Entity entity : this.getWorld().getEntitiesByType(EntityType.ITEM, this.getTestBox(), Entity::isAlive)) {
-            ItemEntity itemEntity = (ItemEntity)entity;
-            if (itemEntity.getStack().getItem().equals(item)) {
-                throw this.createError("test.error.unexpected_item", item.getName());
-            }
+        Predicate<ItemEntity> predicate = itemEntity -> itemEntity.isAlive() && itemEntity.getStack().isOf(item);
+        if (this.getWorld().method_74143(EntityType.ITEM, this.getTestBox(), predicate)) {
+            throw this.createError("test.error.unexpected_item", item.getName());
         }
     }
 
@@ -633,8 +616,7 @@ public class TestContext {
 
     public void dontExpectEntityAt(EntityType<?> type, BlockPos pos) {
         BlockPos blockPos = this.getAbsolutePos(pos);
-        List<? extends Entity> list = this.getWorld().getEntitiesByType(type, new Box(blockPos), Entity::isAlive);
-        if (!list.isEmpty()) {
+        if (this.getWorld().method_74143(type, new Box(blockPos), Entity::isAlive)) {
             throw this.createError(pos, "test.error.unexpected_entity", type.getName());
         }
     }
@@ -651,8 +633,7 @@ public class TestContext {
         Vec3d vec3d = new Vec3d(x, y, z);
         Vec3d vec3d2 = this.getAbsolute(vec3d);
         Predicate<? super Entity> predicate = entity -> entity.getBoundingBox().intersects(vec3d2, vec3d2);
-        List<? extends Entity> list = this.getWorld().getEntitiesByType(type, this.getTestBox(), predicate);
-        if (list.isEmpty()) {
+        if (!this.getWorld().method_74143(type, this.getTestBox(), predicate)) {
             throw this.createError("test.error.expected_entity_touching", type.getName(), vec3d2.getX(), vec3d2.getY(), vec3d2.getZ(), x, y, z);
         }
     }
@@ -661,8 +642,7 @@ public class TestContext {
         Vec3d vec3d = new Vec3d(x, y, z);
         Vec3d vec3d2 = this.getAbsolute(vec3d);
         Predicate<? super Entity> predicate = entity -> !entity.getBoundingBox().intersects(vec3d2, vec3d2);
-        List<? extends Entity> list = this.getWorld().getEntitiesByType(type, this.getTestBox(), predicate);
-        if (list.isEmpty()) {
+        if (!this.getWorld().method_74143(type, this.getTestBox(), predicate)) {
             throw this.createError("test.error.expected_entity_not_touching", type.getName(), vec3d2.getX(), vec3d2.getY(), vec3d2.getZ(), x, y, z);
         }
     }

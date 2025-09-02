@@ -49,6 +49,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_11980;
 import net.minecraft.block.Block;
 import net.minecraft.command.DataCommandStorage;
 import net.minecraft.entity.boss.BossBarManager;
@@ -157,7 +158,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.border.WorldBorder;
-import net.minecraft.world.border.WorldBorderListener;
 import net.minecraft.world.chunk.ChunkLoadMap;
 import net.minecraft.world.chunk.ChunkLoadProgress;
 import net.minecraft.world.chunk.ChunkLoadingCounter;
@@ -214,7 +214,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     public static final LevelInfo DEMO_LEVEL_INFO = new LevelInfo(
         "Demo World", GameMode.SURVIVAL, false, Difficulty.NORMAL, false, new GameRules(FeatureFlags.DEFAULT_ENABLED_FEATURES), DataConfiguration.SAFE_MODE
     );
-    private static final PlayerConfigEntry ANONYMOUS_PLAYER_PROFILE = new PlayerConfigEntry(Util.NIL_UUID, "Anonymous Player");
+    public static final PlayerConfigEntry ANONYMOUS_PLAYER_PROFILE = new PlayerConfigEntry(Util.NIL_UUID, "Anonymous Player");
     protected final LevelStorage.Session session;
     protected final PlayerSaveHandler saveHandler;
     private final List<Runnable> serverGuiTickables = Lists.newArrayList();
@@ -291,6 +291,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private static final AtomicReference<RuntimeException> WORLD_GEN_EXCEPTION = new AtomicReference<>();
     private final SuppressedExceptionsTracker suppressedExceptionsTracker = new SuppressedExceptionsTracker();
     private final DiscontinuousFrame discontinuousFrame;
+    private final class_11980 field_62766;
 
     public static <S extends MinecraftServer> S startServer(Function<Thread, S> serverFactory) {
         AtomicReference<S> atomicReference = new AtomicReference<>();
@@ -346,6 +347,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.fuelRegistry = FuelRegistry.createDefault(this.combinedDynamicRegistries.getCombinedRegistryManager(), this.saveProperties.getEnabledFeatures());
         this.discontinuousFrame = TracyClient.createDiscontinuousFrame("Server Tick");
         this.managementListener = new CompositeManagementListener();
+        this.field_62766 = new class_11980(serverThread);
     }
 
     private void initScoreboard(PersistentStateManager persistentStateManager) {
@@ -437,7 +439,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         PersistentStateManager persistentStateManager = serverWorld.getPersistentStateManager();
         this.initScoreboard(persistentStateManager);
         this.dataCommandStorage = new DataCommandStorage(persistentStateManager);
-        WorldBorder worldBorder = serverWorld.getWorldBorder();
         if (!serverWorldProperties.isInitialized()) {
             try {
                 setupSpawn(serverWorld, serverWorldProperties, generatorOptions.hasBonusChest(), bl, this.chunkLoadProgress);
@@ -450,7 +451,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
                 try {
                     serverWorld.addDetailsToCrashReport(crashReport);
-                } catch (Throwable var22) {
+                } catch (Throwable var26) {
                 }
 
                 throw new CrashException(crashReport);
@@ -461,19 +462,20 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
         GlobalPos globalPos = this.getSpawnPos();
         this.chunkLoadProgress.initSpawnPos(globalPos.dimension(), new ChunkPos(globalPos.pos()));
-        this.getPlayerManager().setMainWorld(serverWorld);
         if (this.saveProperties.getCustomBossEvents() != null) {
             this.getBossBarManager().readNbt(this.saveProperties.getCustomBossEvents(), this.getRegistryManager());
         }
 
         RandomSequencesState randomSequencesState = serverWorld.getRandomSequences();
+        boolean bl2 = false;
 
         for (Entry<RegistryKey<DimensionOptions>, DimensionOptions> entry : registry.getEntrySet()) {
             RegistryKey<DimensionOptions> registryKey = entry.getKey();
+            ServerWorld serverWorld2;
             if (registryKey != DimensionOptions.OVERWORLD) {
                 RegistryKey<World> registryKey2 = RegistryKey.of(RegistryKeys.WORLD, registryKey.getValue());
                 UnmodifiableLevelProperties unmodifiableLevelProperties = new UnmodifiableLevelProperties(this.saveProperties, serverWorldProperties);
-                ServerWorld serverWorld2 = new ServerWorld(
+                serverWorld2 = new ServerWorld(
                     this,
                     this.workerExecutor,
                     this.session,
@@ -486,12 +488,41 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                     false,
                     randomSequencesState
                 );
-                worldBorder.addListener(new WorldBorderListener.WorldBorderSyncer(serverWorld2.getWorldBorder()));
                 this.worlds.put(registryKey2, serverWorld2);
+            } else {
+                serverWorld2 = serverWorld;
             }
+
+            Optional<WorldBorder.Properties> optional = serverWorldProperties.getWorldBorder();
+            if (optional.isPresent()) {
+                WorldBorder.Properties properties = optional.get();
+                PersistentStateManager persistentStateManager2 = serverWorld2.getPersistentStateManager();
+                if (persistentStateManager2.get(WorldBorder.field_62537) == null) {
+                    double d = serverWorld2.getDimension().coordinateScale();
+                    WorldBorder.Properties properties2 = new WorldBorder.Properties(
+                        properties.centerX() / d,
+                        properties.centerZ() / d,
+                        properties.damagePerBlock(),
+                        properties.safeZone(),
+                        properties.warningBlocks(),
+                        properties.warningTime(),
+                        properties.size(),
+                        properties.getSizeLerpTime(),
+                        properties.getSizeLerpTarget()
+                    );
+                    persistentStateManager2.set(WorldBorder.field_62537, properties2.method_74149());
+                }
+
+                bl2 = true;
+            }
+
+            serverWorld2.getWorldBorder().setMaxRadius(this.getMaxWorldBorderRadius());
+            this.getPlayerManager().setMainWorld(serverWorld2);
         }
 
-        worldBorder.load(serverWorldProperties.getWorldBorder());
+        if (bl2) {
+            serverWorldProperties.setWorldBorder(Optional.empty());
+        }
     }
 
     private static void setupSpawn(
@@ -622,14 +653,11 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             bl = true;
         }
 
-        ServerWorld serverWorld2 = this.getOverworld();
-        ServerWorldProperties serverWorldProperties = this.saveProperties.getMainWorldProperties();
-        serverWorldProperties.setWorldBorder(serverWorld2.getWorldBorder().write());
         this.saveProperties.setCustomBossEvents(this.getBossBarManager().toNbt(this.getRegistryManager()));
         this.session.backupLevelDataFile(this.getRegistryManager(), this.saveProperties, this.getPlayerManager().getUserData());
         if (flush) {
-            for (ServerWorld serverWorld3 : this.getWorlds()) {
-                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", serverWorld3.getChunkManager().chunkLoadingManager.getSaveDir());
+            for (ServerWorld serverWorld2 : this.getWorlds()) {
+                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", serverWorld2.getChunkManager().chunkLoadingManager.getSaveDir());
             }
 
             LOGGER.info("ThreadedAnvilChunkStorage: All dimensions are saved");
@@ -654,6 +682,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     public void shutdown() {
+        this.field_62766.close();
         if (this.recorder.isActive()) {
             this.forceStopRecorder();
         }
@@ -898,6 +927,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     protected void runTasksTillTickEnd() {
+        Profiler profiler = Profilers.get();
+        profiler.push("scheduledPacketProcessing");
+        this.field_62766.method_74449();
+        profiler.pop();
         this.runTasks();
         this.waitingForNextTick = true;
 
@@ -2251,6 +2284,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     protected int getPauseWhenEmptySeconds() {
         return 0;
+    }
+
+    public class_11980 method_74432() {
+        return this.field_62766;
     }
 
     static class DebugStart {

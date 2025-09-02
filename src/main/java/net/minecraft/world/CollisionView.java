@@ -103,7 +103,7 @@ public interface CollisionView extends BlockView {
     }
 
     default Iterable<VoxelShape> getBlockOrFluidCollisions(@Nullable Entity entity, Box box) {
-        return this.getBlockOrFluidCollisions(entity == null ? ShapeContext.absent() : ShapeContext.of(entity, true), box);
+        return this.getBlockOrFluidCollisions(entity == null ? ShapeContext.method_74169() : ShapeContext.of(entity, true), box);
     }
 
     private Iterable<VoxelShape> getBlockOrFluidCollisions(ShapeContext shapeContext, Box box) {

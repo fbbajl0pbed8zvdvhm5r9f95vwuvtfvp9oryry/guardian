@@ -9,6 +9,8 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.MultilineText;
 import net.minecraft.client.gl.RenderPipelines;
@@ -19,7 +21,6 @@ import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.network.message.MessageTrustStatus;
 import net.minecraft.client.session.report.AbuseReportContext;
 import net.minecraft.client.session.report.ChatAbuseReport;
@@ -219,9 +220,9 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Override
-        public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        public boolean keyPressed(class_11908 record) {
             ChatSelectionScreen.SelectionListWidget.Entry entry = this.getSelectedOrNull();
-            return entry != null && entry.keyPressed(keyCode, scanCode, modifiers) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+            return entry != null && entry.keyPressed(record) ? true : super.keyPressed(record);
         }
 
         public int getContextMessageY() {
@@ -248,7 +249,7 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+            public boolean mouseClicked(class_11909 record, boolean bl) {
                 return this.canSelect();
             }
         }
@@ -357,14 +358,14 @@ public class ChatSelectionScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+            public boolean mouseClicked(class_11909 record, boolean bl) {
                 SelectionListWidget.this.setSelected((ChatSelectionScreen.SelectionListWidget.Entry)null);
                 return this.toggle();
             }
 
             @Override
-            public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-                return KeyCodes.isToggle(keyCode) ? this.toggle() : false;
+            public boolean keyPressed(class_11908 record) {
+                return record.method_74229() ? this.toggle() : false;
             }
 
             @Override

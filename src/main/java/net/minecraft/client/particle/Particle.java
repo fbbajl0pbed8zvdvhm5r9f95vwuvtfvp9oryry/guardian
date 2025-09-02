@@ -4,11 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleGroup;
@@ -53,35 +49,29 @@ public abstract class Particle {
     protected int age;
     protected int maxAge;
     protected float gravityStrength;
-    protected float red = 1.0F;
-    protected float green = 1.0F;
-    protected float blue = 1.0F;
-    protected float alpha = 1.0F;
-    protected float angle;
-    protected float lastAngle;
     protected float velocityMultiplier = 0.98F;
     protected boolean ascending = false;
 
-    protected Particle(ClientWorld world, double x, double y, double z) {
-        this.world = world;
+    protected Particle(ClientWorld clientWorld, double d, double e, double f) {
+        this.world = clientWorld;
         this.setBoundingBoxSpacing(0.2F, 0.2F);
-        this.setPos(x, y, z);
-        this.lastX = x;
-        this.lastY = y;
-        this.lastZ = z;
+        this.setPos(d, e, f);
+        this.lastX = d;
+        this.lastY = e;
+        this.lastZ = f;
         this.maxAge = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
     }
 
-    public Particle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
-        this(world, x, y, z);
-        this.velocityX = velocityX + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityY = velocityY + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityZ = velocityZ + (Math.random() * 2.0 - 1.0) * 0.4F;
-        double d = (Math.random() + Math.random() + 1.0) * 0.15F;
-        double e = Math.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-        this.velocityX = this.velocityX / e * d * 0.4F;
-        this.velocityY = this.velocityY / e * d * 0.4F + 0.1F;
-        this.velocityZ = this.velocityZ / e * d * 0.4F;
+    public Particle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i) {
+        this(clientWorld, d, e, f);
+        this.velocityX = g + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityY = h + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityZ = i + (Math.random() * 2.0 - 1.0) * 0.4F;
+        double j = (Math.random() + Math.random() + 1.0) * 0.15F;
+        double k = Math.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+        this.velocityX = this.velocityX / k * j * 0.4F;
+        this.velocityY = this.velocityY / k * j * 0.4F + 0.1F;
+        this.velocityZ = this.velocityZ / k * j * 0.4F;
     }
 
     /**
@@ -119,36 +109,6 @@ public abstract class Particle {
     public Particle scale(float scale) {
         this.setBoundingBoxSpacing(0.2F * scale, 0.2F * scale);
         return this;
-    }
-
-    /**
-     * Updates the rendering color of this particle.
-     * Each value should be between 0.0 (no channel color) and 1.0 (full channel color).
-     * 
-     * @param red the target red color to use while rendering
-     * @param green the target green color to use while rendering
-     * @param blue the target blue color to use while rendering
-     */
-    public void setColor(float red, float green, float blue) {
-        this.red = red;
-        this.green = green;
-        this.blue = blue;
-    }
-
-    /**
-     * Updates the alpha value of this particle to use while rendering.
-     * 
-     * <p>
-     * Note that a particle cannot render with transparency unless {@link Particle#getType()} is
-     * {@link ParticleTextureSheet#PARTICLE_SHEET_TRANSLUCENT}, or another sheet that supports transparency.
-     * 
-     * <p>
-     * Also note that the default particle shader (core/particle.fsh) will discard all transparent pixels below 0.1 alpha.
-     * 
-     * @param alpha the new alpha value of this particle
-     */
-    protected void setAlpha(float alpha) {
-        this.alpha = alpha;
     }
 
     /**
@@ -195,50 +155,11 @@ public abstract class Particle {
         }
     }
 
-    /**
-     * Renders this particle to the given {@link VertexConsumer} buffer.
-     * Particles using the {@link ParticleTextureSheet#CUSTOM} sheet should implement this
-     * with an empty method, and instead render in {@link #renderCustom}.
-     * 
-     * @param vertexConsumer the buffer to render to
-     * @param camera the current active game {@link Camera}
-     */
-    public abstract void render(VertexConsumer vertexConsumer, Camera camera, float tickProgress);
-
-    /**
-     * Renders this particle to the given {@link VertexConsumer} buffer.
-     * This is only used by particles using the {@link ParticleTextureSheet#CUSTOM} sheet.
-     */
-    public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float tickProgress) {
-    }
-
-    /**
-     * {@return the rendering category this particle is rendered under}
-     * 
-     * <p>
-     * For more information on the properties and types available to each {@code Particle}, visit {@link ParticleTextureSheet}.
-     */
-    public abstract ParticleTextureSheet getType();
+    public abstract ParticleTextureSheet method_74274();
 
     @Override
     public String toString() {
-        return this.getClass().getSimpleName()
-            + ", Pos ("
-            + this.x
-            + ","
-            + this.y
-            + ","
-            + this.z
-            + "), RGBA ("
-            + this.red
-            + ","
-            + this.green
-            + ","
-            + this.blue
-            + ","
-            + this.alpha
-            + "), Age "
-            + this.age;
+        return this.getClass().getSimpleName() + ", Pos (" + this.x + "," + this.y + "," + this.z + "), Age " + this.age;
     }
 
     /**

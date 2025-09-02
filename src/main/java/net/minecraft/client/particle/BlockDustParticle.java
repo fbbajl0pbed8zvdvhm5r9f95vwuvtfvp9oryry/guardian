@@ -10,9 +10,10 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class BlockDustParticle extends SpriteBillboardParticle {
+public class BlockDustParticle extends BillboardParticle {
     private final BlockPos blockPos;
     private final float sampleU;
     private final float sampleV;
@@ -24,18 +25,17 @@ public class BlockDustParticle extends SpriteBillboardParticle {
     public BlockDustParticle(
         ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, BlockState state, BlockPos blockPos
     ) {
-        super(world, x, y, z, velocityX, velocityY, velocityZ);
+        super(world, x, y, z, velocityX, velocityY, velocityZ, MinecraftClient.getInstance().getBlockRenderManager().getModels().getModelParticleSprite(state));
         this.blockPos = blockPos;
-        this.setSprite(MinecraftClient.getInstance().getBlockRenderManager().getModels().getModelParticleSprite(state));
         this.gravityStrength = 1.0F;
-        this.red = 0.6F;
-        this.green = 0.6F;
-        this.blue = 0.6F;
+        this.field_62633 = 0.6F;
+        this.field_62634 = 0.6F;
+        this.field_62635 = 0.6F;
         if (!state.isOf(Blocks.GRASS_BLOCK)) {
             int i = MinecraftClient.getInstance().getBlockColors().getColor(state, world, blockPos, 0);
-            this.red *= (i >> 16 & 0xFF) / 255.0F;
-            this.green *= (i >> 8 & 0xFF) / 255.0F;
-            this.blue *= (i & 0xFF) / 255.0F;
+            this.field_62633 *= (i >> 16 & 0xFF) / 255.0F;
+            this.field_62634 *= (i >> 8 & 0xFF) / 255.0F;
+            this.field_62635 *= (i & 0xFF) / 255.0F;
         }
 
         this.scale /= 2.0F;
@@ -44,28 +44,28 @@ public class BlockDustParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.TERRAIN_SHEET;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.TERRAIN;
     }
 
     @Override
     protected float getMinU() {
-        return this.sprite.getFrameU((this.sampleU + 1.0F) / 4.0F);
+        return this.field_62632.getFrameU((this.sampleU + 1.0F) / 4.0F);
     }
 
     @Override
     protected float getMaxU() {
-        return this.sprite.getFrameU(this.sampleU / 4.0F);
+        return this.field_62632.getFrameU(this.sampleU / 4.0F);
     }
 
     @Override
     protected float getMinV() {
-        return this.sprite.getFrameV(this.sampleV / 4.0F);
+        return this.field_62632.getFrameV(this.sampleV / 4.0F);
     }
 
     @Override
     protected float getMaxV() {
-        return this.sprite.getFrameV((this.sampleV + 1.0F) / 4.0F);
+        return this.field_62632.getFrameV((this.sampleV + 1.0F) / 4.0F);
     }
 
     @Override
@@ -88,12 +88,20 @@ public class BlockDustParticle extends SpriteBillboardParticle {
     public static class CrumbleFactory implements ParticleFactory<BlockStateParticleEffect> {
         @Nullable
         public Particle createParticle(
-            BlockStateParticleEffect blockStateParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            BlockStateParticleEffect blockStateParticleEffect,
+            ClientWorld clientWorld,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            Random random
         ) {
             Particle particle = BlockDustParticle.create(blockStateParticleEffect, clientWorld, d, e, f, g, h, i);
             if (particle != null) {
                 particle.setVelocity(0.0, 0.0, 0.0);
-                particle.setMaxAge(clientWorld.random.nextInt(10) + 1);
+                particle.setMaxAge(random.nextInt(10) + 1);
             }
 
             return particle;
@@ -104,14 +112,20 @@ public class BlockDustParticle extends SpriteBillboardParticle {
     public static class DustPillarFactory implements ParticleFactory<BlockStateParticleEffect> {
         @Nullable
         public Particle createParticle(
-            BlockStateParticleEffect blockStateParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            BlockStateParticleEffect blockStateParticleEffect,
+            ClientWorld clientWorld,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            Random random
         ) {
             Particle particle = BlockDustParticle.create(blockStateParticleEffect, clientWorld, d, e, f, g, h, i);
             if (particle != null) {
-                particle.setVelocity(
-                    clientWorld.random.nextGaussian() / 30.0, h + clientWorld.random.nextGaussian() / 2.0, clientWorld.random.nextGaussian() / 30.0
-                );
-                particle.setMaxAge(clientWorld.random.nextInt(20) + 20);
+                particle.setVelocity(random.nextGaussian() / 30.0, h + random.nextGaussian() / 2.0, random.nextGaussian() / 30.0);
+                particle.setMaxAge(random.nextInt(20) + 20);
             }
 
             return particle;
@@ -122,7 +136,15 @@ public class BlockDustParticle extends SpriteBillboardParticle {
     public static class Factory implements ParticleFactory<BlockStateParticleEffect> {
         @Nullable
         public Particle createParticle(
-            BlockStateParticleEffect blockStateParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            BlockStateParticleEffect blockStateParticleEffect,
+            ClientWorld clientWorld,
+            double d,
+            double e,
+            double f,
+            double g,
+            double h,
+            double i,
+            Random random
         ) {
             return BlockDustParticle.create(blockStateParticleEffect, clientWorld, d, e, f, g, h, i);
         }

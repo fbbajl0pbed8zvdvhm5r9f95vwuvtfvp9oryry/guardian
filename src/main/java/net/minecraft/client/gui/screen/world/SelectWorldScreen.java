@@ -34,9 +34,13 @@ public class SelectWorldScreen extends Screen {
     public static final GeneratorOptions DEBUG_GENERATOR_OPTIONS = new GeneratorOptions("test1".hashCode(), true, false);
     protected final Screen parent;
     private final ThreePartsLayoutWidget field_62187 = new ThreePartsLayoutWidget(this, 8 + 9 + 8 + 20 + 4, 60);
+    @Nullable
     private ButtonWidget deleteButton;
+    @Nullable
     private ButtonWidget selectButton;
+    @Nullable
     private ButtonWidget editButton;
+    @Nullable
     private ButtonWidget recreateButton;
     @Nullable
     protected TextFieldWidget searchBox;
@@ -74,19 +78,29 @@ public class SelectWorldScreen extends Screen {
                     .method_73462(consumer)
                     .method_73460()
             );
+        this.method_74221(consumer, this.levelList);
+        this.field_62187.forEachChild(element -> {
+            ClickableWidget var10000 = this.addDrawableChild(element);
+        });
+        this.refreshWidgetPositions();
+        this.worldSelected(null);
+    }
+
+    private void method_74221(Consumer<WorldListWidget.WorldEntry> consumer, WorldListWidget worldListWidget) {
         GridWidget gridWidget = this.field_62187.addFooter(new GridWidget().setColumnSpacing(8).setRowSpacing(4));
         gridWidget.getMainPositioner().alignHorizontalCenter();
         GridWidget.Adder adder = gridWidget.createAdder(4);
         this.selectButton = adder.add(
-            ButtonWidget.builder(LevelSummary.SELECT_WORLD_TEXT, buttonWidget -> this.levelList.getSelectedAsOptional().ifPresent(consumer)).build(), 2
+            ButtonWidget.builder(LevelSummary.SELECT_WORLD_TEXT, buttonWidget -> worldListWidget.getSelectedAsOptional().ifPresent(consumer)).build(), 2
         );
         adder.add(
-            ButtonWidget.builder(Text.translatable("selectWorld.create"), button -> CreateWorldScreen.show(this.client, this.levelList::method_73451)).build(),
+            ButtonWidget.builder(Text.translatable("selectWorld.create"), buttonWidget -> CreateWorldScreen.show(this.client, worldListWidget::method_73451))
+                .build(),
             2
         );
         this.editButton = adder.add(
             ButtonWidget.builder(
-                    Text.translatable("selectWorld.edit"), button -> this.levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::edit)
+                    Text.translatable("selectWorld.edit"), buttonWidget -> worldListWidget.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::edit)
                 )
                 .width(71)
                 .build()
@@ -94,24 +108,20 @@ public class SelectWorldScreen extends Screen {
         this.deleteButton = adder.add(
             ButtonWidget.builder(
                     Text.translatable("selectWorld.delete"),
-                    button -> this.levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::deleteIfConfirmed)
+                    buttonWidget -> worldListWidget.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::deleteIfConfirmed)
                 )
                 .width(71)
                 .build()
         );
         this.recreateButton = adder.add(
             ButtonWidget.builder(
-                    Text.translatable("selectWorld.recreate"), button -> this.levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::recreate)
+                    Text.translatable("selectWorld.recreate"),
+                    buttonWidget -> worldListWidget.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::recreate)
                 )
                 .width(71)
                 .build()
         );
-        adder.add(ButtonWidget.builder(ScreenTexts.BACK, button -> this.client.setScreen(this.parent)).width(71).build());
-        this.field_62187.forEachChild(element -> {
-            ClickableWidget var10000 = this.addDrawableChild(element);
-        });
-        this.refreshWidgetPositions();
-        this.worldSelected(null);
+        adder.add(ButtonWidget.builder(ScreenTexts.BACK, buttonWidget -> this.client.setScreen(this.parent)).width(71).build());
     }
 
     private ButtonWidget method_73450() {
@@ -120,7 +130,7 @@ public class SelectWorldScreen extends Screen {
                 buttonWidget -> {
                     try {
                         String string = "DEBUG world";
-                        if (!this.levelList.children().isEmpty()) {
+                        if (this.levelList != null && !this.levelList.children().isEmpty()) {
                             WorldListWidget.Entry entry = this.levelList.children().getFirst();
                             if (entry instanceof WorldListWidget.WorldEntry worldEntry && worldEntry.getLevelDisplayName().equals("DEBUG world")) {
                                 worldEntry.delete();
@@ -160,7 +170,9 @@ public class SelectWorldScreen extends Screen {
 
     @Override
     protected void setInitialFocus() {
-        this.setInitialFocus(this.searchBox);
+        if (this.searchBox != null) {
+            this.setInitialFocus(this.searchBox);
+        }
     }
 
     @Override
@@ -169,18 +181,20 @@ public class SelectWorldScreen extends Screen {
     }
 
     public void worldSelected(@Nullable LevelSummary levelSummary) {
-        if (levelSummary == null) {
-            this.selectButton.setMessage(LevelSummary.SELECT_WORLD_TEXT);
-            this.selectButton.active = false;
-            this.editButton.active = false;
-            this.recreateButton.active = false;
-            this.deleteButton.active = false;
-        } else {
-            this.selectButton.setMessage(levelSummary.getSelectWorldText());
-            this.selectButton.active = levelSummary.isSelectable();
-            this.editButton.active = levelSummary.isEditable();
-            this.recreateButton.active = levelSummary.isRecreatable();
-            this.deleteButton.active = levelSummary.isDeletable();
+        if (this.selectButton != null && this.editButton != null && this.recreateButton != null && this.deleteButton != null) {
+            if (levelSummary == null) {
+                this.selectButton.setMessage(LevelSummary.SELECT_WORLD_TEXT);
+                this.selectButton.active = false;
+                this.editButton.active = false;
+                this.recreateButton.active = false;
+                this.deleteButton.active = false;
+            } else {
+                this.selectButton.setMessage(levelSummary.getSelectWorldText());
+                this.selectButton.active = levelSummary.isSelectable();
+                this.editButton.active = levelSummary.isEditable();
+                this.recreateButton.active = levelSummary.isRecreatable();
+                this.deleteButton.active = levelSummary.isDeletable();
+            }
         }
     }
 

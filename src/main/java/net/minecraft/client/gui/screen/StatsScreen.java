@@ -10,6 +10,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
 import net.minecraft.class_447$class_11776;
 import net.minecraft.class_447$class_4200$class_11772;
 import net.minecraft.class_447$class_4200$class_11773;
@@ -150,8 +151,8 @@ public class StatsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        return this.field_62153 != null && this.field_62153.trySwitchTabsWithKey(keyCode) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+    public boolean keyPressed(class_11908 record) {
+        return this.field_62153 != null && this.field_62153.keyPressed(record) ? true : super.keyPressed(record);
     }
 
     @Override

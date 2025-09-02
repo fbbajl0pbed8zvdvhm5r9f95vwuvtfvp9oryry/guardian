@@ -2,43 +2,30 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.particle.TintedParticleEffect;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
-public class LeavesParticle extends SpriteBillboardParticle {
+public class LeavesParticle extends BillboardParticle {
     private static final float SPEED_SCALE = 0.0025F;
     private static final int field_43373 = 300;
     private static final int field_43366 = 300;
-    private float angularVelocity;
-    private final float field_43370;
-    private final float angularAcceleration;
+    private float angularVelocity = (float)Math.toRadians(this.random.nextBoolean() ? -30.0 : 30.0);
+    private final float angularAcceleration = (float)Math.toRadians(this.random.nextBoolean() ? -5.0 : 5.0);
     private final float field_55127;
-    private boolean field_55128;
-    private boolean field_55129;
-    private double field_55130;
-    private double field_55131;
-    private double field_55132;
+    private final boolean field_55128;
+    private final boolean field_55129;
+    private final double field_55130;
+    private final double field_55131;
+    private final double field_55132;
 
     protected LeavesParticle(
-        ClientWorld world,
-        double x,
-        double y,
-        double z,
-        SpriteProvider spriteProvider,
-        float gravity,
-        float f,
-        boolean bl,
-        boolean bl2,
-        float size,
-        float initialYVelocity
+        ClientWorld world, double x, double y, double z, Sprite sprite, float gravity, float f, boolean bl, boolean bl2, float size, float initialYVelocity
     ) {
-        super(world, x, y, z);
-        this.setSprite(spriteProvider.getSprite(this.random.nextInt(12), 12));
-        this.angularVelocity = (float)Math.toRadians(this.random.nextBoolean() ? -30.0 : 30.0);
-        this.field_43370 = this.random.nextFloat();
-        this.angularAcceleration = (float)Math.toRadians(this.random.nextBoolean() ? -5.0 : 5.0);
+        super(world, x, y, z, sprite);
         this.field_55127 = f;
         this.field_55128 = bl;
         this.field_55129 = bl2;
@@ -49,14 +36,15 @@ public class LeavesParticle extends SpriteBillboardParticle {
         this.setBoundingBoxSpacing(g, g);
         this.velocityMultiplier = 1.0F;
         this.velocityY = -initialYVelocity;
-        this.field_55130 = Math.cos(Math.toRadians(this.field_43370 * 60.0F)) * this.field_55127;
-        this.field_55131 = Math.sin(Math.toRadians(this.field_43370 * 60.0F)) * this.field_55127;
-        this.field_55132 = Math.toRadians(1000.0F + this.field_43370 * 3000.0F);
+        float h = this.random.nextFloat();
+        this.field_55130 = Math.cos(Math.toRadians(h * 60.0F)) * this.field_55127;
+        this.field_55131 = Math.sin(Math.toRadians(h * 60.0F)) * this.field_55127;
+        this.field_55132 = Math.toRadians(1000.0F + h * 3000.0F);
     }
 
     @Override
-    public ParticleTextureSheet getType() {
-        return ParticleTextureSheet.PARTICLE_SHEET_OPAQUE;
+    public BillboardParticle.class_11941 method_74255() {
+        return BillboardParticle.class_11941.OPAQUE;
     }
 
     @Override
@@ -87,8 +75,8 @@ public class LeavesParticle extends SpriteBillboardParticle {
             this.velocityZ += e * 0.0025F;
             this.velocityY = this.velocityY - this.gravityStrength;
             this.angularVelocity = this.angularVelocity + this.angularAcceleration / 20.0F;
-            this.lastAngle = this.angle;
-            this.angle = this.angle + this.angularVelocity / 20.0F;
+            this.field_62638 = this.field_62637;
+            this.field_62637 = this.field_62637 + this.angularVelocity / 20.0F;
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             if (this.onGround || this.maxAge < 299 && (this.velocityX == 0.0 || this.velocityZ == 0.0)) {
                 this.markDead();
@@ -111,9 +99,9 @@ public class LeavesParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            return new LeavesParticle(clientWorld, d, e, f, this.spriteProvider, 0.25F, 2.0F, false, true, 1.0F, 0.0F);
+            return new LeavesParticle(clientWorld, d, e, f, this.spriteProvider.getSprite(random), 0.25F, 2.0F, false, true, 1.0F, 0.0F);
         }
     }
 
@@ -126,9 +114,9 @@ public class LeavesParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            return new LeavesParticle(clientWorld, d, e, f, this.spriteProvider, 0.07F, 10.0F, true, false, 2.0F, 0.021F);
+            return new LeavesParticle(clientWorld, d, e, f, this.spriteProvider.getSprite(random), 0.07F, 10.0F, true, false, 2.0F, 0.021F);
         }
     }
 
@@ -141,11 +129,13 @@ public class LeavesParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            TintedParticleEffect tintedParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            TintedParticleEffect tintedParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            Particle particle = new LeavesParticle(clientWorld, d, e, f, this.spriteProvider, 0.07F, 10.0F, true, false, 2.0F, 0.021F);
-            particle.setColor(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
-            return particle;
+            LeavesParticle leavesParticle = new LeavesParticle(
+                clientWorld, d, e, f, this.spriteProvider.getSprite(random), 0.07F, 10.0F, true, false, 2.0F, 0.021F
+            );
+            leavesParticle.method_74305(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
+            return leavesParticle;
         }
     }
 }

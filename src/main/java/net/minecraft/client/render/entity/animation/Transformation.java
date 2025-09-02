@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public record Transformation(Transformation.Target target, Keyframe... keyframes) {
@@ -16,19 +17,19 @@ public record Transformation(Transformation.Target target, Keyframe... keyframes
     @Environment(EnvType.CLIENT)
     public static class Interpolations {
         public static final Transformation.Interpolation LINEAR = (dest, delta, keyframes, start, end, scale) -> {
-            Vector3f vector3f = keyframes[start].postTarget();
-            Vector3f vector3f2 = keyframes[end].preTarget();
-            return vector3f.lerp(vector3f2, delta, dest).mul(scale);
+            Vector3fc vector3fc = keyframes[start].postTarget();
+            Vector3fc vector3fc2 = keyframes[end].preTarget();
+            return vector3fc.lerp(vector3fc2, delta, dest).mul(scale);
         };
         public static final Transformation.Interpolation CUBIC = (dest, delta, keyframes, start, end, scale) -> {
-            Vector3f vector3f = keyframes[Math.max(0, start - 1)].postTarget();
-            Vector3f vector3f2 = keyframes[start].postTarget();
-            Vector3f vector3f3 = keyframes[end].postTarget();
-            Vector3f vector3f4 = keyframes[Math.min(keyframes.length - 1, end + 1)].postTarget();
+            Vector3fc vector3fc = keyframes[Math.max(0, start - 1)].postTarget();
+            Vector3fc vector3fc2 = keyframes[start].postTarget();
+            Vector3fc vector3fc3 = keyframes[end].postTarget();
+            Vector3fc vector3fc4 = keyframes[Math.min(keyframes.length - 1, end + 1)].postTarget();
             dest.set(
-                MathHelper.catmullRom(delta, vector3f.x(), vector3f2.x(), vector3f3.x(), vector3f4.x()) * scale,
-                MathHelper.catmullRom(delta, vector3f.y(), vector3f2.y(), vector3f3.y(), vector3f4.y()) * scale,
-                MathHelper.catmullRom(delta, vector3f.z(), vector3f2.z(), vector3f3.z(), vector3f4.z()) * scale
+                MathHelper.catmullRom(delta, vector3fc.x(), vector3fc2.x(), vector3fc3.x(), vector3fc4.x()) * scale,
+                MathHelper.catmullRom(delta, vector3fc.y(), vector3fc2.y(), vector3fc3.y(), vector3fc4.y()) * scale,
+                MathHelper.catmullRom(delta, vector3fc.z(), vector3fc2.z(), vector3fc3.z(), vector3fc4.z()) * scale
             );
             return dest;
         };

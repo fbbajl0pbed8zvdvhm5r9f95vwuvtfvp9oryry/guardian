@@ -7,13 +7,13 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.class_11890;
+import net.minecraft.class_11901;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SquidEntityModel;
-import net.minecraft.client.util.SkinTextures;
+import net.minecraft.client.util.Model;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import org.slf4j.Logger;
 
@@ -21,12 +21,6 @@ import org.slf4j.Logger;
 public class EntityRenderers {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<EntityType<?>, EntityRendererFactory<?>> RENDERER_FACTORIES = new Object2ObjectOpenHashMap<>();
-    private static final Map<SkinTextures.Model, EntityRendererFactory<AbstractClientPlayerEntity>> PLAYER_RENDERER_FACTORIES = Map.of(
-        SkinTextures.Model.WIDE,
-        context -> new PlayerEntityRenderer(context, false),
-        SkinTextures.Model.SLIM,
-        context -> new PlayerEntityRenderer(context, true)
-    );
 
     private static <T extends Entity> void register(EntityType<? extends T> type, EntityRendererFactory<T> factory) {
         RENDERER_FACTORIES.put(type, factory);
@@ -44,23 +38,19 @@ public class EntityRenderers {
         return builder.build();
     }
 
-    public static Map<SkinTextures.Model, EntityRenderer<? extends PlayerEntity, ?>> reloadPlayerRenderers(EntityRendererFactory.Context ctx) {
-        Builder<SkinTextures.Model, EntityRenderer<? extends PlayerEntity, ?>> builder = ImmutableMap.builder();
-        PLAYER_RENDERER_FACTORIES.forEach((model, factory) -> {
-            try {
-                builder.put(model, factory.create(ctx));
-            } catch (Exception exception) {
-                throw new IllegalArgumentException("Failed to create player model for " + model, exception);
-            }
-        });
-        return builder.build();
+    public static <T extends class_11890 & class_11901> Map<Model, PlayerEntityRenderer<T>> reloadPlayerRenderers(EntityRendererFactory.Context ctx) {
+        try {
+            return Map.of(Model.WIDE, new PlayerEntityRenderer<>(ctx, false), Model.SLIM, new PlayerEntityRenderer<>(ctx, true));
+        } catch (Exception exception) {
+            throw new IllegalArgumentException("Failed to create avatar models", exception);
+        }
     }
 
     public static boolean isMissingRendererFactories() {
         boolean bl = true;
 
         for (EntityType<?> entityType : Registries.ENTITY_TYPE) {
-            if (entityType != EntityType.PLAYER && !RENDERER_FACTORIES.containsKey(entityType)) {
+            if (entityType != EntityType.PLAYER && entityType != EntityType.MANNEQUIN && !RENDERER_FACTORIES.containsKey(entityType)) {
                 LOGGER.warn("No renderer registered for {}", Registries.ENTITY_TYPE.getId(entityType));
                 bl = false;
             }

@@ -246,7 +246,7 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     protected void tickAir(ServerWorld world, int air) {
         if (this.isAlive() && !this.isTouchingWaterOrRain()) {
             this.setAir(air - 1);
-            if (this.getAir() == -20) {
+            if (this.method_74092()) {
                 this.setAir(0);
                 this.damage(world, this.getDamageSources().dryOut(), 2.0F);
             }

@@ -1,8 +1,8 @@
 package net.minecraft.client.render.block.entity.model;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_9943$class_11649;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
@@ -11,10 +11,11 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BellBlockModel extends Model<class_9943$class_11649> {
+public class BellBlockModel extends Model<BellBlockModel.class_11649> {
     private static final String BELL_BODY = "bell_body";
     private final ModelPart bellBody;
 
@@ -35,13 +36,13 @@ public class BellBlockModel extends Model<class_9943$class_11649> {
         return TexturedModelData.of(modelData, 32, 32);
     }
 
-    public void setAngles(class_9943$class_11649 lvt1) {
-        super.setAngles(lvt1);
+    public void setAngles(BellBlockModel.class_11649 record) {
+        super.setAngles(record);
         float f = 0.0F;
         float g = 0.0F;
-        if (lvt1.field_61663 != null) {
-            float h = MathHelper.sin(lvt1.field_61662 / (float) Math.PI) / (4.0F + lvt1.field_61662 / 3.0F);
-            switch (lvt1.field_61663) {
+        if (record.shakeDirection != null) {
+            float h = MathHelper.sin(record.ticks / (float) Math.PI) / (4.0F + record.ticks / 3.0F);
+            switch (record.shakeDirection) {
                 case NORTH:
                     f = -h;
                     break;
@@ -58,6 +59,10 @@ public class BellBlockModel extends Model<class_9943$class_11649> {
 
         this.bellBody.pitch = f;
         this.bellBody.roll = g;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record class_11649(float ticks, @Nullable Direction shakeDirection) {
     }
 }
 

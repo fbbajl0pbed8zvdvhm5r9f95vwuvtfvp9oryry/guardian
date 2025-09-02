@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemDisplayContext;
@@ -16,7 +16,7 @@ public record ExtendedViewProperty() implements BooleanProperty {
 
     @Override
     public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ItemDisplayContext displayContext) {
-        return displayContext == ItemDisplayContext.GUI && Screen.hasShiftDown();
+        return displayContext == ItemDisplayContext.GUI && MinecraftClient.getInstance().method_74187();
     }
 
     @Override

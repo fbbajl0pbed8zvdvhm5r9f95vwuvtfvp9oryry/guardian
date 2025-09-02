@@ -130,6 +130,7 @@ public class DefaultAttributeRegistry {
         .put(EntityType.IRON_GOLEM, IronGolemEntity.createIronGolemAttributes().build())
         .put(EntityType.LLAMA, LlamaEntity.createLlamaAttributes().build())
         .put(EntityType.MAGMA_CUBE, MagmaCubeEntity.createMagmaCubeAttributes().build())
+        .put(EntityType.MANNEQUIN, LivingEntity.createLivingAttributes().build())
         .put(EntityType.MOOSHROOM, CowEntity.createCowAttributes().build())
         .put(EntityType.MULE, AbstractDonkeyEntity.createAbstractDonkeyAttributes().build())
         .put(EntityType.OCELOT, OcelotEntity.createOcelotAttributes().build())

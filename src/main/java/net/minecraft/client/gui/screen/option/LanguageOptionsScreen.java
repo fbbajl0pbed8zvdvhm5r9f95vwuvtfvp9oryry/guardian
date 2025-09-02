@@ -2,6 +2,8 @@ package net.minecraft.client.gui.screen.option;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11908;
+import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.AccessibilityOnboardingScreen;
@@ -10,7 +12,6 @@ import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.TextWidget;
-import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.language.LanguageManager;
@@ -124,24 +125,24 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
             }
 
             @Override
-            public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-                if (KeyCodes.isToggle(keyCode)) {
+            public boolean keyPressed(class_11908 record) {
+                if (record.method_74229()) {
                     this.onPressed();
                     LanguageOptionsScreen.this.onDone();
                     return true;
                 } else {
-                    return super.keyPressed(keyCode, scanCode, modifiers);
+                    return super.keyPressed(record);
                 }
             }
 
             @Override
-            public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+            public boolean mouseClicked(class_11909 record, boolean bl) {
                 this.onPressed();
-                if (doubleClick) {
+                if (bl) {
                     LanguageOptionsScreen.this.onDone();
                 }
 
-                return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+                return super.mouseClicked(record, bl);
             }
 
             private void onPressed() {

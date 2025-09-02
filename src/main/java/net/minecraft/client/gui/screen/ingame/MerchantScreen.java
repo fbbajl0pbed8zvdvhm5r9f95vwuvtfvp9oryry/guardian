@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11909;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -256,31 +257,35 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+    public boolean mouseDragged(class_11909 record, double d, double e) {
         int i = this.handler.getRecipes().size();
         if (this.scrolling) {
             int j = this.y + 18;
             int k = j + 139;
             int l = i - 7;
-            float f = ((float)mouseY - j - 13.5F) / (k - j - 27.0F);
+            float f = ((float)record.y() - j - 13.5F) / (k - j - 27.0F);
             f = f * l + 0.5F;
             this.indexStartOffset = MathHelper.clamp((int)f, 0, l);
             return true;
         } else {
-            return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+            return super.mouseDragged(record, d, e);
         }
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button, boolean doubleClick) {
+    public boolean mouseClicked(class_11909 record, boolean bl) {
         this.scrolling = false;
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        if (this.canScroll(this.handler.getRecipes().size()) && mouseX > i + 94 && mouseX < i + 94 + 6 && mouseY > j + 18 && mouseY <= j + 18 + 139 + 1) {
+        if (this.canScroll(this.handler.getRecipes().size())
+            && record.x() > i + 94
+            && record.x() < i + 94 + 6
+            && record.y() > j + 18
+            && record.y() <= j + 18 + 139 + 1) {
             this.scrolling = true;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button, doubleClick);
+        return super.mouseClicked(record, bl);
     }
 
     @Environment(EnvType.CLIENT)

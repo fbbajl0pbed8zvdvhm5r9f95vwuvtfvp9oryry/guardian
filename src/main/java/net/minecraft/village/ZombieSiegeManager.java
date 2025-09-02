@@ -27,7 +27,7 @@ public class ZombieSiegeManager implements SpecialSpawner {
     private int startZ;
 
     @Override
-    public void spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
+    public void spawn(ServerWorld world, boolean spawnMonsters) {
         if (!world.isDay() && spawnMonsters) {
             float f = world.getSkyAngle(0.0F);
             if (f == 0.5) {
