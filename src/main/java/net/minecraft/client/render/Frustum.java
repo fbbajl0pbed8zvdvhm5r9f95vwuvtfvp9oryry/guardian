@@ -100,8 +100,8 @@ public class Frustum {
         return this.frustumIntersection.intersectAab(f, g, h, i, j, k);
     }
 
-    public boolean method_74404(double d, double e, double f) {
-        return this.frustumIntersection.testPoint((float)(d - this.x), (float)(e - this.y), (float)(f - this.z));
+    public boolean intersectPoint(double x, double y, double z) {
+        return this.frustumIntersection.testPoint((float)(x - this.x), (float)(y - this.y), (float)(z - this.z));
     }
 
     public Vector4f[] getBoundaryPoints() {

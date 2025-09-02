@@ -67,7 +67,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
     @Override
     public Entity getOwner() {
         return this.owner != null && this.getEntityWorld() instanceof ServerWorld serverWorld
-            ? this.owner.method_73298(serverWorld, Entity.class)
+            ? this.owner.getEntityByClass(serverWorld, Entity.class)
             : super.getOwner();
     }
 

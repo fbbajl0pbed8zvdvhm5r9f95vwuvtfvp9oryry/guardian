@@ -14,7 +14,7 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class ReconfiguringScreen extends Screen {
-    private static final int field_45508 = 600;
+    private static final int DISCONNECT_BUTTON_ACTIVATION_TICK = 600;
     private final ClientConnection connection;
     private ButtonWidget disconnectButton;
     private int tick;

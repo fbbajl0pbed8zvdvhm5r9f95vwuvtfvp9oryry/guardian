@@ -3,7 +3,7 @@ package net.minecraft.server.network;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.server.CodeOfConduct;
+import net.minecraft.network.packet.s2c.config.CodeOfConductS2CPacket;
 
 public class SendCodeOfConductTask implements ServerPlayerConfigurationTask {
     public static final ServerPlayerConfigurationTask.Key KEY = new ServerPlayerConfigurationTask.Key("server_code_of_conduct");
@@ -15,7 +15,7 @@ public class SendCodeOfConductTask implements ServerPlayerConfigurationTask {
 
     @Override
     public void sendPacket(Consumer<Packet<?>> sender) {
-        sender.accept(new CodeOfConduct(this.textSupplier.get()));
+        sender.accept(new CodeOfConductS2CPacket(this.textSupplier.get()));
     }
 
     @Override

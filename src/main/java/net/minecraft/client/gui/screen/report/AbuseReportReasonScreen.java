@@ -4,8 +4,8 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -87,7 +87,7 @@ public class AbuseReportReasonScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.fill(this.getLeft(), this.getTop(), this.getRight(), this.getBottom(), Colors.BLACK);
-        context.method_73198(this.getLeft(), this.getTop(), this.getWidth(), this.getHeight(), Colors.WHITE);
+        context.drawStrokedRectangle(this.getLeft(), this.getTop(), this.getWidth(), this.getHeight(), Colors.WHITE);
         context.drawTextWithShadow(this.textRenderer, DESCRIPTION_TEXT, this.getLeft() + 4, this.getTop() + 4, Colors.WHITE);
         AbuseReportReasonScreen.ReasonListWidget.ReasonEntry reasonEntry = this.reasonList.getSelectedOrNull();
         if (reasonEntry != null) {
@@ -189,9 +189,9 @@ public class AbuseReportReasonScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(class_11909 record, boolean bl) {
+            public boolean mouseClicked(Click click, boolean doubled) {
                 ReasonListWidget.this.setSelected(this);
-                return super.mouseClicked(record, bl);
+                return super.mouseClicked(click, doubled);
             }
 
             public AbuseReportReason getReason() {

@@ -4,8 +4,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ParentElement;
 import net.minecraft.client.gui.Selectable;
@@ -125,8 +125,8 @@ public abstract class ElementListWidget<E extends ElementListWidget.Entry<E>> ex
         }
 
         @Override
-        public boolean mouseClicked(class_11909 record, boolean bl) {
-            return ParentElement.super.mouseClicked(record, bl);
+        public boolean mouseClicked(Click click, boolean doubled) {
+            return ParentElement.super.mouseClicked(click, doubled);
         }
 
         @Override

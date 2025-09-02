@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
-import net.minecraft.class_3727$class_11898;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -15,11 +14,11 @@ import net.minecraft.world.CollisionView;
 
 public interface ShapeContext {
     static ShapeContext absent() {
-        return class_3727$class_11898.field_62546;
+        return EntityShapeContext.Absent.INSTANCE;
     }
 
-    static ShapeContext method_74169() {
-        return class_3727$class_11898.field_62547;
+    static ShapeContext absentTreatingFluidAsCube() {
+        return EntityShapeContext.Absent.TREAT_FLUID_AS_CUBE;
     }
 
     static ShapeContext of(Entity entity) {
@@ -31,8 +30,8 @@ public interface ShapeContext {
         };
     }
 
-    static ShapeContext of(Entity entity, boolean collidesWithFluid) {
-        return new EntityShapeContext(entity, collidesWithFluid, false);
+    static ShapeContext of(Entity entity, boolean shouldTreatFluidAsCube) {
+        return new EntityShapeContext(entity, shouldTreatFluidAsCube, false);
     }
 
     static ShapeContext ofPlacement(@Nullable PlayerEntity player) {
@@ -63,7 +62,7 @@ public interface ShapeContext {
 
     boolean isHolding(Item item);
 
-    boolean method_73328();
+    boolean shouldTreatFluidAsCube();
 
     boolean canWalkOnFluid(FluidState stateAbove, FluidState state);
 

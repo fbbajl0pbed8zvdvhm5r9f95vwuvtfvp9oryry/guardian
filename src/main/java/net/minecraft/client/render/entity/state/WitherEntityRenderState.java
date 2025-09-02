@@ -8,6 +8,6 @@ public class WitherEntityRenderState extends LivingEntityRenderState {
     public float[] sideHeadPitches = new float[2];
     public float[] sideHeadYaws = new float[2];
     public float invulnerableTimer;
-    public boolean renderOverlay;
+    public boolean armored;
 }
 

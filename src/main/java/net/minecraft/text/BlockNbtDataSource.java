@@ -50,7 +50,7 @@ public record BlockNbtDataSource(String rawPos, @Nullable PosArgument pos) imple
     }
 
     @Override
-    public MapCodec<BlockNbtDataSource> method_74066() {
+    public MapCodec<BlockNbtDataSource> getCodec() {
         return CODEC;
     }
 

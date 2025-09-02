@@ -2,8 +2,8 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.text.Text;
@@ -36,27 +36,27 @@ public abstract class ScrollableWidget extends ClickableWidget {
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
         if (this.scrollbarDragged) {
-            if (record.y() < this.getY()) {
+            if (click.y() < this.getY()) {
                 this.setScrollY(0.0);
-            } else if (record.y() > this.getBottom()) {
+            } else if (click.y() > this.getBottom()) {
                 this.setScrollY(this.getMaxScrollY());
             } else {
-                double f = Math.max(1, this.getMaxScrollY());
+                double d = Math.max(1, this.getMaxScrollY());
                 int i = this.getScrollbarThumbHeight();
-                double g = Math.max(1.0, f / (this.height - i));
-                this.setScrollY(this.getScrollY() + e * g);
+                double e = Math.max(1.0, d / (this.height - i));
+                this.setScrollY(this.getScrollY() + offsetY * e);
             }
 
             return true;
         } else {
-            return super.mouseDragged(record, d, e);
+            return super.mouseDragged(click, offsetX, offsetY);
         }
     }
 
     @Override
-    public void onRelease(class_11909 record) {
+    public void onRelease(Click click) {
         this.scrollbarDragged = false;
     }
 
@@ -68,8 +68,8 @@ public abstract class ScrollableWidget extends ClickableWidget {
         this.scrollY = MathHelper.clamp(scrollY, 0.0, this.getMaxScrollY());
     }
 
-    public boolean checkScrollbarDragged(class_11909 record) {
-        this.scrollbarDragged = this.overflows() && this.isValidClickButton(record.buttonInfo()) && this.method_74038(record.x(), record.y());
+    public boolean checkScrollbarDragged(Click click) {
+        this.scrollbarDragged = this.overflows() && this.isValidClickButton(click.buttonInfo()) && this.method_74038(click.x(), click.y());
         return this.scrollbarDragged;
     }
 

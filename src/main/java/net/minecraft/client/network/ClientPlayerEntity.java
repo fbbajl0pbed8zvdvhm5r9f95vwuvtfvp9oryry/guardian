@@ -134,7 +134,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     public float renderPitch;
     public float lastRenderYaw;
     public float lastRenderPitch;
-    private int field_3938;
+    private int mountJumpTicks;
     private float mountJumpStrength;
     public float nauseaIntensity;
     public float lastNauseaIntensity;
@@ -822,26 +822,26 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
         JumpingMount jumpingMount = this.getJumpingMount();
         if (jumpingMount != null && jumpingMount.getJumpCooldown() == 0) {
-            if (this.field_3938 < 0) {
-                this.field_3938++;
-                if (this.field_3938 == 0) {
+            if (this.mountJumpTicks < 0) {
+                this.mountJumpTicks++;
+                if (this.mountJumpTicks == 0) {
                     this.mountJumpStrength = 0.0F;
                 }
             }
 
             if (bl && !this.input.playerInput.jump()) {
-                this.field_3938 = -10;
+                this.mountJumpTicks = -10;
                 jumpingMount.setJumpStrength(MathHelper.floor(this.getMountJumpStrength() * 100.0F));
                 this.startRidingJump();
             } else if (!bl && this.input.playerInput.jump()) {
-                this.field_3938 = 0;
+                this.mountJumpTicks = 0;
                 this.mountJumpStrength = 0.0F;
             } else if (bl) {
-                this.field_3938++;
-                if (this.field_3938 < 10) {
-                    this.mountJumpStrength = this.field_3938 * 0.1F;
+                this.mountJumpTicks++;
+                if (this.mountJumpTicks < 10) {
+                    this.mountJumpStrength = this.mountJumpTicks * 0.1F;
                 } else {
-                    this.mountJumpStrength = 0.8F + 2.0F / (this.field_3938 - 9) * 0.1F;
+                    this.mountJumpStrength = 0.8F + 2.0F / (this.mountJumpTicks - 9) * 0.1F;
                 }
             }
         } else {
@@ -856,11 +856,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     private boolean shouldStopSprinting() {
-        return !this.method_74047(this.getAbilities().flying) || !this.input.hasForwardMovement() || this.horizontalCollision && !this.collidedSoftly;
+        return !this.canSprint(this.getAbilities().flying) || !this.input.hasForwardMovement() || this.horizontalCollision && !this.collidedSoftly;
     }
 
     private boolean shouldStopSwimSprinting() {
-        return !this.method_74047(true) || !this.isTouchingWater() || !this.input.hasForwardMovement() && !this.isOnGround() && !this.input.playerInput.sneak();
+        return !this.canSprint(true) || !this.isTouchingWater() || !this.input.hasForwardMovement() && !this.isOnGround() && !this.input.playerInput.sneak();
     }
 
     public Portal.Effect getCurrentPortalEffect() {
@@ -927,7 +927,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         float f = (float)(this.getX() - d);
         float g = (float)(this.getZ() - e);
         this.autoJump(f, g);
-        this.method_74312(MathHelper.hypot(f, g) * 0.6F);
+        this.addDistanceMoved(MathHelper.hypot(f, g) * 0.6F);
     }
 
     public boolean isAutoJumpEnabled() {
@@ -1074,14 +1074,17 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         return this.input.getMovementInput().lengthSquared() > 0.0F;
     }
 
-    private boolean method_74047(boolean bl) {
-        return !this.method_74025() && this.canSprint() && (!this.hasVehicle() || this.canVehicleSprint(this.getVehicle())) && (bl || !this.method_74016());
+    private boolean canSprint(boolean allowTouchingWater) {
+        return !this.hasBlindnessEffect()
+            && this.canSprint()
+            && (!this.hasVehicle() || this.canVehicleSprint(this.getVehicle()))
+            && (allowTouchingWater || !this.isPartlyTouchingWater());
     }
 
     private boolean canStartSprinting() {
         return !this.isSprinting()
             && this.input.hasForwardMovement()
-            && this.method_74047(this.getAbilities().flying)
+            && this.canSprint(this.getAbilities().flying)
             && !this.isUsingItem()
             && (!this.isGliding() || this.isSubmergedInWater())
             && (!this.shouldSlowDown() || this.isSubmergedInWater());

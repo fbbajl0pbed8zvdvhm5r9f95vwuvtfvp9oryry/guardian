@@ -16,10 +16,10 @@ public class SquidInkParticle extends AnimatedParticle {
         super(world, x, y, z, spriteProvider, 0.0F);
         this.velocityMultiplier = 0.92F;
         this.scale = 0.5F;
-        this.method_74308(1.0F);
-        this.method_74305(ColorHelper.getRed(color), ColorHelper.getGreen(color), ColorHelper.getBlue(color));
+        this.setAlpha(1.0F);
+        this.setColor(ColorHelper.getRed(color), ColorHelper.getGreen(color), ColorHelper.getBlue(color));
         this.maxAge = (int)(this.scale * 12.0F / (Math.random() * 0.8F + 0.2F));
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
         this.collidesWithWorld = false;
         this.velocityX = velocityX;
         this.velocityY = velocityY;
@@ -30,9 +30,9 @@ public class SquidInkParticle extends AnimatedParticle {
     public void tick() {
         super.tick();
         if (!this.dead) {
-            this.method_74306(this.spriteProvider);
+            this.updateSprite(this.spriteProvider);
             if (this.age > this.maxAge / 2) {
-                this.method_74308(1.0F - ((float)this.age - this.maxAge / 2) / this.maxAge);
+                this.setAlpha(1.0F - ((float)this.age - this.maxAge / 2) / this.maxAge);
             }
 
             if (this.world.getBlockState(BlockPos.ofFloored(this.x, this.y, this.z)).isAir()) {

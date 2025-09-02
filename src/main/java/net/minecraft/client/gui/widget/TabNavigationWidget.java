@@ -9,7 +9,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.AbstractParentElement;
 import net.minecraft.client.gui.DrawContext;
@@ -25,6 +24,7 @@ import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.tab.Tab;
 import net.minecraft.client.gui.tab.TabManager;
 import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 
@@ -211,9 +211,9 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (record.method_74240()) {
-            int i = this.getTabForKey(record);
+    public boolean keyPressed(KeyInput input) {
+        if (input.hasCtrl()) {
+            int i = this.getTabForKey(input);
             if (i != -1) {
                 this.selectTab(MathHelper.clamp(i, 0, this.tabs.size() - 1), true);
                 return true;
@@ -223,18 +223,18 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
         return false;
     }
 
-    private int getTabForKey(class_11908 record) {
-        return this.getTabForKey(this.getCurrentTabIndex(), record);
+    private int getTabForKey(KeyInput keyInput) {
+        return this.getTabForKey(this.getCurrentTabIndex(), keyInput);
     }
 
-    private int getTabForKey(int index, class_11908 record) {
-        int i = record.method_74237();
+    private int getTabForKey(int index, KeyInput keyInput) {
+        int i = keyInput.asNumber();
         if (i != -1) {
             return Math.floorMod(i - 1, 10);
-        } else if (record.method_74236() && index != -1) {
-            int j = record.method_74239() ? index - 1 : index + 1;
+        } else if (keyInput.isTab() && index != -1) {
+            int j = keyInput.hasShift() ? index - 1 : index + 1;
             int k = Math.floorMod(j, this.tabs.size());
-            return this.tabButtons.get(k).active ? k : this.getTabForKey(k, record);
+            return this.tabButtons.get(k).active ? k : this.getTabForKey(k, keyInput);
         } else {
             return -1;
         }

@@ -163,16 +163,16 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
                 .setTextColor(-6250336);
             ButtonWidget.NarrationSupplier narrationSupplier = this.method_73344(pendingInvite);
             this.field_62093 = TextIconButtonWidget.builder(field_62086, buttonWidget -> this.method_73350(true), false)
-                .method_73394(field_62088, 18, 18)
+                .texture(field_62088, 18, 18)
                 .dimension(21, 21)
                 .narration(narrationSupplier)
-                .method_73393()
+                .useTextAsTooltip()
                 .build();
             this.field_62094 = TextIconButtonWidget.builder(field_62087, buttonWidget -> this.method_73350(false), false)
-                .method_73394(field_62089, 18, 18)
+                .texture(field_62089, 18, 18)
                 .dimension(21, 21)
                 .narration(narrationSupplier)
-                .method_73393()
+                .useTextAsTooltip()
                 .build();
             this.field_62092.addAll(List.of(this.field_62093, this.field_62094));
         }

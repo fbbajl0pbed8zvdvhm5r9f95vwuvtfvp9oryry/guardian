@@ -4,7 +4,7 @@ import com.google.common.primitives.Floats;
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11899;
+import net.minecraft.client.util.math.Vec3fArray;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -17,18 +17,18 @@ public interface VertexSorter {
         return byDistance(new Vector3f(originX, originY, originZ));
     }
 
-    static VertexSorter byDistance(Vector3fc vector3fc) {
-        return of(vector3fc::distanceSquared);
+    static VertexSorter byDistance(Vector3fc origin) {
+        return of(origin::distanceSquared);
     }
 
     static VertexSorter of(VertexSorter.SortKeyMapper mapper) {
-        return lvt1 -> {
+        return vectors -> {
             Vector3f vector3f = new Vector3f();
-            float[] fs = new float[lvt1.method_74170()];
-            int[] is = new int[lvt1.method_74170()];
+            float[] fs = new float[vectors.size()];
+            int[] is = new int[vectors.size()];
 
-            for (int i = 0; i < lvt1.method_74170(); is[i] = i++) {
-                fs[i] = mapper.apply(lvt1.method_74173(i, vector3f));
+            for (int i = 0; i < vectors.size(); is[i] = i++) {
+                fs[i] = mapper.apply(vectors.get(i, vector3f));
             }
 
             IntArrays.mergeSort(is, (a, b) -> Floats.compare(fs[b], fs[a]));
@@ -36,7 +36,7 @@ public interface VertexSorter {
         };
     }
 
-    int[] sort(class_11899 var1);
+    int[] sort(Vec3fArray vectors);
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)

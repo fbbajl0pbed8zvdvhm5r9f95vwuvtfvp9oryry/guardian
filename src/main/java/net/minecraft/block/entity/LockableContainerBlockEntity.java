@@ -79,7 +79,7 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
         }
     }
 
-    public boolean method_74145() {
+    public boolean isLocked() {
         return !this.lock.equals(ContainerLock.EMPTY);
     }
 
@@ -155,7 +155,7 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
     protected void addComponents(ComponentMap.Builder builder) {
         super.addComponents(builder);
         builder.add(DataComponentTypes.CUSTOM_NAME, this.customName);
-        if (this.method_74145()) {
+        if (this.isLocked()) {
             builder.add(DataComponentTypes.LOCK, this.lock);
         }
 

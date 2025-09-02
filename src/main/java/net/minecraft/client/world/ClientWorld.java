@@ -150,7 +150,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private final PendingUpdateManager pendingUpdateManager = new PendingUpdateManager();
     private final Set<BlockEntity> blockEntities = new ReferenceOpenHashSet<>();
     private final BlockParticleEffectsManager blockParticlesManager = new BlockParticleEffectsManager();
-    private final WorldBorder field_62596 = new WorldBorder();
+    private final WorldBorder worldBorder = new WorldBorder();
     private final int seaLevel;
     private boolean shouldTickTimeOfDay;
     private static final Set<Item> BLOCK_MARKER_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
@@ -208,7 +208,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     public ClientWorld(
-        ClientPlayNetworkHandler clientPlayNetworkHandler,
+        ClientPlayNetworkHandler networkHandler,
         ClientWorld.Properties properties,
         RegistryKey<World> registryRef,
         RegistryEntry<DimensionType> dimensionType,
@@ -219,8 +219,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         long seed,
         int seaLevel
     ) {
-        super(properties, registryRef, clientPlayNetworkHandler.getRegistryManager(), dimensionType, true, debugWorld, seed, 1000000);
-        this.networkHandler = clientPlayNetworkHandler;
+        super(properties, registryRef, networkHandler.getRegistryManager(), dimensionType, true, debugWorld, seed, 1000000);
+        this.networkHandler = networkHandler;
         this.chunkManager = new ClientChunkManager(this, loadDistance);
         this.tickManager = new TickManager();
         this.clientWorldProperties = properties;
@@ -615,7 +615,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
 
     @Override
     public WorldBorder getWorldBorder() {
-        return this.field_62596;
+        return this.worldBorder;
     }
 
     @Override
@@ -916,27 +916,27 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
             VoxelShape voxelShape = state.getOutlineShape(this, pos);
             double d = 0.25;
             voxelShape.forEachBox(
-                (dx, e, f, g, h, i) -> {
-                    double j = Math.min(1.0, g - dx);
-                    double k = Math.min(1.0, h - e);
-                    double l = Math.min(1.0, i - f);
-                    int m = Math.max(2, MathHelper.ceil(j / 0.25));
-                    int n = Math.max(2, MathHelper.ceil(k / 0.25));
-                    int o = Math.max(2, MathHelper.ceil(l / 0.25));
+                (minX, minY, minZ, maxX, maxY, maxZ) -> {
+                    double dx = Math.min(1.0, maxX - minX);
+                    double e = Math.min(1.0, maxY - minY);
+                    double f = Math.min(1.0, maxZ - minZ);
+                    int i = Math.max(2, MathHelper.ceil(dx / 0.25));
+                    int j = Math.max(2, MathHelper.ceil(e / 0.25));
+                    int k = Math.max(2, MathHelper.ceil(f / 0.25));
 
-                    for (int p = 0; p < m; p++) {
-                        for (int q = 0; q < n; q++) {
-                            for (int r = 0; r < o; r++) {
-                                double s = (p + 0.5) / m;
-                                double t = (q + 0.5) / n;
-                                double u = (r + 0.5) / o;
-                                double v = s * j + dx;
-                                double w = t * k + e;
-                                double x = u * l + f;
+                    for (int l = 0; l < i; l++) {
+                        for (int m = 0; m < j; m++) {
+                            for (int n = 0; n < k; n++) {
+                                double g = (l + 0.5) / i;
+                                double h = (m + 0.5) / j;
+                                double o = (n + 0.5) / k;
+                                double p = g * dx + minX;
+                                double q = h * e + minY;
+                                double r = o * f + minZ;
                                 this.client
                                     .particleManager
                                     .addParticle(
-                                        new BlockDustParticle(this, pos.getX() + v, pos.getY() + w, pos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, state, pos)
+                                        new BlockDustParticle(this, pos.getX() + p, pos.getY() + q, pos.getZ() + r, g - 0.5, h - 0.5, o - 0.5, state, pos)
                                     );
                             }
                         }
@@ -946,14 +946,14 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         }
     }
 
-    public void method_74254(BlockPos blockPos, Direction direction) {
-        BlockState blockState = this.getBlockState(blockPos);
+    public void spawnBlockBreakingParticle(BlockPos pos, Direction direction) {
+        BlockState blockState = this.getBlockState(pos);
         if (blockState.getRenderType() != BlockRenderType.INVISIBLE && blockState.hasBlockBreakParticles()) {
-            int i = blockPos.getX();
-            int j = blockPos.getY();
-            int k = blockPos.getZ();
+            int i = pos.getX();
+            int j = pos.getY();
+            int k = pos.getZ();
             float f = 0.1F;
-            Box box = blockState.getOutlineShape(this, blockPos).getBoundingBox();
+            Box box = blockState.getOutlineShape(this, pos).getBoundingBox();
             double d = i + this.random.nextDouble() * (box.maxX - box.minX - 0.2F) + 0.1F + box.minX;
             double e = j + this.random.nextDouble() * (box.maxY - box.minY - 0.2F) + 0.1F + box.minY;
             double g = k + this.random.nextDouble() * (box.maxZ - box.minZ - 0.2F) + 0.1F + box.minZ;
@@ -981,7 +981,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
                 d = i + box.maxX + 0.1F;
             }
 
-            this.client.particleManager.addParticle(new BlockDustParticle(this, d, e, g, 0.0, 0.0, 0.0, blockState, blockPos).move(0.2F).scale(0.6F));
+            this.client.particleManager.addParticle(new BlockDustParticle(this, d, e, g, 0.0, 0.0, 0.0, blockState, pos).move(0.2F).scale(0.6F));
         }
     }
 

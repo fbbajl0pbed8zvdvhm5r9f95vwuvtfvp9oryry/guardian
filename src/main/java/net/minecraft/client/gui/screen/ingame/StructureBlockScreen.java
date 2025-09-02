@@ -6,8 +6,6 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11905;
-import net.minecraft.class_11908;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
 import net.minecraft.block.enums.StructureBlockMode;
@@ -17,6 +15,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.network.packet.c2s.play.UpdateStructureBlockC2SPacket;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
@@ -195,10 +195,8 @@ public class StructureBlockScreen extends Screen {
         }).dimensions(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20).build());
         this.inputName = new TextFieldWidget(this.textRenderer, this.width / 2 - 152, 40, 300, 20, Text.translatable("structure_block.structure_name")) {
             @Override
-            public boolean charTyped(class_11905 record) {
-                return !StructureBlockScreen.this.isValidCharacterForName(this.getText(), record.codepoint(), this.getCursor())
-                    ? false
-                    : super.charTyped(record);
+            public boolean charTyped(CharInput input) {
+                return !StructureBlockScreen.this.isValidCharacterForName(this.getText(), input.codepoint(), this.getCursor()) ? false : super.charTyped(input);
             }
         };
         this.inputName.setMaxLength(128);
@@ -423,10 +421,10 @@ public class StructureBlockScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (super.keyPressed(record)) {
+    public boolean keyPressed(KeyInput input) {
+        if (super.keyPressed(input)) {
             return true;
-        } else if (record.method_74230()) {
+        } else if (input.isEnter()) {
             this.done();
             return true;
         } else {

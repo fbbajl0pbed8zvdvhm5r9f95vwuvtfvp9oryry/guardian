@@ -158,7 +158,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     public void setOwner(@Nullable LivingEntity owner) {
-        this.dataTracker.set(OWNER_UUID, Optional.ofNullable(owner).map(LazyEntityReference::method_73299));
+        this.dataTracker.set(OWNER_UUID, Optional.ofNullable(owner).map(LazyEntityReference::of));
     }
 
     public void setOwner(@Nullable LazyEntityReference<LivingEntity> owner) {

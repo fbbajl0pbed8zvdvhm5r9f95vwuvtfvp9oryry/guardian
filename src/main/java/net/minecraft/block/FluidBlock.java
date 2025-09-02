@@ -76,7 +76,7 @@ public class FluidBlock extends Block implements FluidDrainable {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        if (context.method_73328()) {
+        if (context.shouldTreatFluidAsCube()) {
             return VoxelShapes.fullCube();
         } else {
             return context.isAbove(COLLISION_SHAPE, pos, true)

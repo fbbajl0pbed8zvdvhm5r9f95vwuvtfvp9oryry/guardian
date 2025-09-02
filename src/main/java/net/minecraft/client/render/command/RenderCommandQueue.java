@@ -4,7 +4,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11659$class_11947;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.model.Model;
@@ -133,6 +132,6 @@ public interface RenderCommandQueue {
 
     void submitCustom(MatrixStack matrices, RenderLayer renderLayer, OrderedRenderCommandQueue.Custom customRenderer);
 
-    void method_74315(class_11659$class_11947 var1);
+    void submitCustom(OrderedRenderCommandQueue.LayeredCustom customRenderer);
 }
 

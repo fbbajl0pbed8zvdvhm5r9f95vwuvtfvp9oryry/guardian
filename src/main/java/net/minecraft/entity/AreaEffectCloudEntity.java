@@ -302,12 +302,12 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     public void setOwner(@Nullable LivingEntity owner) {
-        this.owner = LazyEntityReference.method_73299(owner);
+        this.owner = LazyEntityReference.of(owner);
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        return LazyEntityReference.method_73301(this.owner, this.getEntityWorld());
+        return LazyEntityReference.getLivingEntity(this.owner, this.getEntityWorld());
     }
 
     @Override

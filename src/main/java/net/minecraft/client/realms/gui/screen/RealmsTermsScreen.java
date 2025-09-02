@@ -3,15 +3,16 @@ package net.minecraft.client.realms.gui.screen;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.task.RealmsPrepareConnectionTask;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -51,12 +52,12 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (record.key() == 256) {
+    public boolean keyPressed(KeyInput input) {
+        if (input.key() == InputUtil.GLFW_KEY_ESCAPE) {
             this.client.setScreen(this.parent);
             return true;
         } else {
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
     }
 
@@ -72,13 +73,13 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         if (this.onLink) {
             this.client.keyboard.setClipboard(Urls.REALMS_TERMS.toString());
             Util.getOperatingSystem().open(Urls.REALMS_TERMS);
             return true;
         } else {
-            return super.mouseClicked(record, bl);
+            return super.mouseClicked(click, doubled);
         }
     }
 

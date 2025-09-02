@@ -82,7 +82,7 @@ public class TaskScreen extends Screen {
         int l = Math.max(k, 5) * 9;
         int m = Math.min(120 + l, this.height - 40);
         this.button = this.addDrawableChild(
-            ButtonWidget.builder(this.closeButtonText, buttonWidget -> this.close()).dimensions((this.width - 150) / 2, m, 150, 20).build()
+            ButtonWidget.builder(this.closeButtonText, button -> this.close()).dimensions((this.width - 150) / 2, m, 150, 20).build()
         );
     }
 

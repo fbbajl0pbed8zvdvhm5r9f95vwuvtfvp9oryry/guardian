@@ -77,7 +77,7 @@ public interface ServerWorldProperties extends MutableWorldProperties {
     Optional<WorldBorder.Properties> getWorldBorder();
 
     @Deprecated
-    void setWorldBorder(Optional<WorldBorder.Properties> optional);
+    void setWorldBorder(Optional<WorldBorder.Properties> worldBorder);
 
     boolean isInitialized();
 

@@ -20,7 +20,7 @@ import net.minecraft.world.chunk.ChunkToNibbleArrayMap;
 public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S extends LightStorage<M>> implements ChunkLightingView {
     public static final int field_44729 = 15;
     protected static final int field_44730 = 1;
-    protected static final long field_44731 = ChunkLightProvider.class_8531.packWithAllDirectionsSet(1);
+    protected static final long field_44731 = ChunkLightProvider.PackedInfo.packWithAllDirectionsSet(1);
     private static final int field_44732 = 512;
     protected static final Direction[] DIRECTIONS = Direction.values();
     protected final ChunkProvider chunkProvider;
@@ -139,7 +139,7 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
         LongIterator longIterator = this.blockPositionsToCheck.iterator();
 
         while (longIterator.hasNext()) {
-            this.method_51529(longIterator.nextLong());
+            this.checkForLightUpdate(longIterator.nextLong());
         }
 
         this.blockPositionsToCheck.clear();
@@ -159,14 +159,14 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
             long l = this.field_44735.dequeueLong();
             long m = this.field_44735.dequeueLong();
             int j = this.lightStorage.get(l);
-            int k = ChunkLightProvider.class_8531.getLightLevel(m);
-            if (ChunkLightProvider.class_8531.method_51582(m) && j < k) {
+            int k = ChunkLightProvider.PackedInfo.getLightLevel(m);
+            if (ChunkLightProvider.PackedInfo.forceSet(m) && j < k) {
                 this.lightStorage.set(l, k);
                 j = k;
             }
 
             if (j == k) {
-                this.method_51531(l, m, j);
+                this.propagateLightIncrease(l, m, j);
             }
         }
 
@@ -178,18 +178,18 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
         for (i = 0; !this.field_44734.isEmpty(); i++) {
             long l = this.field_44734.dequeueLong();
             long m = this.field_44734.dequeueLong();
-            this.method_51530(l, m);
+            this.propagateLightDecrease(l, m);
         }
 
         return i;
     }
 
-    protected void method_51565(long blockPos, long flags) {
+    protected void queueLightDecrease(long blockPos, long flags) {
         this.field_44734.enqueue(blockPos);
         this.field_44734.enqueue(flags);
     }
 
-    protected void method_51566(long blockPos, long flags) {
+    protected void queueLightIncrease(long blockPos, long flags) {
         this.field_44735.enqueue(blockPos);
         this.field_44735.enqueue(flags);
     }
@@ -218,29 +218,29 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
         return this.lightStorage.getStatus(sectionPos);
     }
 
-    protected abstract void method_51529(long blockPos);
+    protected abstract void checkForLightUpdate(long blockPos);
 
-    protected abstract void method_51531(long blockPos, long packed, int lightLevel);
+    protected abstract void propagateLightIncrease(long blockPos, long packed, int lightLevel);
 
-    protected abstract void method_51530(long blockPos, long packed);
+    protected abstract void propagateLightDecrease(long blockPos, long packed);
 
     /**
      * Methods for manipulating a set of bitflags with yet unknown functionality.
      * 
      * <ul>
-     * <li>Bits 0 – 3 likely store a light level.</li>
+     * <li>Bits 0 – 3 stores the light level.</li>
      * <li>Bits 4 – 9 store a flag for each of the six directions.</li>
      * <li>Bit 10 stores whether the block at this position is trivial for lighting — if its opacity is not directionally dependent.</li>
-     * <li>Bit 11 stores a flag with unknown function.</li>
+     * <li>Bit 11 stores a flag for forcibly setting the light level.</li>
      * </ul>
      */
-    public static class class_8531 {
+    public static class PackedInfo {
         private static final int DIRECTION_BIT_OFFSET = 4;
         private static final int field_44738 = 6;
-        private static final long field_44739 = 15L;
+        private static final long LIGHT_LEVEL_MASK = 15L;
         private static final long DIRECTION_BIT_MASK = 1008L;
-        private static final long field_44741 = 1024L;
-        private static final long field_44742 = 2048L;
+        private static final long TRIVIAL_FLAG = 1024L;
+        private static final long FORCE_SET_FLAG = 2048L;
 
         public static long packWithOneDirectionCleared(int lightLevel, Direction direction) {
             long l = clearDirectionBit(1008L, direction);
@@ -251,7 +251,7 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
             return withLightLevel(1008L, lightLevel);
         }
 
-        public static long method_51573(int lightLevel, boolean trivial) {
+        public static long packWithForce(int lightLevel, boolean trivial) {
             long l = 1008L;
             l |= 2048L;
             if (trivial) {
@@ -270,7 +270,7 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
             return withLightLevel(l, lightLevel);
         }
 
-        public static long method_51579(int lightLevel, boolean trivial, Direction direction) {
+        public static long packWithRepropagate(int lightLevel, boolean trivial, Direction direction) {
             long l = 0L;
             if (trivial) {
                 l |= 1024L;
@@ -280,7 +280,7 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
             return withLightLevel(l, lightLevel);
         }
 
-        public static long method_51578(boolean down, boolean north, boolean south, boolean west, boolean east) {
+        public static long packSkyLightPropagation(boolean down, boolean north, boolean south, boolean west, boolean east) {
             long l = withLightLevel(0L, 15);
             if (down) {
                 l = setDirectionBit(l, Direction.DOWN);
@@ -313,7 +313,7 @@ public abstract class ChunkLightProvider<M extends ChunkToNibbleArrayMap<M>, S e
             return (packed & 1024L) != 0L;
         }
 
-        public static boolean method_51582(long packed) {
+        public static boolean forceSet(long packed) {
             return (packed & 2048L) != 0L;
         }
 

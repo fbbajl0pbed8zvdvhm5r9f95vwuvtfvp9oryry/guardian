@@ -218,7 +218,7 @@ public class ExplosionImpl implements Explosion {
                             projectileEntity.deflect(
                                 (projectileEntityx, entityx, random) -> projectileEntityx.addVelocity(vec3d),
                                 this.damageSource.getSource(),
-                                LazyEntityReference.method_73299(this.damageSource.getAttacker()),
+                                LazyEntityReference.of(this.damageSource.getAttacker()),
                                 false
                             );
                         } else {

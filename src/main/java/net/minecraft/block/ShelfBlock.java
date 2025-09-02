@@ -184,8 +184,8 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
         }
     }
 
-    private static boolean swapSingleStack(ItemStack stack, PlayerEntity player, ShelfBlockEntity blockEntity, int i, PlayerInventory playerInventory) {
-        ItemStack itemStack = blockEntity.swapStackNoMarkDirty(i, stack);
+    private static boolean swapSingleStack(ItemStack stack, PlayerEntity player, ShelfBlockEntity blockEntity, int hitSlot, PlayerInventory playerInventory) {
+        ItemStack itemStack = blockEntity.swapStackNoMarkDirty(hitSlot, stack);
         ItemStack itemStack2 = player.isInCreativeMode() && itemStack.isEmpty() ? stack.copy() : itemStack;
         playerInventory.setStack(playerInventory.getSelectedSlot(), itemStack2);
         playerInventory.markDirty();

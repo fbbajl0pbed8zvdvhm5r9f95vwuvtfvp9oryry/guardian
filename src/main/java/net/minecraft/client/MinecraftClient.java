@@ -46,9 +46,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11906;
-import net.minecraft.class_11939;
-import net.minecraft.class_11980;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -88,6 +85,7 @@ import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.multiplayer.SocialInteractionsScreen;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
+import net.minecraft.client.input.SystemKeycodes;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.ClientLoginNetworkHandler;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -105,6 +103,7 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.option.NarratorMode;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.particle.ParticleManager;
+import net.minecraft.client.particle.ParticleSpriteManager;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsPeriodicCheckers;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
@@ -179,6 +178,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.PacketApplyBatcher;
 import net.minecraft.network.message.ChatVisibility;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientTickEndC2SPacket;
@@ -337,7 +337,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final ItemRenderer itemRenderer;
     private final MapRenderer mapRenderer;
     public final ParticleManager particleManager;
-    private final class_11939 field_62565;
+    private final ParticleSpriteManager particleSpriteManager;
     private final Session session;
     public final TextRenderer textRenderer;
     public final TextRenderer advanceValidatingTextRenderer;
@@ -480,7 +480,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private boolean finishedLoading;
     private final long startTime;
     private long uptimeInTicks;
-    private final class_11980 field_62566;
+    private final PacketApplyBatcher packetApplyBatcher;
 
     public MinecraftClient(final RunArgs args) {
         super("Client");
@@ -685,10 +685,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.playerSkinCache
         );
         this.resourceManager.registerReloader(this.blockEntityRenderManager);
-        this.field_62565 = new class_11939();
-        this.resourceManager.registerReloader(this.field_62565);
-        this.particleManager = new ParticleManager(this.world, this.field_62565);
-        this.field_62565.method_74296(this.particleManager::clearParticles);
+        this.particleSpriteManager = new ParticleSpriteManager();
+        this.resourceManager.registerReloader(this.particleSpriteManager);
+        this.particleManager = new ParticleManager(this.world, this.particleSpriteManager);
+        this.particleSpriteManager.setOnPreparedTask(this.particleManager::clearParticles);
         this.waypointStyleAssetManager = new WaypointStyleAssetManager();
         this.resourceManager.registerReloader(this.waypointStyleAssetManager);
         this.gameRenderer = new GameRenderer(this, this.entityRenderManager.getHeldItemRenderer(), this.bufferBuilders, this.blockRenderManager);
@@ -741,7 +741,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         this.window.setVsync(this.options.getEnableVsync().getValue());
         this.window.setRawMouseMotion(this.options.getRawMouseInput().getValue());
-        this.window.setAllowCursorChanges(this.options.method_74034().getValue());
+        this.window.setAllowCursorChanges(this.options.getAllowCursorChanges().getValue());
         this.window.logOnGlError();
         this.onResolutionChanged();
         this.gameRenderer.preloadPrograms(this.defaultResourcePack.getFactory());
@@ -782,22 +782,22 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.tracyFrameCapturer = null;
         }
 
-        this.field_62566 = new class_11980(this.thread);
+        this.packetApplyBatcher = new PacketApplyBatcher(this.thread);
     }
 
-    public boolean method_74187() {
+    public boolean isShiftPressed() {
         Window window = this.getWindow();
-        return InputUtil.isKeyPressed(window, 340) || InputUtil.isKeyPressed(window, 344);
+        return InputUtil.isKeyPressed(window, InputUtil.GLFW_KEY_LEFT_SHIFT) || InputUtil.isKeyPressed(window, InputUtil.GLFW_KEY_RIGHT_SHIFT);
     }
 
-    public boolean method_74188() {
+    public boolean isCtrlPressed() {
         Window window = this.getWindow();
-        return InputUtil.isKeyPressed(window, class_11906.field_62587) || InputUtil.isKeyPressed(window, class_11906.field_62588);
+        return InputUtil.isKeyPressed(window, SystemKeycodes.LEFT_CTRL) || InputUtil.isKeyPressed(window, SystemKeycodes.RIGHT_CTRL);
     }
 
-    public boolean method_74189() {
+    public boolean isAltPressed() {
         Window window = this.getWindow();
-        return InputUtil.isKeyPressed(window, 342) || InputUtil.isKeyPressed(window, 346);
+        return InputUtil.isKeyPressed(window, InputUtil.GLFW_KEY_LEFT_ALT) || InputUtil.isKeyPressed(window, InputUtil.GLFW_KEY_RIGHT_ALT);
     }
 
     private void onFinishedLoading(@Nullable MinecraftClient.LoadingContext loadingContext) {
@@ -1259,7 +1259,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.skipGameRender = false;
         } else {
             if (this.world != null) {
-                KeyBinding.method_73359();
+                KeyBinding.restoreToggleStates();
             }
 
             this.soundManager.resumeAll();
@@ -1354,7 +1354,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         Profiler profiler = Profilers.get();
         if (tick) {
             profiler.push("scheduledPacketProcessing");
-            this.field_62566.method_74449();
+            this.packetApplyBatcher.apply();
             profiler.swap("scheduledExecutables");
             this.runTasks();
             profiler.pop();
@@ -1687,7 +1687,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 if (!this.world.getBlockState(blockPos).isAir()) {
                     Direction direction = blockHitResult.getSide();
                     if (this.interactionManager.updateBlockBreakingProgress(blockPos, direction)) {
-                        this.world.method_74254(blockPos, direction);
+                        this.world.spawnBlockBreakingParticle(blockPos, direction);
                         this.player.swingHand(Hand.MAIN_HAND);
                     }
                 }
@@ -1873,7 +1873,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         if (this.overlay != null) {
-            this.overlay.method_74217();
+            this.overlay.tick();
         }
 
         if (!this.getDebugHud().shouldShowDebugHud()) {
@@ -2037,7 +2037,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         while (this.options.dropKey.wasPressed()) {
-            if (!this.player.isSpectator() && this.player.dropSelectedItem(this.method_74188())) {
+            if (!this.player.isSpectator() && this.player.dropSelectedItem(this.isCtrlPressed())) {
                 this.player.swingHand(Hand.MAIN_HAND);
             }
         }
@@ -2078,7 +2078,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
 
             if (this.player.isSpectator()) {
-                while (this.options.field_62567.wasPressed()) {
+                while (this.options.spectatorHotbarKey.wasPressed()) {
                     this.inGameHud.getSpectatorHud().useSelectedCommand();
                 }
             }
@@ -2152,7 +2152,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             long m = Util.getMeasuringTimeNano() + l;
             levelLoadingScreen.tick();
             if (this.overlay != null) {
-                this.overlay.method_74217();
+                this.overlay.tick();
             }
 
             this.render(false);
@@ -2372,7 +2372,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.isDemo;
     }
 
-    public final boolean method_73196() {
+    public final boolean canSwitchGameMode() {
         return this.player != null && this.interactionManager != null;
     }
 
@@ -2399,7 +2399,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     private void doItemPick() {
         if (this.crosshairTarget != null && this.crosshairTarget.getType() != HitResult.Type.MISS) {
-            boolean bl = this.method_74188();
+            boolean bl = this.isCtrlPressed();
             switch (this.crosshairTarget) {
                 case BlockHitResult blockHitResult:
                     this.interactionManager.pickItemFromBlock(blockHitResult.getBlockPos(), bl);
@@ -2943,7 +2943,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.itemModelManager;
     }
 
-    public boolean canCurrentScreenInteruptOtherScreen() {
+    public boolean canCurrentScreenInterruptOtherScreen() {
         return (this.currentScreen == null || this.currentScreen.canInterruptOtherScreen()) && !this.disconnecting;
     }
 
@@ -2952,8 +2952,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return System.getProperty("minecraft.launcher.brand");
     }
 
-    public class_11980 method_74186() {
-        return this.field_62566;
+    public PacketApplyBatcher getPacketApplyBatcher() {
+        return this.packetApplyBatcher;
     }
 
     /**
@@ -2982,7 +2982,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         },
         DISABLED_BY_PROFILE(
-            Text.translatable("chat.disabled.profile", Text.keybind(MinecraftClient.instance.options.chatKey.getTranslationKey())).formatted(Formatting.RED)
+            Text.translatable("chat.disabled.profile", Text.keybind(MinecraftClient.instance.options.chatKey.getId())).formatted(Formatting.RED)
         ) {
             @Override
             public boolean allowsChat(boolean singlePlayer) {

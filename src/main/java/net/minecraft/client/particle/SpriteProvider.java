@@ -11,6 +11,6 @@ public interface SpriteProvider {
 
     Sprite getSprite(Random random);
 
-    Sprite method_74304();
+    Sprite getFirst();
 }
 

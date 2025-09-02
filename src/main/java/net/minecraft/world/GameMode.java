@@ -63,30 +63,30 @@ public enum GameMode implements StringIdentifiable {
     }
 
     public void setAbilities(PlayerAbilities abilities) {
-        this.method_73194(abilities, TriState.DEFAULT);
+        this.setAbilities(abilities, TriState.DEFAULT);
     }
 
-    public void method_73194(PlayerAbilities playerAbilities, TriState triState) {
+    public void setAbilities(PlayerAbilities abilities, TriState flying) {
         if (this == CREATIVE) {
-            playerAbilities.allowFlying = true;
-            playerAbilities.creativeMode = true;
-            playerAbilities.invulnerable = true;
-            if (triState != TriState.DEFAULT) {
-                playerAbilities.flying = triState == TriState.TRUE;
+            abilities.allowFlying = true;
+            abilities.creativeMode = true;
+            abilities.invulnerable = true;
+            if (flying != TriState.DEFAULT) {
+                abilities.flying = flying == TriState.TRUE;
             }
         } else if (this == SPECTATOR) {
-            playerAbilities.allowFlying = true;
-            playerAbilities.creativeMode = false;
-            playerAbilities.invulnerable = true;
-            playerAbilities.flying = true;
+            abilities.allowFlying = true;
+            abilities.creativeMode = false;
+            abilities.invulnerable = true;
+            abilities.flying = true;
         } else {
-            playerAbilities.allowFlying = false;
-            playerAbilities.creativeMode = false;
-            playerAbilities.invulnerable = false;
-            playerAbilities.flying = false;
+            abilities.allowFlying = false;
+            abilities.creativeMode = false;
+            abilities.invulnerable = false;
+            abilities.flying = false;
         }
 
-        playerAbilities.allowModifyWorld = !this.isBlockBreakingRestricted();
+        abilities.allowModifyWorld = !this.isBlockBreakingRestricted();
     }
 
     public boolean isBlockBreakingRestricted() {

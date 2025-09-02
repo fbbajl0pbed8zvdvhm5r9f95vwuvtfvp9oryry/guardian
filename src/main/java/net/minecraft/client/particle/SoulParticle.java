@@ -12,10 +12,10 @@ public class SoulParticle extends AbstractSlowingParticle {
     protected boolean sculk;
 
     SoulParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.method_74304());
+        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.getFirst());
         this.spriteProvider = spriteProvider;
         this.scale(1.5F);
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     @Override
@@ -24,14 +24,14 @@ public class SoulParticle extends AbstractSlowingParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
     }
 
     @Environment(EnvType.CLIENT)
@@ -46,7 +46,7 @@ public class SoulParticle extends AbstractSlowingParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SoulParticle soulParticle = new SoulParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            soulParticle.method_74308(1.0F);
+            soulParticle.setAlpha(1.0F);
             return soulParticle;
         }
     }
@@ -63,7 +63,7 @@ public class SoulParticle extends AbstractSlowingParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SoulParticle soulParticle = new SoulParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            soulParticle.method_74308(1.0F);
+            soulParticle.setAlpha(1.0F);
             soulParticle.sculk = true;
             return soulParticle;
         }

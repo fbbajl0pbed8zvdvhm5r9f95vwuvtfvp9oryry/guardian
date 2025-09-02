@@ -1,6 +1,5 @@
 package net.minecraft.world.chunk;
 
-import net.minecraft.class_11895;
 import net.minecraft.util.collection.IndexedIterable;
 import net.minecraft.util.math.MathHelper;
 
@@ -13,63 +12,63 @@ public abstract class PaletteProvider<T> {
     private static final Palette.Factory SINGULAR = SingularPalette::create;
     private static final Palette.Factory ARRAY = ArrayPalette::create;
     private static final Palette.Factory BI_MAP = BiMapPalette::create;
-    static final class_11895 field_62438 = new class_11895.DataProvider(SINGULAR, 0);
-    static final class_11895 field_62439 = new class_11895.DataProvider(ARRAY, 1);
-    static final class_11895 field_62440 = new class_11895.DataProvider(ARRAY, 2);
-    static final class_11895 field_62441 = new class_11895.DataProvider(ARRAY, 3);
-    static final class_11895 field_62442 = new class_11895.DataProvider(ARRAY, 4);
-    static final class_11895 field_62443 = new class_11895.DataProvider(BI_MAP, 5);
-    static final class_11895 field_62444 = new class_11895.DataProvider(BI_MAP, 6);
-    static final class_11895 field_62445 = new class_11895.DataProvider(BI_MAP, 7);
-    static final class_11895 field_62446 = new class_11895.DataProvider(BI_MAP, 8);
-    private final IndexedIterable<T> field_62542;
-    private final IdListPalette<T> field_62543;
-    protected final int field_62541;
-    private final int field_62544;
-    private final int field_62545;
+    static final PaletteType SINGULAR_TYPE = new PaletteType.Static(SINGULAR, 0);
+    static final PaletteType ARRAY_1_TYPE = new PaletteType.Static(ARRAY, 1);
+    static final PaletteType ARRAY_2_TYPE = new PaletteType.Static(ARRAY, 2);
+    static final PaletteType ARRAY_3_TYPE = new PaletteType.Static(ARRAY, 3);
+    static final PaletteType ARRAY_4_TYPE = new PaletteType.Static(ARRAY, 4);
+    static final PaletteType BI_MAP_5_TYPE = new PaletteType.Static(BI_MAP, 5);
+    static final PaletteType BI_MAP_6_TYPE = new PaletteType.Static(BI_MAP, 6);
+    static final PaletteType BI_MAP_7_TYPE = new PaletteType.Static(BI_MAP, 7);
+    static final PaletteType BI_MAP_8_TYPE = new PaletteType.Static(BI_MAP, 8);
+    private final IndexedIterable<T> idList;
+    private final IdListPalette<T> palette;
+    protected final int bitsInMemory;
+    private final int bitsPerAxis;
+    private final int size;
 
-    PaletteProvider(IndexedIterable<T> indexedIterable, int i) {
-        this.field_62542 = indexedIterable;
-        this.field_62543 = new IdListPalette<>(indexedIterable);
-        this.field_62541 = method_74167(indexedIterable.size());
-        this.field_62544 = i;
-        this.field_62545 = 1 << i * 3;
+    PaletteProvider(IndexedIterable<T> idList, int bitsPerAxis) {
+        this.idList = idList;
+        this.palette = new IdListPalette<>(idList);
+        this.bitsInMemory = toBits(idList.size());
+        this.bitsPerAxis = bitsPerAxis;
+        this.size = 1 << bitsPerAxis * 3;
     }
 
-    public static <T> PaletteProvider<T> method_74162(IndexedIterable<T> indexedIterable) {
-        return new PaletteProvider<T>(indexedIterable, 4) {
+    public static <T> PaletteProvider<T> forBlockStates(IndexedIterable<T> idList) {
+        return new PaletteProvider<T>(idList, 4) {
             @Override
-            public class_11895 createDataProvider(int i) {
-                return switch (i) {
-                    case 0 -> PaletteProvider.field_62438;
-                    case 1, 2, 3, 4 -> PaletteProvider.field_62442;
-                    case 5 -> PaletteProvider.field_62443;
-                    case 6 -> PaletteProvider.field_62444;
-                    case 7 -> PaletteProvider.field_62445;
-                    case 8 -> PaletteProvider.field_62446;
-                    default -> new class_11895.class_11896(this.field_62541, i);
+            public PaletteType createType(int bitsInStorage) {
+                return switch (bitsInStorage) {
+                    case 0 -> PaletteProvider.SINGULAR_TYPE;
+                    case 1, 2, 3, 4 -> PaletteProvider.ARRAY_4_TYPE;
+                    case 5 -> PaletteProvider.BI_MAP_5_TYPE;
+                    case 6 -> PaletteProvider.BI_MAP_6_TYPE;
+                    case 7 -> PaletteProvider.BI_MAP_7_TYPE;
+                    case 8 -> PaletteProvider.BI_MAP_8_TYPE;
+                    default -> new PaletteType.Dynamic(this.bitsInMemory, bitsInStorage);
                 };
             }
         };
     }
 
-    public static <T> PaletteProvider<T> method_74165(IndexedIterable<T> indexedIterable) {
-        return new PaletteProvider<T>(indexedIterable, 2) {
+    public static <T> PaletteProvider<T> forBiomes(IndexedIterable<T> idList) {
+        return new PaletteProvider<T>(idList, 2) {
             @Override
-            public class_11895 createDataProvider(int i) {
-                return switch (i) {
-                    case 0 -> PaletteProvider.field_62438;
-                    case 1 -> PaletteProvider.field_62439;
-                    case 2 -> PaletteProvider.field_62440;
-                    case 3 -> PaletteProvider.field_62441;
-                    default -> new class_11895.class_11896(this.field_62541, i);
+            public PaletteType createType(int bitsInStorage) {
+                return switch (bitsInStorage) {
+                    case 0 -> PaletteProvider.SINGULAR_TYPE;
+                    case 1 -> PaletteProvider.ARRAY_1_TYPE;
+                    case 2 -> PaletteProvider.ARRAY_2_TYPE;
+                    case 3 -> PaletteProvider.ARRAY_3_TYPE;
+                    default -> new PaletteType.Dynamic(this.bitsInMemory, bitsInStorage);
                 };
             }
         };
     }
 
-    public int method_74161() {
-        return this.field_62545;
+    public int getSize() {
+        return this.size;
     }
 
     /**
@@ -80,32 +79,32 @@ public abstract class PaletteProvider<T> {
      * @param z the z coordinate
      */
     public int computeIndex(int x, int y, int z) {
-        return (y << this.field_62544 | z) << this.field_62544 | x;
+        return (y << this.bitsPerAxis | z) << this.bitsPerAxis | x;
     }
 
-    public IndexedIterable<T> method_74163() {
-        return this.field_62542;
+    public IndexedIterable<T> getIdList() {
+        return this.idList;
     }
 
-    public IdListPalette<T> method_74166() {
-        return this.field_62543;
+    public IdListPalette<T> getPalette() {
+        return this.palette;
     }
 
     /**
-     * Creates a data provider that is suitable to represent objects with
-     * {@code bits} size in the storage.
+     * Creates a palette type that is suitable to represent objects with
+     * {@code bitsInStorage} size in the storage.
      * 
-     * @return the data provider
+     * @return the palette type
      */
-    protected abstract class_11895 createDataProvider(int i);
+    protected abstract PaletteType createType(int bitsInStorage);
 
-    protected class_11895 method_74164(int i) {
-        int j = method_74167(i);
-        return this.createDataProvider(j);
+    protected PaletteType createTypeFromSize(int size) {
+        int i = toBits(size);
+        return this.createType(i);
     }
 
-    private static int method_74167(int i) {
-        return MathHelper.ceilLog2(i);
+    private static int toBits(int size) {
+        return MathHelper.ceilLog2(size);
     }
 }
 

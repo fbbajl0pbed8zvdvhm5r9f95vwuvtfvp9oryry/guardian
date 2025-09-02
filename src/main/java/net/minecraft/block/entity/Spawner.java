@@ -27,7 +27,7 @@ public interface Spawner {
     static Text getSpawnedEntityText(@Nullable TypedEntityData<BlockEntityType<?>> nbtComponent, String spawnDataKey) {
         return nbtComponent == null
             ? null
-            : nbtComponent.method_72539()
+            : nbtComponent.getNbtWithoutId()
                 .getCompound(spawnDataKey)
                 .flatMap(spawnDataNbt -> spawnDataNbt.getCompound("entity"))
                 .flatMap(entityNbt -> entityNbt.get("id", EntityType.CODEC))

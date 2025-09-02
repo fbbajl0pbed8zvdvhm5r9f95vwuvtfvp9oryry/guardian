@@ -337,7 +337,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         }
 
         public boolean hasNectar() {
-            return this.data.entityData.method_72539().getBoolean("HasNectar", false);
+            return this.data.entityData.getNbtWithoutId().getBoolean("HasNectar", false);
         }
     }
 
@@ -380,7 +380,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         public Entity loadEntity(World world, BlockPos pos) {
             NbtCompound nbtCompound = this.entityData.copyNbtWithoutId();
             BeehiveBlockEntity.IRRELEVANT_BEE_NBT_KEYS.forEach(nbtCompound::remove);
-            Entity entity = EntityType.method_72386(this.entityData.getType(), nbtCompound, world, SpawnReason.LOAD, entityx -> entityx);
+            Entity entity = EntityType.loadEntityWithPassengers(this.entityData.getType(), nbtCompound, world, SpawnReason.LOAD, entityx -> entityx);
             if (entity != null && entity.getType().isIn(EntityTypeTags.BEEHIVE_INHABITORS)) {
                 entity.setNoGravity(true);
                 if (entity instanceof BeeEntity beeEntity) {

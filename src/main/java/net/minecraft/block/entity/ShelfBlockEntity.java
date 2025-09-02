@@ -32,9 +32,9 @@ import org.slf4j.Logger;
 public class ShelfBlockEntity extends BlockEntity implements HeldItemContext, ListInventory {
     public static final int SLOT_COUNT = 3;
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String field_62078 = "align_items_to_bottom";
+    private static final String ALIGN_ITEMS_TO_BOTTOM_KEY = "align_items_to_bottom";
     private final DefaultedList<ItemStack> heldStacks = DefaultedList.ofSize(3, ItemStack.EMPTY);
-    private boolean field_62079;
+    private boolean alignItemsToBottom;
 
     public ShelfBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.SHELF, pos, state);
@@ -45,14 +45,14 @@ public class ShelfBlockEntity extends BlockEntity implements HeldItemContext, Li
         super.readData(view);
         this.heldStacks.clear();
         Inventories.readData(view, this.heldStacks);
-        this.field_62079 = view.getBoolean("align_items_to_bottom", false);
+        this.alignItemsToBottom = view.getBoolean("align_items_to_bottom", false);
     }
 
     @Override
     protected void writeData(WriteView view) {
         super.writeData(view);
         Inventories.writeData(view, this.heldStacks, true);
-        view.putBoolean("align_items_to_bottom", this.field_62079);
+        view.putBoolean("align_items_to_bottom", this.alignItemsToBottom);
     }
 
     public BlockEntityUpdateS2CPacket toUpdatePacket() {
@@ -64,7 +64,7 @@ public class ShelfBlockEntity extends BlockEntity implements HeldItemContext, Li
         try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this.getReporterContext(), LOGGER)) {
             NbtWriteView nbtWriteView = NbtWriteView.create(logging, registries);
             Inventories.writeData(nbtWriteView, this.heldStacks, true);
-            nbtWriteView.putBoolean("align_items_to_bottom", this.field_62079);
+            nbtWriteView.putBoolean("align_items_to_bottom", this.alignItemsToBottom);
             return nbtWriteView.getNbt();
         }
     }
@@ -85,10 +85,10 @@ public class ShelfBlockEntity extends BlockEntity implements HeldItemContext, Li
         return itemStack;
     }
 
-    public void markDirty(RegistryEntry.Reference<GameEvent> reference) {
+    public void markDirty(RegistryEntry.Reference<GameEvent> gameEvent) {
         super.markDirty();
         if (this.world != null) {
-            this.world.emitGameEvent(reference, this.pos, GameEvent.Emitter.of(this.getCachedState()));
+            this.world.emitGameEvent(gameEvent, this.pos, GameEvent.Emitter.of(this.getCachedState()));
             this.getWorld().updateListeners(this.getPos(), this.getCachedState(), this.getCachedState(), Block.NOTIFY_ALL);
         }
     }
@@ -130,8 +130,8 @@ public class ShelfBlockEntity extends BlockEntity implements HeldItemContext, Li
         return this.getCachedState().get(ShelfBlock.FACING).getOpposite().getPositiveHorizontalDegrees();
     }
 
-    public boolean method_73326() {
-        return this.field_62079;
+    public boolean shouldAlignItemsToBottom() {
+        return this.alignItemsToBottom;
     }
 }
 

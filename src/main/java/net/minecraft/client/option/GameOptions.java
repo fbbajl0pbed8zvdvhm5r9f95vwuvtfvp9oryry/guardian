@@ -38,10 +38,10 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11906;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.input.SystemKeycodes;
 import net.minecraft.client.render.ChunkBuilderMode;
 import net.minecraft.client.resource.VideoWarningManager;
 import net.minecraft.client.sound.MusicTracker;
@@ -294,7 +294,7 @@ public class GameOptions {
     private final SimpleOption<Boolean> narratorHotkey = SimpleOption.ofBoolean(
         "options.accessibility.narrator_hotkey",
         SimpleOption.constantTooltip(
-            class_11906.field_62586
+            SystemKeycodes.IS_MAC_OS
                 ? Text.translatable("options.accessibility.narrator_hotkey.mac.tooltip")
                 : Text.translatable("options.accessibility.narrator_hotkey.tooltip")
         ),
@@ -531,42 +531,42 @@ public class GameOptions {
      * A key binding for moving forward.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_W the W key} by default.
      */
-    public final KeyBinding forwardKey = new KeyBinding("key.forward", 87, KeyBinding.class_11900.MOVEMENT);
+    public final KeyBinding forwardKey = new KeyBinding("key.forward", 87, KeyBinding.Category.MOVEMENT);
     /**
      * A key binding for moving left.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_A the A key} by default.
      */
-    public final KeyBinding leftKey = new KeyBinding("key.left", 65, KeyBinding.class_11900.MOVEMENT);
+    public final KeyBinding leftKey = new KeyBinding("key.left", 65, KeyBinding.Category.MOVEMENT);
     /**
      * A key binding for moving backward.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_S the S key} by default.
      */
-    public final KeyBinding backKey = new KeyBinding("key.back", 83, KeyBinding.class_11900.MOVEMENT);
+    public final KeyBinding backKey = new KeyBinding("key.back", 83, KeyBinding.Category.MOVEMENT);
     /**
      * A key binding for moving right.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_D the D key} by default.
      */
-    public final KeyBinding rightKey = new KeyBinding("key.right", 68, KeyBinding.class_11900.MOVEMENT);
+    public final KeyBinding rightKey = new KeyBinding("key.right", 68, KeyBinding.Category.MOVEMENT);
     /**
      * A key binding for jumping.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_SPACE the space key} by default.
      */
-    public final KeyBinding jumpKey = new KeyBinding("key.jump", 32, KeyBinding.class_11900.MOVEMENT);
+    public final KeyBinding jumpKey = new KeyBinding("key.jump", 32, KeyBinding.Category.MOVEMENT);
     /**
      * A key binding for sneaking.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_LEFT_SHIFT the left shift key} by default.
      */
-    public final KeyBinding sneakKey = new StickyKeyBinding("key.sneak", 340, KeyBinding.class_11900.MOVEMENT, this.sneakToggled::getValue);
+    public final KeyBinding sneakKey = new StickyKeyBinding("key.sneak", 340, KeyBinding.Category.MOVEMENT, this.sneakToggled::getValue);
     /**
      * A key binding for sprinting.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_LEFT_CONTROL the left control key} by default.
      */
-    public final KeyBinding sprintKey = new StickyKeyBinding("key.sprint", 341, KeyBinding.class_11900.MOVEMENT, this.sprintToggled::getValue);
+    public final KeyBinding sprintKey = new StickyKeyBinding("key.sprint", 341, KeyBinding.Category.MOVEMENT, this.sprintToggled::getValue);
     /**
      * A key binding for opening {@linkplain net.minecraft.client.gui.screen.ingame.InventoryScreen the inventory screen}.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_E the E key} by default.
      */
-    public final KeyBinding inventoryKey = new KeyBinding("key.inventory", 69, KeyBinding.class_11900.INVENTORY);
+    public final KeyBinding inventoryKey = new KeyBinding("key.inventory", 69, KeyBinding.Category.INVENTORY);
     /**
      * A key binding for swapping the items in the selected slot and the off hand.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_F the F key} by default.
@@ -574,7 +574,7 @@ public class GameOptions {
      * <p>The selected slot is the slot the mouse is over when in a screen.
      * Otherwise, it is the main hand.
      */
-    public final KeyBinding swapHandsKey = new KeyBinding("key.swapOffhand", 70, KeyBinding.class_11900.INVENTORY);
+    public final KeyBinding swapHandsKey = new KeyBinding("key.swapOffhand", 70, KeyBinding.Category.INVENTORY);
     /**
      * A key binding for dropping the item in the selected slot.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_Q the Q key} by default.
@@ -582,77 +582,75 @@ public class GameOptions {
      * <p>The selected slot is the slot the mouse is over when in a screen.
      * Otherwise, it is the main hand.
      */
-    public final KeyBinding dropKey = new KeyBinding("key.drop", 81, KeyBinding.class_11900.INVENTORY);
+    public final KeyBinding dropKey = new KeyBinding("key.drop", 81, KeyBinding.Category.INVENTORY);
     /**
      * A key binding for using an item, such as placing a block.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_RIGHT the right mouse button} by default.
      */
-    public final KeyBinding useKey = new StickyKeyBinding("key.use", InputUtil.Type.MOUSE, 1, KeyBinding.class_11900.GAMEPLAY, this.useToggled::getValue);
+    public final KeyBinding useKey = new StickyKeyBinding("key.use", InputUtil.Type.MOUSE, 1, KeyBinding.Category.GAMEPLAY, this.useToggled::getValue);
     /**
      * A key binding for attacking an entity or breaking a block.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_LEFT the left mouse button} by default.
      */
-    public final KeyBinding attackKey = new StickyKeyBinding(
-        "key.attack", InputUtil.Type.MOUSE, 0, KeyBinding.class_11900.GAMEPLAY, this.attackToggled::getValue
-    );
+    public final KeyBinding attackKey = new StickyKeyBinding("key.attack", InputUtil.Type.MOUSE, 0, KeyBinding.Category.GAMEPLAY, this.attackToggled::getValue);
     /**
      * A key binding for holding an item corresponding to the {@linkplain net.minecraft.entity.Entity#getPickBlockStack() entity}
      * or {@linkplain net.minecraft.block.Block#getPickStack(net.minecraft.world.WorldView,
      * net.minecraft.util.math.BlockPos, net.minecraft.block.BlockState) block} the player is looking at.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_MIDDLE the middle mouse button} by default.
      */
-    public final KeyBinding pickItemKey = new KeyBinding("key.pickItem", InputUtil.Type.MOUSE, 2, KeyBinding.class_11900.GAMEPLAY);
+    public final KeyBinding pickItemKey = new KeyBinding("key.pickItem", InputUtil.Type.MOUSE, 2, KeyBinding.Category.GAMEPLAY);
     /**
      * A key binding for opening {@linkplain net.minecraft.client.gui.screen.ChatScreen the chat screen}.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_T the T key} by default.
      */
-    public final KeyBinding chatKey = new KeyBinding("key.chat", 84, KeyBinding.class_11900.MULTIPLAYER);
+    public final KeyBinding chatKey = new KeyBinding("key.chat", 84, KeyBinding.Category.MULTIPLAYER);
     /**
      * A key binding for displaying {@linkplain net.minecraft.client.gui.hud.PlayerListHud the player list}.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_TAB the tab key} by default.
      */
-    public final KeyBinding playerListKey = new KeyBinding("key.playerlist", 258, KeyBinding.class_11900.MULTIPLAYER);
+    public final KeyBinding playerListKey = new KeyBinding("key.playerlist", 258, KeyBinding.Category.MULTIPLAYER);
     /**
      * A key binding for opening {@linkplain net.minecraft.client.gui.screen.ChatScreen
      * the chat screen} with the {@code /} already typed.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_SLASH the slash key} by default.
      */
-    public final KeyBinding commandKey = new KeyBinding("key.command", 47, KeyBinding.class_11900.MULTIPLAYER);
+    public final KeyBinding commandKey = new KeyBinding("key.command", 47, KeyBinding.Category.MULTIPLAYER);
     /**
      * A key binding for opening {@linkplain net.minecraft.client.gui.screen.multiplayer.SocialInteractionsScreen the social interactions screen}.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_P the P key} by default.
      */
-    public final KeyBinding socialInteractionsKey = new KeyBinding("key.socialInteractions", 80, KeyBinding.class_11900.MULTIPLAYER);
+    public final KeyBinding socialInteractionsKey = new KeyBinding("key.socialInteractions", 80, KeyBinding.Category.MULTIPLAYER);
     /**
      * A key binding for taking a screenshot.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_F2 the F2 key} by default.
      */
-    public final KeyBinding screenshotKey = new KeyBinding("key.screenshot", 291, KeyBinding.class_11900.MISC);
+    public final KeyBinding screenshotKey = new KeyBinding("key.screenshot", 291, KeyBinding.Category.MISC);
     /**
      * A key binding for toggling perspective.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_F5 the F5 key} by default.
      */
-    public final KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 294, KeyBinding.class_11900.MISC);
+    public final KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 294, KeyBinding.Category.MISC);
     /**
      * A key binding for toggling smooth camera.
      * Not bound to any keys by default.
      */
-    public final KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", InputUtil.UNKNOWN_KEY.getCode(), KeyBinding.class_11900.MISC);
+    public final KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", InputUtil.UNKNOWN_KEY.getCode(), KeyBinding.Category.MISC);
     /**
      * A key binding for toggling fullscreen.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_F11 the F11 key} by default.
      */
-    public final KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 300, KeyBinding.class_11900.MISC);
+    public final KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 300, KeyBinding.Category.MISC);
     /**
      * A key binding for opening {@linkplain net.minecraft.client.gui.screen.advancement.AdvancementsScreen the advancements screen}.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_L the L key} by default.
      */
-    public final KeyBinding advancementsKey = new KeyBinding("key.advancements", 76, KeyBinding.class_11900.MISC);
+    public final KeyBinding advancementsKey = new KeyBinding("key.advancements", 76, KeyBinding.Category.MISC);
     /**
      * A key binding for opening the quick actions dialog, if any exist.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_G the G key} by default.
      */
-    public final KeyBinding quickActionsKey = new KeyBinding("key.quickActions", 71, KeyBinding.class_11900.MISC);
+    public final KeyBinding quickActionsKey = new KeyBinding("key.quickActions", 71, KeyBinding.Category.MISC);
     /**
      * Key bindings for selecting hotbar slots.
      * Bound to the corresponding number keys (from {@linkplain
@@ -660,32 +658,36 @@ public class GameOptions {
      * org.lwjgl.glfw.GLFW#GLFW_KEY_9 the 9 key}) by default.
      */
     public final KeyBinding[] hotbarKeys = new KeyBinding[]{
-        new KeyBinding("key.hotbar.1", 49, KeyBinding.class_11900.INVENTORY),
-        new KeyBinding("key.hotbar.2", 50, KeyBinding.class_11900.INVENTORY),
-        new KeyBinding("key.hotbar.3", 51, KeyBinding.class_11900.INVENTORY),
-        new KeyBinding("key.hotbar.4", 52, KeyBinding.class_11900.INVENTORY),
-        new KeyBinding("key.hotbar.5", 53, KeyBinding.class_11900.INVENTORY),
-        new KeyBinding("key.hotbar.6", 54, KeyBinding.class_11900.INVENTORY),
-        new KeyBinding("key.hotbar.7", 55, KeyBinding.class_11900.INVENTORY),
-        new KeyBinding("key.hotbar.8", 56, KeyBinding.class_11900.INVENTORY),
-        new KeyBinding("key.hotbar.9", 57, KeyBinding.class_11900.INVENTORY)
+        new KeyBinding("key.hotbar.1", 49, KeyBinding.Category.INVENTORY),
+        new KeyBinding("key.hotbar.2", 50, KeyBinding.Category.INVENTORY),
+        new KeyBinding("key.hotbar.3", 51, KeyBinding.Category.INVENTORY),
+        new KeyBinding("key.hotbar.4", 52, KeyBinding.Category.INVENTORY),
+        new KeyBinding("key.hotbar.5", 53, KeyBinding.Category.INVENTORY),
+        new KeyBinding("key.hotbar.6", 54, KeyBinding.Category.INVENTORY),
+        new KeyBinding("key.hotbar.7", 55, KeyBinding.Category.INVENTORY),
+        new KeyBinding("key.hotbar.8", 56, KeyBinding.Category.INVENTORY),
+        new KeyBinding("key.hotbar.9", 57, KeyBinding.Category.INVENTORY)
     };
     /**
      * A key binding for saving the hotbar items in {@linkplain net.minecraft.world.GameMode#CREATIVE creative mode}.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_C the C key} by default.
      */
-    public final KeyBinding saveToolbarActivatorKey = new KeyBinding("key.saveToolbarActivator", 67, KeyBinding.class_11900.CREATIVE);
+    public final KeyBinding saveToolbarActivatorKey = new KeyBinding("key.saveToolbarActivator", 67, KeyBinding.Category.CREATIVE);
     /**
      * A key binding for loading the hotbar items in {@linkplain net.minecraft.world.GameMode#CREATIVE creative mode}.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_X the X key} by default.
      */
-    public final KeyBinding loadToolbarActivatorKey = new KeyBinding("key.loadToolbarActivator", 88, KeyBinding.class_11900.CREATIVE);
+    public final KeyBinding loadToolbarActivatorKey = new KeyBinding("key.loadToolbarActivator", 88, KeyBinding.Category.CREATIVE);
     /**
      * A key binding for highlighting players in {@linkplain net.minecraft.world.GameMode#SPECTATOR spectator mode}.
      * Not bound to any keys by default.
      */
-    public final KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", InputUtil.UNKNOWN_KEY.getCode(), KeyBinding.class_11900.SPECTATOR);
-    public final KeyBinding field_62567 = new KeyBinding("key.spectatorHotbar", InputUtil.Type.MOUSE, 2, KeyBinding.class_11900.SPECTATOR);
+    public final KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", InputUtil.UNKNOWN_KEY.getCode(), KeyBinding.Category.SPECTATOR);
+    /**
+     * A key binding for opening the hotbar in {@linkplain net.minecraft.world.GameMode#SPECTATOR spectator mode}.
+     * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_MIDDLE the middle mouse button} by default.
+     */
+    public final KeyBinding spectatorHotbarKey = new KeyBinding("key.spectatorHotbar", InputUtil.Type.MOUSE, 2, KeyBinding.Category.SPECTATOR);
     /**
      * An array of all key bindings.
      * 
@@ -716,7 +718,7 @@ public class GameOptions {
             this.smoothCameraKey,
             this.fullscreenKey,
             this.spectatorOutlinesKey,
-            this.field_62567,
+            this.spectatorHotbarKey,
             this.swapHandsKey,
             this.saveToolbarActivatorKey,
             this.loadToolbarActivatorKey,
@@ -830,7 +832,7 @@ public class GameOptions {
             return i == 100 ? getGenericValueText(optionText, Text.translatable("options.gamma.max")) : getGenericValueText(optionText, i);
         }
     }, SimpleOption.DoubleSliderCallbacks.INSTANCE, 0.5, value -> {});
-    public static final int field_43405 = 0;
+    public static final int GUI_SCALE_AUTO = 0;
     private static final int MAX_SERIALIZABLE_GUI_SCALE = 2147483646;
     private final SimpleOption<Integer> guiScale = new SimpleOption<>(
         "options.guiScale",
@@ -1082,7 +1084,7 @@ public class GameOptions {
         return this.rawMouseInput;
     }
 
-    public SimpleOption<Boolean> method_74034() {
+    public SimpleOption<Boolean> getAllowCursorChanges() {
         return this.allowCursorChanges;
     }
 
@@ -1142,11 +1144,11 @@ public class GameOptions {
         return this.japaneseGlyphVariants;
     }
 
-    public SimpleOption<Boolean> method_72706() {
+    public SimpleOption<Boolean> getInvertMouseX() {
         return this.invertMouseX;
     }
 
-    public SimpleOption<Boolean> getInvertYMouse() {
+    public SimpleOption<Boolean> getInvertMouseY() {
         return this.invertMouseY;
     }
 
@@ -1462,7 +1464,7 @@ public class GameOptions {
 
         for (KeyBinding keyBinding : this.allKeys) {
             String string = keyBinding.getBoundKeyTranslationKey();
-            String string2 = visitor.visitString("key_" + keyBinding.getTranslationKey(), string);
+            String string2 = visitor.visitString("key_" + keyBinding.getId(), string);
             if (!string.equals(string2)) {
                 keyBinding.setBoundKey(InputUtil.fromTranslationKey(string2));
             }

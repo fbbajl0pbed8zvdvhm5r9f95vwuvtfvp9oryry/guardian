@@ -14,7 +14,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
 import javax.annotation.Nullable;
-import net.minecraft.class_11895;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.collection.EmptyPaletteStorage;
 import net.minecraft.util.collection.IndexedIterable;
@@ -50,15 +49,15 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
         this.lockHelper.unlock();
     }
 
-    public static <T> Codec<PalettedContainer<T>> createPalettedContainerCodec(Codec<T> codec, PaletteProvider<T> paletteProvider, T object) {
+    public static <T> Codec<PalettedContainer<T>> createPalettedContainerCodec(Codec<T> entryCodec, PaletteProvider<T> provider, T defaultValue) {
         ReadableContainer.Reader<T, PalettedContainer<T>> reader = PalettedContainer::read;
-        return createCodec(codec, paletteProvider, object, reader);
+        return createCodec(entryCodec, provider, defaultValue, reader);
     }
 
-    public static <T> Codec<ReadableContainer<T>> createReadableContainerCodec(Codec<T> codec, PaletteProvider<T> paletteProvider, T object) {
-        ReadableContainer.Reader<T, ReadableContainer<T>> reader = (paletteProviderx, serialized) -> read(paletteProviderx, serialized)
+    public static <T> Codec<ReadableContainer<T>> createReadableContainerCodec(Codec<T> entryCodec, PaletteProvider<T> provider, T defaultValue) {
+        ReadableContainer.Reader<T, ReadableContainer<T>> reader = (paletteProvider, serialized) -> read(paletteProvider, serialized)
             .map(result -> (ReadableContainer<T>)result);
-        return createCodec(codec, paletteProvider, object, reader);
+        return createCodec(entryCodec, provider, defaultValue, reader);
     }
 
     /**
@@ -67,24 +66,24 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
      * @return the created codec
      */
     private static <T, C extends ReadableContainer<T>> Codec<C> createCodec(
-        Codec<T> codec, PaletteProvider<T> paletteProvider, T object, ReadableContainer.Reader<T, C> reader
+        Codec<T> entryCodec, PaletteProvider<T> provider, T defaultValue, ReadableContainer.Reader<T, C> reader
     ) {
         return RecordCodecBuilder.<ReadableContainer.Serialized>create(
                 instance -> instance.group(
-                        codec.mapResult(Codecs.orElsePartial(object)).listOf().fieldOf("palette").forGetter(ReadableContainer.Serialized::paletteEntries),
+                        entryCodec.mapResult(Codecs.orElsePartial(defaultValue))
+                            .listOf()
+                            .fieldOf("palette")
+                            .forGetter(ReadableContainer.Serialized::paletteEntries),
                         Codec.LONG_STREAM.lenientOptionalFieldOf("data").forGetter(ReadableContainer.Serialized::storage)
                     )
                     .apply(instance, ReadableContainer.Serialized::new)
             )
-            .comapFlatMap(
-                serialized -> reader.read(paletteProvider, (ReadableContainer.Serialized<T>)serialized),
-                readableContainer -> readableContainer.serialize(paletteProvider)
-            );
+            .comapFlatMap(serialized -> reader.read(provider, (ReadableContainer.Serialized<T>)serialized), container -> container.serialize(provider));
     }
 
-    private PalettedContainer(PaletteProvider<T> paletteProvider, class_11895 lvt2, PaletteStorage paletteStorage, Palette<T> palette) {
+    private PalettedContainer(PaletteProvider<T> paletteProvider, PaletteType type, PaletteStorage storage, Palette<T> palette) {
         this.paletteProvider = paletteProvider;
-        this.data = new PalettedContainer.Data<>(lvt2, paletteStorage, palette);
+        this.data = new PalettedContainer.Data<>(type, storage, palette);
     }
 
     private PalettedContainer(PalettedContainer<T> container) {
@@ -92,10 +91,10 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
         this.data = container.data.copy();
     }
 
-    public PalettedContainer(T object, PaletteProvider<T> paletteProvider) {
+    public PalettedContainer(T defaultValue, PaletteProvider<T> paletteProvider) {
         this.paletteProvider = paletteProvider;
         this.data = this.getCompatibleData(null, 0);
-        this.data.palette.index(object, this);
+        this.data.palette.index(defaultValue, this);
     }
 
     /**
@@ -107,16 +106,16 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
      * @param bits the number of bits each entry uses
      */
     private PalettedContainer.Data<T> getCompatibleData(@Nullable PalettedContainer.Data<T> previousData, int bits) {
-        class_11895 lvt3 = this.paletteProvider.createDataProvider(bits);
-        if (previousData != null && lvt3.equals(previousData.configuration())) {
+        PaletteType paletteType = this.paletteProvider.createType(bits);
+        if (previousData != null && paletteType.equals(previousData.configuration())) {
             return previousData;
         }
 
-        PaletteStorage paletteStorage = lvt3.bitsInMemory() == 0
-            ? new EmptyPaletteStorage(this.paletteProvider.method_74161())
-            : new PackedIntegerArray(lvt3.bitsInMemory(), this.paletteProvider.method_74161());
-        Palette<T> palette = lvt3.method_74152(this.paletteProvider, List.of());
-        return new PalettedContainer.Data<>(lvt3, paletteStorage, palette);
+        PaletteStorage paletteStorage = paletteType.bitsInMemory() == 0
+            ? new EmptyPaletteStorage(this.paletteProvider.getSize())
+            : new PackedIntegerArray(paletteType.bitsInMemory(), this.paletteProvider.getSize());
+        Palette<T> palette = paletteType.createPalette(this.paletteProvider, List.of());
+        return new PalettedContainer.Data<>(paletteType, paletteStorage, palette);
     }
 
     @Override
@@ -125,7 +124,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
         PalettedContainer.Data<T> data2 = this.getCompatibleData(data, newBits);
         data2.importFrom(data.palette, data.storage);
         this.data = data2;
-        return data2.palette.index(object, PaletteResizeListener.method_74153());
+        return data2.palette.index(object, PaletteResizeListener.throwing());
     }
 
     public T swap(int x, int y, int z, T value) {
@@ -193,7 +192,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
         try {
             int i = buf.readByte();
             PalettedContainer.Data<T> data = this.getCompatibleData(this.data, i);
-            data.palette.readPacket(buf, this.paletteProvider.method_74163());
+            data.palette.readPacket(buf, this.paletteProvider.getIdList());
             buf.readFixedLengthLongArray(data.storage.getData());
             this.data = data;
         } finally {
@@ -206,26 +205,26 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
         this.lock();
 
         try {
-            this.data.writePacket(buf, this.paletteProvider.method_74163());
+            this.data.writePacket(buf, this.paletteProvider.getIdList());
         } finally {
             this.unlock();
         }
     }
 
     @VisibleForTesting
-    public static <T> DataResult<PalettedContainer<T>> read(PaletteProvider<T> paletteProvider, ReadableContainer.Serialized<T> serialized) {
+    public static <T> DataResult<PalettedContainer<T>> read(PaletteProvider<T> provider, ReadableContainer.Serialized<T> serialized) {
         List<T> list = serialized.paletteEntries();
-        int i = paletteProvider.method_74161();
-        class_11895 lvt4 = paletteProvider.method_74164(list.size());
-        int j = lvt4.bitsInStorage();
+        int i = provider.getSize();
+        PaletteType paletteType = provider.createTypeFromSize(list.size());
+        int j = paletteType.bitsInStorage();
         if (serialized.bitsPerEntry() != -1 && j != serialized.bitsPerEntry()) {
             return DataResult.error(() -> "Invalid bit count, calculated " + j + ", but container declared " + serialized.bitsPerEntry());
         }
 
         PaletteStorage paletteStorage;
         Palette<T> palette;
-        if (lvt4.bitsInMemory() == 0) {
-            palette = lvt4.method_74152(paletteProvider, list);
+        if (paletteType.bitsInMemory() == 0) {
+            palette = paletteType.createPalette(provider, list);
             paletteStorage = new EmptyPaletteStorage(i);
         } else {
             Optional<LongStream> optional = serialized.storage();
@@ -236,37 +235,37 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
             long[] ls = optional.get().toArray();
 
             try {
-                if (!lvt4.method_74151() && lvt4.bitsInMemory() == j) {
-                    palette = lvt4.method_74152(paletteProvider, list);
-                    paletteStorage = new PackedIntegerArray(lvt4.bitsInMemory(), i, ls);
+                if (!paletteType.shouldRepack() && paletteType.bitsInMemory() == j) {
+                    palette = paletteType.createPalette(provider, list);
+                    paletteStorage = new PackedIntegerArray(paletteType.bitsInMemory(), i, ls);
                 } else {
                     Palette<T> palette2 = new BiMapPalette<>(j, list);
                     PackedIntegerArray packedIntegerArray = new PackedIntegerArray(j, i, ls);
-                    Palette<T> palette3 = lvt4.method_74152(paletteProvider, list);
-                    int[] is = method_74156(packedIntegerArray, palette2, palette3);
+                    Palette<T> palette3 = paletteType.createPalette(provider, list);
+                    int[] is = repack(packedIntegerArray, palette2, palette3);
                     palette = palette3;
-                    paletteStorage = new PackedIntegerArray(lvt4.bitsInMemory(), i, is);
+                    paletteStorage = new PackedIntegerArray(paletteType.bitsInMemory(), i, is);
                 }
             } catch (PackedIntegerArray.InvalidLengthException invalidLengthException) {
                 return DataResult.error(() -> "Failed to read PalettedContainer: " + invalidLengthException.getMessage());
             }
         }
 
-        return DataResult.success(new PalettedContainer<>(paletteProvider, lvt4, paletteStorage, palette));
+        return DataResult.success(new PalettedContainer<>(provider, paletteType, paletteStorage, palette));
     }
 
     @Override
-    public ReadableContainer.Serialized<T> serialize(PaletteProvider<T> paletteProvider) {
+    public ReadableContainer.Serialized<T> serialize(PaletteProvider<T> provider) {
         this.lock();
 
         try {
             PaletteStorage paletteStorage = this.data.storage;
             Palette<T> palette = this.data.palette;
             BiMapPalette<T> biMapPalette = new BiMapPalette<>(paletteStorage.getElementBits());
-            int i = paletteProvider.method_74161();
-            int[] is = method_74156(paletteStorage, palette, biMapPalette);
-            class_11895 lvt7 = paletteProvider.method_74164(biMapPalette.getSize());
-            int j = lvt7.bitsInStorage();
+            int i = provider.getSize();
+            int[] is = repack(paletteStorage, palette, biMapPalette);
+            PaletteType paletteType = provider.createTypeFromSize(biMapPalette.getSize());
+            int j = paletteType.bitsInStorage();
             Optional<LongStream> optional;
             if (j != 0) {
                 PackedIntegerArray packedIntegerArray = new PackedIntegerArray(j, i, is);
@@ -281,10 +280,10 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
         }
     }
 
-    private static <T> int[] method_74156(PaletteStorage paletteStorage, Palette<T> palette, Palette<T> palette2) {
-        int[] is = new int[paletteStorage.getSize()];
-        paletteStorage.writePaletteIndices(is);
-        PaletteResizeListener<T> paletteResizeListener = PaletteResizeListener.method_74153();
+    private static <T> int[] repack(PaletteStorage storage, Palette<T> oldPalette, Palette<T> newPalette) {
+        int[] is = new int[storage.getSize()];
+        storage.writePaletteIndices(is);
+        PaletteResizeListener<T> paletteResizeListener = PaletteResizeListener.throwing();
         int i = -1;
         int j = -1;
 
@@ -292,7 +291,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
             int l = is[k];
             if (l != i) {
                 i = l;
-                j = palette2.index(palette.get(l), paletteResizeListener);
+                j = newPalette.index(oldPalette.get(l), paletteResizeListener);
             }
 
             is[k] = j;
@@ -303,11 +302,11 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
 
     @Override
     public int getPacketSize() {
-        return this.data.getPacketSize(this.paletteProvider.method_74163());
+        return this.data.getPacketSize(this.paletteProvider.getIdList());
     }
 
     @Override
-    public int method_74157() {
+    public int getElementBits() {
         return this.data.storage().getElementBits();
     }
 
@@ -353,13 +352,13 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
     /**
      * Runtime representation of data in a paletted container.
      */
-    record Data<T>(class_11895 configuration, PaletteStorage storage, Palette<T> palette) {
+    record Data<T>(PaletteType configuration, PaletteStorage storage, Palette<T> palette) {
         /**
          * Imports the data from the other {@code storage} with the other
          * {@code palette}.
          */
         public void importFrom(Palette<T> palette, PaletteStorage storage) {
-            PaletteResizeListener<T> paletteResizeListener = PaletteResizeListener.method_74153();
+            PaletteResizeListener<T> paletteResizeListener = PaletteResizeListener.throwing();
 
             for (int i = 0; i < storage.getSize(); i++) {
                 T object = palette.get(storage.get(i));
@@ -372,13 +371,13 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
          * 
          * @see #writePacket(PacketByteBuf)
          */
-        public int getPacketSize(IndexedIterable<T> indexedIterable) {
-            return 1 + this.palette.getPacketSize(indexedIterable) + this.storage.getData().length * 8;
+        public int getPacketSize(IndexedIterable<T> idList) {
+            return 1 + this.palette.getPacketSize(idList) + this.storage.getData().length * 8;
         }
 
-        public void writePacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
+        public void writePacket(PacketByteBuf buf, IndexedIterable<T> idList) {
             buf.writeByte(this.storage.getElementBits());
-            this.palette.writePacket(buf, indexedIterable);
+            this.palette.writePacket(buf, idList);
             buf.writeFixedLengthLongArray(this.storage.getData());
         }
 

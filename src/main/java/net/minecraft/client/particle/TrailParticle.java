@@ -19,16 +19,16 @@ public class TrailParticle extends BillboardParticle {
         color = ColorHelper.scaleRgb(
             color, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F, 0.875F + this.random.nextFloat() * 0.25F
         );
-        this.field_62633 = ColorHelper.getRed(color) / 255.0F;
-        this.field_62634 = ColorHelper.getGreen(color) / 255.0F;
-        this.field_62635 = ColorHelper.getBlue(color) / 255.0F;
+        this.red = ColorHelper.getRed(color) / 255.0F;
+        this.green = ColorHelper.getGreen(color) / 255.0F;
+        this.blue = ColorHelper.getBlue(color) / 255.0F;
         this.scale = 0.26F;
         this.target = target;
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override

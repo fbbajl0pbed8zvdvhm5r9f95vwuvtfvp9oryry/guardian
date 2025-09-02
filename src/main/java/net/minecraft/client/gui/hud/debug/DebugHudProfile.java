@@ -52,7 +52,7 @@ public class DebugHudProfile {
             String string = FileUtils.readFileToString(this.file);
             Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, StrictJsonParser.parse(string));
             DataResult<DebugHudProfile.Serialization> dataResult = DebugHudProfile.Serialization.CODEC.parse(dynamic);
-            DebugHudProfile.Serialization serialization = dataResult.getOrThrow(stringx -> new IOException("Could not parse debug profile JSON: " + stringx));
+            DebugHudProfile.Serialization serialization = dataResult.getOrThrow(error -> new IOException("Could not parse debug profile JSON: " + error));
             if (serialization.profile().isPresent()) {
                 this.setProfileType(serialization.profile().get());
             } else {

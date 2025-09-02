@@ -10,7 +10,7 @@ public abstract class Overlay implements Drawable {
         return true;
     }
 
-    public void method_74217() {
+    public void tick() {
     }
 }
 

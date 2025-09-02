@@ -12,12 +12,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.realms.SizeUnit;
 import net.minecraft.client.realms.dto.RealmsSettingDto;
 import net.minecraft.client.realms.dto.RealmsSlot;
@@ -29,6 +29,7 @@ import net.minecraft.client.realms.task.WorldCreationTask;
 import net.minecraft.client.realms.util.RealmsUploader;
 import net.minecraft.client.realms.util.UploadProgress;
 import net.minecraft.client.realms.util.UploadProgressTracker;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
@@ -133,8 +134,8 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (record.key() == 256) {
+    public boolean keyPressed(KeyInput input) {
+        if (input.key() == InputUtil.GLFW_KEY_ESCAPE) {
             if (this.showDots) {
                 this.onCancel();
             } else {
@@ -143,7 +144,7 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
 
             return true;
         } else {
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
     }
 

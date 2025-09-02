@@ -47,7 +47,7 @@ public class WitherSkullEntityRenderer extends EntityRenderer<WitherSkullEntity,
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
         orderedRenderCommandQueue.submitModel(
             this.model,
-            witherSkullEntityRenderState.field_61825,
+            witherSkullEntityRenderState.skullState,
             matrixStack,
             this.model.getLayer(this.getTexture(witherSkullEntityRenderState)),
             witherSkullEntityRenderState.light,
@@ -70,9 +70,9 @@ public class WitherSkullEntityRenderer extends EntityRenderer<WitherSkullEntity,
     public void updateRenderState(WitherSkullEntity witherSkullEntity, WitherSkullEntityRenderState witherSkullEntityRenderState, float f) {
         super.updateRenderState(witherSkullEntity, witherSkullEntityRenderState, f);
         witherSkullEntityRenderState.charged = witherSkullEntity.isCharged();
-        witherSkullEntityRenderState.field_61825.field_61681 = 0.0F;
-        witherSkullEntityRenderState.field_61825.field_61682 = witherSkullEntity.getLerpedYaw(f);
-        witherSkullEntityRenderState.field_61825.field_61683 = witherSkullEntity.getLerpedPitch(f);
+        witherSkullEntityRenderState.skullState.poweredTicks = 0.0F;
+        witherSkullEntityRenderState.skullState.yaw = witherSkullEntity.getLerpedYaw(f);
+        witherSkullEntityRenderState.skullState.pitch = witherSkullEntity.getLerpedPitch(f);
     }
 }
 

@@ -5,11 +5,11 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11958;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.entity.CampfireBlockEntity;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.block.entity.state.CampfireBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.ItemRenderState;
@@ -20,43 +20,45 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class CampfireBlockEntityRenderer implements BlockEntityRenderer<CampfireBlockEntity, class_11958> {
+public class CampfireBlockEntityRenderer implements BlockEntityRenderer<CampfireBlockEntity, CampfireBlockEntityRenderState> {
     private static final float SCALE = 0.375F;
-    private final ItemModelManager field_62252;
+    private final ItemModelManager itemModelManager;
 
     public CampfireBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.field_62252 = ctx.itemModelManager();
+        this.itemModelManager = ctx.itemModelManager();
     }
 
-    public class_11958 method_74335() {
-        return new class_11958();
+    public CampfireBlockEntityRenderState createRenderState() {
+        return new CampfireBlockEntityRenderState();
     }
 
-    public void method_74331(
+    public void updateRenderState(
         CampfireBlockEntity campfireBlockEntity,
-        class_11958 lvt2,
+        CampfireBlockEntityRenderState campfireBlockEntityRenderState,
         float f,
         Vec3d vec3d,
         @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        BlockEntityRenderer.super.method_74331(campfireBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
-        lvt2.field_62692 = campfireBlockEntity.getCachedState().get(CampfireBlock.FACING);
+        BlockEntityRenderer.super.updateRenderState(campfireBlockEntity, campfireBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
+        campfireBlockEntityRenderState.facing = campfireBlockEntity.getCachedState().get(CampfireBlock.FACING);
         int i = (int)campfireBlockEntity.getPos().asLong();
-        lvt2.field_62691 = new ArrayList<>();
+        campfireBlockEntityRenderState.cookedItemStates = new ArrayList<>();
 
         for (int j = 0; j < campfireBlockEntity.getItemsBeingCooked().size(); j++) {
             ItemRenderState itemRenderState = new ItemRenderState();
-            this.field_62252
+            this.itemModelManager
                 .clearAndUpdate(
                     itemRenderState, campfireBlockEntity.getItemsBeingCooked().get(j), ItemDisplayContext.FIXED, campfireBlockEntity.getWorld(), null, i + j
                 );
-            lvt2.field_62691.add(itemRenderState);
+            campfireBlockEntityRenderState.cookedItemStates.add(itemRenderState);
         }
     }
 
-    public void render(class_11958 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        Direction direction = lvt1.field_62692;
-        List<ItemRenderState> list = lvt1.field_62691;
+    public void render(
+        CampfireBlockEntityRenderState campfireBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+    ) {
+        Direction direction = campfireBlockEntityRenderState.facing;
+        List<ItemRenderState> list = campfireBlockEntityRenderState.cookedItemStates;
 
         for (int i = 0; i < list.size(); i++) {
             ItemRenderState itemRenderState = list.get(i);
@@ -69,7 +71,7 @@ public class CampfireBlockEntityRenderer implements BlockEntityRenderer<Campfire
                 matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
                 matrixStack.translate(-0.3125F, -0.3125F, 0.0F);
                 matrixStack.scale(0.375F, 0.375F, 0.375F);
-                itemRenderState.render(matrixStack, orderedRenderCommandQueue, lvt1.field_62676, OverlayTexture.DEFAULT_UV, 0);
+                itemRenderState.render(matrixStack, orderedRenderCommandQueue, campfireBlockEntityRenderState.lightmapCoordinates, OverlayTexture.DEFAULT_UV, 0);
                 matrixStack.pop();
             }
         }

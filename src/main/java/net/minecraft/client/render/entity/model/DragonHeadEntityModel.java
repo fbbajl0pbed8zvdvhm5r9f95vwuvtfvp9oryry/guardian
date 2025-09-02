@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5598$class_11652;
 import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.model.ModelPartBuilder;
@@ -65,11 +64,11 @@ public class DragonHeadEntityModel extends SkullBlockEntityModel {
         return TexturedModelData.of(modelData, 256, 256);
     }
 
-    public void setAngles(class_5598$class_11652 lvt1) {
-        super.setAngles(lvt1);
-        this.jaw.pitch = (float)(Math.sin(lvt1.field_61681 * (float) Math.PI * 0.2F) + 1.0) * 0.2F;
-        this.head.yaw = lvt1.field_61682 * (float) (Math.PI / 180.0);
-        this.head.pitch = lvt1.field_61683 * (float) (Math.PI / 180.0);
+    public void setAngles(SkullBlockEntityModel.SkullModelState skullModelState) {
+        super.setAngles(skullModelState);
+        this.jaw.pitch = (float)(Math.sin(skullModelState.poweredTicks * (float) Math.PI * 0.2F) + 1.0) * 0.2F;
+        this.head.yaw = skullModelState.yaw * (float) (Math.PI / 180.0);
+        this.head.pitch = skullModelState.pitch * (float) (Math.PI / 180.0);
     }
 }
 

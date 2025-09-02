@@ -12,13 +12,12 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11905;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.client.gui.navigation.NavigationAxis;
 import net.minecraft.client.gui.navigation.NavigationDirection;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import org.joml.Vector2i;
 
 /**
@@ -43,16 +42,16 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean mouseClicked(class_11909 record, boolean bl) {
-        Optional<Element> optional = this.hoveredElement(record.x(), record.y());
+    default boolean mouseClicked(Click click, boolean doubled) {
+        Optional<Element> optional = this.hoveredElement(click.x(), click.y());
         if (optional.isEmpty()) {
             return false;
         }
 
         Element element = optional.get();
-        if (element.mouseClicked(record, bl) && element.method_72784()) {
+        if (element.mouseClicked(click, doubled) && element.isClickable()) {
             this.setFocused(element);
-            if (record.method_74245() == 0) {
+            if (click.button() == 0) {
                 this.setDragging(true);
             }
         }
@@ -61,11 +60,11 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean mouseReleased(class_11909 record) {
-        if (record.method_74245() == 0 && this.isDragging()) {
+    default boolean mouseReleased(Click click) {
+        if (click.button() == 0 && this.isDragging()) {
             this.setDragging(false);
             if (this.getFocused() != null) {
-                return this.getFocused().mouseReleased(record);
+                return this.getFocused().mouseReleased(click);
             }
         }
 
@@ -73,8 +72,8 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean mouseDragged(class_11909 record, double d, double e) {
-        return this.getFocused() != null && this.isDragging() && record.method_74245() == 0 ? this.getFocused().mouseDragged(record, d, e) : false;
+    default boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        return this.getFocused() != null && this.isDragging() && click.button() == 0 ? this.getFocused().mouseDragged(click, offsetX, offsetY) : false;
     }
 
     boolean isDragging();
@@ -87,18 +86,18 @@ public interface ParentElement extends Element {
     }
 
     @Override
-    default boolean keyPressed(class_11908 record) {
-        return this.getFocused() != null && this.getFocused().keyPressed(record);
+    default boolean keyPressed(KeyInput input) {
+        return this.getFocused() != null && this.getFocused().keyPressed(input);
     }
 
     @Override
-    default boolean keyReleased(class_11908 record) {
-        return this.getFocused() != null && this.getFocused().keyReleased(record);
+    default boolean keyReleased(KeyInput input) {
+        return this.getFocused() != null && this.getFocused().keyReleased(input);
     }
 
     @Override
-    default boolean charTyped(class_11905 record) {
-        return this.getFocused() != null && this.getFocused().charTyped(record);
+    default boolean charTyped(CharInput input) {
+        return this.getFocused() != null && this.getFocused().charTyped(input);
     }
 
     @Nullable

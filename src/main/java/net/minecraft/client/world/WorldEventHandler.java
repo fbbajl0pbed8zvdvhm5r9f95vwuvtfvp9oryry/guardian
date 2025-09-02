@@ -5,8 +5,6 @@ import java.util.Map;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11978;
-import net.minecraft.class_11979;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BrushableBlock;
@@ -26,6 +24,8 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.BoneMealItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.particle.DragonBreathParticleEffect;
+import net.minecraft.particle.EffectParticleEffect;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
@@ -434,7 +434,7 @@ public class WorldEventHandler {
                 float h = (data >> 16 & 0xFF) / 255.0F;
                 float k = (data >> 8 & 0xFF) / 255.0F;
                 float l = (data >> 0 & 0xFF) / 255.0F;
-                ParticleType<class_11979> particleType = eventId == WorldEvents.INSTANT_SPLASH_POTION_SPLASHED
+                ParticleType<EffectParticleEffect> particleType = eventId == WorldEvents.INSTANT_SPLASH_POTION_SPLASHED
                     ? ParticleTypes.INSTANT_EFFECT
                     : ParticleTypes.EFFECT;
 
@@ -445,9 +445,9 @@ public class WorldEventHandler {
                     double q = 0.01 + random.nextDouble() * 0.5;
                     double r = Math.sin(o) * n;
                     float s = 0.75F + random.nextFloat() * 0.25F;
-                    class_11979 particleEffect = class_11979.method_74418(particleType, h * s, k * s, l * s, (float)n);
+                    EffectParticleEffect effectParticleEffect = EffectParticleEffect.of(particleType, h * s, k * s, l * s, (float)n);
                     this.worldRenderer
-                        .addParticle(particleEffect, particleType.shouldAlwaysSpawn(), vec3d.x + p * 0.1, vec3d.y + 0.3, vec3d.z + r * 0.1, p, q, r);
+                        .addParticle(effectParticleEffect, particleType.shouldAlwaysSpawn(), vec3d.x + p * 0.1, vec3d.y + 0.3, vec3d.z + r * 0.1, p, q, r);
                 }
 
                 this.world
@@ -498,7 +498,7 @@ public class WorldEventHandler {
                     double fc = MathHelper.sin(cc) * bc;
                     this.worldRenderer
                         .addParticle(
-                            class_11978.method_74410(ParticleTypes.DRAGON_BREATH, bc),
+                            DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, bc),
                             false,
                             pos.getX() + dc * 0.1,
                             pos.getY() + 0.3,

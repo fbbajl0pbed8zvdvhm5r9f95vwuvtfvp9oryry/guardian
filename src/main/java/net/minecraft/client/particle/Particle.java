@@ -52,26 +52,26 @@ public abstract class Particle {
     protected float velocityMultiplier = 0.98F;
     protected boolean ascending = false;
 
-    protected Particle(ClientWorld clientWorld, double d, double e, double f) {
-        this.world = clientWorld;
+    protected Particle(ClientWorld world, double x, double y, double z) {
+        this.world = world;
         this.setBoundingBoxSpacing(0.2F, 0.2F);
-        this.setPos(d, e, f);
-        this.lastX = d;
-        this.lastY = e;
-        this.lastZ = f;
+        this.setPos(x, y, z);
+        this.lastX = x;
+        this.lastY = y;
+        this.lastZ = z;
         this.maxAge = (int)(4.0F / (this.random.nextFloat() * 0.9F + 0.1F));
     }
 
-    public Particle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i) {
-        this(clientWorld, d, e, f);
-        this.velocityX = g + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityY = h + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityZ = i + (Math.random() * 2.0 - 1.0) * 0.4F;
-        double j = (Math.random() + Math.random() + 1.0) * 0.15F;
-        double k = Math.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-        this.velocityX = this.velocityX / k * j * 0.4F;
-        this.velocityY = this.velocityY / k * j * 0.4F + 0.1F;
-        this.velocityZ = this.velocityZ / k * j * 0.4F;
+    public Particle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
+        this(world, x, y, z);
+        this.velocityX = velocityX + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityY = velocityY + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityZ = velocityZ + (Math.random() * 2.0 - 1.0) * 0.4F;
+        double d = (Math.random() + Math.random() + 1.0) * 0.15F;
+        double e = Math.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+        this.velocityX = this.velocityX / e * d * 0.4F;
+        this.velocityY = this.velocityY / e * d * 0.4F + 0.1F;
+        this.velocityZ = this.velocityZ / e * d * 0.4F;
     }
 
     /**
@@ -155,7 +155,7 @@ public abstract class Particle {
         }
     }
 
-    public abstract ParticleTextureSheet method_74274();
+    public abstract ParticleTextureSheet textureSheet();
 
     @Override
     public String toString() {

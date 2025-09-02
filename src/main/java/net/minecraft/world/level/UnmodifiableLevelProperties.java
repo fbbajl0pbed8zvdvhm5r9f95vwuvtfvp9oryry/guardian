@@ -143,7 +143,7 @@ public class UnmodifiableLevelProperties implements ServerWorldProperties {
     }
 
     @Override
-    public void setWorldBorder(Optional<WorldBorder.Properties> optional) {
+    public void setWorldBorder(Optional<WorldBorder.Properties> worldBorder) {
     }
 
     @Override

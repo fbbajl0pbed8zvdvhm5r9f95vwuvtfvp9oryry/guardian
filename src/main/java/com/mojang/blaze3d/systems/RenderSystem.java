@@ -128,12 +128,12 @@ public class RenderSystem {
         return pollingEvents.get() && Util.getMeasuringTimeMs() - pollEventsWaitStart.get() > 200L;
     }
 
-    public static void flipFrame(Window window, @Nullable TracyFrameCapturer tracyFrameCapturer) {
+    public static void flipFrame(Window window, @Nullable TracyFrameCapturer capturer) {
         pollEvents();
         Tessellator.getInstance().clear();
         GLFW.glfwSwapBuffers(window.getHandle());
-        if (tracyFrameCapturer != null) {
-            tracyFrameCapturer.markFrame();
+        if (capturer != null) {
+            capturer.markFrame();
         }
 
         dynamicUniforms.clear();

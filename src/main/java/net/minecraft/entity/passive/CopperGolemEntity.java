@@ -243,7 +243,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
                 world.playSoundFromEntity(null, this, SoundEvents.ITEM_AXE_SCRAPE, this.getSoundCategory(), 1.0F, 1.0F);
                 world.syncWorldEvent(this, WorldEvents.WAX_REMOVED, this.getBlockPos(), 0);
                 this.nextOxidationAge = -1L;
-                itemStack.damage(1, player, hand.method_73186());
+                itemStack.damage(1, player, hand.getEquipmentSlot());
                 return ActionResult.SUCCESS_SERVER;
             }
 
@@ -254,7 +254,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
                     world.syncWorldEvent(this, WorldEvents.BLOCK_SCRAPED, this.getBlockPos(), 0);
                     this.nextOxidationAge = -1L;
                     this.dataTracker.set(OXIDATION_LEVEL, oxidationLevel.getDecreased(), true);
-                    itemStack.damage(1, player, hand.method_73186());
+                    itemStack.damage(1, player, hand.getEquipmentSlot());
                     return ActionResult.SUCCESS_SERVER;
                 }
             }

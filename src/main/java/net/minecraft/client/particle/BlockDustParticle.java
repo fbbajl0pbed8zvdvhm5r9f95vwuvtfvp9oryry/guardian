@@ -28,14 +28,14 @@ public class BlockDustParticle extends BillboardParticle {
         super(world, x, y, z, velocityX, velocityY, velocityZ, MinecraftClient.getInstance().getBlockRenderManager().getModels().getModelParticleSprite(state));
         this.blockPos = blockPos;
         this.gravityStrength = 1.0F;
-        this.field_62633 = 0.6F;
-        this.field_62634 = 0.6F;
-        this.field_62635 = 0.6F;
+        this.red = 0.6F;
+        this.green = 0.6F;
+        this.blue = 0.6F;
         if (!state.isOf(Blocks.GRASS_BLOCK)) {
             int i = MinecraftClient.getInstance().getBlockColors().getColor(state, world, blockPos, 0);
-            this.field_62633 *= (i >> 16 & 0xFF) / 255.0F;
-            this.field_62634 *= (i >> 8 & 0xFF) / 255.0F;
-            this.field_62635 *= (i & 0xFF) / 255.0F;
+            this.red *= (i >> 16 & 0xFF) / 255.0F;
+            this.green *= (i >> 8 & 0xFF) / 255.0F;
+            this.blue *= (i & 0xFF) / 255.0F;
         }
 
         this.scale /= 2.0F;
@@ -44,28 +44,28 @@ public class BlockDustParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TERRAIN;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TERRAIN;
     }
 
     @Override
     protected float getMinU() {
-        return this.field_62632.getFrameU((this.sampleU + 1.0F) / 4.0F);
+        return this.sprite.getFrameU((this.sampleU + 1.0F) / 4.0F);
     }
 
     @Override
     protected float getMaxU() {
-        return this.field_62632.getFrameU(this.sampleU / 4.0F);
+        return this.sprite.getFrameU(this.sampleU / 4.0F);
     }
 
     @Override
     protected float getMinV() {
-        return this.field_62632.getFrameV(this.sampleV / 4.0F);
+        return this.sprite.getFrameV(this.sampleV / 4.0F);
     }
 
     @Override
     protected float getMaxV() {
-        return this.field_62632.getFrameV((this.sampleV + 1.0F) / 4.0F);
+        return this.sprite.getFrameV((this.sampleV + 1.0F) / 4.0F);
     }
 
     @Override

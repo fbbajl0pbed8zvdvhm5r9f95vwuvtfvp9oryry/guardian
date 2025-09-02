@@ -219,17 +219,17 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     public static class WarningScreen extends ConfirmScreen {
         private final MutableObject<Screen> dialogScreen;
 
-        public static Screen create(MinecraftClient client, Screen screen) {
-            return new DialogScreen.WarningScreen(client, new MutableObject<>(screen));
+        public static Screen create(MinecraftClient client, Screen dialogScreen) {
+            return new DialogScreen.WarningScreen(client, new MutableObject<>(dialogScreen));
         }
 
-        private WarningScreen(MinecraftClient client, MutableObject<Screen> mutableObject) {
+        private WarningScreen(MinecraftClient client, MutableObject<Screen> dialogScreen) {
             super(
-                bl -> {
-                    if (bl) {
+                accepted -> {
+                    if (accepted) {
                         client.disconnect(DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
                     } else {
-                        client.setScreen(mutableObject.getValue());
+                        client.setScreen(dialogScreen.getValue());
                     }
                 },
                 Text.translatable("menu.custom_screen_info.title"),
@@ -237,7 +237,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
                 ScreenTexts.returnToMenuOrDisconnect(client.isInSingleplayer()),
                 ScreenTexts.BACK
             );
-            this.dialogScreen = mutableObject;
+            this.dialogScreen = dialogScreen;
         }
 
         @Nullable

@@ -8,20 +8,20 @@ import net.minecraft.client.util.InputUtil;
 @Environment(EnvType.CLIENT)
 public class StickyKeyBinding extends KeyBinding {
     private final BooleanSupplier toggleGetter;
-    private boolean field_62108;
+    private boolean resetOnScreenClose;
 
-    public StickyKeyBinding(String id, int code, KeyBinding.class_11900 enum_, BooleanSupplier toggleGetter) {
-        this(id, InputUtil.Type.KEYSYM, code, enum_, toggleGetter);
+    public StickyKeyBinding(String id, int code, KeyBinding.Category category, BooleanSupplier toggleGetter) {
+        this(id, InputUtil.Type.KEYSYM, code, category, toggleGetter);
     }
 
-    public StickyKeyBinding(String string, InputUtil.Type type, int i, KeyBinding.class_11900 enum_, BooleanSupplier booleanSupplier) {
-        super(string, type, i, enum_);
-        this.toggleGetter = booleanSupplier;
+    public StickyKeyBinding(String id, InputUtil.Type type, int code, KeyBinding.Category category, BooleanSupplier toggleGetter) {
+        super(id, type, code, category);
+        this.toggleGetter = toggleGetter;
     }
 
     @Override
-    protected boolean method_72701() {
-        return super.method_72701() && !this.toggleGetter.getAsBoolean();
+    protected boolean shouldSetOnGameFocus() {
+        return super.shouldSetOnGameFocus() && !this.toggleGetter.getAsBoolean();
     }
 
     @Override
@@ -37,16 +37,16 @@ public class StickyKeyBinding extends KeyBinding {
 
     @Override
     protected void reset() {
-        if (this.toggleGetter.getAsBoolean() && this.isPressed() || this.field_62108) {
-            this.field_62108 = true;
+        if (this.toggleGetter.getAsBoolean() && this.isPressed() || this.resetOnScreenClose) {
+            this.resetOnScreenClose = true;
         }
 
         this.untoggle();
     }
 
-    public boolean method_73364() {
-        boolean bl = this.toggleGetter.getAsBoolean() && this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.field_62108;
-        this.field_62108 = false;
+    public boolean shouldRestoreOnScreenClose() {
+        boolean bl = this.toggleGetter.getAsBoolean() && this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.resetOnScreenClose;
+        this.resetOnScreenClose = false;
         return bl;
     }
 

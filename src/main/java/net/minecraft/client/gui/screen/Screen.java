@@ -13,7 +13,6 @@ import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
@@ -32,6 +31,7 @@ import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.screen.narration.ScreenNarrator;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.NarratorMode;
 import net.minecraft.item.Item;
@@ -116,18 +116,18 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (record.method_74231() && this.shouldCloseOnEsc()) {
+    public boolean keyPressed(KeyInput input) {
+        if (input.isEscape() && this.shouldCloseOnEsc()) {
             this.close();
             return true;
         }
 
-        if (super.keyPressed(record)) {
+        if (super.keyPressed(input)) {
             return true;
         }
 
-        GuiNavigation guiNavigation = switch (record.key()) {
-            case 258 -> this.getTabNavigation(!record.method_74239());
+        GuiNavigation guiNavigation = switch (input.key()) {
+            case 258 -> this.getTabNavigation(!input.hasShift());
             default -> null;
             case 262 -> this.getArrowNavigation(NavigationDirection.RIGHT);
             case 263 -> this.getArrowNavigation(NavigationDirection.LEFT);
@@ -259,7 +259,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
     public boolean handleTextClick(Style style) {
         ClickEvent clickEvent = style.getClickEvent();
-        if (this.client.method_74187()) {
+        if (this.client.isShiftPressed()) {
             if (style.getInsertion() != null) {
                 this.insertText(style.getInsertion(), false);
             }
@@ -365,7 +365,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.screenInitialized = true;
         this.narrateScreenIfNarrationEnabled(false);
         if (client.getNavigationType().isKeyboard()) {
-            this.method_72802(Long.MAX_VALUE);
+            this.setElementNarrationStartTime(Long.MAX_VALUE);
         } else {
             this.setElementNarrationDelay(SCREEN_INIT_NARRATION_DELAY);
         }
@@ -496,13 +496,15 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         crashReportSection.add("Screen name", () -> this.getClass().getCanonicalName());
     }
 
-    protected boolean isValidCharacterForName(String name, int i, int cursorPos) {
-        int j = name.indexOf(58);
-        int k = name.indexOf(47);
-        if (i == 58) {
-            return (k == -1 || cursorPos <= k) && j == -1;
+    protected boolean isValidCharacterForName(String name, int codepoint, int cursorPos) {
+        int i = name.indexOf(58);
+        int j = name.indexOf(47);
+        if (codepoint == 58) {
+            return (j == -1 || cursorPos <= j) && i == -1;
         } else {
-            return i == 47 ? cursorPos > j : i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 46;
+            return codepoint == 47
+                ? cursorPos > i
+                : codepoint == 95 || codepoint == 45 || codepoint >= 97 && codepoint <= 122 || codepoint >= 48 && codepoint <= 57 || codepoint == 46;
         }
     }
 
@@ -522,11 +524,11 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     private void setElementNarrationDelay(long delayMs) {
-        this.method_72802(Util.getMeasuringTimeMs() + delayMs);
+        this.setElementNarrationStartTime(Util.getMeasuringTimeMs() + delayMs);
     }
 
-    private void method_72802(long l) {
-        this.elementNarrationStartTime = l;
+    private void setElementNarrationStartTime(long startTimeMs) {
+        this.elementNarrationStartTime = startTimeMs;
     }
 
     public void applyMouseMoveNarratorDelay() {

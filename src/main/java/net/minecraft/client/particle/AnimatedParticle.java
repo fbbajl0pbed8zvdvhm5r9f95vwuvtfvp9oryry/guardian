@@ -13,7 +13,7 @@ public abstract class AnimatedParticle extends BillboardParticle {
     private boolean changesColor;
 
     protected AnimatedParticle(ClientWorld world, double x, double y, double z, SpriteProvider spriteProvider, float upwardsAcceleration) {
-        super(world, x, y, z, spriteProvider.method_74304());
+        super(world, x, y, z, spriteProvider.getFirst());
         this.velocityMultiplier = 0.91F;
         this.gravityStrength = upwardsAcceleration;
         this.spriteProvider = spriteProvider;
@@ -24,7 +24,7 @@ public abstract class AnimatedParticle extends BillboardParticle {
         float g = ((rgbHex & 0xFF00) >> 8) / 255.0F;
         float h = ((rgbHex & 0xFF) >> 0) / 255.0F;
         float i = 1.0F;
-        this.method_74305(f * 1.0F, g * 1.0F, h * 1.0F);
+        this.setColor(f * 1.0F, g * 1.0F, h * 1.0F);
     }
 
     public void setTargetColor(int rgbHex) {
@@ -35,20 +35,20 @@ public abstract class AnimatedParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
         if (this.age > this.maxAge / 2) {
-            this.method_74308(1.0F - ((float)this.age - this.maxAge / 2) / this.maxAge);
+            this.setAlpha(1.0F - ((float)this.age - this.maxAge / 2) / this.maxAge);
             if (this.changesColor) {
-                this.field_62633 = this.field_62633 + (this.targetRed - this.field_62633) * 0.2F;
-                this.field_62634 = this.field_62634 + (this.targetGreen - this.field_62634) * 0.2F;
-                this.field_62635 = this.field_62635 + (this.targetBlue - this.field_62635) * 0.2F;
+                this.red = this.red + (this.targetRed - this.red) * 0.2F;
+                this.green = this.green + (this.targetGreen - this.green) * 0.2F;
+                this.blue = this.blue + (this.targetBlue - this.blue) * 0.2F;
             }
         }
     }

@@ -36,7 +36,7 @@ public class ServerPlayerInteractionManager {
     private GameMode gameMode = GameMode.DEFAULT;
     @Nullable
     private GameMode previousGameMode;
-    private TriState field_61979 = TriState.DEFAULT;
+    private TriState flyingAllowed = TriState.DEFAULT;
     private boolean mining;
     private int startMiningTime;
     private BlockPos miningPos = BlockPos.ORIGIN;
@@ -62,8 +62,8 @@ public class ServerPlayerInteractionManager {
         }
 
         boolean bl = this.player.getAbilities().flying;
-        this.setGameMode(gameMode, this.gameMode, this.field_61979);
-        this.field_61979 = bl ? TriState.TRUE : TriState.FALSE;
+        this.setGameMode(gameMode, this.gameMode, this.flyingAllowed);
+        this.flyingAllowed = bl ? TriState.TRUE : TriState.FALSE;
         this.player.sendAbilitiesUpdate();
         this.world.getServer().getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_GAME_MODE, this.player));
         this.world.updateSleepingPlayers();
@@ -74,15 +74,15 @@ public class ServerPlayerInteractionManager {
         return true;
     }
 
-    protected void method_73286(GameMode gameMode, @Nullable GameMode gameMode2) {
-        this.setGameMode(gameMode, gameMode2, TriState.DEFAULT);
+    protected void setGameMode(GameMode gameMode, @Nullable GameMode previousGameMode) {
+        this.setGameMode(gameMode, previousGameMode, TriState.DEFAULT);
     }
 
-    protected void setGameMode(GameMode gameMode, @Nullable GameMode previousGameMode, TriState triState) {
+    protected void setGameMode(GameMode gameMode, @Nullable GameMode previousGameMode, TriState flying) {
         this.previousGameMode = previousGameMode;
         this.gameMode = gameMode;
         PlayerAbilities playerAbilities = this.player.getAbilities();
-        gameMode.method_73194(playerAbilities, triState);
+        gameMode.setAbilities(playerAbilities, flying);
     }
 
     public GameMode getGameMode() {

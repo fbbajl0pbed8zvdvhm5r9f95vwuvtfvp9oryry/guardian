@@ -15,7 +15,7 @@ import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Language;
 import net.minecraft.util.Lazy;
@@ -147,25 +147,25 @@ public class InputUtil {
     public static final int GLFW_KEY_PAUSE = 284;
     public static final int GLFW_KEY_SCROLL_LOCK = 281;
     public static final int GLFW_KEY_PRINT_SCREEN = 283;
-    public static final int field_31997 = 1;
-    public static final int field_31998 = 0;
-    public static final int field_31999 = 2;
-    public static final int field_32000 = 0;
-    public static final int field_32001 = 2;
-    public static final int field_32002 = 1;
-    public static final int field_62548 = 1;
-    public static final int field_32003 = 2;
-    public static final int field_62549 = 4;
-    public static final int field_62550 = 8;
-    public static final int field_62551 = 16;
-    public static final int field_62552 = 32;
+    public static final int GLFW_RELEASE = 1;
+    public static final int GLFW_PRESS = 0;
+    public static final int GLFW_REPEAT = 2;
+    public static final int GLFW_MOUSE_BUTTON_LEFT = 0;
+    public static final int GLFW_MOUSE_BUTTON_MIDDLE = 2;
+    public static final int GLFW_MOUSE_BUTTON_RIGHT = 1;
+    public static final int GLFW_MOD_SHIFT = 1;
+    public static final int GLFW_MOD_CONTROL = 2;
+    public static final int GLFW_MOD_ALT = 4;
+    public static final int GLFW_MOD_SUPER = 8;
+    public static final int GLFW_MOD_CAPS_LOCK = 16;
+    public static final int GLFW_MOD_NUM_LOCK = 32;
     public static final int GLFW_CURSOR = 208897;
     public static final int GLFW_CURSOR_DISABLED = 212995;
     public static final int GLFW_CURSOR_NORMAL = 212993;
     public static final InputUtil.Key UNKNOWN_KEY;
 
-    public static InputUtil.Key fromKeyCode(class_11908 record) {
-        return record.key() == -1 ? InputUtil.Type.SCANCODE.createFromCode(record.scancode()) : InputUtil.Type.KEYSYM.createFromCode(record.key());
+    public static InputUtil.Key fromKeyCode(KeyInput key) {
+        return key.key() == GLFW.GLFW_KEY_UNKNOWN ? InputUtil.Type.SCANCODE.createFromCode(key.scancode()) : InputUtil.Type.KEYSYM.createFromCode(key.key());
     }
 
     public static InputUtil.Key fromTranslationKey(String translationKey) {
@@ -188,31 +188,31 @@ public class InputUtil {
         throw new IllegalArgumentException("Unknown key name: " + translationKey);
     }
 
-    public static boolean isKeyPressed(Window window, int i) {
-        return GLFW.glfwGetKey(window.getHandle(), i) == 1;
+    public static boolean isKeyPressed(Window window, int code) {
+        return GLFW.glfwGetKey(window.getHandle(), code) == GLFW_RELEASE;
     }
 
-    public static void setKeyboardCallbacks(Window window, GLFWKeyCallbackI gLFWKeyCallbackI, GLFWCharModsCallbackI gLFWCharModsCallbackI) {
-        GLFW.glfwSetKeyCallback(window.getHandle(), gLFWKeyCallbackI);
-        GLFW.glfwSetCharModsCallback(window.getHandle(), gLFWCharModsCallbackI);
+    public static void setKeyboardCallbacks(Window window, GLFWKeyCallbackI keyCallback, GLFWCharModsCallbackI charModsCallback) {
+        GLFW.glfwSetKeyCallback(window.getHandle(), keyCallback);
+        GLFW.glfwSetCharModsCallback(window.getHandle(), charModsCallback);
     }
 
     public static void setMouseCallbacks(
         Window window,
-        GLFWCursorPosCallbackI gLFWCursorPosCallbackI,
-        GLFWMouseButtonCallbackI gLFWMouseButtonCallbackI,
-        GLFWScrollCallbackI gLFWScrollCallbackI,
-        GLFWDropCallbackI gLFWDropCallbackI
+        GLFWCursorPosCallbackI cursorPosCallback,
+        GLFWMouseButtonCallbackI mouseButtonCallback,
+        GLFWScrollCallbackI scrollCallback,
+        GLFWDropCallbackI dropCallback
     ) {
-        GLFW.glfwSetCursorPosCallback(window.getHandle(), gLFWCursorPosCallbackI);
-        GLFW.glfwSetMouseButtonCallback(window.getHandle(), gLFWMouseButtonCallbackI);
-        GLFW.glfwSetScrollCallback(window.getHandle(), gLFWScrollCallbackI);
-        GLFW.glfwSetDropCallback(window.getHandle(), gLFWDropCallbackI);
+        GLFW.glfwSetCursorPosCallback(window.getHandle(), cursorPosCallback);
+        GLFW.glfwSetMouseButtonCallback(window.getHandle(), mouseButtonCallback);
+        GLFW.glfwSetScrollCallback(window.getHandle(), scrollCallback);
+        GLFW.glfwSetDropCallback(window.getHandle(), dropCallback);
     }
 
-    public static void setCursorParameters(Window window, int i, double d, double e) {
-        GLFW.glfwSetCursorPos(window.getHandle(), d, e);
-        GLFW.glfwSetInputMode(window.getHandle(), GLFW_CURSOR, i);
+    public static void setCursorParameters(Window window, int inputModeValue, double x, double y) {
+        GLFW.glfwSetCursorPos(window.getHandle(), x, y);
+        GLFW.glfwSetInputMode(window.getHandle(), GLFW_CURSOR, inputModeValue);
     }
 
     public static boolean isRawMouseMotionSupported() {
@@ -223,9 +223,9 @@ public class InputUtil {
         }
     }
 
-    public static void setRawMouseMotionMode(Window window, boolean bl) {
+    public static void setRawMouseMotionMode(Window window, boolean value) {
         if (isRawMouseMotionSupported()) {
-            GLFW.glfwSetInputMode(window.getHandle(), GLFW_RAW_MOUSE_MOTION, bl ? 1 : 0);
+            GLFW.glfwSetInputMode(window.getHandle(), GLFW_RAW_MOUSE_MOTION, value ? GLFW.GLFW_TRUE : GLFW.GLFW_FALSE);
         }
     }
 
@@ -282,10 +282,12 @@ public class InputUtil {
         }
 
         public OptionalInt toInt() {
-            if (this.code >= 48 && this.code <= 57) {
-                return OptionalInt.of(this.code - 48);
+            if (this.code >= InputUtil.GLFW_KEY_0 && this.code <= InputUtil.GLFW_KEY_9) {
+                return OptionalInt.of(this.code - InputUtil.GLFW_KEY_0);
             } else {
-                return this.code >= 320 && this.code <= 329 ? OptionalInt.of(this.code - 320) : OptionalInt.empty();
+                return this.code >= InputUtil.GLFW_KEY_KP_0 && this.code <= InputUtil.GLFW_KEY_KP_9
+                    ? OptionalInt.of(this.code - InputUtil.GLFW_KEY_KP_0)
+                    : OptionalInt.empty();
             }
         }
 
@@ -323,7 +325,7 @@ public class InputUtil {
             return string != null ? Text.literal(string.toUpperCase(Locale.ROOT)) : Text.translatable(translationKey);
         }),
         SCANCODE("scancode", (scanCode, translationKey) -> {
-            String string = GLFW.glfwGetKeyName(-1, scanCode);
+            String string = GLFW.glfwGetKeyName(GLFW.GLFW_KEY_UNKNOWN, scanCode);
             return string != null ? Text.literal(string) : Text.translatable(translationKey);
         }),
         MOUSE(
@@ -362,132 +364,132 @@ public class InputUtil {
 
         static {
             mapKey(KEYSYM, "key.keyboard.unknown", GLFW.GLFW_KEY_UNKNOWN);
-            mapKey(MOUSE, "key.mouse.left", GLFW.GLFW_MOUSE_BUTTON_LEFT);
-            mapKey(MOUSE, "key.mouse.right", GLFW.GLFW_MOUSE_BUTTON_RIGHT);
-            mapKey(MOUSE, "key.mouse.middle", GLFW.GLFW_MOUSE_BUTTON_MIDDLE);
+            mapKey(MOUSE, "key.mouse.left", InputUtil.GLFW_MOUSE_BUTTON_LEFT);
+            mapKey(MOUSE, "key.mouse.right", InputUtil.GLFW_MOUSE_BUTTON_RIGHT);
+            mapKey(MOUSE, "key.mouse.middle", InputUtil.GLFW_MOUSE_BUTTON_MIDDLE);
             mapKey(MOUSE, "key.mouse.4", GLFW.GLFW_MOUSE_BUTTON_4);
             mapKey(MOUSE, "key.mouse.5", GLFW.GLFW_MOUSE_BUTTON_5);
             mapKey(MOUSE, "key.mouse.6", GLFW.GLFW_MOUSE_BUTTON_6);
             mapKey(MOUSE, "key.mouse.7", GLFW.GLFW_MOUSE_BUTTON_7);
             mapKey(MOUSE, "key.mouse.8", GLFW.GLFW_MOUSE_BUTTON_8);
-            mapKey(KEYSYM, "key.keyboard.0", GLFW.GLFW_KEY_0);
-            mapKey(KEYSYM, "key.keyboard.1", GLFW.GLFW_KEY_1);
-            mapKey(KEYSYM, "key.keyboard.2", GLFW.GLFW_KEY_2);
-            mapKey(KEYSYM, "key.keyboard.3", GLFW.GLFW_KEY_3);
-            mapKey(KEYSYM, "key.keyboard.4", GLFW.GLFW_KEY_4);
-            mapKey(KEYSYM, "key.keyboard.5", GLFW.GLFW_KEY_5);
-            mapKey(KEYSYM, "key.keyboard.6", GLFW.GLFW_KEY_6);
-            mapKey(KEYSYM, "key.keyboard.7", GLFW.GLFW_KEY_7);
-            mapKey(KEYSYM, "key.keyboard.8", GLFW.GLFW_KEY_8);
-            mapKey(KEYSYM, "key.keyboard.9", GLFW.GLFW_KEY_9);
-            mapKey(KEYSYM, "key.keyboard.a", GLFW.GLFW_KEY_A);
-            mapKey(KEYSYM, "key.keyboard.b", GLFW.GLFW_KEY_B);
-            mapKey(KEYSYM, "key.keyboard.c", GLFW.GLFW_KEY_C);
-            mapKey(KEYSYM, "key.keyboard.d", GLFW.GLFW_KEY_D);
-            mapKey(KEYSYM, "key.keyboard.e", GLFW.GLFW_KEY_E);
-            mapKey(KEYSYM, "key.keyboard.f", GLFW.GLFW_KEY_F);
-            mapKey(KEYSYM, "key.keyboard.g", GLFW.GLFW_KEY_G);
-            mapKey(KEYSYM, "key.keyboard.h", GLFW.GLFW_KEY_H);
-            mapKey(KEYSYM, "key.keyboard.i", GLFW.GLFW_KEY_I);
-            mapKey(KEYSYM, "key.keyboard.j", GLFW.GLFW_KEY_J);
-            mapKey(KEYSYM, "key.keyboard.k", GLFW.GLFW_KEY_K);
-            mapKey(KEYSYM, "key.keyboard.l", GLFW.GLFW_KEY_L);
-            mapKey(KEYSYM, "key.keyboard.m", GLFW.GLFW_KEY_M);
-            mapKey(KEYSYM, "key.keyboard.n", GLFW.GLFW_KEY_N);
-            mapKey(KEYSYM, "key.keyboard.o", GLFW.GLFW_KEY_O);
-            mapKey(KEYSYM, "key.keyboard.p", GLFW.GLFW_KEY_P);
-            mapKey(KEYSYM, "key.keyboard.q", GLFW.GLFW_KEY_Q);
-            mapKey(KEYSYM, "key.keyboard.r", GLFW.GLFW_KEY_R);
-            mapKey(KEYSYM, "key.keyboard.s", GLFW.GLFW_KEY_S);
-            mapKey(KEYSYM, "key.keyboard.t", GLFW.GLFW_KEY_T);
-            mapKey(KEYSYM, "key.keyboard.u", GLFW.GLFW_KEY_U);
-            mapKey(KEYSYM, "key.keyboard.v", GLFW.GLFW_KEY_V);
-            mapKey(KEYSYM, "key.keyboard.w", GLFW.GLFW_KEY_W);
-            mapKey(KEYSYM, "key.keyboard.x", GLFW.GLFW_KEY_X);
-            mapKey(KEYSYM, "key.keyboard.y", GLFW.GLFW_KEY_Y);
-            mapKey(KEYSYM, "key.keyboard.z", GLFW.GLFW_KEY_Z);
-            mapKey(KEYSYM, "key.keyboard.f1", GLFW.GLFW_KEY_F1);
-            mapKey(KEYSYM, "key.keyboard.f2", GLFW.GLFW_KEY_F2);
-            mapKey(KEYSYM, "key.keyboard.f3", GLFW.GLFW_KEY_F3);
-            mapKey(KEYSYM, "key.keyboard.f4", GLFW.GLFW_KEY_F4);
-            mapKey(KEYSYM, "key.keyboard.f5", GLFW.GLFW_KEY_F5);
-            mapKey(KEYSYM, "key.keyboard.f6", GLFW.GLFW_KEY_F6);
-            mapKey(KEYSYM, "key.keyboard.f7", GLFW.GLFW_KEY_F7);
-            mapKey(KEYSYM, "key.keyboard.f8", GLFW.GLFW_KEY_F8);
-            mapKey(KEYSYM, "key.keyboard.f9", GLFW.GLFW_KEY_F9);
-            mapKey(KEYSYM, "key.keyboard.f10", GLFW.GLFW_KEY_F10);
-            mapKey(KEYSYM, "key.keyboard.f11", GLFW.GLFW_KEY_F11);
-            mapKey(KEYSYM, "key.keyboard.f12", GLFW.GLFW_KEY_F12);
-            mapKey(KEYSYM, "key.keyboard.f13", GLFW.GLFW_KEY_F13);
-            mapKey(KEYSYM, "key.keyboard.f14", GLFW.GLFW_KEY_F14);
-            mapKey(KEYSYM, "key.keyboard.f15", GLFW.GLFW_KEY_F15);
-            mapKey(KEYSYM, "key.keyboard.f16", GLFW.GLFW_KEY_F16);
-            mapKey(KEYSYM, "key.keyboard.f17", GLFW.GLFW_KEY_F17);
-            mapKey(KEYSYM, "key.keyboard.f18", GLFW.GLFW_KEY_F18);
-            mapKey(KEYSYM, "key.keyboard.f19", GLFW.GLFW_KEY_F19);
-            mapKey(KEYSYM, "key.keyboard.f20", GLFW.GLFW_KEY_F20);
-            mapKey(KEYSYM, "key.keyboard.f21", GLFW.GLFW_KEY_F21);
-            mapKey(KEYSYM, "key.keyboard.f22", GLFW.GLFW_KEY_F22);
-            mapKey(KEYSYM, "key.keyboard.f23", GLFW.GLFW_KEY_F23);
-            mapKey(KEYSYM, "key.keyboard.f24", GLFW.GLFW_KEY_F24);
-            mapKey(KEYSYM, "key.keyboard.f25", GLFW.GLFW_KEY_F25);
-            mapKey(KEYSYM, "key.keyboard.num.lock", GLFW.GLFW_KEY_NUM_LOCK);
-            mapKey(KEYSYM, "key.keyboard.keypad.0", GLFW.GLFW_KEY_KP_0);
-            mapKey(KEYSYM, "key.keyboard.keypad.1", GLFW.GLFW_KEY_KP_1);
-            mapKey(KEYSYM, "key.keyboard.keypad.2", GLFW.GLFW_KEY_KP_2);
-            mapKey(KEYSYM, "key.keyboard.keypad.3", GLFW.GLFW_KEY_KP_3);
-            mapKey(KEYSYM, "key.keyboard.keypad.4", GLFW.GLFW_KEY_KP_4);
-            mapKey(KEYSYM, "key.keyboard.keypad.5", GLFW.GLFW_KEY_KP_5);
-            mapKey(KEYSYM, "key.keyboard.keypad.6", GLFW.GLFW_KEY_KP_6);
-            mapKey(KEYSYM, "key.keyboard.keypad.7", GLFW.GLFW_KEY_KP_7);
-            mapKey(KEYSYM, "key.keyboard.keypad.8", GLFW.GLFW_KEY_KP_8);
-            mapKey(KEYSYM, "key.keyboard.keypad.9", GLFW.GLFW_KEY_KP_9);
-            mapKey(KEYSYM, "key.keyboard.keypad.add", GLFW.GLFW_KEY_KP_ADD);
-            mapKey(KEYSYM, "key.keyboard.keypad.decimal", GLFW.GLFW_KEY_KP_DECIMAL);
-            mapKey(KEYSYM, "key.keyboard.keypad.enter", GLFW.GLFW_KEY_KP_ENTER);
-            mapKey(KEYSYM, "key.keyboard.keypad.equal", GLFW.GLFW_KEY_KP_EQUAL);
-            mapKey(KEYSYM, "key.keyboard.keypad.multiply", GLFW.GLFW_KEY_KP_MULTIPLY);
+            mapKey(KEYSYM, "key.keyboard.0", InputUtil.GLFW_KEY_0);
+            mapKey(KEYSYM, "key.keyboard.1", InputUtil.GLFW_KEY_1);
+            mapKey(KEYSYM, "key.keyboard.2", InputUtil.GLFW_KEY_2);
+            mapKey(KEYSYM, "key.keyboard.3", InputUtil.GLFW_KEY_3);
+            mapKey(KEYSYM, "key.keyboard.4", InputUtil.GLFW_KEY_4);
+            mapKey(KEYSYM, "key.keyboard.5", InputUtil.GLFW_KEY_5);
+            mapKey(KEYSYM, "key.keyboard.6", InputUtil.GLFW_KEY_6);
+            mapKey(KEYSYM, "key.keyboard.7", InputUtil.GLFW_KEY_7);
+            mapKey(KEYSYM, "key.keyboard.8", InputUtil.GLFW_KEY_8);
+            mapKey(KEYSYM, "key.keyboard.9", InputUtil.GLFW_KEY_9);
+            mapKey(KEYSYM, "key.keyboard.a", InputUtil.GLFW_KEY_A);
+            mapKey(KEYSYM, "key.keyboard.b", InputUtil.GLFW_KEY_B);
+            mapKey(KEYSYM, "key.keyboard.c", InputUtil.GLFW_KEY_C);
+            mapKey(KEYSYM, "key.keyboard.d", InputUtil.GLFW_KEY_D);
+            mapKey(KEYSYM, "key.keyboard.e", InputUtil.GLFW_KEY_E);
+            mapKey(KEYSYM, "key.keyboard.f", InputUtil.GLFW_KEY_F);
+            mapKey(KEYSYM, "key.keyboard.g", InputUtil.GLFW_KEY_G);
+            mapKey(KEYSYM, "key.keyboard.h", InputUtil.GLFW_KEY_H);
+            mapKey(KEYSYM, "key.keyboard.i", InputUtil.GLFW_KEY_I);
+            mapKey(KEYSYM, "key.keyboard.j", InputUtil.GLFW_KEY_J);
+            mapKey(KEYSYM, "key.keyboard.k", InputUtil.GLFW_KEY_K);
+            mapKey(KEYSYM, "key.keyboard.l", InputUtil.GLFW_KEY_L);
+            mapKey(KEYSYM, "key.keyboard.m", InputUtil.GLFW_KEY_M);
+            mapKey(KEYSYM, "key.keyboard.n", InputUtil.GLFW_KEY_N);
+            mapKey(KEYSYM, "key.keyboard.o", InputUtil.GLFW_KEY_O);
+            mapKey(KEYSYM, "key.keyboard.p", InputUtil.GLFW_KEY_P);
+            mapKey(KEYSYM, "key.keyboard.q", InputUtil.GLFW_KEY_Q);
+            mapKey(KEYSYM, "key.keyboard.r", InputUtil.GLFW_KEY_R);
+            mapKey(KEYSYM, "key.keyboard.s", InputUtil.GLFW_KEY_S);
+            mapKey(KEYSYM, "key.keyboard.t", InputUtil.GLFW_KEY_T);
+            mapKey(KEYSYM, "key.keyboard.u", InputUtil.GLFW_KEY_U);
+            mapKey(KEYSYM, "key.keyboard.v", InputUtil.GLFW_KEY_V);
+            mapKey(KEYSYM, "key.keyboard.w", InputUtil.GLFW_KEY_W);
+            mapKey(KEYSYM, "key.keyboard.x", InputUtil.GLFW_KEY_X);
+            mapKey(KEYSYM, "key.keyboard.y", InputUtil.GLFW_KEY_Y);
+            mapKey(KEYSYM, "key.keyboard.z", InputUtil.GLFW_KEY_Z);
+            mapKey(KEYSYM, "key.keyboard.f1", InputUtil.GLFW_KEY_F1);
+            mapKey(KEYSYM, "key.keyboard.f2", InputUtil.GLFW_KEY_F2);
+            mapKey(KEYSYM, "key.keyboard.f3", InputUtil.GLFW_KEY_F3);
+            mapKey(KEYSYM, "key.keyboard.f4", InputUtil.GLFW_KEY_F4);
+            mapKey(KEYSYM, "key.keyboard.f5", InputUtil.GLFW_KEY_F5);
+            mapKey(KEYSYM, "key.keyboard.f6", InputUtil.GLFW_KEY_F6);
+            mapKey(KEYSYM, "key.keyboard.f7", InputUtil.GLFW_KEY_F7);
+            mapKey(KEYSYM, "key.keyboard.f8", InputUtil.GLFW_KEY_F8);
+            mapKey(KEYSYM, "key.keyboard.f9", InputUtil.GLFW_KEY_F9);
+            mapKey(KEYSYM, "key.keyboard.f10", InputUtil.GLFW_KEY_F10);
+            mapKey(KEYSYM, "key.keyboard.f11", InputUtil.GLFW_KEY_F11);
+            mapKey(KEYSYM, "key.keyboard.f12", InputUtil.GLFW_KEY_F12);
+            mapKey(KEYSYM, "key.keyboard.f13", InputUtil.GLFW_KEY_F13);
+            mapKey(KEYSYM, "key.keyboard.f14", InputUtil.GLFW_KEY_F14);
+            mapKey(KEYSYM, "key.keyboard.f15", InputUtil.GLFW_KEY_F15);
+            mapKey(KEYSYM, "key.keyboard.f16", InputUtil.GLFW_KEY_F16);
+            mapKey(KEYSYM, "key.keyboard.f17", InputUtil.GLFW_KEY_F17);
+            mapKey(KEYSYM, "key.keyboard.f18", InputUtil.GLFW_KEY_F18);
+            mapKey(KEYSYM, "key.keyboard.f19", InputUtil.GLFW_KEY_F19);
+            mapKey(KEYSYM, "key.keyboard.f20", InputUtil.GLFW_KEY_F20);
+            mapKey(KEYSYM, "key.keyboard.f21", InputUtil.GLFW_KEY_F21);
+            mapKey(KEYSYM, "key.keyboard.f22", InputUtil.GLFW_KEY_F22);
+            mapKey(KEYSYM, "key.keyboard.f23", InputUtil.GLFW_KEY_F23);
+            mapKey(KEYSYM, "key.keyboard.f24", InputUtil.GLFW_KEY_F24);
+            mapKey(KEYSYM, "key.keyboard.f25", InputUtil.GLFW_KEY_F25);
+            mapKey(KEYSYM, "key.keyboard.num.lock", InputUtil.GLFW_KEY_NUM_LOCK);
+            mapKey(KEYSYM, "key.keyboard.keypad.0", InputUtil.GLFW_KEY_KP_0);
+            mapKey(KEYSYM, "key.keyboard.keypad.1", InputUtil.GLFW_KEY_KP_1);
+            mapKey(KEYSYM, "key.keyboard.keypad.2", InputUtil.GLFW_KEY_KP_2);
+            mapKey(KEYSYM, "key.keyboard.keypad.3", InputUtil.GLFW_KEY_KP_3);
+            mapKey(KEYSYM, "key.keyboard.keypad.4", InputUtil.GLFW_KEY_KP_4);
+            mapKey(KEYSYM, "key.keyboard.keypad.5", InputUtil.GLFW_KEY_KP_5);
+            mapKey(KEYSYM, "key.keyboard.keypad.6", InputUtil.GLFW_KEY_KP_6);
+            mapKey(KEYSYM, "key.keyboard.keypad.7", InputUtil.GLFW_KEY_KP_7);
+            mapKey(KEYSYM, "key.keyboard.keypad.8", InputUtil.GLFW_KEY_KP_8);
+            mapKey(KEYSYM, "key.keyboard.keypad.9", InputUtil.GLFW_KEY_KP_9);
+            mapKey(KEYSYM, "key.keyboard.keypad.add", InputUtil.GLFW_KEY_KP_ADD);
+            mapKey(KEYSYM, "key.keyboard.keypad.decimal", InputUtil.GLFW_KEY_KP_DECIMAL);
+            mapKey(KEYSYM, "key.keyboard.keypad.enter", InputUtil.GLFW_KEY_KP_ENTER);
+            mapKey(KEYSYM, "key.keyboard.keypad.equal", InputUtil.GLFW_KEY_KP_EQUAL);
+            mapKey(KEYSYM, "key.keyboard.keypad.multiply", InputUtil.GLFW_KEY_KP_MULTIPLY);
             mapKey(KEYSYM, "key.keyboard.keypad.divide", GLFW.GLFW_KEY_KP_DIVIDE);
             mapKey(KEYSYM, "key.keyboard.keypad.subtract", GLFW.GLFW_KEY_KP_SUBTRACT);
-            mapKey(KEYSYM, "key.keyboard.down", GLFW.GLFW_KEY_DOWN);
-            mapKey(KEYSYM, "key.keyboard.left", GLFW.GLFW_KEY_LEFT);
-            mapKey(KEYSYM, "key.keyboard.right", GLFW.GLFW_KEY_RIGHT);
-            mapKey(KEYSYM, "key.keyboard.up", GLFW.GLFW_KEY_UP);
-            mapKey(KEYSYM, "key.keyboard.apostrophe", GLFW.GLFW_KEY_APOSTROPHE);
-            mapKey(KEYSYM, "key.keyboard.backslash", GLFW.GLFW_KEY_BACKSLASH);
-            mapKey(KEYSYM, "key.keyboard.comma", GLFW.GLFW_KEY_COMMA);
-            mapKey(KEYSYM, "key.keyboard.equal", GLFW.GLFW_KEY_EQUAL);
-            mapKey(KEYSYM, "key.keyboard.grave.accent", GLFW.GLFW_KEY_GRAVE_ACCENT);
-            mapKey(KEYSYM, "key.keyboard.left.bracket", GLFW.GLFW_KEY_LEFT_BRACKET);
-            mapKey(KEYSYM, "key.keyboard.minus", GLFW.GLFW_KEY_MINUS);
-            mapKey(KEYSYM, "key.keyboard.period", GLFW.GLFW_KEY_PERIOD);
-            mapKey(KEYSYM, "key.keyboard.right.bracket", GLFW.GLFW_KEY_RIGHT_BRACKET);
-            mapKey(KEYSYM, "key.keyboard.semicolon", GLFW.GLFW_KEY_SEMICOLON);
-            mapKey(KEYSYM, "key.keyboard.slash", GLFW.GLFW_KEY_SLASH);
-            mapKey(KEYSYM, "key.keyboard.space", GLFW.GLFW_KEY_SPACE);
-            mapKey(KEYSYM, "key.keyboard.tab", GLFW.GLFW_KEY_TAB);
-            mapKey(KEYSYM, "key.keyboard.left.alt", GLFW.GLFW_KEY_LEFT_ALT);
-            mapKey(KEYSYM, "key.keyboard.left.control", GLFW.GLFW_KEY_LEFT_CONTROL);
-            mapKey(KEYSYM, "key.keyboard.left.shift", GLFW.GLFW_KEY_LEFT_SHIFT);
-            mapKey(KEYSYM, "key.keyboard.left.win", GLFW.GLFW_KEY_LEFT_SUPER);
-            mapKey(KEYSYM, "key.keyboard.right.alt", GLFW.GLFW_KEY_RIGHT_ALT);
-            mapKey(KEYSYM, "key.keyboard.right.control", GLFW.GLFW_KEY_RIGHT_CONTROL);
-            mapKey(KEYSYM, "key.keyboard.right.shift", GLFW.GLFW_KEY_RIGHT_SHIFT);
-            mapKey(KEYSYM, "key.keyboard.right.win", GLFW.GLFW_KEY_RIGHT_SUPER);
-            mapKey(KEYSYM, "key.keyboard.enter", GLFW.GLFW_KEY_ENTER);
-            mapKey(KEYSYM, "key.keyboard.escape", GLFW.GLFW_KEY_ESCAPE);
-            mapKey(KEYSYM, "key.keyboard.backspace", GLFW.GLFW_KEY_BACKSPACE);
-            mapKey(KEYSYM, "key.keyboard.delete", GLFW.GLFW_KEY_DELETE);
-            mapKey(KEYSYM, "key.keyboard.end", GLFW.GLFW_KEY_END);
-            mapKey(KEYSYM, "key.keyboard.home", GLFW.GLFW_KEY_HOME);
-            mapKey(KEYSYM, "key.keyboard.insert", GLFW.GLFW_KEY_INSERT);
-            mapKey(KEYSYM, "key.keyboard.page.down", GLFW.GLFW_KEY_PAGE_DOWN);
-            mapKey(KEYSYM, "key.keyboard.page.up", GLFW.GLFW_KEY_PAGE_UP);
-            mapKey(KEYSYM, "key.keyboard.caps.lock", GLFW.GLFW_KEY_CAPS_LOCK);
-            mapKey(KEYSYM, "key.keyboard.pause", GLFW.GLFW_KEY_PAUSE);
-            mapKey(KEYSYM, "key.keyboard.scroll.lock", GLFW.GLFW_KEY_SCROLL_LOCK);
+            mapKey(KEYSYM, "key.keyboard.down", InputUtil.GLFW_KEY_DOWN);
+            mapKey(KEYSYM, "key.keyboard.left", InputUtil.GLFW_KEY_LEFT);
+            mapKey(KEYSYM, "key.keyboard.right", InputUtil.GLFW_KEY_RIGHT);
+            mapKey(KEYSYM, "key.keyboard.up", InputUtil.GLFW_KEY_UP);
+            mapKey(KEYSYM, "key.keyboard.apostrophe", InputUtil.GLFW_KEY_APOSTROPHE);
+            mapKey(KEYSYM, "key.keyboard.backslash", InputUtil.GLFW_KEY_BACKSLASH);
+            mapKey(KEYSYM, "key.keyboard.comma", InputUtil.GLFW_KEY_COMMA);
+            mapKey(KEYSYM, "key.keyboard.equal", InputUtil.GLFW_KEY_EQUAL);
+            mapKey(KEYSYM, "key.keyboard.grave.accent", InputUtil.GLFW_KEY_GRAVE_ACCENT);
+            mapKey(KEYSYM, "key.keyboard.left.bracket", InputUtil.GLFW_KEY_LEFT_BRACKET);
+            mapKey(KEYSYM, "key.keyboard.minus", InputUtil.GLFW_KEY_MINUS);
+            mapKey(KEYSYM, "key.keyboard.period", InputUtil.GLFW_KEY_PERIOD);
+            mapKey(KEYSYM, "key.keyboard.right.bracket", InputUtil.GLFW_KEY_RIGHT_BRACKET);
+            mapKey(KEYSYM, "key.keyboard.semicolon", InputUtil.GLFW_KEY_SEMICOLON);
+            mapKey(KEYSYM, "key.keyboard.slash", InputUtil.GLFW_KEY_SLASH);
+            mapKey(KEYSYM, "key.keyboard.space", InputUtil.GLFW_KEY_SPACE);
+            mapKey(KEYSYM, "key.keyboard.tab", InputUtil.GLFW_KEY_TAB);
+            mapKey(KEYSYM, "key.keyboard.left.alt", InputUtil.GLFW_KEY_LEFT_ALT);
+            mapKey(KEYSYM, "key.keyboard.left.control", InputUtil.GLFW_KEY_LEFT_CONTROL);
+            mapKey(KEYSYM, "key.keyboard.left.shift", InputUtil.GLFW_KEY_LEFT_SHIFT);
+            mapKey(KEYSYM, "key.keyboard.left.win", InputUtil.GLFW_KEY_LEFT_SUPER);
+            mapKey(KEYSYM, "key.keyboard.right.alt", InputUtil.GLFW_KEY_RIGHT_ALT);
+            mapKey(KEYSYM, "key.keyboard.right.control", InputUtil.GLFW_KEY_RIGHT_CONTROL);
+            mapKey(KEYSYM, "key.keyboard.right.shift", InputUtil.GLFW_KEY_RIGHT_SHIFT);
+            mapKey(KEYSYM, "key.keyboard.right.win", InputUtil.GLFW_KEY_RIGHT_SUPER);
+            mapKey(KEYSYM, "key.keyboard.enter", InputUtil.GLFW_KEY_ENTER);
+            mapKey(KEYSYM, "key.keyboard.escape", InputUtil.GLFW_KEY_ESCAPE);
+            mapKey(KEYSYM, "key.keyboard.backspace", InputUtil.GLFW_KEY_BACKSPACE);
+            mapKey(KEYSYM, "key.keyboard.delete", InputUtil.GLFW_KEY_DELETE);
+            mapKey(KEYSYM, "key.keyboard.end", InputUtil.GLFW_KEY_END);
+            mapKey(KEYSYM, "key.keyboard.home", InputUtil.GLFW_KEY_HOME);
+            mapKey(KEYSYM, "key.keyboard.insert", InputUtil.GLFW_KEY_INSERT);
+            mapKey(KEYSYM, "key.keyboard.page.down", InputUtil.GLFW_KEY_PAGE_DOWN);
+            mapKey(KEYSYM, "key.keyboard.page.up", InputUtil.GLFW_KEY_PAGE_UP);
+            mapKey(KEYSYM, "key.keyboard.caps.lock", InputUtil.GLFW_KEY_CAPS_LOCK);
+            mapKey(KEYSYM, "key.keyboard.pause", InputUtil.GLFW_KEY_PAUSE);
+            mapKey(KEYSYM, "key.keyboard.scroll.lock", InputUtil.GLFW_KEY_SCROLL_LOCK);
             mapKey(KEYSYM, "key.keyboard.menu", GLFW.GLFW_KEY_MENU);
-            mapKey(KEYSYM, "key.keyboard.print.screen", GLFW.GLFW_KEY_PRINT_SCREEN);
+            mapKey(KEYSYM, "key.keyboard.print.screen", InputUtil.GLFW_KEY_PRINT_SCREEN);
             mapKey(KEYSYM, "key.keyboard.world.1", GLFW.GLFW_KEY_WORLD_1);
             mapKey(KEYSYM, "key.keyboard.world.2", GLFW.GLFW_KEY_WORLD_2);
         }

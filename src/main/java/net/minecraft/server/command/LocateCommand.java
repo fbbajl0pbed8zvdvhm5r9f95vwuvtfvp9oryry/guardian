@@ -108,7 +108,7 @@ public class LocateCommand {
         RegistryEntryList<Structure> registryEntryList = (RegistryEntryList<Structure>)getStructureListForPredicate(predicate, registry)
             .orElseThrow(() -> STRUCTURE_INVALID_EXCEPTION.create(predicate.asString()));
         ServerWorld serverWorld = source.getWorld();
-        BlockPos blockPos = method_74071(serverWorld, source.getPosition());
+        BlockPos blockPos = clampY(serverWorld, source.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
         Pair<BlockPos, RegistryEntry<Structure>> pair = serverWorld.getChunkManager()
             .getChunkGenerator()
@@ -123,7 +123,7 @@ public class LocateCommand {
 
     private static int executeLocateBiome(ServerCommandSource source, RegistryEntryPredicateArgumentType.EntryPredicate<Biome> predicate) throws CommandSyntaxException {
         ServerWorld serverWorld = source.getWorld();
-        BlockPos blockPos = method_74071(serverWorld, source.getPosition());
+        BlockPos blockPos = clampY(serverWorld, source.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
         Pair<BlockPos, RegistryEntry<Biome>> pair = serverWorld.locateBiome(predicate, blockPos, 6400, 32, 64);
         stopwatch.stop();
@@ -136,7 +136,7 @@ public class LocateCommand {
 
     private static int executeLocatePoi(ServerCommandSource source, RegistryEntryPredicateArgumentType.EntryPredicate<PointOfInterestType> predicate) throws CommandSyntaxException {
         ServerWorld serverWorld = source.getWorld();
-        BlockPos blockPos = method_74071(serverWorld, source.getPosition());
+        BlockPos blockPos = clampY(serverWorld, source.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
         Optional<Pair<RegistryEntry<PointOfInterestType>, BlockPos>> optional = serverWorld.getPointOfInterestStorage()
             .getNearestTypeAndPosition(predicate, blockPos, 256, PointOfInterestStorage.OccupationStatus.ANY);
@@ -205,9 +205,9 @@ public class LocateCommand {
         return MathHelper.sqrt(i * i + j * j);
     }
 
-    private static BlockPos method_74071(ServerWorld serverWorld, Vec3d vec3d) {
-        double d = MathHelper.clamp(vec3d.getY(), serverWorld.getBottomY(), serverWorld.getTopYInclusive());
-        return BlockPos.ofFloored(vec3d.getX(), d, vec3d.getZ());
+    private static BlockPos clampY(ServerWorld world, Vec3d pos) {
+        double d = MathHelper.clamp(pos.getY(), world.getBottomY(), world.getTopYInclusive());
+        return BlockPos.ofFloored(pos.getX(), d, pos.getZ());
     }
 }
 

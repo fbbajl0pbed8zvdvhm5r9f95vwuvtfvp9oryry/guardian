@@ -65,7 +65,7 @@ public abstract class WarningScreen extends Screen {
         if (this.textWidget != null) {
             this.textWidget.setWidth(this.width - 100);
             this.textWidget.setHeight(this.height - 100);
-            this.textWidget.method_73390();
+            this.textWidget.updateHeight();
         }
 
         this.positioningWidget.refreshPositions();

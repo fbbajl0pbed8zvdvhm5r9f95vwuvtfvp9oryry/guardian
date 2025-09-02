@@ -2,7 +2,6 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11944;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
@@ -33,14 +32,14 @@ public class ShriekParticle extends BillboardParticle {
     }
 
     @Override
-    public void render(class_11944 lvt1, Camera camera, float f) {
+    public void render(BillboardParticleSubmittable submittable, Camera camera, float tickProgress) {
         if (this.delay <= 0) {
-            this.field_62636 = 1.0F - MathHelper.clamp((this.age + f) / this.maxAge, 0.0F, 1.0F);
+            this.alpha = 1.0F - MathHelper.clamp((this.age + tickProgress) / this.maxAge, 0.0F, 1.0F);
             Quaternionf quaternionf = new Quaternionf();
             quaternionf.rotationX(-1.0472F);
-            this.render(lvt1, camera, quaternionf, f);
+            this.render(submittable, camera, quaternionf, tickProgress);
             quaternionf.rotationYXZ((float) -Math.PI, 1.0472F, 0.0F);
-            this.render(lvt1, camera, quaternionf, f);
+            this.render(submittable, camera, quaternionf, tickProgress);
         }
     }
 
@@ -50,8 +49,8 @@ public class ShriekParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
@@ -75,7 +74,7 @@ public class ShriekParticle extends BillboardParticle {
             ShriekParticleEffect shriekParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             ShriekParticle shriekParticle = new ShriekParticle(clientWorld, d, e, f, shriekParticleEffect.getDelay(), this.spriteProvider.getSprite(random));
-            shriekParticle.method_74308(1.0F);
+            shriekParticle.setAlpha(1.0F);
             return shriekParticle;
         }
     }

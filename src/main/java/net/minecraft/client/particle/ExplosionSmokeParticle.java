@@ -13,7 +13,7 @@ public class ExplosionSmokeParticle extends BillboardParticle {
     protected ExplosionSmokeParticle(
         ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider
     ) {
-        super(world, x, y, z, spriteProvider.method_74304());
+        super(world, x, y, z, spriteProvider.getFirst());
         this.gravityStrength = -0.1F;
         this.velocityMultiplier = 0.9F;
         this.spriteProvider = spriteProvider;
@@ -21,23 +21,23 @@ public class ExplosionSmokeParticle extends BillboardParticle {
         this.velocityY = velocityY + (Math.random() * 2.0 - 1.0) * 0.05F;
         this.velocityZ = velocityZ + (Math.random() * 2.0 - 1.0) * 0.05F;
         float f = this.random.nextFloat() * 0.3F + 0.7F;
-        this.field_62633 = f;
-        this.field_62634 = f;
-        this.field_62635 = f;
+        this.red = f;
+        this.green = f;
+        this.blue = f;
         this.scale = 0.1F * (this.random.nextFloat() * this.random.nextFloat() * 6.0F + 1.0F);
         this.maxAge = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2)) + 2;
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
     }
 
     @Environment(EnvType.CLIENT)

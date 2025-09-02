@@ -37,7 +37,7 @@ public class ItemStackWidget extends ClickableWidget {
         }
 
         if (this.isFocused()) {
-            context.method_73198(this.getX(), this.getY(), this.getWidth(), this.getHeight(), Colors.WHITE);
+            context.drawStrokedRectangle(this.getX(), this.getY(), this.getWidth(), this.getHeight(), Colors.WHITE);
         }
 
         if (this.hasTooltip && this.isSelected()) {

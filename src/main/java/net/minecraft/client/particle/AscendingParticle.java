@@ -10,7 +10,7 @@ public abstract class AscendingParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     protected AscendingParticle(
-        ClientWorld clientWorld,
+        ClientWorld world,
         double x,
         double y,
         double z,
@@ -27,7 +27,7 @@ public abstract class AscendingParticle extends BillboardParticle {
         float gravityStrength,
         boolean collidesWithWorld
     ) {
-        super(clientWorld, x, y, z, 0.0, 0.0, 0.0, spriteProvider.method_74304());
+        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.getFirst());
         this.velocityMultiplier = 0.96F;
         this.gravityStrength = gravityStrength;
         this.ascending = true;
@@ -39,19 +39,19 @@ public abstract class AscendingParticle extends BillboardParticle {
         this.velocityY += velocityY;
         this.velocityZ += velocityZ;
         float f = this.random.nextFloat() * colorMultiplier;
-        this.field_62633 = f;
-        this.field_62634 = f;
-        this.field_62635 = f;
+        this.red = f;
+        this.green = f;
+        this.blue = f;
         this.scale *= 0.75F * scaleMultiplier;
         this.maxAge = (int)(baseMaxAge / (this.random.nextFloat() * 0.8 + 0.2) * scaleMultiplier);
         this.maxAge = Math.max(this.maxAge, 1);
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
         this.collidesWithWorld = collidesWithWorld;
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -62,7 +62,7 @@ public abstract class AscendingParticle extends BillboardParticle {
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
     }
 }
 

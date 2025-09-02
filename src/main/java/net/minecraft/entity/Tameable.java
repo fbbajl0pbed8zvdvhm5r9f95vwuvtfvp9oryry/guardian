@@ -13,7 +13,7 @@ public interface Tameable {
 
     @Nullable
     default LivingEntity getOwner() {
-        return LazyEntityReference.method_73301(this.getOwnerReference(), this.getEntityWorld());
+        return LazyEntityReference.getLivingEntity(this.getOwnerReference(), this.getEntityWorld());
     }
 
     @Nullable

@@ -57,7 +57,7 @@ public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
 
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
-            return new ConduitModelRenderer(context.materials(), context.entityModelSet().getModelPart(EntityModelLayers.CONDUIT_SHELL));
+            return new ConduitModelRenderer(context.spriteHolder(), context.entityModelSet().getModelPart(EntityModelLayers.CONDUIT_SHELL));
         }
     }
 }

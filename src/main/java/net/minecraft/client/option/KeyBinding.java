@@ -9,9 +9,9 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.Window;
@@ -21,26 +21,26 @@ import net.minecraft.text.Text;
 public class KeyBinding implements Comparable<KeyBinding> {
     private static final Map<String, KeyBinding> KEYS_BY_ID = Maps.newHashMap();
     private static final Map<InputUtil.Key, List<KeyBinding>> KEY_TO_BINDINGS = Maps.newHashMap();
-    private final String translationKey;
+    private final String id;
     private final InputUtil.Key defaultKey;
-    private final KeyBinding.class_11900 category;
+    private final KeyBinding.Category category;
     protected InputUtil.Key boundKey;
     private boolean pressed;
     private int timesPressed;
 
     public static void onKeyPressed(InputUtil.Key key) {
-        method_74179(key, keyBinding -> keyBinding.timesPressed++);
+        forAllKeyBinds(key, keyx -> keyx.timesPressed++);
     }
 
     public static void setKeyPressed(InputUtil.Key key, boolean pressed) {
-        method_74179(key, keyBinding -> keyBinding.setPressed(pressed));
+        forAllKeyBinds(key, keyx -> keyx.setPressed(pressed));
     }
 
-    private static void method_74179(InputUtil.Key key, Consumer<KeyBinding> consumer) {
+    private static void forAllKeyBinds(InputUtil.Key key, Consumer<KeyBinding> keyConsumer) {
         List<KeyBinding> list = KEY_TO_BINDINGS.get(key);
         if (list != null && !list.isEmpty()) {
             for (KeyBinding keyBinding : list) {
-                consumer.accept(keyBinding);
+                keyConsumer.accept(keyBinding);
             }
         }
     }
@@ -49,7 +49,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
         Window window = MinecraftClient.getInstance().getWindow();
 
         for (KeyBinding keyBinding : KEYS_BY_ID.values()) {
-            if (keyBinding.method_72701()) {
+            if (keyBinding.shouldSetOnGameFocus()) {
                 keyBinding.setPressed(InputUtil.isKeyPressed(window, keyBinding.boundKey.getCode()));
             }
         }
@@ -61,9 +61,9 @@ public class KeyBinding implements Comparable<KeyBinding> {
         }
     }
 
-    public static void method_73359() {
+    public static void restoreToggleStates() {
         for (KeyBinding keyBinding : KEYS_BY_ID.values()) {
-            if (keyBinding instanceof StickyKeyBinding stickyKeyBinding && stickyKeyBinding.method_73364()) {
+            if (keyBinding instanceof StickyKeyBinding stickyKeyBinding && stickyKeyBinding.shouldRestoreOnScreenClose()) {
                 stickyKeyBinding.setPressed(true);
             }
         }
@@ -81,21 +81,21 @@ public class KeyBinding implements Comparable<KeyBinding> {
         KEY_TO_BINDINGS.clear();
 
         for (KeyBinding keyBinding : KEYS_BY_ID.values()) {
-            keyBinding.method_74181(keyBinding.boundKey);
+            keyBinding.registerBinding(keyBinding.boundKey);
         }
     }
 
-    public KeyBinding(String translationKey, int code, KeyBinding.class_11900 enum_) {
-        this(translationKey, InputUtil.Type.KEYSYM, code, enum_);
+    public KeyBinding(String id, int code, KeyBinding.Category category) {
+        this(id, InputUtil.Type.KEYSYM, code, category);
     }
 
-    public KeyBinding(String translationKey, InputUtil.Type type, int code, KeyBinding.class_11900 enum_) {
-        this.translationKey = translationKey;
+    public KeyBinding(String id, InputUtil.Type type, int code, KeyBinding.Category category) {
+        this.id = id;
         this.boundKey = type.createFromCode(code);
         this.defaultKey = this.boundKey;
-        this.category = enum_;
-        KEYS_BY_ID.put(translationKey, this);
-        this.method_74181(this.boundKey);
+        this.category = category;
+        KEYS_BY_ID.put(id, this);
+        this.registerBinding(this.boundKey);
     }
 
     /**
@@ -111,7 +111,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
         return this.pressed;
     }
 
-    public KeyBinding.class_11900 getCategory() {
+    public KeyBinding.Category getCategory() {
         return this.category;
     }
 
@@ -148,12 +148,12 @@ public class KeyBinding implements Comparable<KeyBinding> {
         this.setPressed(false);
     }
 
-    protected boolean method_72701() {
+    protected boolean shouldSetOnGameFocus() {
         return this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.boundKey.getCode() != InputUtil.UNKNOWN_KEY.getCode();
     }
 
-    public String getTranslationKey() {
-        return this.translationKey;
+    public String getId() {
+        return this.id;
     }
 
     public InputUtil.Key getDefaultKey() {
@@ -166,7 +166,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
     public int compareTo(KeyBinding keyBinding) {
         return this.category == keyBinding.category
-            ? I18n.translate(this.translationKey).compareTo(I18n.translate(keyBinding.translationKey))
+            ? I18n.translate(this.id).compareTo(I18n.translate(keyBinding.id))
             : Integer.compare(this.category.ordinal(), keyBinding.category.ordinal());
     }
 
@@ -183,14 +183,14 @@ public class KeyBinding implements Comparable<KeyBinding> {
         return this.boundKey.equals(InputUtil.UNKNOWN_KEY);
     }
 
-    public boolean matchesKey(class_11908 record) {
-        return record.key() == InputUtil.UNKNOWN_KEY.getCode()
-            ? this.boundKey.getCategory() == InputUtil.Type.SCANCODE && this.boundKey.getCode() == record.scancode()
-            : this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.boundKey.getCode() == record.key();
+    public boolean matchesKey(KeyInput key) {
+        return key.key() == InputUtil.UNKNOWN_KEY.getCode()
+            ? this.boundKey.getCategory() == InputUtil.Type.SCANCODE && this.boundKey.getCode() == key.scancode()
+            : this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.boundKey.getCode() == key.key();
     }
 
-    public boolean matchesMouse(class_11909 record) {
-        return this.boundKey.getCategory() == InputUtil.Type.MOUSE && this.boundKey.getCode() == record.method_74245();
+    public boolean matchesMouse(Click click) {
+        return this.boundKey.getCategory() == InputUtil.Type.MOUSE && this.boundKey.getCode() == click.button();
     }
 
     public Text getBoundKeyLocalizedText() {
@@ -209,7 +209,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
         this.pressed = pressed;
     }
 
-    private void method_74181(InputUtil.Key key) {
+    private void registerBinding(InputUtil.Key key) {
         KEY_TO_BINDINGS.computeIfAbsent(key, keyx -> new ArrayList<>()).add(this);
     }
 
@@ -219,7 +219,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum class_11900 {
+    public enum Category {
         MOVEMENT("key.categories.movement"),
         MISC("key.categories.misc"),
         MULTIPLAYER("key.categories.multiplayer"),
@@ -229,14 +229,14 @@ public class KeyBinding implements Comparable<KeyBinding> {
         CREATIVE("key.categories.creative"),
         SPECTATOR("key.categories.spectator");
 
-        private final String field_62563;
+        private final String translationKey;
 
-        class_11900(final String string) {
-            this.field_62563 = string;
+        Category(final String translationKey) {
+            this.translationKey = translationKey;
         }
 
-        public String method_74184() {
-            return this.field_62563;
+        public String getTranslationKey() {
+            return this.translationKey;
         }
     }
 }

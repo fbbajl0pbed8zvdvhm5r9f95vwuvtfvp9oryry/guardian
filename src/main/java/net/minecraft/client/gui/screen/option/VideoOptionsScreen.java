@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.GraphicsWarningScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ClickableWidget;
@@ -144,8 +144,8 @@ public class VideoOptionsScreen extends GameOptionsScreen {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        if (super.mouseClicked(record, bl)) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (super.mouseClicked(click, doubled)) {
             if (this.warningManager.shouldWarn()) {
                 List<Text> list = Lists.newArrayList(GRAPHICS_WARNING_MESSAGE_TEXT, ScreenTexts.LINE_BREAK);
                 String string = this.warningManager.getRendererWarning();
@@ -192,7 +192,7 @@ public class VideoOptionsScreen extends GameOptionsScreen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (this.client.method_74188()) {
+        if (this.client.isCtrlPressed()) {
             SimpleOption<Integer> simpleOption = this.gameOptions.getGuiScale();
             if (simpleOption.getCallbacks() instanceof SimpleOption.MaxSuppliableIntCallbacks maxSuppliableIntCallbacks) {
                 int i = simpleOption.getValue();

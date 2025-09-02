@@ -13,14 +13,14 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.world.WorldIcon;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.LoadingWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
@@ -147,7 +147,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         abstract boolean method_73436(MultiplayerServerListWidget.Entry entry);
 
-        public abstract void method_74043();
+        public abstract void connect();
     }
 
     @Environment(EnvType.CLIENT)
@@ -181,26 +181,26 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public boolean mouseClicked(class_11909 record, boolean bl) {
-            if (bl) {
-                this.method_74043();
+        public boolean mouseClicked(Click click, boolean doubled) {
+            if (doubled) {
+                this.connect();
             }
 
-            return super.mouseClicked(record, bl);
+            return super.mouseClicked(click, doubled);
         }
 
         @Override
-        public boolean keyPressed(class_11908 record) {
-            if (record.method_74229()) {
-                this.method_74043();
+        public boolean keyPressed(KeyInput input) {
+            if (input.isEnterOrSpace()) {
+                this.connect();
                 return true;
             } else {
-                return super.keyPressed(record);
+                return super.keyPressed(input);
             }
         }
 
         @Override
-        public void method_74043() {
+        public void connect() {
             this.screen.connect(new ServerInfo(this.server.getMotd(), this.server.getAddressPort(), ServerInfo.ServerType.LAN));
         }
 
@@ -244,7 +244,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public void method_74043() {
+        public void connect() {
         }
     }
 
@@ -481,30 +481,30 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public boolean keyPressed(class_11908 record) {
-            if (record.method_74229()) {
-                this.method_74043();
+        public boolean keyPressed(KeyInput input) {
+            if (input.isEnterOrSpace()) {
+                this.connect();
                 return true;
             }
 
-            if (record.method_74239()) {
+            if (input.hasShift()) {
                 MultiplayerServerListWidget multiplayerServerListWidget = this.screen.serverListWidget;
                 int i = multiplayerServerListWidget.children().indexOf(this);
                 if (i == -1) {
                     return true;
                 }
 
-                if (record.method_74235() && i < this.screen.getServerList().size() - 1 || record.method_74234() && i > 0) {
-                    this.swapEntries(i, record.method_74235() ? i + 1 : i - 1);
+                if (input.isDown() && i < this.screen.getServerList().size() - 1 || input.isUp() && i > 0) {
+                    this.swapEntries(i, input.isDown() ? i + 1 : i - 1);
                     return true;
                 }
             }
 
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
 
         @Override
-        public void method_74043() {
+        public void connect() {
             this.screen.connect(this.server);
         }
 
@@ -514,12 +514,12 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        public boolean mouseClicked(class_11909 record, boolean bl) {
-            double d = record.x() - this.getX();
-            double e = record.y() - this.getY();
+        public boolean mouseClicked(Click click, boolean doubled) {
+            double d = click.x() - this.getX();
+            double e = click.y() - this.getY();
             if (d <= 32.0) {
                 if (d < 32.0 && d > 16.0 && this.canConnect()) {
-                    this.method_74043();
+                    this.connect();
                     return true;
                 }
 
@@ -535,11 +535,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 }
             }
 
-            if (bl) {
-                this.method_74043();
+            if (doubled) {
+                this.connect();
             }
 
-            return super.mouseClicked(record, bl);
+            return super.mouseClicked(click, doubled);
         }
 
         public ServerInfo getServer() {

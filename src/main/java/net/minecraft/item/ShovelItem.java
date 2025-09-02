@@ -62,7 +62,7 @@ public class ShovelItem extends Item {
                 world.setBlockState(blockPos, blockState3, Block.NOTIFY_ALL_AND_REDRAW);
                 world.emitGameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Emitter.of(playerEntity, blockState3));
                 if (playerEntity != null) {
-                    context.getStack().damage(1, playerEntity, context.getHand().method_73186());
+                    context.getStack().damage(1, playerEntity, context.getHand().getEquipmentSlot());
                 }
             }
 

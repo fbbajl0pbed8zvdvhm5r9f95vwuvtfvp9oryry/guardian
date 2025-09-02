@@ -6,17 +6,18 @@ import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11948;
-import net.minecraft.class_11954;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
 import net.minecraft.registry.Registries;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRendererFactories {
     private static final Map<BlockEntityType<?>, BlockEntityRendererFactory<?, ?>> FACTORIES = Maps.newHashMap();
 
-    private static <T extends BlockEntity, S extends class_11954> void register(BlockEntityType<? extends T> type, BlockEntityRendererFactory<T, S> factory) {
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void register(
+        BlockEntityType<? extends T> type, BlockEntityRendererFactory<T, S> factory
+    ) {
         FACTORIES.put(type, factory);
     }
 
@@ -42,7 +43,7 @@ public class BlockEntityRendererFactories {
         register(BlockEntityType.TRAPPED_CHEST, ChestBlockEntityRenderer::new);
         register(BlockEntityType.ENCHANTING_TABLE, EnchantingTableBlockEntityRenderer::new);
         register(BlockEntityType.LECTERN, LecternBlockEntityRenderer::new);
-        register(BlockEntityType.END_PORTAL, context -> new class_11948());
+        register(BlockEntityType.END_PORTAL, context -> new EndPortalBlockEntityRenderer());
         register(BlockEntityType.END_GATEWAY, context -> new EndGatewayBlockEntityRenderer());
         register(BlockEntityType.BEACON, context -> new BeaconBlockEntityRenderer());
         register(BlockEntityType.SKULL, SkullBlockEntityRenderer::new);

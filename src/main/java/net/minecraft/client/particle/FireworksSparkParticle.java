@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11944;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.texture.Sprite;
@@ -51,7 +50,7 @@ public class FireworksSparkParticle {
             this.particleManager = particleManager;
             this.scale *= 0.75F;
             this.maxAge = 48 + this.random.nextInt(12);
-            this.method_74306(spriteProvider);
+            this.updateSprite(spriteProvider);
         }
 
         public void setTrail(boolean trail) {
@@ -63,9 +62,9 @@ public class FireworksSparkParticle {
         }
 
         @Override
-        public void render(class_11944 lvt1, Camera camera, float f) {
+        public void render(BillboardParticleSubmittable submittable, Camera camera, float tickProgress) {
             if (!this.flicker || this.age < this.maxAge / 3 || (this.age + this.maxAge) / 3 % 2 == 0) {
-                super.render(lvt1, camera, f);
+                super.render(submittable, camera, tickProgress);
             }
         }
 
@@ -76,8 +75,8 @@ public class FireworksSparkParticle {
                 FireworksSparkParticle.Explosion explosion = new FireworksSparkParticle.Explosion(
                     this.world, this.x, this.y, this.z, 0.0, 0.0, 0.0, this.particleManager, this.spriteProvider
                 );
-                explosion.method_74308(0.99F);
-                explosion.method_74305(this.field_62633, this.field_62634, this.field_62635);
+                explosion.setAlpha(0.99F);
+                explosion.setColor(this.red, this.green, this.blue);
                 explosion.age = explosion.maxAge / 2;
                 if (this.field_3802) {
                     explosion.field_3802 = true;
@@ -106,7 +105,7 @@ public class FireworksSparkParticle {
             FireworksSparkParticle.Explosion explosion = new FireworksSparkParticle.Explosion(
                 clientWorld, d, e, f, g, h, i, MinecraftClient.getInstance().particleManager, this.spriteProvider
             );
-            explosion.method_74308(0.99F);
+            explosion.setAlpha(0.99F);
             return explosion;
         }
     }
@@ -252,7 +251,7 @@ public class FireworksSparkParticle {
                 .addParticle(ParticleTypes.FIREWORK, x, y, z, velocityX, velocityY, velocityZ);
             explosion.setTrail(trail);
             explosion.setFlicker(flicker);
-            explosion.method_74308(0.99F);
+            explosion.setAlpha(0.99F);
             explosion.setColor(Util.getRandom(colors, this.random));
             if (!targetColors.isEmpty()) {
                 explosion.setTargetColor(Util.getRandom(targetColors, this.random));
@@ -334,14 +333,14 @@ public class FireworksSparkParticle {
         }
 
         @Override
-        public BillboardParticle.class_11941 method_74255() {
-            return BillboardParticle.class_11941.TRANSLUCENT;
+        public BillboardParticle.RenderType getRenderType() {
+            return BillboardParticle.RenderType.TRANSLUCENT;
         }
 
         @Override
-        public void render(class_11944 lvt1, Camera camera, float f) {
-            this.method_74308(0.6F - (this.age + f - 1.0F) * 0.25F * 0.5F);
-            super.render(lvt1, camera, f);
+        public void render(BillboardParticleSubmittable submittable, Camera camera, float tickProgress) {
+            this.setAlpha(0.6F - (this.age + tickProgress - 1.0F) * 0.25F * 0.5F);
+            super.render(submittable, camera, tickProgress);
         }
 
         @Override
@@ -362,8 +361,8 @@ public class FireworksSparkParticle {
             TintedParticleEffect tintedParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             FireworksSparkParticle.Flash flash = new FireworksSparkParticle.Flash(clientWorld, d, e, f, this.spriteProvider.getSprite(random));
-            flash.method_74305(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
-            flash.method_74308(tintedParticleEffect.getAlpha());
+            flash.setColor(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
+            flash.setAlpha(tintedParticleEffect.getAlpha());
             return flash;
         }
     }

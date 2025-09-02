@@ -11,14 +11,14 @@ public class BubblePopParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     BubblePopParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, spriteProvider.method_74304());
+        super(world, x, y, z, spriteProvider.getFirst());
         this.spriteProvider = spriteProvider;
         this.maxAge = 4;
         this.gravityStrength = 0.008F;
         this.velocityX = velocityX;
         this.velocityY = velocityY;
         this.velocityZ = velocityZ;
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     @Override
@@ -31,13 +31,13 @@ public class BubblePopParticle extends BillboardParticle {
         } else {
             this.velocityY = this.velocityY - this.gravityStrength;
             this.move(this.velocityX, this.velocityY, this.velocityZ);
-            this.method_74306(this.spriteProvider);
+            this.updateSprite(this.spriteProvider);
         }
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)

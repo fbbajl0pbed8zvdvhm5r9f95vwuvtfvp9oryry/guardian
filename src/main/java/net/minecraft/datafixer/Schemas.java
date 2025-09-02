@@ -27,9 +27,7 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11873;
-import net.minecraft.class_11888;
-import net.minecraft.class_11889;
+import net.minecraft.datafixer.fix.AddFieldFix;
 import net.minecraft.datafixer.fix.AddFlagIfNotPresentFix;
 import net.minecraft.datafixer.fix.AddTrappedChestFix;
 import net.minecraft.datafixer.fix.AdvancementCriteriaRenameFix;
@@ -167,6 +165,7 @@ import net.minecraft.datafixer.fix.LeavesFix;
 import net.minecraft.datafixer.fix.LegacyDimensionFix;
 import net.minecraft.datafixer.fix.LegacyDragonFightFix;
 import net.minecraft.datafixer.fix.LegacyHoverEventFix;
+import net.minecraft.datafixer.fix.LegacyWorldBorderFix;
 import net.minecraft.datafixer.fix.LevelDataGeneratorOptionsFix;
 import net.minecraft.datafixer.fix.LevelFlatGeneratorInfoFix;
 import net.minecraft.datafixer.fix.LevelLegacyWorldGenSettingsFix;
@@ -370,6 +369,7 @@ import net.minecraft.datafixer.schema.Schema4421;
 import net.minecraft.datafixer.schema.Schema4531;
 import net.minecraft.datafixer.schema.Schema4532;
 import net.minecraft.datafixer.schema.Schema4533;
+import net.minecraft.datafixer.schema.Schema4543;
 import net.minecraft.datafixer.schema.Schema501;
 import net.minecraft.datafixer.schema.Schema700;
 import net.minecraft.datafixer.schema.Schema701;
@@ -1300,7 +1300,7 @@ public class Schemas {
                             "minecraft:skull_pottery_shard",
                             "minecraft:snort_pottery_shard"
                         )
-                        .collect(Collectors.toMap(Function.identity(), string -> string.replace("_pottery_shard", "_pottery_sherd")))
+                        .collect(Collectors.toMap(Function.identity(), id -> id.replace("_pottery_shard", "_pottery_sherd")))
                 )
             )
         );
@@ -1552,8 +1552,8 @@ public class Schemas {
         builder.addFixer(new ChoiceTypesFix(schema268, "Added Happy Ghast", TypeReferences.ENTITY));
         Schema schema269 = builder.addSchema(4424, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new RemoveFeatureTogglesFix(schema269, "Remove Locator Bar experimental feature flag", Set.of("minecraft:locator_bar")));
-        builder.addFixer(new class_11873(schema269, TypeReferences.PLAYER, "style", dynamic -> dynamic.createString("minecraft:default"), "locator_bar_icon"));
-        builder.addFixer(new class_11873(schema269, TypeReferences.ENTITY, "style", dynamic -> dynamic.createString("minecraft:default"), "locator_bar_icon"));
+        builder.addFixer(new AddFieldFix(schema269, TypeReferences.PLAYER, "style", dynamic -> dynamic.createString("minecraft:default"), "locator_bar_icon"));
+        builder.addFixer(new AddFieldFix(schema269, TypeReferences.ENTITY, "style", dynamic -> dynamic.createString("minecraft:default"), "locator_bar_icon"));
         Schema schema270 = builder.addSchema(4531, Schema4531::new);
         builder.addFixer(new ChoiceTypesFix(schema270, "Added Copper Golem", TypeReferences.ENTITY));
         Schema schema271 = builder.addSchema(4532, Schema4532::new);
@@ -1567,10 +1567,10 @@ public class Schemas {
         Schema schema275 = builder.addSchema(4541, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(BlockNameFix.create(schema275, "Rename chain to iron_chain", replacing("minecraft:chain", "minecraft:iron_chain")));
         builder.addFixer(ItemNameFix.create(schema275, "Rename chain to iron_chain", replacing("minecraft:chain", "minecraft:iron_chain")));
-        Schema schema276 = builder.addSchema(4543, class_11889::new);
+        Schema schema276 = builder.addSchema(4543, Schema4543::new);
         builder.addFixer(new ChoiceTypesFix(schema276, "Added Mannequin", TypeReferences.ENTITY));
         Schema schema277 = builder.addSchema(4544, EMPTY_IDENTIFIER_NORMALIZE);
-        builder.addFixer(new class_11888(schema277));
+        builder.addFixer(new LegacyWorldBorderFix(schema277));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

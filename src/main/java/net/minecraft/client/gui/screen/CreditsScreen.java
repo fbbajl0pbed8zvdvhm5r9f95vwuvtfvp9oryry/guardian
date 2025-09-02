@@ -13,14 +13,15 @@ import java.io.Reader;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.LogoDrawer;
-import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.render.block.entity.AbstractEndPortalBlockEntityRenderer;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.texture.TextureSetup;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.sound.MusicSound;
@@ -92,33 +93,33 @@ public class CreditsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (record.method_74234()) {
+    public boolean keyPressed(KeyInput input) {
+        if (input.isUp()) {
             this.speedMultiplier = -1;
-        } else if (record.key() == 341 || record.key() == 345) {
-            this.pressedCtrlKeys.add(record.key());
-        } else if (record.key() == 32) {
+        } else if (input.key() == InputUtil.GLFW_KEY_LEFT_CONTROL || input.key() == InputUtil.GLFW_KEY_RIGHT_CONTROL) {
+            this.pressedCtrlKeys.add(input.key());
+        } else if (input.key() == InputUtil.GLFW_KEY_SPACE) {
             this.spaceKeyPressed = true;
         }
 
         this.speed = this.getSpeed();
-        return super.keyPressed(record);
+        return super.keyPressed(input);
     }
 
     @Override
-    public boolean keyReleased(class_11908 record) {
-        if (record.method_74234()) {
+    public boolean keyReleased(KeyInput input) {
+        if (input.isUp()) {
             this.speedMultiplier = 1;
         }
 
-        if (record.key() == 32) {
+        if (input.key() == InputUtil.GLFW_KEY_SPACE) {
             this.spaceKeyPressed = false;
-        } else if (record.key() == 341 || record.key() == 345) {
-            this.pressedCtrlKeys.remove(record.key());
+        } else if (input.key() == InputUtil.GLFW_KEY_LEFT_CONTROL || input.key() == InputUtil.GLFW_KEY_RIGHT_CONTROL) {
+            this.pressedCtrlKeys.remove(input.key());
         }
 
         this.speed = this.getSpeed();
-        return super.keyReleased(record);
+        return super.keyReleased(input);
     }
 
     @Override
@@ -291,8 +292,8 @@ public class CreditsScreen extends Screen {
         if (this.endCredits) {
             TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
             TextureSetup textureSetup = TextureSetup.of(
-                textureManager.getTexture(EndPortalBlockEntityRenderer.SKY_TEXTURE).getGlTextureView(),
-                textureManager.getTexture(EndPortalBlockEntityRenderer.PORTAL_TEXTURE).getGlTextureView()
+                textureManager.getTexture(AbstractEndPortalBlockEntityRenderer.SKY_TEXTURE).getGlTextureView(),
+                textureManager.getTexture(AbstractEndPortalBlockEntityRenderer.PORTAL_TEXTURE).getGlTextureView()
             );
             context.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
         } else {

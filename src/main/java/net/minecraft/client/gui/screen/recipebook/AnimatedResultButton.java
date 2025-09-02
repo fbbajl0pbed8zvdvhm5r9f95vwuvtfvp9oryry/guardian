@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11910;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -13,6 +12,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.input.MouseInput;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.NetworkRecipeId;
 import net.minecraft.recipe.RecipeDisplayEntry;
@@ -164,8 +165,8 @@ public class AnimatedResultButton extends ClickableWidget {
     }
 
     @Override
-    protected boolean isValidClickButton(class_11910 record) {
-        return record.button() == 0 || record.button() == 1;
+    protected boolean isValidClickButton(MouseInput input) {
+        return input.button() == 0 || input.button() == InputUtil.GLFW_MOUSE_BUTTON_RIGHT;
     }
 
     @Environment(EnvType.CLIENT)

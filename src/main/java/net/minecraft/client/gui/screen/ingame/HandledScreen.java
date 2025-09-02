@@ -7,14 +7,15 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.BundleTooltipSubmenuHandler;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.client.gui.tooltip.TooltipSubmenuHandler;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -314,31 +315,31 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        if (super.mouseClicked(record, bl)) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (super.mouseClicked(click, doubled)) {
             return true;
         }
 
-        boolean bl2 = this.client.options.pickItemKey.matchesMouse(record) && this.client.player.isInCreativeMode();
-        Slot slot = this.getSlotAt(record.x(), record.y());
-        this.doubleClicking = this.lastClickedSlot == slot && bl;
+        boolean bl = this.client.options.pickItemKey.matchesMouse(click) && this.client.player.isInCreativeMode();
+        Slot slot = this.getSlotAt(click.x(), click.y());
+        this.doubleClicking = this.lastClickedSlot == slot && doubled;
         this.cancelNextRelease = false;
-        if (record.method_74245() != 0 && record.method_74245() != 1 && !bl2) {
-            this.onMouseClick(record);
+        if (click.button() != 0 && click.button() != InputUtil.GLFW_MOUSE_BUTTON_RIGHT && !bl) {
+            this.onMouseClick(click);
         } else {
             int i = this.x;
             int j = this.y;
-            boolean bl3 = this.isClickOutsideBounds(record.x(), record.y(), i, j);
+            boolean bl2 = this.isClickOutsideBounds(click.x(), click.y(), i, j);
             int k = -1;
             if (slot != null) {
                 k = slot.id;
             }
 
-            if (bl3) {
+            if (bl2) {
                 k = -999;
             }
 
-            if (this.client.options.getTouchscreen().getValue() && bl3 && this.handler.getCursorStack().isEmpty()) {
+            if (this.client.options.getTouchscreen().getValue() && bl2 && this.handler.getCursorStack().isEmpty()) {
                 this.close();
                 return true;
             }
@@ -348,37 +349,37 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                     if (slot != null && slot.hasStack()) {
                         this.touchDragSlotStart = slot;
                         this.touchDragStack = ItemStack.EMPTY;
-                        this.touchIsRightClickDrag = record.method_74245() == 1;
+                        this.touchIsRightClickDrag = click.button() == InputUtil.GLFW_MOUSE_BUTTON_RIGHT;
                     } else {
                         this.touchDragSlotStart = null;
                     }
                 } else if (!this.cursorDragging) {
                     if (this.handler.getCursorStack().isEmpty()) {
-                        if (bl2) {
-                            this.onMouseClick(slot, k, record.method_74245(), SlotActionType.CLONE);
+                        if (bl) {
+                            this.onMouseClick(slot, k, click.button(), SlotActionType.CLONE);
                         } else {
-                            boolean bl4 = k != -999 && record.method_74239();
+                            boolean bl3 = k != -999 && click.hasShift();
                             SlotActionType slotActionType = SlotActionType.PICKUP;
-                            if (bl4) {
+                            if (bl3) {
                                 this.quickMovingStack = slot != null && slot.hasStack() ? slot.getStack().copy() : ItemStack.EMPTY;
                                 slotActionType = SlotActionType.QUICK_MOVE;
                             } else if (k == -999) {
                                 slotActionType = SlotActionType.THROW;
                             }
 
-                            this.onMouseClick(slot, k, record.method_74245(), slotActionType);
+                            this.onMouseClick(slot, k, click.button(), slotActionType);
                         }
 
                         this.cancelNextRelease = true;
                     } else {
                         this.cursorDragging = true;
-                        this.heldButtonCode = record.method_74245();
+                        this.heldButtonCode = click.button();
                         this.cursorDragSlots.clear();
-                        if (record.method_74245() == 0) {
+                        if (click.button() == 0) {
                             this.heldButtonType = 0;
-                        } else if (record.method_74245() == 1) {
+                        } else if (click.button() == InputUtil.GLFW_MOUSE_BUTTON_RIGHT) {
                             this.heldButtonType = 1;
-                        } else if (bl2) {
+                        } else if (bl) {
                             this.heldButtonType = 2;
                         }
                     }
@@ -390,15 +391,15 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         return true;
     }
 
-    private void onMouseClick(class_11909 record) {
+    private void onMouseClick(Click click) {
         if (this.focusedSlot != null && this.handler.getCursorStack().isEmpty()) {
-            if (this.client.options.swapHandsKey.matchesMouse(record)) {
+            if (this.client.options.swapHandsKey.matchesMouse(click)) {
                 this.onMouseClick(this.focusedSlot, this.focusedSlot.id, 40, SlotActionType.SWAP);
                 return;
             }
 
             for (int i = 0; i < 9; i++) {
-                if (this.client.options.hotbarKeys[i].matchesMouse(record)) {
+                if (this.client.options.hotbarKeys[i].matchesMouse(click)) {
                     this.onMouseClick(this.focusedSlot, this.focusedSlot.id, i, SlotActionType.SWAP);
                 }
             }
@@ -410,11 +411,11 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
-        Slot slot = this.getSlotAt(record.x(), record.y());
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        Slot slot = this.getSlotAt(click.x(), click.y());
         ItemStack itemStack = this.handler.getCursorStack();
         if (this.touchDragSlotStart != null && this.client.options.getTouchscreen().getValue()) {
-            if (record.method_74245() == 0 || record.method_74245() == 1) {
+            if (click.button() == 0 || click.button() == InputUtil.GLFW_MOUSE_BUTTON_RIGHT) {
                 if (this.touchDragStack.isEmpty()) {
                     if (slot != this.touchDragSlotStart && !this.touchDragSlotStart.getStack().isEmpty()) {
                         this.touchDragStack = this.touchDragSlotStart.getStack().copy();
@@ -448,16 +449,16 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             this.calculateOffset();
             return true;
         } else {
-            return slot == null && this.handler.getCursorStack().isEmpty() ? super.mouseDragged(record, d, e) : true;
+            return slot == null && this.handler.getCursorStack().isEmpty() ? super.mouseDragged(click, offsetX, offsetY) : true;
         }
     }
 
     @Override
-    public boolean mouseReleased(class_11909 record) {
-        Slot slot = this.getSlotAt(record.x(), record.y());
+    public boolean mouseReleased(Click click) {
+        Slot slot = this.getSlotAt(click.x(), click.y());
         int i = this.x;
         int j = this.y;
-        boolean bl = this.isClickOutsideBounds(record.x(), record.y(), i, j);
+        boolean bl = this.isClickOutsideBounds(click.x(), click.y(), i, j);
         int k = -1;
         if (slot != null) {
             k = slot.id;
@@ -467,8 +468,8 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             k = -999;
         }
 
-        if (this.doubleClicking && slot != null && record.method_74245() == 0 && this.handler.canInsertIntoSlot(ItemStack.EMPTY, slot)) {
-            if (record.method_74239()) {
+        if (this.doubleClicking && slot != null && click.button() == 0 && this.handler.canInsertIntoSlot(ItemStack.EMPTY, slot)) {
+            if (click.hasShift()) {
                 if (!this.quickMovingStack.isEmpty()) {
                     for (Slot slot2 : this.handler.slots) {
                         if (slot2 != null
@@ -476,17 +477,17 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                             && slot2.hasStack()
                             && slot2.inventory == slot.inventory
                             && ScreenHandler.canInsertItemIntoSlot(slot2, this.quickMovingStack, true)) {
-                            this.onMouseClick(slot2, slot2.id, record.method_74245(), SlotActionType.QUICK_MOVE);
+                            this.onMouseClick(slot2, slot2.id, click.button(), SlotActionType.QUICK_MOVE);
                         }
                     }
                 }
             } else {
-                this.onMouseClick(slot, k, record.method_74245(), SlotActionType.PICKUP_ALL);
+                this.onMouseClick(slot, k, click.button(), SlotActionType.PICKUP_ALL);
             }
 
             this.doubleClicking = false;
         } else {
-            if (this.cursorDragging && this.heldButtonCode != record.method_74245()) {
+            if (this.cursorDragging && this.heldButtonCode != click.button()) {
                 this.cursorDragging = false;
                 this.cursorDragSlots.clear();
                 this.cancelNextRelease = true;
@@ -499,22 +500,22 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             }
 
             if (this.touchDragSlotStart != null && this.client.options.getTouchscreen().getValue()) {
-                if (record.method_74245() == 0 || record.method_74245() == 1) {
+                if (click.button() == 0 || click.button() == InputUtil.GLFW_MOUSE_BUTTON_RIGHT) {
                     if (this.touchDragStack.isEmpty() && slot != this.touchDragSlotStart) {
                         this.touchDragStack = this.touchDragSlotStart.getStack();
                     }
 
                     boolean bl2 = ScreenHandler.canInsertItemIntoSlot(slot, this.touchDragStack, false);
                     if (k != -1 && !this.touchDragStack.isEmpty() && bl2) {
-                        this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, record.method_74245(), SlotActionType.PICKUP);
+                        this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, click.button(), SlotActionType.PICKUP);
                         this.onMouseClick(slot, k, 0, SlotActionType.PICKUP);
                         if (this.handler.getCursorStack().isEmpty()) {
                             this.letGoTouchStack = null;
                         } else {
-                            this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, record.method_74245(), SlotActionType.PICKUP);
+                            this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, click.button(), SlotActionType.PICKUP);
                             this.letGoTouchStack = new HandledScreen.LetGoTouchStack(
                                 this.touchDragStack,
-                                new Vector2i((int)record.x(), (int)record.y()),
+                                new Vector2i((int)click.x(), (int)click.y()),
                                 new Vector2i(this.touchDragSlotStart.x + i, this.touchDragSlotStart.y + j),
                                 Util.getMeasuringTimeMs()
                             );
@@ -522,7 +523,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                     } else if (!this.touchDragStack.isEmpty()) {
                         this.letGoTouchStack = new HandledScreen.LetGoTouchStack(
                             this.touchDragStack,
-                            new Vector2i((int)record.x(), (int)record.y()),
+                            new Vector2i((int)click.x(), (int)click.y()),
                             new Vector2i(this.touchDragSlotStart.x + i, this.touchDragSlotStart.y + j),
                             Util.getMeasuringTimeMs()
                         );
@@ -539,15 +540,15 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
                 this.onMouseClick(null, -999, ScreenHandler.packQuickCraftData(2, this.heldButtonType), SlotActionType.QUICK_CRAFT);
             } else if (!this.handler.getCursorStack().isEmpty()) {
-                if (this.client.options.pickItemKey.matchesMouse(record)) {
-                    this.onMouseClick(slot, k, record.method_74245(), SlotActionType.CLONE);
+                if (this.client.options.pickItemKey.matchesMouse(click)) {
+                    this.onMouseClick(slot, k, click.button(), SlotActionType.CLONE);
                 } else {
-                    boolean bl3 = k != -999 && record.method_74239();
+                    boolean bl3 = k != -999 && click.hasShift();
                     if (bl3) {
                         this.quickMovingStack = slot != null && slot.hasStack() ? slot.getStack().copy() : ItemStack.EMPTY;
                     }
 
-                    this.onMouseClick(slot, k, record.method_74245(), bl3 ? SlotActionType.QUICK_MOVE : SlotActionType.PICKUP);
+                    this.onMouseClick(slot, k, click.button(), bl3 ? SlotActionType.QUICK_MOVE : SlotActionType.PICKUP);
                 }
             }
         }
@@ -610,37 +611,37 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (super.keyPressed(record)) {
+    public boolean keyPressed(KeyInput input) {
+        if (super.keyPressed(input)) {
             return true;
         }
 
-        if (this.client.options.inventoryKey.matchesKey(record)) {
+        if (this.client.options.inventoryKey.matchesKey(input)) {
             this.close();
             return true;
         }
 
-        this.handleHotbarKeyPressed(record);
+        this.handleHotbarKeyPressed(input);
         if (this.focusedSlot != null && this.focusedSlot.hasStack()) {
-            if (this.client.options.pickItemKey.matchesKey(record)) {
+            if (this.client.options.pickItemKey.matchesKey(input)) {
                 this.onMouseClick(this.focusedSlot, this.focusedSlot.id, 0, SlotActionType.CLONE);
-            } else if (this.client.options.dropKey.matchesKey(record)) {
-                this.onMouseClick(this.focusedSlot, this.focusedSlot.id, record.method_74240() ? 1 : 0, SlotActionType.THROW);
+            } else if (this.client.options.dropKey.matchesKey(input)) {
+                this.onMouseClick(this.focusedSlot, this.focusedSlot.id, input.hasCtrl() ? 1 : 0, SlotActionType.THROW);
             }
         }
 
         return true;
     }
 
-    protected boolean handleHotbarKeyPressed(class_11908 record) {
+    protected boolean handleHotbarKeyPressed(KeyInput keyInput) {
         if (this.handler.getCursorStack().isEmpty() && this.focusedSlot != null) {
-            if (this.client.options.swapHandsKey.matchesKey(record)) {
+            if (this.client.options.swapHandsKey.matchesKey(keyInput)) {
                 this.onMouseClick(this.focusedSlot, this.focusedSlot.id, 40, SlotActionType.SWAP);
                 return true;
             }
 
             for (int i = 0; i < 9; i++) {
-                if (this.client.options.hotbarKeys[i].matchesKey(record)) {
+                if (this.client.options.hotbarKeys[i].matchesKey(keyInput)) {
                     this.onMouseClick(this.focusedSlot, this.focusedSlot.id, i, SlotActionType.SWAP);
                     return true;
                 }

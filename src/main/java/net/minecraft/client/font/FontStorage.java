@@ -23,9 +23,9 @@ import net.minecraft.util.math.random.Random;
 @Environment(EnvType.CLIENT)
 public class FontStorage implements AutoCloseable {
     private static final float MAX_ADVANCE = 32.0F;
-    private static final net.minecraft.client.info.BakedGlyph MISSING_GLYPH = new net.minecraft.client.info.BakedGlyph() {
+    private static final BakedGlyph MISSING_GLYPH = new BakedGlyph() {
         @Override
-        public GlyphMetrics glyph() {
+        public GlyphMetrics getMetrics() {
             return BuiltinEmptyGlyph.MISSING;
         }
 
@@ -38,12 +38,12 @@ public class FontStorage implements AutoCloseable {
     final GlyphBaker glyphBaker;
     final Glyph.AbstractGlyphBaker abstractBaker = new Glyph.AbstractGlyphBaker() {
         @Override
-        public net.minecraft.client.info.BakedGlyph bake(GlyphMetrics metrics, UploadableGlyph renderable) {
+        public BakedGlyph bake(GlyphMetrics metrics, UploadableGlyph renderable) {
             return Objects.requireNonNullElse(FontStorage.this.glyphBaker.bake(metrics, renderable), FontStorage.this.blankBakedGlyph);
         }
 
         @Override
-        public net.minecraft.client.info.BakedGlyph getBlankGlyph() {
+        public BakedGlyph getBlankGlyph() {
             return FontStorage.this.blankBakedGlyph;
         }
     };
@@ -52,8 +52,8 @@ public class FontStorage implements AutoCloseable {
     private final Int2ObjectMap<IntList> charactersByWidth = new Int2ObjectOpenHashMap<>();
     private final GlyphContainer<FontStorage.GlyphPair> bakedGlyphCache = new GlyphContainer<>(FontStorage.GlyphPair[]::new, FontStorage.GlyphPair[][]::new);
     private final IntFunction<FontStorage.GlyphPair> findGlyph = this::findGlyph;
-    net.minecraft.client.info.BakedGlyph blankBakedGlyph = MISSING_GLYPH;
-    private final Supplier<net.minecraft.client.info.BakedGlyph> blankGlyphSupplier = () -> this.blankBakedGlyph;
+    BakedGlyph blankBakedGlyph = MISSING_GLYPH;
+    private final Supplier<BakedGlyph> blankGlyphSupplier = () -> this.blankBakedGlyph;
     private final FontStorage.GlyphPair blankBakedGlyphPair = new FontStorage.GlyphPair(this.blankGlyphSupplier, this.blankGlyphSupplier);
     @Nullable
     private EffectGlyph whiteRectangleBakedGlyph;
@@ -157,7 +157,7 @@ public class FontStorage implements AutoCloseable {
         return this.bakedGlyphCache.computeIfAbsent(codePoint, this.findGlyph);
     }
 
-    public net.minecraft.client.info.BakedGlyph getObfuscatedBakedGlyph(Random random, int width) {
+    public BakedGlyph getObfuscatedBakedGlyph(Random random, int width) {
         IntList intList = this.charactersByWidth.get(width);
         return intList != null && !intList.isEmpty()
             ? this.getBaked(intList.getInt(random.nextInt(intList.size()))).advanceValidating().get()
@@ -173,8 +173,8 @@ public class FontStorage implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record GlyphPair(Supplier<net.minecraft.client.info.BakedGlyph> any, Supplier<net.minecraft.client.info.BakedGlyph> advanceValidating) {
-        Supplier<net.minecraft.client.info.BakedGlyph> get(boolean advanceValidating) {
+    record GlyphPair(Supplier<BakedGlyph> any, Supplier<BakedGlyph> advanceValidating) {
+        Supplier<BakedGlyph> get(boolean advanceValidating) {
             return advanceValidating ? this.advanceValidating : this.any;
         }
     }
@@ -188,27 +188,27 @@ public class FontStorage implements AutoCloseable {
         }
 
         @Override
-        public net.minecraft.client.info.BakedGlyph get(int codePoint) {
+        public BakedGlyph get(int codePoint) {
             return FontStorage.this.getBaked(codePoint).get(this.advanceValidating).get();
         }
 
         @Override
-        public net.minecraft.client.info.BakedGlyph getObfuscated(Random random, int width) {
+        public BakedGlyph getObfuscated(Random random, int width) {
             return FontStorage.this.getObfuscatedBakedGlyph(random, width);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class LazyBakedGlyph implements Supplier<net.minecraft.client.info.BakedGlyph> {
+    class LazyBakedGlyph implements Supplier<BakedGlyph> {
         final Glyph glyph;
         @Nullable
-        private net.minecraft.client.info.BakedGlyph baked;
+        private BakedGlyph baked;
 
         LazyBakedGlyph(final Glyph glyph) {
             this.glyph = glyph;
         }
 
-        public net.minecraft.client.info.BakedGlyph get() {
+        public BakedGlyph get() {
             if (this.baked == null) {
                 this.baked = this.glyph.bake(FontStorage.this.abstractBaker);
             }

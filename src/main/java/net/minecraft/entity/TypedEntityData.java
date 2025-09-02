@@ -68,7 +68,7 @@ public final class TypedEntityData<IdType> implements TooltipAppender {
             typePacketCodec,
             (Function<TypedEntityData<T>, T>)(TypedEntityData::getType),
             PacketCodecs.NBT_COMPOUND,
-            TypedEntityData::getNbtWithoutId,
+            TypedEntityData::getNbtWithoutIdInternal,
             (BiFunction<T, NbtCompound, TypedEntityData<T>>)(TypedEntityData::new)
         );
     }
@@ -107,7 +107,7 @@ public final class TypedEntityData<IdType> implements TooltipAppender {
         } else {
             return !(other instanceof TypedEntityData<?> typedEntityData)
                 ? false
-                : this.type == typedEntityData.type && this.method_72539().equals(typedEntityData.method_72539());
+                : this.type == typedEntityData.type && this.getNbtWithoutId().equals(typedEntityData.getNbtWithoutId());
         }
     }
 
@@ -127,7 +127,7 @@ public final class TypedEntityData<IdType> implements TooltipAppender {
             entity.writeData(nbtWriteView);
             NbtCompound nbtCompound = nbtWriteView.getNbt();
             UUID uUID = entity.getUuid();
-            nbtCompound.copyFrom(this.method_72539());
+            nbtCompound.copyFrom(this.getNbtWithoutId());
             entity.readData(NbtReadView.create(logging, entity.getRegistryManager(), nbtCompound));
             entity.setUuid(uUID);
         }
@@ -139,7 +139,7 @@ public final class TypedEntityData<IdType> implements TooltipAppender {
             blockEntity.writeComponentlessData(nbtWriteView);
             NbtCompound nbtCompound = nbtWriteView.getNbt();
             NbtCompound nbtCompound2 = nbtCompound.copy();
-            nbtCompound.copyFrom(this.method_72539());
+            nbtCompound.copyFrom(this.getNbtWithoutId());
             if (!nbtCompound.equals(nbtCompound2)) {
                 try {
                     blockEntity.readComponentlessData(NbtReadView.create(logging, registryLookup, nbtCompound));
@@ -160,12 +160,15 @@ public final class TypedEntityData<IdType> implements TooltipAppender {
         }
     }
 
-    private NbtCompound getNbtWithoutId() {
+    private NbtCompound getNbtWithoutIdInternal() {
         return this.nbt;
     }
 
+    /**
+     * @deprecated Use {@link #copyNbtWithoutId} instead.j
+     */
     @Deprecated
-    public NbtCompound method_72539() {
+    public NbtCompound getNbtWithoutId() {
         return this.nbt;
     }
 

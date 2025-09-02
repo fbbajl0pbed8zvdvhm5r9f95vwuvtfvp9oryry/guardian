@@ -6,13 +6,13 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11954;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.block.BlockRenderManager;
+import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderManager;
@@ -66,13 +66,13 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
     }
 
     @Nullable
-    public <E extends BlockEntity, S extends class_11954> BlockEntityRenderer<E, S> get(E blockEntity) {
+    public <E extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRenderer<E, S> get(E blockEntity) {
         return (BlockEntityRenderer<E, S>)this.renderers.get(blockEntity.getType());
     }
 
     @Nullable
-    public <E extends BlockEntity, S extends class_11954> BlockEntityRenderer<E, S> method_74349(S lvt1) {
-        return (BlockEntityRenderer<E, S>)this.renderers.get(lvt1.field_62675);
+    public <E extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRenderer<E, S> getByRenderState(S renderState) {
+        return (BlockEntityRenderer<E, S>)this.renderers.get(renderState.type);
     }
 
     public void configure(World world, Camera camera, HitResult crosshairTarget) {
@@ -85,8 +85,8 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
     }
 
     @Nullable
-    public <E extends BlockEntity, S extends class_11954> S method_74348(
-        E blockEntity, float f, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+    public <E extends BlockEntity, S extends BlockEntityRenderState> S getRenderState(
+        E blockEntity, float tickProgress, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
         BlockEntityRenderer<E, S> blockEntityRenderer = this.get(blockEntity);
         if (blockEntityRenderer == null) {
@@ -102,20 +102,20 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         }
 
         Vec3d vec3d = this.camera.getPos();
-        S lvt6 = blockEntityRenderer.method_74335();
-        blockEntityRenderer.method_74331(blockEntity, lvt6, f, vec3d, crumblingOverlayCommand);
-        return lvt6;
+        S blockEntityRenderState = blockEntityRenderer.createRenderState();
+        blockEntityRenderer.updateRenderState(blockEntity, blockEntityRenderState, tickProgress, vec3d, crumblingOverlay);
+        return blockEntityRenderState;
     }
 
-    public <S extends class_11954> void render(S lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        BlockEntityRenderer<?, S> blockEntityRenderer = this.method_74349(lvt1);
+    public <S extends BlockEntityRenderState> void render(S renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+        BlockEntityRenderer<?, S> blockEntityRenderer = this.getByRenderState(renderState);
         if (blockEntityRenderer != null) {
             try {
-                blockEntityRenderer.render(lvt1, matrixStack, orderedRenderCommandQueue);
+                blockEntityRenderer.render(renderState, matrices, queue);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Rendering Block Entity");
                 CrashReportSection crashReportSection = crashReport.addElement("Block Entity Details");
-                lvt1.method_74400(crashReportSection);
+                renderState.populateCrashReport(crashReportSection);
                 throw new CrashException(crashReport);
             }
         }

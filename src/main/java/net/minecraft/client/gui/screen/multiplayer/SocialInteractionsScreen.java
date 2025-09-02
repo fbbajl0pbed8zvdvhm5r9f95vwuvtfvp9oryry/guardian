@@ -8,7 +8,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -18,6 +17,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.network.SocialInteractionsManager;
@@ -41,7 +41,7 @@ public class SocialInteractionsScreen extends Screen {
     private static final Text SELECTED_ALL_TAB_TITLE = ALL_TAB_TITLE.copyContentOnly().formatted(Formatting.UNDERLINE);
     private static final Text SELECTED_HIDDEN_TAB_TITLE = HIDDEN_TAB_TITLE.copyContentOnly().formatted(Formatting.UNDERLINE);
     private static final Text SELECTED_BLOCKED_TAB_TITLE = BLOCKED_TAB_TITLE.copyContentOnly().formatted(Formatting.UNDERLINE);
-    private static final Text SEARCH_TEXT = Text.translatable("gui.socialInteractions.search_hint").fillStyle(TextFieldWidget.field_62466);
+    private static final Text SEARCH_TEXT = Text.translatable("gui.socialInteractions.search_hint").fillStyle(TextFieldWidget.SEARCH_STYLE);
     static final Text EMPTY_SEARCH_TEXT = Text.translatable("gui.socialInteractions.search_empty").formatted(Formatting.GRAY);
     private static final Text EMPTY_HIDDEN_TEXT = Text.translatable("gui.socialInteractions.empty_hidden").formatted(Formatting.GRAY);
     private static final Text EMPTY_BLOCKED_TEXT = Text.translatable("gui.socialInteractions.empty_blocked").formatted(Formatting.GRAY);
@@ -255,12 +255,12 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (!this.searchBox.isFocused() && this.client.options.socialInteractionsKey.matchesKey(record)) {
+    public boolean keyPressed(KeyInput input) {
+        if (!this.searchBox.isFocused() && this.client.options.socialInteractionsKey.matchesKey(input)) {
             this.close();
             return true;
         } else {
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
     }
 

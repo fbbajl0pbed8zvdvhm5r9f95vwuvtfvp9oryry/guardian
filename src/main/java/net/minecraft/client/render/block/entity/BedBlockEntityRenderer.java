@@ -4,7 +4,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11952;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.DoubleBlockProperties;
@@ -20,6 +19,7 @@ import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.client.render.block.entity.state.BedBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -36,23 +36,23 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntity, class_11952> {
-    private final SpriteHolder field_61780;
+public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntity, BedBlockEntityRenderState> {
+    private final SpriteHolder materials;
     private final Model.SinglePartModel bedHead;
     private final Model.SinglePartModel bedFoot;
 
     public BedBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this(ctx.materials(), ctx.loadedEntityModels());
+        this(ctx.spriteHolder(), ctx.loadedEntityModels());
     }
 
-    public BedBlockEntityRenderer(SpecialModelRenderer.BakeContext bakeContext) {
-        this(bakeContext.materials(), bakeContext.entityModelSet());
+    public BedBlockEntityRenderer(SpecialModelRenderer.BakeContext context) {
+        this(context.spriteHolder(), context.entityModelSet());
     }
 
-    public BedBlockEntityRenderer(SpriteHolder spriteHolder, LoadedEntityModels loadedEntityModels) {
-        this.field_61780 = spriteHolder;
-        this.bedHead = new Model.SinglePartModel(loadedEntityModels.getModelPart(EntityModelLayers.BED_HEAD), RenderLayer::getEntitySolid);
-        this.bedFoot = new Model.SinglePartModel(loadedEntityModels.getModelPart(EntityModelLayers.BED_FOOT), RenderLayer::getEntitySolid);
+    public BedBlockEntityRenderer(SpriteHolder materials, LoadedEntityModels entityModelSet) {
+        this.materials = materials;
+        this.bedHead = new Model.SinglePartModel(entityModelSet.getModelPart(EntityModelLayers.BED_HEAD), RenderLayer::getEntitySolid);
+        this.bedFoot = new Model.SinglePartModel(entityModelSet.getModelPart(EntityModelLayers.BED_FOOT), RenderLayer::getEntitySolid);
     }
 
     public static TexturedModelData getHeadTexturedModelData() {
@@ -89,17 +89,21 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
         return TexturedModelData.of(modelData, 64, 64);
     }
 
-    public class_11952 method_74335() {
-        return new class_11952();
+    public BedBlockEntityRenderState createRenderState() {
+        return new BedBlockEntityRenderState();
     }
 
-    public void method_74331(
-        BedBlockEntity bedBlockEntity, class_11952 lvt2, float f, Vec3d vec3d, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+    public void updateRenderState(
+        BedBlockEntity bedBlockEntity,
+        BedBlockEntityRenderState bedBlockEntityRenderState,
+        float f,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        BlockEntityRenderer.super.method_74331(bedBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
-        lvt2.field_62668 = bedBlockEntity.getColor();
-        lvt2.field_62669 = bedBlockEntity.getCachedState().get(BedBlock.FACING);
-        lvt2.field_62670 = bedBlockEntity.getCachedState().get(BedBlock.PART) == BedPart.HEAD;
+        BlockEntityRenderer.super.updateRenderState(bedBlockEntity, bedBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
+        bedBlockEntityRenderState.dyeColor = bedBlockEntity.getColor();
+        bedBlockEntityRenderState.facing = bedBlockEntity.getCachedState().get(BedBlock.FACING);
+        bedBlockEntityRenderState.headPart = bedBlockEntity.getCachedState().get(BedBlock.PART) == BedPart.HEAD;
         if (bedBlockEntity.getWorld() != null) {
             DoubleBlockProperties.PropertySource<? extends BedBlockEntity> propertySource = DoubleBlockProperties.toPropertySource(
                 BlockEntityType.BED,
@@ -109,58 +113,59 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
                 bedBlockEntity.getCachedState(),
                 bedBlockEntity.getWorld(),
                 bedBlockEntity.getPos(),
-                (worldAccess, blockPos) -> false
+                (world, pos) -> false
             );
-            lvt2.field_62676 = propertySource.apply(new LightmapCoordinatesRetriever<>()).get(lvt2.field_62676);
+            bedBlockEntityRenderState.lightmapCoordinates = propertySource.apply(new LightmapCoordinatesRetriever<>())
+                .get(bedBlockEntityRenderState.lightmapCoordinates);
         }
     }
 
-    public void render(class_11952 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getBedTextureId(lvt1.field_62668);
+    public void render(BedBlockEntityRenderState bedBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+        SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getBedTextureId(bedBlockEntityRenderState.dyeColor);
         this.renderPart(
             matrixStack,
             orderedRenderCommandQueue,
-            lvt1.field_62670 ? this.bedHead : this.bedFoot,
-            lvt1.field_62669,
+            bedBlockEntityRenderState.headPart ? this.bedHead : this.bedFoot,
+            bedBlockEntityRenderState.facing,
             spriteIdentifier,
-            lvt1.field_62676,
+            bedBlockEntityRenderState.lightmapCoordinates,
             OverlayTexture.DEFAULT_UV,
             false,
-            lvt1.field_62677
+            bedBlockEntityRenderState.crumblingOverlay
         );
     }
 
-    public void renderAsItem(MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light, int overlay, SpriteIdentifier textureId) {
-        this.renderPart(matrices, orderedRenderCommandQueue, this.bedHead, Direction.SOUTH, textureId, light, overlay, false, null);
-        this.renderPart(matrices, orderedRenderCommandQueue, this.bedFoot, Direction.SOUTH, textureId, light, overlay, true, null);
+    public void renderAsItem(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, SpriteIdentifier textureId) {
+        this.renderPart(matrices, queue, this.bedHead, Direction.SOUTH, textureId, light, overlay, false, null);
+        this.renderPart(matrices, queue, this.bedFoot, Direction.SOUTH, textureId, light, overlay, true, null);
     }
 
     private void renderPart(
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        Model.SinglePartModel singlePartModel,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        Model.SinglePartModel model,
         Direction direction,
-        SpriteIdentifier spriteIdentifier,
+        SpriteIdentifier spriteId,
         int light,
         int overlay,
         boolean isFoot,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
-        matrixStack.push();
-        setTransforms(matrixStack, isFoot, direction);
-        orderedRenderCommandQueue.submitModel(
-            singlePartModel,
+        matrices.push();
+        setTransforms(matrices, isFoot, direction);
+        queue.submitModel(
+            model,
             Unit.INSTANCE,
-            matrixStack,
-            spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid),
+            matrices,
+            spriteId.getRenderLayer(RenderLayer::getEntitySolid),
             light,
             overlay,
             -1,
-            this.field_61780.getSprite(spriteIdentifier),
+            this.materials.getSprite(spriteId),
             0,
-            crumblingOverlayCommand
+            crumblingOverlay
         );
-        matrixStack.pop();
+        matrices.pop();
     }
 
     private static void setTransforms(MatrixStack matrices, boolean isFoot, Direction direction) {

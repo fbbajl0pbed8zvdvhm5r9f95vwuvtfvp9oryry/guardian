@@ -744,7 +744,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     public void setForceGameMode(boolean forceGameMode) {
         this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.forceGameMode.set(this.getRegistryManager(), forceGameMode));
-        this.method_74059(this.getForcedGameMode());
+        this.changeGameModeGlobally(this.getForcedGameMode());
     }
 
     public GameMode getGameMode() {
@@ -754,7 +754,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     public void setGameMode(GameMode gameMode) {
         this.propertiesLoader.apply(serverPropertiesHandler -> serverPropertiesHandler.gameMode.set(this.getRegistryManager(), gameMode));
         this.saveProperties.setGameMode(this.getGameMode());
-        this.method_74059(this.getForcedGameMode());
+        this.changeGameModeGlobally(this.getForcedGameMode());
     }
 
     @Override

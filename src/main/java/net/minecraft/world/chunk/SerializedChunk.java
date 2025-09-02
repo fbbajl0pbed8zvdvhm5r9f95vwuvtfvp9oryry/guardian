@@ -17,7 +17,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.minecraft.class_11897;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -62,7 +61,7 @@ import net.minecraft.world.tick.Tick;
 import org.slf4j.Logger;
 
 public record SerializedChunk(
-    class_11897 containerFactory,
+    PalettesFactory containerFactory,
     ChunkPos chunkPos,
     int minSectionY,
     long lastUpdateTime,
@@ -96,7 +95,7 @@ public record SerializedChunk(
     public static final String SKY_LIGHT_KEY = "SkyLight";
 
     @Nullable
-    public static SerializedChunk fromNbt(HeightLimitView world, class_11897 record, NbtCompound nbt) {
+    public static SerializedChunk fromNbt(HeightLimitView world, PalettesFactory palettesFactory, NbtCompound nbt) {
         if (nbt.getString("Status").isEmpty()) {
             return null;
         }
@@ -138,8 +137,8 @@ public record SerializedChunk(
         NbtCompound nbtCompound = nbt.getCompoundOrEmpty("structures");
         NbtList nbtList3 = nbt.getListOrEmpty("sections");
         List<SerializedChunk.SectionData> list5 = new ArrayList<>(nbtList3.size());
-        Codec<ReadableContainer<RegistryEntry<Biome>>> codec = record.biomeContainerCodec();
-        Codec<PalettedContainer<BlockState>> codec2 = record.blockStatesContainerCodec();
+        Codec<ReadableContainer<RegistryEntry<Biome>>> codec = palettesFactory.biomeContainerCodec();
+        Codec<PalettedContainer<BlockState>> codec2 = palettesFactory.blockStatesContainerCodec();
 
         for (int k = 0; k < nbtList3.size(); k++) {
             Optional<NbtCompound> optional = nbtList3.getCompound(k);
@@ -150,18 +149,18 @@ public record SerializedChunk(
                 if (n >= world.getBottomSectionCoord() && n <= world.getTopSectionCoord()) {
                     PalettedContainer<BlockState> palettedContainer = nbtCompound2.getCompound("block_states")
                         .map(
-                            nbtCompoundx -> codec2.parse(NbtOps.INSTANCE, nbtCompoundx)
+                            blockStates -> codec2.parse(NbtOps.INSTANCE, blockStates)
                                 .promotePartial(error -> logRecoverableError(chunkPos, n, error))
                                 .getOrThrow(SerializedChunk.ChunkLoadingException::new)
                         )
-                        .orElseGet(record::method_74158);
+                        .orElseGet(palettesFactory::getBlockStateContainer);
                     ReadableContainer<RegistryEntry<Biome>> readableContainer = nbtCompound2.getCompound("biomes")
                         .map(
                             biomes -> codec.parse(NbtOps.INSTANCE, biomes)
                                 .promotePartial(error -> logRecoverableError(chunkPos, n, error))
                                 .getOrThrow(SerializedChunk.ChunkLoadingException::new)
                         )
-                        .orElseGet(record::method_74160);
+                        .orElseGet(palettesFactory::getBiomeContainer);
                     chunkSection = new ChunkSection(palettedContainer, readableContainer);
                 } else {
                     chunkSection = null;
@@ -174,7 +173,7 @@ public record SerializedChunk(
         }
 
         return new SerializedChunk(
-            record,
+            palettesFactory,
             chunkPos,
             world.getBottomSectionCoord(),
             l,
@@ -206,7 +205,7 @@ public record SerializedChunk(
         boolean bl = world.getDimension().hasSkyLight();
         ChunkManager chunkManager = world.getChunkManager();
         LightingProvider lightingProvider = chunkManager.getLightingProvider();
-        class_11897 record = world.method_74142();
+        PalettesFactory palettesFactory = world.getPalettesFactory();
         boolean bl2 = false;
 
         for (SerializedChunk.SectionData sectionData : this.sectionData) {
@@ -260,7 +259,7 @@ public record SerializedChunk(
                 simpleTickScheduler,
                 simpleTickScheduler2,
                 world,
-                record,
+                palettesFactory,
                 BlendingData.fromSerialized(this.blendingData)
             );
             chunk = protoChunk;
@@ -378,7 +377,7 @@ public record SerializedChunk(
             .toArray(ShortList[]::new);
         NbtCompound nbtCompound2 = writeStructures(StructureContext.from(world), chunkPos, chunk.getStructureStarts(), chunk.getStructureReferences());
         return new SerializedChunk(
-            world.method_74142(),
+            world.getPalettesFactory(),
             chunkPos,
             chunk.getBottomSectionCoord(),
             world.getTime(),

@@ -2,11 +2,11 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -32,15 +32,15 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        boolean bl2 = this.checkScrollbarDragged(record);
-        return super.mouseClicked(record, bl) || bl2;
+    public boolean mouseClicked(Click click, boolean doubled) {
+        boolean bl = this.checkScrollbarDragged(click);
+        return super.mouseClicked(click, doubled) || bl;
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        boolean bl = record.method_74234();
-        boolean bl2 = record.method_74235();
+    public boolean keyPressed(KeyInput input) {
+        boolean bl = input.isUp();
+        boolean bl2 = input.isDown();
         if (bl || bl2) {
             double d = this.getScrollY();
             this.setScrollY(this.getScrollY() + (bl ? -1 : 1) * this.getDeltaYPerScroll());
@@ -49,7 +49,7 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
             }
         }
 
-        return super.keyPressed(record);
+        return super.keyPressed(input);
     }
 
     @Override

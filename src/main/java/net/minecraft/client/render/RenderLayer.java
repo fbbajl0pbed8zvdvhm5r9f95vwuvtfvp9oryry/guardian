@@ -18,7 +18,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gl.ScissorState;
-import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
+import net.minecraft.client.render.block.entity.AbstractEndPortalBlockEntityRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -403,8 +403,8 @@ public abstract class RenderLayer extends RenderPhase {
         RenderLayer.MultiPhaseParameters.builder()
             .texture(
                 RenderPhase.Textures.create()
-                    .add(EndPortalBlockEntityRenderer.SKY_TEXTURE, false)
-                    .add(EndPortalBlockEntityRenderer.PORTAL_TEXTURE, false)
+                    .add(AbstractEndPortalBlockEntityRenderer.SKY_TEXTURE, false)
+                    .add(AbstractEndPortalBlockEntityRenderer.PORTAL_TEXTURE, false)
                     .build()
             )
             .build(false)
@@ -418,8 +418,8 @@ public abstract class RenderLayer extends RenderPhase {
         RenderLayer.MultiPhaseParameters.builder()
             .texture(
                 RenderPhase.Textures.create()
-                    .add(EndPortalBlockEntityRenderer.SKY_TEXTURE, false)
-                    .add(EndPortalBlockEntityRenderer.PORTAL_TEXTURE, false)
+                    .add(AbstractEndPortalBlockEntityRenderer.SKY_TEXTURE, false)
+                    .add(AbstractEndPortalBlockEntityRenderer.PORTAL_TEXTURE, false)
                     .build()
             )
             .build(false)
@@ -1014,10 +1014,8 @@ public abstract class RenderLayer extends RenderPhase {
                         )) {
                     renderPass.setPipeline(this.pipeline);
                     ScissorState scissorState = RenderSystem.getScissorStateForRenderTypeDraws();
-                    if (scissorState.method_72091()) {
-                        renderPass.enableScissor(
-                            scissorState.method_72092(), scissorState.method_72093(), scissorState.method_72094(), scissorState.method_72095()
-                        );
+                    if (scissorState.isEnabled()) {
+                        renderPass.enableScissor(scissorState.getX(), scissorState.getY(), scissorState.getWidth(), scissorState.getHeight());
                     }
 
                     RenderSystem.bindDefaultUniforms(renderPass);

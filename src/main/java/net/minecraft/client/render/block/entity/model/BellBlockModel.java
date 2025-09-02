@@ -15,7 +15,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BellBlockModel extends Model<BellBlockModel.class_11649> {
+public class BellBlockModel extends Model<BellBlockModel.BellModelState> {
     private static final String BELL_BODY = "bell_body";
     private final ModelPart bellBody;
 
@@ -36,13 +36,13 @@ public class BellBlockModel extends Model<BellBlockModel.class_11649> {
         return TexturedModelData.of(modelData, 32, 32);
     }
 
-    public void setAngles(BellBlockModel.class_11649 record) {
-        super.setAngles(record);
+    public void setAngles(BellBlockModel.BellModelState bellModelState) {
+        super.setAngles(bellModelState);
         float f = 0.0F;
         float g = 0.0F;
-        if (record.shakeDirection != null) {
-            float h = MathHelper.sin(record.ticks / (float) Math.PI) / (4.0F + record.ticks / 3.0F);
-            switch (record.shakeDirection) {
+        if (bellModelState.shakeDirection != null) {
+            float h = MathHelper.sin(bellModelState.ticks / (float) Math.PI) / (4.0F + bellModelState.ticks / 3.0F);
+            switch (bellModelState.shakeDirection) {
                 case NORTH:
                     f = -h;
                     break;
@@ -62,7 +62,7 @@ public class BellBlockModel extends Model<BellBlockModel.class_11649> {
     }
 
     @Environment(EnvType.CLIENT)
-    public record class_11649(float ticks, @Nullable Direction shakeDirection) {
+    public record BellModelState(float ticks, @Nullable Direction shakeDirection) {
     }
 }
 

@@ -28,12 +28,12 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientCommandSource;
 import net.minecraft.client.util.math.Rect2i;
 import net.minecraft.command.CommandSource;
@@ -117,13 +117,13 @@ public class ChatInputSuggestor {
         this.canLeave = canLeave;
     }
 
-    public boolean keyPressed(class_11908 record) {
+    public boolean keyPressed(KeyInput input) {
         boolean bl = this.window != null;
-        if (bl && this.window.keyPressed(record)) {
+        if (bl && this.window.keyPressed(input)) {
             return true;
         }
 
-        if (this.owner.getFocused() != this.textField || !record.method_74236() || this.canLeave && !bl) {
+        if (this.owner.getFocused() != this.textField || !input.isTab() || this.canLeave && !bl) {
             return false;
         }
 
@@ -135,8 +135,8 @@ public class ChatInputSuggestor {
         return this.window != null && this.window.mouseScrolled(MathHelper.clamp(amount, -1.0, 1.0));
     }
 
-    public boolean mouseClicked(class_11909 record) {
-        return this.window != null && this.window.mouseClicked((int)record.x(), (int)record.y());
+    public boolean mouseClicked(Click click) {
+        return this.window != null && this.window.mouseClicked((int)click.x(), (int)click.y());
     }
 
     public void show(boolean narrateFirstSuggestion) {
@@ -534,27 +534,27 @@ public class ChatInputSuggestor {
             }
         }
 
-        public boolean keyPressed(class_11908 record) {
-            if (record.method_74234()) {
+        public boolean keyPressed(KeyInput input) {
+            if (input.isUp()) {
                 this.scroll(-1);
                 this.completed = false;
                 return true;
             }
 
-            if (record.method_74235()) {
+            if (input.isDown()) {
                 this.scroll(1);
                 this.completed = false;
                 return true;
             }
 
-            if (record.method_74236()) {
+            if (input.isTab()) {
                 if (this.completed) {
-                    this.scroll(record.method_74239() ? -1 : 1);
+                    this.scroll(input.hasShift() ? -1 : 1);
                 }
 
                 this.complete();
                 return true;
-            } else if (record.method_74231()) {
+            } else if (input.isEscape()) {
                 ChatInputSuggestor.this.clearWindow();
                 ChatInputSuggestor.this.textField.setSuggestion(null);
                 return true;

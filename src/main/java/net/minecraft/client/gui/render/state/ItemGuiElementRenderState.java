@@ -53,9 +53,9 @@ public final class ItemGuiElementRenderState implements GuiElementRenderState {
     }
 
     @Nullable
-    private ScreenRect createBounds(ScreenRect screenRect) {
-        ScreenRect screenRect2 = screenRect.transformEachVertex(this.pose);
-        return this.scissorArea != null ? this.scissorArea.intersection(screenRect2) : screenRect2;
+    private ScreenRect createBounds(ScreenRect rect) {
+        ScreenRect screenRect = rect.transformEachVertex(this.pose);
+        return this.scissorArea != null ? this.scissorArea.intersection(screenRect) : screenRect;
     }
 
     public String name() {

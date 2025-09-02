@@ -49,13 +49,13 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11980;
 import net.minecraft.block.Block;
 import net.minecraft.command.DataCommandStorage;
 import net.minecraft.entity.boss.BossBarManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.FuelRegistry;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.network.PacketApplyBatcher;
 import net.minecraft.network.QueryableServer;
 import net.minecraft.network.encryption.NetworkEncryptionException;
 import net.minecraft.network.encryption.NetworkEncryptionUtils;
@@ -291,7 +291,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private static final AtomicReference<RuntimeException> WORLD_GEN_EXCEPTION = new AtomicReference<>();
     private final SuppressedExceptionsTracker suppressedExceptionsTracker = new SuppressedExceptionsTracker();
     private final DiscontinuousFrame discontinuousFrame;
-    private final class_11980 field_62766;
+    private final PacketApplyBatcher packetApplyBatcher;
 
     public static <S extends MinecraftServer> S startServer(Function<Thread, S> serverFactory) {
         AtomicReference<S> atomicReference = new AtomicReference<>();
@@ -347,7 +347,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.fuelRegistry = FuelRegistry.createDefault(this.combinedDynamicRegistries.getCombinedRegistryManager(), this.saveProperties.getEnabledFeatures());
         this.discontinuousFrame = TracyClient.createDiscontinuousFrame("Server Tick");
         this.managementListener = new CompositeManagementListener();
-        this.field_62766 = new class_11980(serverThread);
+        this.packetApplyBatcher = new PacketApplyBatcher(serverThread);
     }
 
     private void initScoreboard(PersistentStateManager persistentStateManager) {
@@ -497,7 +497,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             if (optional.isPresent()) {
                 WorldBorder.Properties properties = optional.get();
                 PersistentStateManager persistentStateManager2 = serverWorld2.getPersistentStateManager();
-                if (persistentStateManager2.get(WorldBorder.field_62537) == null) {
+                if (persistentStateManager2.get(WorldBorder.TYPE) == null) {
                     double d = serverWorld2.getDimension().coordinateScale();
                     WorldBorder.Properties properties2 = new WorldBorder.Properties(
                         properties.centerX() / d,
@@ -507,10 +507,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                         properties.warningBlocks(),
                         properties.warningTime(),
                         properties.size(),
-                        properties.getSizeLerpTime(),
-                        properties.getSizeLerpTarget()
+                        properties.lerpTime(),
+                        properties.lerpTarget()
                     );
-                    persistentStateManager2.set(WorldBorder.field_62537, properties2.method_74149());
+                    persistentStateManager2.set(WorldBorder.TYPE, properties2.toWorldBorder());
                 }
 
                 bl2 = true;
@@ -682,7 +682,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     public void shutdown() {
-        this.field_62766.close();
+        this.packetApplyBatcher.close();
         if (this.recorder.isActive()) {
             this.forceStopRecorder();
         }
@@ -929,7 +929,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     protected void runTasksTillTickEnd() {
         Profiler profiler = Profilers.get();
         profiler.push("scheduledPacketProcessing");
-        this.field_62766.method_74449();
+        this.packetApplyBatcher.apply();
         profiler.pop();
         this.runTasks();
         this.waitingForNextTick = true;
@@ -1218,7 +1218,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         profiler.pop();
     }
 
-    public boolean method_74057(World world) {
+    public boolean isEnterableWithPortal(World world) {
         return world.getRegistryKey() == World.NETHER ? this.getGameRules().getBoolean(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS) : true;
     }
 
@@ -1381,7 +1381,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     private void updateMobSpawnOptions() {
         for (ServerWorld serverWorld : this.getWorlds()) {
-            serverWorld.setMobSpawnOptions(this.method_74056());
+            serverWorld.setMobSpawnOptions(this.shouldSpawnMonsters());
         }
     }
 
@@ -1395,7 +1395,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         player.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
     }
 
-    protected boolean method_74056() {
+    protected boolean shouldSpawnMonsters() {
         return this.saveProperties.getDifficulty() != Difficulty.PEACEFUL && this.getGameRules().getBoolean(GameRules.SPAWN_MONSTERS);
     }
 
@@ -1507,7 +1507,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.saveProperties.setGameMode(gameMode);
     }
 
-    public int method_74059(@Nullable GameMode gameMode) {
+    public int changeGameModeGlobally(@Nullable GameMode gameMode) {
         if (gameMode == null) {
             return 0;
         }
@@ -2286,8 +2286,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return 0;
     }
 
-    public class_11980 method_74432() {
-        return this.field_62766;
+    public PacketApplyBatcher getPacketApplyBatcher() {
+        return this.packetApplyBatcher;
     }
 
     static class DebugStart {

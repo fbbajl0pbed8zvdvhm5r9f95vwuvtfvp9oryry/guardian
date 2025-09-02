@@ -327,11 +327,11 @@ public class GlBackend implements GpuDevice {
         this.shaderCompileCache.clear();
         String string = GlStateManager._getString(GL11.GL_RENDERER);
         if (string.contains("AMD")) {
-            method_72699();
+            applyAmdCleanupHack();
         }
     }
 
-    private static void method_72699() {
+    private static void applyAmdCleanupHack() {
         int i = GlStateManager.glCreateShader(35633);
         int j = GlStateManager.glCreateProgram();
         GlStateManager.glAttachShader(j, i);

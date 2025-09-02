@@ -332,51 +332,51 @@ public abstract class PlayerManager {
     }
 
     @Nullable
-    public Text checkCanJoin(SocketAddress address, PlayerConfigEntry playerConfigEntry) {
-        if (this.bannedProfiles.contains(playerConfigEntry)) {
-            BannedPlayerEntry bannedPlayerEntry = this.bannedProfiles.get(playerConfigEntry);
-            MutableText mutableText = Text.translatable("multiplayer.disconnect.banned.reason", this.method_74083(bannedPlayerEntry));
+    public Text checkCanJoin(SocketAddress address, PlayerConfigEntry configEntry) {
+        if (this.bannedProfiles.contains(configEntry)) {
+            BannedPlayerEntry bannedPlayerEntry = this.bannedProfiles.get(configEntry);
+            MutableText mutableText = Text.translatable("multiplayer.disconnect.banned.reason", this.getBanReason(bannedPlayerEntry));
             if (bannedPlayerEntry.getExpiryDate() != null) {
                 mutableText.append(Text.translatable("multiplayer.disconnect.banned.expiration", DATE_FORMATTER.format(bannedPlayerEntry.getExpiryDate())));
             }
 
             return mutableText;
         } else {
-            if (!this.isWhitelisted(playerConfigEntry)) {
+            if (!this.isWhitelisted(configEntry)) {
                 return Text.translatable("multiplayer.disconnect.not_whitelisted");
             }
 
             if (this.bannedIps.isBanned(address)) {
                 BannedIpEntry bannedIpEntry = this.bannedIps.get(address);
-                MutableText mutableText2 = Text.translatable("multiplayer.disconnect.banned_ip.reason", this.method_74083(bannedIpEntry));
+                MutableText mutableText2 = Text.translatable("multiplayer.disconnect.banned_ip.reason", this.getBanReason(bannedIpEntry));
                 if (bannedIpEntry.getExpiryDate() != null) {
                     mutableText2.append(Text.translatable("multiplayer.disconnect.banned_ip.expiration", DATE_FORMATTER.format(bannedIpEntry.getExpiryDate())));
                 }
 
                 return mutableText2;
             } else {
-                return this.players.size() >= this.getMaxPlayerCount() && !this.canBypassPlayerLimit(playerConfigEntry)
+                return this.players.size() >= this.getMaxPlayerCount() && !this.canBypassPlayerLimit(configEntry)
                     ? Text.translatable("multiplayer.disconnect.server_full")
                     : null;
             }
         }
     }
 
-    private Text method_74083(BanEntry<?> banEntry) {
-        String string = banEntry.getReason();
+    private Text getBanReason(BanEntry<?> ban) {
+        String string = ban.getReason();
         return string == null ? Text.translatable("multiplayer.disconnect.banned.reason.default") : Text.literal(string);
     }
 
-    public boolean disconnectDuplicateLogins(UUID uUID) {
+    public boolean disconnectDuplicateLogins(UUID uuid) {
         Set<ServerPlayerEntity> set = Sets.newIdentityHashSet();
 
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
-            if (serverPlayerEntity.getUuid().equals(uUID)) {
+            if (serverPlayerEntity.getUuid().equals(uuid)) {
                 set.add(serverPlayerEntity);
             }
         }
 
-        ServerPlayerEntity serverPlayerEntity2 = this.playerMap.get(uUID);
+        ServerPlayerEntity serverPlayerEntity2 = this.playerMap.get(uuid);
         if (serverPlayerEntity2 != null) {
             set.add(serverPlayerEntity2);
         }
@@ -397,7 +397,7 @@ public abstract class PlayerManager {
         serverPlayerEntity.networkHandler = player.networkHandler;
         serverPlayerEntity.copyFrom(player, alive);
         serverPlayerEntity.setId(player.getId());
-        serverPlayerEntity.method_74090(player.getMainArm());
+        serverPlayerEntity.setMainArm(player.getMainArm());
         if (!teleportTarget.missingRespawnBlock()) {
             serverPlayerEntity.setSpawnPointFrom(player);
         }
@@ -472,9 +472,9 @@ public abstract class PlayerManager {
         }
     }
 
-    public void sendCommandTree(ServerPlayerEntity serverPlayerEntity) {
-        int i = this.server.getPermissionLevel(serverPlayerEntity.getPlayerConfigEntry());
-        this.sendCommandTree(serverPlayerEntity, i);
+    public void sendCommandTree(ServerPlayerEntity player) {
+        int i = this.server.getPermissionLevel(player.getPlayerConfigEntry());
+        this.sendCommandTree(player, i);
     }
 
     public void updatePlayerLatency() {
@@ -914,9 +914,9 @@ public abstract class PlayerManager {
     }
 
     @Nullable
-    public ServerPlayerEntity method_74003(String string) {
+    public ServerPlayerEntity isAlreadyConnected(String playerName) {
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
-            if (serverPlayerEntity.getGameProfile().name().equalsIgnoreCase(string)) {
+            if (serverPlayerEntity.getGameProfile().name().equalsIgnoreCase(playerName)) {
                 return serverPlayerEntity;
             }
         }
@@ -924,7 +924,7 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public boolean canBypassPlayerLimit(PlayerConfigEntry playerConfigEntry) {
+    public boolean canBypassPlayerLimit(PlayerConfigEntry configEntry) {
         return false;
     }
 

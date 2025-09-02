@@ -121,7 +121,7 @@ public class VillagerResemblingModel extends EntityModel<VillagerEntityRenderSta
         return modelData;
     }
 
-    public static ModelData method_72868() {
+    public static ModelData getNoHatModelData() {
         ModelData modelData = getModelData();
         modelData.getRoot().resetChildrenParts(EntityModelPartNames.HEAD).resetChildrenParts();
         return modelData;

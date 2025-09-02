@@ -4,7 +4,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11970;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.client.model.Model;
@@ -12,6 +11,7 @@ import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.client.render.block.entity.state.ShulkerBoxBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -26,42 +26,44 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity, class_11970> {
-    private final SpriteHolder field_61794;
+public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity, ShulkerBoxBlockEntityRenderState> {
+    private final SpriteHolder materials;
     private final ShulkerBoxBlockEntityRenderer.ShulkerBoxBlockModel model;
 
     public ShulkerBoxBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this(ctx.loadedEntityModels(), ctx.materials());
+        this(ctx.loadedEntityModels(), ctx.spriteHolder());
     }
 
-    public ShulkerBoxBlockEntityRenderer(SpecialModelRenderer.BakeContext bakeContext) {
-        this(bakeContext.entityModelSet(), bakeContext.materials());
+    public ShulkerBoxBlockEntityRenderer(SpecialModelRenderer.BakeContext context) {
+        this(context.entityModelSet(), context.spriteHolder());
     }
 
-    public ShulkerBoxBlockEntityRenderer(LoadedEntityModels models, SpriteHolder spriteHolder) {
-        this.field_61794 = spriteHolder;
+    public ShulkerBoxBlockEntityRenderer(LoadedEntityModels models, SpriteHolder materials) {
+        this.materials = materials;
         this.model = new ShulkerBoxBlockEntityRenderer.ShulkerBoxBlockModel(models.getModelPart(EntityModelLayers.SHULKER_BOX));
     }
 
-    public class_11970 method_74335() {
-        return new class_11970();
+    public ShulkerBoxBlockEntityRenderState createRenderState() {
+        return new ShulkerBoxBlockEntityRenderState();
     }
 
-    public void method_74331(
+    public void updateRenderState(
         ShulkerBoxBlockEntity shulkerBoxBlockEntity,
-        class_11970 lvt2,
+        ShulkerBoxBlockEntityRenderState shulkerBoxBlockEntityRenderState,
         float f,
         Vec3d vec3d,
         @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        BlockEntityRenderer.super.method_74331(shulkerBoxBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
-        lvt2.field_62736 = shulkerBoxBlockEntity.getCachedState().get(ShulkerBoxBlock.FACING, Direction.UP);
-        lvt2.field_62737 = shulkerBoxBlockEntity.getColor();
-        lvt2.field_62738 = shulkerBoxBlockEntity.getAnimationProgress(f);
+        BlockEntityRenderer.super.updateRenderState(shulkerBoxBlockEntity, shulkerBoxBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
+        shulkerBoxBlockEntityRenderState.facing = shulkerBoxBlockEntity.getCachedState().get(ShulkerBoxBlock.FACING, Direction.UP);
+        shulkerBoxBlockEntityRenderState.dyeColor = shulkerBoxBlockEntity.getColor();
+        shulkerBoxBlockEntityRenderState.animationProgress = shulkerBoxBlockEntity.getAnimationProgress(f);
     }
 
-    public void render(class_11970 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        DyeColor dyeColor = lvt1.field_62737;
+    public void render(
+        ShulkerBoxBlockEntityRenderState shulkerBoxBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+    ) {
+        DyeColor dyeColor = shulkerBoxBlockEntityRenderState.dyeColor;
         SpriteIdentifier spriteIdentifier;
         if (dyeColor == null) {
             spriteIdentifier = TexturedRenderLayers.SHULKER_TEXTURE_ID;
@@ -72,40 +74,40 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         this.render(
             matrixStack,
             orderedRenderCommandQueue,
-            lvt1.field_62676,
+            shulkerBoxBlockEntityRenderState.lightmapCoordinates,
             OverlayTexture.DEFAULT_UV,
-            lvt1.field_62736,
-            lvt1.field_62738,
-            lvt1.field_62677,
+            shulkerBoxBlockEntityRenderState.facing,
+            shulkerBoxBlockEntityRenderState.animationProgress,
+            shulkerBoxBlockEntityRenderState.crumblingOverlay,
             spriteIdentifier
         );
     }
 
     public void render(
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
         int light,
         int overlay,
         Direction facing,
         float openness,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        SpriteIdentifier spriteIdentifier
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        SpriteIdentifier spriteId
     ) {
-        matrixStack.push();
-        this.setTransforms(matrixStack, facing, openness);
-        orderedRenderCommandQueue.submitModel(
+        matrices.push();
+        this.setTransforms(matrices, facing, openness);
+        queue.submitModel(
             this.model,
             openness,
-            matrixStack,
-            spriteIdentifier.getRenderLayer(this.model::getLayer),
+            matrices,
+            spriteId.getRenderLayer(this.model::getLayer),
             light,
             overlay,
             -1,
-            this.field_61794.getSprite(spriteIdentifier),
+            this.materials.getSprite(spriteId),
             0,
-            crumblingOverlayCommand
+            crumblingOverlay
         );
-        matrixStack.pop();
+        matrices.pop();
     }
 
     private void setTransforms(MatrixStack matrices, Direction facing, float openness) {

@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
@@ -13,8 +13,8 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.sound.SoundManager;
-import net.minecraft.client.util.Model;
 import net.minecraft.client.util.SkinTextures;
+import net.minecraft.entity.player.PlayerSkinType;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.util.math.MathHelper;
 
@@ -44,14 +44,14 @@ public class PlayerSkinWidget extends ClickableWidget {
         float f = 0.97F * this.getHeight() / 2.125F;
         float g = -1.0625F;
         SkinTextures skinTextures = this.skinSupplier.get();
-        PlayerEntityModel playerEntityModel = skinTextures.model() == Model.SLIM ? this.slimModel : this.wideModel;
+        PlayerEntityModel playerEntityModel = skinTextures.model() == PlayerSkinType.SLIM ? this.slimModel : this.wideModel;
         context.addPlayerSkin(
             playerEntityModel, skinTextures.texture(), f, this.xRotation, this.yRotation, -1.0625F, this.getX(), this.getY(), this.getRight(), this.getBottom()
         );
     }
 
     @Override
-    protected void onDrag(class_11909 record, double d, double e) {
+    protected void onDrag(Click click, double d, double e) {
         this.xRotation = MathHelper.clamp(this.xRotation - (float)e * 2.5F, -50.0F, 50.0F);
         this.yRotation += (float)d * 2.5F;
     }

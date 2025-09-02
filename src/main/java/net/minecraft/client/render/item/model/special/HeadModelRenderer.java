@@ -8,7 +8,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5598$class_11652;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
@@ -33,7 +32,7 @@ public class HeadModelRenderer implements SimpleSpecialModelRenderer {
 
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
-        SkullBlockEntityRenderer.method_72958(null, 180.0F, this.animation, matrices, queue, light, this.model, this.renderLayer, 0, null);
+        SkullBlockEntityRenderer.render(null, 180.0F, this.animation, matrices, queue, light, this.model, this.renderLayer, 0, null);
     }
 
     @Override
@@ -41,10 +40,10 @@ public class HeadModelRenderer implements SimpleSpecialModelRenderer {
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.translate(0.5F, 0.0F, 0.5F);
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        class_5598$class_11652 lvt3 = new class_5598$class_11652();
-        lvt3.field_61681 = this.animation;
-        lvt3.field_61682 = 180.0F;
-        this.model.setAngles(lvt3);
+        SkullBlockEntityModel.SkullModelState skullModelState = new SkullBlockEntityModel.SkullModelState();
+        skullModelState.poweredTicks = this.animation;
+        skullModelState.yaw = 180.0F;
+        this.model.setAngles(skullModelState);
         this.model.getRootPart().collectVertices(matrixStack, vertices);
     }
 

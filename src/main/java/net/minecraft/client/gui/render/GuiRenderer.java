@@ -130,7 +130,7 @@ public class GuiRenderer implements AutoCloseable {
         VertexConsumerProvider.Immediate vertexConsumers,
         OrderedRenderCommandQueue queue,
         RenderDispatcher dispatcher,
-        List<SpecialGuiElementRenderer<?>> list
+        List<SpecialGuiElementRenderer<?>> specialElementRenderers
     ) {
         this.state = state;
         this.vertexConsumers = vertexConsumers;
@@ -138,7 +138,7 @@ public class GuiRenderer implements AutoCloseable {
         this.dispatcher = dispatcher;
         Builder<Class<? extends SpecialGuiElementRenderState>, SpecialGuiElementRenderer<?>> builder = ImmutableMap.builder();
 
-        for (SpecialGuiElementRenderer<?> specialGuiElementRenderer : list) {
+        for (SpecialGuiElementRenderer<?> specialGuiElementRenderer : specialElementRenderers) {
             builder.put((Class<? extends SpecialGuiElementRenderState>)specialGuiElementRenderer.getElementClass(), specialGuiElementRenderer);
         }
 

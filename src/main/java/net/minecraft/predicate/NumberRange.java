@@ -21,46 +21,207 @@ public interface NumberRange<T extends Number & Comparable<T>> {
     SimpleCommandExceptionType EXCEPTION_EMPTY = new SimpleCommandExceptionType(Text.translatable("argument.range.empty"));
     SimpleCommandExceptionType EXCEPTION_SWAPPED = new SimpleCommandExceptionType(Text.translatable("argument.range.swapped"));
 
-    NumberRange.class_11893<T> bounds();
+    NumberRange.Bounds<T> bounds();
 
-    default Optional<T> method_74106() {
+    default Optional<T> getMin() {
         return this.bounds().min;
     }
 
-    default Optional<T> method_74107() {
+    default Optional<T> getMax() {
         return this.bounds().max;
     }
 
     default boolean isDummy() {
-        return this.bounds().method_74108();
+        return this.bounds().isAny();
     }
 
-    record DoubleRange(NumberRange.class_11893<Double> bounds, NumberRange.class_11893<Double> boundsSqr) implements NumberRange<Double> {
-        public static final NumberRange.DoubleRange ANY = new NumberRange.DoubleRange(NumberRange.class_11893.method_74127());
-        public static final Codec<NumberRange.DoubleRange> CODEC = NumberRange.class_11893.method_74113(Codec.DOUBLE)
-            .validate(NumberRange.class_11893::method_74120)
+    record AngleRange(NumberRange.Bounds<Float> bounds) implements NumberRange<Float> {
+        public static final NumberRange.AngleRange ANY = new NumberRange.AngleRange(NumberRange.Bounds.any());
+        public static final Codec<NumberRange.AngleRange> CODEC = NumberRange.Bounds.createCodec(Codec.FLOAT)
+            .xmap(NumberRange.AngleRange::new, NumberRange.AngleRange::bounds);
+        public static final PacketCodec<ByteBuf, NumberRange.AngleRange> PACKET_CODEC = NumberRange.Bounds.createPacketCodec(PacketCodecs.FLOAT)
+            .xmap(NumberRange.AngleRange::new, NumberRange.AngleRange::bounds);
+
+        public static NumberRange.AngleRange parse(StringReader reader) throws CommandSyntaxException {
+            NumberRange.Bounds<Float> bounds = NumberRange.Bounds.parse(
+                reader, Float::parseFloat, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidFloat
+            );
+            return new NumberRange.AngleRange(bounds);
+        }
+    }
+
+    record Bounds<T extends Number & Comparable<T>>(Optional<T> min, Optional<T> max) {
+        public boolean isAny() {
+            return this.min().isEmpty() && this.max().isEmpty();
+        }
+
+        public DataResult<NumberRange.Bounds<T>> validate() {
+            return this.isSwapped()
+                ? DataResult.error(() -> "Swapped bounds in range: " + this.min() + " is higher than " + this.max())
+                : DataResult.success(this);
+        }
+
+        public boolean isSwapped() {
+            return this.min.isPresent() && this.max.isPresent() && this.min.get().compareTo(this.max.get()) > 0;
+        }
+
+        public Optional<T> getPoint() {
+            Optional<T> optional = this.min();
+            Optional<T> optional2 = this.max();
+            return optional.equals(optional2) ? optional : Optional.empty();
+        }
+
+        public static <T extends Number & Comparable<T>> NumberRange.Bounds<T> any() {
+            return new NumberRange.Bounds<>(Optional.empty(), Optional.empty());
+        }
+
+        public static <T extends Number & Comparable<T>> NumberRange.Bounds<T> exactly(T value) {
+            Optional<T> optional = Optional.of(value);
+            return new NumberRange.Bounds<>(optional, optional);
+        }
+
+        public static <T extends Number & Comparable<T>> NumberRange.Bounds<T> between(T min, T max) {
+            return new NumberRange.Bounds<>(Optional.of(min), Optional.of(max));
+        }
+
+        public static <T extends Number & Comparable<T>> NumberRange.Bounds<T> atLeast(T value) {
+            return new NumberRange.Bounds<>(Optional.of(value), Optional.empty());
+        }
+
+        public static <T extends Number & Comparable<T>> NumberRange.Bounds<T> atMost(T value) {
+            return new NumberRange.Bounds<>(Optional.empty(), Optional.of(value));
+        }
+
+        public <U extends Number & Comparable<U>> NumberRange.Bounds<U> map(Function<T, U> mappingFunction) {
+            return new NumberRange.Bounds<>(this.min.map(mappingFunction), this.max.map(mappingFunction));
+        }
+
+        static <T extends Number & Comparable<T>> Codec<NumberRange.Bounds<T>> createCodec(Codec<T> valueCodec) {
+            Codec<NumberRange.Bounds<T>> codec = RecordCodecBuilder.create(
+                instance -> instance.group(
+                        valueCodec.optionalFieldOf("min").forGetter(NumberRange.Bounds::min),
+                        valueCodec.optionalFieldOf("max").forGetter(NumberRange.Bounds::max)
+                    )
+                    .apply(instance, NumberRange.Bounds::new)
+            );
+            return Codec.either(codec, valueCodec).xmap(either -> either.map(bounds -> bounds, value -> exactly((T)value)), bounds -> {
+                Optional<T> optional = bounds.getPoint();
+                return optional.isPresent() ? Either.right(optional.get()) : Either.left((NumberRange.Bounds<T>)bounds);
+            });
+        }
+
+        static <B extends ByteBuf, T extends Number & Comparable<T>> PacketCodec<B, NumberRange.Bounds<T>> createPacketCodec(
+            final PacketCodec<B, T> valuePacketCodec
+        ) {
+            return new PacketCodec<B, NumberRange.Bounds<T>>() {
+                private static final int MIN_PRESENT_FLAG = 1;
+                private static final int MAX_PRESENT_FLAG = 2;
+
+                public NumberRange.Bounds<T> decode(B byteBuf) {
+                    byte b = byteBuf.readByte();
+                    Optional<T> optional = (b & 1) != 0 ? Optional.of(valuePacketCodec.decode(byteBuf)) : Optional.empty();
+                    Optional<T> optional2 = (b & 2) != 0 ? Optional.of(valuePacketCodec.decode(byteBuf)) : Optional.empty();
+                    return new NumberRange.Bounds<>(optional, optional2);
+                }
+
+                public void encode(B byteBuf, NumberRange.Bounds<T> bounds) {
+                    Optional<T> optional = bounds.min();
+                    Optional<T> optional2 = bounds.max();
+                    byteBuf.writeByte((optional.isPresent() ? 1 : 0) | (optional2.isPresent() ? 2 : 0));
+                    optional.ifPresent(min -> valuePacketCodec.encode(byteBuf, (T)min));
+                    optional2.ifPresent(max -> valuePacketCodec.encode(byteBuf, (T)max));
+                }
+            };
+        }
+
+        public static <T extends Number & Comparable<T>> NumberRange.Bounds<T> parse(
+            StringReader reader, Function<String, T> parsingFunction, Supplier<DynamicCommandExceptionType> exceptionSupplier
+        ) throws CommandSyntaxException {
+            if (!reader.canRead()) {
+                throw NumberRange.EXCEPTION_EMPTY.createWithContext(reader);
+            }
+
+            int i = reader.getCursor();
+
+            try {
+                Optional<T> optional = parseNumber(reader, parsingFunction, exceptionSupplier);
+                Optional<T> optional2;
+                if (reader.canRead(2) && reader.peek() == '.' && reader.peek(1) == '.') {
+                    reader.skip();
+                    reader.skip();
+                    optional2 = parseNumber(reader, parsingFunction, exceptionSupplier);
+                } else {
+                    optional2 = optional;
+                }
+
+                if (optional.isEmpty() && optional2.isEmpty()) {
+                    throw NumberRange.EXCEPTION_EMPTY.createWithContext(reader);
+                } else {
+                    return new NumberRange.Bounds<>(optional, optional2);
+                }
+            } catch (CommandSyntaxException commandSyntaxException) {
+                reader.setCursor(i);
+                throw new CommandSyntaxException(commandSyntaxException.getType(), commandSyntaxException.getRawMessage(), commandSyntaxException.getInput(), i);
+            }
+        }
+
+        private static <T extends Number> Optional<T> parseNumber(
+            StringReader reader, Function<String, T> parsingFunction, Supplier<DynamicCommandExceptionType> exceptionSupplier
+        ) throws CommandSyntaxException {
+            int i = reader.getCursor();
+
+            while (reader.canRead() && shouldSkip(reader)) {
+                reader.skip();
+            }
+
+            String string = reader.getString().substring(i, reader.getCursor());
+            if (string.isEmpty()) {
+                return Optional.empty();
+            }
+
+            try {
+                return Optional.of(parsingFunction.apply(string));
+            } catch (NumberFormatException numberFormatException) {
+                throw exceptionSupplier.get().createWithContext(reader, string);
+            }
+        }
+
+        private static boolean shouldSkip(StringReader reader) {
+            char c = reader.peek();
+            if ((c < '0' || c > '9') && c != '-') {
+                return c != '.' ? false : !reader.canRead(2) || reader.peek(1) != '.';
+            } else {
+                return true;
+            }
+        }
+    }
+
+    record DoubleRange(NumberRange.Bounds<Double> bounds, NumberRange.Bounds<Double> boundsSqr) implements NumberRange<Double> {
+        public static final NumberRange.DoubleRange ANY = new NumberRange.DoubleRange(NumberRange.Bounds.any());
+        public static final Codec<NumberRange.DoubleRange> CODEC = NumberRange.Bounds.createCodec(Codec.DOUBLE)
+            .validate(NumberRange.Bounds::validate)
             .xmap(NumberRange.DoubleRange::new, NumberRange.DoubleRange::bounds);
-        public static final PacketCodec<ByteBuf, NumberRange.DoubleRange> PACKET_CODEC = NumberRange.class_11893.method_74109(PacketCodecs.DOUBLE)
+        public static final PacketCodec<ByteBuf, NumberRange.DoubleRange> PACKET_CODEC = NumberRange.Bounds.createPacketCodec(PacketCodecs.DOUBLE)
             .xmap(NumberRange.DoubleRange::new, NumberRange.DoubleRange::bounds);
 
-        private DoubleRange(NumberRange.class_11893<Double> record) {
-            this(record, record.method_74119(MathHelper::square));
+        private DoubleRange(NumberRange.Bounds<Double> bounds) {
+            this(bounds, bounds.map(MathHelper::square));
         }
 
         public static NumberRange.DoubleRange exactly(double value) {
-            return new NumberRange.DoubleRange(NumberRange.class_11893.method_74116(value));
+            return new NumberRange.DoubleRange(NumberRange.Bounds.exactly(value));
         }
 
         public static NumberRange.DoubleRange between(double min, double max) {
-            return new NumberRange.DoubleRange(NumberRange.class_11893.method_74117(min, max));
+            return new NumberRange.DoubleRange(NumberRange.Bounds.between(min, max));
         }
 
         public static NumberRange.DoubleRange atLeast(double value) {
-            return new NumberRange.DoubleRange(NumberRange.class_11893.method_74123(value));
+            return new NumberRange.DoubleRange(NumberRange.Bounds.atLeast(value));
         }
 
         public static NumberRange.DoubleRange atMost(double value) {
-            return new NumberRange.DoubleRange(NumberRange.class_11893.method_74125(value));
+            return new NumberRange.DoubleRange(NumberRange.Bounds.atMost(value));
         }
 
         public boolean test(double value) {
@@ -75,44 +236,44 @@ public interface NumberRange<T extends Number & Comparable<T>> {
 
         public static NumberRange.DoubleRange parse(StringReader reader) throws CommandSyntaxException {
             int i = reader.getCursor();
-            NumberRange.class_11893<Double> record = NumberRange.class_11893.method_74111(
+            NumberRange.Bounds<Double> bounds = NumberRange.Bounds.parse(
                 reader, Double::parseDouble, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidDouble
             );
-            if (record.method_74124()) {
+            if (bounds.isSwapped()) {
                 reader.setCursor(i);
                 throw EXCEPTION_SWAPPED.createWithContext(reader);
             } else {
-                return new NumberRange.DoubleRange(record);
+                return new NumberRange.DoubleRange(bounds);
             }
         }
     }
 
-    record IntRange(NumberRange.class_11893<Integer> bounds, NumberRange.class_11893<Long> boundsSqr) implements NumberRange<Integer> {
-        public static final NumberRange.IntRange ANY = new NumberRange.IntRange(NumberRange.class_11893.method_74127());
-        public static final Codec<NumberRange.IntRange> CODEC = NumberRange.class_11893.method_74113(Codec.INT)
-            .validate(NumberRange.class_11893::method_74120)
+    record IntRange(NumberRange.Bounds<Integer> bounds, NumberRange.Bounds<Long> boundsSqr) implements NumberRange<Integer> {
+        public static final NumberRange.IntRange ANY = new NumberRange.IntRange(NumberRange.Bounds.any());
+        public static final Codec<NumberRange.IntRange> CODEC = NumberRange.Bounds.createCodec(Codec.INT)
+            .validate(NumberRange.Bounds::validate)
             .xmap(NumberRange.IntRange::new, NumberRange.IntRange::bounds);
-        public static final PacketCodec<ByteBuf, NumberRange.IntRange> PACKET_CODEC = NumberRange.class_11893.method_74109(PacketCodecs.INTEGER)
+        public static final PacketCodec<ByteBuf, NumberRange.IntRange> PACKET_CODEC = NumberRange.Bounds.createPacketCodec(PacketCodecs.INTEGER)
             .xmap(NumberRange.IntRange::new, NumberRange.IntRange::bounds);
 
-        private IntRange(NumberRange.class_11893<Integer> record) {
-            this(record, record.method_74119(i -> MathHelper.square(i.longValue())));
+        private IntRange(NumberRange.Bounds<Integer> bounds) {
+            this(bounds, bounds.map(i -> MathHelper.square(i.longValue())));
         }
 
         public static NumberRange.IntRange exactly(int value) {
-            return new NumberRange.IntRange(NumberRange.class_11893.method_74116(value));
+            return new NumberRange.IntRange(NumberRange.Bounds.exactly(value));
         }
 
         public static NumberRange.IntRange between(int min, int max) {
-            return new NumberRange.IntRange(NumberRange.class_11893.method_74117(min, max));
+            return new NumberRange.IntRange(NumberRange.Bounds.between(min, max));
         }
 
         public static NumberRange.IntRange atLeast(int value) {
-            return new NumberRange.IntRange(NumberRange.class_11893.method_74123(value));
+            return new NumberRange.IntRange(NumberRange.Bounds.atLeast(value));
         }
 
         public static NumberRange.IntRange atMost(int value) {
-            return new NumberRange.IntRange(NumberRange.class_11893.method_74125(value));
+            return new NumberRange.IntRange(NumberRange.Bounds.atMost(value));
         }
 
         public boolean test(int value) {
@@ -127,176 +288,15 @@ public interface NumberRange<T extends Number & Comparable<T>> {
 
         public static NumberRange.IntRange parse(StringReader reader) throws CommandSyntaxException {
             int i = reader.getCursor();
-            NumberRange.class_11893<Integer> record = NumberRange.class_11893.method_74111(
+            NumberRange.Bounds<Integer> bounds = NumberRange.Bounds.parse(
                 reader, Integer::parseInt, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidInt
             );
-            if (record.method_74124()) {
+            if (bounds.isSwapped()) {
                 reader.setCursor(i);
                 throw EXCEPTION_SWAPPED.createWithContext(reader);
             } else {
-                return new NumberRange.IntRange(record);
+                return new NumberRange.IntRange(bounds);
             }
-        }
-    }
-
-    record class_11893<T extends Number & Comparable<T>>(Optional<T> min, Optional<T> max) {
-        public boolean method_74108() {
-            return this.min().isEmpty() && this.max().isEmpty();
-        }
-
-        public DataResult<NumberRange.class_11893<T>> method_74120() {
-            return this.method_74124()
-                ? DataResult.error(() -> "Swapped bounds in range: " + this.min() + " is higher than " + this.max())
-                : DataResult.success(this);
-        }
-
-        public boolean method_74124() {
-            return this.min.isPresent() && this.max.isPresent() && this.min.get().compareTo(this.max.get()) > 0;
-        }
-
-        public Optional<T> method_74126() {
-            Optional<T> optional = this.min();
-            Optional<T> optional2 = this.max();
-            return optional.equals(optional2) ? optional : Optional.empty();
-        }
-
-        public static <T extends Number & Comparable<T>> NumberRange.class_11893<T> method_74127() {
-            return new NumberRange.class_11893<>(Optional.empty(), Optional.empty());
-        }
-
-        public static <T extends Number & Comparable<T>> NumberRange.class_11893<T> method_74116(T number) {
-            Optional<T> optional = Optional.of(number);
-            return new NumberRange.class_11893<>(optional, optional);
-        }
-
-        public static <T extends Number & Comparable<T>> NumberRange.class_11893<T> method_74117(T number, T number2) {
-            return new NumberRange.class_11893<>(Optional.of(number), Optional.of(number2));
-        }
-
-        public static <T extends Number & Comparable<T>> NumberRange.class_11893<T> method_74123(T number) {
-            return new NumberRange.class_11893<>(Optional.of(number), Optional.empty());
-        }
-
-        public static <T extends Number & Comparable<T>> NumberRange.class_11893<T> method_74125(T number) {
-            return new NumberRange.class_11893<>(Optional.empty(), Optional.of(number));
-        }
-
-        public <U extends Number & Comparable<U>> NumberRange.class_11893<U> method_74119(Function<T, U> function) {
-            return new NumberRange.class_11893<>(this.min.map(function), this.max.map(function));
-        }
-
-        static <T extends Number & Comparable<T>> Codec<NumberRange.class_11893<T>> method_74113(Codec<T> codec) {
-            Codec<NumberRange.class_11893<T>> codec2 = RecordCodecBuilder.create(
-                instance -> instance.group(
-                        codec.optionalFieldOf("min").forGetter(NumberRange.class_11893::min),
-                        codec.optionalFieldOf("max").forGetter(NumberRange.class_11893::max)
-                    )
-                    .apply(instance, NumberRange.class_11893::new)
-            );
-            return Codec.either(codec2, codec).xmap(either -> either.map(record -> record, object -> method_74116((T)object)), record -> {
-                Optional<T> optional = record.method_74126();
-                return optional.isPresent() ? Either.right(optional.get()) : Either.left((NumberRange.class_11893<T>)record);
-            });
-        }
-
-        static <B extends ByteBuf, T extends Number & Comparable<T>> PacketCodec<B, NumberRange.class_11893<T>> method_74109(
-            final PacketCodec<B, T> packetCodec
-        ) {
-            return new PacketCodec<B, NumberRange.class_11893<T>>() {
-                private static final int field_56292 = 1;
-                private static final int field_56289 = 2;
-
-                public NumberRange.class_11893<T> decode(B byteBuf) {
-                    byte b = byteBuf.readByte();
-                    Optional<T> optional = (b & 1) != 0 ? Optional.of(packetCodec.decode(byteBuf)) : Optional.empty();
-                    Optional<T> optional2 = (b & 2) != 0 ? Optional.of(packetCodec.decode(byteBuf)) : Optional.empty();
-                    return new NumberRange.class_11893<>(optional, optional2);
-                }
-
-                public void encode(B byteBuf, NumberRange.class_11893<T> record) {
-                    Optional<T> optional = record.min();
-                    Optional<T> optional2 = record.max();
-                    byteBuf.writeByte((optional.isPresent() ? 1 : 0) | (optional2.isPresent() ? 2 : 0));
-                    optional.ifPresent(number -> packetCodec.encode(byteBuf, (T)number));
-                    optional2.ifPresent(number -> packetCodec.encode(byteBuf, (T)number));
-                }
-            };
-        }
-
-        public static <T extends Number & Comparable<T>> NumberRange.class_11893<T> method_74111(
-            StringReader stringReader, Function<String, T> function, Supplier<DynamicCommandExceptionType> supplier
-        ) throws CommandSyntaxException {
-            if (!stringReader.canRead()) {
-                throw NumberRange.EXCEPTION_EMPTY.createWithContext(stringReader);
-            }
-
-            int i = stringReader.getCursor();
-
-            try {
-                Optional<T> optional = method_74121(stringReader, function, supplier);
-                Optional<T> optional2;
-                if (stringReader.canRead(2) && stringReader.peek() == '.' && stringReader.peek(1) == '.') {
-                    stringReader.skip();
-                    stringReader.skip();
-                    optional2 = method_74121(stringReader, function, supplier);
-                } else {
-                    optional2 = optional;
-                }
-
-                if (optional.isEmpty() && optional2.isEmpty()) {
-                    throw NumberRange.EXCEPTION_EMPTY.createWithContext(stringReader);
-                } else {
-                    return new NumberRange.class_11893<>(optional, optional2);
-                }
-            } catch (CommandSyntaxException commandSyntaxException) {
-                stringReader.setCursor(i);
-                throw new CommandSyntaxException(commandSyntaxException.getType(), commandSyntaxException.getRawMessage(), commandSyntaxException.getInput(), i);
-            }
-        }
-
-        private static <T extends Number> Optional<T> method_74121(
-            StringReader stringReader, Function<String, T> function, Supplier<DynamicCommandExceptionType> supplier
-        ) throws CommandSyntaxException {
-            int i = stringReader.getCursor();
-
-            while (stringReader.canRead() && method_74110(stringReader)) {
-                stringReader.skip();
-            }
-
-            String string = stringReader.getString().substring(i, stringReader.getCursor());
-            if (string.isEmpty()) {
-                return Optional.empty();
-            }
-
-            try {
-                return Optional.of(function.apply(string));
-            } catch (NumberFormatException numberFormatException) {
-                throw supplier.get().createWithContext(stringReader, string);
-            }
-        }
-
-        private static boolean method_74110(StringReader stringReader) {
-            char c = stringReader.peek();
-            if ((c < '0' || c > '9') && c != '-') {
-                return c != '.' ? false : !stringReader.canRead(2) || stringReader.peek(1) != '.';
-            } else {
-                return true;
-            }
-        }
-    }
-
-    record class_11894(NumberRange.class_11893<Float> bounds) implements NumberRange<Float> {
-        public static final NumberRange.class_11894 field_62527 = new NumberRange.class_11894(NumberRange.class_11893.method_74127());
-        public static final Codec<NumberRange.class_11894> field_62528 = NumberRange.class_11893.method_74113(Codec.FLOAT)
-            .xmap(NumberRange.class_11894::new, NumberRange.class_11894::bounds);
-        public static final PacketCodec<ByteBuf, NumberRange.class_11894> field_62529 = NumberRange.class_11893.method_74109(PacketCodecs.FLOAT)
-            .xmap(NumberRange.class_11894::new, NumberRange.class_11894::bounds);
-
-        public static NumberRange.class_11894 method_74129(StringReader stringReader) throws CommandSyntaxException {
-            NumberRange.class_11893<Float> record = NumberRange.class_11893.method_74111(
-                stringReader, Float::parseFloat, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidFloat
-            );
-            return new NumberRange.class_11894(record);
         }
     }
 }

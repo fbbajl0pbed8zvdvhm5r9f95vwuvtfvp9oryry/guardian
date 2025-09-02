@@ -4,7 +4,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11949;
 import net.minecraft.block.BannerBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.WallBannerBlock;
@@ -15,6 +14,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.block.entity.model.BannerBlockModel;
 import net.minecraft.client.render.block.entity.model.BannerFlagBlockModel;
+import net.minecraft.client.render.block.entity.state.BannerBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -34,63 +34,63 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBlockEntity, class_11949> {
+public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBlockEntity, BannerBlockEntityRenderState> {
     private static final int ROTATIONS = 16;
     private static final float field_55282 = 0.6666667F;
-    private final SpriteHolder field_61779;
+    private final SpriteHolder materials;
     private final BannerBlockModel standingModel;
     private final BannerBlockModel wallModel;
     private final BannerFlagBlockModel standingFlagModel;
     private final BannerFlagBlockModel wallFlagModel;
 
     public BannerBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this(context.loadedEntityModels(), context.materials());
+        this(context.loadedEntityModels(), context.spriteHolder());
     }
 
-    public BannerBlockEntityRenderer(SpecialModelRenderer.BakeContext bakeContext) {
-        this(bakeContext.entityModelSet(), bakeContext.materials());
+    public BannerBlockEntityRenderer(SpecialModelRenderer.BakeContext context) {
+        this(context.entityModelSet(), context.spriteHolder());
     }
 
-    public BannerBlockEntityRenderer(LoadedEntityModels models, SpriteHolder spriteHolder) {
-        this.field_61779 = spriteHolder;
+    public BannerBlockEntityRenderer(LoadedEntityModels models, SpriteHolder materials) {
+        this.materials = materials;
         this.standingModel = new BannerBlockModel(models.getModelPart(EntityModelLayers.STANDING_BANNER));
         this.wallModel = new BannerBlockModel(models.getModelPart(EntityModelLayers.WALL_BANNER));
         this.standingFlagModel = new BannerFlagBlockModel(models.getModelPart(EntityModelLayers.STANDING_BANNER_FLAG));
         this.wallFlagModel = new BannerFlagBlockModel(models.getModelPart(EntityModelLayers.WALL_BANNER_FLAG));
     }
 
-    public class_11949 method_74335() {
-        return new class_11949();
+    public BannerBlockEntityRenderState createRenderState() {
+        return new BannerBlockEntityRenderState();
     }
 
-    public void method_74331(
+    public void updateRenderState(
         BannerBlockEntity bannerBlockEntity,
-        class_11949 lvt2,
+        BannerBlockEntityRenderState bannerBlockEntityRenderState,
         float f,
         Vec3d vec3d,
         @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        BlockEntityRenderer.super.method_74331(bannerBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
-        lvt2.field_62660 = bannerBlockEntity.getColorForState();
-        lvt2.field_62661 = bannerBlockEntity.getPatterns();
+        BlockEntityRenderer.super.updateRenderState(bannerBlockEntity, bannerBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
+        bannerBlockEntityRenderState.dyeColor = bannerBlockEntity.getColorForState();
+        bannerBlockEntityRenderState.bannerPatterns = bannerBlockEntity.getPatterns();
         BlockState blockState = bannerBlockEntity.getCachedState();
         if (blockState.getBlock() instanceof BannerBlock) {
-            lvt2.field_62663 = -RotationPropertyHelper.toDegrees(blockState.get(BannerBlock.ROTATION));
-            lvt2.field_62664 = true;
+            bannerBlockEntityRenderState.yaw = -RotationPropertyHelper.toDegrees(blockState.get(BannerBlock.ROTATION));
+            bannerBlockEntityRenderState.standing = true;
         } else {
-            lvt2.field_62663 = -blockState.get(WallBannerBlock.FACING).getPositiveHorizontalDegrees();
-            lvt2.field_62664 = false;
+            bannerBlockEntityRenderState.yaw = -blockState.get(WallBannerBlock.FACING).getPositiveHorizontalDegrees();
+            bannerBlockEntityRenderState.standing = false;
         }
 
         long l = bannerBlockEntity.getWorld() != null ? bannerBlockEntity.getWorld().getTime() : 0L;
         BlockPos blockPos = bannerBlockEntity.getPos();
-        lvt2.field_62662 = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
+        bannerBlockEntityRenderState.pitch = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
     }
 
-    public void render(class_11949 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(BannerBlockEntityRenderState bannerBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
         BannerBlockModel bannerBlockModel;
         BannerFlagBlockModel bannerFlagBlockModel;
-        if (lvt1.field_62664) {
+        if (bannerBlockEntityRenderState.standing) {
             bannerBlockModel = this.standingModel;
             bannerFlagBlockModel = this.standingFlagModel;
         } else {
@@ -99,183 +99,132 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         }
 
         render(
-            this.field_61779,
+            this.materials,
             matrixStack,
             orderedRenderCommandQueue,
-            lvt1.field_62676,
+            bannerBlockEntityRenderState.lightmapCoordinates,
             OverlayTexture.DEFAULT_UV,
-            lvt1.field_62663,
+            bannerBlockEntityRenderState.yaw,
             bannerBlockModel,
             bannerFlagBlockModel,
-            lvt1.field_62662,
-            lvt1.field_62660,
-            lvt1.field_62661,
-            lvt1.field_62677
+            bannerBlockEntityRenderState.pitch,
+            bannerBlockEntityRenderState.dyeColor,
+            bannerBlockEntityRenderState.bannerPatterns,
+            bannerBlockEntityRenderState.crumblingOverlay
         );
     }
 
     public void renderAsItem(
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int light,
-        int overlay,
-        DyeColor baseColor,
-        BannerPatternsComponent patterns
+        MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, DyeColor baseColor, BannerPatternsComponent patterns
     ) {
-        render(
-            this.field_61779,
-            matrixStack,
-            orderedRenderCommandQueue,
-            light,
-            overlay,
-            0.0F,
-            this.standingModel,
-            this.standingFlagModel,
-            0.0F,
-            baseColor,
-            patterns,
-            null
-        );
+        render(this.materials, matrices, queue, light, overlay, 0.0F, this.standingModel, this.standingFlagModel, 0.0F, baseColor, patterns, null);
     }
 
     private static void render(
-        SpriteHolder spriteHolder,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int i,
-        int j,
-        float f,
-        BannerBlockModel bannerBlockModel,
-        BannerFlagBlockModel bannerFlagBlockModel,
-        float g,
+        SpriteHolder materials,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        int light,
+        int overlay,
+        float yaw,
+        BannerBlockModel model,
+        BannerFlagBlockModel flagModel,
+        float pitch,
         DyeColor dyeColor,
-        BannerPatternsComponent bannerPatternsComponent,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        BannerPatternsComponent bannerPatterns,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
-        matrixStack.push();
-        matrixStack.translate(0.5F, 0.0F, 0.5F);
-        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f));
-        matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+        matrices.push();
+        matrices.translate(0.5F, 0.0F, 0.5F);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yaw));
+        matrices.scale(0.6666667F, -0.6666667F, -0.6666667F);
         SpriteIdentifier spriteIdentifier = ModelBaker.BANNER_BASE;
-        orderedRenderCommandQueue.submitModel(
-            bannerBlockModel,
+        queue.submitModel(
+            model,
             Unit.INSTANCE,
-            matrixStack,
+            matrices,
             spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid),
-            i,
-            j,
+            light,
+            overlay,
             -1,
-            spriteHolder.getSprite(spriteIdentifier),
+            materials.getSprite(spriteIdentifier),
             0,
-            crumblingOverlayCommand
+            crumblingOverlay
         );
-        bannerFlagBlockModel.setAngles(g);
-        renderCanvas(
-            spriteHolder,
-            matrixStack,
-            orderedRenderCommandQueue,
-            i,
-            j,
-            bannerFlagBlockModel.getRootPart(),
-            spriteIdentifier,
-            true,
-            dyeColor,
-            bannerPatternsComponent,
-            crumblingOverlayCommand
-        );
-        matrixStack.pop();
+        flagModel.setAngles(pitch);
+        renderCanvas(materials, matrices, queue, light, overlay, flagModel.getRootPart(), spriteIdentifier, true, dyeColor, bannerPatterns, crumblingOverlay);
+        matrices.pop();
     }
 
     public static void renderCanvas(
-        SpriteHolder spriteHolder,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int i,
-        int j,
-        ModelPart modelPart,
-        SpriteIdentifier spriteIdentifier,
-        boolean bl,
+        SpriteHolder materials,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        int light,
+        int overlay,
+        ModelPart part,
+        SpriteIdentifier spriteId,
+        boolean useBannerLayer,
         DyeColor dyeColor,
-        BannerPatternsComponent bannerPatternsComponent,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        BannerPatternsComponent bannerPatterns,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
-        renderCanvas(
-            spriteHolder,
-            matrixStack,
-            orderedRenderCommandQueue,
-            i,
-            j,
-            modelPart,
-            spriteIdentifier,
-            bl,
-            dyeColor,
-            bannerPatternsComponent,
-            false,
-            true,
-            crumblingOverlayCommand
-        );
+        renderCanvas(materials, matrices, queue, light, overlay, part, spriteId, useBannerLayer, dyeColor, bannerPatterns, false, true, crumblingOverlay);
     }
 
     public static void renderCanvas(
-        SpriteHolder spriteHolder,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int i,
-        int j,
-        ModelPart modelPart,
-        SpriteIdentifier spriteIdentifier,
-        boolean bl,
+        SpriteHolder materials,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        int light,
+        int overlay,
+        ModelPart part,
+        SpriteIdentifier spriteId,
+        boolean useBannerLayer,
         DyeColor dyeColor,
-        BannerPatternsComponent bannerPatternsComponent,
-        boolean bl2,
-        boolean bl3,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        BannerPatternsComponent bannerPatterns,
+        boolean sheeted,
+        boolean hasGlint,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
-        orderedRenderCommandQueue.submitModelPart(
-            modelPart, matrixStack, spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid), i, j, spriteHolder.getSprite(spriteIdentifier), bl3, bl2
+        queue.submitModelPart(
+            part, matrices, spriteId.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, materials.getSprite(spriteId), hasGlint, sheeted
         );
         renderLayer(
-            spriteHolder,
-            matrixStack,
-            orderedRenderCommandQueue,
-            i,
-            j,
-            modelPart,
-            bl ? TexturedRenderLayers.BANNER_BASE : TexturedRenderLayers.SHIELD_BASE,
+            materials,
+            matrices,
+            queue,
+            light,
+            overlay,
+            part,
+            useBannerLayer ? TexturedRenderLayers.BANNER_BASE : TexturedRenderLayers.SHIELD_BASE,
             dyeColor,
-            crumblingOverlayCommand
+            crumblingOverlay
         );
 
-        for (int k = 0; k < 16 && k < bannerPatternsComponent.layers().size(); k++) {
-            BannerPatternsComponent.Layer layer = bannerPatternsComponent.layers().get(k);
-            SpriteIdentifier spriteIdentifier2 = bl
+        for (int i = 0; i < 16 && i < bannerPatterns.layers().size(); i++) {
+            BannerPatternsComponent.Layer layer = bannerPatterns.layers().get(i);
+            SpriteIdentifier spriteIdentifier = useBannerLayer
                 ? TexturedRenderLayers.getBannerPatternTextureId(layer.pattern())
                 : TexturedRenderLayers.getShieldPatternTextureId(layer.pattern());
-            renderLayer(spriteHolder, matrixStack, orderedRenderCommandQueue, i, j, modelPart, spriteIdentifier2, layer.color(), null);
+            renderLayer(materials, matrices, queue, light, overlay, part, spriteIdentifier, layer.color(), null);
         }
     }
 
     private static void renderLayer(
-        SpriteHolder spriteHolder,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int i,
-        int j,
-        ModelPart modelPart,
-        SpriteIdentifier spriteIdentifier,
+        SpriteHolder materials,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        int light,
+        int overlay,
+        ModelPart part,
+        SpriteIdentifier spriteId,
         DyeColor dyeColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
-        int k = dyeColor.getEntityColor();
-        orderedRenderCommandQueue.submitModelPart(
-            modelPart,
-            matrixStack,
-            spriteIdentifier.getRenderLayer(RenderLayer::getEntityNoOutline),
-            i,
-            j,
-            spriteHolder.getSprite(spriteIdentifier),
-            k,
-            crumblingOverlayCommand
+        int i = dyeColor.getEntityColor();
+        queue.submitModelPart(
+            part, matrices, spriteId.getRenderLayer(RenderLayer::getEntityNoOutline), light, overlay, materials.getSprite(spriteId), i, crumblingOverlay
         );
     }
 

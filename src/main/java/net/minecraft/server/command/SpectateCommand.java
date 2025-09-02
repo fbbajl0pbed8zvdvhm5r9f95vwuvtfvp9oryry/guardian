@@ -15,8 +15,8 @@ public class SpectateCommand {
     private static final DynamicCommandExceptionType NOT_SPECTATOR_EXCEPTION = new DynamicCommandExceptionType(
         playerName -> Text.stringifiedTranslatable("commands.spectate.not_spectator", playerName)
     );
-    private static final DynamicCommandExceptionType field_62502 = new DynamicCommandExceptionType(
-        object -> Text.stringifiedTranslatable("commands.spectate.cannot_spectate", object)
+    private static final DynamicCommandExceptionType CANNOT_SPECTATE_EXCEPTION = new DynamicCommandExceptionType(
+        entityName -> Text.stringifiedTranslatable("commands.spectate.cannot_spectate", entityName)
     );
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -51,7 +51,7 @@ public class SpectateCommand {
         }
 
         if (entity != null && entity.getType().getMaxTrackDistance() == 0) {
-            throw field_62502.create(entity.getDisplayName());
+            throw CANNOT_SPECTATE_EXCEPTION.create(entity.getDisplayName());
         }
 
         player.setCameraEntity(entity);

@@ -20,7 +20,7 @@ public class WitherArmorFeatureRenderer extends EnergySwirlOverlayFeatureRendere
     }
 
     protected boolean shouldRender(WitherEntityRenderState witherEntityRenderState) {
-        return witherEntityRenderState.renderOverlay;
+        return witherEntityRenderState.armored;
     }
 
     @Override

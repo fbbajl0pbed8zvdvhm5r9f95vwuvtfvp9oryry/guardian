@@ -41,8 +41,8 @@ public class OminousSpawningParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -68,8 +68,8 @@ public class OminousSpawningParticle extends BillboardParticle {
             this.y = this.startY + this.velocityY * g;
             this.z = this.startZ + this.velocityZ * g;
             int i = ColorHelper.lerp(f, this.fromColor, this.toColor);
-            this.method_74305(ColorHelper.getRed(i) / 255.0F, ColorHelper.getGreen(i) / 255.0F, ColorHelper.getBlue(i) / 255.0F);
-            this.method_74308(ColorHelper.getAlpha(i) / 255.0F);
+            this.setColor(ColorHelper.getRed(i) / 255.0F, ColorHelper.getGreen(i) / 255.0F, ColorHelper.getBlue(i) / 255.0F);
+            this.setAlpha(ColorHelper.getAlpha(i) / 255.0F);
         }
     }
 

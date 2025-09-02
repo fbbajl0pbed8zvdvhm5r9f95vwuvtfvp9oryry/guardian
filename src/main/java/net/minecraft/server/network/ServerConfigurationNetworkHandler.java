@@ -19,7 +19,7 @@ import net.minecraft.network.packet.BrandCustomPayload;
 import net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
-import net.minecraft.network.packet.c2s.config.AcceptCodeOfConductS2CPacket;
+import net.minecraft.network.packet.c2s.config.AcceptCodeOfConductC2SPacket;
 import net.minecraft.network.packet.c2s.config.ReadyC2SPacket;
 import net.minecraft.network.packet.c2s.config.SelectKnownPacksC2SPacket;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
@@ -140,7 +140,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
 
     @Override
     public void onSelectKnownPacks(SelectKnownPacksC2SPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.server.method_74432());
+        NetworkThreadUtils.forceMainThread(packet, this, this.server.getPacketApplyBatcher());
         if (this.synchronizedRegistriesTask == null) {
             throw new IllegalStateException("Unexpected response from client: received pack selection, but no negotiation ongoing");
         }
@@ -150,13 +150,13 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
     }
 
     @Override
-    public void onAcceptCodeOfConduct(AcceptCodeOfConductS2CPacket packet) {
+    public void onAcceptCodeOfConduct(AcceptCodeOfConductC2SPacket packet) {
         this.onTaskFinished(SendCodeOfConductTask.KEY);
     }
 
     @Override
     public void onReady(ReadyC2SPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.server.method_74432());
+        NetworkThreadUtils.forceMainThread(packet, this, this.server.getPacketApplyBatcher());
         this.onTaskFinished(JoinWorldTask.KEY);
         this.connection.transitionOutbound(PlayStateFactories.S2C.bind(RegistryByteBuf.makeFactory(this.server.getRegistryManager())));
 

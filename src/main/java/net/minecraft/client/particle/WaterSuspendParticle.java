@@ -33,8 +33,8 @@ public class WaterSuspendParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -52,7 +52,7 @@ public class WaterSuspendParticle extends BillboardParticle {
             double k = random.nextGaussian() * 1.0E-4F;
             double l = random.nextGaussian() * 1.0E-6F;
             WaterSuspendParticle waterSuspendParticle = new WaterSuspendParticle(clientWorld, d, e, f, j, k, l, this.spriteProvider.getSprite(random));
-            waterSuspendParticle.method_74305(0.9F, 0.4F, 0.5F);
+            waterSuspendParticle.setColor(0.9F, 0.4F, 0.5F);
             return waterSuspendParticle;
         }
     }
@@ -76,7 +76,7 @@ public class WaterSuspendParticle extends BillboardParticle {
             };
             waterSuspendParticle.maxAge = MathHelper.nextBetween(random, 500, 1000);
             waterSuspendParticle.gravityStrength = 0.01F;
-            waterSuspendParticle.method_74305(0.32F, 0.5F, 0.22F);
+            waterSuspendParticle.setColor(0.32F, 0.5F, 0.22F);
             return waterSuspendParticle;
         }
     }
@@ -93,7 +93,7 @@ public class WaterSuspendParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             WaterSuspendParticle waterSuspendParticle = new WaterSuspendParticle(clientWorld, d, e, f, this.spriteProvider.getSprite(random));
-            waterSuspendParticle.method_74305(0.4F, 0.4F, 0.7F);
+            waterSuspendParticle.setColor(0.4F, 0.4F, 0.7F);
             return waterSuspendParticle;
         }
     }
@@ -111,7 +111,7 @@ public class WaterSuspendParticle extends BillboardParticle {
         ) {
             double j = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;
             WaterSuspendParticle waterSuspendParticle = new WaterSuspendParticle(clientWorld, d, e, f, 0.0, j, 0.0, this.spriteProvider.getSprite(random));
-            waterSuspendParticle.method_74305(0.1F, 0.1F, 0.3F);
+            waterSuspendParticle.setColor(0.1F, 0.1F, 0.3F);
             waterSuspendParticle.setBoundingBoxSpacing(0.001F, 0.001F);
             return waterSuspendParticle;
         }

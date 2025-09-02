@@ -2,10 +2,10 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11979;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.particle.EffectParticleEffect;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.util.math.MathHelper;
@@ -18,7 +18,7 @@ public class SpellParticle extends BillboardParticle {
     private float defaultAlpha = 1.0F;
 
     SpellParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, 0.5 - RANDOM.nextDouble(), velocityY, 0.5 - RANDOM.nextDouble(), spriteProvider.method_74304());
+        super(world, x, y, z, 0.5 - RANDOM.nextDouble(), velocityY, 0.5 - RANDOM.nextDouble(), spriteProvider.getFirst());
         this.velocityMultiplier = 0.96F;
         this.gravityStrength = -0.1F;
         this.ascending = true;
@@ -32,32 +32,32 @@ public class SpellParticle extends BillboardParticle {
         this.scale *= 0.75F;
         this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2));
         this.collidesWithWorld = false;
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
         if (this.isInvisible()) {
-            this.method_74308(0.0F);
+            this.setAlpha(0.0F);
         }
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
         if (this.isInvisible()) {
-            this.field_62636 = 0.0F;
+            this.alpha = 0.0F;
         } else {
-            this.field_62636 = MathHelper.lerp(0.05F, this.field_62636, this.defaultAlpha);
+            this.alpha = MathHelper.lerp(0.05F, this.alpha, this.defaultAlpha);
         }
     }
 
     @Override
-    protected void method_74308(float f) {
-        super.method_74308(f);
-        this.defaultAlpha = f;
+    protected void setAlpha(float alpha) {
+        super.setAlpha(alpha);
+        this.defaultAlpha = alpha;
     }
 
     private boolean isInvisible() {
@@ -96,14 +96,14 @@ public class SpellParticle extends BillboardParticle {
             TintedParticleEffect tintedParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SpellParticle spellParticle = new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            spellParticle.method_74305(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
-            spellParticle.method_74308(tintedParticleEffect.getAlpha());
+            spellParticle.setColor(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
+            spellParticle.setAlpha(tintedParticleEffect.getAlpha());
             return spellParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class InstantFactory implements ParticleFactory<class_11979> {
+    public static class InstantFactory implements ParticleFactory<EffectParticleEffect> {
         private final SpriteProvider spriteProvider;
 
         public InstantFactory(SpriteProvider spriteProvider) {
@@ -111,11 +111,11 @@ public class SpellParticle extends BillboardParticle {
         }
 
         public Particle createParticle(
-            class_11979 particleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+            EffectParticleEffect effectParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SpellParticle spellParticle = new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            spellParticle.method_74305(particleEffect.method_74423(), particleEffect.method_74427(), particleEffect.method_74429());
-            spellParticle.move(particleEffect.method_74431());
+            spellParticle.setColor(effectParticleEffect.getRed(), effectParticleEffect.getGreen(), effectParticleEffect.getBlue());
+            spellParticle.move(effectParticleEffect.getPower());
             return spellParticle;
         }
     }
@@ -133,7 +133,7 @@ public class SpellParticle extends BillboardParticle {
         ) {
             SpellParticle spellParticle = new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
             float j = random.nextFloat() * 0.5F + 0.35F;
-            spellParticle.method_74305(1.0F * j, 0.0F * j, 1.0F * j);
+            spellParticle.setColor(1.0F * j, 0.0F * j, 1.0F * j);
             return spellParticle;
         }
     }

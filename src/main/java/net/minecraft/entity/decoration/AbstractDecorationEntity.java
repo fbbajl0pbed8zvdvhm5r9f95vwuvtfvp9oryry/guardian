@@ -88,20 +88,20 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
             BlockState blockState = this.getEntityWorld().getBlockState(pos);
             return blockState.isSolid() || AbstractRedstoneGateBlock.isRedstoneGate(blockState);
         });
-        return bl && this.method_74095(false);
+        return bl && this.hasNoIntersectingDecoration(false);
     }
 
     protected Box getAttachmentBox() {
         return this.getBoundingBox().offset(this.getHorizontalFacing().getUnitVector().mul(-0.5F)).contract(1.0E-7);
     }
 
-    protected boolean method_74095(boolean bl) {
-        Predicate<AbstractDecorationEntity> predicate = abstractDecorationEntity -> {
-            boolean bl2 = !bl && abstractDecorationEntity.getType() == this.getType();
-            boolean bl3 = abstractDecorationEntity.getHorizontalFacing() == this.getHorizontalFacing();
-            return abstractDecorationEntity != this && (bl2 || bl3);
+    protected boolean hasNoIntersectingDecoration(boolean skipTypeCheck) {
+        Predicate<AbstractDecorationEntity> predicate = entity -> {
+            boolean bl2 = !skipTypeCheck && entity.getType() == this.getType();
+            boolean bl3 = entity.getHorizontalFacing() == this.getHorizontalFacing();
+            return entity != this && (bl2 || bl3);
         };
-        return !this.getEntityWorld().method_74143(TypeFilter.instanceOf(AbstractDecorationEntity.class), this.getBoundingBox(), predicate);
+        return !this.getEntityWorld().hasEntities(TypeFilter.instanceOf(AbstractDecorationEntity.class), this.getBoundingBox(), predicate);
     }
 
     public abstract void onPlace();

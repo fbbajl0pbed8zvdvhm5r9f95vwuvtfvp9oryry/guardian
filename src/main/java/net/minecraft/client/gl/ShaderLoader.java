@@ -158,9 +158,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
 
         if (!list.isEmpty()) {
             gpuDevice.clearPipelineCache();
-            throw new RuntimeException(
-                "Failed to load required shader programs:\n" + list.stream().map(identifier -> " - " + identifier).collect(Collectors.joining("\n"))
-            );
+            throw new RuntimeException("Failed to load required shader programs:\n" + list.stream().map(id -> " - " + id).collect(Collectors.joining("\n")));
         }
 
         this.cache.close();

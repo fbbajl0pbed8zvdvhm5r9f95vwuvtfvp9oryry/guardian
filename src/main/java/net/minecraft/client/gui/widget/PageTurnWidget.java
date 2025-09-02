@@ -47,7 +47,7 @@ public class PageTurnWidget extends ButtonWidget {
     }
 
     @Override
-    public boolean method_72784() {
+    public boolean isClickable() {
         return false;
     }
 }

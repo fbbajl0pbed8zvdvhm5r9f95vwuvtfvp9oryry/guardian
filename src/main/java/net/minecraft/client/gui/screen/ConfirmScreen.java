@@ -4,12 +4,13 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.MultilineTextWidget;
 import net.minecraft.client.gui.widget.SimplePositioningWidget;
 import net.minecraft.client.gui.widget.TextWidget;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 
@@ -92,12 +93,12 @@ public class ConfirmScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (this.buttonEnableTimer <= 0 && record.key() == 256) {
+    public boolean keyPressed(KeyInput input) {
+        if (this.buttonEnableTimer <= 0 && input.key() == InputUtil.GLFW_KEY_ESCAPE) {
             this.callback.accept(false);
             return true;
         } else {
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
     }
 }

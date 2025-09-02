@@ -19,10 +19,10 @@ public class EmptyGlyph implements Glyph {
     }
 
     @Override
-    public net.minecraft.client.info.BakedGlyph bake(Glyph.AbstractGlyphBaker abstractGlyphBaker) {
-        return new net.minecraft.client.info.BakedGlyph() {
+    public BakedGlyph bake(Glyph.AbstractGlyphBaker baker) {
+        return new BakedGlyph() {
             @Override
-            public GlyphMetrics glyph() {
+            public GlyphMetrics getMetrics() {
                 return EmptyGlyph.this.glyph;
             }
 

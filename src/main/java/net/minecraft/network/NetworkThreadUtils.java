@@ -2,7 +2,6 @@ package net.minecraft.network;
 
 import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
-import net.minecraft.class_11980;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.world.ServerWorld;
@@ -15,12 +14,12 @@ public class NetworkThreadUtils {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static <T extends PacketListener> void forceMainThread(Packet<T> packet, T listener, ServerWorld world) throws OffThreadException {
-        forceMainThread(packet, listener, world.getServer().method_74432());
+        forceMainThread(packet, listener, world.getServer().getPacketApplyBatcher());
     }
 
-    public static <T extends PacketListener> void forceMainThread(Packet<T> packet, T listener, class_11980 autoCloseable) throws OffThreadException {
-        if (!autoCloseable.method_74447()) {
-            autoCloseable.method_74448(listener, packet);
+    public static <T extends PacketListener> void forceMainThread(Packet<T> packet, T listener, PacketApplyBatcher batcher) throws OffThreadException {
+        if (!batcher.isOnThread()) {
+            batcher.add(listener, packet);
             throw OffThreadException.INSTANCE;
         }
     }

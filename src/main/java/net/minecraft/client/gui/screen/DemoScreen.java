@@ -15,8 +15,8 @@ import net.minecraft.util.Util;
 @Environment(EnvType.CLIENT)
 public class DemoScreen extends Screen {
     private static final Identifier DEMO_BG = Identifier.ofVanilla("textures/gui/demo_background.png");
-    private static final int field_52797 = 256;
-    private static final int field_52798 = 256;
+    private static final int DEMO_BG_WIDTH = 256;
+    private static final int DEMO_BG_HEIGHT = 256;
     private MultilineText movementText = MultilineText.EMPTY;
     private MultilineText fullWrappedText = MultilineText.EMPTY;
 

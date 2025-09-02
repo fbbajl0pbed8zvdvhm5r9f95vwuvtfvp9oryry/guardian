@@ -45,7 +45,7 @@ public record EntityNbtDataSource(String rawSelector, @Nullable EntitySelector s
     }
 
     @Override
-    public MapCodec<EntityNbtDataSource> method_74066() {
+    public MapCodec<EntityNbtDataSource> getCodec() {
         return CODEC;
     }
 

@@ -10,9 +10,9 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
@@ -263,12 +263,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(class_11909 record, boolean bl) {
+        public boolean mouseClicked(Click click, boolean doubled) {
             if (RealmsSelectWorldTemplateScreen.this.currentLink != null) {
                 ConfirmLinkScreen.open(RealmsSelectWorldTemplateScreen.this, RealmsSelectWorldTemplateScreen.this.currentLink);
                 return true;
             } else {
-                return super.mouseClicked(record, bl);
+                return super.mouseClicked(click, doubled);
             }
         }
 
@@ -327,22 +327,22 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(class_11909 record, boolean bl) {
+        public boolean mouseClicked(Click click, boolean doubled) {
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.mTemplate;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
-            if (bl && this.isFocused()) {
+            if (doubled && this.isFocused()) {
                 RealmsSelectWorldTemplateScreen.this.callback.accept(this.mTemplate);
             }
 
             if (this.infoButton != null) {
-                this.infoButton.mouseClicked(record, bl);
+                this.infoButton.mouseClicked(click, doubled);
             }
 
             if (this.trailerButton != null) {
-                this.trailerButton.mouseClicked(record, bl);
+                this.trailerButton.mouseClicked(click, doubled);
             }
 
-            return super.mouseClicked(record, bl);
+            return super.mouseClicked(click, doubled);
         }
 
         @Override

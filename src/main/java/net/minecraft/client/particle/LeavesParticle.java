@@ -43,8 +43,8 @@ public class LeavesParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -75,8 +75,8 @@ public class LeavesParticle extends BillboardParticle {
             this.velocityZ += e * 0.0025F;
             this.velocityY = this.velocityY - this.gravityStrength;
             this.angularVelocity = this.angularVelocity + this.angularAcceleration / 20.0F;
-            this.field_62638 = this.field_62637;
-            this.field_62637 = this.field_62637 + this.angularVelocity / 20.0F;
+            this.lastZRotation = this.zRotation;
+            this.zRotation = this.zRotation + this.angularVelocity / 20.0F;
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             if (this.onGround || this.maxAge < 299 && (this.velocityX == 0.0 || this.velocityZ == 0.0)) {
                 this.markDead();
@@ -134,7 +134,7 @@ public class LeavesParticle extends BillboardParticle {
             LeavesParticle leavesParticle = new LeavesParticle(
                 clientWorld, d, e, f, this.spriteProvider.getSprite(random), 0.07F, 10.0F, true, false, 2.0F, 0.021F
             );
-            leavesParticle.method_74305(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
+            leavesParticle.setColor(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
             return leavesParticle;
         }
     }

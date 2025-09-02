@@ -6,14 +6,12 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11890;
-import net.minecraft.class_11901;
-import net.minecraft.class_11903;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.network.ClientMannequinEntity;
+import net.minecraft.client.network.ClientPlayerLikeEntity;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Frustum;
@@ -29,10 +27,11 @@ import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.TextureManager;
-import net.minecraft.client.util.Model;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.PlayerLikeEntity;
+import net.minecraft.entity.player.PlayerSkinType;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.util.crash.CrashException;
@@ -45,8 +44,8 @@ import org.joml.Quaternionf;
 @Environment(EnvType.CLIENT)
 public class EntityRenderManager implements SynchronousResourceReloader {
     private Map<EntityType<?>, EntityRenderer<?, ?>> renderers = ImmutableMap.of();
-    private Map<Model, PlayerEntityRenderer<AbstractClientPlayerEntity>> modelRenderers = Map.of();
-    private Map<Model, PlayerEntityRenderer<class_11903>> field_62757 = Map.of();
+    private Map<PlayerSkinType, PlayerEntityRenderer<AbstractClientPlayerEntity>> playerRenderers = Map.of();
+    private Map<PlayerSkinType, PlayerEntityRenderer<ClientMannequinEntity>> mannequinRenderers = Map.of();
     public final TextureManager textureManager;
     @Nullable
     public Camera camera;
@@ -61,7 +60,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
     public final GameOptions gameOptions;
     private final Supplier<LoadedEntityModels> entityModelsGetter;
     private final EquipmentModelLoader equipmentModelLoader;
-    private final PlayerSkinCache field_62254;
+    private final PlayerSkinCache skinCache;
 
     public <E extends Entity> int getLight(E entity, float tickProgress) {
         return this.getRenderer(entity).getLight(entity, tickProgress);
@@ -79,13 +78,13 @@ public class EntityRenderManager implements SynchronousResourceReloader {
         GameOptions gameOptions,
         Supplier<LoadedEntityModels> entityModelsGetter,
         EquipmentModelLoader equipmentModelLoader,
-        PlayerSkinCache playerSkinCache
+        PlayerSkinCache skinCache
     ) {
         this.textureManager = textureManager;
         this.itemModelManager = itemModelManager;
         this.mapRenderer = mapRenderer;
         this.atlasManager = atlasManager;
-        this.field_62254 = playerSkinCache;
+        this.skinCache = skinCache;
         this.heldItemRenderer = new HeldItemRenderer(client, this, itemRenderer, itemModelManager);
         this.blockRenderManager = blockRenderManager;
         this.textRenderer = textRenderer;
@@ -96,27 +95,34 @@ public class EntityRenderManager implements SynchronousResourceReloader {
 
     public <T extends Entity> EntityRenderer<? super T, ?> getRenderer(T entity) {
         return switch (entity) {
-            case ClientPlayerEntity clientPlayerEntity -> this.method_74406((Map<Model, PlayerEntityRenderer<T>>)this.modelRenderers, (T)clientPlayerEntity);
-            case class_11903 livingEntity -> this.method_74406((Map<Model, PlayerEntityRenderer<T>>)this.field_62757, (T)livingEntity);
+            case AbstractClientPlayerEntity abstractClientPlayerEntity -> this.getPlayerRenderer(
+                (Map<PlayerSkinType, PlayerEntityRenderer<T>>)this.playerRenderers, (T)abstractClientPlayerEntity
+            );
+            case ClientMannequinEntity clientMannequinEntity -> this.getPlayerRenderer(
+                (Map<PlayerSkinType, PlayerEntityRenderer<T>>)this.mannequinRenderers, (T)clientMannequinEntity
+            );
             default -> (EntityRenderer)this.renderers.get(entity.getType());
         };
     }
 
-    public PlayerEntityRenderer<AbstractClientPlayerEntity> method_74405(AbstractClientPlayerEntity abstractClientPlayerEntity) {
-        return this.method_74406(this.modelRenderers, abstractClientPlayerEntity);
+    public PlayerEntityRenderer<AbstractClientPlayerEntity> getPlayerRenderer(AbstractClientPlayerEntity player) {
+        return this.getPlayerRenderer(this.playerRenderers, player);
     }
 
-    private <T extends class_11890 & class_11901> PlayerEntityRenderer<T> method_74406(Map<Model, PlayerEntityRenderer<T>> map, T livingEntity) {
-        Model model = livingEntity.getSkinTextures().model();
-        PlayerEntityRenderer<T> playerEntityRenderer = map.get(model);
-        return playerEntityRenderer != null ? playerEntityRenderer : map.get(Model.WIDE);
+    private <T extends PlayerLikeEntity & ClientPlayerLikeEntity> PlayerEntityRenderer<T> getPlayerRenderer(
+        Map<PlayerSkinType, PlayerEntityRenderer<T>> skinTypeToRenderer, T player
+    ) {
+        PlayerSkinType playerSkinType = player.getSkinTextures().model();
+        PlayerEntityRenderer<T> playerEntityRenderer = skinTypeToRenderer.get(playerSkinType);
+        return playerEntityRenderer != null ? playerEntityRenderer : skinTypeToRenderer.get(PlayerSkinType.WIDE);
     }
 
     public <S extends EntityRenderState> EntityRenderer<?, ? super S> getRenderer(S state) {
         if (state instanceof PlayerEntityRenderState playerEntityRenderState) {
-            Model model = playerEntityRenderState.skinTextures.model();
-            EntityRenderer<? extends class_11890, ?> entityRenderer = (EntityRenderer<? extends class_11890, ?>)this.modelRenderers.get(model);
-            return (EntityRenderer<?, ? super S>)(entityRenderer != null ? entityRenderer : (EntityRenderer)this.modelRenderers.get(Model.WIDE));
+            PlayerSkinType playerSkinType = playerEntityRenderState.skinTextures.model();
+            EntityRenderer<? extends PlayerLikeEntity, ?> entityRenderer = (EntityRenderer<? extends PlayerLikeEntity, ?>)this.playerRenderers
+                .get(playerSkinType);
+            return (EntityRenderer<?, ? super S>)(entityRenderer != null ? entityRenderer : (EntityRenderer)this.playerRenderers.get(PlayerSkinType.WIDE));
         } else {
             return (EntityRenderer<?, ? super S>)this.renderers.get(state.entityType);
         }
@@ -231,11 +237,11 @@ public class EntityRenderManager implements SynchronousResourceReloader {
             this.equipmentModelLoader,
             this.atlasManager,
             this.textRenderer,
-            this.field_62254
+            this.skinCache
         );
         this.renderers = EntityRenderers.reloadEntityRenderers(context);
-        this.modelRenderers = EntityRenderers.reloadPlayerRenderers(context);
-        this.field_62757 = EntityRenderers.reloadPlayerRenderers(context);
+        this.playerRenderers = EntityRenderers.reloadPlayerRenderers(context);
+        this.mannequinRenderers = EntityRenderers.reloadPlayerRenderers(context);
     }
 }
 

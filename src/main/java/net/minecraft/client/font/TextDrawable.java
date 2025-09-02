@@ -10,7 +10,7 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public interface TextDrawable {
-    void render(Matrix4f matrix4f, VertexConsumer consumer, int LIGHT, boolean noDepth);
+    void render(Matrix4f matrix4f, VertexConsumer consumer, int light, boolean noDepth);
 
     RenderLayer getRenderLayer(TextRenderer.TextLayerType type);
 

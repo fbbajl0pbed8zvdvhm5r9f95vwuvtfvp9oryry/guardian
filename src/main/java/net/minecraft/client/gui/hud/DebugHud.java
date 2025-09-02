@@ -105,7 +105,7 @@ public class DebugHud {
         this.packetSizeChart = new PacketSizeChart(this.textRenderer, this.packetSizeLog);
         this.pieChart = new PieChart(this.textRenderer);
 
-        try (BufferAllocator bufferAllocator = BufferAllocator.method_72201(VertexFormats.POSITION_COLOR_NORMAL.getVertexSize() * 12)) {
+        try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(VertexFormats.POSITION_COLOR_NORMAL.getVertexSize() * 12)) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.POSITION_COLOR_NORMAL);
             bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
             bufferBuilder.vertex(1.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);

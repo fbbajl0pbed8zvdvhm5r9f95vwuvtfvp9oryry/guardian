@@ -44,7 +44,7 @@ public interface CommandEncoder {
 
     GpuBuffer.MappedView mapBuffer(GpuBufferSlice slice, boolean read, boolean write);
 
-    void copyToBuffer(GpuBufferSlice gpuBufferSlice, GpuBufferSlice gpuBufferSlice2);
+    void copyToBuffer(GpuBufferSlice from, GpuBufferSlice to);
 
     void writeToTexture(GpuTexture target, NativeImage source);
 
@@ -52,9 +52,7 @@ public interface CommandEncoder {
         GpuTexture target, NativeImage source, int mipLevel, int depth, int offsetX, int offsetY, int width, int height, int skipPixels, int skipRows
     );
 
-    void writeToTexture(
-        GpuTexture target, ByteBuffer byteBuffer, NativeImage.Format format, int mipLevel, int depth, int offsetX, int offsetY, int width, int height
-    );
+    void writeToTexture(GpuTexture target, ByteBuffer buf, NativeImage.Format format, int mipLevel, int depth, int offsetX, int offsetY, int width, int height);
 
     void copyTextureToBuffer(GpuTexture source, GpuBuffer target, int offset, Runnable dataUploadedCallback, int mipLevel);
 

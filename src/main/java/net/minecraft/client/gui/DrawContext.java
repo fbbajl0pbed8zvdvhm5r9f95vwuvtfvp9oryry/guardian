@@ -50,7 +50,6 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.texture.TextureSetup;
-import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.Window;
 import net.minecraft.component.DataComponentTypes;
@@ -64,6 +63,7 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Atlases;
 import net.minecraft.util.Colors;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
@@ -88,21 +88,21 @@ public class DrawContext {
     private final MinecraftClient client;
     private final Matrix3x2fStack matrices;
     private final DrawContext.ScissorStack scissorStack = new DrawContext.ScissorStack();
-    private final SpriteHolder field_61531;
-    private final SpriteAtlasTexture field_61532;
+    private final SpriteHolder spriteHolder;
+    private final SpriteAtlasTexture spriteAtlasTexture;
     private final GuiRenderState state;
     private Cursor cursor = Cursor.DEFAULT;
     @Nullable
     private Runnable tooltipDrawer;
-    private final List<DrawContext.class_11731> field_62001 = new ArrayList<>();
+    private final List<DrawContext.StrokedRectangle> strokedRectangles = new ArrayList<>();
 
-    private DrawContext(MinecraftClient minecraftClient, Matrix3x2fStack matrices, GuiRenderState guiRenderState) {
-        this.client = minecraftClient;
+    private DrawContext(MinecraftClient client, Matrix3x2fStack matrices, GuiRenderState state) {
+        this.client = client;
         this.matrices = matrices;
-        AtlasManager atlasManager = minecraftClient.getAtlasManager();
-        this.field_61531 = atlasManager;
-        this.field_61532 = atlasManager.getAtlasTexture(Atlases.GUI);
-        this.state = guiRenderState;
+        AtlasManager atlasManager = client.getAtlasManager();
+        this.spriteHolder = atlasManager;
+        this.spriteAtlasTexture = atlasManager.getAtlasTexture(Atlases.GUI);
+        this.state = state;
     }
 
     public DrawContext(MinecraftClient client, GuiRenderState state) {
@@ -275,8 +275,8 @@ public class DrawContext {
         this.drawText(textRenderer, text, x, y, color, true);
     }
 
-    public void method_73198(int i, int j, int k, int l, int m) {
-        this.field_62001.add(new DrawContext.class_11731(i, j, k, l, m));
+    public void drawStrokedRectangle(int x, int y, int width, int height, int color) {
+        this.strokedRectangles.add(new DrawContext.StrokedRectangle(x, y, width, height, color));
     }
 
     public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
@@ -292,7 +292,7 @@ public class DrawContext {
     }
 
     public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color) {
-        Sprite sprite2 = this.field_61532.getSprite(sprite);
+        Sprite sprite2 = this.spriteAtlasTexture.getSprite(sprite);
         Scaling scaling = getScaling(sprite2);
         switch (scaling) {
             case Scaling.Stretch stretch:
@@ -329,7 +329,7 @@ public class DrawContext {
     public void drawGuiTexture(
         RenderPipeline pipeline, Identifier sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height, int color
     ) {
-        Sprite sprite2 = this.field_61532.getSprite(sprite);
+        Sprite sprite2 = this.spriteAtlasTexture.getSprite(sprite);
         Scaling scaling = getScaling(sprite2);
         if (scaling instanceof Scaling.Stretch) {
             this.drawSpriteRegion(pipeline, sprite2, textureWidth, textureHeight, u, v, x, y, width, height, color);
@@ -837,14 +837,14 @@ public class DrawContext {
     }
 
     public void method_73199() {
-        if (!this.field_62001.isEmpty()) {
+        if (!this.strokedRectangles.isEmpty()) {
             this.createNewRootLayer();
 
-            for (DrawContext.class_11731 record : this.field_62001) {
-                record.method_73200(this);
+            for (DrawContext.StrokedRectangle strokedRectangle : this.strokedRectangles) {
+                strokedRectangle.draw(this);
             }
 
-            this.field_62001.clear();
+            this.strokedRectangles.clear();
         }
 
         if (this.tooltipDrawer != null) {
@@ -991,16 +991,16 @@ public class DrawContext {
             .addSpecialElement(new BannerResultGuiElementRenderState(flag, baseColor, resultBannerPatterns, x1, y1, x2, y2, this.scissorStack.peekLast()));
     }
 
-    public void addSign(Model.SinglePartModel singlePartModel, float scale, WoodType woodType, int x1, int y1, int x2, int y2) {
-        this.state.addSpecialElement(new SignGuiElementRenderState(singlePartModel, woodType, x1, y1, x2, y2, scale, this.scissorStack.peekLast()));
+    public void addSign(Model.SinglePartModel model, float scale, WoodType woodType, int x1, int y1, int x2, int y2) {
+        this.state.addSpecialElement(new SignGuiElementRenderState(model, woodType, x1, y1, x2, y2, scale, this.scissorStack.peekLast()));
     }
 
     public void addProfilerChart(List<ProfilerTiming> chartData, int x1, int y1, int x2, int y2) {
         this.state.addSpecialElement(new ProfilerChartGuiElementRenderState(chartData, x1, y1, x2, y2, this.scissorStack.peekLast()));
     }
 
-    public Sprite method_72741(SpriteIdentifier spriteIdentifier) {
-        return this.field_61531.getSprite(spriteIdentifier);
+    public Sprite getSprite(SpriteIdentifier id) {
+        return this.spriteHolder.getSprite(id);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1040,12 +1040,12 @@ public class DrawContext {
     }
 
     @Environment(EnvType.CLIENT)
-    record class_11731(int x, int y, int width, int height, int color) {
-        public void method_73200(DrawContext drawContext) {
-            drawContext.fill(this.x, this.y, this.x + this.width, this.y + 1, this.color);
-            drawContext.fill(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.color);
-            drawContext.fill(this.x, this.y + 1, this.x + 1, this.y + this.height - 1, this.color);
-            drawContext.fill(this.x + this.width - 1, this.y + 1, this.x + this.width, this.y + this.height - 1, this.color);
+    record StrokedRectangle(int x, int y, int width, int height, int color) {
+        public void draw(DrawContext context) {
+            context.fill(this.x, this.y, this.x + this.width, this.y + 1, this.color);
+            context.fill(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.color);
+            context.fill(this.x, this.y + 1, this.x + 1, this.y + this.height - 1, this.color);
+            context.fill(this.x + this.width - 1, this.y + 1, this.x + this.width, this.y + this.height - 1, this.color);
         }
     }
 }

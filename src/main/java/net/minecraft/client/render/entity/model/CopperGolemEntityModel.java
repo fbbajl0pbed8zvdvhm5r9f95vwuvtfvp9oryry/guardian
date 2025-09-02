@@ -26,7 +26,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
     private final ModelPart head;
     private final ModelPart body;
     private final ModelPart rightArm;
-    private final ModelPart field_62210;
+    private final ModelPart leftArm;
     private final Animation walkingWithoutItemAnimation;
     private final Animation walkingWithItemAnimation;
     private final Animation spinHeadAnimation;
@@ -40,7 +40,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         this.body = modelPart.getChild(EntityModelPartNames.BODY);
         this.head = this.body.getChild(EntityModelPartNames.HEAD);
         this.rightArm = this.body.getChild(EntityModelPartNames.RIGHT_ARM);
-        this.field_62210 = this.body.getChild(EntityModelPartNames.LEFT_ARM);
+        this.leftArm = this.body.getChild(EntityModelPartNames.LEFT_ARM);
         this.walkingWithoutItemAnimation = CopperGolemAnimations.WALKING_WITHOUT_ITEM.createAnimation(modelPart);
         this.walkingWithItemAnimation = CopperGolemAnimations.WALKING_WITH_ITEM.createAnimation(modelPart);
         this.spinHeadAnimation = CopperGolemAnimations.SPIN_HEAD.createAnimation(modelPart);
@@ -303,7 +303,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
     public void setArmAngle(CopperGolemEntityRenderState copperGolemEntityRenderState, Arm arm, MatrixStack matrixStack) {
         this.root.applyTransform(matrixStack);
         this.body.applyTransform(matrixStack);
-        ModelPart modelPart = arm == Arm.RIGHT ? this.rightArm : this.field_62210;
+        ModelPart modelPart = arm == Arm.RIGHT ? this.rightArm : this.leftArm;
         modelPart.applyTransform(matrixStack);
         if (copperGolemEntityRenderState.copperGolemState.equals(CopperGolemState.IDLE)) {
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(arm == Arm.RIGHT ? -90.0F : 90.0F));
@@ -336,11 +336,11 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
 
     private void method_73467() {
         this.rightArm.pitch = Math.min(this.rightArm.pitch, -0.87266463F);
-        this.field_62210.pitch = Math.min(this.field_62210.pitch, -0.87266463F);
+        this.leftArm.pitch = Math.min(this.leftArm.pitch, -0.87266463F);
         this.rightArm.yaw = Math.min(this.rightArm.yaw, -0.1134464F);
-        this.field_62210.yaw = Math.max(this.field_62210.yaw, 0.1134464F);
+        this.leftArm.yaw = Math.max(this.leftArm.yaw, 0.1134464F);
         this.rightArm.roll = Math.min(this.rightArm.roll, -0.064577185F);
-        this.field_62210.roll = Math.max(this.field_62210.roll, 0.064577185F);
+        this.leftArm.roll = Math.max(this.leftArm.roll, 0.064577185F);
     }
 }
 

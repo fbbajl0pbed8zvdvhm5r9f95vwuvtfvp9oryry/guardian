@@ -54,7 +54,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         this.setOwner(owner);
         Vec3d vec3d = owner.getBoundingBox().getCenter();
         this.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, this.getYaw(), this.getPitch());
-        this.target = LazyEntityReference.method_73299(target);
+        this.target = LazyEntityReference.of(target);
         this.direction = Direction.UP;
         this.changeTargetDirection(axis, target);
     }
@@ -191,7 +191,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
     @Override
     public void tick() {
         super.tick();
-        Entity entity = !this.getEntityWorld().isClient() ? LazyEntityReference.method_73297(this.target, this.getEntityWorld()) : null;
+        Entity entity = !this.getEntityWorld().isClient() ? LazyEntityReference.getEntity(this.target, this.getEntityWorld()) : null;
         HitResult hitResult = null;
         if (!this.getEntityWorld().isClient()) {
             if (entity == null) {

@@ -55,13 +55,13 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     }
 
     public void setOwner(@Nullable Entity owner) {
-        this.setOwner(LazyEntityReference.method_73299(owner));
+        this.setOwner(LazyEntityReference.of(owner));
     }
 
     @Nullable
     @Override
     public Entity getOwner() {
-        return LazyEntityReference.method_73297(this.owner, this.getEntityWorld());
+        return LazyEntityReference.getEntity(this.owner, this.getEntityWorld());
     }
 
     /**

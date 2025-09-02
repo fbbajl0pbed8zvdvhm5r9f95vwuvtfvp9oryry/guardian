@@ -218,17 +218,17 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         }
 
         if (chestType == ChestType.SINGLE && !bl) {
-            chestType = this.method_74027(ctx.getWorld(), ctx.getBlockPos(), direction);
+            chestType = this.getChestType(ctx.getWorld(), ctx.getBlockPos(), direction);
         }
 
         return this.getDefaultState().with(FACING, direction).with(CHEST_TYPE, chestType).with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
-    protected ChestType method_74027(World world, BlockPos blockPos, Direction direction) {
-        if (direction == this.getNeighborChestDirection(world, blockPos, direction.rotateYClockwise())) {
+    protected ChestType getChestType(World world, BlockPos pos, Direction facing) {
+        if (facing == this.getNeighborChestDirection(world, pos, facing.rotateYClockwise())) {
             return ChestType.LEFT;
         } else {
-            return direction == this.getNeighborChestDirection(world, blockPos, direction.rotateYCounterclockwise()) ? ChestType.RIGHT : ChestType.SINGLE;
+            return facing == this.getNeighborChestDirection(world, pos, facing.rotateYCounterclockwise()) ? ChestType.RIGHT : ChestType.SINGLE;
         }
     }
 
@@ -238,8 +238,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     @Nullable
-    private Direction getNeighborChestDirection(World world, BlockPos blockPos, Direction direction) {
-        BlockState blockState = world.getBlockState(blockPos.offset(direction));
+    private Direction getNeighborChestDirection(World world, BlockPos pos, Direction neighborOffset) {
+        BlockState blockState = world.getBlockState(pos.offset(neighborOffset));
         return this.canMergeWith(blockState) && blockState.get(CHEST_TYPE) == ChestType.SINGLE ? blockState.get(FACING) : null;
     }
 

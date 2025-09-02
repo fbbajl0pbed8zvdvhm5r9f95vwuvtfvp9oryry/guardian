@@ -161,7 +161,7 @@ public class BucketItem extends Item implements FluidModificationItem {
         world.emitGameEvent(user, GameEvent.FLUID_PLACE, pos);
     }
 
-    public Fluid method_74140() {
+    public Fluid getFluid() {
         return this.fluid;
     }
 }

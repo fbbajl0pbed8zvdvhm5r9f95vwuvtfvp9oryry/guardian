@@ -18,12 +18,12 @@ public class ServerRpcDispatcher {
             : new ServerRpcDispatcher.RpcStatus(true, PlayersRpcDispatcher.get(dispatcher), ServerMetadata.Version.create());
     }
 
-    public static boolean save(ManagementHandlerDispatcher disptcher, boolean flush, ManagementConnectionId remote) {
-        return disptcher.getServerHandler().save(true, flush, true, remote);
+    public static boolean save(ManagementHandlerDispatcher dispatcher, boolean flush, ManagementConnectionId remote) {
+        return dispatcher.getServerHandler().save(true, flush, true, remote);
     }
 
-    public static boolean stop(ManagementHandlerDispatcher dispatch, ManagementConnectionId remote) {
-        dispatch.submit(() -> dispatch.getServerHandler().stop(false, remote));
+    public static boolean stop(ManagementHandlerDispatcher dispatcher, ManagementConnectionId remote) {
+        dispatcher.submit(() -> dispatcher.getServerHandler().stop(false, remote));
         return true;
     }
 

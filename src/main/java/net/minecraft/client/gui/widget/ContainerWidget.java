@@ -3,7 +3,7 @@ package net.minecraft.client.gui.widget;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ParentElement;
 import net.minecraft.client.gui.navigation.GuiNavigation;
@@ -56,21 +56,21 @@ public abstract class ContainerWidget extends ScrollableWidget implements Parent
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        boolean bl2 = this.checkScrollbarDragged(record);
-        return ParentElement.super.mouseClicked(record, bl) || bl2;
+    public boolean mouseClicked(Click click, boolean doubled) {
+        boolean bl = this.checkScrollbarDragged(click);
+        return ParentElement.super.mouseClicked(click, doubled) || bl;
     }
 
     @Override
-    public boolean mouseReleased(class_11909 record) {
-        super.mouseReleased(record);
-        return ParentElement.super.mouseReleased(record);
+    public boolean mouseReleased(Click click) {
+        super.mouseReleased(click);
+        return ParentElement.super.mouseReleased(click);
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
-        super.mouseDragged(record, d, e);
-        return ParentElement.super.mouseDragged(record, d, e);
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        super.mouseDragged(click, offsetX, offsetY);
+        return ParentElement.super.mouseDragged(click, offsetX, offsetY);
     }
 
     @Override

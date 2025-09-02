@@ -42,10 +42,10 @@ public class IntegratedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public Text checkCanJoin(SocketAddress address, PlayerConfigEntry playerConfigEntry) {
-        return this.getServer().isHost(playerConfigEntry) && this.getPlayer(playerConfigEntry.name()) != null
+    public Text checkCanJoin(SocketAddress address, PlayerConfigEntry configEntry) {
+        return this.getServer().isHost(configEntry) && this.getPlayer(configEntry.name()) != null
             ? Text.translatable("multiplayer.disconnect.name_taken")
-            : super.checkCanJoin(address, playerConfigEntry);
+            : super.checkCanJoin(address, configEntry);
     }
 
     public IntegratedServer getServer() {

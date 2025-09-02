@@ -10,14 +10,14 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11906;
-import net.minecraft.class_11909;
-import net.minecraft.class_11910;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.navigation.GuiNavigationType;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.MouseInput;
 import net.minecraft.client.input.Scroller;
+import net.minecraft.client.input.SystemKeycodes;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.util.GlfwUtil;
@@ -49,7 +49,7 @@ public class Mouse {
     protected int lastMouseButton;
     private int controlLeftClicks;
     @Nullable
-    private class_11910 activeButton = null;
+    private MouseInput activeButton = null;
     private boolean hasResolutionChanged = true;
     private int field_1796;
     private double glfwTime;
@@ -66,7 +66,7 @@ public class Mouse {
         this.scroller = new Scroller();
     }
 
-    private void onMouseButton(long window, class_11910 record, int action) {
+    private void onMouseButton(long window, MouseInput input, int action) {
         Window window2 = this.client.getWindow();
         if (window == window2.getHandle()) {
             this.client.getInactivityFpsLimiter().onInput();
@@ -74,14 +74,14 @@ public class Mouse {
                 this.client.setNavigationType(GuiNavigationType.MOUSE);
             }
 
-            boolean bl = action == 1;
-            class_11910 record2 = this.method_74190(record, bl);
+            boolean bl = action == InputUtil.GLFW_RELEASE;
+            MouseInput mouseInput = this.modifyMouseInput(input, bl);
             if (bl) {
                 if (this.client.options.getTouchscreen().getValue() && this.field_1796++ > 0) {
                     return;
                 }
 
-                this.activeButton = record2;
+                this.activeButton = mouseInput;
                 this.glfwTime = GlfwUtil.getTime();
             } else if (this.activeButton != null) {
                 if (this.client.options.getTouchscreen().getValue() && --this.field_1796 > 0) {
@@ -100,16 +100,16 @@ public class Mouse {
                     double d = this.getScaledX(window2);
                     double e = this.getScaledY(window2);
                     Screen screen = this.client.currentScreen;
-                    class_11909 record3 = new class_11909(d, e, record2);
+                    Click click = new Click(d, e, mouseInput);
                     if (bl) {
                         screen.applyMousePressScrollNarratorDelay();
 
                         try {
                             long l = Util.getMeasuringTimeMs();
-                            boolean bl2 = l - this.lastMouseButtonClickTimeMs < 250L && this.lastMouseButton == record3.method_74245();
-                            if (screen.mouseClicked(record3, bl2)) {
+                            boolean bl2 = l - this.lastMouseButtonClickTimeMs < 250L && this.lastMouseButton == click.button();
+                            if (screen.mouseClicked(click, bl2)) {
                                 this.lastMouseButtonClickTimeMs = l;
-                                this.lastMouseButton = record2.button();
+                                this.lastMouseButton = mouseInput.button();
                                 return;
                             }
                         } catch (Throwable throwable) {
@@ -117,12 +117,12 @@ public class Mouse {
                             screen.addCrashReportSection(crashReport);
                             CrashReportSection crashReportSection = crashReport.addElement("Mouse");
                             this.addCrashReportSection(crashReportSection, window2);
-                            crashReportSection.add("Button", record3.method_74245());
+                            crashReportSection.add("Button", click.button());
                             throw new CrashException(crashReport);
                         }
                     } else {
                         try {
-                            if (screen.mouseReleased(record3)) {
+                            if (screen.mouseReleased(click)) {
                                 return;
                             }
                         } catch (Throwable throwable2) {
@@ -130,7 +130,7 @@ public class Mouse {
                             screen.addCrashReportSection(crashReport2);
                             CrashReportSection crashReportSection2 = crashReport2.addElement("Mouse");
                             this.addCrashReportSection(crashReportSection2, window2);
-                            crashReportSection2.add("Button", record3.method_74245());
+                            crashReportSection2.add("Button", click.button());
                             throw new CrashException(crashReport2);
                         }
                     }
@@ -138,15 +138,15 @@ public class Mouse {
             }
 
             if (this.client.currentScreen == null && this.client.getOverlay() == null) {
-                if (record2.button() == 0) {
+                if (mouseInput.button() == 0) {
                     this.leftButtonClicked = bl;
-                } else if (record2.button() == 2) {
+                } else if (mouseInput.button() == InputUtil.GLFW_MOUSE_BUTTON_MIDDLE) {
                     this.middleButtonClicked = bl;
-                } else if (record2.button() == 1) {
+                } else if (mouseInput.button() == InputUtil.GLFW_MOUSE_BUTTON_RIGHT) {
                     this.rightButtonClicked = bl;
                 }
 
-                InputUtil.Key key = InputUtil.Type.MOUSE.createFromCode(record2.button());
+                InputUtil.Key key = InputUtil.Type.MOUSE.createFromCode(mouseInput.button());
                 KeyBinding.setKeyPressed(key, bl);
                 if (bl) {
                     KeyBinding.onKeyPressed(key);
@@ -155,20 +155,20 @@ public class Mouse {
         }
     }
 
-    private class_11910 method_74190(class_11910 record, boolean bl) {
-        if (class_11906.field_62590 && record.button() == 0) {
-            if (bl) {
-                if ((record.modifiers() & 2) == 2) {
+    private MouseInput modifyMouseInput(MouseInput input, boolean pressed) {
+        if (SystemKeycodes.USE_LONG_LEFT_PRESS && input.button() == 0) {
+            if (pressed) {
+                if ((input.modifiers() & 2) == 2) {
                     this.controlLeftClicks++;
-                    return new class_11910(1, record.modifiers());
+                    return new MouseInput(1, input.modifiers());
                 }
             } else if (this.controlLeftClicks > 0) {
                 this.controlLeftClicks--;
-                return new class_11910(1, record.modifiers());
+                return new MouseInput(1, input.modifiers());
             }
         }
 
-        return record;
+        return input;
     }
 
     public void addCrashReportSection(CrashReportSection section, Window window) {
@@ -247,8 +247,8 @@ public class Mouse {
     public void setup(Window window) {
         InputUtil.setMouseCallbacks(
             window, (windowx, x, y) -> this.client.execute(() -> this.onCursorPos(windowx, x, y)), (windowx, button, action, modifiers) -> {
-                class_11910 record = new class_11910(button, modifiers);
-                this.client.execute(() -> this.onMouseButton(windowx, record, action));
+                MouseInput mouseInput = new MouseInput(button, modifiers);
+                this.client.execute(() -> this.onMouseButton(windowx, mouseInput, action));
             }, (windowx, offsetX, offsetY) -> this.client.execute(() -> this.onMouseScroll(windowx, offsetX, offsetY)), (windowx, count, names) -> {
                 List<Path> list = new ArrayList<>(count);
                 int i = 0;
@@ -321,7 +321,7 @@ public class Mouse {
                     double i = scaleY(window, this.cursorDeltaY);
 
                     try {
-                        screen.mouseDragged(new class_11909(f, g, this.activeButton), h, i);
+                        screen.mouseDragged(new Click(f, g, this.activeButton), h, i);
                     } catch (Throwable throwable2) {
                         CrashReport crashReport2 = CrashReport.create(throwable2, "mouseDragged event handler");
                         screen.addCrashReportSection(crashReport2);
@@ -386,7 +386,7 @@ public class Mouse {
         if (this.client.player != null) {
             this.client
                 .player
-                .changeLookDirection(this.client.options.method_72706().getValue() ? -i : i, this.client.options.getInvertYMouse().getValue() ? -j : j);
+                .changeLookDirection(this.client.options.getInvertMouseX().getValue() ? -i : i, this.client.options.getInvertMouseY().getValue() ? -j : j);
         }
     }
 
@@ -421,14 +421,14 @@ public class Mouse {
     public void lockCursor() {
         if (this.client.isWindowFocused()) {
             if (!this.cursorLocked) {
-                if (class_11906.field_62591) {
+                if (SystemKeycodes.UPDATE_PRESSED_STATE_ON_MOUSE_GRAB) {
                     KeyBinding.updatePressedStates();
                 }
 
                 this.cursorLocked = true;
                 this.x = this.client.getWindow().getWidth() / 2;
                 this.y = this.client.getWindow().getHeight() / 2;
-                InputUtil.setCursorParameters(this.client.getWindow(), 212995, this.x, this.y);
+                InputUtil.setCursorParameters(this.client.getWindow(), InputUtil.GLFW_CURSOR_DISABLED, this.x, this.y);
                 this.client.setScreen(null);
                 this.client.attackCooldown = 10000;
                 this.hasResolutionChanged = true;
@@ -441,7 +441,7 @@ public class Mouse {
             this.cursorLocked = false;
             this.x = this.client.getWindow().getWidth() / 2;
             this.y = this.client.getWindow().getHeight() / 2;
-            InputUtil.setCursorParameters(this.client.getWindow(), 212993, this.x, this.y);
+            InputUtil.setCursorParameters(this.client.getWindow(), InputUtil.GLFW_CURSOR_NORMAL, this.x, this.y);
         }
     }
 

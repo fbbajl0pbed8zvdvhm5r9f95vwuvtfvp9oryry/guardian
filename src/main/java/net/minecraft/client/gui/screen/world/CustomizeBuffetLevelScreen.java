@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
@@ -136,9 +136,9 @@ public class CustomizeBuffetLevelScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(class_11909 record, boolean bl) {
+            public boolean mouseClicked(Click click, boolean doubled) {
                 BuffetBiomesListWidget.this.setSelected(this);
-                return super.mouseClicked(record, bl);
+                return super.mouseClicked(click, doubled);
             }
         }
     }

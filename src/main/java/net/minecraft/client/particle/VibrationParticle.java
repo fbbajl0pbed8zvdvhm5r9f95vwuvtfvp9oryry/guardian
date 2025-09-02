@@ -3,7 +3,6 @@ package net.minecraft.client.particle;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11944;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
@@ -39,15 +38,15 @@ public class VibrationParticle extends BillboardParticle {
     }
 
     @Override
-    public void render(class_11944 lvt1, Camera camera, float f) {
-        float g = MathHelper.sin((this.age + f - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
-        float h = MathHelper.lerp(f, this.field_28248, this.field_28250);
-        float i = MathHelper.lerp(f, this.field_40508, this.field_40507) + (float) (Math.PI / 2);
+    public void render(BillboardParticleSubmittable submittable, Camera camera, float tickProgress) {
+        float f = MathHelper.sin((this.age + tickProgress - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
+        float g = MathHelper.lerp(tickProgress, this.field_28248, this.field_28250);
+        float h = MathHelper.lerp(tickProgress, this.field_40508, this.field_40507) + (float) (Math.PI / 2);
         Quaternionf quaternionf = new Quaternionf();
-        quaternionf.rotationY(h).rotateX(-i).rotateY(g);
-        this.render(lvt1, camera, quaternionf, f);
-        quaternionf.rotationY((float) -Math.PI + h).rotateX(i).rotateY(g);
-        this.render(lvt1, camera, quaternionf, f);
+        quaternionf.rotationY(g).rotateX(-h).rotateY(f);
+        this.render(submittable, camera, quaternionf, tickProgress);
+        quaternionf.rotationY((float) -Math.PI + g).rotateX(h).rotateY(f);
+        this.render(submittable, camera, quaternionf, tickProgress);
     }
 
     @Override
@@ -56,8 +55,8 @@ public class VibrationParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
@@ -109,7 +108,7 @@ public class VibrationParticle extends BillboardParticle {
                 vibrationParticleEffect.getArrivalInTicks(),
                 this.spriteProvider.getSprite(random)
             );
-            vibrationParticle.method_74308(1.0F);
+            vibrationParticle.setAlpha(1.0F);
             return vibrationParticle;
         }
     }

@@ -2,14 +2,14 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11905;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenPos;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookProvider;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.recipe.display.RecipeDisplay;
 import net.minecraft.screen.AbstractRecipeScreenHandler;
@@ -81,28 +81,28 @@ public abstract class RecipeBookScreen<T extends AbstractRecipeScreenHandler> ex
     }
 
     @Override
-    public boolean charTyped(class_11905 record) {
-        return this.recipeBook.charTyped(record) ? true : super.charTyped(record);
+    public boolean charTyped(CharInput input) {
+        return this.recipeBook.charTyped(input) ? true : super.charTyped(input);
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        return this.recipeBook.keyPressed(record) ? true : super.keyPressed(record);
+    public boolean keyPressed(KeyInput input) {
+        return this.recipeBook.keyPressed(input) ? true : super.keyPressed(input);
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        if (this.recipeBook.mouseClicked(record, bl)) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (this.recipeBook.mouseClicked(click, doubled)) {
             this.setFocused(this.recipeBook);
             return true;
         } else {
-            return this.narrow && this.recipeBook.isOpen() ? true : super.mouseClicked(record, bl);
+            return this.narrow && this.recipeBook.isOpen() ? true : super.mouseClicked(click, doubled);
         }
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
-        return this.recipeBook.mouseDragged(record, d, e) ? true : super.mouseDragged(record, d, e);
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        return this.recipeBook.mouseDragged(click, offsetX, offsetY) ? true : super.mouseDragged(click, offsetX, offsetY);
     }
 
     @Override

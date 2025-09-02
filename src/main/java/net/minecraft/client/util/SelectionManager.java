@@ -5,10 +5,10 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11905;
-import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextHandler;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
@@ -54,61 +54,61 @@ public class SelectionManager {
         client.keyboard.setClipboard(clipboard);
     }
 
-    public boolean insert(class_11905 record) {
-        if (record.method_74227()) {
-            this.insert(this.stringGetter.get(), record.method_74226());
+    public boolean insert(CharInput input) {
+        if (input.isValidChar()) {
+            this.insert(this.stringGetter.get(), input.asString());
         }
 
         return true;
     }
 
-    public boolean handleSpecialKey(class_11908 record) {
-        if (record.method_74241()) {
+    public boolean handleSpecialKey(KeyInput input) {
+        if (input.isSelectAll()) {
             this.selectAll();
             return true;
         }
 
-        if (record.method_74242()) {
+        if (input.isCopy()) {
             this.copy();
             return true;
         }
 
-        if (record.method_74243()) {
+        if (input.isPaste()) {
             this.paste();
             return true;
         }
 
-        if (record.method_74244()) {
+        if (input.isCut()) {
             this.cut();
             return true;
         }
 
-        SelectionManager.SelectionType selectionType = record.method_74240() ? SelectionManager.SelectionType.WORD : SelectionManager.SelectionType.CHARACTER;
-        if (record.key() == 259) {
+        SelectionManager.SelectionType selectionType = input.hasCtrl() ? SelectionManager.SelectionType.WORD : SelectionManager.SelectionType.CHARACTER;
+        if (input.key() == InputUtil.GLFW_KEY_BACKSPACE) {
             this.delete(-1, selectionType);
             return true;
         }
 
-        if (record.key() == 261) {
+        if (input.key() == InputUtil.GLFW_KEY_DELETE) {
             this.delete(1, selectionType);
         } else {
-            if (record.method_74232()) {
-                this.moveCursor(-1, record.method_74239(), selectionType);
+            if (input.isLeft()) {
+                this.moveCursor(-1, input.hasShift(), selectionType);
                 return true;
             }
 
-            if (record.method_74233()) {
-                this.moveCursor(1, record.method_74239(), selectionType);
+            if (input.isRight()) {
+                this.moveCursor(1, input.hasShift(), selectionType);
                 return true;
             }
 
-            if (record.key() == 268) {
-                this.moveCursorToStart(record.method_74239());
+            if (input.key() == InputUtil.GLFW_KEY_HOME) {
+                this.moveCursorToStart(input.hasShift());
                 return true;
             }
 
-            if (record.key() == 269) {
-                this.moveCursorToEnd(record.method_74239());
+            if (input.key() == InputUtil.GLFW_KEY_END) {
+                this.moveCursorToEnd(input.hasShift());
                 return true;
             }
         }

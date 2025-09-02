@@ -28,19 +28,19 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         Text message,
         int textureWidth,
         int textureHeight,
-        ButtonTextures buttonTextures,
+        ButtonTextures textures,
         ButtonWidget.PressAction onPress,
-        @Nullable Text text,
+        @Nullable Text tooltip,
         @Nullable ButtonWidget.NarrationSupplier narrationSupplier
     ) {
         super(0, 0, width, height, message, onPress, narrationSupplier == null ? DEFAULT_NARRATION_SUPPLIER : narrationSupplier);
-        if (text != null) {
-            this.setTooltip(Tooltip.of(text));
+        if (tooltip != null) {
+            this.setTooltip(Tooltip.of(tooltip));
         }
 
         this.textureWidth = textureWidth;
         this.textureHeight = textureHeight;
-        this.texture = buttonTextures;
+        this.texture = textures;
     }
 
     public static TextIconButtonWidget.Builder builder(Text text, ButtonWidget.PressAction onPress, boolean hideLabel) {
@@ -59,7 +59,7 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
         private int textureWidth;
         private int textureHeight;
         @Nullable
-        private Text field_62121;
+        private Text tooltip;
         @Nullable
         private ButtonWidget.NarrationSupplier narrationSupplier;
 
@@ -87,15 +87,15 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             return this;
         }
 
-        public TextIconButtonWidget.Builder method_73394(ButtonTextures buttonTextures, int i, int j) {
-            this.texture = buttonTextures;
-            this.textureWidth = i;
-            this.textureHeight = j;
+        public TextIconButtonWidget.Builder texture(ButtonTextures texture, int width, int height) {
+            this.texture = texture;
+            this.textureWidth = width;
+            this.textureHeight = height;
             return this;
         }
 
-        public TextIconButtonWidget.Builder method_73393() {
-            this.field_62121 = this.text;
+        public TextIconButtonWidget.Builder useTextAsTooltip() {
+            this.tooltip = this.text;
             return this;
         }
 
@@ -117,7 +117,7 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
                         this.textureHeight,
                         this.texture,
                         this.onPress,
-                        this.field_62121,
+                        this.tooltip,
                         this.narrationSupplier
                     )
                     : new TextIconButtonWidget.WithText(
@@ -128,7 +128,7 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
                         this.textureHeight,
                         this.texture,
                         this.onPress,
-                        this.field_62121,
+                        this.tooltip,
                         this.narrationSupplier
                     );
             }

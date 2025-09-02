@@ -11,17 +11,17 @@ public class GustParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     protected GustParticle(ClientWorld world, double x, double y, double z, SpriteProvider spriteProvider) {
-        super(world, x, y, z, spriteProvider.method_74304());
+        super(world, x, y, z, spriteProvider.getFirst());
         this.spriteProvider = spriteProvider;
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
         this.maxAge = 12 + this.random.nextInt(4);
         this.scale = 1.0F;
         this.setBoundingBoxSpacing(1.0F, 1.0F);
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -34,7 +34,7 @@ public class GustParticle extends BillboardParticle {
         if (this.age++ >= this.maxAge) {
             this.markDead();
         } else {
-            this.method_74306(this.spriteProvider);
+            this.updateSprite(this.spriteProvider);
         }
     }
 

@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface Font extends AutoCloseable {
-    float field_48382 = 7.0F;
+    float DEFAULT_ASCENT = 7.0F;
 
     @Override
     default void close() {

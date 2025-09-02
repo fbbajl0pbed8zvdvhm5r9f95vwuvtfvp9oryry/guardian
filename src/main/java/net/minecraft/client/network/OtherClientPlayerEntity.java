@@ -68,7 +68,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
         }
 
         this.tickHandSwing();
-        this.method_74313();
+        this.tickPlayerMovement();
 
         try (ScopedProfiler scopedProfiler = Profilers.get().scoped("push")) {
             this.tickCramming();
@@ -76,8 +76,8 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void setVelocityClient(Vec3d vec3d) {
-        this.clientVelocity = vec3d;
+    public void setVelocityClient(Vec3d clientVelocity) {
+        this.clientVelocity = clientVelocity;
         this.velocityLerpDivisor = this.getType().getTrackTickInterval() + 1;
     }
 

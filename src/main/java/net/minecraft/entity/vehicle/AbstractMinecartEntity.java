@@ -343,8 +343,8 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     }
 
     @Override
-    public void setVelocityClient(Vec3d vec3d) {
-        this.controller.setLerpTargetVelocity(vec3d);
+    public void setVelocityClient(Vec3d clientVelocity) {
+        this.controller.setLerpTargetVelocity(clientVelocity);
     }
 
     protected void moveOnRail(ServerWorld world) {

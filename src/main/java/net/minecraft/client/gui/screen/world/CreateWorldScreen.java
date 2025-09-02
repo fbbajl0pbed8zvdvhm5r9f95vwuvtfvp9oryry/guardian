@@ -25,7 +25,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -48,6 +47,7 @@ import net.minecraft.client.gui.widget.Positioner;
 import net.minecraft.client.gui.widget.TabNavigationWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.world.GeneratorOptionsFactory;
 import net.minecraft.client.world.GeneratorOptionsHolder;
@@ -342,12 +342,12 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (this.tabNavigation.keyPressed(record)) {
+    public boolean keyPressed(KeyInput input) {
+        if (this.tabNavigation.keyPressed(input)) {
             return true;
-        } else if (super.keyPressed(record)) {
+        } else if (super.keyPressed(input)) {
             return true;
-        } else if (record.method_74230()) {
+        } else if (input.isEnter()) {
             this.createLevel();
             return true;
         } else {

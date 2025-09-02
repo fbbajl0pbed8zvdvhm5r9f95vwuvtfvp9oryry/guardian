@@ -106,9 +106,9 @@ public class SoundSystem {
         }
     }
 
-    public void updateSoundVolume(SoundCategory soundCategory) {
+    public void updateSoundVolume(SoundCategory category) {
         if (this.started) {
-            if ((soundCategory == SoundCategory.MASTER || soundCategory == SoundCategory.MUSIC) && this.options.getSoundVolume(SoundCategory.MUSIC) > 0.0F) {
+            if ((category == SoundCategory.MASTER || category == SoundCategory.MUSIC) && this.options.getSoundVolume(SoundCategory.MUSIC) > 0.0F) {
                 this.musicTracker.tryShowToast();
             }
 
@@ -154,7 +154,7 @@ public class SoundSystem {
 
     public void stopAll() {
         if (this.started) {
-            this.taskQueue.restart();
+            this.taskQueue.stop();
             this.sources.clear();
             this.channel.close();
             this.soundStartTicks.clear();
@@ -162,7 +162,7 @@ public class SoundSystem {
             this.sounds.clear();
             this.soundEndTicks.clear();
             this.soundsToPlayNextTick.clear();
-            this.taskQueue.method_74408();
+            this.taskQueue.restart();
         }
     }
 

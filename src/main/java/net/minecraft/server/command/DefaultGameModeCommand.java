@@ -21,7 +21,7 @@ public class DefaultGameModeCommand {
     private static int execute(ServerCommandSource source, GameMode defaultGameMode) {
         MinecraftServer minecraftServer = source.getServer();
         minecraftServer.setDefaultGameMode(defaultGameMode);
-        int i = minecraftServer.method_74059(minecraftServer.getForcedGameMode());
+        int i = minecraftServer.changeGameModeGlobally(minecraftServer.getForcedGameMode());
         source.sendFeedback(() -> Text.translatable("commands.defaultgamemode.success", defaultGameMode.getTranslatableName()), true);
         return i;
     }

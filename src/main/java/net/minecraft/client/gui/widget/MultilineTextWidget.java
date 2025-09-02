@@ -5,9 +5,9 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.font.MultilineText;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -109,16 +109,16 @@ public class MultilineTextWidget extends AbstractTextWidget {
     }
 
     @Override
-    public void onClick(class_11909 record, boolean bl) {
+    public void onClick(Click click, boolean bl) {
         if (this.onClick != null) {
-            Style style = this.getStyleAt(record.x(), record.y());
+            Style style = this.getStyleAt(click.x(), click.y());
             if (style != null) {
                 this.onClick.accept(style);
                 return;
             }
         }
 
-        super.onClick(record, bl);
+        super.onClick(click, bl);
     }
 
     private MultilineTextWidget.CacheKey getCacheKey() {

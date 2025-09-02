@@ -193,7 +193,7 @@ public class FishingBobberEntity extends ProjectileEntity {
                 if (this.state == FishingBobberEntity.State.HOOKED_IN_ENTITY) {
                     if (this.hookedEntity != null) {
                         if (!this.hookedEntity.isRemoved()
-                            && this.hookedEntity.method_73187()
+                            && this.hookedEntity.isInteractable()
                             && this.hookedEntity.getEntityWorld().getRegistryKey() == this.getEntityWorld().getRegistryKey()) {
                             this.setPosition(this.hookedEntity.getX(), this.hookedEntity.getBodyY(0.8), this.hookedEntity.getZ());
                         } else {
@@ -252,7 +252,7 @@ public class FishingBobberEntity extends ProjectileEntity {
     }
 
     private boolean removeIfInvalid(PlayerEntity player) {
-        if (player.method_73187()) {
+        if (player.isInteractable()) {
             ItemStack itemStack = player.getMainHandStack();
             ItemStack itemStack2 = player.getOffHandStack();
             boolean bl = itemStack.isOf(Items.FISHING_ROD);

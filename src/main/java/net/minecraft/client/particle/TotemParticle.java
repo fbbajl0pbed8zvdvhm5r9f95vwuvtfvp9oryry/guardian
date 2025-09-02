@@ -16,11 +16,11 @@ public class TotemParticle extends AnimatedParticle {
         this.velocityZ = velocityZ;
         this.scale *= 0.75F;
         this.maxAge = 60 + this.random.nextInt(12);
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
         if (this.random.nextInt(4) == 0) {
-            this.method_74305(0.6F + this.random.nextFloat() * 0.2F, 0.6F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
+            this.setColor(0.6F + this.random.nextFloat() * 0.2F, 0.6F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
         } else {
-            this.method_74305(0.1F + this.random.nextFloat() * 0.2F, 0.4F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
+            this.setColor(0.1F + this.random.nextFloat() * 0.2F, 0.4F + this.random.nextFloat() * 0.3F, this.random.nextFloat() * 0.2F);
         }
     }
 

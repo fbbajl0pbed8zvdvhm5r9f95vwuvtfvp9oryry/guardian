@@ -40,7 +40,7 @@ public class FlintAndSteelItem extends Item {
                 ItemStack itemStack = context.getStack();
                 if (playerEntity instanceof ServerPlayerEntity) {
                     Criteria.PLACED_BLOCK.trigger((ServerPlayerEntity)playerEntity, blockPos2, itemStack);
-                    itemStack.damage(1, playerEntity, context.getHand().method_73186());
+                    itemStack.damage(1, playerEntity, context.getHand().getEquipmentSlot());
                 }
 
                 return ActionResult.SUCCESS;
@@ -52,7 +52,7 @@ public class FlintAndSteelItem extends Item {
             world.setBlockState(blockPos, blockState.with(Properties.LIT, true), Block.NOTIFY_ALL_AND_REDRAW);
             world.emitGameEvent(playerEntity, GameEvent.BLOCK_CHANGE, blockPos);
             if (playerEntity != null) {
-                context.getStack().damage(1, playerEntity, context.getHand().method_73186());
+                context.getStack().damage(1, playerEntity, context.getHand().getEquipmentSlot());
             }
 
             return ActionResult.SUCCESS;

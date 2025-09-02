@@ -3,13 +3,12 @@ package net.minecraft.client.gui;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11905;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.client.gui.navigation.Navigable;
 import net.minecraft.client.gui.navigation.NavigationDirection;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 
 /**
  * Base GUI interface for handling callbacks related to
@@ -42,7 +41,7 @@ public interface Element extends Navigable {
      * @see net.minecraft.client.Mouse#onMouseButton(long, int, int, int)
      * @see org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_1
      */
-    default boolean mouseClicked(class_11909 record, boolean bl) {
+    default boolean mouseClicked(Click click, boolean doubled) {
         return false;
     }
 
@@ -57,7 +56,7 @@ public interface Element extends Navigable {
      * @see net.minecraft.client.Mouse#onMouseButton(long, int, int, int)
      * @see org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_1
      */
-    default boolean mouseReleased(class_11909 record) {
+    default boolean mouseReleased(Click click) {
         return false;
     }
 
@@ -72,7 +71,7 @@ public interface Element extends Navigable {
      * @see net.minecraft.client.Mouse#onCursorPos(long, double, double)
      * @see org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_1
      */
-    default boolean mouseDragged(class_11909 record, double d, double e) {
+    default boolean mouseDragged(Click click, double offsetX, double offsetY) {
         return false;
     }
 
@@ -103,7 +102,7 @@ public interface Element extends Navigable {
      * @see org.lwjgl.glfw.GLFW#GLFW_KEY_Q
      * @see org.lwjgl.glfw.GLFWKeyCallbackI#invoke(long, int, int, int, int)
      */
-    default boolean keyPressed(class_11908 record) {
+    default boolean keyPressed(KeyInput input) {
         return false;
     }
 
@@ -118,7 +117,7 @@ public interface Element extends Navigable {
      * @see org.lwjgl.glfw.GLFW#GLFW_KEY_Q
      * @see org.lwjgl.glfw.GLFWKeyCallbackI#invoke(long, int, int, int, int)
      */
-    default boolean keyReleased(class_11908 record) {
+    default boolean keyReleased(KeyInput input) {
         return false;
     }
 
@@ -133,7 +132,7 @@ public interface Element extends Navigable {
      * @see org.lwjgl.glfw.GLFW#GLFW_KEY_Q
      * @see org.lwjgl.glfw.GLFWKeyCallbackI#invoke(long, int, int, int, int)
      */
-    default boolean charTyped(class_11905 record) {
+    default boolean charTyped(CharInput input) {
         return false;
     }
 
@@ -159,7 +158,7 @@ public interface Element extends Navigable {
 
     boolean isFocused();
 
-    default boolean method_72784() {
+    default boolean isClickable() {
         return true;
     }
 

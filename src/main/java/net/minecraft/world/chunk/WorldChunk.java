@@ -101,7 +101,7 @@ public class WorldChunk extends Chunk {
         @Nullable WorldChunk.EntityLoader entityLoader,
         @Nullable BlendingData blendingData
     ) {
-        super(pos, upgradeData, world, world.method_74142(), inhabitedTime, sectionArrayInitializer, blendingData);
+        super(pos, upgradeData, world, world.getPalettesFactory(), inhabitedTime, sectionArrayInitializer, blendingData);
         this.world = world;
         this.gameEventDispatchers = new Int2ObjectOpenHashMap<>();
 

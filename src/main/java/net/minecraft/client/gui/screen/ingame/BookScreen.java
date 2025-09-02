@@ -6,14 +6,14 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.PageTurnWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WritableBookContentComponent;
@@ -142,17 +142,17 @@ public class BookScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (super.keyPressed(record)) {
+    public boolean keyPressed(KeyInput input) {
+        if (super.keyPressed(input)) {
             return true;
         }
 
-        switch (record.key()) {
+        switch (input.key()) {
             case 266:
-                this.previousPageButton.onPress(record);
+                this.previousPageButton.onPress(input);
                 return true;
             case 267:
-                this.nextPageButton.onPress(record);
+                this.nextPageButton.onPress(input);
                 return true;
             default:
                 return false;
@@ -193,15 +193,15 @@ public class BookScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        if (record.method_74245() == 0) {
-            Style style = this.getTextStyleAt(record.x(), record.y());
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (click.button() == 0) {
+            Style style = this.getTextStyleAt(click.x(), click.y());
             if (style != null && this.handleTextClick(style)) {
                 return true;
             }
         }
 
-        return super.mouseClicked(record, bl);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override

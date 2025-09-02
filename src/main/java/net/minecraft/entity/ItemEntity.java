@@ -79,7 +79,7 @@ public class ItemEntity extends Entity implements Ownable {
     @Nullable
     @Override
     public Entity getOwner() {
-        return LazyEntityReference.method_73297(this.thrower, this.getEntityWorld());
+        return LazyEntityReference.getEntity(this.thrower, this.getEntityWorld());
     }
 
     @Override
@@ -396,7 +396,7 @@ public class ItemEntity extends Entity implements Ownable {
      * Sets the thrower of this item entity to {@code thrower}.
      */
     public void setThrower(Entity thrower) {
-        this.thrower = LazyEntityReference.method_73299(thrower);
+        this.thrower = LazyEntityReference.of(thrower);
     }
 
     /**

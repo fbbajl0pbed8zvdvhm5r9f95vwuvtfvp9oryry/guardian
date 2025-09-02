@@ -70,7 +70,7 @@ public class HangingSignModelRenderer implements SimpleSpecialModelRenderer {
             SpriteIdentifier spriteIdentifier = this.texture
                 .map(TexturedRenderLayers.HANGING_SIGN_SPRITE_MAPPER::map)
                 .orElseGet(() -> TexturedRenderLayers.getHangingSignTextureId(this.woodType));
-            return new HangingSignModelRenderer(context.materials(), singlePartModel, spriteIdentifier);
+            return new HangingSignModelRenderer(context.spriteHolder(), singlePartModel, spriteIdentifier);
         }
     }
 }

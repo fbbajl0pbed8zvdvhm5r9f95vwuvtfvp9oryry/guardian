@@ -24,10 +24,12 @@ public class CopperGolemHeadBlockFeatureRenderer<S extends EntityRenderState, M 
     private final Function<S, Optional<BlockState>> state;
     private final Consumer<MatrixStack> matrixTransformer;
 
-    public CopperGolemHeadBlockFeatureRenderer(FeatureRendererContext<S, M> context, Function<S, Optional<BlockState>> state, Consumer<MatrixStack> consumer) {
+    public CopperGolemHeadBlockFeatureRenderer(
+        FeatureRendererContext<S, M> context, Function<S, Optional<BlockState>> state, Consumer<MatrixStack> matrixTransformer
+    ) {
         super(context);
         this.state = state;
-        this.matrixTransformer = consumer;
+        this.matrixTransformer = matrixTransformer;
     }
 
     @Override

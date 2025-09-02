@@ -6,7 +6,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11963;
 import net.minecraft.block.DecoratedPotPatterns;
 import net.minecraft.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.block.entity.Sherds;
@@ -20,6 +19,7 @@ import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.client.render.block.entity.state.DecoratedPotBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -38,8 +38,8 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity, class_11963> {
-    private final SpriteHolder field_61787;
+public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity, DecoratedPotBlockEntityRenderState> {
+    private final SpriteHolder materials;
     private static final String NECK = "neck";
     private static final String FRONT = "front";
     private static final String BACK = "back";
@@ -57,20 +57,20 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
     private static final float field_46728 = 0.125F;
 
     public DecoratedPotBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this(context.loadedEntityModels(), context.materials());
+        this(context.loadedEntityModels(), context.spriteHolder());
     }
 
-    public DecoratedPotBlockEntityRenderer(SpecialModelRenderer.BakeContext bakeContext) {
-        this(bakeContext.entityModelSet(), bakeContext.materials());
+    public DecoratedPotBlockEntityRenderer(SpecialModelRenderer.BakeContext context) {
+        this(context.entityModelSet(), context.spriteHolder());
     }
 
-    public DecoratedPotBlockEntityRenderer(LoadedEntityModels loadedEntityModels, SpriteHolder spriteHolder) {
-        this.field_61787 = spriteHolder;
-        ModelPart modelPart = loadedEntityModels.getModelPart(EntityModelLayers.DECORATED_POT_BASE);
+    public DecoratedPotBlockEntityRenderer(LoadedEntityModels entityModelSet, SpriteHolder materials) {
+        this.materials = materials;
+        ModelPart modelPart = entityModelSet.getModelPart(EntityModelLayers.DECORATED_POT_BASE);
         this.neck = modelPart.getChild(EntityModelPartNames.NECK);
         this.top = modelPart.getChild("top");
         this.bottom = modelPart.getChild(EntityModelPartNames.BOTTOM);
-        ModelPart modelPart2 = loadedEntityModels.getModelPart(EntityModelLayers.DECORATED_POT_SIDES);
+        ModelPart modelPart2 = entityModelSet.getModelPart(EntityModelLayers.DECORATED_POT_SIDES);
         this.front = modelPart2.getChild("front");
         this.back = modelPart2.getChild("back");
         this.left = modelPart2.getChild("left");
@@ -119,89 +119,85 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         return TexturedRenderLayers.DECORATED_POT_SIDE;
     }
 
-    public class_11963 method_74335() {
-        return new class_11963();
+    public DecoratedPotBlockEntityRenderState createRenderState() {
+        return new DecoratedPotBlockEntityRenderState();
     }
 
-    public void method_74331(
+    public void updateRenderState(
         DecoratedPotBlockEntity decoratedPotBlockEntity,
-        class_11963 lvt2,
+        DecoratedPotBlockEntityRenderState decoratedPotBlockEntityRenderState,
         float f,
         Vec3d vec3d,
         @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        BlockEntityRenderer.super.method_74331(decoratedPotBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
-        lvt2.field_62716 = decoratedPotBlockEntity.getSherds();
-        lvt2.field_62717 = decoratedPotBlockEntity.getHorizontalFacing();
+        BlockEntityRenderer.super.updateRenderState(decoratedPotBlockEntity, decoratedPotBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
+        decoratedPotBlockEntityRenderState.sherds = decoratedPotBlockEntity.getSherds();
+        decoratedPotBlockEntityRenderState.facing = decoratedPotBlockEntity.getHorizontalFacing();
         DecoratedPotBlockEntity.WobbleType wobbleType = decoratedPotBlockEntity.lastWobbleType;
         if (wobbleType != null && decoratedPotBlockEntity.getWorld() != null) {
-            lvt2.field_62715 = ((float)(decoratedPotBlockEntity.getWorld().getTime() - decoratedPotBlockEntity.lastWobbleTime) + f) / wobbleType.lengthInTicks;
+            decoratedPotBlockEntityRenderState.wobbleAnimationProgress = (
+                    (float)(decoratedPotBlockEntity.getWorld().getTime() - decoratedPotBlockEntity.lastWobbleTime) + f
+                )
+                / wobbleType.lengthInTicks;
         } else {
-            lvt2.field_62715 = 0.0F;
+            decoratedPotBlockEntityRenderState.wobbleAnimationProgress = 0.0F;
         }
     }
 
-    public void render(class_11963 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        DecoratedPotBlockEntityRenderState decoratedPotBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+    ) {
         matrixStack.push();
-        Direction direction = lvt1.field_62717;
+        Direction direction = decoratedPotBlockEntityRenderState.facing;
         matrixStack.translate(0.5, 0.0, 0.5);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - direction.getPositiveHorizontalDegrees()));
         matrixStack.translate(-0.5, 0.0, -0.5);
-        if (lvt1.field_62715 >= 0.0F && lvt1.field_62715 <= 1.0F) {
-            if (lvt1.field_62714 == DecoratedPotBlockEntity.WobbleType.POSITIVE) {
+        if (decoratedPotBlockEntityRenderState.wobbleAnimationProgress >= 0.0F && decoratedPotBlockEntityRenderState.wobbleAnimationProgress <= 1.0F) {
+            if (decoratedPotBlockEntityRenderState.wobbleType == DecoratedPotBlockEntity.WobbleType.POSITIVE) {
                 float f = 0.015625F;
-                float g = lvt1.field_62715 * (float) (Math.PI * 2);
+                float g = decoratedPotBlockEntityRenderState.wobbleAnimationProgress * (float) (Math.PI * 2);
                 float h = -1.5F * (MathHelper.cos(g) + 0.5F) * MathHelper.sin(g / 2.0F);
                 matrixStack.multiply(RotationAxis.POSITIVE_X.rotation(h * 0.015625F), 0.5F, 0.0F, 0.5F);
                 float i = MathHelper.sin(g);
                 matrixStack.multiply(RotationAxis.POSITIVE_Z.rotation(i * 0.015625F), 0.5F, 0.0F, 0.5F);
             } else {
-                float j = MathHelper.sin(-lvt1.field_62715 * 3.0F * (float) Math.PI) * 0.125F;
-                float k = 1.0F - lvt1.field_62715;
+                float j = MathHelper.sin(-decoratedPotBlockEntityRenderState.wobbleAnimationProgress * 3.0F * (float) Math.PI) * 0.125F;
+                float k = 1.0F - decoratedPotBlockEntityRenderState.wobbleAnimationProgress;
                 matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation(j * k), 0.5F, 0.0F, 0.5F);
             }
         }
 
-        this.render(matrixStack, orderedRenderCommandQueue, lvt1.field_62676, OverlayTexture.DEFAULT_UV, lvt1.field_62716);
+        this.render(
+            matrixStack,
+            orderedRenderCommandQueue,
+            decoratedPotBlockEntityRenderState.lightmapCoordinates,
+            OverlayTexture.DEFAULT_UV,
+            decoratedPotBlockEntityRenderState.sherds
+        );
         matrixStack.pop();
     }
 
-    public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int light, int overlay, Sherds sherds) {
+    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, Sherds sherds) {
         RenderLayer renderLayer = TexturedRenderLayers.DECORATED_POT_BASE.getRenderLayer(RenderLayer::getEntitySolid);
-        Sprite sprite = this.field_61787.getSprite(TexturedRenderLayers.DECORATED_POT_BASE);
-        orderedRenderCommandQueue.submitModelPart(this.neck, matrixStack, renderLayer, light, overlay, sprite);
-        orderedRenderCommandQueue.submitModelPart(this.top, matrixStack, renderLayer, light, overlay, sprite);
-        orderedRenderCommandQueue.submitModelPart(this.bottom, matrixStack, renderLayer, light, overlay, sprite);
+        Sprite sprite = this.materials.getSprite(TexturedRenderLayers.DECORATED_POT_BASE);
+        queue.submitModelPart(this.neck, matrices, renderLayer, light, overlay, sprite);
+        queue.submitModelPart(this.top, matrices, renderLayer, light, overlay, sprite);
+        queue.submitModelPart(this.bottom, matrices, renderLayer, light, overlay, sprite);
         SpriteIdentifier spriteIdentifier = getTextureIdFromSherd(sherds.front());
-        orderedRenderCommandQueue.submitModelPart(
-            this.front, matrixStack, spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.field_61787.getSprite(spriteIdentifier)
+        queue.submitModelPart(
+            this.front, matrices, spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.materials.getSprite(spriteIdentifier)
         );
         SpriteIdentifier spriteIdentifier2 = getTextureIdFromSherd(sherds.back());
-        orderedRenderCommandQueue.submitModelPart(
-            this.back,
-            matrixStack,
-            spriteIdentifier2.getRenderLayer(RenderLayer::getEntitySolid),
-            light,
-            overlay,
-            this.field_61787.getSprite(spriteIdentifier2)
+        queue.submitModelPart(
+            this.back, matrices, spriteIdentifier2.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.materials.getSprite(spriteIdentifier2)
         );
         SpriteIdentifier spriteIdentifier3 = getTextureIdFromSherd(sherds.left());
-        orderedRenderCommandQueue.submitModelPart(
-            this.left,
-            matrixStack,
-            spriteIdentifier3.getRenderLayer(RenderLayer::getEntitySolid),
-            light,
-            overlay,
-            this.field_61787.getSprite(spriteIdentifier3)
+        queue.submitModelPart(
+            this.left, matrices, spriteIdentifier3.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.materials.getSprite(spriteIdentifier3)
         );
         SpriteIdentifier spriteIdentifier4 = getTextureIdFromSherd(sherds.right());
-        orderedRenderCommandQueue.submitModelPart(
-            this.right,
-            matrixStack,
-            spriteIdentifier4.getRenderLayer(RenderLayer::getEntitySolid),
-            light,
-            overlay,
-            this.field_61787.getSprite(spriteIdentifier4)
+        queue.submitModelPart(
+            this.right, matrices, spriteIdentifier4.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.materials.getSprite(spriteIdentifier4)
         );
     }
 

@@ -6,8 +6,8 @@ import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
@@ -150,9 +150,9 @@ public class RealmsRegionPreferenceScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(class_11909 record, boolean bl) {
+            public boolean mouseClicked(Click click, boolean doubled) {
                 RegionListWidget.this.setSelected(this);
-                return super.mouseClicked(record, bl);
+                return super.mouseClicked(click, doubled);
             }
         }
     }

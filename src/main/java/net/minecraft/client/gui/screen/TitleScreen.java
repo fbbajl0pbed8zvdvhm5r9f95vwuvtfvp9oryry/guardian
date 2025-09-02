@@ -8,8 +8,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.LogoDrawer;
 import net.minecraft.client.gui.RotatingCubeMapRenderer;
@@ -317,8 +317,8 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        return super.mouseClicked(record, bl) ? true : this.isRealmsNotificationsGuiDisplayed() && this.realmsNotificationGui.mouseClicked(record, bl);
+    public boolean mouseClicked(Click click, boolean doubled) {
+        return super.mouseClicked(click, doubled) ? true : this.isRealmsNotificationsGuiDisplayed() && this.realmsNotificationGui.mouseClicked(click, doubled);
     }
 
     @Override

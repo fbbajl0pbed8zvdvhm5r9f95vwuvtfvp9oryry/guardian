@@ -4,9 +4,9 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11907;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.input.AbstractInput;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
@@ -34,7 +34,7 @@ public class ButtonWidget extends PressableWidget {
     }
 
     @Override
-    public void onPress(class_11907 lvt1) {
+    public void onPress(AbstractInput input) {
         this.onPress.onPress(this);
     }
 

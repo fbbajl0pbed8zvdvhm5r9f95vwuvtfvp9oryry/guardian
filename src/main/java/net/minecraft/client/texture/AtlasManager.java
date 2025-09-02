@@ -13,11 +13,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.resource.metadata.GuiResourceMetadata;
-import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloader;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
+import net.minecraft.util.Atlases;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)

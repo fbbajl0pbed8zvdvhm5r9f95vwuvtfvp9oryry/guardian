@@ -1,8 +1,8 @@
 package net.minecraft.entity.boss.dragon.phase;
 
 import javax.annotation.Nullable;
-import net.minecraft.class_11978;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.particle.DragonBreathParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
@@ -35,7 +35,7 @@ public class LandingPhase extends AbstractPhase {
             this.dragon
                 .getEntityWorld()
                 .addParticleClient(
-                    class_11978.method_74410(ParticleTypes.DRAGON_BREATH, 1.0F),
+                    DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0F),
                     g,
                     h,
                     j,

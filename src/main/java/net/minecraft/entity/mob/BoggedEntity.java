@@ -76,7 +76,7 @@ public class BoggedEntity extends AbstractSkeletonEntity implements Shearable {
             if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
                 this.sheared(serverWorld, SoundCategory.PLAYERS, itemStack);
                 this.emitGameEvent(GameEvent.SHEAR, player);
-                itemStack.damage(1, player, hand.method_73186());
+                itemStack.damage(1, player, hand.getEquipmentSlot());
             }
 
             return ActionResult.SUCCESS;

@@ -16,7 +16,7 @@ public record ExtendedViewProperty() implements BooleanProperty {
 
     @Override
     public boolean test(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed, ItemDisplayContext displayContext) {
-        return displayContext == ItemDisplayContext.GUI && MinecraftClient.getInstance().method_74187();
+        return displayContext == ItemDisplayContext.GUI && MinecraftClient.getInstance().isShiftPressed();
     }
 
     @Override

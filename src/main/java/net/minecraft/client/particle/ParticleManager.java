@@ -11,15 +11,9 @@ import java.util.Queue;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11931;
-import net.minecraft.class_11934;
-import net.minecraft.class_11937;
-import net.minecraft.class_11938;
-import net.minecraft.class_11939;
-import net.minecraft.class_11940;
-import net.minecraft.class_11943;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Frustum;
+import net.minecraft.client.render.SubmittableBatch;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleEffect;
@@ -34,16 +28,16 @@ public class ParticleManager {
         ParticleTextureSheet.SINGLE_QUADS, ParticleTextureSheet.ITEM_PICKUP, ParticleTextureSheet.ELDER_GUARDIANS
     );
     protected ClientWorld world;
-    private final Map<ParticleTextureSheet, class_11938<?>> particles = Maps.newIdentityHashMap();
+    private final Map<ParticleTextureSheet, ParticleRenderer<?>> particles = Maps.newIdentityHashMap();
     private final Queue<EmitterParticle> newEmitterParticles = Queues.newArrayDeque();
     private final Queue<Particle> newParticles = Queues.newArrayDeque();
     private final Object2IntOpenHashMap<ParticleGroup> groupCounts = new Object2IntOpenHashMap<>();
-    private final class_11939 field_62618;
+    private final ParticleSpriteManager spriteManager;
     private final Random random = Random.create();
 
-    public ParticleManager(ClientWorld clientWorld, class_11939 resourceReloader) {
-        this.world = clientWorld;
-        this.field_62618 = resourceReloader;
+    public ParticleManager(ClientWorld world, ParticleSpriteManager spriteManager) {
+        this.world = world;
+        this.spriteManager = spriteManager;
     }
 
     public void addEmitter(Entity entity, ParticleEffect parameters) {
@@ -67,7 +61,9 @@ public class ParticleManager {
 
     @Nullable
     private <T extends ParticleEffect> Particle createParticle(T parameters, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
-        ParticleFactory<T> particleFactory = (ParticleFactory<T>)this.field_62618.method_74292().get(Registries.PARTICLE_TYPE.getRawId(parameters.getType()));
+        ParticleFactory<T> particleFactory = (ParticleFactory<T>)this.spriteManager
+            .getParticleFactories()
+            .get(Registries.PARTICLE_TYPE.getRawId(parameters.getType()));
         return particleFactory == null ? null : particleFactory.createParticle(parameters, this.world, x, y, z, velocityX, velocityY, velocityZ, this.random);
     }
 
@@ -84,9 +80,9 @@ public class ParticleManager {
     }
 
     public void tick() {
-        this.particles.forEach((particleTextureSheet, lvt1) -> {
-            Profilers.get().push(particleTextureSheet.name());
-            lvt1.method_74287();
+        this.particles.forEach((textureSheet, particlex) -> {
+            Profilers.get().push(textureSheet.name());
+            particlex.tick();
             Profilers.get().pop();
         });
         if (!this.newEmitterParticles.isEmpty()) {
@@ -105,18 +101,18 @@ public class ParticleManager {
         Particle particle;
         if (!this.newParticles.isEmpty()) {
             while ((particle = this.newParticles.poll()) != null) {
-                this.particles.computeIfAbsent(particle.method_74274(), this::method_74281).method_74285(particle);
+                this.particles.computeIfAbsent(particle.textureSheet(), this::createParticleRenderer).add(particle);
             }
         }
     }
 
-    private class_11938<?> method_74281(ParticleTextureSheet particleTextureSheet) {
-        if (particleTextureSheet == ParticleTextureSheet.ITEM_PICKUP) {
-            return new class_11934(this);
-        } else if (particleTextureSheet == ParticleTextureSheet.ELDER_GUARDIANS) {
-            return new class_11931(this);
+    private ParticleRenderer<?> createParticleRenderer(ParticleTextureSheet textureSheet) {
+        if (textureSheet == ParticleTextureSheet.ITEM_PICKUP) {
+            return new ItemPickupParticleRenderer(this);
+        } else if (textureSheet == ParticleTextureSheet.ELDER_GUARDIANS) {
+            return new ElderGuardianParticleRenderer(this);
         } else {
-            return particleTextureSheet == ParticleTextureSheet.NO_RENDER ? new class_11937(this) : new class_11940(this, particleTextureSheet);
+            return textureSheet == ParticleTextureSheet.NO_RENDER ? new NoRenderParticleRenderer(this) : new BillboardParticleRenderer(this, textureSheet);
         }
     }
 
@@ -124,11 +120,11 @@ public class ParticleManager {
         this.groupCounts.addTo(group, count);
     }
 
-    public void method_74283(class_11943 lvt1, Frustum frustum, Camera camera, float f) {
+    public void addToBatch(SubmittableBatch batch, Frustum frustum, Camera camera, float tickProgress) {
         for (ParticleTextureSheet particleTextureSheet : PARTICLE_TEXTURE_SHEETS) {
-            class_11938<?> lvt7 = this.particles.get(particleTextureSheet);
-            if (lvt7 != null && !lvt7.method_74284()) {
-                lvt1.method_74318(lvt7.method_74276(frustum, camera, f));
+            ParticleRenderer<?> particleRenderer = this.particles.get(particleTextureSheet);
+            if (particleRenderer != null && !particleRenderer.isEmpty()) {
+                batch.add(particleRenderer.render(frustum, camera, tickProgress));
             }
         }
     }
@@ -140,7 +136,7 @@ public class ParticleManager {
     }
 
     public String getDebugString() {
-        return String.valueOf(this.particles.values().stream().mapToInt(class_11938::method_74289).sum());
+        return String.valueOf(this.particles.values().stream().mapToInt(ParticleRenderer::size).sum());
     }
 
     /**

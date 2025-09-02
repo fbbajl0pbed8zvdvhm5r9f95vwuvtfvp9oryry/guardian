@@ -68,7 +68,7 @@ public abstract class RangedWeaponItem extends Item {
                     itemStack,
                     projectile -> this.shoot(shooter, projectile, l, speed, divergence, k, target)
                 );
-                stack.damage(this.getWeaponStackDamage(itemStack), shooter, hand.method_73186());
+                stack.damage(this.getWeaponStackDamage(itemStack), shooter, hand.getEquipmentSlot());
                 if (stack.isEmpty()) {
                     break;
                 }

@@ -34,8 +34,8 @@ public class BlockLeakParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -123,6 +123,63 @@ public class BlockLeakParticle extends BillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class DrippingDripstoneLavaFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public DrippingDripstoneLavaFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            return new BlockLeakParticle.DrippingLava(
+                clientWorld, d, e, f, Fluids.LAVA, ParticleTypes.FALLING_DRIPSTONE_LAVA, this.spriteProvider.getSprite(random)
+            );
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class DrippingDripstoneWaterFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public DrippingDripstoneWaterFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Dripping(
+                clientWorld, d, e, f, Fluids.WATER, ParticleTypes.FALLING_DRIPSTONE_WATER, this.spriteProvider.getSprite(random)
+            );
+            blockLeakParticle.setColor(0.2F, 0.3F, 1.0F);
+            return blockLeakParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class DrippingHoneyFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public DrippingHoneyFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle.Dripping dripping = new BlockLeakParticle.Dripping(
+                clientWorld, d, e, f, Fluids.EMPTY, ParticleTypes.FALLING_HONEY, this.spriteProvider.getSprite(random)
+            );
+            dripping.gravityStrength *= 0.01F;
+            dripping.maxAge = 100;
+            dripping.setColor(0.622F, 0.508F, 0.082F);
+            return dripping;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     static class DrippingLava extends BlockLeakParticle.Dripping {
         DrippingLava(ClientWorld clientWorld, double d, double e, double f, Fluid fluid, ParticleEffect particleEffect, Sprite sprite) {
             super(clientWorld, d, e, f, fluid, particleEffect, sprite);
@@ -130,10 +187,66 @@ public class BlockLeakParticle extends BillboardParticle {
 
         @Override
         protected void updateAge() {
-            this.field_62633 = 1.0F;
-            this.field_62634 = 16.0F / (40 - this.maxAge + 16);
-            this.field_62635 = 4.0F / (40 - this.maxAge + 8);
+            this.red = 1.0F;
+            this.green = 16.0F / (40 - this.maxAge + 16);
+            this.blue = 4.0F / (40 - this.maxAge + 8);
             super.updateAge();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class DrippingLavaFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public DrippingLavaFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            return new BlockLeakParticle.DrippingLava(clientWorld, d, e, f, Fluids.LAVA, ParticleTypes.FALLING_LAVA, this.spriteProvider.getSprite(random));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class DrippingObsidianTearFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public DrippingObsidianTearFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle.Dripping dripping = new BlockLeakParticle.Dripping(
+                clientWorld, d, e, f, Fluids.EMPTY, ParticleTypes.FALLING_OBSIDIAN_TEAR, this.spriteProvider.getSprite(random)
+            );
+            dripping.obsidianTear = true;
+            dripping.gravityStrength *= 0.01F;
+            dripping.maxAge = 100;
+            dripping.setColor(0.51171875F, 0.03125F, 0.890625F);
+            return dripping;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class DrippingWaterFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public DrippingWaterFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Dripping(
+                clientWorld, d, e, f, Fluids.WATER, ParticleTypes.FALLING_WATER, this.spriteProvider.getSprite(random)
+            );
+            blockLeakParticle.setColor(0.2F, 0.3F, 1.0F);
+            return blockLeakParticle;
         }
     }
 
@@ -177,6 +290,44 @@ public class BlockLeakParticle extends BillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class FallingDripstoneLavaFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public FallingDripstoneLavaFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.DripstoneLavaDrip(
+                clientWorld, d, e, f, Fluids.LAVA, ParticleTypes.LANDING_LAVA, this.spriteProvider.getSprite(random)
+            );
+            blockLeakParticle.setColor(1.0F, 0.2857143F, 0.083333336F);
+            return blockLeakParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class FallingDripstoneWaterFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public FallingDripstoneWaterFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.DripstoneLavaDrip(
+                clientWorld, d, e, f, Fluids.WATER, ParticleTypes.SPLASH, this.spriteProvider.getSprite(random)
+            );
+            blockLeakParticle.setColor(0.2F, 0.3F, 1.0F);
+            return blockLeakParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     static class FallingHoney extends BlockLeakParticle.ContinuousFalling {
         FallingHoney(ClientWorld clientWorld, double d, double e, double f, Fluid fluid, ParticleEffect particleEffect, Sprite sprite) {
             super(clientWorld, d, e, f, fluid, particleEffect, sprite);
@@ -194,6 +345,123 @@ public class BlockLeakParticle extends BillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class FallingHoneyFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public FallingHoneyFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.FallingHoney(
+                clientWorld, d, e, f, Fluids.EMPTY, ParticleTypes.LANDING_HONEY, this.spriteProvider.getSprite(random)
+            );
+            blockLeakParticle.gravityStrength = 0.01F;
+            blockLeakParticle.setColor(0.582F, 0.448F, 0.082F);
+            return blockLeakParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class FallingLavaFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public FallingLavaFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.ContinuousFalling(
+                clientWorld, d, e, f, Fluids.LAVA, ParticleTypes.LANDING_LAVA, this.spriteProvider.getSprite(random)
+            );
+            blockLeakParticle.setColor(1.0F, 0.2857143F, 0.083333336F);
+            return blockLeakParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class FallingNectarFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public FallingNectarFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Falling(clientWorld, d, e, f, Fluids.EMPTY, this.spriteProvider.getSprite(random));
+            blockLeakParticle.maxAge = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+            blockLeakParticle.gravityStrength = 0.007F;
+            blockLeakParticle.setColor(0.92F, 0.782F, 0.72F);
+            return blockLeakParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class FallingObsidianTearFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public FallingObsidianTearFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.ContinuousFalling(
+                clientWorld, d, e, f, Fluids.EMPTY, ParticleTypes.LANDING_OBSIDIAN_TEAR, this.spriteProvider.getSprite(random)
+            );
+            blockLeakParticle.obsidianTear = true;
+            blockLeakParticle.gravityStrength = 0.01F;
+            blockLeakParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
+            return blockLeakParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class FallingSporeBlossomFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public FallingSporeBlossomFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            int j = (int)(64.0F / MathHelper.nextBetween(clientWorld.getRandom(), 0.1F, 0.9F));
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Falling(clientWorld, d, e, f, Fluids.EMPTY, j, this.spriteProvider.getSprite(random));
+            blockLeakParticle.gravityStrength = 0.005F;
+            blockLeakParticle.setColor(0.32F, 0.5F, 0.22F);
+            return blockLeakParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class FallingWaterFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
+
+        public FallingWaterFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
+        }
+
+        public Particle createParticle(
+            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
+        ) {
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.ContinuousFalling(
+                clientWorld, d, e, f, Fluids.WATER, ParticleTypes.SPLASH, this.spriteProvider.getSprite(random)
+            );
+            blockLeakParticle.setColor(0.2F, 0.3F, 1.0F);
+            return blockLeakParticle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     static class Landing extends BlockLeakParticle {
         Landing(ClientWorld clientWorld, double d, double e, double f, Fluid fluid, Sprite sprite) {
             super(clientWorld, d, e, f, fluid, sprite);
@@ -202,323 +470,55 @@ public class BlockLeakParticle extends BillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class class_11913 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62597;
+    public static class LandingHoneyFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
 
-        public class_11913(SpriteProvider spriteProvider) {
-            this.field_62597 = spriteProvider;
+        public LandingHoneyFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
         }
 
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.DripstoneLavaDrip(
-                clientWorld, d, e, f, Fluids.LAVA, ParticleTypes.LANDING_LAVA, this.field_62597.getSprite(random)
-            );
-            blockLeakParticle.method_74305(1.0F, 0.2857143F, 0.083333336F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11914 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62598;
-
-        public class_11914(SpriteProvider spriteProvider) {
-            this.field_62598 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            return new BlockLeakParticle.DrippingLava(
-                clientWorld, d, e, f, Fluids.LAVA, ParticleTypes.FALLING_DRIPSTONE_LAVA, this.field_62598.getSprite(random)
-            );
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11915 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62599;
-
-        public class_11915(SpriteProvider spriteProvider) {
-            this.field_62599 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.DripstoneLavaDrip(
-                clientWorld, d, e, f, Fluids.WATER, ParticleTypes.SPLASH, this.field_62599.getSprite(random)
-            );
-            blockLeakParticle.method_74305(0.2F, 0.3F, 1.0F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11916 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62600;
-
-        public class_11916(SpriteProvider spriteProvider) {
-            this.field_62600 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Dripping(
-                clientWorld, d, e, f, Fluids.WATER, ParticleTypes.FALLING_DRIPSTONE_WATER, this.field_62600.getSprite(random)
-            );
-            blockLeakParticle.method_74305(0.2F, 0.3F, 1.0F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11917 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62601;
-
-        public class_11917(SpriteProvider spriteProvider) {
-            this.field_62601 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.FallingHoney(
-                clientWorld, d, e, f, Fluids.EMPTY, ParticleTypes.LANDING_HONEY, this.field_62601.getSprite(random)
-            );
-            blockLeakParticle.gravityStrength = 0.01F;
-            blockLeakParticle.method_74305(0.582F, 0.448F, 0.082F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11918 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62602;
-
-        public class_11918(SpriteProvider spriteProvider) {
-            this.field_62602 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle.Dripping dripping = new BlockLeakParticle.Dripping(
-                clientWorld, d, e, f, Fluids.EMPTY, ParticleTypes.FALLING_HONEY, this.field_62602.getSprite(random)
-            );
-            dripping.gravityStrength *= 0.01F;
-            dripping.maxAge = 100;
-            dripping.method_74305(0.622F, 0.508F, 0.082F);
-            return dripping;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11919 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62603;
-
-        public class_11919(SpriteProvider spriteProvider) {
-            this.field_62603 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Landing(clientWorld, d, e, f, Fluids.EMPTY, this.field_62603.getSprite(random));
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Landing(clientWorld, d, e, f, Fluids.EMPTY, this.spriteProvider.getSprite(random));
             blockLeakParticle.maxAge = (int)(128.0 / (Math.random() * 0.8 + 0.2));
-            blockLeakParticle.method_74305(0.522F, 0.408F, 0.082F);
+            blockLeakParticle.setColor(0.522F, 0.408F, 0.082F);
             return blockLeakParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class class_11920 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62604;
+    public static class LandingLavaFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
 
-        public class_11920(SpriteProvider spriteProvider) {
-            this.field_62604 = spriteProvider;
+        public LandingLavaFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
         }
 
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.ContinuousFalling(
-                clientWorld, d, e, f, Fluids.LAVA, ParticleTypes.LANDING_LAVA, this.field_62604.getSprite(random)
-            );
-            blockLeakParticle.method_74305(1.0F, 0.2857143F, 0.083333336F);
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Landing(clientWorld, d, e, f, Fluids.LAVA, this.spriteProvider.getSprite(random));
+            blockLeakParticle.setColor(1.0F, 0.2857143F, 0.083333336F);
             return blockLeakParticle;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class class_11921 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62605;
+    public static class LandingObsidianTearFactory implements ParticleFactory<SimpleParticleType> {
+        private final SpriteProvider spriteProvider;
 
-        public class_11921(SpriteProvider spriteProvider) {
-            this.field_62605 = spriteProvider;
+        public LandingObsidianTearFactory(SpriteProvider spriteProvider) {
+            this.spriteProvider = spriteProvider;
         }
 
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            return new BlockLeakParticle.DrippingLava(clientWorld, d, e, f, Fluids.LAVA, ParticleTypes.FALLING_LAVA, this.field_62605.getSprite(random));
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11922 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62606;
-
-        public class_11922(SpriteProvider spriteProvider) {
-            this.field_62606 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Landing(clientWorld, d, e, f, Fluids.LAVA, this.field_62606.getSprite(random));
-            blockLeakParticle.method_74305(1.0F, 0.2857143F, 0.083333336F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11923 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62607;
-
-        public class_11923(SpriteProvider spriteProvider) {
-            this.field_62607 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Falling(clientWorld, d, e, f, Fluids.EMPTY, this.field_62607.getSprite(random));
-            blockLeakParticle.maxAge = (int)(16.0 / (Math.random() * 0.8 + 0.2));
-            blockLeakParticle.gravityStrength = 0.007F;
-            blockLeakParticle.method_74305(0.92F, 0.782F, 0.72F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11924 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62608;
-
-        public class_11924(SpriteProvider spriteProvider) {
-            this.field_62608 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.ContinuousFalling(
-                clientWorld, d, e, f, Fluids.EMPTY, ParticleTypes.LANDING_OBSIDIAN_TEAR, this.field_62608.getSprite(random)
-            );
-            blockLeakParticle.obsidianTear = true;
-            blockLeakParticle.gravityStrength = 0.01F;
-            blockLeakParticle.method_74305(0.51171875F, 0.03125F, 0.890625F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11925 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62609;
-
-        public class_11925(SpriteProvider spriteProvider) {
-            this.field_62609 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle.Dripping dripping = new BlockLeakParticle.Dripping(
-                clientWorld, d, e, f, Fluids.EMPTY, ParticleTypes.FALLING_OBSIDIAN_TEAR, this.field_62609.getSprite(random)
-            );
-            dripping.obsidianTear = true;
-            dripping.gravityStrength *= 0.01F;
-            dripping.maxAge = 100;
-            dripping.method_74305(0.51171875F, 0.03125F, 0.890625F);
-            return dripping;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11926 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62610;
-
-        public class_11926(SpriteProvider spriteProvider) {
-            this.field_62610 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Landing(clientWorld, d, e, f, Fluids.EMPTY, this.field_62610.getSprite(random));
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Landing(clientWorld, d, e, f, Fluids.EMPTY, this.spriteProvider.getSprite(random));
             blockLeakParticle.obsidianTear = true;
             blockLeakParticle.maxAge = (int)(28.0 / (Math.random() * 0.8 + 0.2));
-            blockLeakParticle.method_74305(0.51171875F, 0.03125F, 0.890625F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11927 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62611;
-
-        public class_11927(SpriteProvider spriteProvider) {
-            this.field_62611 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            int j = (int)(64.0F / MathHelper.nextBetween(clientWorld.getRandom(), 0.1F, 0.9F));
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Falling(clientWorld, d, e, f, Fluids.EMPTY, j, this.field_62611.getSprite(random));
-            blockLeakParticle.gravityStrength = 0.005F;
-            blockLeakParticle.method_74305(0.32F, 0.5F, 0.22F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11928 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62612;
-
-        public class_11928(SpriteProvider spriteProvider) {
-            this.field_62612 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.ContinuousFalling(
-                clientWorld, d, e, f, Fluids.WATER, ParticleTypes.SPLASH, this.field_62612.getSprite(random)
-            );
-            blockLeakParticle.method_74305(0.2F, 0.3F, 1.0F);
-            return blockLeakParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class class_11929 implements ParticleFactory<SimpleParticleType> {
-        private final SpriteProvider field_62613;
-
-        public class_11929(SpriteProvider spriteProvider) {
-            this.field_62613 = spriteProvider;
-        }
-
-        public Particle createParticle(
-            SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
-        ) {
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Dripping(
-                clientWorld, d, e, f, Fluids.WATER, ParticleTypes.FALLING_WATER, this.field_62613.getSprite(random)
-            );
-            blockLeakParticle.method_74305(0.2F, 0.3F, 1.0F);
+            blockLeakParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
             return blockLeakParticle;
         }
     }

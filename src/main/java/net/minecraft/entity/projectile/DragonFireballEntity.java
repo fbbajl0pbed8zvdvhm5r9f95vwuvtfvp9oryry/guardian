@@ -1,13 +1,13 @@
 package net.minecraft.entity.projectile;
 
 import java.util.List;
-import net.minecraft.class_11978;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.particle.DragonBreathParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.hit.EntityHitResult;
@@ -39,7 +39,7 @@ public class DragonFireballEntity extends ExplosiveProjectileEntity {
                     areaEffectCloudEntity.setOwner((LivingEntity)entity);
                 }
 
-                areaEffectCloudEntity.setParticleType(class_11978.method_74410(ParticleTypes.DRAGON_BREATH, 1.0F));
+                areaEffectCloudEntity.setParticleType(DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0F));
                 areaEffectCloudEntity.setRadius(3.0F);
                 areaEffectCloudEntity.setDuration(600);
                 areaEffectCloudEntity.setRadiusGrowth((7.0F - areaEffectCloudEntity.getRadius()) / areaEffectCloudEntity.getDuration());
@@ -64,7 +64,7 @@ public class DragonFireballEntity extends ExplosiveProjectileEntity {
 
     @Override
     protected ParticleEffect getParticleType() {
-        return class_11978.method_74410(ParticleTypes.DRAGON_BREATH, 1.0F);
+        return DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0F);
     }
 
     @Override

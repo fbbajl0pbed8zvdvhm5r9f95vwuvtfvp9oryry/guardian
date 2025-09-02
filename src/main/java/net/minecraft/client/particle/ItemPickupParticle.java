@@ -9,10 +9,10 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class ItemPickupParticle extends Particle {
-    protected static final int field_32656 = 3;
+    protected static final int TIME_TO_LIVE = 3;
     private final Entity interactingEntity;
     protected int ticksExisted;
-    protected final EntityRenderState field_62616;
+    protected final EntityRenderState renderState;
     protected double targetX;
     protected double targetY;
     protected double targetZ;
@@ -20,11 +20,11 @@ public class ItemPickupParticle extends Particle {
     protected double lastTargetY;
     protected double lastTargetZ;
 
-    public ItemPickupParticle(ClientWorld clientWorld, EntityRenderState entityRenderState, Entity entity, Vec3d vec3d) {
-        super(clientWorld, entityRenderState.x, entityRenderState.y, entityRenderState.z, vec3d.x, vec3d.y, vec3d.z);
+    public ItemPickupParticle(ClientWorld world, EntityRenderState renderState, Entity entity, Vec3d velocity) {
+        super(world, renderState.x, renderState.y, renderState.z, velocity.x, velocity.y, velocity.z);
         this.interactingEntity = entity;
-        this.field_62616 = entityRenderState;
-        this.field_62616.outlineColor = 0;
+        this.renderState = renderState;
+        this.renderState.outlineColor = 0;
         this.updateTargetPos();
         this.updateLastTargetPos();
     }
@@ -41,7 +41,7 @@ public class ItemPickupParticle extends Particle {
     }
 
     @Override
-    public ParticleTextureSheet method_74274() {
+    public ParticleTextureSheet textureSheet() {
         return ParticleTextureSheet.ITEM_PICKUP;
     }
 

@@ -17,8 +17,8 @@ public class PropertiesRpcDispatcher {
         return dispatcher.getPropertiesHandler().getDifficulty();
     }
 
-    public static Difficulty setDifficulty(ManagementHandlerDispatcher dispatcher, Difficulty diffculty, ManagementConnectionId remote) {
-        return dispatcher.getPropertiesHandler().setDifficulty(diffculty, remote);
+    public static Difficulty setDifficulty(ManagementHandlerDispatcher dispatcher, Difficulty difficulty, ManagementConnectionId remote) {
+        return dispatcher.getPropertiesHandler().setDifficulty(difficulty, remote);
     }
 
     public static boolean getEnforceAllowlist(ManagementHandlerDispatcher dispatcher) {

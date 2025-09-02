@@ -69,7 +69,7 @@ import net.minecraft.text.Text;
  * <li>{@link #of(String, String)} creates an identifier from namespace and path.
  * When passed an invalid value, this throws {@link InvalidIdentifierException}.</li>
  * <li>{@link #ofVanilla(String)} creates an identifier in the {@value #DEFAULT_NAMESPACE}
- * namespace.
+ * namespace.</li>
  * <li>{@link #tryParse(String)} creates an identifier from a string in
  * {@code <namespace>:<path>} format. If the colon is missing, the created identifier
  * has the namespace {@value #DEFAULT_NAMESPACE} and the argument is used as the path.

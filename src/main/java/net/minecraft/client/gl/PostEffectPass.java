@@ -73,7 +73,7 @@ public class PostEffectPass implements AutoCloseable {
         this.samplerInfoBuffer = new MappableRingBuffer(() -> this.id + " SamplerInfo", 130, (samplers.size() + 1) * SIZE);
     }
 
-    public void render(FrameGraphBuilder builder, Map<Identifier, Handle<Framebuffer>> handles, GpuBufferSlice gpuBufferSlice) {
+    public void render(FrameGraphBuilder builder, Map<Identifier, Handle<Framebuffer>> handles, GpuBufferSlice slice) {
         FramePass framePass = builder.createPass(this.id);
 
         for (PostEffectPass.Sampler sampler : this.samplers) {
@@ -89,7 +89,7 @@ public class PostEffectPass implements AutoCloseable {
             () -> {
                 Framebuffer framebuffer = handle.get();
                 RenderSystem.backupProjectionMatrix();
-                RenderSystem.setProjectionMatrix(gpuBufferSlice, ProjectionType.ORTHOGRAPHIC);
+                RenderSystem.setProjectionMatrix(slice, ProjectionType.ORTHOGRAPHIC);
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
                 List<Pair<String, GpuTextureView>> list = this.samplers
                     .stream()

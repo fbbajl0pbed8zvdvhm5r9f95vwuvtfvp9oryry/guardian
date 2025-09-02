@@ -4,8 +4,6 @@ import com.mojang.authlib.GameProfile;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11901;
-import net.minecraft.class_11902;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.SkinTextures;
@@ -25,15 +23,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractClientPlayerEntity extends PlayerEntity implements class_11901 {
+public abstract class AbstractClientPlayerEntity extends PlayerEntity implements ClientPlayerLikeEntity {
     @Nullable
     private PlayerListEntry playerListEntry;
-    private final boolean field_62644;
-    private final class_11902 field_62645 = new class_11902();
+    private final boolean deadmau5;
+    private final ClientPlayerLikeState state = new ClientPlayerLikeState();
 
-    public AbstractClientPlayerEntity(ClientWorld clientWorld, GameProfile profile) {
-        super(clientWorld, profile);
-        this.field_62644 = "deadmau5".equals(this.getGameProfile().name());
+    public AbstractClientPlayerEntity(ClientWorld world, GameProfile profile) {
+        super(world, profile);
+        this.deadmau5 = "deadmau5".equals(this.getGameProfile().name());
     }
 
     @Nullable
@@ -54,22 +52,22 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity implements
 
     @Override
     public void tick() {
-        this.field_62645.method_74198(this.getPos(), this.getVelocity());
+        this.state.tick(this.getPos(), this.getVelocity());
         super.tick();
     }
 
-    protected void method_74312(float f) {
-        this.field_62645.method_74196(f);
+    protected void addDistanceMoved(float distanceMoved) {
+        this.state.addDistanceMoved(distanceMoved);
     }
 
     @Override
-    public class_11902 method_74192() {
-        return this.field_62645;
+    public ClientPlayerLikeState getState() {
+        return this.state;
     }
 
     @Nullable
     @Override
-    public Text method_74193() {
+    public Text getMannequinName() {
         Scoreboard scoreboard = this.getEntityWorld().getScoreboard();
         ScoreboardObjective scoreboardObjective = scoreboard.getObjectiveForSlot(ScoreboardDisplaySlot.BELOW_NAME);
         if (scoreboardObjective != null) {
@@ -89,23 +87,23 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity implements
 
     @Nullable
     @Override
-    public ParrotEntity.Variant method_74191(boolean bl) {
-        return (bl ? this.method_74136() : this.method_74137()).orElse(null);
+    public ParrotEntity.Variant getShoulderParrotVariant(boolean leftShoulder) {
+        return (leftShoulder ? this.getLeftShoulderParrotVariant() : this.getRightShoulderParrotVariant()).orElse(null);
     }
 
     @Override
     public void tickRiding() {
         super.tickRiding();
-        this.method_74192().method_74199();
+        this.getState().tickRiding();
     }
 
     @Override
     public void tickMovement() {
-        this.method_74313();
+        this.tickPlayerMovement();
         super.tickMovement();
     }
 
-    protected void method_74313() {
+    protected void tickPlayerMovement() {
         float g;
         if (this.isOnGround() && !this.isDead() && !this.isSwimming()) {
             g = Math.min(0.1F, (float)this.getVelocity().horizontalLength());
@@ -113,7 +111,7 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity implements
             g = 0.0F;
         }
 
-        this.method_74192().method_74203(g);
+        this.getState().tickMovement(g);
     }
 
     public float getFovMultiplier(boolean firstPerson, float fovEffectScale) {
@@ -141,8 +139,8 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity implements
     }
 
     @Override
-    public boolean method_74194() {
-        return this.field_62644;
+    public boolean hasExtraEars() {
+        return this.deadmau5;
     }
 }
 

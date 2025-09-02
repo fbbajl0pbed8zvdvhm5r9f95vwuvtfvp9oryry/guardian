@@ -118,7 +118,7 @@ public record BlocksAttacksComponent(
 
             int i = this.itemDamage.calculate(itemDamage);
             if (i > 0) {
-                stack.damage(i, entity, hand.method_73186());
+                stack.damage(i, entity, hand.getEquipmentSlot());
             }
         }
     }

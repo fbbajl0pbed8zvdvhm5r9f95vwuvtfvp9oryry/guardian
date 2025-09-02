@@ -83,7 +83,7 @@ public class ConduitBlockEntity extends BlockEntity {
             openEye(blockEntity, list);
         }
 
-        LivingEntity livingEntity = LazyEntityReference.method_73301(blockEntity.targetEntity, world);
+        LivingEntity livingEntity = LazyEntityReference.getLivingEntity(blockEntity.targetEntity, world);
         spawnNautilusParticles(world, pos, list, livingEntity, blockEntity.ticks);
         if (blockEntity.isActive()) {
             blockEntity.ticksActive++;
@@ -181,7 +181,7 @@ public class ConduitBlockEntity extends BlockEntity {
 
     private static void tryAttack(ServerWorld world, BlockPos pos, BlockState state, ConduitBlockEntity blockEntity, boolean canAttack) {
         LazyEntityReference<LivingEntity> lazyEntityReference = getValidTarget(blockEntity.targetEntity, world, pos, canAttack);
-        LivingEntity livingEntity = LazyEntityReference.method_73301(lazyEntityReference, world);
+        LivingEntity livingEntity = LazyEntityReference.getLivingEntity(lazyEntityReference, world);
         if (livingEntity != null) {
             world.playSound(
                 null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), SoundEvents.BLOCK_CONDUIT_ATTACK_TARGET, SoundCategory.BLOCKS, 1.0F, 1.0F
@@ -207,7 +207,7 @@ public class ConduitBlockEntity extends BlockEntity {
             return findAttackTarget(world, pos);
         }
 
-        LivingEntity livingEntity = LazyEntityReference.method_73301(currentTarget, world);
+        LivingEntity livingEntity = LazyEntityReference.getLivingEntity(currentTarget, world);
         return livingEntity != null && livingEntity.isAlive() && pos.isWithinDistance(livingEntity.getBlockPos(), 8.0) ? currentTarget : null;
     }
 
@@ -216,7 +216,7 @@ public class ConduitBlockEntity extends BlockEntity {
         List<LivingEntity> list = world.getEntitiesByClass(
             LivingEntity.class, getAttackZone(pos), entity -> entity instanceof Monster && entity.isTouchingWaterOrRain()
         );
-        return list.isEmpty() ? null : LazyEntityReference.method_73299(Util.getRandom(list, world.random));
+        return list.isEmpty() ? null : LazyEntityReference.of(Util.getRandom(list, world.random));
     }
 
     private static Box getAttackZone(BlockPos pos) {

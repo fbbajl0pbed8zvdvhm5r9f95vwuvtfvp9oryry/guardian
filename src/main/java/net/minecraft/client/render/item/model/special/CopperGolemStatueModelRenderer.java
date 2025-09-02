@@ -24,7 +24,7 @@ import org.joml.Vector3f;
 public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRenderer {
     private final CopperGolemStatueModel model;
     private final Identifier texture;
-    static final Map<CopperGolemStatueBlock.Pose, EntityModelLayer> field_62760 = Map.of(
+    static final Map<CopperGolemStatueBlock.Pose, EntityModelLayer> POSE_TO_LAYER = Map.of(
         CopperGolemStatueBlock.Pose.STANDING,
         EntityModelLayers.COPPER_GOLEM,
         CopperGolemStatueBlock.Pose.SITTING,
@@ -80,7 +80,7 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
             CopperGolemStatueModel copperGolemStatueModel = new CopperGolemStatueModel(
-                context.entityModelSet().getModelPart(CopperGolemStatueModelRenderer.field_62760.get(this.pose))
+                context.entityModelSet().getModelPart(CopperGolemStatueModelRenderer.POSE_TO_LAYER.get(this.pose))
             );
             return new CopperGolemStatueModelRenderer(copperGolemStatueModel, this.texture);
         }

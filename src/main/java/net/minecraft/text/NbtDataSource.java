@@ -12,6 +12,6 @@ import net.minecraft.server.command.ServerCommandSource;
 public interface NbtDataSource {
     Stream<NbtCompound> get(ServerCommandSource source) throws CommandSyntaxException;
 
-    MapCodec<? extends NbtDataSource> method_74066();
+    MapCodec<? extends NbtDataSource> getCodec();
 }
 

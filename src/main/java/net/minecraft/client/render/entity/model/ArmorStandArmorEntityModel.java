@@ -20,8 +20,8 @@ public class ArmorStandArmorEntityModel extends BipedEntityModel<ArmorStandEntit
         super(modelPart);
     }
 
-    public static EquipmentModelData<TexturedModelData> method_72830(Dilation dilation, Dilation dilation2) {
-        return createEquipmentModelData(ArmorStandArmorEntityModel::getTexturedModelData, dilation, dilation2)
+    public static EquipmentModelData<TexturedModelData> getEquipmentModelData(Dilation hatDilation, Dilation armorDilation) {
+        return createEquipmentModelData(ArmorStandArmorEntityModel::getTexturedModelData, hatDilation, armorDilation)
             .map(modelData -> TexturedModelData.of(modelData, 64, 32));
     }
 

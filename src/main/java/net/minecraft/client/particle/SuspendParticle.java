@@ -12,9 +12,9 @@ public class SuspendParticle extends BillboardParticle {
     SuspendParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
         super(clientWorld, d, e, f, g, h, i, sprite);
         float j = this.random.nextFloat() * 0.1F + 0.2F;
-        this.field_62633 = j;
-        this.field_62634 = j;
-        this.field_62635 = j;
+        this.red = j;
+        this.green = j;
+        this.blue = j;
         this.setBoundingBoxSpacing(0.02F, 0.02F);
         this.scale = this.scale * (this.random.nextFloat() * 0.6F + 0.5F);
         this.velocityX *= 0.02F;
@@ -24,8 +24,8 @@ public class SuspendParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -61,8 +61,8 @@ public class SuspendParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
-            suspendParticle.method_74305(0.3F, 0.5F, 1.0F);
-            suspendParticle.method_74308(1.0F - random.nextFloat() * 0.7F);
+            suspendParticle.setColor(0.3F, 0.5F, 1.0F);
+            suspendParticle.setAlpha(1.0F - random.nextFloat() * 0.7F);
             suspendParticle.setMaxAge(suspendParticle.getMaxAge() / 2);
             return suspendParticle;
         }
@@ -80,7 +80,7 @@ public class SuspendParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
-            suspendParticle.method_74305(1.0F, 1.0F, 1.0F);
+            suspendParticle.setColor(1.0F, 1.0F, 1.0F);
             return suspendParticle;
         }
     }
@@ -97,7 +97,7 @@ public class SuspendParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
-            suspendParticle.method_74305(1.0F, 1.0F, 1.0F);
+            suspendParticle.setColor(1.0F, 1.0F, 1.0F);
             suspendParticle.setMaxAge(3 + clientWorld.getRandom().nextInt(5));
             return suspendParticle;
         }
@@ -115,7 +115,7 @@ public class SuspendParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SuspendParticle suspendParticle = new SuspendParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
-            suspendParticle.method_74305(1.0F, 1.0F, 1.0F);
+            suspendParticle.setColor(1.0F, 1.0F, 1.0F);
             return suspendParticle;
         }
     }

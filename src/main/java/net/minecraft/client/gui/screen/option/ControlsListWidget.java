@@ -31,16 +31,16 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         this.parent = parent;
         KeyBinding[] keyBindings = ArrayUtils.clone(client.options.allKeys);
         Arrays.sort(keyBindings);
-        KeyBinding.class_11900 enum_ = null;
+        KeyBinding.Category category = null;
 
         for (KeyBinding keyBinding : keyBindings) {
-            KeyBinding.class_11900 enum_2 = keyBinding.getCategory();
-            if (enum_2 != enum_) {
-                enum_ = enum_2;
-                this.addEntry(new ControlsListWidget.CategoryEntry(Text.translatable(enum_2.method_74184())));
+            KeyBinding.Category category2 = keyBinding.getCategory();
+            if (category2 != category) {
+                category = category2;
+                this.addEntry(new ControlsListWidget.CategoryEntry(Text.translatable(category2.getTranslationKey())));
             }
 
-            Text text = Text.translatable(keyBinding.getTranslationKey());
+            Text text = Text.translatable(keyBinding.getId());
             int i = client.textRenderer.getWidth(text);
             if (i > this.maxKeyNameLength) {
                 this.maxKeyNameLength = i;
@@ -74,7 +74,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
                 text,
                 ControlsListWidget.this.client.textRenderer,
                 false,
-                NarratedMultilineTextWidget.class_11763.ON_FOCUS,
+                NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS,
                 4
             );
         }
@@ -179,7 +179,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
                         }
 
                         this.duplicate = true;
-                        mutableText.append(Text.translatable(keyBinding.getTranslationKey()));
+                        mutableText.append(Text.translatable(keyBinding.getId()));
                     }
                 }
             }

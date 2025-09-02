@@ -151,7 +151,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     public final S getAndUpdateRenderState(T entity, float tickProgress) {
         S entityRenderState = this.createRenderState();
         this.updateRenderState(entity, entityRenderState, tickProgress);
-        this.method_73154(entity, entityRenderState);
+        this.updateShadow(entity, entityRenderState);
         return entityRenderState;
     }
 
@@ -255,13 +255,13 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         state.light = this.getLight(entity, tickProgress);
     }
 
-    protected void method_73154(T entity, S entityRenderState) {
+    protected void updateShadow(T entity, S renderState) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         World world = entity.getEntityWorld();
-        this.method_72979(entityRenderState, minecraftClient, world);
+        this.updateShadow(renderState, minecraftClient, world);
     }
 
-    private void method_72979(S renderState, MinecraftClient client, World world) {
+    private void updateShadow(S renderState, MinecraftClient client, World world) {
         renderState.shadowPieces.clear();
         if (client.options.getEntityShadows().getValue() && !renderState.invisible) {
             float f = Math.min(this.getShadowRadius(renderState), 32.0F);
@@ -286,7 +286,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
                             for (int q = m; q <= n; q++) {
                                 mutable.setY(q);
-                                this.method_72978(renderState, world, g, mutable, chunk);
+                                this.addShadowPiece(renderState, world, g, mutable, chunk);
                             }
                         }
                     }
@@ -297,7 +297,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         }
     }
 
-    private void method_72978(S renderState, World world, float shadowOpacity, BlockPos.Mutable pos, Chunk chunk) {
+    private void addShadowPiece(S renderState, World world, float shadowOpacity, BlockPos.Mutable pos, Chunk chunk) {
         float f = shadowOpacity - (float)(renderState.y - pos.getY()) * 0.5F;
         BlockPos blockPos = pos.down();
         BlockState blockState = chunk.getBlockState(blockPos);

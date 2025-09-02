@@ -10,7 +10,6 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11659$class_11947;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -47,7 +46,7 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
     private final List<OrderedRenderCommandQueueImpl.MovingBlockCommand> movingBlockCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.BlockStateModelCommand> blockStateModelCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.ItemCommand> itemCommands = new ArrayList<>();
-    private final List<class_11659$class_11947> field_62657 = new ArrayList<>();
+    private final List<OrderedRenderCommandQueue.LayeredCustom> layeredCustomCommands = new ArrayList<>();
     private final Map<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> modelCommands = new HashMap<>();
     private final List<OrderedRenderCommandQueueImpl.BlendedModelCommand<?>> blendedModelCommands = new ArrayList<>();
     private final Set<RenderLayer> modelRenderLayers = new ObjectOpenHashSet<>();
@@ -244,9 +243,9 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
     }
 
     @Override
-    public void method_74315(class_11659$class_11947 lvt1) {
+    public void submitCustom(OrderedRenderCommandQueue.LayeredCustom customRenderer) {
         this.hasCommands = true;
-        this.field_62657.add(lvt1);
+        this.layeredCustomCommands.add(customRenderer);
     }
 
     public List<OrderedRenderCommandQueueImpl.ShadowPiecesCommand> getShadowPiecesCommands() {
@@ -297,8 +296,8 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         return this.itemCommands;
     }
 
-    public List<class_11659$class_11947> method_74330() {
-        return this.field_62657;
+    public List<OrderedRenderCommandQueue.LayeredCustom> getLayeredCustomCommands() {
+        return this.layeredCustomCommands;
     }
 
     public Map<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> getModelCommands() {
@@ -330,7 +329,7 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         this.blockStateModelCommands.clear();
         this.itemCommands.clear();
         this.blendedModelCommands.clear();
-        this.field_62657.clear();
+        this.layeredCustomCommands.clear();
 
         for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> entry : this.modelCommands.entrySet()) {
             List<OrderedRenderCommandQueueImpl.ModelCommand<?>> list = entry.getValue();

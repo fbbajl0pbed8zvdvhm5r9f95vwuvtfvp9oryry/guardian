@@ -77,7 +77,7 @@ public class AxeItem extends Item {
         world.setBlockState(blockPos, optional.get(), Block.NOTIFY_ALL_AND_REDRAW);
         world.emitGameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Emitter.of(playerEntity, optional.get()));
         if (playerEntity != null) {
-            itemStack.damage(1, playerEntity, context.getHand().method_73186());
+            itemStack.damage(1, playerEntity, context.getHand().getEquipmentSlot());
         }
 
         return ActionResult.SUCCESS;

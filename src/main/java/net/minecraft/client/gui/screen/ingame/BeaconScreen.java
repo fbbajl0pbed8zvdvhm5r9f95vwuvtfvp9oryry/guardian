@@ -6,7 +6,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11907;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -15,6 +14,7 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.PressableWidget;
+import net.minecraft.client.input.AbstractInput;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -202,7 +202,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         }
 
         @Override
-        public void onPress(class_11907 lvt1) {
+        public void onPress(AbstractInput input) {
             BeaconScreen.this.client.player.closeHandledScreen();
         }
 
@@ -218,7 +218,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         }
 
         @Override
-        public void onPress(class_11907 lvt1) {
+        public void onPress(AbstractInput input) {
             BeaconScreen.this.client
                 .getNetworkHandler()
                 .sendPacket(
@@ -258,7 +258,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         }
 
         @Override
-        public void onPress(class_11907 lvt1) {
+        public void onPress(AbstractInput input) {
             if (!this.isDisabled()) {
                 if (this.primary) {
                     BeaconScreen.this.primaryEffect = this.effect;

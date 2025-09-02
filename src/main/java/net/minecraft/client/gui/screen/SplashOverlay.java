@@ -124,8 +124,8 @@ public class SplashOverlay extends Overlay {
     }
 
     @Override
-    public void method_74217() {
-        if (this.reloadCompleteTime == -1L && this.reload.isComplete() && this.method_74218()) {
+    public void tick() {
+        if (this.reloadCompleteTime == -1L && this.reload.isComplete() && this.isInGracePeriod()) {
             try {
                 this.reload.throwException();
                 this.exceptionHandler.accept(Optional.empty());
@@ -141,7 +141,7 @@ public class SplashOverlay extends Overlay {
         }
     }
 
-    private boolean method_74218() {
+    private boolean isInGracePeriod() {
         return !this.reloading || this.reloadStartTime > -1L && Util.getMeasuringTimeMs() - this.reloadStartTime >= 1000L;
     }
 

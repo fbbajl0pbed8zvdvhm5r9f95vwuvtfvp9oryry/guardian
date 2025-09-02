@@ -15,8 +15,8 @@ public class BlankFont implements Font {
         }
 
         @Override
-        public net.minecraft.client.info.BakedGlyph bake(Glyph.AbstractGlyphBaker abstractGlyphBaker) {
-            return abstractGlyphBaker.getBlankGlyph();
+        public BakedGlyph bake(Glyph.AbstractGlyphBaker baker) {
+            return baker.getBlankGlyph();
         }
     };
 

@@ -19,7 +19,7 @@ import net.minecraft.server.dedicated.management.schema.RpcSchema;
 public class RpcDiscover {
     public static final String COMPONENTS_SCHEMAS = "#/components/schemas/";
 
-    public static RpcDiscover.Document handleRpcDiscover(Map<String, RpcSchema> map) {
+    public static RpcDiscover.Document handleRpcDiscover(Map<String, RpcSchema> schemas) {
         List<RpcMethodInfo> list = new ArrayList<>(Registries.INCOMING_RPC_METHOD.size() + Registries.OUTGOING_RPC_METHOD.size());
         Set<String> set = new HashSet<>();
 
@@ -35,19 +35,19 @@ public class RpcDiscover {
             }
         }
 
-        Map<String, RpcSchema> map2 = new HashMap<>();
-        map.forEach((string, rpcSchema) -> map2.put(string, resolveSchema(rpcSchema, stringx -> "#/components/schemas/" + stringx)));
+        Map<String, RpcSchema> map = new HashMap<>();
+        schemas.forEach((reference, schema) -> map.put(reference, resolveSchema(schema, ref -> "#/components/schemas/" + ref)));
         RpcDiscover.Info info = new RpcDiscover.Info("Minecraft Server JSON-RPC", "1.0.0");
-        return new RpcDiscover.Document("1.3.2", info, list, new RpcDiscover.Components(map2));
+        return new RpcDiscover.Document("1.3.2", info, list, new RpcDiscover.Components(map));
     }
 
-    private static RpcMethodInfo resolveMethodSchemas(RpcMethodInfo methodInfo, Set<String> set) {
+    private static RpcMethodInfo resolveMethodSchemas(RpcMethodInfo methodInfo, Set<String> allReferences) {
         Optional<RpcResponseResult> optional = methodInfo.result();
         if (optional.isPresent()) {
             RpcResponseResult rpcResponseResult = optional.get();
-            RpcSchema rpcSchema = resolveSchema(rpcResponseResult.schema(), string -> {
-                set.add(string);
-                return "#/components/schemas/" + string;
+            RpcSchema rpcSchema = resolveSchema(rpcResponseResult.schema(), ref -> {
+                allReferences.add(ref);
+                return "#/components/schemas/" + ref;
             });
             optional = Optional.of(new RpcResponseResult(rpcResponseResult.name(), rpcSchema));
         }
@@ -55,9 +55,9 @@ public class RpcDiscover {
         List<RpcRequestParameter> list = new ArrayList<>();
 
         for (RpcRequestParameter rpcRequestParameter : methodInfo.params()) {
-            RpcSchema rpcSchema2 = resolveSchema(rpcRequestParameter.schema(), string -> {
-                set.add(string);
-                return "#/components/schemas/" + string;
+            RpcSchema rpcSchema2 = resolveSchema(rpcRequestParameter.schema(), ref -> {
+                allReferences.add(ref);
+                return "#/components/schemas/" + ref;
             });
             list.add(new RpcRequestParameter(rpcRequestParameter.name(), rpcSchema2, rpcRequestParameter.required()));
         }
@@ -65,13 +65,13 @@ public class RpcDiscover {
         return new RpcMethodInfo(methodInfo.name(), methodInfo.description(), true, true, list, optional);
     }
 
-    private static RpcSchema resolveSchema(RpcSchema schema, Function<String, String> function) {
+    private static RpcSchema resolveSchema(RpcSchema schema, Function<String, String> referencePrefixAdder) {
         if (schema.reference().isPresent()) {
-            return RpcSchema.ofReference(function.apply(schema.reference().get()));
+            return RpcSchema.ofReference(referencePrefixAdder.apply(schema.reference().get()));
         }
 
         if (schema.items().isPresent()) {
-            return RpcSchema.ofArray(resolveItemSchema(schema.items().get(), function).toItemSchema());
+            return RpcSchema.ofArray(resolveItemSchema(schema.items().get(), referencePrefixAdder).toItemSchema());
         }
 
         if (!schema.properties().isPresent()) {
@@ -81,17 +81,17 @@ public class RpcDiscover {
         Map<String, RpcItemSchema> map = new HashMap<>();
 
         for (Entry<String, RpcItemSchema> entry : schema.properties().get().entrySet()) {
-            map.put(entry.getKey(), resolveItemSchema(entry.getValue(), function).toItemSchema());
+            map.put(entry.getKey(), resolveItemSchema(entry.getValue(), referencePrefixAdder).toItemSchema());
         }
 
         return RpcSchema.ofObjectWithProperties(map);
     }
 
-    private static RpcSchema resolveItemSchema(RpcItemSchema itemSchema, Function<String, String> function) {
+    private static RpcSchema resolveItemSchema(RpcItemSchema itemSchema, Function<String, String> referencePrefixAdder) {
         if (itemSchema.reference().isPresent()) {
-            return RpcSchema.ofReference(function.apply(itemSchema.reference().get()));
+            return RpcSchema.ofReference(referencePrefixAdder.apply(itemSchema.reference().get()));
         } else if (itemSchema.items().isPresent() && itemSchema.items().get().reference().isPresent()) {
-            return RpcSchema.ofArray(RpcItemSchema.ofReference(function.apply(itemSchema.items().get().reference().get())));
+            return RpcSchema.ofArray(RpcItemSchema.ofReference(referencePrefixAdder.apply(itemSchema.items().get().reference().get())));
         } else if (itemSchema.items().isPresent() && itemSchema.items().get().type().isPresent()) {
             return itemSchema.items().get().enumValues().isPresent()
                 ? RpcSchema.ofArray(RpcItemSchema.ofEnum(itemSchema.items().get().enumValues().get()))

@@ -11,11 +11,11 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11959;
 import net.minecraft.block.DecoratedPotPattern;
 import net.minecraft.block.WoodType;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.block.enums.ChestType;
+import net.minecraft.client.render.block.entity.state.ChestBlockEntityRenderState;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.SpriteMapper;
@@ -202,8 +202,8 @@ public class TexturedRenderLayers {
         return potPatternKey == null ? null : DECORATED_POT_PATTERN_TEXTURES.get(potPatternKey);
     }
 
-    public static SpriteIdentifier getChestTextureId(class_11959.class_11960 enum_, ChestType type) {
-        return switch (enum_) {
+    public static SpriteIdentifier getChestTextureId(ChestBlockEntityRenderState.Variant variant, ChestType type) {
+        return switch (variant) {
             case ENDER_CHEST -> ENDER_CHEST;
             case CHRISTMAS -> getChestTextureId(type, CHRISTMAS_CHEST, CHRISTMAS_CHEST_LEFT, CHRISTMAS_CHEST_RIGHT);
             case TRAPPED -> getChestTextureId(type, TRAPPED_CHEST, TRAPPED_CHEST_LEFT, TRAPPED_CHEST_RIGHT);

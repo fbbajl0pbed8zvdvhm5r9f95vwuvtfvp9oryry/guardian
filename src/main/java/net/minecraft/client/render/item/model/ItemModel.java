@@ -34,7 +34,7 @@ public interface ItemModel {
     record BakeContext(
         Baker blockModelBaker,
         LoadedEntityModels entityModelSet,
-        SpriteHolder materials,
+        SpriteHolder spriteHolder,
         PlayerSkinCache playerSkinRenderCache,
         ItemModel missingItemModel,
         @Nullable ContextSwapper contextSwapper

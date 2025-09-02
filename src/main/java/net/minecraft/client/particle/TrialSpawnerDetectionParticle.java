@@ -15,7 +15,7 @@ public class TrialSpawnerDetectionParticle extends BillboardParticle {
     protected TrialSpawnerDetectionParticle(
         ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, float scale, SpriteProvider spriteProvider
     ) {
-        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.method_74304());
+        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.getFirst());
         this.spriteProvider = spriteProvider;
         this.velocityMultiplier = 0.96F;
         this.gravityStrength = -0.1F;
@@ -29,13 +29,13 @@ public class TrialSpawnerDetectionParticle extends BillboardParticle {
         this.scale *= 0.75F * scale;
         this.maxAge = (int)(8.0F / MathHelper.nextBetween(this.random, 0.5F, 1.0F) * scale);
         this.maxAge = Math.max(this.maxAge, 1);
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
         this.collidesWithWorld = true;
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -51,7 +51,7 @@ public class TrialSpawnerDetectionParticle extends BillboardParticle {
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
     }
 
     @Override

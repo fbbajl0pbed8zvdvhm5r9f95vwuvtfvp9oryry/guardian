@@ -24,8 +24,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.DefaultSkinHelper;
-import net.minecraft.client.util.Model;
 import net.minecraft.client.util.SkinTextures;
+import net.minecraft.entity.player.PlayerSkinType;
 import net.minecraft.util.ApiServices;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Nullables;
@@ -36,18 +36,18 @@ import org.slf4j.Logger;
 public class PlayerSkinProvider {
     static final Logger LOGGER = LogUtils.getLogger();
     private final ApiServices apiServices;
-    final PlayerSkinTextureDownloader field_62487;
+    final PlayerSkinTextureDownloader downloader;
     private final LoadingCache<PlayerSkinProvider.Key, CompletableFuture<Optional<SkinTextures>>> cache;
     private final PlayerSkinProvider.FileCache skinCache;
     private final PlayerSkinProvider.FileCache capeCache;
     private final PlayerSkinProvider.FileCache elytraCache;
 
-    public PlayerSkinProvider(Path path, final ApiServices apiServices, PlayerSkinTextureDownloader playerSkinTextureDownloader, final Executor executor) {
+    public PlayerSkinProvider(Path cacheDirectory, final ApiServices apiServices, PlayerSkinTextureDownloader downloader, final Executor executor) {
         this.apiServices = apiServices;
-        this.field_62487 = playerSkinTextureDownloader;
-        this.skinCache = new PlayerSkinProvider.FileCache(path, Type.SKIN);
-        this.capeCache = new PlayerSkinProvider.FileCache(path, Type.CAPE);
-        this.elytraCache = new PlayerSkinProvider.FileCache(path, Type.ELYTRA);
+        this.downloader = downloader;
+        this.skinCache = new PlayerSkinProvider.FileCache(cacheDirectory, Type.SKIN);
+        this.capeCache = new PlayerSkinProvider.FileCache(cacheDirectory, Type.CAPE);
+        this.elytraCache = new PlayerSkinProvider.FileCache(cacheDirectory, Type.ELYTRA);
         this.cache = CacheBuilder.newBuilder()
             .expireAfterAccess(Duration.ofSeconds(15L))
             .build(
@@ -100,14 +100,14 @@ public class PlayerSkinProvider {
     CompletableFuture<SkinTextures> fetchSkinTextures(UUID uuid, MinecraftProfileTextures textures) {
         MinecraftProfileTexture minecraftProfileTexture = textures.skin();
         CompletableFuture<Identifier> completableFuture;
-        Model model;
+        PlayerSkinType playerSkinType;
         if (minecraftProfileTexture != null) {
             completableFuture = this.skinCache.get(minecraftProfileTexture);
-            model = Model.fromName(minecraftProfileTexture.getMetadata("model"));
+            playerSkinType = PlayerSkinType.fromName(minecraftProfileTexture.getMetadata("model"));
         } else {
             SkinTextures skinTextures = DefaultSkinHelper.getSkinTextures(uuid);
             completableFuture = CompletableFuture.completedFuture(skinTextures.texture());
-            model = skinTextures.model();
+            playerSkinType = skinTextures.model();
         }
 
         String string = Nullables.map(minecraftProfileTexture, MinecraftProfileTexture::getUrl);
@@ -126,7 +126,7 @@ public class PlayerSkinProvider {
                     string,
                     completableFuture3.join(),
                     completableFuture4.join(),
-                    model,
+                    playerSkinType,
                     textures.signatureState() == SignatureState.SIGNED
                 )
             );
@@ -138,8 +138,8 @@ public class PlayerSkinProvider {
         private final Type type;
         private final Map<String, CompletableFuture<Identifier>> hashToTexture = new Object2ObjectOpenHashMap<>();
 
-        FileCache(final Path path, final Type type) {
-            this.directory = path;
+        FileCache(final Path directory, final Type type) {
+            this.directory = directory;
             this.type = type;
         }
 
@@ -158,7 +158,7 @@ public class PlayerSkinProvider {
             String string = Hashing.sha1().hashUnencodedChars(texture.getHash()).toString();
             Identifier identifier = this.getTexturePath(string);
             Path path = this.directory.resolve(string.length() > 2 ? string.substring(0, 2) : "xx").resolve(string);
-            return PlayerSkinProvider.this.field_62487.downloadAndRegisterTexture(identifier, path, texture.getUrl(), this.type == Type.SKIN);
+            return PlayerSkinProvider.this.downloader.downloadAndRegisterTexture(identifier, path, texture.getUrl(), this.type == Type.SKIN);
         }
 
         private Identifier getTexturePath(String hash) {

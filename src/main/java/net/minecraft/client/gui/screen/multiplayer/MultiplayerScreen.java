@@ -5,13 +5,13 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.LanServerQueryManager;
 import net.minecraft.client.network.MultiplayerServerListPinger;
@@ -19,6 +19,7 @@ import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import org.slf4j.Logger;
@@ -72,7 +73,7 @@ public class MultiplayerScreen extends Screen {
         this.buttonJoin = directionalLayoutWidget2.add(ButtonWidget.builder(Text.translatable("selectServer.select"), button -> {
             MultiplayerServerListWidget.Entry entry = this.serverListWidget.getSelectedOrNull();
             if (entry != null) {
-                entry.method_74043();
+                entry.connect();
             }
         }).width(100).build());
         directionalLayoutWidget2.add(ButtonWidget.builder(Text.translatable("selectServer.direct"), button -> {
@@ -213,10 +214,10 @@ public class MultiplayerScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (super.keyPressed(record)) {
+    public boolean keyPressed(KeyInput input) {
+        if (super.keyPressed(input)) {
             return true;
-        } else if (record.key() == 294) {
+        } else if (input.key() == InputUtil.GLFW_KEY_F5) {
             this.refresh();
             return true;
         } else {

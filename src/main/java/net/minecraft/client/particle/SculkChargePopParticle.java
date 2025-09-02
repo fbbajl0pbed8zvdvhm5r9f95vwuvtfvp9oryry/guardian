@@ -11,12 +11,12 @@ public class SculkChargePopParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     SculkChargePopParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.method_74304());
+        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.getFirst());
         this.velocityMultiplier = 0.96F;
         this.spriteProvider = spriteProvider;
         this.scale(1.0F);
         this.collidesWithWorld = false;
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     @Override
@@ -25,14 +25,14 @@ public class SculkChargePopParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
     }
 
     @Environment(EnvType.CLIENT)
@@ -41,7 +41,7 @@ public class SculkChargePopParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SculkChargePopParticle sculkChargePopParticle = new SculkChargePopParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            sculkChargePopParticle.method_74308(1.0F);
+            sculkChargePopParticle.setAlpha(1.0F);
             sculkChargePopParticle.setVelocity(g, h, i);
             sculkChargePopParticle.setMaxAge(random.nextInt(4) + 6);
             return sculkChargePopParticle;

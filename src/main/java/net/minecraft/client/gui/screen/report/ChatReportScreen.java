@@ -4,7 +4,7 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EditBoxWidget;
@@ -86,8 +86,8 @@ public class ChatReportScreen extends ReportScreen<ChatAbuseReport.Builder> {
     }
 
     @Override
-    public boolean mouseReleased(class_11909 record) {
-        return super.mouseReleased(record) ? true : this.commentsBox.mouseReleased(record);
+    public boolean mouseReleased(Click click) {
+        return super.mouseReleased(click) ? true : this.commentsBox.mouseReleased(click);
     }
 }
 

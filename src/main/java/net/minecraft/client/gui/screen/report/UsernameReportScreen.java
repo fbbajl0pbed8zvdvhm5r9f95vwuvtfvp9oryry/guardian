@@ -4,7 +4,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.EditBoxWidget;
 import net.minecraft.client.gui.widget.LayoutWidgets;
@@ -49,11 +49,11 @@ public class UsernameReportScreen extends ReportScreen<UsernameAbuseReport.Build
     }
 
     @Override
-    public boolean mouseReleased(class_11909 record) {
-        if (super.mouseReleased(record)) {
+    public boolean mouseReleased(Click click) {
+        if (super.mouseReleased(click)) {
             return true;
         } else {
-            return this.commentsBox != null ? this.commentsBox.mouseReleased(record) : false;
+            return this.commentsBox != null ? this.commentsBox.mouseReleased(click) : false;
         }
     }
 }

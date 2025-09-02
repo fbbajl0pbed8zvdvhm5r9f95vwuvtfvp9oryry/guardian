@@ -155,7 +155,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     @Override
     public void onPing(CommonPingS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         this.sendPacket(new CommonPongC2SPacket(packet.getParameter()));
     }
 
@@ -163,7 +163,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     public void onCustomPayload(CustomPayloadS2CPacket packet) {
         CustomPayload customPayload = packet.payload();
         if (!(customPayload instanceof UnknownCustomPayload)) {
-            NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+            NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
             if (customPayload instanceof BrandCustomPayload brandCustomPayload) {
                 this.brand = brandCustomPayload.brand();
                 this.worldSession.setBrand(brandCustomPayload.brand());
@@ -177,7 +177,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     @Override
     public void onResourcePackSend(ResourcePackSendS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         UUID uUID = packet.id();
         URL uRL = getParsedResourcePackUrl(packet.url());
         if (uRL == null) {
@@ -198,7 +198,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     @Override
     public void onResourcePackRemove(ResourcePackRemoveS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         packet.id()
             .ifPresentOrElse(id -> this.client.getServerResourcePackProvider().remove(id), () -> this.client.getServerResourcePackProvider().removeAll());
     }
@@ -220,25 +220,25 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     @Override
     public void onCookieRequest(CookieRequestS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         this.connection.send(new CookieResponseC2SPacket(packet.key(), this.serverCookies.get(packet.key())));
     }
 
     @Override
     public void onStoreCookie(StoreCookieS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         this.serverCookies.put(packet.key(), packet.payload());
     }
 
     @Override
     public void onCustomReportDetails(CustomReportDetailsS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         this.customReportDetails = packet.details();
     }
 
     @Override
     public void onServerLinks(ServerLinksS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         List<ServerLinks.StringifiedEntry> list = packet.links();
         Builder<ServerLinks.Entry> builder = ImmutableList.builderWithExpectedSize(list.size());
 
@@ -256,7 +256,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     @Override
     public void onShowDialog(ShowDialogS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         this.showDialog(packet.dialog(), this.client.currentScreen);
     }
 
@@ -297,7 +297,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     @Override
     public void onClearDialog(ClearDialogS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         this.clearDialog();
     }
 
@@ -314,7 +314,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     @Override
     public void onServerTransfer(ServerTransferS2CPacket packet) {
         this.transferring = true;
-        NetworkThreadUtils.forceMainThread(packet, this, this.client.method_74186());
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         if (this.serverInfo == null) {
             throw new IllegalStateException("Cannot transfer to server from singleplayer");
         }

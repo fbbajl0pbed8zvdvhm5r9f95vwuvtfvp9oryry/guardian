@@ -16,7 +16,7 @@ public class EndRodParticle extends AnimatedParticle {
         this.scale *= 0.75F;
         this.maxAge = 60 + this.random.nextInt(12);
         this.setTargetColor(15916745);
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     @Override

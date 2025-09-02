@@ -132,9 +132,9 @@ public final class ModelPart {
 
             for (ModelPart.Quad quad : cuboid.sides) {
                 for (ModelPart.Vertex vertex : quad.vertices()) {
-                    float f = vertex.method_74250();
-                    float g = vertex.method_74251();
-                    float h = vertex.method_74252();
+                    float f = vertex.worldX();
+                    float g = vertex.worldY();
+                    float h = vertex.worldZ();
                     Vector3f vector3f2 = matrix.getPositionMatrix().transformPosition(f, g, h, vector3f);
                     vertices.add(vector3f2);
                 }
@@ -344,9 +344,9 @@ public final class ModelPart {
                 float h = vector3f2.z();
 
                 for (ModelPart.Vertex vertex : quad.vertices) {
-                    float i = vertex.method_74250();
-                    float j = vertex.method_74251();
-                    float k = vertex.method_74252();
+                    float i = vertex.worldX();
+                    float j = vertex.worldY();
+                    float k = vertex.worldZ();
                     Vector3f vector3f3 = matrix4f.transformPosition(i, j, k, vector3f);
                     vertexConsumer.vertex(vector3f3.x(), vector3f3.y(), vector3f3.z(), color, vertex.u, vertex.v, overlay, light, f, g, h);
                 }
@@ -373,7 +373,7 @@ public final class ModelPart {
     @Environment(EnvType.CLIENT)
     public record Quad(ModelPart.Vertex[] vertices, Vector3fc direction) {
         public Quad(ModelPart.Vertex[] vertices, float u1, float v1, float u2, float v2, float squishU, float squishV, boolean flip, Direction direction) {
-            this(vertices, (flip ? method_74249(direction) : direction).getFloatVector());
+            this(vertices, (flip ? getMirrorDirection(direction) : direction).getFloatVector());
             float f = 0.0F / squishU;
             float g = 0.0F / squishV;
             vertices[0] = vertices[0].remap(u2 / squishU - f, v1 / squishV + g);
@@ -391,28 +391,28 @@ public final class ModelPart {
             }
         }
 
-        private static Direction method_74249(Direction direction) {
+        private static Direction getMirrorDirection(Direction direction) {
             return direction.getAxis() == Direction.Axis.X ? direction.getOpposite() : direction;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public record Vertex(float x, float y, float z, float u, float v) {
-        public static final float field_62594 = 16.0F;
+        public static final float SCALE_FACTOR = 16.0F;
 
         public ModelPart.Vertex remap(float u, float v) {
             return new ModelPart.Vertex(this.x, this.y, this.z, u, v);
         }
 
-        public float method_74250() {
+        public float worldX() {
             return this.x / 16.0F;
         }
 
-        public float method_74251() {
+        public float worldY() {
             return this.y / 16.0F;
         }
 
-        public float method_74252() {
+        public float worldZ() {
             return this.z / 16.0F;
         }
     }

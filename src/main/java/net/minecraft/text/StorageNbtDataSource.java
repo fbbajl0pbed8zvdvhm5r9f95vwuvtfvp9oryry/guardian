@@ -19,7 +19,7 @@ public record StorageNbtDataSource(Identifier id) implements NbtDataSource {
     }
 
     @Override
-    public MapCodec<StorageNbtDataSource> method_74066() {
+    public MapCodec<StorageNbtDataSource> getCodec() {
         return CODEC;
     }
 

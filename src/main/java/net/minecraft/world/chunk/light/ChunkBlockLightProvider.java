@@ -22,7 +22,7 @@ public final class ChunkBlockLightProvider extends ChunkLightProvider<BlockLight
     }
 
     @Override
-    protected void method_51529(long blockPos) {
+    protected void checkForLightUpdate(long blockPos) {
         long l = ChunkSectionPos.fromBlockPos(blockPos);
         if (this.lightStorage.hasSection(l)) {
             BlockState blockState = this.getStateForLighting(this.mutablePos.set(blockPos));
@@ -30,23 +30,23 @@ public final class ChunkBlockLightProvider extends ChunkLightProvider<BlockLight
             int j = this.lightStorage.get(blockPos);
             if (i < j) {
                 this.lightStorage.set(blockPos, 0);
-                this.method_51565(blockPos, ChunkLightProvider.class_8531.packWithAllDirectionsSet(j));
+                this.queueLightDecrease(blockPos, ChunkLightProvider.PackedInfo.packWithAllDirectionsSet(j));
             } else {
-                this.method_51565(blockPos, field_44731);
+                this.queueLightDecrease(blockPos, field_44731);
             }
 
             if (i > 0) {
-                this.method_51566(blockPos, ChunkLightProvider.class_8531.method_51573(i, isTrivialForLighting(blockState)));
+                this.queueLightIncrease(blockPos, ChunkLightProvider.PackedInfo.packWithForce(i, isTrivialForLighting(blockState)));
             }
         }
     }
 
     @Override
-    protected void method_51531(long blockPos, long packed, int lightLevel) {
+    protected void propagateLightIncrease(long blockPos, long packed, int lightLevel) {
         BlockState blockState = null;
 
         for (Direction direction : DIRECTIONS) {
-            if (ChunkLightProvider.class_8531.isDirectionBitSet(packed, direction)) {
+            if (ChunkLightProvider.PackedInfo.isDirectionBitSet(packed, direction)) {
                 long l = BlockPos.offset(blockPos, direction);
                 if (this.lightStorage.hasSection(ChunkSectionPos.fromBlockPos(l))) {
                     int i = this.lightStorage.get(l);
@@ -57,7 +57,7 @@ public final class ChunkBlockLightProvider extends ChunkLightProvider<BlockLight
                         int k = lightLevel - this.getOpacity(blockState2);
                         if (k > i) {
                             if (blockState == null) {
-                                blockState = ChunkLightProvider.class_8531.isTrivial(packed)
+                                blockState = ChunkLightProvider.PackedInfo.isTrivial(packed)
                                     ? Blocks.AIR.getDefaultState()
                                     : this.getStateForLighting(this.mutablePos.set(blockPos));
                             }
@@ -65,9 +65,9 @@ public final class ChunkBlockLightProvider extends ChunkLightProvider<BlockLight
                             if (!this.shapesCoverFullCube(blockState, blockState2, direction)) {
                                 this.lightStorage.set(l, k);
                                 if (k > 1) {
-                                    this.method_51566(
+                                    this.queueLightIncrease(
                                         l,
-                                        ChunkLightProvider.class_8531.packWithOneDirectionCleared(k, isTrivialForLighting(blockState2), direction.getOpposite())
+                                        ChunkLightProvider.PackedInfo.packWithOneDirectionCleared(k, isTrivialForLighting(blockState2), direction.getOpposite())
                                     );
                                 }
                             }
@@ -79,11 +79,11 @@ public final class ChunkBlockLightProvider extends ChunkLightProvider<BlockLight
     }
 
     @Override
-    protected void method_51530(long blockPos, long packed) {
-        int i = ChunkLightProvider.class_8531.getLightLevel(packed);
+    protected void propagateLightDecrease(long blockPos, long packed) {
+        int i = ChunkLightProvider.PackedInfo.getLightLevel(packed);
 
         for (Direction direction : DIRECTIONS) {
-            if (ChunkLightProvider.class_8531.isDirectionBitSet(packed, direction)) {
+            if (ChunkLightProvider.PackedInfo.isDirectionBitSet(packed, direction)) {
                 long l = BlockPos.offset(blockPos, direction);
                 if (this.lightStorage.hasSection(ChunkSectionPos.fromBlockPos(l))) {
                     int j = this.lightStorage.get(l);
@@ -93,14 +93,14 @@ public final class ChunkBlockLightProvider extends ChunkLightProvider<BlockLight
                             int k = this.getLightSourceLuminance(l, blockState);
                             this.lightStorage.set(l, 0);
                             if (k < j) {
-                                this.method_51565(l, ChunkLightProvider.class_8531.packWithOneDirectionCleared(j, direction.getOpposite()));
+                                this.queueLightDecrease(l, ChunkLightProvider.PackedInfo.packWithOneDirectionCleared(j, direction.getOpposite()));
                             }
 
                             if (k > 0) {
-                                this.method_51566(l, ChunkLightProvider.class_8531.method_51573(k, isTrivialForLighting(blockState)));
+                                this.queueLightIncrease(l, ChunkLightProvider.PackedInfo.packWithForce(k, isTrivialForLighting(blockState)));
                             }
                         } else {
-                            this.method_51566(l, ChunkLightProvider.class_8531.method_51579(j, false, direction.getOpposite()));
+                            this.queueLightIncrease(l, ChunkLightProvider.PackedInfo.packWithRepropagate(j, false, direction.getOpposite()));
                         }
                     }
                 }
@@ -120,7 +120,7 @@ public final class ChunkBlockLightProvider extends ChunkLightProvider<BlockLight
         if (lightSourceView != null) {
             lightSourceView.forEachLightSource((blockPos, blockState) -> {
                 int i = blockState.getLuminance();
-                this.method_51566(blockPos.asLong(), ChunkLightProvider.class_8531.method_51573(i, isTrivialForLighting(blockState)));
+                this.queueLightIncrease(blockPos.asLong(), ChunkLightProvider.PackedInfo.packWithForce(i, isTrivialForLighting(blockState)));
             });
         }
     }

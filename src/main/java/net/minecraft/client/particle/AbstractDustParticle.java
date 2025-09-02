@@ -13,7 +13,7 @@ public class AbstractDustParticle<T extends AbstractDustParticleEffect> extends 
     protected AbstractDustParticle(
         ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, T parameters, SpriteProvider spriteProvider
     ) {
-        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.method_74304());
+        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.getFirst());
         this.velocityMultiplier = 0.96F;
         this.ascending = true;
         this.spriteProvider = spriteProvider;
@@ -23,7 +23,7 @@ public class AbstractDustParticle<T extends AbstractDustParticleEffect> extends 
         this.scale = this.scale * (0.75F * parameters.getScale());
         int i = (int)(8.0 / (this.random.nextDouble() * 0.8 + 0.2));
         this.maxAge = (int)Math.max(i * parameters.getScale(), 1.0F);
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     protected float darken(float colorComponent, float multiplier) {
@@ -31,8 +31,8 @@ public class AbstractDustParticle<T extends AbstractDustParticleEffect> extends 
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -43,7 +43,7 @@ public class AbstractDustParticle<T extends AbstractDustParticleEffect> extends 
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
     }
 }
 

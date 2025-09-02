@@ -3,15 +3,16 @@ package net.minecraft.client.gui.screen;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.hud.MessageIndicator;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
@@ -112,29 +113,29 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (this.chatInputSuggestor.keyPressed(record)) {
+    public boolean keyPressed(KeyInput input) {
+        if (this.chatInputSuggestor.keyPressed(input)) {
             return true;
         }
 
-        if (this.draft && record.key() == 259) {
+        if (this.draft && input.key() == InputUtil.GLFW_KEY_BACKSPACE) {
             this.chatField.setText("");
             this.draft = false;
             return true;
         }
 
-        if (super.keyPressed(record)) {
+        if (super.keyPressed(input)) {
             return true;
         }
 
-        if (record.method_74230()) {
+        if (input.isEnter()) {
             this.sendMessage(this.chatField.getText(), true);
             this.closeReason = ChatScreen.CloseReason.DONE;
             this.client.setScreen(null);
             return true;
         }
 
-        switch (record.key()) {
+        switch (input.key()) {
             case 264:
                 this.setChatFromHistory(1);
                 break;
@@ -161,7 +162,7 @@ public class ChatScreen extends Screen {
             return true;
         }
 
-        if (!this.client.method_74187()) {
+        if (!this.client.isShiftPressed()) {
             verticalAmount *= 7.0;
         }
 
@@ -170,30 +171,30 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        if (this.chatInputSuggestor.mouseClicked(record)) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (this.chatInputSuggestor.mouseClicked(click)) {
             return true;
         }
 
-        if (record.method_74245() == 0) {
+        if (click.button() == 0) {
             ChatHud chatHud = this.client.inGameHud.getChatHud();
-            if (chatHud.mouseClicked(record.x(), record.y())) {
+            if (chatHud.mouseClicked(click.x(), click.y())) {
                 return true;
             }
 
-            Style style = this.getTextStyleAt(record.x(), record.y());
+            Style style = this.getTextStyleAt(click.x(), click.y());
             if (style != null && this.handleTextClick(style)) {
                 this.originalChatText = this.chatField.getText();
                 return true;
             }
         }
 
-        return this.chatField.mouseClicked(record, bl) ? true : super.mouseClicked(record, bl);
+        return this.chatField.mouseClicked(click, doubled) ? true : super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
-        return this.chatField.mouseDragged(record, d, e) ? true : super.mouseDragged(record, d, e);
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        return this.chatField.mouseDragged(click, offsetX, offsetY) ? true : super.mouseDragged(click, offsetX, offsetY);
     }
 
     @Override

@@ -21,9 +21,9 @@ public class DamageParticle extends BillboardParticle {
         this.velocityY += h * 0.4;
         this.velocityZ += i * 0.4;
         float j = (float)(Math.random() * 0.3F + 0.6F);
-        this.field_62633 = j;
-        this.field_62634 = j;
-        this.field_62635 = j;
+        this.red = j;
+        this.green = j;
+        this.blue = j;
         this.scale *= 0.75F;
         this.maxAge = Math.max((int)(6.0 / (Math.random() * 0.8 + 0.6)), 1);
         this.collidesWithWorld = false;
@@ -38,13 +38,13 @@ public class DamageParticle extends BillboardParticle {
     @Override
     public void tick() {
         super.tick();
-        this.field_62634 *= 0.96F;
-        this.field_62635 *= 0.9F;
+        this.green *= 0.96F;
+        this.blue *= 0.9F;
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -76,8 +76,8 @@ public class DamageParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             DamageParticle damageParticle = new DamageParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider.getSprite(random));
-            damageParticle.field_62633 *= 0.3F;
-            damageParticle.field_62634 *= 0.8F;
+            damageParticle.red *= 0.3F;
+            damageParticle.green *= 0.8F;
             return damageParticle;
         }
     }

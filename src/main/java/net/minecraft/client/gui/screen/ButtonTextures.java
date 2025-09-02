@@ -10,8 +10,8 @@ import net.minecraft.util.Identifier;
  */
 @Environment(EnvType.CLIENT)
 public record ButtonTextures(Identifier enabled, Identifier disabled, Identifier enabledFocused, Identifier disabledFocused) {
-    public ButtonTextures(Identifier identifier) {
-        this(identifier, identifier, identifier, identifier);
+    public ButtonTextures(Identifier texture) {
+        this(texture, texture, texture, texture);
     }
 
     /**

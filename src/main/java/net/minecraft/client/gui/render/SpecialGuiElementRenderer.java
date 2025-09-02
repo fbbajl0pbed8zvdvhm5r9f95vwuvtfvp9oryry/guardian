@@ -79,8 +79,8 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         );
     }
 
-    private void prepareTextures(boolean bl, int i, int j) {
-        if (this.texture != null && bl) {
+    private void prepareTextures(boolean closePrevious, int width, int height) {
+        if (this.texture != null && closePrevious) {
             this.texture.close();
             this.texture = null;
             this.textureView.close();
@@ -93,18 +93,18 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
 
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (this.texture == null) {
-            this.texture = gpuDevice.createTexture(() -> "UI " + this.getName() + " texture", 12, TextureFormat.RGBA8, i, j, 1, 1);
+            this.texture = gpuDevice.createTexture(() -> "UI " + this.getName() + " texture", 12, TextureFormat.RGBA8, width, height, 1, 1);
             this.texture.setTextureFilter(FilterMode.NEAREST, false);
             this.textureView = gpuDevice.createTextureView(this.texture);
-            this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getName() + " depth texture", 8, TextureFormat.DEPTH32, i, j, 1, 1);
+            this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getName() + " depth texture", 8, TextureFormat.DEPTH32, width, height, 1, 1);
             this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);
         }
 
         gpuDevice.createCommandEncoder().clearColorAndDepthTextures(this.texture, 0, this.depthTexture, 1.0);
-        RenderSystem.setProjectionMatrix(this.projectionMatrix.set(i, j), ProjectionType.ORTHOGRAPHIC);
+        RenderSystem.setProjectionMatrix(this.projectionMatrix.set(width, height), ProjectionType.ORTHOGRAPHIC);
     }
 
-    protected boolean shouldBypassScaling(T specialGuiElementRenderState) {
+    protected boolean shouldBypassScaling(T elementRenderer) {
         return false;
     }
 

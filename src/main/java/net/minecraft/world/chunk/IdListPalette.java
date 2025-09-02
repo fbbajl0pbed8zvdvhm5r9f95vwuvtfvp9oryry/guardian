@@ -16,7 +16,7 @@ public class IdListPalette<T> implements Palette<T> {
     }
 
     @Override
-    public int index(T object, PaletteResizeListener<T> paletteResizeListener) {
+    public int index(T object, PaletteResizeListener<T> listener) {
         int i = this.idList.getRawId(object);
         return i == -1 ? 0 : i;
     }
@@ -37,15 +37,15 @@ public class IdListPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void readPacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
+    public void readPacket(PacketByteBuf buf, IndexedIterable<T> idList) {
     }
 
     @Override
-    public void writePacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
+    public void writePacket(PacketByteBuf buf, IndexedIterable<T> idList) {
     }
 
     @Override
-    public int getPacketSize(IndexedIterable<T> indexedIterable) {
+    public int getPacketSize(IndexedIterable<T> idList) {
         return 0;
     }
 

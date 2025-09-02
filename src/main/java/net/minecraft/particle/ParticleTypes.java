@@ -3,8 +3,6 @@ package net.minecraft.particle;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
-import net.minecraft.class_11978;
-import net.minecraft.class_11979;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -25,7 +23,9 @@ public class ParticleTypes {
     public static final SimpleParticleType COPPER_FIRE_FLAME = register("copper_fire_flame", false);
     public static final SimpleParticleType CRIT = register("crit", false);
     public static final SimpleParticleType DAMAGE_INDICATOR = register("damage_indicator", true);
-    public static final ParticleType<class_11978> DRAGON_BREATH = register("dragon_breath", false, class_11978::method_74409, class_11978::method_74414);
+    public static final ParticleType<DragonBreathParticleEffect> DRAGON_BREATH = register(
+        "dragon_breath", false, DragonBreathParticleEffect::createCodec, DragonBreathParticleEffect::createPacketCodec
+    );
     public static final SimpleParticleType DRIPPING_LAVA = register("dripping_lava", false);
     public static final SimpleParticleType FALLING_LAVA = register("falling_lava", false);
     public static final SimpleParticleType LANDING_LAVA = register("landing_lava", false);
@@ -37,7 +37,9 @@ public class ParticleTypes {
     public static final ParticleType<DustColorTransitionParticleEffect> DUST_COLOR_TRANSITION = register(
         "dust_color_transition", false, type -> DustColorTransitionParticleEffect.CODEC, type -> DustColorTransitionParticleEffect.PACKET_CODEC
     );
-    public static final ParticleType<class_11979> EFFECT = register("effect", false, class_11979::method_74417, class_11979::method_74424);
+    public static final ParticleType<EffectParticleEffect> EFFECT = register(
+        "effect", false, EffectParticleEffect::createCodec, EffectParticleEffect::createPacketCodec
+    );
     public static final SimpleParticleType ELDER_GUARDIAN = register("elder_guardian", true);
     public static final SimpleParticleType ENCHANTED_HIT = register("enchanted_hit", false);
     public static final SimpleParticleType ENCHANT = register("enchant", false);
@@ -77,7 +79,9 @@ public class ParticleTypes {
     public static final SimpleParticleType HAPPY_VILLAGER = register("happy_villager", false);
     public static final SimpleParticleType COMPOSTER = register("composter", false);
     public static final SimpleParticleType HEART = register("heart", false);
-    public static final ParticleType<class_11979> INSTANT_EFFECT = register("instant_effect", false, class_11979::method_74417, class_11979::method_74424);
+    public static final ParticleType<EffectParticleEffect> INSTANT_EFFECT = register(
+        "instant_effect", false, EffectParticleEffect::createCodec, EffectParticleEffect::createPacketCodec
+    );
     public static final ParticleType<ItemStackParticleEffect> ITEM = register(
         "item", false, ItemStackParticleEffect::createCodec, ItemStackParticleEffect::createPacketCodec
     );

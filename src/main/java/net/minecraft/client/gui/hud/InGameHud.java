@@ -819,23 +819,23 @@ public class InGameHud {
         }
     }
 
-    private static void renderArmor(DrawContext context, PlayerEntity player, int i, int j, int k, int x) {
-        int l = player.getArmor();
-        if (l > 0) {
-            int m = i - (j - 1) * k - 10;
+    private static void renderArmor(DrawContext context, PlayerEntity player, int y, int i, int healthBarLines, int x) {
+        int j = player.getArmor();
+        if (j > 0) {
+            int k = y - (i - 1) * healthBarLines - 10;
 
-            for (int n = 0; n < 10; n++) {
-                int o = x + n * 8;
-                if (n * 2 + 1 < l) {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ARMOR_FULL_TEXTURE, o, m, 9, 9);
+            for (int l = 0; l < 10; l++) {
+                int m = x + l * 8;
+                if (l * 2 + 1 < j) {
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ARMOR_FULL_TEXTURE, m, k, 9, 9);
                 }
 
-                if (n * 2 + 1 == l) {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ARMOR_HALF_TEXTURE, o, m, 9, 9);
+                if (l * 2 + 1 == j) {
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ARMOR_HALF_TEXTURE, m, k, 9, 9);
                 }
 
-                if (n * 2 + 1 > l) {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ARMOR_EMPTY_TEXTURE, o, m, 9, 9);
+                if (l * 2 + 1 > j) {
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ARMOR_EMPTY_TEXTURE, m, k, 9, 9);
                 }
             }
         }

@@ -3,9 +3,9 @@ package net.minecraft.client.render.block.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11965;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.block.entity.state.EndGatewayBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
@@ -16,53 +16,59 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class EndGatewayBlockEntityRenderer extends EndPortalBlockEntityRenderer<EndGatewayBlockEntity, class_11965> {
+public class EndGatewayBlockEntityRenderer extends AbstractEndPortalBlockEntityRenderer<EndGatewayBlockEntity, EndGatewayBlockEntityRenderState> {
     private static final Identifier BEAM_TEXTURE = Identifier.ofVanilla("textures/entity/end_gateway_beam.png");
 
-    public class_11965 method_74335() {
-        return new class_11965();
+    public EndGatewayBlockEntityRenderState createRenderState() {
+        return new EndGatewayBlockEntityRenderState();
     }
 
-    public void method_74331(
+    public void updateRenderState(
         EndGatewayBlockEntity endGatewayBlockEntity,
-        class_11965 lvt2,
+        EndGatewayBlockEntityRenderState endGatewayBlockEntityRenderState,
         float f,
         Vec3d vec3d,
         @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        super.method_74331(endGatewayBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
+        super.updateRenderState(endGatewayBlockEntity, endGatewayBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
         World world = endGatewayBlockEntity.getWorld();
         if (endGatewayBlockEntity.isRecentlyGenerated() || endGatewayBlockEntity.needsCooldownBeforeTeleporting() && world != null) {
-            lvt2.field_62723 = endGatewayBlockEntity.isRecentlyGenerated()
+            endGatewayBlockEntityRenderState.beamHeight = endGatewayBlockEntity.isRecentlyGenerated()
                 ? endGatewayBlockEntity.getRecentlyGeneratedBeamHeight(f)
                 : endGatewayBlockEntity.getCooldownBeamHeight(f);
             double d = endGatewayBlockEntity.isRecentlyGenerated() ? endGatewayBlockEntity.getWorld().getTopYInclusive() : 50.0;
-            lvt2.field_62723 = MathHelper.sin(lvt2.field_62723 * (float) Math.PI);
-            lvt2.field_62722 = MathHelper.floor(lvt2.field_62723 * d);
-            lvt2.field_62724 = endGatewayBlockEntity.isRecentlyGenerated() ? DyeColor.MAGENTA.getEntityColor() : DyeColor.PURPLE.getEntityColor();
-            lvt2.field_62725 = endGatewayBlockEntity.getWorld() != null ? Math.floorMod(endGatewayBlockEntity.getWorld().getTime(), 40) + f : 0.0F;
+            endGatewayBlockEntityRenderState.beamHeight = MathHelper.sin(endGatewayBlockEntityRenderState.beamHeight * (float) Math.PI);
+            endGatewayBlockEntityRenderState.beamSpan = MathHelper.floor(endGatewayBlockEntityRenderState.beamHeight * d);
+            endGatewayBlockEntityRenderState.beamColor = endGatewayBlockEntity.isRecentlyGenerated()
+                ? DyeColor.MAGENTA.getEntityColor()
+                : DyeColor.PURPLE.getEntityColor();
+            endGatewayBlockEntityRenderState.beamRotationDegrees = endGatewayBlockEntity.getWorld() != null
+                ? Math.floorMod(endGatewayBlockEntity.getWorld().getTime(), 40) + f
+                : 0.0F;
         } else {
-            lvt2.field_62722 = 0;
+            endGatewayBlockEntityRenderState.beamSpan = 0;
         }
     }
 
-    public void render(class_11965 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        if (lvt1.field_62722 > 0) {
+    public void render(
+        EndGatewayBlockEntityRenderState endGatewayBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+    ) {
+        if (endGatewayBlockEntityRenderState.beamSpan > 0) {
             BeaconBlockEntityRenderer.renderBeam(
                 matrixStack,
                 orderedRenderCommandQueue,
                 BEAM_TEXTURE,
-                lvt1.field_62723,
-                lvt1.field_62725,
-                -lvt1.field_62722,
-                lvt1.field_62722 * 2,
-                lvt1.field_62724,
+                endGatewayBlockEntityRenderState.beamHeight,
+                endGatewayBlockEntityRenderState.beamRotationDegrees,
+                -endGatewayBlockEntityRenderState.beamSpan,
+                endGatewayBlockEntityRenderState.beamSpan * 2,
+                endGatewayBlockEntityRenderState.beamColor,
                 0.15F,
                 0.175F
             );
         }
 
-        super.render(lvt1, matrixStack, orderedRenderCommandQueue);
+        super.render(endGatewayBlockEntityRenderState, matrixStack, orderedRenderCommandQueue);
     }
 
     @Override

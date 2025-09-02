@@ -53,13 +53,13 @@ public record RpcSchema(
             .withProperty("players", PLAYER.ref().asArray().toItemSchema())
             .withProperty("version", VERSION.ref().toItemSchema())
     );
-    public static final RpcSchema field_62359 = ofEnum(GameRuleRpcDispatcher.GameRuleType::values);
+    public static final RpcSchema GAME_RULE_TYPE = ofEnum(GameRuleRpcDispatcher.GameRuleType::values);
     public static final RpcSchemaEntry TYPED_GAME_RULE = registerEntry(
         "typed_game_rule",
         ofObject()
             .withProperty("key", RpcItemSchema.ofType("string"))
             .withProperty("value", STRING.toItemSchema())
-            .withProperty("type", field_62359.toItemSchema())
+            .withProperty("type", GAME_RULE_TYPE.toItemSchema())
     );
     public static final RpcSchemaEntry UNTYPED_GAME_RULE = registerEntry(
         "untyped_game_rule", ofObject().withProperty("key", RpcItemSchema.ofType("string")).withProperty("value", STRING.toItemSchema())

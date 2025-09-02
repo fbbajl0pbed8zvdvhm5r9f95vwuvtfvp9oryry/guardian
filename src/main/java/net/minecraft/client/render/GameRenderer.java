@@ -16,7 +16,6 @@ import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11902;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.CameraSubmersionType;
@@ -42,6 +41,7 @@ import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.screen.DebugOptionsScreen;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.network.ClientPlayerLikeState;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
@@ -439,9 +439,9 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
 
     private void bobView(MatrixStack matrices, float tickProgress) {
         if (this.client.getCameraEntity() instanceof AbstractClientPlayerEntity abstractClientPlayerEntity) {
-            class_11902 lvt4 = abstractClientPlayerEntity.method_74192();
-            float f = lvt4.method_74205(tickProgress);
-            float g = lvt4.method_74204(tickProgress);
+            ClientPlayerLikeState clientPlayerLikeState = abstractClientPlayerEntity.getState();
+            float f = clientPlayerLikeState.getReverseLerpedDistanceMoved(tickProgress);
+            float g = clientPlayerLikeState.lerpMovement(tickProgress);
             matrices.translate(MathHelper.sin(f * (float) Math.PI) * g * 0.5F, -Math.abs(MathHelper.cos(f * (float) Math.PI) * g), 0.0F);
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(f * (float) Math.PI) * g * 3.0F));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(Math.abs(MathHelper.cos(f * (float) Math.PI - 0.2F) * g) * 5.0F));

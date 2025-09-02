@@ -11,7 +11,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.class_11897;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -74,6 +73,7 @@ import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.chunk.BlockEntityTickInvoker;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.chunk.PalettesFactory;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.dimension.DimensionType;
@@ -123,7 +123,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
     private final RegistryKey<World> registryKey;
     private final DynamicRegistryManager registryManager;
     private final DamageSources damageSources;
-    private final class_11897 field_62535;
+    private final PalettesFactory palettesFactory;
     private long tickOrder;
 
     protected World(
@@ -146,7 +146,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         this.debugWorld = debugWorld;
         this.neighborUpdater = new ChainRestrictedNeighborUpdater(this, maxChainedNeighborUpdates);
         this.registryManager = registryManager;
-        this.field_62535 = class_11897.method_74159(registryManager);
+        this.palettesFactory = PalettesFactory.fromRegistryManager(registryManager);
         this.damageSources = new DamageSources(registryManager);
     }
 
@@ -890,10 +890,16 @@ public abstract class World implements WorldAccess, AutoCloseable {
         });
     }
 
-    public <T extends Entity> boolean method_74143(TypeFilter<Entity, T> typeFilter, Box box, Predicate<? super T> predicate) {
+    /**
+     * Checks if entities of the given type exist in {@code box}. This has the same
+     * performance cost as {@link #collectEntitiesByType} with {@code limit} set to 1.
+     * 
+     * @see #collectEntitiesByType
+     */
+    public <T extends Entity> boolean hasEntities(TypeFilter<Entity, T> filter, Box box, Predicate<? super T> predicate) {
         Profilers.get().visit("hasEntities");
         MutableBoolean mutableBoolean = new MutableBoolean();
-        this.getEntityLookup().forEachIntersects(typeFilter, box, entity -> {
+        this.getEntityLookup().forEachIntersects(filter, box, entity -> {
             if (predicate.test(entity)) {
                 mutableBoolean.setTrue();
                 return LazyIterationConsumer.NextIteration.ABORT;
@@ -901,7 +907,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
             if (entity instanceof EnderDragonEntity enderDragonEntity) {
                 for (EnderDragonPart enderDragonPart : enderDragonEntity.getBodyParts()) {
-                    T entity2 = typeFilter.downcast(enderDragonPart);
+                    T entity2 = filter.downcast(enderDragonPart);
                     if (entity2 != null && predicate.test(entity2)) {
                         mutableBoolean.setTrue();
                         return LazyIterationConsumer.NextIteration.ABORT;
@@ -1240,8 +1246,8 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return 0;
     }
 
-    public class_11897 method_74142() {
-        return this.field_62535;
+    public PalettesFactory getPalettesFactory() {
+        return this.palettesFactory;
     }
 
     public enum ExplosionSourceType implements StringIdentifiable {

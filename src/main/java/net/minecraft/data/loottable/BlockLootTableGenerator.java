@@ -389,19 +389,19 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
             );
     }
 
-    protected LootTable.Builder method_74433(Block block) {
+    protected LootTable.Builder copperGolemStatueDrops(Block drop) {
         return LootTable.builder()
             .pool(
                 this.addSurvivesExplosionCondition(
-                    block,
+                    drop,
                     LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(
-                            ItemEntry.builder(block)
+                            ItemEntry.builder(drop)
                                 .apply(
                                     CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME)
                                 )
-                                .apply(CopyStateLootFunction.builder(block).addProperty(CopperGolemStatueBlock.POSE))
+                                .apply(CopyStateLootFunction.builder(drop).addProperty(CopperGolemStatueBlock.POSE))
                         )
                 )
             );

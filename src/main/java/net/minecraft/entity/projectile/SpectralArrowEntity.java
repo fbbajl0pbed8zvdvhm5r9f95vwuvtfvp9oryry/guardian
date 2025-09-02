@@ -1,13 +1,13 @@
 package net.minecraft.entity.projectile;
 
 import javax.annotation.Nullable;
-import net.minecraft.class_11979;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.particle.EffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
@@ -34,7 +34,7 @@ public class SpectralArrowEntity extends PersistentProjectileEntity {
         super.tick();
         if (this.getEntityWorld().isClient() && !this.isInGround()) {
             this.getEntityWorld()
-                .addParticleClient(class_11979.method_74419(ParticleTypes.EFFECT, -1, 1.0F), this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
+                .addParticleClient(EffectParticleEffect.of(ParticleTypes.EFFECT, -1, 1.0F), this.getX(), this.getY(), this.getZ(), 0.0, 0.0, 0.0);
         }
     }
 

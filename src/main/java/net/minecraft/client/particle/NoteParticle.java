@@ -10,7 +10,7 @@ import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class NoteParticle extends BillboardParticle {
-    NoteParticle(ClientWorld world, double x, double y, double z, double d, Sprite sprite) {
+    NoteParticle(ClientWorld world, double x, double y, double z, double velocityX, Sprite sprite) {
         super(world, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.velocityMultiplier = 0.66F;
         this.ascending = true;
@@ -18,16 +18,16 @@ public class NoteParticle extends BillboardParticle {
         this.velocityY *= 0.01F;
         this.velocityZ *= 0.01F;
         this.velocityY += 0.2;
-        this.field_62633 = Math.max(0.0F, MathHelper.sin(((float)d + 0.0F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
-        this.field_62634 = Math.max(0.0F, MathHelper.sin(((float)d + 0.33333334F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
-        this.field_62635 = Math.max(0.0F, MathHelper.sin(((float)d + 0.6666667F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.red = Math.max(0.0F, MathHelper.sin(((float)velocityX + 0.0F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.green = Math.max(0.0F, MathHelper.sin(((float)velocityX + 0.33333334F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.blue = Math.max(0.0F, MathHelper.sin(((float)velocityX + 0.6666667F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
         this.scale *= 1.5F;
         this.maxAge = 6;
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override

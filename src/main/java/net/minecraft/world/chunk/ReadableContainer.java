@@ -24,7 +24,7 @@ public interface ReadableContainer<T> {
     int getPacketSize();
 
     @VisibleForTesting
-    int method_74157();
+    int getElementBits();
 
     /**
      * {@return {@code true} if any object in this container's palette matches
@@ -38,10 +38,10 @@ public interface ReadableContainer<T> {
 
     PalettedContainer<T> slice();
 
-    ReadableContainer.Serialized<T> serialize(PaletteProvider<T> paletteProvider);
+    ReadableContainer.Serialized<T> serialize(PaletteProvider<T> provider);
 
     interface Reader<T, C extends ReadableContainer<T>> {
-        DataResult<C> read(PaletteProvider<T> paletteProvider, ReadableContainer.Serialized<T> serialized);
+        DataResult<C> read(PaletteProvider<T> provider, ReadableContainer.Serialized<T> serialized);
     }
 
     /**
@@ -53,10 +53,10 @@ public interface ReadableContainer<T> {
      * @see PalettedContainer#createCodec
      */
     record Serialized<T>(List<T> paletteEntries, Optional<LongStream> storage, int bitsPerEntry) {
-        public static final int field_62540 = -1;
+        public static final int MISSING_BITS_PER_ENTRY = -1;
 
-        public Serialized(List<T> list, Optional<LongStream> optional) {
-            this(list, optional, -1);
+        public Serialized(List<T> paletteEntries, Optional<LongStream> storage) {
+            this(paletteEntries, storage, -1);
         }
     }
 }

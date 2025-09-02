@@ -27,7 +27,7 @@ public class EndPortalFrameBlock extends Block {
     public static final BooleanProperty EYE = Properties.EYE;
     private static final VoxelShape FRAME_SHAPE = Block.createColumnShape(16.0, 0.0, 13.0);
     private static final VoxelShape FRAME_WITH_EYE_SHAPE = VoxelShapes.union(FRAME_SHAPE, Block.createColumnShape(8.0, 13.0, 16.0));
-    private static BlockPattern COMPLETED_FRAME;
+    private static BlockPattern completedFrame;
 
     @Override
     public MapCodec<EndPortalFrameBlock> getCodec() {
@@ -80,8 +80,8 @@ public class EndPortalFrameBlock extends Block {
     }
 
     public static BlockPattern getCompletedFramePattern() {
-        if (COMPLETED_FRAME == null) {
-            COMPLETED_FRAME = BlockPatternBuilder.start()
+        if (completedFrame == null) {
+            completedFrame = BlockPatternBuilder.start()
                 .aisle("?vvv?", ">???<", ">???<", ">???<", "?^^^?")
                 .where('?', CachedBlockPosition.matchesBlockState(BlockStatePredicate.ANY))
                 .where(
@@ -119,7 +119,7 @@ public class EndPortalFrameBlock extends Block {
                 .build();
         }
 
-        return COMPLETED_FRAME;
+        return completedFrame;
     }
 
     @Override

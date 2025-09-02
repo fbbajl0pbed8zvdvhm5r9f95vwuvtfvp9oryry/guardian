@@ -5,10 +5,9 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
-import net.minecraft.class_11910;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
@@ -20,6 +19,7 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.tooltip.TooltipState;
+import net.minecraft.client.input.MouseInput;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.sound.SoundEvents;
@@ -66,7 +66,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     @Override
     public final void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.visible) {
-            this.hovered = context.scissorContains(mouseX, mouseY) && this.method_72102(mouseX, mouseY);
+            this.hovered = context.scissorContains(mouseX, mouseY) && this.isInBounds(mouseX, mouseY);
             this.renderWidget(context, mouseX, mouseY, deltaTicks);
             this.tooltip.render(context, mouseX, mouseY, this.isHovered(), this.isFocused(), this.getNavigationFocus());
         }
@@ -121,26 +121,26 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         drawScrollableText(context, textRenderer, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
     }
 
-    public void onClick(class_11909 record, boolean bl) {
+    public void onClick(Click click, boolean bl) {
     }
 
-    public void onRelease(class_11909 record) {
+    public void onRelease(Click click) {
     }
 
-    protected void onDrag(class_11909 record, double d, double e) {
+    protected void onDrag(Click click, double d, double e) {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         if (!this.isInteractable()) {
             return false;
         }
 
-        if (this.isValidClickButton(record.buttonInfo())) {
-            boolean bl2 = this.isMouseOver(record.x(), record.y());
-            if (bl2) {
+        if (this.isValidClickButton(click.buttonInfo())) {
+            boolean bl = this.isMouseOver(click.x(), click.y());
+            if (bl) {
                 this.playDownSound(MinecraftClient.getInstance().getSoundManager());
-                this.onClick(record, bl);
+                this.onClick(click, doubled);
                 return true;
             }
         }
@@ -149,23 +149,23 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     }
 
     @Override
-    public boolean mouseReleased(class_11909 record) {
-        if (this.isValidClickButton(record.buttonInfo())) {
-            this.onRelease(record);
+    public boolean mouseReleased(Click click) {
+        if (this.isValidClickButton(click.buttonInfo())) {
+            this.onRelease(click);
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean isValidClickButton(class_11910 record) {
-        return record.button() == 0;
+    protected boolean isValidClickButton(MouseInput input) {
+        return input.button() == 0;
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
-        if (this.isValidClickButton(record.buttonInfo())) {
-            this.onDrag(record, d, e);
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        if (this.isValidClickButton(click.buttonInfo())) {
+            this.onDrag(click, offsetX, offsetY);
             return true;
         } else {
             return false;
@@ -184,7 +184,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.isInteractable() && this.method_72102(mouseX, mouseY);
+        return this.isInteractable() && this.isInBounds(mouseX, mouseY);
     }
 
     public void playDownSound(SoundManager soundManager) {
@@ -314,8 +314,8 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         return Widget.super.getNavigationFocus();
     }
 
-    private boolean method_72102(double d, double e) {
-        return d >= this.getX() && e >= this.getY() && d < this.getRight() && e < this.getBottom();
+    private boolean isInBounds(double x, double y) {
+        return x >= this.getX() && y >= this.getY() && x < this.getRight() && y < this.getBottom();
     }
 
     public void setDimensionsAndPosition(int width, int height, int x, int y) {

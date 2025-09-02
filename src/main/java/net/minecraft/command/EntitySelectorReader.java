@@ -18,12 +18,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.class_11887;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.function.Object2FloatFunction;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -86,9 +86,9 @@ public class EntitySelectorReader {
     @Nullable
     private Double dz;
     @Nullable
-    private NumberRange.class_11894 pitchRange;
+    private NumberRange.AngleRange pitchRange;
     @Nullable
-    private NumberRange.class_11894 yawRange;
+    private NumberRange.AngleRange yawRange;
     private final List<Predicate<Entity>> predicates = new ArrayList<>();
     private BiConsumer<Vec3d, List<? extends Entity>> sorter = EntitySelector.ARBITRARY;
     private boolean senderOnly;
@@ -125,8 +125,8 @@ public class EntitySelectorReader {
     public EntitySelector build() {
         Box box2;
         if (this.dx == null && this.dy == null && this.dz == null) {
-            if (this.distance != null && this.distance.method_74107().isPresent()) {
-                double d = (Double)this.distance.method_74107().get();
+            if (this.distance != null && this.distance.getMax().isPresent()) {
+                double d = (Double)this.distance.getMax().get();
                 box2 = new Box(-d, -d, -d, d + 1.0, d + 1.0, d + 1.0);
             } else {
                 box2 = null;
@@ -186,11 +186,11 @@ public class EntitySelectorReader {
         }
     }
 
-    private Predicate<Entity> rotationPredicate(NumberRange.class_11894 record, class_11887<Entity> lvt2) {
-        float f = MathHelper.wrapDegrees(record.method_74106().orElse(0.0F));
-        float g = MathHelper.wrapDegrees(record.method_74107().orElse(359.0F));
+    private Predicate<Entity> rotationPredicate(NumberRange.AngleRange range, Object2FloatFunction<Entity> rotationGetter) {
+        float f = MathHelper.wrapDegrees(range.getMin().orElse(0.0F));
+        float g = MathHelper.wrapDegrees(range.getMax().orElse(359.0F));
         return entity -> {
-            float h = MathHelper.wrapDegrees(lvt2.applyAsFloat(entity));
+            float h = MathHelper.wrapDegrees(rotationGetter.applyAsFloat(entity));
             return f > g ? h >= f || h <= g : h >= f && h <= g;
         };
     }
@@ -380,20 +380,20 @@ public class EntitySelectorReader {
     }
 
     @Nullable
-    public NumberRange.class_11894 getPitchRange() {
+    public NumberRange.AngleRange getPitchRange() {
         return this.pitchRange;
     }
 
-    public void setPitchRange(NumberRange.class_11894 pitchRange) {
+    public void setPitchRange(NumberRange.AngleRange pitchRange) {
         this.pitchRange = pitchRange;
     }
 
     @Nullable
-    public NumberRange.class_11894 getYawRange() {
+    public NumberRange.AngleRange getYawRange() {
         return this.yawRange;
     }
 
-    public void setYawRange(NumberRange.class_11894 yawRange) {
+    public void setYawRange(NumberRange.AngleRange yawRange) {
         this.yawRange = yawRange;
     }
 

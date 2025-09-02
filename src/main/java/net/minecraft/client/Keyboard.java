@@ -9,8 +9,6 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11905;
-import net.minecraft.class_11908;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
@@ -23,6 +21,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.KeybindsScreen;
 import net.minecraft.client.gui.screen.option.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
@@ -60,6 +60,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -77,8 +78,8 @@ public class Keyboard {
         this.client = client;
     }
 
-    private boolean processDebugKeys(class_11908 record) {
-        switch (record.key()) {
+    private boolean processDebugKeys(KeyInput input) {
+        switch (input.key()) {
             case 69:
                 if (this.client.player == null) {
                     return false;
@@ -118,7 +119,7 @@ public class Keyboard {
                 this.debugFormattedLog("Frustum culling Octree: {0}", bl2 ? "enabled" : "disabled");
                 return true;
             case 85:
-                if (record.method_74239()) {
+                if (input.hasShift()) {
                     this.client.worldRenderer.killFrustum();
                     this.debugFormattedLog("Killed frustum");
                 } else {
@@ -167,12 +168,12 @@ public class Keyboard {
         this.debugLog(Text.literal(MessageFormat.format(pattern, args)));
     }
 
-    private boolean processF3(class_11908 record) {
+    private boolean processF3(KeyInput input) {
         if (this.debugCrashStartTime > 0L && this.debugCrashStartTime < Util.getMeasuringTimeMs() - 100L) {
             return true;
         }
 
-        switch (record.key()) {
+        switch (input.key()) {
             case 49:
                 this.client.getDebugHud().toggleRenderingChart();
                 return true;
@@ -239,7 +240,7 @@ public class Keyboard {
                 return true;
             case 73:
                 if (this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
-                    this.copyLookAt(this.client.player.hasPermissionLevel(2), !record.method_74239());
+                    this.copyLookAt(this.client.player.hasPermissionLevel(2), !input.hasShift());
                 }
 
                 return true;
@@ -303,7 +304,7 @@ public class Keyboard {
                 VersionCommand.acceptInfo(this::sendMessage);
                 return true;
             case 293:
-                if (!this.client.method_73196() || !this.client.player.hasPermissionLevel(2)) {
+                if (!this.client.canSwitchGameMode() || !this.client.player.hasPermissionLevel(2)) {
                     this.debugLog("debug.gamemodes.error");
                 } else if (!(this.client.currentScreen instanceof CreditsScreen)) {
                     this.client.setScreen(new GameModeSwitcherScreen());
@@ -313,7 +314,7 @@ public class Keyboard {
             case 294:
                 if (this.client.currentScreen instanceof DebugOptionsScreen) {
                     this.client.currentScreen.close();
-                } else if (this.client.canCurrentScreenInteruptOtherScreen()) {
+                } else if (this.client.canCurrentScreenInterruptOtherScreen()) {
                     if (this.client.currentScreen != null) {
                         this.client.currentScreen.close();
                     }
@@ -402,16 +403,16 @@ public class Keyboard {
         this.setClipboard(string2);
     }
 
-    private void onKey(long window, int key, class_11908 record) {
+    private void onKey(long window, int action, KeyInput input) {
         Window window2 = this.client.getWindow();
         if (window == window2.getHandle()) {
             this.client.getInactivityFpsLimiter().onInput();
-            boolean bl = InputUtil.isKeyPressed(window2, 292);
+            boolean bl = InputUtil.isKeyPressed(window2, InputUtil.GLFW_KEY_F3);
             if (this.debugCrashStartTime > 0L) {
-                if (!InputUtil.isKeyPressed(window2, 67) || !bl) {
+                if (!InputUtil.isKeyPressed(window2, InputUtil.GLFW_KEY_C) || !bl) {
                     this.debugCrashStartTime = -1L;
                 }
-            } else if (InputUtil.isKeyPressed(window2, 67) && bl) {
+            } else if (InputUtil.isKeyPressed(window2, InputUtil.GLFW_KEY_C) && bl) {
                 this.switchF3State = true;
                 this.debugCrashStartTime = Util.getMeasuringTimeMs();
                 this.debugCrashLastLogTime = Util.getMeasuringTimeMs();
@@ -420,7 +421,7 @@ public class Keyboard {
 
             Screen screen = this.client.currentScreen;
             if (screen != null) {
-                switch (record.key()) {
+                switch (input.key()) {
                     case 258:
                         this.client.setNavigationType(GuiNavigationType.KEYBOARD_TAB);
                     case 259:
@@ -436,11 +437,11 @@ public class Keyboard {
                 }
             }
 
-            if (key == 1
+            if (action == InputUtil.GLFW_RELEASE
                 && (!(this.client.currentScreen instanceof KeybindsScreen) || ((KeybindsScreen)screen).lastKeyCodeUpdateTime <= Util.getMeasuringTimeMs() - 20L)
                 )
              {
-                if (this.client.options.fullscreenKey.matchesKey(record)) {
+                if (this.client.options.fullscreenKey.matchesKey(input)) {
                     window2.toggleFullscreen();
                     boolean bl2 = window2.isFullscreen();
                     this.client.options.getFullscreen().setValue(bl2);
@@ -452,8 +453,8 @@ public class Keyboard {
                     return;
                 }
 
-                if (this.client.options.screenshotKey.matchesKey(record)) {
-                    if (record.method_74240()) {
+                if (this.client.options.screenshotKey.matchesKey(input)) {
+                    if (input.hasCtrl()) {
                     }
 
                     ScreenshotRecorder.saveScreenshot(
@@ -463,11 +464,11 @@ public class Keyboard {
                 }
             }
 
-            if (key != 0) {
+            if (action != 0) {
                 boolean bl3 = screen == null || !(screen.getFocused() instanceof TextFieldWidget) || !((TextFieldWidget)screen.getFocused()).isActive();
                 if (bl3) {
-                    if (record.method_74240()
-                        && record.key() == 66
+                    if (input.hasCtrl()
+                        && input.key() == InputUtil.GLFW_KEY_B
                         && this.client.getNarratorManager().isActive()
                         && this.client.options.getNarratorHotkey().getValue()) {
                         boolean bl4 = this.client.options.getNarrator().getValue() == NarratorMode.OFF;
@@ -484,16 +485,16 @@ public class Keyboard {
 
             if (screen != null) {
                 try {
-                    if (key != 1 && key != 2) {
-                        if (key == 0 && screen.keyReleased(record)) {
+                    if (action != InputUtil.GLFW_RELEASE && action != InputUtil.GLFW_REPEAT) {
+                        if (action == 0 && screen.keyReleased(input)) {
                             return;
                         }
                     } else {
                         screen.applyKeyPressNarratorDelay();
-                        if (screen.keyPressed(record)) {
+                        if (screen.keyPressed(input)) {
                             if (this.client.currentScreen == null) {
-                                InputUtil.Key key2 = InputUtil.fromKeyCode(record);
-                                KeyBinding.setKeyPressed(key2, false);
+                                InputUtil.Key key = InputUtil.fromKeyCode(input);
+                                KeyBinding.setKeyPressed(key, false);
                             }
 
                             return;
@@ -503,21 +504,21 @@ public class Keyboard {
                     CrashReport crashReport = CrashReport.create(throwable, "keyPressed event handler");
                     screen.addCrashReportSection(crashReport);
                     CrashReportSection crashReportSection = crashReport.addElement("Key");
-                    crashReportSection.add("Key", record.key());
-                    crashReportSection.add("Scancode", record.scancode());
-                    crashReportSection.add("Mods", record.modifiers());
+                    crashReportSection.add("Key", input.key());
+                    crashReportSection.add("Scancode", input.scancode());
+                    crashReportSection.add("Mods", input.modifiers());
                     throw new CrashException(crashReport);
                 }
             }
 
-            InputUtil.Key key3 = InputUtil.fromKeyCode(record);
+            InputUtil.Key key2 = InputUtil.fromKeyCode(input);
             boolean bl5 = this.client.currentScreen == null;
             boolean bl6 = bl5
                 || this.client.currentScreen instanceof GameMenuScreen gameMenuScreen && !gameMenuScreen.shouldShowMenu()
                 || this.client.currentScreen instanceof GameModeSwitcherScreen;
-            if (key == 0) {
-                KeyBinding.setKeyPressed(key3, false);
-                if (record.key() == 292) {
+            if (action == 0) {
+                KeyBinding.setKeyPressed(key2, false);
+                if (input.key() == InputUtil.GLFW_KEY_F3) {
                     if (this.switchF3State) {
                         this.switchF3State = false;
                     } else {
@@ -526,20 +527,20 @@ public class Keyboard {
                 }
             } else {
                 boolean bl7 = false;
-                if (bl6 && record.method_74231()) {
+                if (bl6 && input.isEscape()) {
                     this.client.openGameMenu(bl);
                     bl7 = bl;
                 } else if (bl) {
-                    bl7 = this.processF3(record);
-                } else if (bl6 && record.key() == 290) {
+                    bl7 = this.processF3(input);
+                } else if (bl6 && input.key() == InputUtil.GLFW_KEY_F1) {
                     this.client.options.hudHidden = !this.client.options.hudHidden;
-                } else if (bl6 && record.key() == 293) {
+                } else if (bl6 && input.key() == InputUtil.GLFW_KEY_F4) {
                     this.client.gameRenderer.togglePostProcessorEnabled();
                 }
 
                 this.switchF3State |= bl7;
                 if (this.client.getDebugHud().shouldShowRenderingChart() && !bl) {
-                    int i = record.method_74237();
+                    int i = input.asNumber();
                     if (i != -1) {
                         this.client.getDebugHud().getPieChart().select(i);
                     }
@@ -547,28 +548,28 @@ public class Keyboard {
 
                 if (bl5) {
                     if (bl7) {
-                        KeyBinding.setKeyPressed(key3, false);
+                        KeyBinding.setKeyPressed(key2, false);
                     } else {
-                        KeyBinding.setKeyPressed(key3, true);
-                        KeyBinding.onKeyPressed(key3);
+                        KeyBinding.setKeyPressed(key2, true);
+                        KeyBinding.onKeyPressed(key2);
                     }
                 }
             }
         }
     }
 
-    private void onChar(long window, class_11905 record) {
+    private void onChar(long window, CharInput input) {
         if (window == this.client.getWindow().getHandle()) {
             Screen screen = this.client.currentScreen;
             if (screen != null && this.client.getOverlay() == null) {
                 try {
-                    screen.charTyped(record);
+                    screen.charTyped(input);
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.create(throwable, "charTyped event handler");
                     screen.addCrashReportSection(crashReport);
                     CrashReportSection crashReportSection = crashReport.addElement("Key");
-                    crashReportSection.add("Codepoint", record.codepoint());
-                    crashReportSection.add("Mods", record.modifiers());
+                    crashReportSection.add("Codepoint", input.codepoint());
+                    crashReportSection.add("Mods", input.modifiers());
                     throw new CrashException(crashReport);
                 }
             }
@@ -576,18 +577,18 @@ public class Keyboard {
     }
 
     public void setup(Window window) {
-        InputUtil.setKeyboardCallbacks(window, (windowx, key, scancode, action, modifiers) -> {
-            class_11908 record = new class_11908(key, scancode, modifiers);
-            this.client.execute(() -> this.onKey(windowx, action, record));
+        InputUtil.setKeyboardCallbacks(window, (handle, key, scancode, action, modifiers) -> {
+            KeyInput keyInput = new KeyInput(key, scancode, modifiers);
+            this.client.execute(() -> this.onKey(handle, action, keyInput));
         }, (windowx, codePoint, modifiers) -> {
-            class_11905 record = new class_11905(codePoint, modifiers);
-            this.client.execute(() -> this.onChar(windowx, record));
+            CharInput charInput = new CharInput(codePoint, modifiers);
+            this.client.execute(() -> this.onChar(windowx, charInput));
         });
     }
 
     public String getClipboard() {
-        return this.clipboard.getClipboard(this.client.getWindow(), (error, description) -> {
-            if (error != 65545) {
+        return this.clipboard.get(this.client.getWindow(), (error, description) -> {
+            if (error != GLFW.GLFW_FORMAT_UNAVAILABLE) {
                 this.client.getWindow().logGlError(error, description);
             }
         });
@@ -595,7 +596,7 @@ public class Keyboard {
 
     public void setClipboard(String clipboard) {
         if (!clipboard.isEmpty()) {
-            this.clipboard.setClipboard(this.client.getWindow(), clipboard);
+            this.clipboard.set(this.client.getWindow(), clipboard);
         }
     }
 
@@ -605,7 +606,7 @@ public class Keyboard {
             long m = 10000L - (l - this.debugCrashStartTime);
             long n = l - this.debugCrashLastLogTime;
             if (m < 0L) {
-                if (this.client.method_74188()) {
+                if (this.client.isCtrlPressed()) {
                     GlfwUtil.makeJvmCrash();
                 }
 

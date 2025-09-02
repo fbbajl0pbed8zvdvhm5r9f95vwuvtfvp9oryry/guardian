@@ -6,8 +6,8 @@ import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public interface GlyphProvider {
-    net.minecraft.client.info.BakedGlyph get(int codePoint);
+    BakedGlyph get(int codePoint);
 
-    net.minecraft.client.info.BakedGlyph getObfuscated(Random random, int width);
+    BakedGlyph getObfuscated(Random random, int width);
 }
 

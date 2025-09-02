@@ -24,10 +24,9 @@ import net.minecraft.world.PersistentStateType;
 public class WorldBorder extends PersistentState {
     public static final double STATIC_AREA_SIZE = 5.999997E7F;
     public static final double MAX_CENTER_COORDINATES = 2.9999984E7;
-    public static final Codec<WorldBorder> field_62536 = WorldBorder.Properties.field_62539
-        .xmap(WorldBorder.Properties::method_74149, WorldBorder.Properties::new);
-    public static final PersistentStateType<WorldBorder> field_62537 = new PersistentStateType<>(
-        "world_border", context -> WorldBorder.Properties.field_62538.method_74149(), context -> field_62536, DataFixTypes.SAVED_DATA_WORLD_BORDER
+    public static final Codec<WorldBorder> CODEC = WorldBorder.Properties.CODEC.xmap(WorldBorder.Properties::toWorldBorder, WorldBorder.Properties::new);
+    public static final PersistentStateType<WorldBorder> TYPE = new PersistentStateType<>(
+        "world_border", context -> WorldBorder.Properties.DEFAULT.toWorldBorder(), context -> CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER
     );
     private final List<WorldBorderListener> listeners = Lists.newArrayList();
     double damagePerBlock = 0.2;
@@ -109,14 +108,14 @@ public class WorldBorder extends PersistentState {
         return Math.min(h, e);
     }
 
-    public List<WorldBorder.DistanceFromCamera> calculateDistancesFromCamera(double x, double z) {
-        WorldBorder.DistanceFromCamera[] distanceFromCameras = new WorldBorder.DistanceFromCamera[]{
-            new WorldBorder.DistanceFromCamera(Direction.NORTH, z - this.getBoundNorth()),
-            new WorldBorder.DistanceFromCamera(Direction.SOUTH, this.getBoundSouth() - z),
-            new WorldBorder.DistanceFromCamera(Direction.WEST, x - this.getBoundWest()),
-            new WorldBorder.DistanceFromCamera(Direction.EAST, this.getBoundEast() - x)
+    public List<WorldBorder.Distance> calculateDistancesFromCamera(double x, double z) {
+        WorldBorder.Distance[] distances = new WorldBorder.Distance[]{
+            new WorldBorder.Distance(Direction.NORTH, z - this.getBoundNorth()),
+            new WorldBorder.Distance(Direction.SOUTH, this.getBoundSouth() - z),
+            new WorldBorder.Distance(Direction.WEST, x - this.getBoundWest()),
+            new WorldBorder.Distance(Direction.EAST, this.getBoundEast() - x)
         };
-        return Arrays.stream(distanceFromCameras).sorted(Comparator.comparingDouble(distanceFromCamera -> distanceFromCamera.distance)).toList();
+        return Arrays.stream(distances).sorted(Comparator.comparingDouble(distance -> distance.value)).toList();
     }
 
     public boolean canCollide(Entity entity, Box box) {
@@ -336,8 +335,8 @@ public class WorldBorder extends PersistentState {
         this.setSafeZone(properties.safeZone());
         this.setWarningBlocks(properties.warningBlocks());
         this.setWarningTime(properties.warningTime());
-        if (properties.getSizeLerpTime() > 0L) {
-            this.interpolateSize(properties.size(), properties.getSizeLerpTarget(), properties.getSizeLerpTime());
+        if (properties.lerpTime() > 0L) {
+            this.interpolateSize(properties.size(), properties.lerpTarget(), properties.lerpTime());
         } else {
             this.setSize(properties.size());
         }
@@ -371,7 +370,7 @@ public class WorldBorder extends PersistentState {
         VoxelShape asVoxelShape();
     }
 
-    public record DistanceFromCamera(Direction direction, double distance) {
+    public record Distance(Direction direction, double value) {
     }
 
     class MovingArea implements WorldBorder.Area {
@@ -478,11 +477,11 @@ public class WorldBorder extends PersistentState {
         int warningBlocks,
         int warningTime,
         double size,
-        long getSizeLerpTime,
-        double getSizeLerpTarget
+        long lerpTime,
+        double lerpTarget
     ) {
-        public static final WorldBorder.Properties field_62538 = new WorldBorder.Properties(0.0, 0.0, 0.2, 5.0, 5, 15, 5.999997E7F, 0L, 0.0);
-        public static final Codec<WorldBorder.Properties> field_62539 = RecordCodecBuilder.create(
+        public static final WorldBorder.Properties DEFAULT = new WorldBorder.Properties(0.0, 0.0, 0.2, 5.0, 5, 15, 5.999997E7F, 0L, 0.0);
+        public static final Codec<WorldBorder.Properties> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.doubleRange(-2.9999984E7, 2.9999984E7).fieldOf("center_x").forGetter(WorldBorder.Properties::centerX),
                     Codec.doubleRange(-2.9999984E7, 2.9999984E7).fieldOf("center_z").forGetter(WorldBorder.Properties::centerZ),
@@ -491,8 +490,8 @@ public class WorldBorder extends PersistentState {
                     Codec.INT.fieldOf("warning_blocks").forGetter(WorldBorder.Properties::warningBlocks),
                     Codec.INT.fieldOf("warning_time").forGetter(WorldBorder.Properties::warningTime),
                     Codec.DOUBLE.fieldOf("size").forGetter(WorldBorder.Properties::size),
-                    Codec.LONG.fieldOf("lerp_time").forGetter(WorldBorder.Properties::getSizeLerpTime),
-                    Codec.DOUBLE.fieldOf("lerp_target").forGetter(WorldBorder.Properties::getSizeLerpTarget)
+                    Codec.LONG.fieldOf("lerp_time").forGetter(WorldBorder.Properties::lerpTime),
+                    Codec.DOUBLE.fieldOf("lerp_target").forGetter(WorldBorder.Properties::lerpTarget)
                 )
                 .apply(instance, WorldBorder.Properties::new)
         );
@@ -511,7 +510,7 @@ public class WorldBorder extends PersistentState {
             );
         }
 
-        public WorldBorder method_74149() {
+        public WorldBorder toWorldBorder() {
             WorldBorder worldBorder = new WorldBorder();
             worldBorder.load(this);
             return worldBorder;

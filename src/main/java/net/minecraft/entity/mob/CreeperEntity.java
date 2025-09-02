@@ -218,7 +218,7 @@ public class CreeperEntity extends HostileEntity {
                 if (!itemStack.isDamageable()) {
                     itemStack.decrement(1);
                 } else {
-                    itemStack.damage(1, player, hand.method_73186());
+                    itemStack.damage(1, player, hand.getEquipmentSlot());
                 }
             }
 

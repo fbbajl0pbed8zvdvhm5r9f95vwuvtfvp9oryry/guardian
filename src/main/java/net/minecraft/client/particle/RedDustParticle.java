@@ -23,9 +23,9 @@ public class RedDustParticle extends AbstractDustParticle<DustParticleEffect> {
         super(world, x, y, z, velocityX, velocityY, velocityZ, parameters, spriteProvider);
         float f = this.random.nextFloat() * 0.4F + 0.6F;
         Vector3f vector3f = parameters.getColor();
-        this.field_62633 = this.darken(vector3f.x(), f);
-        this.field_62634 = this.darken(vector3f.y(), f);
-        this.field_62635 = this.darken(vector3f.z(), f);
+        this.red = this.darken(vector3f.x(), f);
+        this.green = this.darken(vector3f.y(), f);
+        this.blue = this.darken(vector3f.z(), f);
     }
 
     @Environment(EnvType.CLIENT)

@@ -1262,7 +1262,7 @@ public class ServerPlayNetworkHandler
         }
 
         Item item = stack.getItem();
-        return (item instanceof BlockItem || item instanceof BucketItem bucketItem && bucketItem.method_74140() != Fluids.EMPTY)
+        return (item instanceof BlockItem || item instanceof BucketItem bucketItem && bucketItem.getFluid() != Fluids.EMPTY)
             && !player.getItemCooldownManager().isCoolingDown(stack);
     }
 
@@ -1974,9 +1974,9 @@ public class ServerPlayNetworkHandler
     @Override
     public void onClientOptions(ClientOptionsC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        boolean bl = this.player.method_74091(PlayerModelPart.HAT);
+        boolean bl = this.player.isModelPartVisible(PlayerModelPart.HAT);
         this.player.setClientOptions(packet.options());
-        if (this.player.method_74091(PlayerModelPart.HAT) != bl) {
+        if (this.player.isModelPartVisible(PlayerModelPart.HAT) != bl) {
             this.server.getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_HAT, this.player));
         }
     }

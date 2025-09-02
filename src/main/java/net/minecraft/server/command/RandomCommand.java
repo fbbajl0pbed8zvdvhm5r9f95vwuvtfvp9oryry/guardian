@@ -151,8 +151,8 @@ public class RandomCommand {
             random = source.getWorld().getRandom();
         }
 
-        int i = range.method_74106().orElse(Integer.MIN_VALUE);
-        int j = range.method_74107().orElse(Integer.MAX_VALUE);
+        int i = range.getMin().orElse(Integer.MIN_VALUE);
+        int j = range.getMax().orElse(Integer.MAX_VALUE);
         long l = (long)j - i;
         if (l == 0L) {
             throw RANGE_TOO_SMALL_EXCEPTION.create();

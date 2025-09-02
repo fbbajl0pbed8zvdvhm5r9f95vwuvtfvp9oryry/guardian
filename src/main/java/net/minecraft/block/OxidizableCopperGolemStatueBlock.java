@@ -61,7 +61,7 @@ public class OxidizableCopperGolemStatueBlock extends CopperGolemStatueBlock imp
 
             if (this.getDegradationLevel().equals(Oxidizable.OxidationLevel.UNAFFECTED)) {
                 CopperGolemEntity copperGolemEntity = copperGolemStatueBlockEntity.createCopperGolem(state);
-                stack.damage(1, player, hand.method_73186());
+                stack.damage(1, player, hand.getEquipmentSlot());
                 if (copperGolemEntity != null) {
                     world.spawnEntity(copperGolemEntity);
                     world.removeBlock(pos, false);

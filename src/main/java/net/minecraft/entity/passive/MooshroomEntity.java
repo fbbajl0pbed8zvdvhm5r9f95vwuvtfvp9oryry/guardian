@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
-import net.minecraft.class_11979;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SuspiciousStewIngredient;
@@ -30,6 +29,7 @@ import net.minecraft.item.Items;
 import net.minecraft.loot.LootTables;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.particle.EffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
@@ -117,7 +117,7 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
             if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
                 this.sheared(serverWorld, SoundCategory.PLAYERS, itemStack);
                 this.emitGameEvent(GameEvent.SHEAR, player);
-                itemStack.damage(1, player, hand.method_73186());
+                itemStack.damage(1, player, hand.getEquipmentSlot());
             }
 
             return ActionResult.SUCCESS;
@@ -142,12 +142,12 @@ public class MooshroomEntity extends AbstractCowEntity implements Shearable {
                 }
             } else {
                 itemStack.decrementUnlessCreative(1, player);
-                class_11979 particleEffect = class_11979.method_74419(ParticleTypes.EFFECT, -1, 1.0F);
+                EffectParticleEffect effectParticleEffect = EffectParticleEffect.of(ParticleTypes.EFFECT, -1, 1.0F);
 
                 for (int j = 0; j < 4; j++) {
                     this.getEntityWorld()
                         .addParticleClient(
-                            particleEffect,
+                            effectParticleEffect,
                             this.getX() + this.random.nextDouble() / 2.0,
                             this.getBodyY(0.5),
                             this.getZ() + this.random.nextDouble() / 2.0,

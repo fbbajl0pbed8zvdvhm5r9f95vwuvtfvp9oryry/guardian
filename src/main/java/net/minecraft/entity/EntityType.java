@@ -10,8 +10,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.class_11890;
-import net.minecraft.class_11891;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -27,6 +25,7 @@ import net.minecraft.entity.decoration.GlowItemFrameEntity;
 import net.minecraft.entity.decoration.InteractionEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeashKnotEntity;
+import net.minecraft.entity.decoration.MannequinEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.mob.BlazeEntity;
 import net.minecraft.entity.mob.BoggedEntity;
@@ -788,12 +787,12 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .eyeHeight(0.5625F)
             .maxTrackingRange(10)
     );
-    public static final EntityType<class_11891> MANNEQUIN = register(
+    public static final EntityType<MannequinEntity> MANNEQUIN = register(
         "mannequin",
-        EntityType.Builder.<class_11891>create(class_11891::new, SpawnGroup.MISC)
+        EntityType.Builder.<MannequinEntity>create(MannequinEntity::new, SpawnGroup.MISC)
             .dimensions(0.6F, 1.8F)
             .eyeHeight(1.62F)
-            .vehicleAttachment(class_11890.field_62512)
+            .vehicleAttachment(PlayerLikeEntity.VEHICLE_ATTACHMENT)
             .maxTrackingRange(32)
             .trackingTickInterval(2)
     );
@@ -1318,7 +1317,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .disableSummon()
             .dimensions(0.6F, 1.8F)
             .eyeHeight(1.62F)
-            .vehicleAttachment(class_11890.field_62512)
+            .vehicleAttachment(PlayerLikeEntity.VEHICLE_ATTACHMENT)
             .maxTrackingRange(32)
             .trackingTickInterval(2)
     );
@@ -1499,14 +1498,14 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return 1.0 + VoxelShapes.calculateMaxOffset(Direction.Axis.Y, boundingBox, iterable, invertY ? -2.0 : -1.0);
     }
 
-    public static void loadFromEntityNbt(World world, @Nullable LivingEntity spawner, @Nullable Entity entity, TypedEntityData<EntityType<?>> typedEntityData) {
+    public static void loadFromEntityNbt(World world, @Nullable LivingEntity spawner, @Nullable Entity entity, TypedEntityData<EntityType<?>> data) {
         MinecraftServer minecraftServer = world.getServer();
         if (minecraftServer != null && entity != null) {
-            if (entity.getType() == typedEntityData.getType()) {
+            if (entity.getType() == data.getType()) {
                 if (world.isClient()
                     || !entity.getType().canPotentiallyExecuteCommands()
                     || spawner instanceof PlayerEntity playerEntity && minecraftServer.getPlayerManager().isOperator(playerEntity.getPlayerConfigEntry())) {
-                    typedEntityData.applyToEntity(entity);
+                    data.applyToEntity(entity);
                 }
             }
         }
@@ -1584,8 +1583,8 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         );
     }
 
-    public static Optional<Entity> method_72384(EntityType<?> entityType, ReadView readView, World world, SpawnReason spawnReason) {
-        Optional<Entity> optional = Optional.ofNullable(entityType.create(world, spawnReason));
+    public static Optional<Entity> getEntityFromData(EntityType<?> type, ReadView readView, World world, SpawnReason spawnReason) {
+        Optional<Entity> optional = Optional.ofNullable(type.create(world, spawnReason));
         optional.ifPresent(entity -> entity.readData(readView));
         return optional;
     }
@@ -1630,11 +1629,11 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     }
 
     @Nullable
-    public static Entity method_72386(
-        EntityType<?> entityType, NbtCompound nbtCompound, World world, SpawnReason spawnReason, Function<Entity, Entity> function
+    public static Entity loadEntityWithPassengers(
+        EntityType<?> type, NbtCompound data, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor
     ) {
         try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
-            return method_72385(entityType, NbtReadView.create(logging, world.getRegistryManager(), nbtCompound), world, spawnReason, function);
+            return loadEntityWithPassengers(type, NbtReadView.create(logging, world.getRegistryManager(), data), world, reason, entityProcessor);
         }
     }
 
@@ -1642,21 +1641,21 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     public static Entity loadEntityWithPassengers(ReadView view, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
         return loadEntityFromData(view, world, reason)
             .map(entityProcessor)
-            .map(entity -> method_72383(entity, view, world, reason, entityProcessor))
+            .map(entity -> loadEntityPassengers(entity, view, world, reason, entityProcessor))
             .orElse(null);
     }
 
     @Nullable
-    public static Entity method_72385(EntityType<?> entityType, ReadView readView, World world, SpawnReason spawnReason, Function<Entity, Entity> function) {
-        return method_72389(entityType, readView, world, spawnReason)
-            .map(function)
-            .map(entity -> method_72383(entity, readView, world, spawnReason, function))
+    public static Entity loadEntityWithPassengers(EntityType<?> type, ReadView view, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
+        return loadEntityFromData(type, view, world, reason)
+            .map(entityProcessor)
+            .map(entity -> loadEntityPassengers(entity, view, world, reason, entityProcessor))
             .orElse(null);
     }
 
-    private static Entity method_72383(Entity entity, ReadView readView, World world, SpawnReason spawnReason, Function<Entity, Entity> function) {
-        for (ReadView readView2 : readView.getListReadView("Passengers")) {
-            Entity entity2 = loadEntityWithPassengers(readView2, world, spawnReason, function);
+    private static Entity loadEntityPassengers(Entity entity, ReadView view, World world, SpawnReason reason, Function<Entity, Entity> entityPostProcessor) {
+        for (ReadView readView : view.getListReadView("Passengers")) {
+            Entity entity2 = loadEntityWithPassengers(readView, world, reason, entityPostProcessor);
             if (entity2 != null) {
                 entity2.startRiding(entity, true, false);
             }
@@ -1681,9 +1680,9 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         }
     }
 
-    private static Optional<Entity> method_72389(EntityType<?> entityType, ReadView readView, World world, SpawnReason spawnReason) {
+    private static Optional<Entity> loadEntityFromData(EntityType<?> type, ReadView view, World world, SpawnReason reason) {
         try {
-            return method_72384(entityType, readView, world, spawnReason);
+            return getEntityFromData(type, view, world, reason);
         } catch (RuntimeException runtimeException) {
             LOGGER.warn("Exception loading entity: ", runtimeException);
             return Optional.empty();

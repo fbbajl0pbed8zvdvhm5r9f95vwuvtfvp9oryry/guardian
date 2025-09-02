@@ -85,7 +85,7 @@ public class DialogBodyHandlers {
                             plainMessageDialogBody.contents(),
                             dialogScreen.getTextRenderer(),
                             false,
-                            NarratedMultilineTextWidget.class_11763.NEVER,
+                            NarratedMultilineTextWidget.BackgroundRendering.NEVER,
                             4
                         )
                         .setStyleConfig(true, style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style))
@@ -115,7 +115,7 @@ public class DialogBodyHandlers {
                     plainMessageDialogBody.contents(),
                     dialogScreen.getTextRenderer(),
                     false,
-                    NarratedMultilineTextWidget.class_11763.NEVER,
+                    NarratedMultilineTextWidget.BackgroundRendering.NEVER,
                     4
                 )
                 .setStyleConfig(true, style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style))

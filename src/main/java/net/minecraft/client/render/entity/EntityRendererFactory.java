@@ -15,9 +15,9 @@ import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteHolder;
-import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.entity.Entity;
 import net.minecraft.resource.ResourceManager;
+import net.minecraft.util.Atlases;
 import net.minecraft.util.Identifier;
 
 @FunctionalInterface

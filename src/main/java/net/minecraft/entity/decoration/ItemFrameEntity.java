@@ -126,7 +126,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
         BlockState blockState = this.getEntityWorld().getBlockState(this.attachedBlockPos.offset(this.getHorizontalFacing().getOpposite()));
         return blockState.isSolid() || this.getHorizontalFacing().getAxis().isHorizontal() && AbstractRedstoneGateBlock.isRedstoneGate(blockState)
-            ? this.method_74095(true)
+            ? this.hasNoIntersectingDecoration(true)
             : false;
     }
 

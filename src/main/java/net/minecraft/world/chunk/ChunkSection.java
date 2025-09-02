@@ -1,7 +1,6 @@
 package net.minecraft.world.chunk;
 
 import java.util.function.Predicate;
-import net.minecraft.class_11897;
 import net.minecraft.block.BlockState;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.network.PacketByteBuf;
@@ -35,9 +34,9 @@ public class ChunkSection {
         this.calculateCounts();
     }
 
-    public ChunkSection(class_11897 record) {
-        this.blockStateContainer = record.method_74158();
-        this.biomeContainer = record.method_74160();
+    public ChunkSection(PalettesFactory palettesFactory) {
+        this.blockStateContainer = palettesFactory.getBlockStateContainer();
+        this.biomeContainer = palettesFactory.getBiomeContainer();
     }
 
     public BlockState getBlockState(int x, int y, int z) {

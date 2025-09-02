@@ -104,8 +104,8 @@ public class EntitySelectorOptions {
                 reader -> {
                     int i = reader.getReader().getCursor();
                     NumberRange.DoubleRange doubleRange = NumberRange.DoubleRange.parse(reader.getReader());
-                    if ((!doubleRange.method_74106().isPresent() || !((Double)doubleRange.method_74106().get() < 0.0))
-                        && (!doubleRange.method_74107().isPresent() || !((Double)doubleRange.method_74107().get() < 0.0))) {
+                    if ((!doubleRange.getMin().isPresent() || !((Double)doubleRange.getMin().get() < 0.0))
+                        && (!doubleRange.getMax().isPresent() || !((Double)doubleRange.getMax().get() < 0.0))) {
                         reader.setDistance(doubleRange);
                         reader.setLocalWorldOnly();
                     } else {
@@ -121,8 +121,8 @@ public class EntitySelectorOptions {
                 reader -> {
                     int i = reader.getReader().getCursor();
                     NumberRange.IntRange intRange = NumberRange.IntRange.parse(reader.getReader());
-                    if ((!intRange.method_74106().isPresent() || (Integer)intRange.method_74106().get() >= 0)
-                        && (!intRange.method_74107().isPresent() || (Integer)intRange.method_74107().get() >= 0)) {
+                    if ((!intRange.getMin().isPresent() || (Integer)intRange.getMin().get() >= 0)
+                        && (!intRange.getMax().isPresent() || (Integer)intRange.getMax().get() >= 0)) {
                         reader.setLevelRange(intRange);
                         reader.setIncludesNonPlayers(false);
                     } else {
@@ -159,13 +159,13 @@ public class EntitySelectorOptions {
             }, reader -> reader.getDz() == null, Text.translatable("argument.entity.options.dz.description"));
             putOption(
                 "x_rotation",
-                reader -> reader.setPitchRange(NumberRange.class_11894.method_74129(reader.getReader())),
+                reader -> reader.setPitchRange(NumberRange.AngleRange.parse(reader.getReader())),
                 reader -> reader.getPitchRange() == null,
                 Text.translatable("argument.entity.options.x_rotation.description")
             );
             putOption(
                 "y_rotation",
-                reader -> reader.setYawRange(NumberRange.class_11894.method_74129(reader.getReader())),
+                reader -> reader.setYawRange(NumberRange.AngleRange.parse(reader.getReader())),
                 reader -> reader.getYawRange() == null,
                 Text.translatable("argument.entity.options.y_rotation.description")
             );

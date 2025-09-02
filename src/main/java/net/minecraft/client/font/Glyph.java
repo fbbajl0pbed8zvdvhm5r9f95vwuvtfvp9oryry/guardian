@@ -7,13 +7,13 @@ import net.fabricmc.api.Environment;
 public interface Glyph {
     GlyphMetrics getMetrics();
 
-    net.minecraft.client.info.BakedGlyph bake(Glyph.AbstractGlyphBaker abstractGlyphBaker);
+    BakedGlyph bake(Glyph.AbstractGlyphBaker baker);
 
     @Environment(EnvType.CLIENT)
     interface AbstractGlyphBaker {
-        net.minecraft.client.info.BakedGlyph bake(GlyphMetrics metrics, UploadableGlyph renderable);
+        BakedGlyph bake(GlyphMetrics metrics, UploadableGlyph renderable);
 
-        net.minecraft.client.info.BakedGlyph getBlankGlyph();
+        BakedGlyph getBlankGlyph();
     }
 }
 

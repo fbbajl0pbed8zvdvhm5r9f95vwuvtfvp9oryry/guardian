@@ -24,8 +24,8 @@ public class EmotionParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -45,7 +45,7 @@ public class EmotionParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             EmotionParticle emotionParticle = new EmotionParticle(clientWorld, d, e + 0.5, f, this.spriteProvider.getSprite(random));
-            emotionParticle.method_74305(1.0F, 1.0F, 1.0F);
+            emotionParticle.setColor(1.0F, 1.0F, 1.0F);
             return emotionParticle;
         }
     }

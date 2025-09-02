@@ -18,7 +18,7 @@ public record KeybindDownProperty(KeyBinding keybind) implements BooleanProperty
     private static final Codec<KeyBinding> KEY_BINDING_CODEC = Codec.STRING.comapFlatMap(id -> {
         KeyBinding keyBinding = KeyBinding.byId(id);
         return keyBinding != null ? DataResult.success(keyBinding) : DataResult.error(() -> "Invalid keybind: " + id);
-    }, KeyBinding::getTranslationKey);
+    }, KeyBinding::getId);
     public static final MapCodec<KeybindDownProperty> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(KEY_BINDING_CODEC.fieldOf("keybind").forGetter(KeybindDownProperty::keybind)).apply(instance, KeybindDownProperty::new)
     );

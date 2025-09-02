@@ -29,8 +29,8 @@ public class FireflyParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
@@ -44,7 +44,7 @@ public class FireflyParticle extends BillboardParticle {
         if (!this.world.getBlockState(BlockPos.ofFloored(this.x, this.y, this.z)).isAir()) {
             this.markDead();
         } else {
-            this.method_74308(method_67878(this.method_67879(this.age), 0.3F, 0.5F));
+            this.setAlpha(method_67878(this.method_67879(this.age), 0.3F, 0.5F));
             if (Math.random() > 0.95 || this.age == 1) {
                 this.setVelocity(-0.05F + 0.1F * Math.random(), -0.05F + 0.1F * Math.random(), -0.05F + 0.1F * Math.random());
             }
@@ -86,7 +86,7 @@ public class FireflyParticle extends BillboardParticle {
             );
             fireflyParticle.setMaxAge(random.nextBetween(200, 300));
             fireflyParticle.scale(1.5F);
-            fireflyParticle.method_74308(0.0F);
+            fireflyParticle.setAlpha(0.0F);
             return fireflyParticle;
         }
     }

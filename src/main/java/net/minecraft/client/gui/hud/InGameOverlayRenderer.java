@@ -34,7 +34,7 @@ import org.joml.Matrix4f;
 public class InGameOverlayRenderer {
     private static final Identifier UNDERWATER_TEXTURE = Identifier.ofVanilla("textures/misc/underwater.png");
     private final MinecraftClient client;
-    private final SpriteHolder field_61744;
+    private final SpriteHolder spriteHolder;
     private final VertexConsumerProvider vertexConsumers;
     public static final int field_59969 = 40;
     @Nullable
@@ -43,10 +43,10 @@ public class InGameOverlayRenderer {
     private float floatingItemOffsetX;
     private float floatingItemOffsetY;
 
-    public InGameOverlayRenderer(MinecraftClient client, SpriteHolder spriteHolder, VertexConsumerProvider vertexConsumerProvider) {
+    public InGameOverlayRenderer(MinecraftClient client, SpriteHolder spriteHolder, VertexConsumerProvider vertexConsumers) {
         this.client = client;
-        this.field_61744 = spriteHolder;
-        this.vertexConsumers = vertexConsumerProvider;
+        this.spriteHolder = spriteHolder;
+        this.vertexConsumers = vertexConsumers;
     }
 
     public void tickFloatingItemTimer() {
@@ -58,7 +58,7 @@ public class InGameOverlayRenderer {
         }
     }
 
-    public void renderOverlays(boolean sleeping, float tickProgress, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void renderOverlays(boolean sleeping, float tickProgress, OrderedRenderCommandQueue queue) {
         MatrixStack matrixStack = new MatrixStack();
         PlayerEntity playerEntity = this.client.player;
         if (this.client.options.getPerspective().isFirstPerson() && !sleeping) {
@@ -75,18 +75,18 @@ public class InGameOverlayRenderer {
                 }
 
                 if (this.client.player.isOnFire()) {
-                    Sprite sprite = this.field_61744.getSprite(ModelBaker.FIRE_1);
+                    Sprite sprite = this.spriteHolder.getSprite(ModelBaker.FIRE_1);
                     renderFireOverlay(matrixStack, this.vertexConsumers, sprite);
                 }
             }
         }
 
         if (!this.client.options.hudHidden) {
-            this.renderFloatingItem(matrixStack, tickProgress, orderedRenderCommandQueue);
+            this.renderFloatingItem(matrixStack, tickProgress, queue);
         }
     }
 
-    private void renderFloatingItem(MatrixStack matrices, float tickProgress, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    private void renderFloatingItem(MatrixStack matrices, float tickProgress, OrderedRenderCommandQueue queue) {
         if (this.floatingItem != null && this.floatingItemTimer > 0) {
             int i = 40 - this.floatingItemTimer;
             float f = (i + tickProgress) / 40.0F;
@@ -107,7 +107,7 @@ public class InGameOverlayRenderer {
             this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
             ItemRenderState itemRenderState = new ItemRenderState();
             this.client.getItemModelManager().clearAndUpdate(itemRenderState, this.floatingItem, ItemDisplayContext.FIXED, this.client.world, null, 0);
-            itemRenderState.render(matrices, orderedRenderCommandQueue, 15728880, OverlayTexture.DEFAULT_UV, 0);
+            itemRenderState.render(matrices, queue, 15728880, OverlayTexture.DEFAULT_UV, 0);
             matrices.pop();
         }
     }

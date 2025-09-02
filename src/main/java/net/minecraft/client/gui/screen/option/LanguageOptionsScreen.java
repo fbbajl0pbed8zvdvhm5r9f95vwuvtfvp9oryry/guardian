@@ -2,9 +2,8 @@ package net.minecraft.client.gui.screen.option;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -12,6 +11,7 @@ import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.TextWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.language.LanguageManager;
@@ -125,24 +125,24 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
             }
 
             @Override
-            public boolean keyPressed(class_11908 record) {
-                if (record.method_74229()) {
+            public boolean keyPressed(KeyInput input) {
+                if (input.isEnterOrSpace()) {
                     this.onPressed();
                     LanguageOptionsScreen.this.onDone();
                     return true;
                 } else {
-                    return super.keyPressed(record);
+                    return super.keyPressed(input);
                 }
             }
 
             @Override
-            public boolean mouseClicked(class_11909 record, boolean bl) {
+            public boolean mouseClicked(Click click, boolean doubled) {
                 this.onPressed();
-                if (bl) {
+                if (doubled) {
                     LanguageOptionsScreen.this.onDone();
                 }
 
-                return super.mouseClicked(record, bl);
+                return super.mouseClicked(click, doubled);
             }
 
             private void onPressed() {

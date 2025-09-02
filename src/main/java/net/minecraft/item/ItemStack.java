@@ -649,7 +649,7 @@ public final class ItemStack implements ComponentHolder {
     }
 
     public void damage(int amount, LivingEntity entity, Hand hand) {
-        this.damage(amount, entity, hand.method_73186());
+        this.damage(amount, entity, hand.getEquipmentSlot());
     }
 
     /**

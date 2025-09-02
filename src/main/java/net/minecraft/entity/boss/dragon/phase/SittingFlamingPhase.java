@@ -1,11 +1,11 @@
 package net.minecraft.entity.boss.dragon.phase;
 
 import javax.annotation.Nullable;
-import net.minecraft.class_11978;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.particle.DragonBreathParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -44,7 +44,13 @@ public class SittingFlamingPhase extends AbstractSittingPhase {
                     this.dragon
                         .getEntityWorld()
                         .addParticleClient(
-                            class_11978.method_74410(ParticleTypes.DRAGON_BREATH, 1.0F), g, h, j, -vec3d.x * 0.08F * k, -vec3d.y * 0.6F, -vec3d.z * 0.08F * k
+                            DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0F),
+                            g,
+                            h,
+                            j,
+                            -vec3d.x * 0.08F * k,
+                            -vec3d.y * 0.6F,
+                            -vec3d.z * 0.08F * k
                         );
                 }
 
@@ -85,7 +91,7 @@ public class SittingFlamingPhase extends AbstractSittingPhase {
             this.dragonBreathEntity.setOwner(this.dragon);
             this.dragonBreathEntity.setRadius(5.0F);
             this.dragonBreathEntity.setDuration(200);
-            this.dragonBreathEntity.setParticleType(class_11978.method_74410(ParticleTypes.DRAGON_BREATH, 1.0F));
+            this.dragonBreathEntity.setParticleType(DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0F));
             this.dragonBreathEntity.setPotionDurationScale(0.25F);
             this.dragonBreathEntity.addEffect(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE));
             world.spawnEntity(this.dragonBreathEntity);

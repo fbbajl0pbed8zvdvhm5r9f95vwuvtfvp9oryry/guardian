@@ -303,7 +303,7 @@ public class ArmadilloEntity extends AnimalEntity {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (itemStack.isOf(Items.BRUSH) && this.brushScute(player, itemStack)) {
-            itemStack.damage(16, player, hand.method_73186());
+            itemStack.damage(16, player, hand.getEquipmentSlot());
             return ActionResult.SUCCESS;
         } else {
             return this.isNotIdle() ? ActionResult.FAIL : super.interactMob(player, hand);

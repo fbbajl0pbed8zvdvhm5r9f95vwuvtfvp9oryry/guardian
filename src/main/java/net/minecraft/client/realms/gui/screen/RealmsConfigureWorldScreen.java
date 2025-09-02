@@ -8,7 +8,6 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenRect;
@@ -23,6 +22,7 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.TabNavigationWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsError;
 import net.minecraft.client.realms.ServiceQuality;
@@ -178,8 +178,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        return this.tabNavigation.keyPressed(record) ? true : super.keyPressed(record);
+    public boolean keyPressed(KeyInput input) {
+        return this.tabNavigation.keyPressed(input) ? true : super.keyPressed(input);
     }
 
     @Override

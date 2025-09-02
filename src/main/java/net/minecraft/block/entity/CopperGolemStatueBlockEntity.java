@@ -49,10 +49,10 @@ public class CopperGolemStatueBlockEntity extends BlockEntity {
         return BlockEntityUpdateS2CPacket.create(this);
     }
 
-    public ItemStack method_74146(ItemStack itemStack, CopperGolemStatueBlock.Pose pose) {
-        itemStack.applyComponentsFrom(this.createComponentMap());
-        itemStack.set(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT.with(CopperGolemStatueBlock.POSE, pose));
-        return itemStack;
+    public ItemStack withComponents(ItemStack stack, CopperGolemStatueBlock.Pose pose) {
+        stack.applyComponentsFrom(this.createComponentMap());
+        stack.set(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT.with(CopperGolemStatueBlock.POSE, pose));
+        return stack;
     }
 }
 

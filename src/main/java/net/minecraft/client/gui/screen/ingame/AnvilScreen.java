@@ -2,11 +2,11 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -69,12 +69,12 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (record.method_74231()) {
+    public boolean keyPressed(KeyInput input) {
+        if (input.isEscape()) {
             this.client.player.closeHandledScreen();
             return true;
         } else {
-            return !this.nameField.keyPressed(record) && !this.nameField.isActive() ? super.keyPressed(record) : true;
+            return !this.nameField.keyPressed(input) && !this.nameField.isActive() ? super.keyPressed(input) : true;
         }
     }
 

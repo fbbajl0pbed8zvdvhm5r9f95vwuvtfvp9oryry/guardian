@@ -4,12 +4,12 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.c2s.play.BookUpdateC2SPacket;
 import net.minecraft.screen.ScreenTexts;
@@ -80,13 +80,13 @@ public class BookSigningScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (this.bookTitleTextField.isFocused() && !this.bookTitleTextField.getText().isEmpty() && record.method_74230()) {
+    public boolean keyPressed(KeyInput input) {
+        if (this.bookTitleTextField.isFocused() && !this.bookTitleTextField.getText().isEmpty() && input.isEnter()) {
             this.onFinalize();
             this.client.setScreen(null);
             return true;
         } else {
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
     }
 

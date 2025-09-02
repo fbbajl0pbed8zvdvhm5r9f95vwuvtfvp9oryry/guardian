@@ -13,7 +13,7 @@ public enum PlayerModelPart implements StringIdentifiable {
     RIGHT_PANTS_LEG(5, "right_pants_leg"),
     HAT(6, "hat");
 
-    public static final Codec<PlayerModelPart> field_62532 = StringIdentifiable.createCodec(PlayerModelPart::values);
+    public static final Codec<PlayerModelPart> CODEC = StringIdentifiable.createCodec(PlayerModelPart::values);
     private final int id;
     private final int bitFlag;
     private final String name;

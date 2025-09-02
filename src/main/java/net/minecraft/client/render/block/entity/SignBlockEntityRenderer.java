@@ -86,28 +86,17 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
 
     public static void renderAsItem(
         SpriteHolder spriteHolder,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
         int light,
         int overlay,
-        Model.SinglePartModel singlePartModel,
-        SpriteIdentifier spriteIdentifier
+        Model.SinglePartModel model,
+        SpriteIdentifier texture
     ) {
-        matrixStack.push();
-        setTransformsForItem(matrixStack);
-        orderedRenderCommandQueue.submitModel(
-            singlePartModel,
-            Unit.INSTANCE,
-            matrixStack,
-            spriteIdentifier.getRenderLayer(singlePartModel::getLayer),
-            light,
-            overlay,
-            -1,
-            spriteHolder.getSprite(spriteIdentifier),
-            0,
-            null
-        );
-        matrixStack.pop();
+        matrices.push();
+        setTransformsForItem(matrices);
+        queue.submitModel(model, Unit.INSTANCE, matrices, texture.getRenderLayer(model::getLayer), light, overlay, -1, spriteHolder.getSprite(texture), 0, null);
+        matrices.pop();
     }
 
     public static void setTransformsForItem(MatrixStack matrices) {

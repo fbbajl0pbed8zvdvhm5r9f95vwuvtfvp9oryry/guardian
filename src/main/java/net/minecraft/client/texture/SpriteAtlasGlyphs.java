@@ -7,13 +7,13 @@ import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11878;
+import net.minecraft.client.font.BakedGlyph;
 import net.minecraft.client.font.GlyphMetrics;
 import net.minecraft.client.font.GlyphProvider;
+import net.minecraft.client.font.SpriteGlyph;
 import net.minecraft.client.font.TextDrawable;
 import net.minecraft.client.font.TextRenderLayerSet;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.info.BakedGlyph;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.text.Style;
@@ -50,7 +50,7 @@ public class SpriteAtlasGlyphs {
         return new FixedGlyphProvider(
             new BakedGlyph() {
                 @Override
-                public GlyphMetrics glyph() {
+                public GlyphMetrics getMetrics() {
                     return SpriteAtlasGlyphs.EMPTY_SPRITE_METRICS;
                 }
 
@@ -73,17 +73,17 @@ public class SpriteAtlasGlyphs {
 
     @Environment(EnvType.CLIENT)
     record Glyph(TextRenderLayerSet renderTypes, GpuTextureView textureView, Sprite sprite, float x, float y, int color, int shadowColor, float shadowOffset)
-        implements class_11878 {
+        implements SpriteGlyph {
         @Override
-        public void draw(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, float f, float g, float h, int j) {
-            float k = f + this.getEffectiveMinX();
-            float l = f + this.getEffectiveMaxX();
-            float m = g + this.getEffectiveMinY();
-            float n = g + this.getEffectiveMaxY();
-            vertexConsumer.vertex(matrix4f, k, m, h).texture(this.sprite.getMinU(), this.sprite.getMinV()).color(j).light(i);
-            vertexConsumer.vertex(matrix4f, k, n, h).texture(this.sprite.getMinU(), this.sprite.getMaxV()).color(j).light(i);
-            vertexConsumer.vertex(matrix4f, l, n, h).texture(this.sprite.getMaxU(), this.sprite.getMaxV()).color(j).light(i);
-            vertexConsumer.vertex(matrix4f, l, m, h).texture(this.sprite.getMaxU(), this.sprite.getMinV()).color(j).light(i);
+        public void draw(Matrix4f matrix, VertexConsumer vertexConsumer, int light, float x, float y, float z, int color) {
+            float f = x + this.getEffectiveMinX();
+            float g = x + this.getEffectiveMaxX();
+            float h = y + this.getEffectiveMinY();
+            float i = y + this.getEffectiveMaxY();
+            vertexConsumer.vertex(matrix, f, h, z).texture(this.sprite.getMinU(), this.sprite.getMinV()).color(color).light(light);
+            vertexConsumer.vertex(matrix, f, i, z).texture(this.sprite.getMinU(), this.sprite.getMaxV()).color(color).light(light);
+            vertexConsumer.vertex(matrix, g, i, z).texture(this.sprite.getMaxU(), this.sprite.getMaxV()).color(color).light(light);
+            vertexConsumer.vertex(matrix, g, h, z).texture(this.sprite.getMaxU(), this.sprite.getMinV()).color(color).light(light);
         }
 
         @Override

@@ -15,31 +15,31 @@ public class BiMapPalette<T> implements Palette<T> {
     private final Int2ObjectBiMap<T> map;
     private final int indexBits;
 
-    public BiMapPalette(int i, List<T> list) {
-        this(i);
-        list.forEach(this.map::add);
+    public BiMapPalette(int indexBits, List<T> values) {
+        this(indexBits);
+        values.forEach(this.map::add);
     }
 
-    public BiMapPalette(int i) {
-        this(i, Int2ObjectBiMap.create(1 << i));
+    public BiMapPalette(int indexBits) {
+        this(indexBits, Int2ObjectBiMap.create(1 << indexBits));
     }
 
-    private BiMapPalette(int i, Int2ObjectBiMap<T> int2ObjectBiMap) {
-        this.indexBits = i;
-        this.map = int2ObjectBiMap;
+    private BiMapPalette(int indexBits, Int2ObjectBiMap<T> map) {
+        this.indexBits = indexBits;
+        this.map = map;
     }
 
-    public static <A> Palette<A> create(int bits, List<A> list) {
-        return new BiMapPalette<>(bits, list);
+    public static <A> Palette<A> create(int bits, List<A> values) {
+        return new BiMapPalette<>(bits, values);
     }
 
     @Override
-    public int index(T object, PaletteResizeListener<T> paletteResizeListener) {
+    public int index(T object, PaletteResizeListener<T> listener) {
         int i = this.map.getRawId(object);
         if (i == -1) {
             i = this.map.add(object);
             if (i >= 1 << this.indexBits) {
-                i = paletteResizeListener.onResize(this.indexBits + 1, object);
+                i = listener.onResize(this.indexBits + 1, object);
             }
         }
 
@@ -68,31 +68,31 @@ public class BiMapPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void readPacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
+    public void readPacket(PacketByteBuf buf, IndexedIterable<T> idList) {
         this.map.clear();
         int i = buf.readVarInt();
 
         for (int j = 0; j < i; j++) {
-            this.map.add(indexedIterable.getOrThrow(buf.readVarInt()));
+            this.map.add(idList.getOrThrow(buf.readVarInt()));
         }
     }
 
     @Override
-    public void writePacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable) {
+    public void writePacket(PacketByteBuf buf, IndexedIterable<T> idList) {
         int i = this.getSize();
         buf.writeVarInt(i);
 
         for (int j = 0; j < i; j++) {
-            buf.writeVarInt(indexedIterable.getRawId(this.map.get(j)));
+            buf.writeVarInt(idList.getRawId(this.map.get(j)));
         }
     }
 
     @Override
-    public int getPacketSize(IndexedIterable<T> indexedIterable) {
+    public int getPacketSize(IndexedIterable<T> idList) {
         int i = VarInts.getSizeInBytes(this.getSize());
 
         for (int j = 0; j < this.getSize(); j++) {
-            i += VarInts.getSizeInBytes(indexedIterable.getRawId(this.map.get(j)));
+            i += VarInts.getSizeInBytes(idList.getRawId(this.map.get(j)));
         }
 
         return i;

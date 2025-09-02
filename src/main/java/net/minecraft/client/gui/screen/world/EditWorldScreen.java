@@ -7,7 +7,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -19,6 +18,7 @@ import net.minecraft.client.gui.widget.EmptyWidget;
 import net.minecraft.client.gui.widget.SimplePositioningWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.TextWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.nbt.NbtCrashException;
 import net.minecraft.nbt.NbtException;
@@ -131,13 +131,13 @@ public class EditWorldScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (this.nameFieldWidget.isFocused() && record.method_74230()) {
+    public boolean keyPressed(KeyInput input) {
+        if (this.nameFieldWidget.isFocused() && input.isEnter()) {
             this.commit(this.nameFieldWidget.getText());
             this.close();
             return true;
         } else {
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
     }
 

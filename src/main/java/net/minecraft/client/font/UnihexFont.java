@@ -452,8 +452,8 @@ public class UnihexFont implements Font {
         }
 
         @Override
-        public net.minecraft.client.info.BakedGlyph bake(Glyph.AbstractGlyphBaker abstractGlyphBaker) {
-            return abstractGlyphBaker.bake(
+        public BakedGlyph bake(Glyph.AbstractGlyphBaker baker) {
+            return baker.bake(
                 this.getMetrics(),
                 new UploadableGlyph() {
                     @Override

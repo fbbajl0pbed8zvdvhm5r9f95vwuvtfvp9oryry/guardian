@@ -45,7 +45,7 @@ public enum BuiltinEmptyGlyph implements GlyphMetrics {
     }
 
     @Nullable
-    public BakedGlyph bake(GlyphBaker glyphBaker) {
+    public BakedGlyphImpl bake(GlyphBaker glyphBaker) {
         return glyphBaker.bake(
             this,
             new UploadableGlyph() {

@@ -7,8 +7,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
@@ -119,13 +119,13 @@ public class RecipeAlternativesWidget implements Drawable, Element {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        if (record.method_74245() != 0) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (click.button() != 0) {
             return false;
         }
 
         for (RecipeAlternativesWidget.AlternativeButtonWidget alternativeButtonWidget : this.alternativeButtons) {
-            if (alternativeButtonWidget.mouseClicked(record, bl)) {
+            if (alternativeButtonWidget.mouseClicked(click, doubled)) {
                 this.lastClickedRecipe = alternativeButtonWidget.recipeId;
                 return true;
             }

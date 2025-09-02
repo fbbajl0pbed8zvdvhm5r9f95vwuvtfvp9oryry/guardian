@@ -12,16 +12,16 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.world.GeneratorOptionsHolder;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -294,12 +294,12 @@ public class PresetsScreen extends Screen {
         }
 
         @Override
-        public boolean keyPressed(class_11908 record) {
-            if (super.keyPressed(record)) {
+        public boolean keyPressed(KeyInput input) {
+            if (super.keyPressed(input)) {
                 return true;
             }
 
-            if (record.method_74229() && this.getSelectedOrNull() != null) {
+            if (input.isEnterOrSpace() && this.getSelectedOrNull() != null) {
                 this.getSelectedOrNull().setPreset();
             }
 
@@ -326,9 +326,9 @@ public class PresetsScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(class_11909 record, boolean bl) {
+            public boolean mouseClicked(Click click, boolean doubled) {
                 this.setPreset();
-                return super.mouseClicked(record, bl);
+                return super.mouseClicked(click, doubled);
             }
 
             void setPreset() {

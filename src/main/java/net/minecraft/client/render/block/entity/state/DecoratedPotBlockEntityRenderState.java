@@ -1,0 +1,19 @@
+package net.minecraft.client.render.block.entity.state;
+
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.DecoratedPotBlockEntity;
+import net.minecraft.block.entity.Sherds;
+import net.minecraft.util.math.Direction;
+
+@Environment(EnvType.CLIENT)
+public class DecoratedPotBlockEntityRenderState extends BlockEntityRenderState {
+    public float field_62713;
+    @Nullable
+    public DecoratedPotBlockEntity.WobbleType wobbleType;
+    public float wobbleAnimationProgress;
+    public Sherds sherds = Sherds.DEFAULT;
+    public Direction facing = Direction.NORTH;
+}
+

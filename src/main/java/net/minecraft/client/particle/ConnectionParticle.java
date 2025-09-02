@@ -2,7 +2,6 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11944;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
@@ -36,7 +35,7 @@ public class ConnectionParticle extends BillboardParticle {
         super(world, x, y, z, sprite);
         this.fullBrightness = fullBrightness;
         this.dynamicAlpha = dynamicAlpha;
-        this.method_74308(dynamicAlpha.startAlpha());
+        this.setAlpha(dynamicAlpha.startAlpha());
         this.velocityX = velocityX;
         this.velocityY = velocityY;
         this.velocityZ = velocityZ;
@@ -51,16 +50,16 @@ public class ConnectionParticle extends BillboardParticle {
         this.z = this.lastZ;
         this.scale = 0.1F * (this.random.nextFloat() * 0.5F + 0.2F);
         float f = this.random.nextFloat() * 0.6F + 0.4F;
-        this.field_62633 = 0.9F * f;
-        this.field_62634 = 0.9F * f;
-        this.field_62635 = f;
+        this.red = 0.9F * f;
+        this.green = 0.9F * f;
+        this.blue = f;
         this.collidesWithWorld = false;
         this.maxAge = (int)(Math.random() * 10.0) + 30;
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return this.dynamicAlpha.isOpaque() ? BillboardParticle.class_11941.OPAQUE : BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return this.dynamicAlpha.isOpaque() ? BillboardParticle.RenderType.OPAQUE : BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
@@ -109,9 +108,9 @@ public class ConnectionParticle extends BillboardParticle {
     }
 
     @Override
-    public void render(class_11944 lvt1, Camera camera, float f) {
-        this.method_74308(this.dynamicAlpha.getAlpha(this.age, this.maxAge, f));
-        super.render(lvt1, camera, f);
+    public void render(BillboardParticleSubmittable submittable, Camera camera, float tickProgress) {
+        this.setAlpha(this.dynamicAlpha.getAlpha(this.age, this.maxAge, tickProgress));
+        super.render(submittable, camera, tickProgress);
     }
 
     @Environment(EnvType.CLIENT)

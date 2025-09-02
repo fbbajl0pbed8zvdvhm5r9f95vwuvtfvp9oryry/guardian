@@ -140,7 +140,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
             if (this.getEntityWorld() instanceof ServerWorld serverWorld && this.isShearable()) {
                 this.sheared(serverWorld, SoundCategory.PLAYERS, itemStack);
                 this.emitGameEvent(GameEvent.SHEAR, player);
-                itemStack.damage(1, player, hand.method_73186());
+                itemStack.damage(1, player, hand.getEquipmentSlot());
                 return ActionResult.SUCCESS_SERVER;
             } else {
                 return ActionResult.CONSUME;

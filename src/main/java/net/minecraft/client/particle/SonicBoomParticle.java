@@ -12,7 +12,7 @@ public class SonicBoomParticle extends ExplosionLargeParticle {
         super(clientWorld, d, e, f, g, spriteProvider);
         this.maxAge = 16;
         this.scale = 1.5F;
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     @Environment(EnvType.CLIENT)

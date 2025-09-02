@@ -225,9 +225,9 @@ public class TeleportCommand {
     }
 
     private static Set<PositionFlag> getFlags(PosArgument pos, @Nullable PosArgument rotation, boolean sameDimension) {
-        Set<PositionFlag> set = PositionFlag.method_73099(pos.isXRelative(), pos.isYRelative(), pos.isZRelative());
-        Set<PositionFlag> set2 = !sameDimension ? PositionFlag.method_73098(pos.isXRelative(), pos.isYRelative(), pos.isZRelative()) : Set.of();
-        Set<PositionFlag> set3 = rotation == null ? PositionFlag.ROT : PositionFlag.method_73097(rotation.isYRelative(), rotation.isXRelative());
+        Set<PositionFlag> set = PositionFlag.ofDeltaPos(pos.isXRelative(), pos.isYRelative(), pos.isZRelative());
+        Set<PositionFlag> set2 = !sameDimension ? PositionFlag.ofPos(pos.isXRelative(), pos.isYRelative(), pos.isZRelative()) : Set.of();
+        Set<PositionFlag> set3 = rotation == null ? PositionFlag.ROT : PositionFlag.ofRot(rotation.isYRelative(), rotation.isXRelative());
         return PositionFlag.combine(set, set2, set3);
     }
 

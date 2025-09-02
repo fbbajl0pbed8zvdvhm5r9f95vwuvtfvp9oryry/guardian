@@ -5,17 +5,17 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientAdvancementManager;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.network.packet.c2s.play.AdvancementTabC2SPacket;
@@ -104,30 +104,30 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        if (record.method_74245() == 0) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (click.button() == 0) {
             int i = (this.width - 252) / 2;
             int j = (this.height - 140) / 2;
 
             for (AdvancementTab advancementTab : this.tabs.values()) {
-                if (advancementTab.isClickOnTab(i, j, record.x(), record.y())) {
+                if (advancementTab.isClickOnTab(i, j, click.x(), click.y())) {
                     this.advancementHandler.selectTab(advancementTab.getRoot().getAdvancementEntry(), true);
                     break;
                 }
             }
         }
 
-        return super.mouseClicked(record, bl);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (this.client.options.advancementsKey.matchesKey(record)) {
+    public boolean keyPressed(KeyInput input) {
+        if (this.client.options.advancementsKey.matchesKey(input)) {
             this.client.setScreen(null);
             this.client.mouse.lockCursor();
             return true;
         } else {
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
     }
 
@@ -144,8 +144,8 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
-        if (record.method_74245() != 0) {
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        if (click.button() != 0) {
             this.movingTab = false;
             return false;
         }
@@ -153,7 +153,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
         if (!this.movingTab) {
             this.movingTab = true;
         } else if (this.selectedTab != null) {
-            this.selectedTab.move(d, e);
+            this.selectedTab.move(offsetX, offsetY);
         }
 
         return true;

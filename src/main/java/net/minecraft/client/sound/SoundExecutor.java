@@ -61,7 +61,7 @@ public class SoundExecutor extends ThreadExecutor<Runnable> {
         LockSupport.park("waiting for tasks");
     }
 
-    public void restart() {
+    public void stop() {
         this.stopped = true;
         this.cancelTasks();
         this.thread.interrupt();
@@ -73,7 +73,7 @@ public class SoundExecutor extends ThreadExecutor<Runnable> {
         }
     }
 
-    public void method_74408() {
+    public void restart() {
         this.stopped = false;
         this.thread = this.createThread();
     }

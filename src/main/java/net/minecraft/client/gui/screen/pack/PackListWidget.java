@@ -4,15 +4,15 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.class_521$class_11779;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.MultilineText;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.resource.ResourcePackCompatibility;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
@@ -55,8 +55,8 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        return this.getSelectedOrNull() != null ? this.getSelectedOrNull().keyPressed(record) : super.keyPressed(record);
+    public boolean keyPressed(KeyInput input) {
+        return this.getSelectedOrNull() != null ? this.getSelectedOrNull().keyPressed(input) : super.keyPressed(input);
     }
 
     public void method_73445(Stream<ResourcePackOrganizer.Pack> stream, @Nullable ResourcePackOrganizer.AbstractPack abstractPack) {
@@ -201,25 +201,25 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         }
 
         @Override
-        public boolean keyPressed(class_11908 record) {
-            if (record.method_74230()) {
+        public boolean keyPressed(KeyInput input) {
+            if (input.isEnter()) {
                 this.toggle();
                 return true;
             }
 
-            if (record.method_74239()) {
-                if (record.method_74234()) {
+            if (input.hasShift()) {
+                if (input.isUp()) {
                     this.moveTowardStart();
                     return true;
                 }
 
-                if (record.method_74235()) {
+                if (input.isDown()) {
                     this.moveTowardEnd();
                     return true;
                 }
             }
 
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
 
         public void toggle() {
@@ -257,14 +257,14 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         }
 
         @Override
-        public boolean method_72784() {
+        public boolean isClickable() {
             return PackListWidget.this.children().stream().anyMatch(entry -> entry.getName().equals(this.getName()));
         }
 
         @Override
-        public boolean mouseClicked(class_11909 record, boolean bl) {
-            double d = record.x() - this.getX();
-            double e = record.y() - this.getY();
+        public boolean mouseClicked(Click click, boolean doubled) {
+            double d = click.x() - this.getX();
+            double e = click.y() - this.getY();
             if (this.isSelectable() && d <= 32.0) {
                 this.widget.screen.clearSelection();
                 if (this.pack.canBeEnabled()) {
@@ -288,7 +288,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                 }
             }
 
-            return super.mouseClicked(record, bl);
+            return super.mouseClicked(click, doubled);
         }
     }
 

@@ -1503,7 +1503,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     @Override
     public WorldBorder getWorldBorder() {
-        return this.getPersistentStateManager().getOrCreate(WorldBorder.field_62537);
+        return this.getPersistentStateManager().getOrCreate(WorldBorder.TYPE);
     }
 
     public ServerRecipeManager getRecipeManager() {

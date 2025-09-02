@@ -3,7 +3,6 @@ package net.minecraft.client.render.block.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11961;
 import net.minecraft.block.entity.ConduitBlockEntity;
 import net.minecraft.client.model.Dilation;
 import net.minecraft.client.model.ModelData;
@@ -15,6 +14,7 @@ import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.block.entity.state.ConduitBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
@@ -30,7 +30,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBlockEntity, class_11961> {
+public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBlockEntity, ConduitBlockEntityRenderState> {
     public static final SpriteMapper SPRITE_MAPPER = new SpriteMapper(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, "entity/conduit");
     public static final SpriteIdentifier BASE_TEXTURE = SPRITE_MAPPER.mapVanilla("base");
     public static final SpriteIdentifier CAGE_TEXTURE = SPRITE_MAPPER.mapVanilla("cage");
@@ -38,7 +38,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
     public static final SpriteIdentifier WIND_VERTICAL_TEXTURE = SPRITE_MAPPER.mapVanilla("wind_vertical");
     public static final SpriteIdentifier OPEN_EYE_TEXTURE = SPRITE_MAPPER.mapVanilla("open_eye");
     public static final SpriteIdentifier CLOSED_EYE_TEXTURE = SPRITE_MAPPER.mapVanilla("closed_eye");
-    private final SpriteHolder field_61785;
+    private final SpriteHolder materials;
     private final ModelPart conduitEye;
     private final ModelPart conduitWind;
     private final ModelPart conduitShell;
@@ -46,7 +46,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
     private final BlockEntityRenderManager dispatcher;
 
     public ConduitBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
-        this.field_61785 = ctx.materials();
+        this.materials = ctx.spriteHolder();
         this.dispatcher = ctx.renderDispatcher();
         this.conduitEye = ctx.getLayerModelPart(EntityModelLayers.CONDUIT_EYE);
         this.conduitWind = ctx.getLayerModelPart(EntityModelLayers.CONDUIT_WIND);
@@ -82,42 +82,44 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
         return TexturedModelData.of(modelData, 32, 16);
     }
 
-    public class_11961 method_74335() {
-        return new class_11961();
+    public ConduitBlockEntityRenderState createRenderState() {
+        return new ConduitBlockEntityRenderState();
     }
 
-    public void method_74331(
+    public void updateRenderState(
         ConduitBlockEntity conduitBlockEntity,
-        class_11961 lvt2,
+        ConduitBlockEntityRenderState conduitBlockEntityRenderState,
         float f,
         Vec3d vec3d,
         @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        BlockEntityRenderer.super.method_74331(conduitBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
-        lvt2.field_62707 = conduitBlockEntity.isActive();
-        lvt2.field_62708 = conduitBlockEntity.getRotation(conduitBlockEntity.isActive() ? f : 0.0F);
-        lvt2.field_62706 = conduitBlockEntity.ticks + f;
-        lvt2.field_62709 = conduitBlockEntity.ticks / 66 % 3;
-        lvt2.field_62707 = conduitBlockEntity.isEyeOpen();
+        BlockEntityRenderer.super.updateRenderState(conduitBlockEntity, conduitBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
+        conduitBlockEntityRenderState.active = conduitBlockEntity.isActive();
+        conduitBlockEntityRenderState.rotation = conduitBlockEntity.getRotation(conduitBlockEntity.isActive() ? f : 0.0F);
+        conduitBlockEntityRenderState.ticks = conduitBlockEntity.ticks + f;
+        conduitBlockEntityRenderState.rotationPhase = conduitBlockEntity.ticks / 66 % 3;
+        conduitBlockEntityRenderState.active = conduitBlockEntity.isEyeOpen();
     }
 
-    public void render(class_11961 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        if (!lvt1.field_62707) {
+    public void render(
+        ConduitBlockEntityRenderState conduitBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+    ) {
+        if (!conduitBlockEntityRenderState.active) {
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
-            matrixStack.multiply(new Quaternionf().rotationY(lvt1.field_62708 * (float) (Math.PI / 180.0)));
+            matrixStack.multiply(new Quaternionf().rotationY(conduitBlockEntityRenderState.rotation * (float) (Math.PI / 180.0)));
             orderedRenderCommandQueue.submitModelPart(
                 this.conduitShell,
                 matrixStack,
                 BASE_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
-                lvt1.field_62676,
+                conduitBlockEntityRenderState.lightmapCoordinates,
                 OverlayTexture.DEFAULT_UV,
-                this.field_61785.getSprite(BASE_TEXTURE)
+                this.materials.getSprite(BASE_TEXTURE)
             );
             matrixStack.pop();
         } else {
-            float f = lvt1.field_62708 * (180.0F / (float)Math.PI);
-            float g = MathHelper.sin(lvt1.field_62706 * 0.1F) / 2.0F + 0.5F;
+            float f = conduitBlockEntityRenderState.rotation * (180.0F / (float)Math.PI);
+            float g = MathHelper.sin(conduitBlockEntityRenderState.ticks * 0.1F) / 2.0F + 0.5F;
             g = g * g + g;
             matrixStack.push();
             matrixStack.translate(0.5F, 0.3F + g * 0.2F, 0.5F);
@@ -127,29 +129,33 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
                 this.conduit,
                 matrixStack,
                 CAGE_TEXTURE.getRenderLayer(RenderLayer::getEntityCutoutNoCull),
-                lvt1.field_62676,
+                conduitBlockEntityRenderState.lightmapCoordinates,
                 OverlayTexture.DEFAULT_UV,
-                this.field_61785.getSprite(CAGE_TEXTURE)
+                this.materials.getSprite(CAGE_TEXTURE)
             );
             matrixStack.pop();
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
-            if (lvt1.field_62709 == 1) {
+            if (conduitBlockEntityRenderState.rotationPhase == 1) {
                 matrixStack.multiply(new Quaternionf().rotationX((float) (Math.PI / 2)));
-            } else if (lvt1.field_62709 == 2) {
+            } else if (conduitBlockEntityRenderState.rotationPhase == 2) {
                 matrixStack.multiply(new Quaternionf().rotationZ((float) (Math.PI / 2)));
             }
 
-            SpriteIdentifier spriteIdentifier = lvt1.field_62709 == 1 ? WIND_VERTICAL_TEXTURE : WIND_TEXTURE;
+            SpriteIdentifier spriteIdentifier = conduitBlockEntityRenderState.rotationPhase == 1 ? WIND_VERTICAL_TEXTURE : WIND_TEXTURE;
             RenderLayer renderLayer = spriteIdentifier.getRenderLayer(RenderLayer::getEntityCutoutNoCull);
-            Sprite sprite = this.field_61785.getSprite(spriteIdentifier);
-            orderedRenderCommandQueue.submitModelPart(this.conduitWind, matrixStack, renderLayer, lvt1.field_62676, OverlayTexture.DEFAULT_UV, sprite);
+            Sprite sprite = this.materials.getSprite(spriteIdentifier);
+            orderedRenderCommandQueue.submitModelPart(
+                this.conduitWind, matrixStack, renderLayer, conduitBlockEntityRenderState.lightmapCoordinates, OverlayTexture.DEFAULT_UV, sprite
+            );
             matrixStack.pop();
             matrixStack.push();
             matrixStack.translate(0.5F, 0.5F, 0.5F);
             matrixStack.scale(0.875F, 0.875F, 0.875F);
             matrixStack.multiply(new Quaternionf().rotationXYZ((float) Math.PI, 0.0F, (float) Math.PI));
-            orderedRenderCommandQueue.submitModelPart(this.conduitWind, matrixStack, renderLayer, lvt1.field_62676, OverlayTexture.DEFAULT_UV, sprite);
+            orderedRenderCommandQueue.submitModelPart(
+                this.conduitWind, matrixStack, renderLayer, conduitBlockEntityRenderState.lightmapCoordinates, OverlayTexture.DEFAULT_UV, sprite
+            );
             matrixStack.pop();
             Camera camera = this.dispatcher.camera;
             matrixStack.push();
@@ -159,14 +165,14 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             matrixStack.multiply(new Quaternionf().rotationYXZ(h * (float) (Math.PI / 180.0), camera.getPitch() * (float) (Math.PI / 180.0), (float) Math.PI));
             float i = 1.3333334F;
             matrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
-            SpriteIdentifier spriteIdentifier2 = lvt1.field_62710 ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
+            SpriteIdentifier spriteIdentifier2 = conduitBlockEntityRenderState.eyeOpen ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
             orderedRenderCommandQueue.submitModelPart(
                 this.conduitEye,
                 matrixStack,
                 spriteIdentifier2.getRenderLayer(RenderLayer::getEntityCutoutNoCull),
-                lvt1.field_62676,
+                conduitBlockEntityRenderState.lightmapCoordinates,
                 OverlayTexture.DEFAULT_UV,
-                this.field_61785.getSprite(spriteIdentifier2)
+                this.materials.getSprite(spriteIdentifier2)
             );
             matrixStack.pop();
         }

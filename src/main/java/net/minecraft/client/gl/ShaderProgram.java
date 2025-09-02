@@ -34,7 +34,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ShaderProgram implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static Set<String> PREDEFINED_UNIFORMS = Sets.newHashSet("Projection", "Lighting", "Fog", "Globals");
+    public static Set<String> predefinedUniforms = Sets.newHashSet("Projection", "Lighting", "Fog", "Globals");
     public static ShaderProgram INVALID = new ShaderProgram(-1, "invalid");
     private final Map<String, GlUniform> uniformsByName = new HashMap<>();
     private final int glRef;
@@ -130,7 +130,7 @@ public class ShaderProgram implements AutoCloseable {
         for (int r = 0; r < q; r++) {
             String string3 = GL31.glGetActiveUniformBlockName(this.glRef, r);
             if (!this.uniformsByName.containsKey(string3)) {
-                if (!samplers.contains(string3) && PREDEFINED_UNIFORMS.contains(string3)) {
+                if (!samplers.contains(string3) && predefinedUniforms.contains(string3)) {
                     int s = i++;
                     GL31.glUniformBlockBinding(this.glRef, r, s);
                     this.uniformsByName.put(string3, new GlUniform.UniformBuffer(s));

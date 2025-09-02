@@ -8,16 +8,16 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 
-public record PlayerRotationS2CPacket(float yRot, boolean relativeY, float xRot, boolean relativeX) implements Packet<ClientPlayPacketListener> {
+public record PlayerRotationS2CPacket(float yaw, boolean relativeYaw, float pitch, boolean relativePitch) implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<PacketByteBuf, PlayerRotationS2CPacket> CODEC = PacketCodec.tuple(
         PacketCodecs.FLOAT,
-        PlayerRotationS2CPacket::yRot,
+        PlayerRotationS2CPacket::yaw,
         PacketCodecs.BOOLEAN,
-        PlayerRotationS2CPacket::relativeY,
+        PlayerRotationS2CPacket::relativeYaw,
         PacketCodecs.FLOAT,
-        PlayerRotationS2CPacket::xRot,
+        PlayerRotationS2CPacket::pitch,
         PacketCodecs.BOOLEAN,
-        PlayerRotationS2CPacket::relativeX,
+        PlayerRotationS2CPacket::relativePitch,
         PlayerRotationS2CPacket::new
     );
 

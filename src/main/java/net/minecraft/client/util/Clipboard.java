@@ -16,8 +16,8 @@ public class Clipboard {
     public static final int GLFW_FORMAT_UNAVAILABLE = 65545;
     private final ByteBuffer clipboardBuffer = BufferUtils.createByteBuffer(8192);
 
-    public String getClipboard(Window window, GLFWErrorCallbackI gLFWErrorCallbackI) {
-        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(gLFWErrorCallbackI);
+    public String get(Window window, GLFWErrorCallbackI errorCallback) {
+        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(errorCallback);
         String string = GLFW.glfwGetClipboardString(window.getHandle());
         string = string != null ? TextVisitFactory.validateSurrogates(string) : "";
         GLFWErrorCallback gLFWErrorCallback2 = GLFW.glfwSetErrorCallback(gLFWErrorCallback);
@@ -28,24 +28,24 @@ public class Clipboard {
         return string;
     }
 
-    private static void setClipboard(Window window, ByteBuffer byteBuffer, byte[] bs) {
-        byteBuffer.clear();
-        byteBuffer.put(bs);
-        byteBuffer.put((byte)0);
-        byteBuffer.flip();
-        GLFW.glfwSetClipboardString(window.getHandle(), byteBuffer);
+    private static void set(Window window, ByteBuffer clipboardBuffer, byte[] content) {
+        clipboardBuffer.clear();
+        clipboardBuffer.put(content);
+        clipboardBuffer.put((byte)0);
+        clipboardBuffer.flip();
+        GLFW.glfwSetClipboardString(window.getHandle(), clipboardBuffer);
     }
 
-    public void setClipboard(Window window, String string) {
+    public void set(Window window, String string) {
         byte[] bs = string.getBytes(Charsets.UTF_8);
         int i = bs.length + 1;
         if (i < this.clipboardBuffer.capacity()) {
-            setClipboard(window, this.clipboardBuffer, bs);
+            set(window, this.clipboardBuffer, bs);
         } else {
             ByteBuffer byteBuffer = MemoryUtil.memAlloc(i);
 
             try {
-                setClipboard(window, byteBuffer, bs);
+                set(window, byteBuffer, bs);
             } finally {
                 MemoryUtil.memFree(byteBuffer);
             }

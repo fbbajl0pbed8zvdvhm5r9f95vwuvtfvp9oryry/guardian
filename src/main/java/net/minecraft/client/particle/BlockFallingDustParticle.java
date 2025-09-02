@@ -19,23 +19,23 @@ public class BlockFallingDustParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     BlockFallingDustParticle(ClientWorld world, double x, double y, double z, float red, float green, float blue, SpriteProvider spriteProvider) {
-        super(world, x, y, z, spriteProvider.method_74304());
+        super(world, x, y, z, spriteProvider.getFirst());
         this.spriteProvider = spriteProvider;
-        this.field_62633 = red;
-        this.field_62634 = green;
-        this.field_62635 = blue;
+        this.red = red;
+        this.green = green;
+        this.blue = blue;
         float f = 0.9F;
         this.scale *= 0.67499995F;
         int i = (int)(32.0 / (Math.random() * 0.8 + 0.2));
         this.maxAge = (int)Math.max(i * 0.9F, 1.0F);
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
         this.rotationSpeed = ((float)Math.random() - 0.5F) * 0.1F;
-        this.field_62637 = (float)Math.random() * (float) (Math.PI * 2);
+        this.zRotation = (float)Math.random() * (float) (Math.PI * 2);
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -51,11 +51,11 @@ public class BlockFallingDustParticle extends BillboardParticle {
         if (this.age++ >= this.maxAge) {
             this.markDead();
         } else {
-            this.method_74306(this.spriteProvider);
-            this.field_62638 = this.field_62637;
-            this.field_62637 = this.field_62637 + (float) Math.PI * this.rotationSpeed * 2.0F;
+            this.updateSprite(this.spriteProvider);
+            this.lastZRotation = this.zRotation;
+            this.zRotation = this.zRotation + (float) Math.PI * this.rotationSpeed * 2.0F;
             if (this.onGround) {
-                this.field_62638 = this.field_62637 = 0.0F;
+                this.lastZRotation = this.zRotation = 0.0F;
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);

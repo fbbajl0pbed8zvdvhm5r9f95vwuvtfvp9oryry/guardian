@@ -4,10 +4,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.DiffuseLighting;
@@ -150,7 +150,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
                     }
 
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, t, u, 14, 14);
-                    Sprite sprite = context.method_72741(TexturedRenderLayers.getBannerPatternTextureId(registryEntry));
+                    Sprite sprite = context.getSprite(TexturedRenderLayers.getBannerPatternTextureId(registryEntry));
                     this.drawBanner(context, t, u, sprite);
                 }
             }
@@ -175,7 +175,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         this.scrollbarClicked = false;
         if (this.canApplyDyePattern) {
             int i = this.x + 60;
@@ -183,8 +183,8 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
 
             for (int k = 0; k < 4; k++) {
                 for (int l = 0; l < 4; l++) {
-                    double d = record.x() - (i + l * 14);
-                    double e = record.y() - (j + k * 14);
+                    double d = click.x() - (i + l * 14);
+                    double e = click.y() - (j + k * 14);
                     int m = k + this.visibleTopRow;
                     int n = m * 4 + l;
                     if (d >= 0.0 && e >= 0.0 && d < 14.0 && e < 14.0 && this.handler.onButtonClick(this.client.player, n)) {
@@ -197,26 +197,26 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
 
             i = this.x + 119;
             j = this.y + 9;
-            if (record.x() >= i && record.x() < i + 12 && record.y() >= j && record.y() < j + 56) {
+            if (click.x() >= i && click.x() < i + 12 && click.y() >= j && click.y() < j + 56) {
                 this.scrollbarClicked = true;
             }
         }
 
-        return super.mouseClicked(record, bl);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
         int i = this.getRows() - 4;
         if (this.scrollbarClicked && this.canApplyDyePattern && i > 0) {
             int j = this.y + 13;
             int k = j + 56;
-            this.scrollPosition = ((float)record.y() - j - 7.5F) / (k - j - 15.0F);
+            this.scrollPosition = ((float)click.y() - j - 7.5F) / (k - j - 15.0F);
             this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
             this.visibleTopRow = Math.max((int)(this.scrollPosition * i + 0.5), 0);
             return true;
         } else {
-            return super.mouseDragged(record, d, e);
+            return super.mouseDragged(click, offsetX, offsetY);
         }
     }
 

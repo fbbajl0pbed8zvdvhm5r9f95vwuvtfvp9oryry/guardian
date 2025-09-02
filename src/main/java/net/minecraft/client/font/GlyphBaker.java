@@ -34,11 +34,11 @@ public class GlyphBaker implements AutoCloseable {
     }
 
     @Nullable
-    public BakedGlyph bake(GlyphMetrics metrics, UploadableGlyph glyph) {
+    public BakedGlyphImpl bake(GlyphMetrics metrics, UploadableGlyph glyph) {
         for (GlyphAtlasTexture glyphAtlasTexture : this.glyphAtlases) {
-            BakedGlyph bakedGlyph = glyphAtlasTexture.bake(metrics, glyph);
-            if (bakedGlyph != null) {
-                return bakedGlyph;
+            BakedGlyphImpl bakedGlyphImpl = glyphAtlasTexture.bake(metrics, glyph);
+            if (bakedGlyphImpl != null) {
+                return bakedGlyphImpl;
             }
         }
 

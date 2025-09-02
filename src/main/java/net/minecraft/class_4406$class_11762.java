@@ -28,7 +28,7 @@ class class_4406$class_11762 extends class_4406$class_11761 {
             Text.translatable("mco.configure.world.invited.number", "").formatted(Formatting.UNDERLINE),
             textRenderer,
             false,
-            NarratedMultilineTextWidget.class_11763.ON_FOCUS,
+            NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS,
             4
         );
     }

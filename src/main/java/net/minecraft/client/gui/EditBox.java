@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.input.CursorMovement;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Style;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.math.MathHelper;
@@ -288,37 +288,37 @@ public class EditBox {
     /**
      * Handles the special keys, such as copy, cut, linebreak, and cursor movements.
      */
-    public boolean handleSpecialKey(class_11908 record) {
-        this.selecting = record.method_74239();
-        if (record.method_74241()) {
+    public boolean handleSpecialKey(KeyInput keyInput) {
+        this.selecting = keyInput.hasShift();
+        if (keyInput.isSelectAll()) {
             this.cursor = this.text.length();
             this.selectionEnd = 0;
             return true;
         }
 
-        if (record.method_74242()) {
+        if (keyInput.isCopy()) {
             MinecraftClient.getInstance().keyboard.setClipboard(this.getSelectedText());
             return true;
         }
 
-        if (record.method_74243()) {
+        if (keyInput.isPaste()) {
             this.replaceSelection(MinecraftClient.getInstance().keyboard.getClipboard());
             return true;
         }
 
-        if (record.method_74244()) {
+        if (keyInput.isCut()) {
             MinecraftClient.getInstance().keyboard.setClipboard(this.getSelectedText());
             this.replaceSelection("");
             return true;
         }
 
-        switch (record.key()) {
+        switch (keyInput.key()) {
             case 257:
             case 335:
                 this.replaceSelection("\n");
                 return true;
             case 259:
-                if (record.method_74240()) {
+                if (keyInput.hasCtrl()) {
                     EditBox.Substring substring3 = this.getPreviousWordAtCursor();
                     this.delete(substring3.beginIndex - this.cursor);
                 } else {
@@ -327,7 +327,7 @@ public class EditBox {
 
                 return true;
             case 261:
-                if (record.method_74240()) {
+                if (keyInput.hasCtrl()) {
                     EditBox.Substring substring4 = this.getNextWordAtCursor();
                     this.delete(substring4.beginIndex - this.cursor);
                 } else {
@@ -336,7 +336,7 @@ public class EditBox {
 
                 return true;
             case 262:
-                if (record.method_74240()) {
+                if (keyInput.hasCtrl()) {
                     EditBox.Substring substring2 = this.getNextWordAtCursor();
                     this.moveCursor(CursorMovement.ABSOLUTE, substring2.beginIndex);
                 } else {
@@ -345,7 +345,7 @@ public class EditBox {
 
                 return true;
             case 263:
-                if (record.method_74240()) {
+                if (keyInput.hasCtrl()) {
                     EditBox.Substring substring = this.getPreviousWordAtCursor();
                     this.moveCursor(CursorMovement.ABSOLUTE, substring.beginIndex);
                 } else {
@@ -354,13 +354,13 @@ public class EditBox {
 
                 return true;
             case 264:
-                if (!record.method_74240()) {
+                if (!keyInput.hasCtrl()) {
                     this.moveCursorLine(1);
                 }
 
                 return true;
             case 265:
-                if (!record.method_74240()) {
+                if (!keyInput.hasCtrl()) {
                     this.moveCursorLine(-1);
                 }
 
@@ -372,7 +372,7 @@ public class EditBox {
                 this.moveCursor(CursorMovement.END, 0);
                 return true;
             case 268:
-                if (record.method_74240()) {
+                if (keyInput.hasCtrl()) {
                     this.moveCursor(CursorMovement.ABSOLUTE, 0);
                 } else {
                     this.moveCursor(CursorMovement.ABSOLUTE, this.getCurrentLine().beginIndex);
@@ -380,7 +380,7 @@ public class EditBox {
 
                 return true;
             case 269:
-                if (record.method_74240()) {
+                if (keyInput.hasCtrl()) {
                     this.moveCursor(CursorMovement.END, 0);
                 } else {
                     this.moveCursor(CursorMovement.ABSOLUTE, this.getCurrentLine().endIndex);

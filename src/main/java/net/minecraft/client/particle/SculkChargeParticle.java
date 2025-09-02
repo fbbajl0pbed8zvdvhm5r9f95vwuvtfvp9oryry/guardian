@@ -11,12 +11,12 @@ public class SculkChargeParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     SculkChargeParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.method_74304());
+        super(world, x, y, z, velocityX, velocityY, velocityZ, spriteProvider.getFirst());
         this.velocityMultiplier = 0.96F;
         this.spriteProvider = spriteProvider;
         this.scale(1.5F);
         this.collidesWithWorld = false;
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     @Override
@@ -25,14 +25,14 @@ public class SculkChargeParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
     }
 
     @Environment(EnvType.CLIENT)
@@ -49,10 +49,10 @@ public class SculkChargeParticle extends BillboardParticle {
             Random random
         ) {
             SculkChargeParticle sculkChargeParticle = new SculkChargeParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            sculkChargeParticle.method_74308(1.0F);
+            sculkChargeParticle.setAlpha(1.0F);
             sculkChargeParticle.setVelocity(g, h, i);
-            sculkChargeParticle.field_62638 = sculkChargeParticleEffect.roll();
-            sculkChargeParticle.field_62637 = sculkChargeParticleEffect.roll();
+            sculkChargeParticle.lastZRotation = sculkChargeParticleEffect.roll();
+            sculkChargeParticle.zRotation = sculkChargeParticleEffect.roll();
             sculkChargeParticle.setMaxAge(random.nextInt(12) + 8);
             return sculkChargeParticle;
         }

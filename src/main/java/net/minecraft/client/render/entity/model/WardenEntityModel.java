@@ -137,9 +137,9 @@ public class WardenEntityModel extends EntityModel<WardenEntityRenderState> {
     }
 
     public static TexturedModelData getPulsatingSpotsTexturedModelData() {
-        return getTexturedModelData().transform(modelDara -> {
-            modelDara.getRoot().resetChildrenExceptExact(Set.of("body", "head", "left_arm", "right_arm", "left_leg", "right_leg"));
-            return modelDara;
+        return getTexturedModelData().transform(modelData -> {
+            modelData.getRoot().resetChildrenExceptExact(Set.of("body", "head", "left_arm", "right_arm", "left_leg", "right_leg"));
+            return modelData;
         });
     }
 

@@ -31,7 +31,6 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11879;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.texture.AtlasManager;
@@ -65,13 +64,13 @@ public class FontManager implements ResourceReloader, AutoCloseable {
     private final FontManager.Fonts advanceValidatedFonts = new FontManager.Fonts(true);
     private final AtlasManager atlasManager;
     private final Map<Identifier, SpriteAtlasGlyphs> spriteGlyphs = new HashMap<>();
-    final class_11879 field_62467;
+    final PlayerHeadGlyphs playerHeadGlyphs;
 
     public FontManager(TextureManager textureManager, AtlasManager atlasManager, PlayerSkinCache playerSkinCache) {
         this.textureManager = textureManager;
         this.atlasManager = atlasManager;
         this.missingStorage = this.createFontStorage(MISSING_STORAGE_ID, List.of(createEmptyFont()), Set.of());
-        this.field_62467 = new class_11879(playerSkinCache);
+        this.playerHeadGlyphs = new PlayerHeadGlyphs(playerSkinCache);
     }
 
     private FontStorage createFontStorage(Identifier fontId, List<Font.FontFilterPair> allFonts, Set<FontFilterType> filters) {
@@ -377,7 +376,7 @@ public class FontManager implements ResourceReloader, AutoCloseable {
             return switch (source) {
                 case StyleSpriteSource.Font font -> FontManager.this.getStorageInternal(font.id()).getGlyphs(this.advanceValidating);
                 case StyleSpriteSource.Sprite sprite -> FontManager.this.getSpriteGlyphs(sprite);
-                case StyleSpriteSource.Player player -> FontManager.this.field_62467.method_74040(player);
+                case StyleSpriteSource.Player player -> FontManager.this.playerHeadGlyphs.get(player);
                 default -> FontManager.this.missingStorage.getGlyphs(this.advanceValidating);
             };
         }

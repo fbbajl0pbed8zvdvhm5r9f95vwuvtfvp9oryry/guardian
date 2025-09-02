@@ -143,7 +143,7 @@ public abstract class BufferManager {
 
     @Environment(EnvType.CLIENT)
     static class DefaultBufferManager extends BufferManager {
-        private int method_72698(int i) {
+        private int getTarget(int i) {
             if ((i & 32) != 0) {
                 return 34962;
             } else if ((i & 64) != 0) {
@@ -160,7 +160,7 @@ public abstract class BufferManager {
 
         @Override
         void setBufferData(int buffer, long size, int usage) {
-            int i = this.method_72698(usage);
+            int i = this.getTarget(usage);
             GlStateManager._glBindBuffer(i, buffer);
             GlStateManager._glBufferData(i, size, GlConst.bufferUsageToGlEnum(usage));
             GlStateManager._glBindBuffer(i, 0);
@@ -168,7 +168,7 @@ public abstract class BufferManager {
 
         @Override
         void setBufferData(int buffer, ByteBuffer data, int usage) {
-            int i = this.method_72698(usage);
+            int i = this.getTarget(usage);
             GlStateManager._glBindBuffer(i, buffer);
             GlStateManager._glBufferData(i, data, GlConst.bufferUsageToGlEnum(usage));
             GlStateManager._glBindBuffer(i, 0);
@@ -176,7 +176,7 @@ public abstract class BufferManager {
 
         @Override
         void setBufferSubData(int buffer, int offset, ByteBuffer data, int usage) {
-            int i = this.method_72698(usage);
+            int i = this.getTarget(usage);
             GlStateManager._glBindBuffer(i, buffer);
             GlStateManager._glBufferSubData(i, offset, data);
             GlStateManager._glBindBuffer(i, 0);
@@ -184,7 +184,7 @@ public abstract class BufferManager {
 
         @Override
         void setBufferStorage(int buffer, long size, int usage) {
-            int i = this.method_72698(usage);
+            int i = this.getTarget(usage);
             GlStateManager._glBindBuffer(i, buffer);
             ARBBufferStorage.glBufferStorage(i, size, GlConst.bufferUsageToGlFlag(usage));
             GlStateManager._glBindBuffer(i, 0);
@@ -192,7 +192,7 @@ public abstract class BufferManager {
 
         @Override
         void setBufferStorage(int buffer, ByteBuffer data, int usage) {
-            int i = this.method_72698(usage);
+            int i = this.getTarget(usage);
             GlStateManager._glBindBuffer(i, buffer);
             ARBBufferStorage.glBufferStorage(i, data, GlConst.bufferUsageToGlFlag(usage));
             GlStateManager._glBindBuffer(i, 0);
@@ -201,7 +201,7 @@ public abstract class BufferManager {
         @Nullable
         @Override
         ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, int usage) {
-            int i = this.method_72698(usage);
+            int i = this.getTarget(usage);
             GlStateManager._glBindBuffer(i, buffer);
             ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(i, offset, length, access);
             GlStateManager._glBindBuffer(i, 0);
@@ -210,7 +210,7 @@ public abstract class BufferManager {
 
         @Override
         void unmapBuffer(int buffer, int usage) {
-            int i = this.method_72698(usage);
+            int i = this.getTarget(usage);
             GlStateManager._glBindBuffer(i, buffer);
             GlStateManager._glUnmapBuffer(i);
             GlStateManager._glBindBuffer(i, 0);
@@ -218,7 +218,7 @@ public abstract class BufferManager {
 
         @Override
         void flushMappedBufferRange(int buffer, int offset, int length, int usage) {
-            int i = this.method_72698(usage);
+            int i = this.getTarget(usage);
             GlStateManager._glBindBuffer(i, buffer);
             GL30.glFlushMappedBufferRange(i, offset, length);
             GlStateManager._glBindBuffer(i, 0);

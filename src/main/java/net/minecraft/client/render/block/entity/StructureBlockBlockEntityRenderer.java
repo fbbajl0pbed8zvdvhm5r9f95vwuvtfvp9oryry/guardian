@@ -3,7 +3,6 @@ package net.minecraft.client.render.block.entity;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11955;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -12,6 +11,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexRendering;
+import net.minecraft.client.render.block.entity.state.StructureBlockBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
@@ -23,28 +23,33 @@ import net.minecraft.util.shape.VoxelSet;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class StructureBlockBlockEntityRenderer<T extends BlockEntity & StructureBoxRendering> implements BlockEntityRenderer<T, class_11955> {
-    public class_11955 method_74335() {
-        return new class_11955();
+public class StructureBlockBlockEntityRenderer<T extends BlockEntity & StructureBoxRendering>
+    implements BlockEntityRenderer<T, StructureBlockBlockEntityRenderState> {
+    public StructureBlockBlockEntityRenderState createRenderState() {
+        return new StructureBlockBlockEntityRenderState();
     }
 
-    public void method_74331(
-        T blockEntity, class_11955 lvt2, float f, Vec3d vec3d, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+    public void updateRenderState(
+        T blockEntity,
+        StructureBlockBlockEntityRenderState structureBlockBlockEntityRenderState,
+        float f,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        BlockEntityRenderer.super.method_74331(blockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
-        method_74357(blockEntity, lvt2);
+        BlockEntityRenderer.super.updateRenderState(blockEntity, structureBlockBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
+        updateStructureBoxRenderState(blockEntity, structureBlockBlockEntityRenderState);
     }
 
-    public static <T extends BlockEntity & StructureBoxRendering> void method_74357(T blockEntity, class_11955 lvt1) {
-        lvt1.field_62678 = MinecraftClient.getInstance().player.isCreativeLevelTwoOp() && !MinecraftClient.getInstance().player.isSpectator();
-        lvt1.field_62680 = blockEntity.getStructureBox();
-        lvt1.field_62679 = blockEntity.getRenderMode();
-        BlockPos blockPos = lvt1.field_62680.localPos();
-        Vec3i vec3i = lvt1.field_62680.size();
-        BlockPos blockPos2 = lvt1.field_62673;
+    public static <T extends BlockEntity & StructureBoxRendering> void updateStructureBoxRenderState(T blockEntity, StructureBlockBlockEntityRenderState state) {
+        state.visible = MinecraftClient.getInstance().player.isCreativeLevelTwoOp() && !MinecraftClient.getInstance().player.isSpectator();
+        state.structureBox = blockEntity.getStructureBox();
+        state.renderMode = blockEntity.getRenderMode();
+        BlockPos blockPos = state.structureBox.localPos();
+        Vec3i vec3i = state.structureBox.size();
+        BlockPos blockPos2 = state.pos;
         BlockPos blockPos3 = blockPos2.add(blockPos);
-        if (blockEntity.getWorld() != null && lvt1.field_62679 == StructureBoxRendering.RenderMode.BOX_AND_INVISIBLE_BLOCKS) {
-            lvt1.field_62681 = new class_11955.class_11956[vec3i.getX() * vec3i.getY() * vec3i.getZ()];
+        if (blockEntity.getWorld() != null && state.renderMode == StructureBoxRendering.RenderMode.BOX_AND_INVISIBLE_BLOCKS) {
+            state.invisibleBlocks = new StructureBlockBlockEntityRenderState.InvisibleRenderType[vec3i.getX() * vec3i.getY() * vec3i.getZ()];
 
             for (int i = 0; i < vec3i.getX(); i++) {
                 for (int j = 0; j < vec3i.getY(); j++) {
@@ -52,29 +57,31 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
                         int l = k * vec3i.getX() * vec3i.getY() + j * vec3i.getX() + i;
                         BlockState blockState = blockEntity.getWorld().getBlockState(blockPos3.add(i, j, k));
                         if (blockState.isAir()) {
-                            lvt1.field_62681[l] = class_11955.class_11956.AIR;
+                            state.invisibleBlocks[l] = StructureBlockBlockEntityRenderState.InvisibleRenderType.AIR;
                         } else if (blockState.isOf(Blocks.STRUCTURE_VOID)) {
-                            lvt1.field_62681[l] = class_11955.class_11956.STRUCUTRE_VOID;
+                            state.invisibleBlocks[l] = StructureBlockBlockEntityRenderState.InvisibleRenderType.STRUCUTRE_VOID;
                         } else if (blockState.isOf(Blocks.BARRIER)) {
-                            lvt1.field_62681[l] = class_11955.class_11956.BARRIER;
+                            state.invisibleBlocks[l] = StructureBlockBlockEntityRenderState.InvisibleRenderType.BARRIER;
                         } else if (blockState.isOf(Blocks.LIGHT)) {
-                            lvt1.field_62681[l] = class_11955.class_11956.LIGHT;
+                            state.invisibleBlocks[l] = StructureBlockBlockEntityRenderState.InvisibleRenderType.LIGHT;
                         }
                     }
                 }
             }
         } else {
-            lvt1.field_62681 = null;
+            state.invisibleBlocks = null;
         }
 
-        lvt1.field_62682 = null;
+        state.field_62682 = null;
     }
 
-    public void render(class_11955 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        if (lvt1.field_62678) {
-            StructureBoxRendering.RenderMode renderMode = lvt1.field_62679;
+    public void render(
+        StructureBlockBlockEntityRenderState structureBlockBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+    ) {
+        if (structureBlockBlockEntityRenderState.visible) {
+            StructureBoxRendering.RenderMode renderMode = structureBlockBlockEntityRenderState.renderMode;
             if (renderMode != StructureBoxRendering.RenderMode.NONE) {
-                StructureBoxRendering.StructureBox structureBox = lvt1.field_62680;
+                StructureBoxRendering.StructureBox structureBox = structureBlockBlockEntityRenderState.structureBox;
                 BlockPos blockPos = structureBox.localPos();
                 Vec3i vec3i = structureBox.size();
                 if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
@@ -85,8 +92,8 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
                     orderedRenderCommandQueue.submitCustom(
                         matrixStack,
                         RenderLayer.getLines(),
-                        (entry, vertexConsumer) -> VertexRendering.drawBox(
-                            entry,
+                        (matricesEntry, vertexConsumer) -> VertexRendering.drawBox(
+                            matricesEntry,
                             vertexConsumer,
                             blockPos.getX(),
                             blockPos.getY(),
@@ -103,40 +110,40 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
                             0.5F
                         )
                     );
-                    this.renderInvisibleBlocks(lvt1, blockPos, vec3i, orderedRenderCommandQueue, matrixStack);
+                    this.renderInvisibleBlocks(structureBlockBlockEntityRenderState, blockPos, vec3i, orderedRenderCommandQueue, matrixStack);
                 }
             }
         }
     }
 
     private void renderInvisibleBlocks(
-        class_11955 lvt1, BlockPos blockPos, Vec3i vec3i, OrderedRenderCommandQueue orderedRenderCommandQueue, MatrixStack matrixStack
+        StructureBlockBlockEntityRenderState state, BlockPos pos, Vec3i size, OrderedRenderCommandQueue queue, MatrixStack matrices
     ) {
-        if (lvt1.field_62681 != null) {
-            BlockPos blockPos2 = lvt1.field_62673;
-            BlockPos blockPos3 = blockPos2.add(blockPos);
-            orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayer.getLines(), (entry, vertexConsumer) -> {
-                for (int i = 0; i < vec3i.getX(); i++) {
-                    for (int j = 0; j < vec3i.getY(); j++) {
-                        for (int k = 0; k < vec3i.getZ(); k++) {
-                            int l = k * vec3i.getX() * vec3i.getY() + j * vec3i.getX() + i;
-                            class_11955.class_11956 enum_ = lvt1.field_62681[l];
-                            if (enum_ != null) {
-                                float f = enum_ == class_11955.class_11956.AIR ? 0.05F : 0.0F;
-                                double d = blockPos3.getX() + i - blockPos2.getX() + 0.45F - f;
-                                double e = blockPos3.getY() + j - blockPos2.getY() + 0.45F - f;
-                                double g = blockPos3.getZ() + k - blockPos2.getZ() + 0.45F - f;
-                                double h = blockPos3.getX() + i - blockPos2.getX() + 0.55F + f;
-                                double m = blockPos3.getY() + j - blockPos2.getY() + 0.55F + f;
-                                double n = blockPos3.getZ() + k - blockPos2.getZ() + 0.55F + f;
-                                if (enum_ == class_11955.class_11956.AIR) {
-                                    VertexRendering.drawBox(entry, vertexConsumer, d, e, g, h, m, n, 0.5F, 0.5F, 1.0F, 1.0F, 0.5F, 0.5F, 1.0F);
-                                } else if (enum_ == class_11955.class_11956.STRUCUTRE_VOID) {
-                                    VertexRendering.drawBox(entry, vertexConsumer, d, e, g, h, m, n, 1.0F, 0.75F, 0.75F, 1.0F, 1.0F, 0.75F, 0.75F);
-                                } else if (enum_ == class_11955.class_11956.BARRIER) {
-                                    VertexRendering.drawBox(entry, vertexConsumer, d, e, g, h, m, n, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
-                                } else if (enum_ == class_11955.class_11956.LIGHT) {
-                                    VertexRendering.drawBox(entry, vertexConsumer, d, e, g, h, m, n, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F);
+        if (state.invisibleBlocks != null) {
+            BlockPos blockPos = state.pos;
+            BlockPos blockPos2 = blockPos.add(pos);
+            queue.submitCustom(matrices, RenderLayer.getLines(), (matricesEntry, vertexConsumer) -> {
+                for (int i = 0; i < size.getX(); i++) {
+                    for (int j = 0; j < size.getY(); j++) {
+                        for (int k = 0; k < size.getZ(); k++) {
+                            int l = k * size.getX() * size.getY() + j * size.getX() + i;
+                            StructureBlockBlockEntityRenderState.InvisibleRenderType invisibleRenderType = state.invisibleBlocks[l];
+                            if (invisibleRenderType != null) {
+                                float f = invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.AIR ? 0.05F : 0.0F;
+                                double d = blockPos2.getX() + i - blockPos.getX() + 0.45F - f;
+                                double e = blockPos2.getY() + j - blockPos.getY() + 0.45F - f;
+                                double g = blockPos2.getZ() + k - blockPos.getZ() + 0.45F - f;
+                                double h = blockPos2.getX() + i - blockPos.getX() + 0.55F + f;
+                                double m = blockPos2.getY() + j - blockPos.getY() + 0.55F + f;
+                                double n = blockPos2.getZ() + k - blockPos.getZ() + 0.55F + f;
+                                if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.AIR) {
+                                    VertexRendering.drawBox(matricesEntry, vertexConsumer, d, e, g, h, m, n, 0.5F, 0.5F, 1.0F, 1.0F, 0.5F, 0.5F, 1.0F);
+                                } else if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.STRUCUTRE_VOID) {
+                                    VertexRendering.drawBox(matricesEntry, vertexConsumer, d, e, g, h, m, n, 1.0F, 0.75F, 0.75F, 1.0F, 1.0F, 0.75F, 0.75F);
+                                } else if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.BARRIER) {
+                                    VertexRendering.drawBox(matricesEntry, vertexConsumer, d, e, g, h, m, n, 1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.0F, 0.0F);
+                                } else if (invisibleRenderType == StructureBlockBlockEntityRenderState.InvisibleRenderType.LIGHT) {
+                                    VertexRendering.drawBox(matricesEntry, vertexConsumer, d, e, g, h, m, n, 1.0F, 1.0F, 0.0F, 1.0F, 1.0F, 1.0F, 0.0F);
                                 }
                             }
                         }
@@ -146,16 +153,16 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
         }
     }
 
-    private void renderStructureVoids(class_11955 lvt1, BlockPos pos, Vec3i size, VertexConsumer vertexConsumer, Matrix4f matrix4f) {
-        if (lvt1.field_62682 != null) {
-            BlockPos blockPos = lvt1.field_62673;
+    private void renderStructureVoids(StructureBlockBlockEntityRenderState state, BlockPos pos, Vec3i size, VertexConsumer vertexConsumer, Matrix4f matrix4f) {
+        if (state.field_62682 != null) {
+            BlockPos blockPos = state.pos;
             VoxelSet voxelSet = new BitSetVoxelSet(size.getX(), size.getY(), size.getZ());
 
             for (int i = 0; i < size.getX(); i++) {
                 for (int j = 0; j < size.getY(); j++) {
                     for (int k = 0; k < size.getZ(); k++) {
                         int l = k * size.getX() * size.getY() + j * size.getX() + i;
-                        if (lvt1.field_62682[l]) {
+                        if (state.field_62682[l]) {
                             voxelSet.set(i, j, k);
                         }
                     }

@@ -2,15 +2,15 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11907;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.ButtonTextures;
+import net.minecraft.client.input.AbstractInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
@@ -31,7 +31,7 @@ public abstract class PressableWidget extends ClickableWidget {
         super(i, j, k, l, text);
     }
 
-    public abstract void onPress(class_11907 var1);
+    public abstract void onPress(AbstractInput input);
 
     @Override
     protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
@@ -57,17 +57,17 @@ public abstract class PressableWidget extends ClickableWidget {
     }
 
     @Override
-    public void onClick(class_11909 record, boolean bl) {
-        this.onPress(record);
+    public void onClick(Click click, boolean bl) {
+        this.onPress(click);
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
+    public boolean keyPressed(KeyInput input) {
         if (!this.isInteractable()) {
             return false;
-        } else if (record.method_74229()) {
+        } else if (input.isEnterOrSpace()) {
             this.playDownSound(MinecraftClient.getInstance().getSoundManager());
-            this.onPress(record);
+            this.onPress(input);
             return true;
         } else {
             return false;

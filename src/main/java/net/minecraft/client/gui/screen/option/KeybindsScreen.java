@@ -3,12 +3,12 @@ package net.minecraft.client.gui.screen.option;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -59,24 +59,24 @@ public class KeybindsScreen extends GameOptionsScreen {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         if (this.selectedKeyBinding != null) {
-            this.selectedKeyBinding.setBoundKey(InputUtil.Type.MOUSE.createFromCode(record.method_74245()));
+            this.selectedKeyBinding.setBoundKey(InputUtil.Type.MOUSE.createFromCode(click.button()));
             this.selectedKeyBinding = null;
             this.controlsList.update();
             return true;
         } else {
-            return super.mouseClicked(record, bl);
+            return super.mouseClicked(click, doubled);
         }
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
+    public boolean keyPressed(KeyInput input) {
         if (this.selectedKeyBinding != null) {
-            if (record.method_74231()) {
+            if (input.isEscape()) {
                 this.selectedKeyBinding.setBoundKey(InputUtil.UNKNOWN_KEY);
             } else {
-                this.selectedKeyBinding.setBoundKey(InputUtil.fromKeyCode(record));
+                this.selectedKeyBinding.setBoundKey(InputUtil.fromKeyCode(input));
             }
 
             this.selectedKeyBinding = null;
@@ -84,7 +84,7 @@ public class KeybindsScreen extends GameOptionsScreen {
             this.controlsList.update();
             return true;
         } else {
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
     }
 

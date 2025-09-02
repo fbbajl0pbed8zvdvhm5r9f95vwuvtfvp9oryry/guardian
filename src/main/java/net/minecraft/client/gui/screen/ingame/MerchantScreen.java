@@ -2,8 +2,8 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.player.PlayerInventory;
@@ -257,35 +257,35 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
         int i = this.handler.getRecipes().size();
         if (this.scrolling) {
             int j = this.y + 18;
             int k = j + 139;
             int l = i - 7;
-            float f = ((float)record.y() - j - 13.5F) / (k - j - 27.0F);
+            float f = ((float)click.y() - j - 13.5F) / (k - j - 27.0F);
             f = f * l + 0.5F;
             this.indexStartOffset = MathHelper.clamp((int)f, 0, l);
             return true;
         } else {
-            return super.mouseDragged(record, d, e);
+            return super.mouseDragged(click, offsetX, offsetY);
         }
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         this.scrolling = false;
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         if (this.canScroll(this.handler.getRecipes().size())
-            && record.x() > i + 94
-            && record.x() < i + 94 + 6
-            && record.y() > j + 18
-            && record.y() <= j + 18 + 139 + 1) {
+            && click.x() > i + 94
+            && click.x() < i + 94 + 6
+            && click.y() > j + 18
+            && click.y() <= j + 18 + 139 + 1) {
             this.scrolling = true;
         }
 
-        return super.mouseClicked(record, bl);
+        return super.mouseClicked(click, doubled);
     }
 
     @Environment(EnvType.CLIENT)

@@ -110,7 +110,7 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
 
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
-            return new ShieldModelRenderer(context.materials(), new ShieldEntityModel(context.entityModelSet().getModelPart(EntityModelLayers.SHIELD)));
+            return new ShieldModelRenderer(context.spriteHolder(), new ShieldEntityModel(context.entityModelSet().getModelPart(EntityModelLayers.SHIELD)));
         }
     }
 }

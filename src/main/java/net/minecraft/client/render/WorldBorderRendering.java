@@ -46,7 +46,7 @@ public class WorldBorderRendering {
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
 
     private void refreshDirectionBuffer(WorldBorder border, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float vMin, float vMax) {
-        try (BufferAllocator bufferAllocator = BufferAllocator.method_72201(VertexFormats.POSITION_TEXTURE.getVertexSize() * 4 * 4)) {
+        try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(VertexFormats.POSITION_TEXTURE.getVertexSize() * 4 * 4)) {
             double d = border.getBoundWest();
             double e = border.getBoundEast();
             double f = border.getBoundNorth();
@@ -160,9 +160,9 @@ public class WorldBorderRendering {
                 renderPass.setVertexBuffer(0, this.vertexBuffer);
                 ArrayList<RenderPass.RenderObject<WorldBorderRendering>> arrayList = new ArrayList<>();
 
-                for (WorldBorder.DistanceFromCamera distanceFromCamera : border.calculateDistancesFromCamera(i, j)) {
-                    if (distanceFromCamera.distance() < viewDistanceBlocks) {
-                        int s = distanceFromCamera.direction().getHorizontalQuarterTurns();
+                for (WorldBorder.Distance distance : border.calculateDistancesFromCamera(i, j)) {
+                    if (distance.value() < viewDistanceBlocks) {
+                        int s = distance.direction().getHorizontalQuarterTurns();
                         arrayList.add(new RenderPass.RenderObject<>(0, this.vertexBuffer, gpuBuffer, this.indexBuffer.getIndexType(), 6 * s, 6));
                     }
                 }

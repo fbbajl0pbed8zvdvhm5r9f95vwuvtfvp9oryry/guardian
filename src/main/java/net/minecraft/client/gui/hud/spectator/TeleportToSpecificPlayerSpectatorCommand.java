@@ -12,17 +12,17 @@ import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class TeleportToSpecificPlayerSpectatorCommand implements SpectatorMenuCommand {
-    private final PlayerListEntry field_62209;
+    private final PlayerListEntry player;
     private final Text name;
 
-    public TeleportToSpecificPlayerSpectatorCommand(PlayerListEntry playerListEntry) {
-        this.field_62209 = playerListEntry;
-        this.name = Text.literal(playerListEntry.getProfile().name());
+    public TeleportToSpecificPlayerSpectatorCommand(PlayerListEntry player) {
+        this.player = player;
+        this.name = Text.literal(player.getProfile().name());
     }
 
     @Override
     public void use(SpectatorMenu menu) {
-        MinecraftClient.getInstance().getNetworkHandler().sendPacket(new SpectatorTeleportC2SPacket(this.field_62209.getProfile().id()));
+        MinecraftClient.getInstance().getNetworkHandler().sendPacket(new SpectatorTeleportC2SPacket(this.player.getProfile().id()));
     }
 
     @Override
@@ -32,7 +32,7 @@ public class TeleportToSpecificPlayerSpectatorCommand implements SpectatorMenuCo
 
     @Override
     public void renderIcon(DrawContext context, float brightness, float alpha) {
-        PlayerSkinDrawer.draw(context, this.field_62209.getSkinTextures(), 2, 2, 12, ColorHelper.getWhite(alpha));
+        PlayerSkinDrawer.draw(context, this.player.getSkinTextures(), 2, 2, 12, ColorHelper.getWhite(alpha));
     }
 
     @Override

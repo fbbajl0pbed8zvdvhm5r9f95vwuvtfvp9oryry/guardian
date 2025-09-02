@@ -67,7 +67,7 @@ public class SignModelRenderer implements SimpleSpecialModelRenderer {
             SpriteIdentifier spriteIdentifier = this.texture
                 .map(TexturedRenderLayers.SIGN_SPRITE_MAPPER::map)
                 .orElseGet(() -> TexturedRenderLayers.getSignTextureId(this.woodType));
-            return new SignModelRenderer(context.materials(), singlePartModel, spriteIdentifier);
+            return new SignModelRenderer(context.spriteHolder(), singlePartModel, spriteIdentifier);
         }
     }
 }

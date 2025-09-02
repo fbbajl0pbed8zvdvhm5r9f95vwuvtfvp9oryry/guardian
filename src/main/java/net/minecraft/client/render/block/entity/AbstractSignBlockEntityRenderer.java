@@ -4,7 +4,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11971;
 import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.WoodType;
@@ -16,6 +15,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.block.entity.state.SignBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.texture.SpriteHolder;
@@ -32,15 +32,15 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEntity, class_11971> {
+public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEntity, SignBlockEntityRenderState> {
     private static final int GLOWING_BLACK_TEXT_COLOR = -988212;
     private static final int MAX_COLORED_TEXT_OUTLINE_RENDER_DISTANCE = MathHelper.square(16);
     private final TextRenderer textRenderer;
-    private final SpriteHolder field_61778;
+    private final SpriteHolder spriteHolder;
 
     public AbstractSignBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
         this.textRenderer = context.textRenderer();
-        this.field_61778 = context.materials();
+        this.spriteHolder = context.spriteHolder();
     }
 
     protected abstract Model.SinglePartModel getModel(BlockState state, WoodType woodType);
@@ -55,94 +55,101 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
 
     protected abstract void applyTransforms(MatrixStack matrices, float blockRotationDegrees, BlockState state);
 
-    public void render(class_11971 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        BlockState blockState = lvt1.field_62674;
+    public void render(SignBlockEntityRenderState signBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+        BlockState blockState = signBlockEntityRenderState.blockState;
         AbstractSignBlock abstractSignBlock = (AbstractSignBlock)blockState.getBlock();
         Model.SinglePartModel singlePartModel = this.getModel(blockState, abstractSignBlock.getWoodType());
         this.render(
-            lvt1, matrixStack, blockState, abstractSignBlock, abstractSignBlock.getWoodType(), singlePartModel, lvt1.field_62677, orderedRenderCommandQueue
+            signBlockEntityRenderState,
+            matrixStack,
+            blockState,
+            abstractSignBlock,
+            abstractSignBlock.getWoodType(),
+            singlePartModel,
+            signBlockEntityRenderState.crumblingOverlay,
+            orderedRenderCommandQueue
         );
     }
 
     private void render(
-        class_11971 lvt1,
+        SignBlockEntityRenderState renderState,
         MatrixStack matrices,
         BlockState blockState,
-        AbstractSignBlock abstractSignBlock,
+        AbstractSignBlock block,
         WoodType woodType,
-        Model.SinglePartModel singlePartModel,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        Model.SinglePartModel model,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        OrderedRenderCommandQueue queue
     ) {
         matrices.push();
-        this.applyTransforms(matrices, -abstractSignBlock.getRotationDegrees(blockState), blockState);
-        this.renderSign(matrices, lvt1.field_62676, woodType, singlePartModel, crumblingOverlayCommand, orderedRenderCommandQueue);
-        this.renderText(lvt1, matrices, orderedRenderCommandQueue, true);
-        this.renderText(lvt1, matrices, orderedRenderCommandQueue, false);
+        this.applyTransforms(matrices, -block.getRotationDegrees(blockState), blockState);
+        this.renderSign(matrices, renderState.lightmapCoordinates, woodType, model, crumblingOverlay, queue);
+        this.renderText(renderState, matrices, queue, true);
+        this.renderText(renderState, matrices, queue, false);
         matrices.pop();
     }
 
     protected void renderSign(
         MatrixStack matrices,
-        int i,
+        int lightmapCoords,
         WoodType woodType,
-        Model.SinglePartModel singlePartModel,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        Model.SinglePartModel model,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        OrderedRenderCommandQueue queue
     ) {
         matrices.push();
         float f = this.getSignScale();
         matrices.scale(f, -f, -f);
         SpriteIdentifier spriteIdentifier = this.getTextureId(woodType);
-        RenderLayer renderLayer = spriteIdentifier.getRenderLayer(singlePartModel::getLayer);
-        orderedRenderCommandQueue.submitModel(
-            singlePartModel,
+        RenderLayer renderLayer = spriteIdentifier.getRenderLayer(model::getLayer);
+        queue.submitModel(
+            model,
             Unit.INSTANCE,
             matrices,
             renderLayer,
-            i,
+            lightmapCoords,
             OverlayTexture.DEFAULT_UV,
             -1,
-            this.field_61778.getSprite(spriteIdentifier),
+            this.spriteHolder.getSprite(spriteIdentifier),
             0,
-            crumblingOverlayCommand
+            crumblingOverlay
         );
         matrices.pop();
     }
 
-    private void renderText(class_11971 lvt1, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, boolean bl) {
-        SignText signText = bl ? lvt1.field_62739 : lvt1.field_62740;
+    private void renderText(SignBlockEntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, boolean front) {
+        SignText signText = front ? renderState.frontText : renderState.backText;
         if (signText != null) {
-            matrixStack.push();
-            this.applyTextTransforms(matrixStack, bl, this.getTextOffset());
+            matrices.push();
+            this.applyTextTransforms(matrices, front, this.getTextOffset());
             int i = getTextColor(signText);
-            int j = 4 * lvt1.field_62741 / 2;
-            OrderedText[] orderedTexts = signText.getOrderedMessages(lvt1.field_62743, textx -> {
-                List<OrderedText> list = this.textRenderer.wrapLines(textx, lvt1.field_62742);
+            int j = 4 * renderState.textLineHeight / 2;
+            OrderedText[] orderedTexts = signText.getOrderedMessages(renderState.filterText, textx -> {
+                List<OrderedText> list = this.textRenderer.wrapLines(textx, renderState.maxTextWidth);
                 return list.isEmpty() ? OrderedText.EMPTY : list.get(0);
             });
             int k;
-            boolean bl2;
+            boolean bl;
             int l;
             if (signText.isGlowing()) {
                 k = signText.getColor().getSignColor();
-                bl2 = k == DyeColor.BLACK.getSignColor() || lvt1.field_62744;
+                bl = k == DyeColor.BLACK.getSignColor() || renderState.renderTextOutline;
                 l = 15728880;
             } else {
                 k = i;
-                bl2 = false;
-                l = lvt1.field_62676;
+                bl = false;
+                l = renderState.lightmapCoordinates;
             }
 
             for (int o = 0; o < 4; o++) {
                 OrderedText orderedText = orderedTexts[o];
                 float f = -this.textRenderer.getWidth(orderedText) / 2;
-                orderedRenderCommandQueue.submitText(
-                    matrixStack, f, o * lvt1.field_62741 - j, orderedText, false, TextRenderer.TextLayerType.POLYGON_OFFSET, l, k, 0, bl2 ? i : 0
+                queue.submitText(
+                    matrices, f, o * renderState.textLineHeight - j, orderedText, false, TextRenderer.TextLayerType.POLYGON_OFFSET, l, k, 0, bl ? i : 0
                 );
             }
 
-            matrixStack.pop();
+            matrices.pop();
         }
     }
 
@@ -172,20 +179,24 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
         return i == DyeColor.BLACK.getSignColor() && text.isGlowing() ? -988212 : ColorHelper.scaleRgb(i, 0.4F);
     }
 
-    public class_11971 method_74335() {
-        return new class_11971();
+    public SignBlockEntityRenderState createRenderState() {
+        return new SignBlockEntityRenderState();
     }
 
-    public void method_74331(
-        SignBlockEntity signBlockEntity, class_11971 lvt2, float f, Vec3d vec3d, @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+    public void updateRenderState(
+        SignBlockEntity signBlockEntity,
+        SignBlockEntityRenderState signBlockEntityRenderState,
+        float f,
+        Vec3d vec3d,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
     ) {
-        BlockEntityRenderer.super.method_74331(signBlockEntity, lvt2, f, vec3d, crumblingOverlayCommand);
-        lvt2.field_62742 = signBlockEntity.getMaxTextWidth();
-        lvt2.field_62741 = signBlockEntity.getTextLineHeight();
-        lvt2.field_62739 = signBlockEntity.getFrontText();
-        lvt2.field_62740 = signBlockEntity.getBackText();
-        lvt2.field_62743 = MinecraftClient.getInstance().shouldFilterText();
-        lvt2.field_62744 = shouldRenderTextOutline(signBlockEntity.getPos());
+        BlockEntityRenderer.super.updateRenderState(signBlockEntity, signBlockEntityRenderState, f, vec3d, crumblingOverlayCommand);
+        signBlockEntityRenderState.maxTextWidth = signBlockEntity.getMaxTextWidth();
+        signBlockEntityRenderState.textLineHeight = signBlockEntity.getTextLineHeight();
+        signBlockEntityRenderState.frontText = signBlockEntity.getFrontText();
+        signBlockEntityRenderState.backText = signBlockEntity.getBackText();
+        signBlockEntityRenderState.filterText = MinecraftClient.getInstance().shouldFilterText();
+        signBlockEntityRenderState.renderTextOutline = shouldRenderTextOutline(signBlockEntity.getPos());
     }
 }
 

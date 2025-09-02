@@ -109,8 +109,8 @@ public class DedicatedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public boolean canBypassPlayerLimit(PlayerConfigEntry playerConfigEntry) {
-        return this.getOpList().canBypassPlayerLimit(playerConfigEntry);
+    public boolean canBypassPlayerLimit(PlayerConfigEntry configEntry) {
+        return this.getOpList().canBypassPlayerLimit(configEntry);
     }
 }
 

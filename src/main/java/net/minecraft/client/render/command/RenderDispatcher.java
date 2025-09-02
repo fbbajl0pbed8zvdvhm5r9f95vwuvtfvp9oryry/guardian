@@ -2,7 +2,6 @@ package net.minecraft.client.render.command;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11977;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.OutlineVertexConsumerProvider;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -29,10 +28,10 @@ public class RenderDispatcher {
     private final ItemCommandRenderer itemCommandRenderer = new ItemCommandRenderer();
     private final CustomCommandRenderer customCommandRenderer = new CustomCommandRenderer();
     private final FallingBlockCommandRenderer fallingBlockCommandRenderer = new FallingBlockCommandRenderer();
-    private final class_11977 field_62759 = new class_11977();
+    private final LayeredCustomCommandRenderer layeredCustomCommandRenderer = new LayeredCustomCommandRenderer();
 
     public RenderDispatcher(
-        OrderedRenderCommandQueueImpl orderedRenderCommandQueueImpl,
+        OrderedRenderCommandQueueImpl queue,
         BlockRenderManager blockRenderManager,
         VertexConsumerProvider.Immediate vertexConsumers,
         AtlasManager atlasManager,
@@ -40,7 +39,7 @@ public class RenderDispatcher {
         VertexConsumerProvider.Immediate crumblingOverlayVertexConsumers,
         TextRenderer textRenderer
     ) {
-        this.queue = orderedRenderCommandQueueImpl;
+        this.queue = queue;
         this.blockRenderManager = blockRenderManager;
         this.vertexConsumers = vertexConsumers;
         this.atlasManager = atlasManager;
@@ -63,7 +62,7 @@ public class RenderDispatcher {
             this.itemCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.outlineVertexConsumers);
             this.fallingBlockCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.blockRenderManager, this.outlineVertexConsumers);
             this.customCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
-            this.field_62759.method_74407(batchingRenderCommandQueue, this.vertexConsumers);
+            this.layeredCustomCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
         }
 
         this.queue.clear();

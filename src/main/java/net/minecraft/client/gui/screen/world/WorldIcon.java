@@ -85,7 +85,7 @@ public class WorldIcon implements AutoCloseable {
         this.closed = true;
     }
 
-    public boolean method_73412() {
+    public boolean isClosed() {
         return this.closed;
     }
 

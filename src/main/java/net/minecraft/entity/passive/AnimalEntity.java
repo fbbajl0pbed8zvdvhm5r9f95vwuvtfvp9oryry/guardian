@@ -166,7 +166,7 @@ public abstract class AnimalEntity extends PassiveEntity {
     public void lovePlayer(@Nullable PlayerEntity player) {
         this.loveTicks = 600;
         if (player instanceof ServerPlayerEntity serverPlayerEntity) {
-            this.lovingPlayer = LazyEntityReference.method_73299(serverPlayerEntity);
+            this.lovingPlayer = LazyEntityReference.of(serverPlayerEntity);
         }
 
         this.getEntityWorld().sendEntityStatus(this, EntityStatuses.ADD_BREEDING_PARTICLES);

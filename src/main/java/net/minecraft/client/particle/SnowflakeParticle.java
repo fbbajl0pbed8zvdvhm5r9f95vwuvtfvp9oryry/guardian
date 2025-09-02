@@ -13,7 +13,7 @@ public class SnowflakeParticle extends BillboardParticle {
     protected SnowflakeParticle(
         ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider
     ) {
-        super(world, x, y, z, spriteProvider.method_74304());
+        super(world, x, y, z, spriteProvider.getFirst());
         this.gravityStrength = 0.225F;
         this.velocityMultiplier = 1.0F;
         this.spriteProvider = spriteProvider;
@@ -22,18 +22,18 @@ public class SnowflakeParticle extends BillboardParticle {
         this.velocityZ = velocityZ + (Math.random() * 2.0 - 1.0) * 0.05F;
         this.scale = 0.1F * (this.random.nextFloat() * this.random.nextFloat() * 1.0F + 1.0F);
         this.maxAge = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2)) + 2;
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.method_74306(this.spriteProvider);
+        this.updateSprite(this.spriteProvider);
         this.velocityX *= 0.95F;
         this.velocityY *= 0.9F;
         this.velocityZ *= 0.95F;
@@ -51,7 +51,7 @@ public class SnowflakeParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             SnowflakeParticle snowflakeParticle = new SnowflakeParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            snowflakeParticle.method_74305(0.923F, 0.964F, 0.999F);
+            snowflakeParticle.setColor(0.923F, 0.964F, 0.999F);
             return snowflakeParticle;
         }
     }

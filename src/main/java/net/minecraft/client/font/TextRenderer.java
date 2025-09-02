@@ -50,7 +50,7 @@ public class TextRenderer {
 
     public TextRenderer(TextRenderer.GlyphsProvider fonts) {
         this.fonts = fonts;
-        this.handler = new TextHandler((codePoint, style) -> this.getGlyphs(style.getFont()).get(codePoint).glyph().getAdvance(style.isBold()));
+        this.handler = new TextHandler((codePoint, style) -> this.getGlyphs(style.getFont()).get(codePoint).getMetrics().getAdvance(style.isBold()));
     }
 
     private GlyphProvider getGlyphs(StyleSpriteSource source) {
@@ -141,10 +141,10 @@ public class TextRenderer {
                     int l = j;
                     text.accept((index, style, codePoint) -> {
                         boolean bl = style.isBold();
-                        net.minecraft.client.info.BakedGlyph bakedGlyph = this.getGlyph(codePoint, style);
-                        drawer.x = fs[0] + k * bakedGlyph.glyph().getShadowOffset();
-                        drawer.y = y + l * bakedGlyph.glyph().getShadowOffset();
-                        fs[0] += bakedGlyph.glyph().getAdvance(bl);
+                        BakedGlyph bakedGlyph = this.getGlyph(codePoint, style);
+                        drawer.x = fs[0] + k * bakedGlyph.getMetrics().getShadowOffset();
+                        drawer.y = y + l * bakedGlyph.getMetrics().getShadowOffset();
+                        fs[0] += bakedGlyph.getMetrics().getAdvance(bl);
                         return drawer.accept(index, style.withColor(outlineColor), bakedGlyph);
                     });
                 }
@@ -162,11 +162,11 @@ public class TextRenderer {
         drawer2.draw(TextRenderer.GlyphDrawer.drawing(vertexConsumers, matrix, TextRenderer.TextLayerType.POLYGON_OFFSET, light));
     }
 
-    net.minecraft.client.info.BakedGlyph getGlyph(int codePoint, Style style) {
+    BakedGlyph getGlyph(int codePoint, Style style) {
         GlyphProvider glyphProvider = this.getGlyphs(style.getFont());
-        net.minecraft.client.info.BakedGlyph bakedGlyph = glyphProvider.get(codePoint);
+        BakedGlyph bakedGlyph = glyphProvider.get(codePoint);
         if (style.isObfuscated() && codePoint != 32) {
-            int i = MathHelper.ceil(bakedGlyph.glyph().getAdvance(false));
+            int i = MathHelper.ceil(bakedGlyph.getMetrics().getAdvance(false));
             bakedGlyph = glyphProvider.getObfuscated(this.random, i);
         }
 
@@ -352,12 +352,12 @@ public class TextRenderer {
 
         @Override
         public boolean accept(int index, Style style, int codePoint) {
-            net.minecraft.client.info.BakedGlyph bakedGlyph = TextRenderer.this.getGlyph(codePoint, style);
+            BakedGlyph bakedGlyph = TextRenderer.this.getGlyph(codePoint, style);
             return this.accept(index, style, bakedGlyph);
         }
 
-        public boolean accept(int index, Style style, net.minecraft.client.info.BakedGlyph glyph) {
-            GlyphMetrics glyphMetrics = glyph.glyph();
+        public boolean accept(int index, Style style, BakedGlyph glyph) {
+            GlyphMetrics glyphMetrics = glyph.getMetrics();
             boolean bl = style.isBold();
             TextColor textColor = style.getColor();
             int i = this.getRenderColor(textColor);

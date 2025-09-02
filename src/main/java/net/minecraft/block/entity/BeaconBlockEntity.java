@@ -49,7 +49,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
 public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, Nameable, BeamEmitter {
-    private static final int field_31304 = 4;
+    private static final int MAX_LEVEL = 4;
     public static final List<List<RegistryEntry<StatusEffect>>> EFFECTS_BY_LEVEL = List.of(
         List.of(StatusEffects.SPEED, StatusEffects.HASTE),
         List.of(StatusEffects.RESISTANCE, StatusEffects.JUMP_BOOST),

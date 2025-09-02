@@ -16,27 +16,29 @@ public class EntityShapeContext implements ShapeContext {
     private final double minY;
     private final boolean placement;
     private final ItemStack heldItem;
-    private final boolean field_62080;
+    private final boolean shouldTreatFluidAsCube;
     @Nullable
     private final Entity entity;
 
-    protected EntityShapeContext(boolean descending, boolean placement, double minY, ItemStack heldItem, boolean bl, @Nullable Entity entity) {
+    protected EntityShapeContext(
+        boolean descending, boolean placement, double minY, ItemStack heldItem, boolean shouldTreatFluidAsCube, @Nullable Entity entity
+    ) {
         this.descending = descending;
         this.placement = placement;
         this.minY = minY;
         this.heldItem = heldItem;
-        this.field_62080 = bl;
+        this.shouldTreatFluidAsCube = shouldTreatFluidAsCube;
         this.entity = entity;
     }
 
     @Deprecated
-    protected EntityShapeContext(Entity entity, boolean collidesWithFluid, boolean placement) {
+    protected EntityShapeContext(Entity entity, boolean shouldTreatFluidAsCube, boolean placement) {
         this(
             entity.isDescending(),
             placement,
             entity.getY(),
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandStack() : ItemStack.EMPTY,
-            collidesWithFluid,
+            shouldTreatFluidAsCube,
             entity
         );
     }
@@ -47,8 +49,8 @@ public class EntityShapeContext implements ShapeContext {
     }
 
     @Override
-    public boolean method_73328() {
-        return this.field_62080;
+    public boolean shouldTreatFluidAsCube() {
+        return this.shouldTreatFluidAsCube;
     }
 
     @Override
@@ -81,6 +83,20 @@ public class EntityShapeContext implements ShapeContext {
     @Override
     public boolean isPlacement() {
         return this.placement;
+    }
+
+    protected static class Absent extends EntityShapeContext {
+        protected static final ShapeContext INSTANCE = new EntityShapeContext.Absent(false);
+        protected static final ShapeContext TREAT_FLUID_AS_CUBE = new EntityShapeContext.Absent(true);
+
+        public Absent(boolean shouldTreatFluidAsCube) {
+            super(false, false, -Double.MAX_VALUE, ItemStack.EMPTY, shouldTreatFluidAsCube, null);
+        }
+
+        @Override
+        public boolean isAbove(VoxelShape shape, BlockPos pos, boolean defaultValue) {
+            return defaultValue;
+        }
     }
 }
 

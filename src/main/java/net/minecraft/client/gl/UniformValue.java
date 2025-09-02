@@ -16,7 +16,7 @@ import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public interface UniformValue {
-    Codec<UniformValue> CODEC = UniformValue.Type.CODEC.dispatch(UniformValue::getType, type -> type.mapCodec);
+    Codec<UniformValue> CODEC = UniformValue.Type.CODEC.dispatch(UniformValue::getType, val -> val.mapCodec);
 
     void write(Std140Builder builder);
 

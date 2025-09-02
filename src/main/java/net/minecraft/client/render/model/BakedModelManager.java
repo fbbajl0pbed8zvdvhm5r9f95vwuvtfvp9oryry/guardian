@@ -39,7 +39,6 @@ import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteLoader;
-import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.Registries;
@@ -47,6 +46,7 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloader;
+import net.minecraft.util.Atlases;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiler.Profilers;
@@ -99,7 +99,7 @@ public class BakedModelManager implements ResourceReloader {
         CompletableFuture<LoadedEntityModels> completableFuture = CompletableFuture.supplyAsync(LoadedEntityModels::copy, prepareExecutor);
         CompletableFuture<LoadedBlockEntityModels> completableFuture2 = completableFuture.thenApplyAsync(
             loadedEntityModels -> LoadedBlockEntityModels.fromModels(
-                new SpecialModelRenderer.BakeContext.class_11696(loadedEntityModels, this.field_61870, this.field_62266)
+                new SpecialModelRenderer.BakeContext.Simple(loadedEntityModels, this.field_61870, this.field_62266)
             ),
             prepareExecutor
         );

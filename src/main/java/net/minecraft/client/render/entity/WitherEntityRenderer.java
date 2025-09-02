@@ -50,7 +50,7 @@ public class WitherEntityRenderer extends MobEntityRenderer<WitherEntity, Wither
         witherEntityRenderState.invulnerableTimer = i > 0 ? i - f : 0.0F;
         System.arraycopy(witherEntity.getSideHeadPitches(), 0, witherEntityRenderState.sideHeadPitches, 0, witherEntityRenderState.sideHeadPitches.length);
         System.arraycopy(witherEntity.getSideHeadYaws(), 0, witherEntityRenderState.sideHeadYaws, 0, witherEntityRenderState.sideHeadYaws.length);
-        witherEntityRenderState.renderOverlay = witherEntity.shouldRenderOverlay();
+        witherEntityRenderState.armored = witherEntity.isArmored();
     }
 }
 

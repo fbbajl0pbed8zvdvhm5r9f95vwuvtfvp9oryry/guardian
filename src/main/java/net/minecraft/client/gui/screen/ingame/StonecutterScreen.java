@@ -2,9 +2,9 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.player.PlayerInventory;
@@ -124,7 +124,7 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         this.mouseClicked = false;
         if (this.canCraft) {
             int i = this.x + 52;
@@ -133,8 +133,8 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
 
             for (int l = this.scrollOffset; l < k; l++) {
                 int m = l - this.scrollOffset;
-                double d = record.x() - (i + m % 4 * 16);
-                double e = record.y() - (j + m / 4 * 18);
+                double d = click.x() - (i + m % 4 * 16);
+                double e = click.y() - (j + m / 4 * 18);
                 if (d >= 0.0 && e >= 0.0 && d < 16.0 && e < 18.0 && this.handler.onButtonClick(this.client.player, l)) {
                     MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
                     this.client.interactionManager.clickButton(this.handler.syncId, l);
@@ -144,25 +144,25 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
 
             i = this.x + 119;
             j = this.y + 9;
-            if (record.x() >= i && record.x() < i + 12 && record.y() >= j && record.y() < j + 54) {
+            if (click.x() >= i && click.x() < i + 12 && click.y() >= j && click.y() < j + 54) {
                 this.mouseClicked = true;
             }
         }
 
-        return super.mouseClicked(record, bl);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseDragged(class_11909 record, double d, double e) {
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
         if (this.mouseClicked && this.shouldScroll()) {
             int i = this.y + 14;
             int j = i + 54;
-            this.scrollAmount = ((float)record.y() - i - 7.5F) / (j - i - 15.0F);
+            this.scrollAmount = ((float)click.y() - i - 7.5F) / (j - i - 15.0F);
             this.scrollAmount = MathHelper.clamp(this.scrollAmount, 0.0F, 1.0F);
             this.scrollOffset = (int)(this.scrollAmount * this.getMaxScroll() + 0.5) * 4;
             return true;
         } else {
-            return super.mouseDragged(record, d, e);
+            return super.mouseDragged(click, offsetX, offsetY);
         }
     }
 

@@ -463,7 +463,7 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
         return false;
     }
 
-    public boolean method_73187() {
+    public boolean isInteractable() {
         return this.isAlive() && !this.isRemoved() && !this.isSpectator();
     }
 
@@ -1876,7 +1876,10 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
         return this.submergedInWater && this.isTouchingWater();
     }
 
-    public boolean method_74016() {
+    /**
+     * {@return whether this entity's hitbox is touching, but not fully submerged in, water}
+     */
+    public boolean isPartlyTouchingWater() {
         return this.isTouchingWater() && !this.isSubmergedInWater();
     }
 
@@ -2805,7 +2808,7 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
             if (equippableComponent != null
                 && equippableComponent.canBeSheared()
                 && (!EnchantmentHelper.hasAnyEnchantmentsWith(itemStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE) || player.isCreative())) {
-                shears.damage(1, player, hand.method_73186());
+                shears.damage(1, player, hand.getEquipmentSlot());
                 Vec3d vec3d = this.dimensions.attachments().getPointOrDefault(EntityAttachmentType.PASSENGER);
                 entity.equipLootStack(equipmentSlot, ItemStack.EMPTY);
                 this.emitGameEvent(GameEvent.SHEAR, player);
@@ -3123,18 +3126,18 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
     }
 
     public final void updateTrackedPositionAndAngles(Vec3d pos, float f, float g) {
-        this.method_73092(Optional.of(pos), Optional.of(f), Optional.of(g));
+        this.updateTrackedPositionAndAngles(Optional.of(pos), Optional.of(f), Optional.of(g));
     }
 
-    public final void method_73094(float f, float g) {
-        this.method_73092(Optional.empty(), Optional.of(f), Optional.of(g));
+    public final void updateTrackedAngles(float f, float g) {
+        this.updateTrackedPositionAndAngles(Optional.empty(), Optional.of(f), Optional.of(g));
     }
 
-    public final void method_73095(Vec3d vec3d) {
-        this.method_73092(Optional.of(vec3d), Optional.empty(), Optional.empty());
+    public final void updateTrackedPosition(Vec3d vec3d) {
+        this.updateTrackedPositionAndAngles(Optional.of(vec3d), Optional.empty(), Optional.empty());
     }
 
-    public final void method_73092(Optional<Vec3d> optional, Optional<Float> optional2, Optional<Float> optional3) {
+    public final void updateTrackedPositionAndAngles(Optional<Vec3d> optional, Optional<Float> optional2, Optional<Float> optional3) {
         PositionInterpolator positionInterpolator = this.getInterpolator();
         if (positionInterpolator != null) {
             positionInterpolator.refreshPositionAndAngles(
@@ -3224,7 +3227,7 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
                     TeleportTarget teleportTarget = this.portalManager.createTeleportTarget(serverWorld, this);
                     if (teleportTarget != null) {
                         ServerWorld serverWorld3 = teleportTarget.world();
-                        if (serverWorld.getServer().method_74057(serverWorld3)
+                        if (serverWorld.getServer().isEnterableWithPortal(serverWorld3)
                             && (serverWorld3.getRegistryKey() == serverWorld.getRegistryKey() || this.canTeleportBetween(serverWorld, serverWorld3))) {
                             this.teleportTo(teleportTarget);
                         }
@@ -3250,8 +3253,8 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
         return entity instanceof ServerPlayerEntity ? entity.getDefaultPortalCooldown() : 300;
     }
 
-    public void setVelocityClient(Vec3d vec3d) {
-        this.setVelocity(vec3d);
+    public void setVelocityClient(Vec3d clientVelocity) {
+        this.setVelocity(clientVelocity);
     }
 
     public void onDamaged(DamageSource damageSource) {
@@ -4250,8 +4253,8 @@ public abstract class Entity implements DataTracked, Nameable, HeldItemContext, 
         this.clearQueuedCollisionChecks();
     }
 
-    public void rotate(float yaw, boolean bl, float pitch, boolean bl2) {
-        Set<PositionFlag> set = PositionFlag.combine(PositionFlag.DELTA, PositionFlag.method_73097(bl, bl2));
+    public void rotate(float yaw, boolean relativeYaw, float pitch, boolean relativePitch) {
+        Set<PositionFlag> set = PositionFlag.combine(PositionFlag.DELTA, PositionFlag.ofRot(relativeYaw, relativePitch));
         EntityPosition entityPosition = EntityPosition.fromEntity(this);
         EntityPosition entityPosition2 = entityPosition.withRotation(yaw, pitch);
         EntityPosition entityPosition3 = EntityPosition.apply(entityPosition, entityPosition2, set);

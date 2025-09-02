@@ -10,11 +10,9 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.class_447$class_11776;
 import net.minecraft.class_447$class_4200$class_11772;
 import net.minecraft.class_447$class_4200$class_11773;
-import net.minecraft.class_447$class_4200$class_4199$class_11775;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
@@ -30,12 +28,15 @@ import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.ElementListWidget;
+import net.minecraft.client.gui.widget.ItemStackWidget;
 import net.minecraft.client.gui.widget.TabNavigationWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.registry.Registries;
@@ -63,11 +64,11 @@ public class StatsScreen extends Screen {
     protected final Screen parent;
     private static final int field_49520 = 280;
     final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
-    private final TabManager field_62152 = new TabManager(element -> {
+    private final TabManager tabManager = new TabManager(element -> {
         ClickableWidget var10000 = this.addDrawableChild(element);
     }, element -> this.remove(element));
     @Nullable
-    private TabNavigationWidget field_62153;
+    private TabNavigationWidget tabNavigationWidget;
     final StatHandler statHandler;
     private boolean downloadingStats = true;
 
@@ -80,79 +81,80 @@ public class StatsScreen extends Screen {
     @Override
     protected void init() {
         Text text = DOWNLOADING_STATS_TEXT;
-        this.field_62153 = TabNavigationWidget.builder(this.field_62152, this.width)
+        this.tabNavigationWidget = TabNavigationWidget.builder(this.tabManager, this.width)
             .tabs(
                 new LoadingTab(this.getTextRenderer(), GENERAL_BUTTON_TEXT, text),
                 new LoadingTab(this.getTextRenderer(), ITEM_BUTTON_TEXT, text),
                 new LoadingTab(this.getTextRenderer(), MOBS_BUTTON_TEXT, text)
             )
             .build();
-        this.addDrawableChild(this.field_62153);
-        this.layout.addFooter(ButtonWidget.builder(ScreenTexts.DONE, buttonWidget -> this.close()).width(200).build());
-        this.field_62153.setTabActive(0, true);
-        this.field_62153.setTabActive(1, false);
-        this.field_62153.setTabActive(2, false);
-        this.layout.forEachChild(clickableWidget -> {
-            clickableWidget.setNavigationOrder(1);
-            this.addDrawableChild(clickableWidget);
+        this.addDrawableChild(this.tabNavigationWidget);
+        this.layout.addFooter(ButtonWidget.builder(ScreenTexts.DONE, button -> this.close()).width(200).build());
+        this.tabNavigationWidget.setTabActive(0, true);
+        this.tabNavigationWidget.setTabActive(1, false);
+        this.tabNavigationWidget.setTabActive(2, false);
+        this.layout.forEachChild(child -> {
+            child.setNavigationOrder(1);
+            this.addDrawableChild(child);
         });
-        this.field_62153.selectTab(0, false);
+        this.tabNavigationWidget.selectTab(0, false);
         this.refreshWidgetPositions();
         this.client.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Mode.REQUEST_STATS));
     }
 
     public void onStatsReady() {
         if (this.downloadingStats) {
-            if (this.field_62153 != null) {
-                this.remove(this.field_62153);
+            if (this.tabNavigationWidget != null) {
+                this.remove(this.tabNavigationWidget);
             }
 
-            this.field_62153 = TabNavigationWidget.builder(this.field_62152, this.width)
+            this.tabNavigationWidget = TabNavigationWidget.builder(this.tabManager, this.width)
                 .tabs(
                     new class_447$class_11776(this, GENERAL_BUTTON_TEXT, new StatsScreen.GeneralStatsListWidget(this.client)),
                     new class_447$class_11776(this, ITEM_BUTTON_TEXT, new StatsScreen.ItemStatsListWidget(this.client)),
                     new class_447$class_11776(this, MOBS_BUTTON_TEXT, new StatsScreen.EntityStatsListWidget(this.client))
                 )
                 .build();
-            this.setFocused(this.field_62153);
-            this.addDrawableChild(this.field_62153);
+            this.setFocused(this.tabNavigationWidget);
+            this.addDrawableChild(this.tabNavigationWidget);
             this.method_73414(1);
             this.method_73414(2);
-            this.field_62153.selectTab(0, false);
+            this.tabNavigationWidget.selectTab(0, false);
             this.refreshWidgetPositions();
             this.downloadingStats = false;
         }
     }
 
     private void method_73414(int i) {
-        if (this.field_62153 != null) {
-            boolean bl = this.field_62153.getTabs().get(i) instanceof class_447$class_11776 gridScreenTab && !gridScreenTab.field_62171.children().isEmpty();
-            this.field_62153.setTabActive(i, bl);
+        if (this.tabNavigationWidget != null) {
+            boolean bl = this.tabNavigationWidget.getTabs().get(i) instanceof class_447$class_11776 gridScreenTab
+                && !gridScreenTab.field_62171.children().isEmpty();
+            this.tabNavigationWidget.setTabActive(i, bl);
             if (bl) {
-                this.field_62153.setTabTooltip(i, null);
+                this.tabNavigationWidget.setTabTooltip(i, null);
             } else {
-                this.field_62153.setTabTooltip(i, Tooltip.of(Text.translatable("gui.stats.none_found")));
+                this.tabNavigationWidget.setTabTooltip(i, Tooltip.of(Text.translatable("gui.stats.none_found")));
             }
         }
     }
 
     @Override
     protected void refreshWidgetPositions() {
-        if (this.field_62153 != null) {
-            this.field_62153.setWidth(this.width);
-            this.field_62153.init();
-            int i = this.field_62153.getNavigationFocus().getBottom();
+        if (this.tabNavigationWidget != null) {
+            this.tabNavigationWidget.setWidth(this.width);
+            this.tabNavigationWidget.init();
+            int i = this.tabNavigationWidget.getNavigationFocus().getBottom();
             ScreenRect screenRect = new ScreenRect(0, i, this.width, this.height - this.layout.getFooterHeight() - i);
-            this.field_62153.getTabs().forEach(tab -> tab.forEachChild(clickableWidget -> clickableWidget.setHeight(screenRect.height())));
-            this.field_62152.setTabArea(screenRect);
+            this.tabNavigationWidget.getTabs().forEach(tab -> tab.forEachChild(clickableWidget -> clickableWidget.setHeight(screenRect.height())));
+            this.tabManager.setTabArea(screenRect);
             this.layout.setHeaderHeight(i);
             this.layout.refreshPositions();
         }
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        return this.field_62153 != null && this.field_62153.keyPressed(record) ? true : super.keyPressed(record);
+    public boolean keyPressed(KeyInput input) {
+        return this.tabNavigationWidget != null && this.tabNavigationWidget.keyPressed(input) ? true : super.keyPressed(input);
     }
 
     @Override
@@ -449,11 +451,11 @@ public class StatsScreen extends Screen {
         @Environment(EnvType.CLIENT)
         class Entry extends class_447$class_4200$class_11772 {
             private final Item item;
-            private final class_447$class_4200$class_4199$class_11775 field_62169;
+            private final StatsScreen.ItemStatsListWidget.Entry.ItemStackInSlotWidget field_62169;
 
             Entry(final Item item) {
                 this.item = item;
-                this.field_62169 = new class_447$class_4200$class_4199$class_11775(this, item.getDefaultStack());
+                this.field_62169 = new StatsScreen.ItemStatsListWidget.Entry.ItemStackInSlotWidget(item.getDefaultStack());
             }
 
             protected Item getItem() {
@@ -504,6 +506,24 @@ public class StatsScreen extends Screen {
             @Override
             public List<? extends Element> children() {
                 return List.of(this.field_62169);
+            }
+
+            @Environment(EnvType.CLIENT)
+            class ItemStackInSlotWidget extends ItemStackWidget {
+                ItemStackInSlotWidget(final ItemStack itemStack) {
+                    super(ItemStatsListWidget.this.client, 1, 1, 18, 18, itemStack.getName(), itemStack, false, true);
+                }
+
+                @Override
+                protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, StatsScreen.SLOT_TEXTURE, Entry.this.getContentX(), Entry.this.getContentY(), 18, 18);
+                    super.renderWidget(context, mouseX, mouseY, deltaTicks);
+                }
+
+                @Override
+                protected void method_73392(DrawContext drawContext, int i, int j) {
+                    super.method_73392(drawContext, Entry.this.getContentX() + 18, Entry.this.getContentY() + 18);
+                }
             }
         }
 

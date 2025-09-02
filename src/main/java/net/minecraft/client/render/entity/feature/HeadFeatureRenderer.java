@@ -57,7 +57,7 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
                 SkullBlock.SkullType skullType = livingEntityRenderState.wearingSkullType;
                 SkullBlockEntityModel skullBlockEntityModel = this.headModels.apply(skullType);
                 RenderLayer renderLayer = this.method_73542(livingEntityRenderState, skullType);
-                SkullBlockEntityRenderer.method_72958(
+                SkullBlockEntityRenderer.render(
                     null,
                     180.0F,
                     livingEntityRenderState.headItemAnimationProgress,

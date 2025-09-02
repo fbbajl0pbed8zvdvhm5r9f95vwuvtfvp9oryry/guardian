@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_528$class_11780;
 import net.minecraft.client.gui.screen.world.WorldListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
@@ -61,15 +60,15 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         try {
             this.worldSelectionList = this.field_62099
                 .addBody(
-                    new class_528$class_11780(this.client, this)
-                        .method_73456(this.width)
-                        .method_73461(this.field_62099.getContentHeight())
-                        .method_73458(this.field_62100.getText())
-                        .method_73457(this.worldSelectionList)
-                        .method_73455()
-                        .method_73459(this::method_73351)
-                        .method_73462(this::upload)
-                        .method_73460()
+                    new WorldListWidget.Builder(this.client, this)
+                        .width(this.width)
+                        .height(this.field_62099.getContentHeight())
+                        .search(this.field_62100.getText())
+                        .predecessor(this.worldSelectionList)
+                        .uploadWorld()
+                        .selectionCallback(this::worldSelected)
+                        .confirmationCallback(this::upload)
+                        .toWidget()
                 );
         } catch (Exception exception) {
             LOGGER.error("Couldn't load level list", exception);
@@ -86,7 +85,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
                 .build()
         );
         directionalLayoutWidget2.add(ButtonWidget.builder(ScreenTexts.BACK, buttonWidget -> this.close()).build());
-        this.method_73351(null);
+        this.worldSelected(null);
         this.field_62099.forEachChild(element -> {
             ClickableWidget var10000 = this.addDrawableChild(element);
         });
@@ -107,14 +106,14 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         this.setInitialFocus(this.field_62100);
     }
 
-    private void method_73351(@Nullable LevelSummary levelSummary) {
+    private void worldSelected(@Nullable LevelSummary level) {
         if (this.worldSelectionList != null && this.uploadButton != null) {
             this.uploadButton.active = this.worldSelectionList.getSelectedOrNull() != null;
         }
     }
 
     private void upload(WorldListWidget.WorldEntry worldEntry) {
-        this.client.setScreen(new RealmsUploadScreen(this.creationTask, this.worldId, this.slotId, this.parent, worldEntry.method_73463()));
+        this.client.setScreen(new RealmsUploadScreen(this.creationTask, this.worldId, this.slotId, this.parent, worldEntry.getLevel()));
     }
 
     @Override

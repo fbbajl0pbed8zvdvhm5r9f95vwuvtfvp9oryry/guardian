@@ -18,8 +18,8 @@ public class BlockMarkerParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TERRAIN;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TERRAIN;
     }
 
     @Override

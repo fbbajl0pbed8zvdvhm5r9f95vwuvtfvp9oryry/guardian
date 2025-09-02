@@ -154,7 +154,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             Entity entity = this.getEntityWorld().getEntityById(this.getTrackedEntityId(0));
             if (entity != null) {
                 double d = vec3d.y;
-                if (this.getY() < entity.getY() || !this.shouldRenderOverlay() && this.getY() < entity.getY() + 5.0) {
+                if (this.getY() < entity.getY() || !this.isArmored() && this.getY() < entity.getY() + 5.0) {
                     d = Math.max(0.0, d);
                     d += 0.3 - d * 0.6F;
                 }
@@ -204,7 +204,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             }
         }
 
-        boolean bl = this.shouldRenderOverlay();
+        boolean bl = this.isArmored();
 
         for (int q = 0; q < 3; q++) {
             double r = this.getHeadX(q);
@@ -457,7 +457,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             return false;
         }
 
-        if (this.shouldRenderOverlay()) {
+        if (this.isArmored()) {
             Entity entity = source.getSource();
             if (entity instanceof PersistentProjectileEntity || entity instanceof WindChargeEntity) {
                 return false;
@@ -536,7 +536,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
         this.dataTracker.set(TRACKED_ENTITY_IDS.get(headIndex), id);
     }
 
-    public boolean shouldRenderOverlay() {
+    public boolean isArmored() {
         return this.getHealth() <= this.getMaxHealth() / 2.0F;
     }
 

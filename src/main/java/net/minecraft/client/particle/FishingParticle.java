@@ -11,14 +11,14 @@ public class FishingParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     FishingParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.method_74304());
+        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.getFirst());
         this.spriteProvider = spriteProvider;
         this.velocityX *= 0.3F;
         this.velocityY = Math.random() * 0.2F + 0.1F;
         this.velocityZ *= 0.3F;
         this.setBoundingBoxSpacing(0.01F, 0.01F);
         this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2));
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
         this.gravityStrength = 0.0F;
         this.velocityX = velocityX;
         this.velocityY = velocityY;
@@ -26,8 +26,8 @@ public class FishingParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.OPAQUE;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.OPAQUE;
     }
 
     @Override
@@ -46,7 +46,7 @@ public class FishingParticle extends BillboardParticle {
             this.velocityZ *= 0.98F;
             float f = i * 0.001F;
             this.setBoundingBoxSpacing(f, f);
-            this.method_74307(this.spriteProvider.getSprite(i % 4, 4));
+            this.setSprite(this.spriteProvider.getSprite(i % 4, 4));
         }
     }
 

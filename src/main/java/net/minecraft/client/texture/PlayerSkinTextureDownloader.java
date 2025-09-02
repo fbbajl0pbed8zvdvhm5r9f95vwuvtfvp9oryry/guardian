@@ -25,30 +25,30 @@ public class PlayerSkinTextureDownloader {
     private static final int SKIN_WIDTH = 64;
     private static final int SKIN_HEIGHT = 64;
     private static final int OLD_SKIN_HEIGHT = 32;
-    private final Proxy field_62484;
-    private final TextureManager field_62485;
-    private final Executor field_62486;
+    private final Proxy proxy;
+    private final TextureManager textureManager;
+    private final Executor executor;
 
     public PlayerSkinTextureDownloader(Proxy proxy, TextureManager textureManager, Executor executor) {
-        this.field_62484 = proxy;
-        this.field_62485 = textureManager;
-        this.field_62486 = executor;
+        this.proxy = proxy;
+        this.textureManager = textureManager;
+        this.executor = executor;
     }
 
-    public CompletableFuture<Identifier> downloadAndRegisterTexture(Identifier identifier, Path path, String string, boolean bl) {
+    public CompletableFuture<Identifier> downloadAndRegisterTexture(Identifier id, Path path, String url, boolean remap) {
         return CompletableFuture.<NativeImage>supplyAsync(() -> {
             NativeImage nativeImage;
             try {
-                nativeImage = this.download(path, string);
+                nativeImage = this.download(path, url);
             } catch (IOException iOException) {
                 throw new UncheckedIOException(iOException);
             }
 
-            return bl ? remapTexture(nativeImage, string) : nativeImage;
-        }, Util.getDownloadWorkerExecutor().named("downloadTexture")).thenCompose(nativeImage -> this.registerTexture(identifier, nativeImage));
+            return remap ? remapTexture(nativeImage, url) : nativeImage;
+        }, Util.getDownloadWorkerExecutor().named("downloadTexture")).thenCompose(image -> this.registerTexture(id, image));
     }
 
-    private NativeImage download(Path path, String string) throws IOException {
+    private NativeImage download(Path path, String url) throws IOException {
         if (Files.isRegularFile(path)) {
             LOGGER.debug("Loading HTTP texture from local cache ({})", path);
 
@@ -57,11 +57,11 @@ public class PlayerSkinTextureDownloader {
             }
         } else {
             HttpURLConnection httpURLConnection = null;
-            LOGGER.debug("Downloading HTTP texture from {} to {}", string, path);
-            URI uRI = URI.create(string);
+            LOGGER.debug("Downloading HTTP texture from {} to {}", url, path);
+            URI uRI = URI.create(url);
 
             try {
-                httpURLConnection = (HttpURLConnection)uRI.toURL().openConnection(this.field_62484);
+                httpURLConnection = (HttpURLConnection)uRI.toURL().openConnection(this.proxy);
                 httpURLConnection.setDoInput(true);
                 httpURLConnection.setDoOutput(false);
                 httpURLConnection.connect();
@@ -76,7 +76,7 @@ public class PlayerSkinTextureDownloader {
                     PathUtil.createDirectories(path.getParent());
                     Files.write(path, bs);
                 } catch (IOException iOException) {
-                    LOGGER.warn("Failed to cache texture {} in {}", string, path);
+                    LOGGER.warn("Failed to cache texture {} in {}", url, path);
                 }
 
                 return NativeImage.read(bs);
@@ -88,12 +88,12 @@ public class PlayerSkinTextureDownloader {
         }
     }
 
-    private CompletableFuture<Identifier> registerTexture(Identifier identifier, NativeImage nativeImage) {
+    private CompletableFuture<Identifier> registerTexture(Identifier id, NativeImage image) {
         return CompletableFuture.supplyAsync(() -> {
-            NativeImageBackedTexture nativeImageBackedTexture = new NativeImageBackedTexture(identifier::toString, nativeImage);
-            this.field_62485.registerTexture(identifier, nativeImageBackedTexture);
-            return identifier;
-        }, this.field_62486);
+            NativeImageBackedTexture nativeImageBackedTexture = new NativeImageBackedTexture(id::toString, image);
+            this.textureManager.registerTexture(id, nativeImageBackedTexture);
+            return id;
+        }, this.executor);
     }
 
     private static NativeImage remapTexture(NativeImage image, String uri) {

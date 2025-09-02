@@ -24,7 +24,7 @@ public class FishingRodItem extends Item {
         if (user.fishHook != null) {
             if (!world.isClient()) {
                 int i = user.fishHook.use(itemStack);
-                itemStack.damage(i, user, hand.method_73186());
+                itemStack.damage(i, user, hand.getEquipmentSlot());
             }
 
             world.playSound(

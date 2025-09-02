@@ -282,9 +282,9 @@ public class ServerPlayerEntity extends PlayerEntity {
     private Vec3d movement = Vec3d.ZERO;
     private PlayerInput playerInput = PlayerInput.DEFAULT;
     private final Set<EnderPearlEntity> enderPearls = new HashSet<>();
-    private long field_62503;
-    private NbtCompound field_62504 = new NbtCompound();
-    private NbtCompound field_62505 = new NbtCompound();
+    private long shoulderMountTime;
+    private NbtCompound leftShoulderNbt = new NbtCompound();
+    private NbtCompound rightShoulderNbt = new NbtCompound();
     private final ScreenHandlerSyncHandler screenHandlerSyncHandler = new ScreenHandlerSyncHandler() {
         private final LoadingCache<Component<?>, Integer> componentHashCache = CacheBuilder.newBuilder()
             .maximumSize(256L)
@@ -379,7 +379,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.server = server;
         this.textStream = server.createFilterer(this);
         this.interactionManager = server.getPlayerInteractionManager(this);
-        this.interactionManager.method_73286(this.getServerGameMode(null), null);
+        this.interactionManager.setGameMode(this.getServerGameMode(null), null);
         this.recipeBook = new ServerRecipeBook((key, adder) -> server.getRecipeManager().forEachRecipeDisplay(key, adder));
         this.statHandler = server.getPlayerManager().createStatHandler(this);
         this.advancementTracker = server.getPlayerManager().getAdvancementTracker(this);
@@ -401,7 +401,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.enteredNetherPos = view.read("entered_nether_pos", Vec3d.CODEC).orElse(null);
         this.seenCredits = view.getBoolean("seenCredits", false);
         view.read("recipeBook", ServerRecipeBook.Packed.CODEC)
-            .ifPresent(packed -> this.recipeBook.unpack(packed, recipeKey -> this.server.getRecipeManager().get(recipeKey).isPresent()));
+            .ifPresent(recipeBook -> this.recipeBook.unpack(recipeBook, recipeKey -> this.server.getRecipeManager().get(recipeKey).isPresent()));
         if (this.isSleeping()) {
             this.wakeUp();
         }
@@ -409,10 +409,9 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.respawn = view.read("respawn", ServerPlayerEntity.Respawn.CODEC).orElse(null);
         this.spawnExtraParticlesOnFall = view.getBoolean("spawn_extra_particles_on_fall", false);
         this.startRaidPos = view.read("raid_omen_position", BlockPos.CODEC).orElse(null);
-        this.interactionManager
-            .method_73286(this.getServerGameMode(gameModeFromData(view, "playerGameType")), gameModeFromData(view, "previousPlayerGameType"));
-        this.method_74076(view.read("ShoulderEntityLeft", NbtCompound.CODEC).orElseGet(NbtCompound::new));
-        this.method_74077(view.read("ShoulderEntityRight", NbtCompound.CODEC).orElseGet(NbtCompound::new));
+        this.interactionManager.setGameMode(this.getServerGameMode(gameModeFromData(view, "playerGameType")), gameModeFromData(view, "previousPlayerGameType"));
+        this.setLeftShoulderNbt(view.read("ShoulderEntityLeft", NbtCompound.CODEC).orElseGet(NbtCompound::new));
+        this.setRightShoulderNbt(view.read("ShoulderEntityRight", NbtCompound.CODEC).orElseGet(NbtCompound::new));
     }
 
     @Override
@@ -429,12 +428,12 @@ public class ServerPlayerEntity extends PlayerEntity {
         view.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
         view.putNullable("raid_omen_position", BlockPos.CODEC, this.startRaidPos);
         this.writeEnderPearls(view);
-        if (!this.method_74074().isEmpty()) {
-            view.put("ShoulderEntityLeft", NbtCompound.CODEC, this.method_74074());
+        if (!this.getLeftShoulderNbt().isEmpty()) {
+            view.put("ShoulderEntityLeft", NbtCompound.CODEC, this.getLeftShoulderNbt());
         }
 
-        if (!this.method_74075().isEmpty()) {
-            view.put("ShoulderEntityRight", NbtCompound.CODEC, this.method_74075());
+        if (!this.getRightShoulderNbt().isEmpty()) {
+            view.put("ShoulderEntityRight", NbtCompound.CODEC, this.getRightShoulderNbt());
         }
     }
 
@@ -762,18 +761,18 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void method_74082() {
-        this.method_74079(this.method_74074());
-        this.method_74079(this.method_74075());
+    public void handleShoulderEntities() {
+        this.playShoulderEntitySound(this.getLeftShoulderNbt());
+        this.playShoulderEntitySound(this.getRightShoulderNbt());
         if (this.fallDistance > 0.5 || this.isTouchingWater() || this.getAbilities().flying || this.isSleeping() || this.inPowderSnow) {
             this.dropShoulderEntities();
         }
     }
 
-    private void method_74079(NbtCompound nbtCompound) {
-        if (!nbtCompound.isEmpty() && !nbtCompound.getBoolean("Silent", false)) {
+    private void playShoulderEntitySound(NbtCompound nbt) {
+        if (!nbt.isEmpty() && !nbt.getBoolean("Silent", false)) {
             if (this.random.nextInt(200) == 0) {
-                EntityType<?> entityType = nbtCompound.get("id", EntityType.CODEC).orElse(null);
+                EntityType<?> entityType = nbt.get("id", EntityType.CODEC).orElse(null);
                 if (entityType == EntityType.PARROT && !ParrotEntity.imitateNearbyMob(this.getEntityWorld(), this)) {
                     this.getEntityWorld()
                         .playSound(
@@ -791,16 +790,16 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
     }
 
-    public boolean method_74073(NbtCompound nbtCompound) {
+    public boolean mountOntoShoulder(NbtCompound shoulderNbt) {
         if (this.hasVehicle() || !this.isOnGround() || this.isTouchingWater() || this.inPowderSnow) {
             return false;
-        } else if (this.method_74074().isEmpty()) {
-            this.method_74076(nbtCompound);
-            this.field_62503 = this.getEntityWorld().getTime();
+        } else if (this.getLeftShoulderNbt().isEmpty()) {
+            this.setLeftShoulderNbt(shoulderNbt);
+            this.shoulderMountTime = this.getEntityWorld().getTime();
             return true;
-        } else if (this.method_74075().isEmpty()) {
-            this.method_74077(nbtCompound);
-            this.field_62503 = this.getEntityWorld().getTime();
+        } else if (this.getRightShoulderNbt().isEmpty()) {
+            this.setRightShoulderNbt(shoulderNbt);
+            this.shoulderMountTime = this.getEntityWorld().getTime();
             return true;
         } else {
             return false;
@@ -809,19 +808,19 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     protected void dropShoulderEntities() {
-        if (this.field_62503 + 20L < this.getEntityWorld().getTime()) {
-            this.method_74080(this.method_74074());
-            this.method_74076(new NbtCompound());
-            this.method_74080(this.method_74075());
-            this.method_74077(new NbtCompound());
+        if (this.shoulderMountTime + 20L < this.getEntityWorld().getTime()) {
+            this.spawnShoulderEntity(this.getLeftShoulderNbt());
+            this.setLeftShoulderNbt(new NbtCompound());
+            this.spawnShoulderEntity(this.getRightShoulderNbt());
+            this.setRightShoulderNbt(new NbtCompound());
         }
     }
 
-    private void method_74080(NbtCompound nbtCompound) {
-        if (this.getEntityWorld() instanceof ServerWorld serverWorld && !nbtCompound.isEmpty()) {
+    private void spawnShoulderEntity(NbtCompound nbt) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld && !nbt.isEmpty()) {
             try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this.getErrorReporterContext(), LOGGER)) {
                 EntityType.getEntityFromData(
-                        NbtReadView.create(logging.makeChild(() -> ".shoulder"), serverWorld.getRegistryManager(), nbtCompound), serverWorld, SpawnReason.LOAD
+                        NbtReadView.create(logging.makeChild(() -> ".shoulder"), serverWorld.getRegistryManager(), nbt), serverWorld, SpawnReason.LOAD
                     )
                     .ifPresent(entity -> {
                         if (entity instanceof TameableEntity tameableEntity) {
@@ -1135,9 +1134,9 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void rotate(float yaw, boolean bl, float pitch, boolean bl2) {
-        super.rotate(yaw, bl, pitch, bl2);
-        this.networkHandler.sendPacket(new PlayerRotationS2CPacket(yaw, bl, pitch, bl2));
+    public void rotate(float yaw, boolean relativeYaw, float pitch, boolean relativePitch) {
+        super.rotate(yaw, relativeYaw, pitch, relativePitch);
+        this.networkHandler.sendPacket(new PlayerRotationS2CPacket(yaw, relativeYaw, pitch, relativePitch));
     }
 
     private void worldChanged(ServerWorld origin) {
@@ -1558,7 +1557,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     public void copyFrom(ServerPlayerEntity oldPlayer, boolean alive) {
         this.sculkShriekerWarningManager = oldPlayer.sculkShriekerWarningManager;
         this.session = oldPlayer.session;
-        this.interactionManager.method_73286(oldPlayer.interactionManager.getGameMode(), oldPlayer.interactionManager.getPreviousGameMode());
+        this.interactionManager.setGameMode(oldPlayer.interactionManager.getGameMode(), oldPlayer.interactionManager.getPreviousGameMode());
         this.sendAbilitiesUpdate();
         if (alive) {
             this.getAttributes().setBaseFrom(oldPlayer.getAttributes());
@@ -1590,7 +1589,7 @@ public class ServerPlayerEntity extends PlayerEntity {
 
         this.enchantingTableSeed = oldPlayer.enchantingTableSeed;
         this.enderChestInventory = oldPlayer.enderChestInventory;
-        this.getDataTracker().set(field_62514, oldPlayer.getDataTracker().get(field_62514));
+        this.getDataTracker().set(PLAYER_MODE_CUSTOMIZATION_ID, oldPlayer.getDataTracker().get(PLAYER_MODE_CUSTOMIZATION_ID));
         this.syncedExperience = -1;
         this.syncedHealth = -1.0F;
         this.syncedFoodLevel = -1;
@@ -1598,8 +1597,8 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.seenCredits = oldPlayer.seenCredits;
         this.enteredNetherPos = oldPlayer.enteredNetherPos;
         this.chunkFilter = oldPlayer.chunkFilter;
-        this.method_74076(oldPlayer.method_74074());
-        this.method_74077(oldPlayer.method_74075());
+        this.setLeftShoulderNbt(oldPlayer.getLeftShoulderNbt());
+        this.setRightShoulderNbt(oldPlayer.getRightShoulderNbt());
         this.setLastDeathPos(oldPlayer.getLastDeathPos());
     }
 
@@ -1793,13 +1792,13 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.filterText = clientOptions.filtersText();
         this.allowServerListing = clientOptions.allowsServerListing();
         this.particlesMode = clientOptions.particleStatus();
-        this.getDataTracker().set(field_62514, (byte)clientOptions.playerModelParts());
-        this.getDataTracker().set(field_62513, (byte)clientOptions.mainArm().getId());
+        this.getDataTracker().set(PLAYER_MODE_CUSTOMIZATION_ID, (byte)clientOptions.playerModelParts());
+        this.getDataTracker().set(MAIN_ARM_ID, (byte)clientOptions.mainArm().getId());
     }
 
     public SyncedClientOptions getClientOptions() {
-        int i = this.getDataTracker().get(field_62514);
-        Arm arm = Arm.BY_ID.apply(this.getDataTracker().get(field_62513));
+        int i = this.getDataTracker().get(PLAYER_MODE_CUSTOMIZATION_ID);
+        Arm arm = Arm.BY_ID.apply(this.getDataTracker().get(MAIN_ARM_ID));
         return new SyncedClientOptions(
             this.language,
             this.viewDistance,
@@ -2229,22 +2228,22 @@ public class ServerPlayerEntity extends PlayerEntity {
         return this.enderPearls;
     }
 
-    public NbtCompound method_74074() {
-        return this.field_62504;
+    public NbtCompound getLeftShoulderNbt() {
+        return this.leftShoulderNbt;
     }
 
-    protected void method_74076(NbtCompound nbtCompound) {
-        this.field_62504 = nbtCompound;
-        this.method_74133(method_74135(nbtCompound));
+    protected void setLeftShoulderNbt(NbtCompound leftShoulderNbt) {
+        this.leftShoulderNbt = leftShoulderNbt;
+        this.setLeftShoulderParrotVariant(readParrotVariant(leftShoulderNbt));
     }
 
-    public NbtCompound method_74075() {
-        return this.field_62505;
+    public NbtCompound getRightShoulderNbt() {
+        return this.rightShoulderNbt;
     }
 
-    protected void method_74077(NbtCompound nbtCompound) {
-        this.field_62505 = nbtCompound;
-        this.method_74134(method_74135(nbtCompound));
+    protected void setRightShoulderNbt(NbtCompound rightShoulderNbt) {
+        this.rightShoulderNbt = rightShoulderNbt;
+        this.setRightShoulderParrotVariant(readParrotVariant(rightShoulderNbt));
     }
 
     public long handleThrownEnderPearl(EnderPearlEntity enderPearl) {

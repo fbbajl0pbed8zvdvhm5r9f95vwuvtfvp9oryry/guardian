@@ -4,8 +4,6 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11905;
-import net.minecraft.class_11908;
 import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.WoodType;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -13,6 +11,8 @@ import net.minecraft.block.entity.SignText;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.AbstractSignBlockEntityRenderer;
 import net.minecraft.client.util.SelectionManager;
@@ -78,23 +78,23 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (record.method_74234()) {
+    public boolean keyPressed(KeyInput input) {
+        if (input.isUp()) {
             this.currentRow = this.currentRow - 1 & 3;
             this.selectionManager.putCursorAtEnd();
             return true;
-        } else if (record.method_74235() || record.method_74230()) {
+        } else if (input.isDown() || input.isEnter()) {
             this.currentRow = this.currentRow + 1 & 3;
             this.selectionManager.putCursorAtEnd();
             return true;
         } else {
-            return this.selectionManager.handleSpecialKey(record) ? true : super.keyPressed(record);
+            return this.selectionManager.handleSpecialKey(input) ? true : super.keyPressed(input);
         }
     }
 
     @Override
-    public boolean charTyped(class_11905 record) {
-        this.selectionManager.insert(record);
+    public boolean charTyped(CharInput input) {
+        this.selectionManager.insert(input);
         return true;
     }
 

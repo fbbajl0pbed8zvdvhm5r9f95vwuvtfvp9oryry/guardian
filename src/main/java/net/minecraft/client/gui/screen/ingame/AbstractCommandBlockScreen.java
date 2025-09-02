@@ -2,15 +2,15 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatInputSuggestor;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
@@ -140,12 +140,12 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (this.commandSuggestor.keyPressed(record)) {
+    public boolean keyPressed(KeyInput input) {
+        if (this.commandSuggestor.keyPressed(input)) {
             return true;
-        } else if (super.keyPressed(record)) {
+        } else if (super.keyPressed(input)) {
             return true;
-        } else if (record.method_74230()) {
+        } else if (input.isEnter()) {
             this.commitAndClose();
             return true;
         } else {
@@ -159,8 +159,8 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        return this.commandSuggestor.mouseClicked(record) ? true : super.mouseClicked(record, bl);
+    public boolean mouseClicked(Click click, boolean doubled) {
+        return this.commandSuggestor.mouseClicked(click) ? true : super.mouseClicked(click, doubled);
     }
 
     @Override

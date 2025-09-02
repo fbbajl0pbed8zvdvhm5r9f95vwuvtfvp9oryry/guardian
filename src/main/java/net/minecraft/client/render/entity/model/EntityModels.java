@@ -66,7 +66,7 @@ public class EntityModels {
         TexturedModelData texturedModelData26 = HoglinEntityModel.getBabyTexturedModelData();
         TexturedModelData texturedModelData27 = SkeletonEntityModel.getTexturedModelData();
         TexturedModelData texturedModelData28 = TexturedModelData.of(VillagerResemblingModel.getModelData(), 64, 64).transform(modelTransformer);
-        TexturedModelData texturedModelData29 = TexturedModelData.of(VillagerResemblingModel.method_72868(), 64, 64).transform(modelTransformer);
+        TexturedModelData texturedModelData29 = TexturedModelData.of(VillagerResemblingModel.getNoHatModelData(), 64, 64).transform(modelTransformer);
         TexturedModelData texturedModelData30 = SpiderEntityModel.getTexturedModelData();
         TexturedModelData texturedModelData31 = ArmadilloEntityModel.getTexturedModelData();
         TexturedModelData texturedModelData32 = CamelEntityModel.getTexturedModelData();
@@ -86,7 +86,7 @@ public class EntityModels {
         TexturedModelData texturedModelData46 = ZombieVillagerEntityModel.getTexturedModelData();
         TexturedModelData texturedModelData47 = ZombieVillagerEntityModel.getTexturedModelDataWithoutHead();
         TexturedModelData texturedModelData48 = ArmorStandEntityModel.getTexturedModelData();
-        EquipmentModelData<TexturedModelData> equipmentModelData6 = ArmorStandArmorEntityModel.method_72830(HAT_DILATION, ARMOR_DILATION);
+        EquipmentModelData<TexturedModelData> equipmentModelData6 = ArmorStandArmorEntityModel.getEquipmentModelData(HAT_DILATION, ARMOR_DILATION);
         TexturedModelData texturedModelData49 = DrownedEntityModel.getTexturedModelData(Dilation.NONE);
         TexturedModelData texturedModelData50 = DrownedEntityModel.getTexturedModelData(new Dilation(0.25F));
         TexturedModelData texturedModelData51 = SquidEntityModel.getTexturedModelData();
@@ -99,7 +99,7 @@ public class EntityModels {
         EntityModelLayers.ARMOR_STAND_EQUIPMENT.addTo(equipmentModelData6, builder);
         builder.put(EntityModelLayers.ARMOR_STAND_SMALL, texturedModelData48.transform(BipedEntityModel.BABY_TRANSFORMER));
         EntityModelLayers.SMALL_ARMOR_STAND_EQUIPMENT
-            .addTo(equipmentModelData6.map(texturedModelDatax -> texturedModelDatax.transform(BipedEntityModel.BABY_TRANSFORMER)), builder);
+            .addTo(equipmentModelData6.map(modelData -> modelData.transform(BipedEntityModel.BABY_TRANSFORMER)), builder);
         builder.put(EntityModelLayers.ARROW, ArrowEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.AXOLOTL, texturedModelData9);
         builder.put(EntityModelLayers.AXOLOTL_BABY, texturedModelData9.transform(AxolotlEntityModel.BABY_TRANSFORMER));
@@ -195,7 +195,7 @@ public class EntityModels {
         builder.put(EntityModelLayers.GHAST, GhastEntityModel.getTexturedModelData());
         ModelTransformer modelTransformer2 = ModelTransformer.scaling(6.0F);
         builder.put(EntityModelLayers.GIANT, texturedModelData.transform(modelTransformer2));
-        EntityModelLayers.GIANT_EQUIPMENT.addTo(equipmentModelData.map(texturedModelDatax -> texturedModelDatax.transform(modelTransformer2)), builder);
+        EntityModelLayers.GIANT_EQUIPMENT.addTo(equipmentModelData.map(modelData -> modelData.transform(modelTransformer2)), builder);
         builder.put(EntityModelLayers.GLOW_SQUID, texturedModelData51);
         builder.put(EntityModelLayers.GLOW_SQUID_BABY, texturedModelData51.transform(SquidEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.GOAT, texturedModelData35);
@@ -233,9 +233,9 @@ public class EntityModels {
         builder.put(EntityModelLayers.HORSE_BABY_SADDLE, texturedModelData7.transform(modelTransformer3));
         ModelTransformer modelTransformer4 = ModelTransformer.scaling(1.0625F);
         builder.put(EntityModelLayers.HUSK, texturedModelData.transform(modelTransformer4));
-        EntityModelLayers.HUSK_EQUIPMENT.addTo(equipmentModelData.map(texturedModelDatax -> texturedModelDatax.transform(modelTransformer4)), builder);
+        EntityModelLayers.HUSK_EQUIPMENT.addTo(equipmentModelData.map(modelData -> modelData.transform(modelTransformer4)), builder);
         builder.put(EntityModelLayers.HUSK_BABY, texturedModelData.transform(BipedEntityModel.BABY_TRANSFORMER).transform(modelTransformer4));
-        EntityModelLayers.HUSK_BABY_EQUIPMENT.addTo(equipmentModelData2.map(texturedModelDatax -> texturedModelDatax.transform(modelTransformer4)), builder);
+        EntityModelLayers.HUSK_BABY_EQUIPMENT.addTo(equipmentModelData2.map(modelData -> modelData.transform(modelTransformer4)), builder);
         builder.put(EntityModelLayers.ILLUSIONER, texturedModelData8);
         builder.put(EntityModelLayers.IRON_GOLEM, IronGolemEntityModel.getTexturedModelData());
         builder.put(EntityModelLayers.LEASH_KNOT, LeashKnotEntityModel.getTexturedModelData());
@@ -355,8 +355,7 @@ public class EntityModels {
         builder.put(EntityModelLayers.WITHER_SKULL, WitherSkullEntityRenderer.getTexturedModelData());
         ModelTransformer modelTransformer5 = ModelTransformer.scaling(1.2F);
         builder.put(EntityModelLayers.WITHER_SKELETON, texturedModelData27.transform(modelTransformer5));
-        EntityModelLayers.WITHER_SKELETON_EQUIPMENT
-            .addTo(equipmentModelData.map(texturedModelDatax -> texturedModelDatax.transform(modelTransformer5)), builder);
+        EntityModelLayers.WITHER_SKELETON_EQUIPMENT.addTo(equipmentModelData.map(modelData -> modelData.transform(modelTransformer5)), builder);
         builder.put(EntityModelLayers.WITHER_SKELETON_SKULL, texturedModelData3);
         builder.put(EntityModelLayers.WOLF, texturedModelData44);
         builder.put(EntityModelLayers.WOLF_ARMOR, texturedModelData45);

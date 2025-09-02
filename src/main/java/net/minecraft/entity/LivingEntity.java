@@ -432,7 +432,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                     && (!bl || !((PlayerEntity)this).getAbilities().invulnerable);
                 if (bl2) {
                     this.setAir(this.getNextAirUnderwater(this.getAir()));
-                    if (this.method_74092()) {
+                    if (this.shouldDrown()) {
                         this.setAir(0);
                         serverWorld2.sendEntityStatus(this, EntityStatuses.ADD_BUBBLE_PARTICLES);
                         this.damage(serverWorld2, this.getDamageSources().drown(), 2.0F);
@@ -494,7 +494,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         profiler.pop();
     }
 
-    protected boolean method_74092() {
+    protected boolean shouldDrown() {
         return this.getAir() <= -20;
     }
 
@@ -631,12 +631,12 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
 
     @Nullable
     public LivingEntity getAttacker() {
-        return LazyEntityReference.method_73301(this.attackerReference, this.getEntityWorld());
+        return LazyEntityReference.getLivingEntity(this.attackerReference, this.getEntityWorld());
     }
 
     @Nullable
     public PlayerEntity getAttackingPlayer() {
-        return LazyEntityReference.method_73302(this.attackingPlayer, this.getEntityWorld());
+        return LazyEntityReference.getPlayerEntity(this.attackingPlayer, this.getEntityWorld());
     }
 
     @Override
@@ -649,11 +649,11 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     public void setAttacking(PlayerEntity attackingPlayer, int playerHitTimer) {
-        this.setAttacking(LazyEntityReference.method_73299(attackingPlayer), playerHitTimer);
+        this.setAttacking(LazyEntityReference.of(attackingPlayer), playerHitTimer);
     }
 
     public void setAttacking(UUID attackingPlayer, int playerHitTimer) {
-        this.setAttacking(LazyEntityReference.method_73300(attackingPlayer), playerHitTimer);
+        this.setAttacking(LazyEntityReference.ofUUID(attackingPlayer), playerHitTimer);
     }
 
     private void setAttacking(LazyEntityReference<PlayerEntity> attackingPlayer, int playerHitTimer) {
@@ -662,7 +662,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     public void setAttacker(@Nullable LivingEntity attacker) {
-        this.attackerReference = LazyEntityReference.method_73299(attacker);
+        this.attackerReference = LazyEntityReference.of(attacker);
         this.lastAttackedTime = this.age;
     }
 
@@ -1448,7 +1448,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             }
         }
 
-        return LazyEntityReference.method_73302(this.attackingPlayer, this.getEntityWorld());
+        return LazyEntityReference.getPlayerEntity(this.attackingPlayer, this.getEntityWorld());
     }
 
     protected void takeShieldHit(ServerWorld world, LivingEntity attacker) {
@@ -2017,9 +2017,9 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     @Nullable
     public LivingEntity getPrimeAdversary() {
         if (this.attackingPlayer != null) {
-            return this.attackingPlayer.method_73298(this.getEntityWorld(), PlayerEntity.class);
+            return this.attackingPlayer.getEntityByClass(this.getEntityWorld(), PlayerEntity.class);
         } else {
-            return this.attackerReference != null ? this.attackerReference.method_73298(this.getEntityWorld(), LivingEntity.class) : null;
+            return this.attackerReference != null ? this.attackerReference.getEntityByClass(this.getEntityWorld(), LivingEntity.class) : null;
         }
     }
 
@@ -2745,7 +2745,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 this.getDamageTracker().update();
             }
 
-            if (this.isSleeping() && (!this.method_73187() || !this.isSleepingInBed())) {
+            if (this.isSleeping() && (!this.isInteractable() || !this.isSleepingInBed())) {
                 this.wakeUp();
             }
         }

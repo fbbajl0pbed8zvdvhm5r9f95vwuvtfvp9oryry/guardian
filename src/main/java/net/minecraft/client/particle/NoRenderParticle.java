@@ -19,7 +19,7 @@ public class NoRenderParticle extends Particle {
     }
 
     @Override
-    public ParticleTextureSheet method_74274() {
+    public ParticleTextureSheet textureSheet() {
         return ParticleTextureSheet.NO_RENDER;
     }
 }

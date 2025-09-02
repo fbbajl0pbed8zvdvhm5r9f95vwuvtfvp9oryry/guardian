@@ -22,9 +22,9 @@ public class WhiteSmokeParticle extends AscendingParticle {
         SpriteProvider spriteProvider
     ) {
         super(world, x, y, z, 0.1F, 0.1F, 0.1F, velocityX, velocityY, velocityZ, scaleMultiplier, spriteProvider, 0.3F, 8, -0.1F, true);
-        this.field_62633 = 0.7294118F;
-        this.field_62634 = 0.69411767F;
-        this.field_62635 = 0.7607843F;
+        this.red = 0.7294118F;
+        this.green = 0.69411767F;
+        this.blue = 0.7607843F;
     }
 
     @Environment(EnvType.CLIENT)

@@ -4,13 +4,13 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11908;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.NarratorManager;
@@ -108,7 +108,7 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private static void apply(MinecraftClient client, GameModeSwitcherScreen.GameModeSelection gameModeSelection) {
-        if (client.method_73196()) {
+        if (client.canSwitchGameMode()) {
             GameModeSwitcherScreen.GameModeSelection gameModeSelection2 = GameModeSwitcherScreen.GameModeSelection.of(
                 client.interactionManager.getCurrentGameMode()
             );
@@ -119,7 +119,7 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private boolean checkForClose() {
-        if (!InputUtil.isKeyPressed(this.client.getWindow(), 292)) {
+        if (!InputUtil.isKeyPressed(this.client.getWindow(), InputUtil.GLFW_KEY_F3)) {
             this.apply();
             this.client.setScreen(null);
             return true;
@@ -129,13 +129,13 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
-        if (record.key() == 293) {
+    public boolean keyPressed(KeyInput input) {
+        if (input.key() == InputUtil.GLFW_KEY_F4) {
             this.mouseUsedForSelection = false;
             this.gameMode = this.gameMode.next();
             return true;
         } else {
-            return super.keyPressed(record);
+            return super.keyPressed(input);
         }
     }
 

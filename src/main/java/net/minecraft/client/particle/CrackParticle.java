@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.atlas.Atlases;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
@@ -13,6 +12,7 @@ import net.minecraft.item.Items;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.util.Atlases;
 import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
@@ -31,8 +31,8 @@ public class CrackParticle extends BillboardParticle {
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TERRAIN;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TERRAIN;
     }
 
     protected CrackParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {
@@ -45,22 +45,22 @@ public class CrackParticle extends BillboardParticle {
 
     @Override
     protected float getMinU() {
-        return this.field_62632.getFrameU((this.sampleU + 1.0F) / 4.0F);
+        return this.sprite.getFrameU((this.sampleU + 1.0F) / 4.0F);
     }
 
     @Override
     protected float getMaxU() {
-        return this.field_62632.getFrameU(this.sampleU / 4.0F);
+        return this.sprite.getFrameU(this.sampleU / 4.0F);
     }
 
     @Override
     protected float getMinV() {
-        return this.field_62632.getFrameV(this.sampleV / 4.0F);
+        return this.sprite.getFrameV(this.sampleV / 4.0F);
     }
 
     @Override
     protected float getMaxV() {
-        return this.field_62632.getFrameV((this.sampleV + 1.0F) / 4.0F);
+        return this.sprite.getFrameV((this.sampleV + 1.0F) / 4.0F);
     }
 
     @Environment(EnvType.CLIENT)

@@ -6,8 +6,8 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.world.ClientWorld;
@@ -148,15 +148,15 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(class_11909 record, boolean bl) {
-        if (this.message != null && record.y() > 85.0 && record.y() < 85 + 9) {
-            Style style = this.getTextComponentUnderMouse((int)record.x());
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (this.message != null && click.y() > 85.0 && click.y() < 85 + 9) {
+            Style style = this.getTextComponentUnderMouse((int)click.x());
             if (style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl) {
                 return handleOpenUri(this.client, this, openUrl.uri());
             }
         }
 
-        return super.mouseClicked(record, bl);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override

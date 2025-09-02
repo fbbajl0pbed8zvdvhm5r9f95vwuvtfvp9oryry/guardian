@@ -61,7 +61,7 @@ public class HoeItem extends Item {
             if (!world.isClient()) {
                 consumer.accept(context);
                 if (playerEntity != null) {
-                    context.getStack().damage(1, playerEntity, context.getHand().method_73186());
+                    context.getStack().damage(1, playerEntity, context.getHand().getEquipmentSlot());
                 }
             }
 

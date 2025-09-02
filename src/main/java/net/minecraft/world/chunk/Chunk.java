@@ -21,7 +21,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11897;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -91,7 +90,7 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         ChunkPos pos,
         UpgradeData upgradeData,
         HeightLimitView heightLimitView,
-        class_11897 record,
+        PalettesFactory palettesFactory,
         long inhabitedTime,
         @Nullable ChunkSection[] sectionArray,
         @Nullable BlendingData blendingData
@@ -112,13 +111,13 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
             }
         }
 
-        fillSectionArray(record, this.sectionArray);
+        fillSectionArray(palettesFactory, this.sectionArray);
     }
 
-    private static void fillSectionArray(class_11897 record, ChunkSection[] sectionArray) {
+    private static void fillSectionArray(PalettesFactory palettesFactory, ChunkSection[] sectionArray) {
         for (int i = 0; i < sectionArray.length; i++) {
             if (sectionArray[i] == null) {
-                sectionArray[i] = new ChunkSection(record);
+                sectionArray[i] = new ChunkSection(palettesFactory);
             }
         }
     }

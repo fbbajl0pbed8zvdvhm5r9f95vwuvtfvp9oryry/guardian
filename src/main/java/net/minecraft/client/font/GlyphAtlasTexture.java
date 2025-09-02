@@ -32,7 +32,7 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
     }
 
     @Nullable
-    public BakedGlyph bake(GlyphMetrics metrics, UploadableGlyph glyph) {
+    public BakedGlyphImpl bake(GlyphMetrics metrics, UploadableGlyph glyph) {
         if (glyph.hasColor() != this.hasColor) {
             return null;
         } else {
@@ -42,7 +42,7 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
                 float f = 256.0F;
                 float g = 256.0F;
                 float h = 0.01F;
-                return new BakedGlyph(
+                return new BakedGlyphImpl(
                     metrics,
                     this.textRenderLayers,
                     this.getGlTextureView(),

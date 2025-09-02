@@ -33,16 +33,18 @@ import net.minecraft.world.event.GameEvent;
 
 public class ChiseledBookshelfBlock extends BlockWithEntity implements InteractibleSlotContainer {
     public static final MapCodec<ChiseledBookshelfBlock> CODEC = createCodec(ChiseledBookshelfBlock::new);
-    public static final EnumProperty<Direction> field_61990 = HorizontalFacingBlock.FACING;
-    public static final BooleanProperty field_61991 = Properties.SLOT_0_OCCUPIED;
-    public static final BooleanProperty field_61992 = Properties.SLOT_1_OCCUPIED;
-    public static final BooleanProperty field_61993 = Properties.SLOT_2_OCCUPIED;
-    public static final BooleanProperty field_61994 = Properties.SLOT_3_OCCUPIED;
-    public static final BooleanProperty field_61995 = Properties.SLOT_4_OCCUPIED;
-    public static final BooleanProperty field_61996 = Properties.SLOT_5_OCCUPIED;
+    public static final EnumProperty<Direction> FACING = HorizontalFacingBlock.FACING;
+    public static final BooleanProperty SLOT_0_OCCUPIED = Properties.SLOT_0_OCCUPIED;
+    public static final BooleanProperty SLOT_1_OCCUPIED = Properties.SLOT_1_OCCUPIED;
+    public static final BooleanProperty SLOT_2_OCCUPIED = Properties.SLOT_2_OCCUPIED;
+    public static final BooleanProperty SLOT_3_OCCUPIED = Properties.SLOT_3_OCCUPIED;
+    public static final BooleanProperty SLOT_4_OCCUPIED = Properties.SLOT_4_OCCUPIED;
+    public static final BooleanProperty SLOT_5_OCCUPIED = Properties.SLOT_5_OCCUPIED;
     private static final int MAX_BOOK_COUNT = 6;
     private static final int BOOK_HEIGHT = 3;
-    public static final List<BooleanProperty> SLOT_OCCUPIED_PROPERTIES = List.of(field_61991, field_61992, field_61993, field_61994, field_61995, field_61996);
+    public static final List<BooleanProperty> SLOT_OCCUPIED_PROPERTIES = List.of(
+        SLOT_0_OCCUPIED, SLOT_1_OCCUPIED, SLOT_2_OCCUPIED, SLOT_3_OCCUPIED, SLOT_4_OCCUPIED, SLOT_5_OCCUPIED
+    );
 
     @Override
     public MapCodec<ChiseledBookshelfBlock> getCodec() {
@@ -61,7 +63,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity implements Interacti
 
     public ChiseledBookshelfBlock(AbstractBlock.Settings settings) {
         super(settings);
-        BlockState blockState = this.stateManager.getDefaultState().with(field_61990, Direction.NORTH);
+        BlockState blockState = this.stateManager.getDefaultState().with(FACING, Direction.NORTH);
 
         for (BooleanProperty booleanProperty : SLOT_OCCUPIED_PROPERTIES) {
             blockState = blockState.with(booleanProperty, false);
@@ -77,7 +79,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity implements Interacti
                 return ActionResult.PASS_TO_DEFAULT_BLOCK_ACTION;
             }
 
-            OptionalInt optionalInt = this.getHitSlot(hit, state.get(field_61990));
+            OptionalInt optionalInt = this.getHitSlot(hit, state.get(FACING));
             if (optionalInt.isEmpty()) {
                 return ActionResult.PASS;
             }
@@ -96,7 +98,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity implements Interacti
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.getBlockEntity(pos) instanceof ChiseledBookshelfBlockEntity chiseledBookshelfBlockEntity) {
-            OptionalInt optionalInt = this.getHitSlot(hit, state.get(field_61990));
+            OptionalInt optionalInt = this.getHitSlot(hit, state.get(FACING));
             if (optionalInt.isEmpty()) {
                 return ActionResult.PASS;
             }
@@ -146,7 +148,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity implements Interacti
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(field_61990);
+        builder.add(FACING);
         SLOT_OCCUPIED_PROPERTIES.forEach(property -> builder.add(property));
     }
 
@@ -157,17 +159,17 @@ public class ChiseledBookshelfBlock extends BlockWithEntity implements Interacti
 
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(field_61990, ctx.getHorizontalPlayerFacing().getOpposite());
+        return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
     }
 
     @Override
     public BlockState rotate(BlockState state, BlockRotation rotation) {
-        return state.with(field_61990, rotation.rotate(state.get(field_61990)));
+        return state.with(FACING, rotation.rotate(state.get(FACING)));
     }
 
     @Override
     public BlockState mirror(BlockState state, BlockMirror mirror) {
-        return state.rotate(mirror.getRotation(state.get(field_61990)));
+        return state.rotate(mirror.getRotation(state.get(FACING)));
     }
 
     @Override

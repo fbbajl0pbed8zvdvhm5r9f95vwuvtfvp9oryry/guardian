@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_528$class_11780;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
@@ -69,14 +68,14 @@ public class SelectWorldScreen extends Screen {
         Consumer<WorldListWidget.WorldEntry> consumer = WorldListWidget.WorldEntry::play;
         this.levelList = this.field_62187
             .addBody(
-                new class_528$class_11780(this.client, this)
-                    .method_73456(this.width)
-                    .method_73461(this.field_62187.getContentHeight())
-                    .method_73458(this.searchBox.getText())
-                    .method_73457(this.levelList)
-                    .method_73459(this::worldSelected)
-                    .method_73462(consumer)
-                    .method_73460()
+                new WorldListWidget.Builder(this.client, this)
+                    .width(this.width)
+                    .height(this.field_62187.getContentHeight())
+                    .search(this.searchBox.getText())
+                    .predecessor(this.levelList)
+                    .selectionCallback(this::worldSelected)
+                    .confirmationCallback(consumer)
+                    .toWidget()
             );
         this.method_74221(consumer, this.levelList);
         this.field_62187.forEachChild(element -> {
@@ -94,7 +93,7 @@ public class SelectWorldScreen extends Screen {
             ButtonWidget.builder(LevelSummary.SELECT_WORLD_TEXT, buttonWidget -> worldListWidget.getSelectedAsOptional().ifPresent(consumer)).build(), 2
         );
         adder.add(
-            ButtonWidget.builder(Text.translatable("selectWorld.create"), buttonWidget -> CreateWorldScreen.show(this.client, worldListWidget::method_73451))
+            ButtonWidget.builder(Text.translatable("selectWorld.create"), buttonWidget -> CreateWorldScreen.show(this.client, worldListWidget::refresh))
                 .build(),
             2
         );

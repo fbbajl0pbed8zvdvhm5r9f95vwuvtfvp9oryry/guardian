@@ -8,17 +8,17 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11905;
-import net.minecraft.class_11908;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
@@ -41,8 +41,8 @@ public class TextFieldWidget extends ClickableWidget {
     private static final int field_32197 = 1;
     private static final String HORIZONTAL_CURSOR = "_";
     public static final int DEFAULT_EDITABLE_COLOR = -2039584;
-    public static final Style field_62465 = Style.EMPTY.withColor(Formatting.DARK_GRAY);
-    public static final Style field_62466 = Style.EMPTY.withFormatting(Formatting.GRAY, Formatting.ITALIC);
+    public static final Style PLACEHOLDER_STYLE = Style.EMPTY.withColor(Formatting.DARK_GRAY);
+    public static final Style SEARCH_STYLE = Style.EMPTY.withFormatting(Formatting.GRAY, Formatting.ITALIC);
     private static final int field_45354 = 300;
     private final TextRenderer textRenderer;
     private String text = "";
@@ -264,9 +264,9 @@ public class TextFieldWidget extends ClickableWidget {
         return Util.moveCursor(this.text, this.selectionStart, offset);
     }
 
-    public void setCursor(int cursor, boolean shiftKeyPressed) {
+    public void setCursor(int cursor, boolean select) {
         this.setSelectionStart(cursor);
-        if (!shiftKeyPressed) {
+        if (!select) {
             this.setSelectionEnd(this.selectionStart);
         }
 
@@ -287,12 +287,12 @@ public class TextFieldWidget extends ClickableWidget {
     }
 
     @Override
-    public boolean keyPressed(class_11908 record) {
+    public boolean keyPressed(KeyInput input) {
         if (this.isInteractable() && this.isFocused()) {
-            switch (record.key()) {
+            switch (input.key()) {
                 case 259:
                     if (this.editable) {
-                        this.erase(-1, record.method_74240());
+                        this.erase(-1, input.hasCtrl());
                     }
 
                     return true;
@@ -302,21 +302,21 @@ public class TextFieldWidget extends ClickableWidget {
                 case 266:
                 case 267:
                 default:
-                    if (record.method_74241()) {
+                    if (input.isSelectAll()) {
                         this.setCursorToEnd(false);
                         this.setSelectionEnd(0);
                         return true;
-                    } else if (record.method_74242()) {
+                    } else if (input.isCopy()) {
                         MinecraftClient.getInstance().keyboard.setClipboard(this.getSelectedText());
                         return true;
-                    } else if (record.method_74243()) {
+                    } else if (input.isPaste()) {
                         if (this.isEditable()) {
                             this.write(MinecraftClient.getInstance().keyboard.getClipboard());
                         }
 
                         return true;
                     } else {
-                        if (record.method_74244()) {
+                        if (input.isCut()) {
                             MinecraftClient.getInstance().keyboard.setClipboard(this.getSelectedText());
                             if (this.isEditable()) {
                                 this.write("");
@@ -329,31 +329,31 @@ public class TextFieldWidget extends ClickableWidget {
                     }
                 case 261:
                     if (this.editable) {
-                        this.erase(1, record.method_74240());
+                        this.erase(1, input.hasCtrl());
                     }
 
                     return true;
                 case 262:
-                    if (record.method_74240()) {
-                        this.setCursor(this.getWordSkipPosition(1), record.method_74239());
+                    if (input.hasCtrl()) {
+                        this.setCursor(this.getWordSkipPosition(1), input.hasShift());
                     } else {
-                        this.moveCursor(1, record.method_74239());
+                        this.moveCursor(1, input.hasShift());
                     }
 
                     return true;
                 case 263:
-                    if (record.method_74240()) {
-                        this.setCursor(this.getWordSkipPosition(-1), record.method_74239());
+                    if (input.hasCtrl()) {
+                        this.setCursor(this.getWordSkipPosition(-1), input.hasShift());
                     } else {
-                        this.moveCursor(-1, record.method_74239());
+                        this.moveCursor(-1, input.hasShift());
                     }
 
                     return true;
                 case 268:
-                    this.setCursorToStart(record.method_74239());
+                    this.setCursorToStart(input.hasShift());
                     return true;
                 case 269:
-                    this.setCursorToEnd(record.method_74239());
+                    this.setCursorToEnd(input.hasShift());
                     return true;
             }
         } else {
@@ -366,14 +366,14 @@ public class TextFieldWidget extends ClickableWidget {
     }
 
     @Override
-    public boolean charTyped(class_11905 record) {
+    public boolean charTyped(CharInput input) {
         if (!this.isActive()) {
             return false;
         }
 
-        if (record.method_74227()) {
+        if (input.isValidChar()) {
             if (this.editable) {
-                this.write(record.method_74226());
+                this.write(input.asString());
             }
 
             return true;
@@ -382,14 +382,14 @@ public class TextFieldWidget extends ClickableWidget {
         }
     }
 
-    private int method_74215(class_11909 record) {
-        int i = Math.min(MathHelper.floor(record.x()) - this.textX, this.getInnerWidth());
+    private int method_74215(Click click) {
+        int i = Math.min(MathHelper.floor(click.x()) - this.textX, this.getInnerWidth());
         String string = this.text.substring(this.firstCharacterIndex);
         return this.firstCharacterIndex + this.textRenderer.trimToWidth(string, i).length();
     }
 
-    private void method_74216(class_11909 record) {
-        int i = this.method_74215(record);
+    private void method_74216(Click click) {
+        int i = this.method_74215(click);
         int j = this.getWordSkipPosition(-1, i);
         int k = this.getWordSkipPosition(1, i);
         this.setCursor(j, false);
@@ -397,17 +397,17 @@ public class TextFieldWidget extends ClickableWidget {
     }
 
     @Override
-    public void onClick(class_11909 record, boolean bl) {
+    public void onClick(Click click, boolean bl) {
         if (bl) {
-            this.method_74216(record);
+            this.method_74216(click);
         } else {
-            this.setCursor(this.method_74215(record), record.method_74239());
+            this.setCursor(this.method_74215(click), click.hasShift());
         }
     }
 
     @Override
-    protected void onDrag(class_11909 record, double d, double e) {
-        this.setCursor(this.method_74215(record), true);
+    protected void onDrag(Click click, double d, double e) {
+        this.setCursor(this.method_74215(click), true);
     }
 
     @Override
@@ -613,9 +613,9 @@ public class TextFieldWidget extends ClickableWidget {
         builder.put(NarrationPart.TITLE, this.getNarrationMessage());
     }
 
-    public void setPlaceholder(Text text) {
-        boolean bl = text.getStyle().equals(Style.EMPTY);
-        this.placeholder = bl ? text.copy().fillStyle(field_62465) : text;
+    public void setPlaceholder(Text placeholder) {
+        boolean bl = placeholder.getStyle().equals(Style.EMPTY);
+        this.placeholder = bl ? placeholder.copy().fillStyle(PLACEHOLDER_STYLE) : placeholder;
     }
 
     @FunctionalInterface

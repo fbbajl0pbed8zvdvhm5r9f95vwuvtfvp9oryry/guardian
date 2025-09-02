@@ -7,13 +7,13 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11890;
-import net.minecraft.class_11901;
+import net.minecraft.client.network.ClientPlayerLikeEntity;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SquidEntityModel;
-import net.minecraft.client.util.Model;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.PlayerLikeEntity;
+import net.minecraft.entity.player.PlayerSkinType;
 import net.minecraft.registry.Registries;
 import org.slf4j.Logger;
 
@@ -38,9 +38,11 @@ public class EntityRenderers {
         return builder.build();
     }
 
-    public static <T extends class_11890 & class_11901> Map<Model, PlayerEntityRenderer<T>> reloadPlayerRenderers(EntityRendererFactory.Context ctx) {
+    public static <T extends PlayerLikeEntity & ClientPlayerLikeEntity> Map<PlayerSkinType, PlayerEntityRenderer<T>> reloadPlayerRenderers(
+        EntityRendererFactory.Context ctx
+    ) {
         try {
-            return Map.of(Model.WIDE, new PlayerEntityRenderer<>(ctx, false), Model.SLIM, new PlayerEntityRenderer<>(ctx, true));
+            return Map.of(PlayerSkinType.WIDE, new PlayerEntityRenderer<>(ctx, false), PlayerSkinType.SLIM, new PlayerEntityRenderer<>(ctx, true));
         } catch (Exception exception) {
             throw new IllegalArgumentException("Failed to create avatar models", exception);
         }

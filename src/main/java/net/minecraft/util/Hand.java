@@ -12,7 +12,7 @@ public enum Hand {
     MAIN_HAND,
     OFF_HAND;
 
-    public EquipmentSlot method_73186() {
+    public EquipmentSlot getEquipmentSlot() {
         return this == MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
     }
 }

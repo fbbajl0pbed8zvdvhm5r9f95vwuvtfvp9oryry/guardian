@@ -38,7 +38,7 @@ public class WrapperProtoChunk extends ProtoChunk {
     private final boolean propagateToWrapped;
 
     public WrapperProtoChunk(WorldChunk wrapped, boolean propagateToWrapped) {
-        super(wrapped.getPos(), UpgradeData.NO_UPGRADE_DATA, wrapped.heightLimitView, wrapped.getWorld().method_74142(), wrapped.getBlendingData());
+        super(wrapped.getPos(), UpgradeData.NO_UPGRADE_DATA, wrapped.heightLimitView, wrapped.getWorld().getPalettesFactory(), wrapped.getBlendingData());
         this.wrapped = wrapped;
         this.propagateToWrapped = propagateToWrapped;
     }

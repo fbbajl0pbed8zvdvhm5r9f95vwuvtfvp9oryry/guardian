@@ -91,7 +91,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         boolean thundering,
         boolean initialized,
         boolean difficultyLocked,
-        Optional<WorldBorder.Properties> optional,
+        Optional<WorldBorder.Properties> worldBorder,
         int wanderingTraderSpawnDelay,
         int wanderingTraderSpawnChance,
         @Nullable UUID wanderingTraderId,
@@ -118,7 +118,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         this.thundering = thundering;
         this.initialized = initialized;
         this.difficultyLocked = difficultyLocked;
-        this.worldBorder = optional;
+        this.worldBorder = worldBorder;
         this.wanderingTraderSpawnDelay = wanderingTraderSpawnDelay;
         this.wanderingTraderSpawnChance = wanderingTraderSpawnChance;
         this.wanderingTraderId = wanderingTraderId;
@@ -185,7 +185,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
             dynamic.get("thundering").asBoolean(false),
             dynamic.get("initialized").asBoolean(true),
             dynamic.get("DifficultyLocked").asBoolean(false),
-            WorldBorder.Properties.field_62539.parse(dynamic.get("world_border").orElseEmptyMap()).result(),
+            WorldBorder.Properties.CODEC.parse(dynamic.get("world_border").orElseEmptyMap()).result(),
             dynamic.get("WanderingTraderSpawnDelay").asInt(0),
             dynamic.get("WanderingTraderSpawnChance").asInt(0),
             dynamic.get("WanderingTraderId").read(Uuids.INT_STREAM_CODEC).result().orElse(null),
@@ -232,7 +232,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         DynamicOps<NbtElement> dynamicOps = registryManager.getOps(NbtOps.INSTANCE);
         WorldGenSettings.encode(dynamicOps, this.generatorOptions, registryManager)
             .resultOrPartial(Util.addPrefix("WorldGenSettings: ", LOGGER::error))
-            .ifPresent(nbtElement -> levelNbt.put("WorldGenSettings", nbtElement));
+            .ifPresent(worldGenSettings -> levelNbt.put("WorldGenSettings", worldGenSettings));
         levelNbt.putInt("GameType", this.levelInfo.getGameMode().getIndex());
         levelNbt.putInt("SpawnX", this.spawnPos.getX());
         levelNbt.putInt("SpawnY", this.spawnPos.getY());
@@ -251,7 +251,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         levelNbt.putBoolean("hardcore", this.levelInfo.isHardcore());
         levelNbt.putBoolean("allowCommands", this.levelInfo.areCommandsAllowed());
         levelNbt.putBoolean("initialized", this.initialized);
-        this.worldBorder.ifPresent(properties -> levelNbt.put("world_border", WorldBorder.Properties.field_62539, properties));
+        this.worldBorder.ifPresent(worldBorder -> levelNbt.put("world_border", WorldBorder.Properties.CODEC, worldBorder));
         levelNbt.putByte("Difficulty", (byte)this.levelInfo.getDifficulty().getId());
         levelNbt.putBoolean("DifficultyLocked", this.difficultyLocked);
         levelNbt.put("GameRules", this.levelInfo.getGameRules().toNbt());
@@ -420,8 +420,8 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
     }
 
     @Override
-    public void setWorldBorder(Optional<WorldBorder.Properties> optional) {
-        this.worldBorder = optional;
+    public void setWorldBorder(Optional<WorldBorder.Properties> worldBorder) {
+        this.worldBorder = worldBorder;
     }
 
     @Override

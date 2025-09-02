@@ -13,7 +13,7 @@ public class CloudParticle extends BillboardParticle {
     private final SpriteProvider spriteProvider;
 
     CloudParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
-        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.method_74304());
+        super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.getFirst());
         this.velocityMultiplier = 0.96F;
         this.spriteProvider = spriteProvider;
         float f = 2.5F;
@@ -24,19 +24,19 @@ public class CloudParticle extends BillboardParticle {
         this.velocityY += velocityY;
         this.velocityZ += velocityZ;
         float g = 1.0F - (float)(Math.random() * 0.3F);
-        this.field_62633 = g;
-        this.field_62634 = g;
-        this.field_62635 = g;
+        this.red = g;
+        this.green = g;
+        this.blue = g;
         this.scale *= 1.875F;
         int i = (int)(8.0 / (Math.random() * 0.8 + 0.3));
         this.maxAge = (int)Math.max(i * 2.5F, 1.0F);
         this.collidesWithWorld = false;
-        this.method_74306(spriteProvider);
+        this.updateSprite(spriteProvider);
     }
 
     @Override
-    public BillboardParticle.class_11941 method_74255() {
-        return BillboardParticle.class_11941.TRANSLUCENT;
+    public BillboardParticle.RenderType getRenderType() {
+        return BillboardParticle.RenderType.TRANSLUCENT;
     }
 
     @Override
@@ -48,7 +48,7 @@ public class CloudParticle extends BillboardParticle {
     public void tick() {
         super.tick();
         if (!this.dead) {
-            this.method_74306(this.spriteProvider);
+            this.updateSprite(this.spriteProvider);
             PlayerEntity playerEntity = this.world.getClosestPlayer(this.x, this.y, this.z, 2.0, false);
             if (playerEntity != null) {
                 double d = playerEntity.getY();
@@ -88,8 +88,8 @@ public class CloudParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             CloudParticle cloudParticle = new CloudParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            cloudParticle.method_74305(200.0F, 50.0F, 120.0F);
-            cloudParticle.method_74308(0.4F);
+            cloudParticle.setColor(200.0F, 50.0F, 120.0F);
+            cloudParticle.setAlpha(0.4F);
             return cloudParticle;
         }
     }

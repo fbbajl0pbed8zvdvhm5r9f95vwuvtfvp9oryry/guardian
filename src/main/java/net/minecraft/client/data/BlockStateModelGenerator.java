@@ -3417,12 +3417,12 @@ public class BlockStateModelGenerator {
         MultipartBlockModelDefinitionCreator blockStateSupplier, MultipartModelCondition facingCondition, ModelVariantOperator rotation
     ) {
         List.of(
-                Pair.of(ChiseledBookshelfBlock.field_61991, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_LEFT),
-                Pair.of(ChiseledBookshelfBlock.field_61992, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_MID),
-                Pair.of(ChiseledBookshelfBlock.field_61993, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_RIGHT),
-                Pair.of(ChiseledBookshelfBlock.field_61994, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_LEFT),
-                Pair.of(ChiseledBookshelfBlock.field_61995, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_MID),
-                Pair.of(ChiseledBookshelfBlock.field_61996, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT)
+                Pair.of(ChiseledBookshelfBlock.SLOT_0_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_LEFT),
+                Pair.of(ChiseledBookshelfBlock.SLOT_1_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_MID),
+                Pair.of(ChiseledBookshelfBlock.SLOT_2_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_TOP_RIGHT),
+                Pair.of(ChiseledBookshelfBlock.SLOT_3_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_LEFT),
+                Pair.of(ChiseledBookshelfBlock.SLOT_4_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_MID),
+                Pair.of(ChiseledBookshelfBlock.SLOT_5_OCCUPIED, Models.TEMPLATE_CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT)
             )
             .forEach(pair -> {
                 BooleanProperty booleanProperty = pair.getFirst();

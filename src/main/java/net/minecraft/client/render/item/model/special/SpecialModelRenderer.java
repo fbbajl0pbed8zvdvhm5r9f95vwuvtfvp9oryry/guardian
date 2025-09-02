@@ -29,13 +29,17 @@ public interface SpecialModelRenderer<T> {
     interface BakeContext {
         LoadedEntityModels entityModelSet();
 
-        SpriteHolder materials();
+        SpriteHolder spriteHolder();
 
         PlayerSkinCache playerSkinRenderCache();
 
         @Environment(EnvType.CLIENT)
-        record class_11696(LoadedEntityModels entityModelSet, SpriteHolder materials, PlayerSkinCache playerSkinRenderCache)
+        record Simple(LoadedEntityModels entityModelSet, SpriteHolder materials, PlayerSkinCache playerSkinRenderCache)
             implements SpecialModelRenderer.BakeContext {
+            @Override
+            public SpriteHolder spriteHolder() {
+                return this.materials;
+            }
         }
     }
 

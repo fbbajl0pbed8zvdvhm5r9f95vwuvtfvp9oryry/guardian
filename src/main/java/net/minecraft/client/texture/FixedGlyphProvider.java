@@ -2,8 +2,8 @@ package net.minecraft.client.texture;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.BakedGlyph;
 import net.minecraft.client.font.GlyphProvider;
-import net.minecraft.client.info.BakedGlyph;
 import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)

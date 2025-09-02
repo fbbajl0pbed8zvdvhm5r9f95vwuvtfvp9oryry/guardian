@@ -35,7 +35,7 @@ public class ScrollableTextWidget extends ScrollableTextFieldWidget {
         return this.wrapped.getHeight();
     }
 
-    public void method_73390() {
+    public void updateHeight() {
         if (!this.textOverflows()) {
             this.setHeight(this.getContentsHeight() + this.getPadding());
         }

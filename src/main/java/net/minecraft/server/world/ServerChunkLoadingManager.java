@@ -573,7 +573,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
 
     private CompletableFuture<Chunk> loadChunk(ChunkPos pos) {
         CompletableFuture<Optional<SerializedChunk>> completableFuture = this.getUpdatedChunkNbt(pos).thenApplyAsync(optional -> optional.map(nbtCompound -> {
-            SerializedChunk serializedChunk = SerializedChunk.fromNbt(this.world, this.world.method_74142(), nbtCompound);
+            SerializedChunk serializedChunk = SerializedChunk.fromNbt(this.world, this.world.getPalettesFactory(), nbtCompound);
             if (serializedChunk == null) {
                 LOGGER.error("Chunk file at {} is missing level data, skipping", pos);
             }
@@ -616,7 +616,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
 
     private Chunk getProtoChunk(ChunkPos chunkPos) {
         this.markAsProtoChunk(chunkPos);
-        return new ProtoChunk(chunkPos, UpgradeData.NO_UPGRADE_DATA, this.world, this.world.method_74142(), null);
+        return new ProtoChunk(chunkPos, UpgradeData.NO_UPGRADE_DATA, this.world, this.world.getPalettesFactory(), null);
     }
 
     private void markAsProtoChunk(ChunkPos pos) {

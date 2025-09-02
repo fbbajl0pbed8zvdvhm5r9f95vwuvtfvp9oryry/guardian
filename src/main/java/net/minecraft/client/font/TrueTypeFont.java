@@ -147,13 +147,13 @@ public class TrueTypeFont implements Font {
         final int height;
         final float bearingX;
         final float ascent;
-        private final GlyphMetrics field_62081;
+        private final GlyphMetrics metrics;
         final int glyphIndex;
 
         TtfGlyph(final float bearingX, final float ascent, final int width, final int height, final float advance, final int glyphIndex) {
             this.width = width;
             this.height = height;
-            this.field_62081 = GlyphMetrics.empty(advance / TrueTypeFont.this.oversample);
+            this.metrics = GlyphMetrics.empty(advance / TrueTypeFont.this.oversample);
             this.bearingX = bearingX / TrueTypeFont.this.oversample;
             this.ascent = ascent / TrueTypeFont.this.oversample;
             this.glyphIndex = glyphIndex;
@@ -161,13 +161,13 @@ public class TrueTypeFont implements Font {
 
         @Override
         public GlyphMetrics getMetrics() {
-            return this.field_62081;
+            return this.metrics;
         }
 
         @Override
-        public net.minecraft.client.info.BakedGlyph bake(Glyph.AbstractGlyphBaker abstractGlyphBaker) {
-            return abstractGlyphBaker.bake(
-                this.field_62081,
+        public BakedGlyph bake(Glyph.AbstractGlyphBaker baker) {
+            return baker.bake(
+                this.metrics,
                 new UploadableGlyph() {
                     @Override
                     public int getWidth() {

@@ -3,8 +3,8 @@ package net.minecraft.client.gui.widget;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11909;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.Narratable;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
@@ -72,7 +72,7 @@ public abstract class AlwaysSelectedEntryListWidget<E extends AlwaysSelectedEntr
         public abstract Text getNarration();
 
         @Override
-        public boolean mouseClicked(class_11909 record, boolean bl) {
+        public boolean mouseClicked(Click click, boolean doubled) {
             return true;
         }
 

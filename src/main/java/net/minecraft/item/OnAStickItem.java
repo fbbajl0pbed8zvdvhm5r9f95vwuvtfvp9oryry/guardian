@@ -28,7 +28,7 @@ public class OnAStickItem<T extends Entity & ItemSteerable> extends Item {
         } else {
             Entity entity = user.getControllingVehicle();
             if (user.hasVehicle() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.target && itemSteerable.consumeOnAStickItem()) {
-                EquipmentSlot equipmentSlot = hand.method_73186();
+                EquipmentSlot equipmentSlot = hand.getEquipmentSlot();
                 ItemStack itemStack2 = itemStack.damage(this.damagePerUse, Items.FISHING_ROD, user, equipmentSlot);
                 return ActionResult.SUCCESS_SERVER.withNewHandStack(itemStack2);
             } else {

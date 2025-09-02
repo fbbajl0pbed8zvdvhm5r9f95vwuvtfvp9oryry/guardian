@@ -20,9 +20,9 @@ public class MouseOptionsScreen extends GameOptionsScreen {
             gameOptions.getTouchscreen(),
             gameOptions.getMouseWheelSensitivity(),
             gameOptions.getDiscreteMouseScroll(),
-            gameOptions.method_72706(),
-            gameOptions.getInvertYMouse(),
-            gameOptions.method_74034()
+            gameOptions.getInvertMouseX(),
+            gameOptions.getInvertMouseY(),
+            gameOptions.getAllowCursorChanges()
         };
     }
 

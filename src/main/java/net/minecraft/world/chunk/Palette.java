@@ -26,7 +26,7 @@ public interface Palette<T> {
      * 
      * @param object the object to look up
      */
-    int index(T object, PaletteResizeListener<T> paletteResizeListener);
+    int index(T object, PaletteResizeListener<T> listener);
 
     /**
      * {@return {@code true} if any entry in this palette passes the {@code
@@ -49,19 +49,19 @@ public interface Palette<T> {
      * 
      * @param buf the packet byte buffer
      */
-    void readPacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable);
+    void readPacket(PacketByteBuf buf, IndexedIterable<T> idList);
 
     /**
      * Writes this palette to the {@code buf}.
      * 
      * @param buf the packet byte buffer
      */
-    void writePacket(PacketByteBuf buf, IndexedIterable<T> indexedIterable);
+    void writePacket(PacketByteBuf buf, IndexedIterable<T> idList);
 
     /**
      * {@return the serialized size of this palette in a byte buf, in bytes}
      */
-    int getPacketSize(IndexedIterable<T> indexedIterable);
+    int getPacketSize(IndexedIterable<T> idList);
 
     /**
      * {@return the size of the palette}
@@ -81,7 +81,7 @@ public interface Palette<T> {
          * 
          * @param bits the number of bits each entry uses in the storage
          */
-        <A> Palette<A> create(int bits, List<A> list);
+        <A> Palette<A> create(int bits, List<A> values);
     }
 }
 

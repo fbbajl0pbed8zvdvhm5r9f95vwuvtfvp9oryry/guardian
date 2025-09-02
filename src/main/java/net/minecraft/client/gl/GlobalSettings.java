@@ -16,13 +16,13 @@ public class GlobalSettings implements AutoCloseable {
     private final GpuBuffer buffer = RenderSystem.getDevice()
         .createBuffer(() -> "Global Settings UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, SIZE);
 
-    public void set(int width, int height, double glintStrength, long time, RenderTickCounter tickCounter, int menuBackgroundBluriness) {
+    public void set(int width, int height, double glintStrength, long time, RenderTickCounter tickCounter, int menuBackgroundBlurriness) {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, SIZE)
                 .putVec2(width, height)
                 .putFloat((float)glintStrength)
                 .putFloat(((float)(time % 24000L) + tickCounter.getTickProgress(false)) / 24000.0F)
-                .putInt(menuBackgroundBluriness)
+                .putInt(menuBackgroundBlurriness)
                 .get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), byteBuffer);
         }
