@@ -29,31 +29,30 @@ public interface StringRepresentable {
         Supplier<E[]> supplier, Function<String, String> function
     ) {
         E[] enums = (E[])supplier.get();
-        Function<String, E> function2 = createNameLookup(enums, function);
+        Function<String, E> function2 = createNameLookup(enums, enum_ -> function.apply(enum_.getSerializedName()));
         return new StringRepresentable.EnumCodec<>(enums, function2);
     }
 
     static <T extends StringRepresentable> Codec<T> fromValues(Supplier<T[]> supplier) {
         T[] stringRepresentables = (T[])supplier.get();
-        Function<String, T> function = createNameLookup(stringRepresentables, string -> string);
+        Function<String, T> function = createNameLookup(stringRepresentables);
         ToIntFunction<T> toIntFunction = Util.createIndexLookup(Arrays.asList(stringRepresentables));
         return new StringRepresentable.StringRepresentableCodec<>(stringRepresentables, function, toIntFunction);
     }
 
-    static <T extends StringRepresentable> Function<String, T> createNameLookup(T[] stringRepresentables, Function<String, String> function) {
-        if (stringRepresentables.length > 16) {
-            Map<String, T> map = Arrays.<StringRepresentable>stream(stringRepresentables)
-                .collect(
-                    Collectors.toMap(
-                        stringRepresentable -> function.apply(stringRepresentable.getSerializedName()), stringRepresentable -> (T)stringRepresentable
-                    )
-                );
+    static <T extends StringRepresentable> Function<String, T> createNameLookup(T[] stringRepresentables) {
+        return createNameLookup(stringRepresentables, StringRepresentable::getSerializedName);
+    }
+
+    static <T> Function<String, T> createNameLookup(T[] objects, Function<T, String> function) {
+        if (objects.length > 16) {
+            Map<String, T> map = Arrays.<T>stream(objects).collect(Collectors.toMap(function, object -> (T)object));
             return string -> string == null ? null : map.get(string);
         } else {
             return string -> {
-                for (T stringRepresentable : stringRepresentables) {
-                    if (function.apply(stringRepresentable.getSerializedName()).equals(string)) {
-                        return stringRepresentable;
+                for (T object : objects) {
+                    if (function.apply(object).equals(string)) {
+                        return object;
                     }
                 }
 

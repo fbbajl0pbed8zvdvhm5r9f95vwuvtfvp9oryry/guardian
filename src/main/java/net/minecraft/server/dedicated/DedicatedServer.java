@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableMap.Builder;
 import com.google.common.net.HostAndPort;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
+import io.netty.handler.ssl.SslContext;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -39,7 +40,12 @@ import net.minecraft.server.ServerLinks;
 import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.gui.MinecraftServerGui;
+import net.minecraft.server.jsonrpc.JsonRpcNotificationService;
 import net.minecraft.server.jsonrpc.ManagementServer;
+import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
+import net.minecraft.server.jsonrpc.security.AuthenticationHandler;
+import net.minecraft.server.jsonrpc.security.JsonRpcSslContextProvider;
+import net.minecraft.server.jsonrpc.security.SecurityConfig;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.LoggingLevelLoadListener;
@@ -54,7 +60,7 @@ import net.minecraft.server.rcon.thread.RconThread;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.TimeUtil;
-import net.minecraft.util.debugchart.DebugSampleSubscriptionTracker;
+import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debugchart.RemoteDebugSampleType;
 import net.minecraft.util.debugchart.RemoteSampleLogger;
 import net.minecraft.util.debugchart.SampleLogger;
@@ -85,8 +91,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private final ServerTextFilter serverTextFilter;
     @Nullable
     private RemoteSampleLogger tickTimeLogger;
-    @Nullable
-    private DebugSampleSubscriptionTracker debugSampleSubscriptionTracker;
+    private boolean isTickTimeLoggingEnabled;
     private final ServerLinks serverLinks;
     private final Map<String, String> codeOfConductTexts;
     @Nullable
@@ -150,15 +155,40 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         }
     }
 
+    private SslContext createSslContext() {
+        try {
+            return JsonRpcSslContextProvider.createFrom(
+                this.getProperties().managementServerTlsKeystore, this.getProperties().managementServerTlsKeystorePassword
+            );
+        } catch (Exception exception) {
+            JsonRpcSslContextProvider.printInstructions();
+            throw new IllegalStateException("Failed to configure TLS for the server management protocol", exception);
+        }
+    }
+
     @Override
     public boolean initServer() throws IOException {
         int i = this.getProperties().managementServerPort;
         if (this.getProperties().managementServerEnabled) {
-            String string = this.getProperties().managementServerHost;
-            HostAndPort hostAndPort = HostAndPort.fromParts(string, i);
+            String string = this.settings.getProperties().managementServerSecret;
+            if (!SecurityConfig.isValid(string)) {
+                throw new IllegalStateException("Invalid management server secret, must be 40 alphanumeric characters");
+            }
+
+            String string2 = this.getProperties().managementServerHost;
+            HostAndPort hostAndPort = HostAndPort.fromParts(string2, i);
+            SecurityConfig securityConfig = new SecurityConfig(string);
+            AuthenticationHandler authenticationHandler = new AuthenticationHandler(securityConfig);
             LOGGER.info("Starting json RPC server on {}", hostAndPort);
-            this.jsonRpcServer = new ManagementServer(hostAndPort);
-            this.jsonRpcServer.start(this);
+            this.jsonRpcServer = new ManagementServer(hostAndPort, authenticationHandler);
+            MinecraftApi minecraftApi = MinecraftApi.of(this);
+            minecraftApi.notificationManager().registerService(new JsonRpcNotificationService(minecraftApi, this.jsonRpcServer));
+            if (this.getProperties().managementServerTlsEnabled) {
+                SslContext sslContext = this.createSslContext();
+                this.jsonRpcServer.startWithTls(minecraftApi, sslContext);
+            } else {
+                this.jsonRpcServer.startWithoutTls(minecraftApi);
+            }
         }
 
         Thread thread = new Thread("Server console handler") {
@@ -166,10 +196,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             public void run() {
                 BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
 
-                String string;
+                String stringx;
                 try {
-                    while (!DedicatedServer.this.isStopped() && DedicatedServer.this.isRunning() && (string = bufferedReader.readLine()) != null) {
-                        DedicatedServer.this.handleConsoleInput(string, DedicatedServer.this.createCommandSourceStack());
+                    while (!DedicatedServer.this.isStopped() && DedicatedServer.this.isRunning() && (stringx = bufferedReader.readLine()) != null) {
+                        DedicatedServer.this.handleConsoleInput(stringx, DedicatedServer.this.createCommandSourceStack());
                     }
                 } catch (IOException iOException) {
                     DedicatedServer.LOGGER.error("Exception handling console input", iOException);
@@ -235,15 +265,14 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         }
 
         this.setPlayerList(new DedicatedPlayerList(this, this.registries(), this.playerDataStorage));
-        this.debugSampleSubscriptionTracker = new DebugSampleSubscriptionTracker(this.getPlayerList());
-        this.tickTimeLogger = new RemoteSampleLogger(TpsDebugDimensions.values().length, this.debugSampleSubscriptionTracker, RemoteDebugSampleType.TICK_TIME);
+        this.tickTimeLogger = new RemoteSampleLogger(TpsDebugDimensions.values().length, this.debugSubscribers(), RemoteDebugSampleType.TICK_TIME);
         long l = Util.getNanos();
         this.services.nameToIdCache().resolveOfflineUsers(!this.usesAuthentication());
         LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
         this.loadLevel();
         long m = Util.getNanos() - l;
-        String string2 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\"", string2);
+        String string3 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
+        LOGGER.info("Done ({})! For help, type \"help\"", string3);
         if (dedicatedServerProperties.announcePlayerAchievements != null) {
             this.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(dedicatedServerProperties.announcePlayerAchievements, this);
         }
@@ -403,6 +432,14 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
         if (this.queryThreadGs4 != null) {
             this.queryThreadGs4.stop();
+        }
+
+        if (this.jsonRpcServer != null) {
+            try {
+                this.jsonRpcServer.stop(true);
+            } catch (InterruptedException interruptedException) {
+                LOGGER.error("Interrupted while stopping the management server", interruptedException);
+            }
         }
     }
 
@@ -766,7 +803,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public void endMetricsRecordingTick() {
         super.endMetricsRecordingTick();
-        this.debugSampleSubscriptionTracker.tick(this.getTickCount());
+        this.isTickTimeLoggingEnabled = this.debugSubscribers().hasAnySubscriberFor(DebugSubscriptions.DEDICATED_SERVER_TICK_TIME);
     }
 
     @Override
@@ -776,12 +813,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public boolean isTickTimeLoggingEnabled() {
-        return this.debugSampleSubscriptionTracker.shouldLogSamples(RemoteDebugSampleType.TICK_TIME);
-    }
-
-    @Override
-    public void subscribeToDebugSample(ServerPlayer serverPlayer, RemoteDebugSampleType remoteDebugSampleType) {
-        this.debugSampleSubscriptionTracker.subscribe(serverPlayer, remoteDebugSampleType);
+        return this.isTickTimeLoggingEnabled;
     }
 
     @Override

@@ -1,26 +1,34 @@
 package net.minecraft.world.entity.player;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import java.util.Objects;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 
 public enum PlayerModelType implements StringRepresentable {
-    SLIM("slim"),
-    WIDE("default");
+    SLIM("slim", "slim"),
+    WIDE("wide", "default");
 
-    public static final StringRepresentable.EnumCodec<PlayerModelType> CODEC = StringRepresentable.fromEnum(PlayerModelType::values);
+    public static final Codec<PlayerModelType> CODEC = StringRepresentable.fromEnum(PlayerModelType::values);
+    private static final Function<String, PlayerModelType> NAME_LOOKUP = StringRepresentable.createNameLookup(
+        values(), playerModelType -> playerModelType.legacyServicesId
+    );
     public static final StreamCodec<ByteBuf, PlayerModelType> STREAM_CODEC = ByteBufCodecs.BOOL
         .map(boolean_ -> boolean_ ? SLIM : WIDE, playerModelType -> playerModelType == SLIM);
     private final String id;
+    private final String legacyServicesId;
 
-    PlayerModelType(final String string) {
+    PlayerModelType(final String string, final String string2) {
         this.id = string;
+        this.legacyServicesId = string2;
     }
 
-    public static PlayerModelType byName(@Nullable String string) {
-        return CODEC.byName(string, WIDE);
+    public static PlayerModelType byLegacyServicesName(@Nullable String string) {
+        return Objects.requireNonNullElse(NAME_LOOKUP.apply(string), WIDE);
     }
 
     @Override

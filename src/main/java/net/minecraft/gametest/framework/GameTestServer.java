@@ -346,6 +346,11 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
+    public boolean isSpawnerBlockEnabled() {
+        return true;
+    }
+
+    @Override
     public boolean isPublished() {
         return false;
     }

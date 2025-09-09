@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen;
 
 import java.util.Arrays;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -167,7 +168,7 @@ public interface Aquifer {
 
             if (fluidStatus.at(j).is(Blocks.LAVA)) {
                 this.shouldScheduleFluidUpdate = false;
-                return Blocks.LAVA.defaultBlockState();
+                return SharedConstants.DEBUG_DISABLE_FLUID_GENERATION ? Blocks.AIR.defaultBlockState() : Blocks.LAVA.defaultBlockState();
             }
 
             int l = gridX(i + -5);
@@ -237,7 +238,7 @@ public interface Aquifer {
             Aquifer.FluidStatus fluidStatus2 = this.getAquiferStatus(s);
             double e = similarity(o, p);
             BlockState blockState = fluidStatus2.at(j);
-            BlockState blockState2 = blockState;
+            BlockState blockState2 = SharedConstants.DEBUG_DISABLE_FLUID_GENERATION ? Blocks.AIR.defaultBlockState() : blockState;
             if (e <= 0.0) {
                 if (e >= FLOWING_UPDATE_SIMULARITY) {
                     Aquifer.FluidStatus fluidStatus3 = this.getAquiferStatus(t);

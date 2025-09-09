@@ -45,6 +45,7 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     private static final double CLOSE_ENOUGH_TO_START_QUEUING_DISTANCE = 3.0;
     private static final double CLOSE_ENOUGH_TO_START_INTERACTING_WITH_TARGET_DISTANCE = 0.2;
     private static final double CLOSE_ENOUGH_TO_START_INTERACTING_WITH_TARGET_PATH_END_DISTANCE = 1.0;
+    private static final double CLOSE_ENOUGH_TO_CONTINUE_INTERACTING_WITH_TARGET = 2.0;
     private final float speedModifier;
     private final int horizontalSearchDistance;
     private final int verticalSearchDistance;
@@ -122,7 +123,7 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
             }
 
             if (this.state.equals(TransportItemsBetweenContainers.TransportItemState.INTERACTING)) {
-                this.onReachedTarget(this.target, pathfinderMob);
+                this.onReachedTarget(this.target, serverLevel, pathfinderMob);
             }
         }
     }
@@ -157,19 +158,23 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         }
     }
 
-    protected void onReachedTarget(TransportItemsBetweenContainers.TransportItemTarget transportItemTarget, PathfinderMob pathfinderMob) {
-        this.ticksSinceReachingTarget++;
-        this.onTargetInteraction(transportItemTarget, pathfinderMob);
-        if (this.ticksSinceReachingTarget >= 60) {
-            this.doReachedTargetInteraction(
-                pathfinderMob,
-                transportItemTarget.container,
-                this::pickUpItems,
-                (pathfinderMob2, container) -> this.stopTargetingCurrentTarget(pathfinderMob),
-                this::putDownItem,
-                (pathfinderMob2, container) -> this.stopTargetingCurrentTarget(pathfinderMob)
-            );
+    protected void onReachedTarget(TransportItemsBetweenContainers.TransportItemTarget transportItemTarget, Level level, PathfinderMob pathfinderMob) {
+        if (!this.isWithinTargetDistance(2.0, transportItemTarget, level, pathfinderMob)) {
             this.onStartTravelling(pathfinderMob);
+        } else {
+            this.ticksSinceReachingTarget++;
+            this.onTargetInteraction(transportItemTarget, pathfinderMob);
+            if (this.ticksSinceReachingTarget >= 60) {
+                this.doReachedTargetInteraction(
+                    pathfinderMob,
+                    transportItemTarget.container,
+                    this::pickUpItems,
+                    (pathfinderMob2, container) -> this.stopTargetingCurrentTarget(pathfinderMob),
+                    this::putDownItem,
+                    (pathfinderMob2, container) -> this.stopTargetingCurrentTarget(pathfinderMob)
+                );
+                this.onStartTravelling(pathfinderMob);
+            }
         }
     }
 
@@ -205,6 +210,7 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         this.onStartTravelling.accept(pathfinderMob);
         this.setTransportingState(TransportItemsBetweenContainers.TransportItemState.TRAVELLING);
         this.interactionState = null;
+        this.ticksSinceReachingTarget = 0;
     }
 
     private BiConsumer<PathfinderMob, Container> onReachedInteraction(TransportItemsBetweenContainers.ContainerInteractionState containerInteractionState) {
@@ -278,10 +284,12 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
 
     private boolean hasValidTarget(Level level, PathfinderMob pathfinderMob) {
         boolean bl = this.target != null && this.isWantedBlock(pathfinderMob, this.target.state) && this.targetHasNotChanged(level, this.target);
-        if (bl) {
+        if (bl && !this.isTargetBlocked(level, this.target)) {
             Path path = pathfinderMob.getNavigation().getPath();
             BlockPos blockPos = path != null && path.getEndNode() != null ? path.getEndNode().asBlockPos() : pathfinderMob.blockPosition();
-            if (path == null || this.targetIsReachableFromPosition(level, blockPos, this.target, pathfinderMob)) {
+            boolean bl2 = blockPos.distChessboard(this.target.pos) <= 1;
+            boolean bl3 = path == null && !bl2;
+            if (bl3 || this.targetIsReachableFromPosition(level, bl2, blockPos, this.target, pathfinderMob)) {
                 return true;
             }
 
@@ -289,6 +297,10 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         }
 
         return false;
+    }
+
+    private boolean isTargetBlocked(Level level, TransportItemsBetweenContainers.TransportItemTarget transportItemTarget) {
+        return ChestBlock.isChestBlockedAt(level, transportItemTarget.pos);
     }
 
     private boolean targetHasNotChanged(Level level, TransportItemsBetweenContainers.TransportItemTarget transportItemTarget) {
@@ -382,9 +394,8 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     }
 
     private boolean targetIsReachableFromPosition(
-        Level level, BlockPos blockPos, TransportItemsBetweenContainers.TransportItemTarget transportItemTarget, PathfinderMob pathfinderMob
+        Level level, boolean bl, BlockPos blockPos, TransportItemsBetweenContainers.TransportItemTarget transportItemTarget, PathfinderMob pathfinderMob
     ) {
-        boolean bl = blockPos.distChessboard(transportItemTarget.pos) <= 1;
         BlockHitResult blockHitResult = level.clip(
             new ClipContext(
                 new Vec3(blockPos.getCenter().x, blockPos.getY() + pathfinderMob.getEyeHeight(), blockPos.getCenter().z),
@@ -515,7 +526,7 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         pathfinderMob.setXxa(0.0F);
         pathfinderMob.setYya(0.0F);
         pathfinderMob.setSpeed(0.0F);
-        pathfinderMob.setDeltaMovement(0.0, 0.0, 0.0);
+        pathfinderMob.setDeltaMovement(0.0, pathfinderMob.getDeltaMovement().y, 0.0);
     }
 
     public enum ContainerInteractionState {

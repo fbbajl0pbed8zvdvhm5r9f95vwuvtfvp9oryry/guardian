@@ -9,7 +9,9 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -47,34 +49,44 @@ public class SpawnEggItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext useOnContext) {
         Level level = useOnContext.getLevel();
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
-
-        ItemStack itemStack = useOnContext.getItemInHand();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        Direction direction = useOnContext.getClickedFace();
-        BlockState blockState = level.getBlockState(blockPos);
-        if (level.getBlockEntity(blockPos) instanceof Spawner spawner) {
-            EntityType<?> entityType = this.getType(itemStack);
-            if (entityType == null) {
-                return InteractionResult.FAIL;
-            }
-
-            spawner.setEntityId(entityType, level.getRandom());
-            level.sendBlockUpdated(blockPos, blockState, blockState, 3);
-            level.gameEvent(useOnContext.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
-            itemStack.shrink(1);
+        if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
         } else {
-            BlockPos blockPos2;
-            if (blockState.getCollisionShape(level, blockPos).isEmpty()) {
-                blockPos2 = blockPos;
-            } else {
-                blockPos2 = blockPos.relative(direction);
-            }
+            ItemStack itemStack = useOnContext.getItemInHand();
+            BlockPos blockPos = useOnContext.getClickedPos();
+            Direction direction = useOnContext.getClickedFace();
+            BlockState blockState = level.getBlockState(blockPos);
+            if (level.getBlockEntity(blockPos) instanceof Spawner spawner) {
+                EntityType<?> entityType = this.getType(itemStack);
+                if (entityType == null) {
+                    return InteractionResult.FAIL;
+                }
 
-            return this.spawnMob(useOnContext.getPlayer(), itemStack, level, blockPos2, true, !Objects.equals(blockPos, blockPos2) && direction == Direction.UP);
+                if (!serverLevel.getServer().isSpawnerBlockEnabled()) {
+                    if (useOnContext.getPlayer() instanceof ServerPlayer serverPlayer) {
+                        serverPlayer.sendSystemMessage(Component.translatable("advMode.notEnabled.spawner"));
+                    }
+
+                    return InteractionResult.FAIL;
+                } else {
+                    spawner.setEntityId(entityType, level.getRandom());
+                    level.sendBlockUpdated(blockPos, blockState, blockState, 3);
+                    level.gameEvent(useOnContext.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
+                    itemStack.shrink(1);
+                    return InteractionResult.SUCCESS;
+                }
+            } else {
+                BlockPos blockPos2;
+                if (blockState.getCollisionShape(level, blockPos).isEmpty()) {
+                    blockPos2 = blockPos;
+                } else {
+                    blockPos2 = blockPos.relative(direction);
+                }
+
+                return this.spawnMob(
+                    useOnContext.getPlayer(), itemStack, level, blockPos2, true, !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
+                );
+            }
         }
     }
 

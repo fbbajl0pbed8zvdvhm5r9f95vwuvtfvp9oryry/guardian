@@ -52,7 +52,7 @@ public class RealmsCreateWorldFlow {
                 }
 
                 RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.createFromSettings(
-                    primaryLevelData.getLevelSettings(), primaryLevelData.getLevelSettings().allowCommands(), SharedConstants.getCurrentVersion().name()
+                    primaryLevelData.getLevelSettings(), SharedConstants.getCurrentVersion().name()
                 );
                 RealmsSlot realmsSlot = new RealmsSlot(
                     i, realmsWorldOptions, List.of(RealmsSetting.hardcoreSetting(primaryLevelData.getLevelSettings().hardcore()))

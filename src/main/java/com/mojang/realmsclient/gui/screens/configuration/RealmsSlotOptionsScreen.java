@@ -40,10 +40,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     private GameType gameMode;
     private final String defaultSlotName;
     private String worldName;
-    private boolean pvp;
-    private boolean spawnMonsters;
     int spawnProtection;
-    private boolean commandBlocks;
     private boolean forceGameMode;
     RealmsSlotOptionsScreen.SettingsSlider spawnProtectionButton;
 
@@ -57,17 +54,11 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.defaultSlotName = realmsSlot.options.getDefaultSlotName(i);
         this.setWorldName(realmsSlot.options.getSlotName(i));
         if (worldType == RealmsServer.WorldType.NORMAL) {
-            this.pvp = realmsSlot.options.pvp;
             this.spawnProtection = realmsSlot.options.spawnProtection;
             this.forceGameMode = realmsSlot.options.forceGameMode;
-            this.spawnMonsters = realmsSlot.options.spawnMonsters;
-            this.commandBlocks = realmsSlot.options.commandBlocks;
         } else {
-            this.pvp = true;
             this.spawnProtection = 0;
             this.forceGameMode = false;
-            this.spawnMonsters = true;
-            this.commandBlocks = true;
         }
     }
 
@@ -112,9 +103,13 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         );
         this.nameEdit.setValue(this.worldName);
         this.nameEdit.setResponder(this::setWorldName);
-        CycleButton<Boolean> cycleButton = this.addRenderableWidget(
-            CycleButton.onOffBuilder(this.pvp)
-                .create(i, row(1), this.columnWidth, 20, Component.translatable("mco.configure.world.pvp"), (cycleButtonx, boolean_) -> this.pvp = boolean_)
+        CycleButton<Difficulty> cycleButton = this.addRenderableWidget(
+            CycleButton.builder(Difficulty::getDisplayName)
+                .withValues(DIFFICULTIES)
+                .withInitialValue(this.difficulty)
+                .create(
+                    i, row(1), this.columnWidth, 20, Component.translatable("options.difficulty"), (cycleButtonx, difficulty) -> this.difficulty = difficulty
+                )
         );
         CycleButton<GameType> cycleButton2 = this.addRenderableWidget(
             CycleButton.builder(GameType::getShortDisplayName)
@@ -129,72 +124,29 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     (cycleButtonx, gameType) -> this.gameMode = gameType
                 )
         );
-        this.spawnProtectionButton = this.addRenderableWidget(
-            new RealmsSlotOptionsScreen.SettingsSlider(i, row(3), this.columnWidth, this.spawnProtection, 0.0F, 16.0F)
-        );
-        Component component4 = Component.translatable("mco.configure.world.spawn_toggle.message");
-        CycleButton<Boolean> cycleButton3 = CycleButton.onOffBuilder(this.difficulty != Difficulty.PEACEFUL && this.spawnMonsters)
-            .create(
-                i,
-                row(5),
-                this.columnWidth,
-                20,
-                Component.translatable("mco.configure.world.spawnMonsters"),
-                this.confirmDangerousOption(component4, boolean_ -> this.spawnMonsters = boolean_)
-            );
-        CycleButton<Difficulty> cycleButton4 = this.addRenderableWidget(
-            CycleButton.builder(Difficulty::getDisplayName)
-                .withValues(DIFFICULTIES)
-                .withInitialValue(this.difficulty)
-                .create(this.column1X, row(5), this.columnWidth, 20, Component.translatable("options.difficulty"), (cycleButton2x, difficulty) -> {
-                    this.difficulty = difficulty;
-                    if (this.worldType == RealmsServer.WorldType.NORMAL) {
-                        boolean bl = this.difficulty != Difficulty.PEACEFUL;
-                        cycleButton3.active = bl;
-                        cycleButton3.setValue(bl && this.spawnMonsters);
-                    }
-                })
-        );
-        this.addRenderableWidget(cycleButton3);
-        CycleButton<Boolean> cycleButton5 = this.addRenderableWidget(
+        CycleButton<Boolean> cycleButton3 = this.addRenderableWidget(
             CycleButton.onOffBuilder(this.forceGameMode)
                 .create(
-                    this.column1X,
-                    row(7),
+                    i,
+                    row(3),
                     this.columnWidth,
                     20,
                     Component.translatable("mco.configure.world.forceGameMode"),
                     (cycleButtonx, boolean_) -> this.forceGameMode = boolean_
                 )
         );
-        CycleButton<Boolean> cycleButton6 = this.addRenderableWidget(
-            CycleButton.onOffBuilder(this.commandBlocks)
-                .create(
-                    i,
-                    row(7),
-                    this.columnWidth,
-                    20,
-                    Component.translatable("mco.configure.world.commandBlocks"),
-                    (cycleButtonx, boolean_) -> this.commandBlocks = boolean_
-                )
+        this.spawnProtectionButton = this.addRenderableWidget(
+            new RealmsSlotOptionsScreen.SettingsSlider(this.column1X, row(5), this.columnWidth, this.spawnProtection, 0.0F, 16.0F)
         );
         if (this.worldType != RealmsServer.WorldType.NORMAL) {
-            cycleButton.active = false;
-            cycleButton3.active = false;
             this.spawnProtectionButton.active = false;
-            cycleButton5.active = false;
-        }
-
-        if (this.difficulty == Difficulty.PEACEFUL) {
             cycleButton3.active = false;
         }
 
         if (this.slot.isHardcore()) {
-            cycleButton6.active = false;
-            cycleButton4.active = false;
+            cycleButton.active = false;
             cycleButton2.active = false;
             cycleButton3.active = false;
-            cycleButton5.active = false;
         }
 
         this.addRenderableWidget(
@@ -245,22 +197,12 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         if (this.worldType != RealmsServer.WorldType.ADVENTUREMAP
             && this.worldType != RealmsServer.WorldType.EXPERIENCE
             && this.worldType != RealmsServer.WorldType.INSPIRATION) {
-            boolean bl = this.worldType == RealmsServer.WorldType.NORMAL && this.difficulty != Difficulty.PEACEFUL && this.spawnMonsters;
             this.parentScreen
                 .saveSlotSettings(
                     new RealmsSlot(
                         this.slot.slotId,
                         new RealmsWorldOptions(
-                            this.pvp,
-                            bl,
-                            this.spawnProtection,
-                            this.commandBlocks,
-                            i,
-                            j,
-                            this.forceGameMode,
-                            this.worldName,
-                            this.slot.options.version,
-                            this.slot.options.compatibility
+                            this.spawnProtection, i, j, this.forceGameMode, this.worldName, this.slot.options.version, this.slot.options.compatibility
                         ),
                         this.slot.settings
                     )
@@ -271,10 +213,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     new RealmsSlot(
                         this.slot.slotId,
                         new RealmsWorldOptions(
-                            this.slot.options.pvp,
-                            this.slot.options.spawnMonsters,
                             this.slot.options.spawnProtection,
-                            this.slot.options.commandBlocks,
                             i,
                             j,
                             this.slot.options.forceGameMode,

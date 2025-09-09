@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
@@ -22,7 +23,7 @@ public final class OreVeinifier {
     protected static NoiseChunk.BlockStateFiller create(
         DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction densityFunction3, PositionalRandomFactory positionalRandomFactory
     ) {
-        BlockState blockState = null;
+        BlockState blockState = SharedConstants.DEBUG_ORE_VEINS ? Blocks.AIR.defaultBlockState() : null;
         return functionContext -> {
             double d = densityFunction.compute(functionContext);
             int i = functionContext.blockY();
@@ -46,7 +47,7 @@ public final class OreVeinifier {
                         if (randomSource.nextFloat() < g && densityFunction3.compute(functionContext) > -0.3F) {
                             return randomSource.nextFloat() < 0.02F ? veinType.rawOreBlock : veinType.ore;
                         } else {
-                            return veinType.filler;
+                            return SharedConstants.DEBUG_ORE_VEINS ? Blocks.OAK_BUTTON.defaultBlockState() : veinType.filler;
                         }
                     }
                 }

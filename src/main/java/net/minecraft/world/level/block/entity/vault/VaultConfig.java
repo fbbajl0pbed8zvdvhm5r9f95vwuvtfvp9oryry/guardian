@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -48,6 +49,10 @@ public record VaultConfig(
 
     public VaultConfig(ResourceKey<LootTable> resourceKey, double d, double e, ItemStack itemStack, Optional<ResourceKey<LootTable>> optional) {
         this(resourceKey, d, e, itemStack, optional, DEFAULT.playerDetector(), DEFAULT.entitySelector());
+    }
+
+    public PlayerDetector playerDetector() {
+        return SharedConstants.DEBUG_VAULT_DETECTS_SHEEP_AS_PLAYERS ? PlayerDetector.SHEEP : this.playerDetector;
     }
 
     private DataResult<VaultConfig> validate() {

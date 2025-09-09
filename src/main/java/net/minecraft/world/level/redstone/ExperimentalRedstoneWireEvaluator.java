@@ -9,6 +9,8 @@ import java.util.Deque;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,6 +74,13 @@ public class ExperimentalRedstoneWireEvaluator extends RedstoneWireEvaluator {
                 }
             }
         });
+        if (level instanceof ServerLevel serverLevel && serverLevel.debugSynchronizers().hasAnySubscriberFor(DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS)) {
+            this.updatedWires
+                .forEach(
+                    (blockPos, integer) -> serverLevel.debugSynchronizers()
+                        .sendBlockValue(blockPos, DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, unpackOrientation(integer))
+                );
+        }
     }
 
     private static boolean isConnected(BlockState blockState, Direction direction) {

@@ -55,6 +55,7 @@ public abstract class DirectStateAccess {
     static class Core extends DirectStateAccess {
         @Override
         int createBuffer() {
+            GlStateManager.incrementTrackedBuffers();
             return ARBDirectStateAccess.glCreateBuffers();
         }
 

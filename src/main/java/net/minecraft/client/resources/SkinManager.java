@@ -24,6 +24,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Optionull;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.SkinTextureDownloader;
 import net.minecraft.resources.ResourceLocation;
@@ -83,18 +84,27 @@ public class SkinManager {
     public Supplier<PlayerSkin> createLookup(GameProfile gameProfile, boolean bl) {
         CompletableFuture<Optional<PlayerSkin>> completableFuture = this.get(gameProfile);
         PlayerSkin playerSkin = DefaultPlayerSkin.get(gameProfile);
-        Optional<PlayerSkin> optional = completableFuture.getNow(null);
-        if (optional != null) {
-            PlayerSkin playerSkin2 = optional.filter(playerSkinx -> !bl || playerSkinx.secure()).orElse(playerSkin);
-            return () -> playerSkin2;
+        if (SharedConstants.DEBUG_DEFAULT_SKIN_OVERRIDE) {
+            return () -> playerSkin;
         } else {
-            return () -> completableFuture.getNow(Optional.empty()).filter(playerSkinxx -> !bl || playerSkinxx.secure()).orElse(playerSkin);
+            Optional<PlayerSkin> optional = completableFuture.getNow(null);
+            if (optional != null) {
+                PlayerSkin playerSkin2 = optional.filter(playerSkinx -> !bl || playerSkinx.secure()).orElse(playerSkin);
+                return () -> playerSkin2;
+            } else {
+                return () -> completableFuture.getNow(Optional.empty()).filter(playerSkinxx -> !bl || playerSkinxx.secure()).orElse(playerSkin);
+            }
         }
     }
 
     public CompletableFuture<Optional<PlayerSkin>> get(GameProfile gameProfile) {
-        Property property = this.services.sessionService().getPackedTextures(gameProfile);
-        return this.skinCache.getUnchecked(new SkinManager.CacheKey(gameProfile.id(), property));
+        if (SharedConstants.DEBUG_DEFAULT_SKIN_OVERRIDE) {
+            PlayerSkin playerSkin = DefaultPlayerSkin.get(gameProfile);
+            return CompletableFuture.completedFuture(Optional.of(playerSkin));
+        } else {
+            Property property = this.services.sessionService().getPackedTextures(gameProfile);
+            return this.skinCache.getUnchecked(new SkinManager.CacheKey(gameProfile.id(), property));
+        }
     }
 
     CompletableFuture<PlayerSkin> registerTextures(UUID uUID, MinecraftProfileTextures minecraftProfileTextures) {
@@ -103,7 +113,7 @@ public class SkinManager {
         PlayerModelType playerModelType;
         if (minecraftProfileTexture != null) {
             completableFuture = this.skinTextures.getOrLoad(minecraftProfileTexture);
-            playerModelType = PlayerModelType.byName(minecraftProfileTexture.getMetadata("model"));
+            playerModelType = PlayerModelType.byLegacyServicesName(minecraftProfileTexture.getMetadata("model"));
         } else {
             PlayerSkin playerSkin = DefaultPlayerSkin.get(uUID);
             completableFuture = CompletableFuture.completedFuture(playerSkin.texture());

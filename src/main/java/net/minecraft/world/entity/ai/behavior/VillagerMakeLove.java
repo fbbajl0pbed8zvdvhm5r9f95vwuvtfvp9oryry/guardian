@@ -5,7 +5,6 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
@@ -73,7 +72,7 @@ public class VillagerMakeLove extends Behavior<Villager> {
                 this.giveBedToChild(serverLevel, optional2.get(), optional.get());
             } else {
                 serverLevel.getPoiManager().release(optional.get());
-                DebugPackets.sendPoiTicketCountPacket(serverLevel, optional.get());
+                serverLevel.debugSynchronizers().updatePoi(optional.get());
             }
         }
     }

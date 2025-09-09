@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.server.level.ChunkMap;
@@ -157,6 +158,10 @@ public class TicketStorage extends SavedData {
         int i = getTicketLevelAt(list, true);
         int j = getTicketLevelAt(list, false);
         list.add(ticket);
+        if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
+            LOGGER.debug("ATI {} {}", new ChunkPos(l), ticket);
+        }
+
         if (ticket.getType().doesSimulate() && ticket.getTicketLevel() < i && this.simulationChunkUpdatedListener != null) {
             this.simulationChunkUpdatedListener.update(l, ticket.getTicketLevel(), true);
         }
@@ -229,6 +234,10 @@ public class TicketStorage extends SavedData {
             Ticket ticket2 = iterator.next();
             if (isTicketSameTypeAndLevel(ticket, ticket2)) {
                 iterator.remove();
+                if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
+                    LOGGER.debug("RTI {} {}", new ChunkPos(l), ticket2);
+                }
+
                 bl = true;
                 break;
             }

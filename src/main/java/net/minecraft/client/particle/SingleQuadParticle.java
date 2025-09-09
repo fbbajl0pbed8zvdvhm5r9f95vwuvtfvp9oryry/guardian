@@ -1,13 +1,15 @@
 package net.minecraft.client.particle;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.QuadParticleRenderState;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -161,20 +163,16 @@ public abstract class SingleQuadParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum Layer {
-        TERRAIN(RenderType.translucentParticle(TextureAtlas.LOCATION_BLOCKS)),
-        OPAQUE(RenderType.opaqueParticle(TextureAtlas.LOCATION_PARTICLES)),
-        TRANSLUCENT(RenderType.translucentParticle(TextureAtlas.LOCATION_PARTICLES));
-
-        private final RenderType renderType;
-
-        Layer(final RenderType renderType) {
-            this.renderType = renderType;
-        }
-
-        public RenderType getRenderType() {
-            return this.renderType;
-        }
+    public record Layer(boolean translucent, ResourceLocation textureAtlasLocation, RenderPipeline pipeline) {
+        public static final SingleQuadParticle.Layer TERRAIN = new SingleQuadParticle.Layer(
+            true, TextureAtlas.LOCATION_BLOCKS, RenderPipelines.TRANSLUCENT_PARTICLE
+        );
+        public static final SingleQuadParticle.Layer OPAQUE = new SingleQuadParticle.Layer(
+            false, TextureAtlas.LOCATION_PARTICLES, RenderPipelines.OPAQUE_PARTICLE
+        );
+        public static final SingleQuadParticle.Layer TRANSLUCENT = new SingleQuadParticle.Layer(
+            true, TextureAtlas.LOCATION_PARTICLES, RenderPipelines.TRANSLUCENT_PARTICLE
+        );
     }
 }
 

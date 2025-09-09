@@ -4,13 +4,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.BannerFlagModel;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
 @Environment(EnvType.CLIENT)
 public record GuiBannerResultRenderState(
-    ModelPart flag,
+    BannerFlagModel flag,
     DyeColor baseColor,
     BannerPatternLayers resultBannerPatterns,
     int x0,
@@ -21,9 +21,16 @@ public record GuiBannerResultRenderState(
     @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
     public GuiBannerResultRenderState(
-        ModelPart modelPart, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers, int i, int j, int k, int l, @Nullable ScreenRectangle screenRectangle
+        BannerFlagModel bannerFlagModel,
+        DyeColor dyeColor,
+        BannerPatternLayers bannerPatternLayers,
+        int i,
+        int j,
+        int k,
+        int l,
+        @Nullable ScreenRectangle screenRectangle
     ) {
-        this(modelPart, dyeColor, bannerPatternLayers, i, j, k, l, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+        this(bannerFlagModel, dyeColor, bannerPatternLayers, i, j, k, l, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
     }
 
     @Override

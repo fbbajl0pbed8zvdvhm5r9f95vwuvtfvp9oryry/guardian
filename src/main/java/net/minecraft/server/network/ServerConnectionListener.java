@@ -37,6 +37,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.RateKickingConnection;
@@ -118,6 +119,13 @@ public class ServerConnectionListener {
                             ServerConnectionListener.this.connections.add(connection);
                             ChannelPipeline channelPipeline = channel.pipeline();
                             Connection.configureInMemoryPipeline(channelPipeline, PacketFlow.SERVERBOUND);
+                            if (SharedConstants.DEBUG_FAKE_LATENCY_MS > 0) {
+                                channelPipeline.addLast(
+                                    "latency",
+                                    new ServerConnectionListener.LatencySimulator(SharedConstants.DEBUG_FAKE_LATENCY_MS, SharedConstants.DEBUG_FAKE_JITTER_MS)
+                                );
+                            }
+
                             connection.configurePacketHandler(channelPipeline);
                         }
                     }

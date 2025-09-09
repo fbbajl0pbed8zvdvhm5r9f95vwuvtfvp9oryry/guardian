@@ -3,6 +3,7 @@ package net.minecraft.world.entity;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,6 +26,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.debug.DebugBrainDump;
+import net.minecraft.util.debug.DebugGoalInfo;
+import net.minecraft.util.debug.DebugPathInfo;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Container;
@@ -45,6 +50,7 @@ import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
@@ -72,6 +78,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -94,6 +101,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     );
     public static final float MAX_WEARING_ARMOR_CHANCE = 0.15F;
+    public static final float WEARING_ARMOR_UPGRADE_MATERIAL_CHANCE = 0.1087F;
+    public static final float WEARING_ARMOR_UPGRADE_MATERIAL_ATTEMPTS = 3.0F;
     public static final float MAX_PICKUP_LOOT_CHANCE = 0.55F;
     public static final float MAX_ENCHANTED_ARMOR_CHANCE = 0.5F;
     public static final float MAX_ENCHANTED_WEAPON_CHANCE = 0.25F;
@@ -662,11 +671,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.jumpControl.tick();
         profilerFiller.pop();
         profilerFiller.pop();
-        this.sendDebugPackets();
-    }
-
-    protected void sendDebugPackets() {
-        DebugPackets.sendGoalSelector(this.level(), this, this.goalSelector);
     }
 
     protected void customServerAiStep(ServerLevel serverLevel) {
@@ -883,24 +887,15 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
 
     protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
         if (randomSource.nextFloat() < 0.15F * difficultyInstance.getSpecialMultiplier()) {
-            int i = randomSource.nextInt(2);
+            int i = randomSource.nextInt(3);
+
+            for (int j = 1; j <= 3.0F; j++) {
+                if (randomSource.nextFloat() < 0.1087F) {
+                    i++;
+                }
+            }
+
             float f = this.level().getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
-            if (randomSource.nextFloat() < 0.095F) {
-                i++;
-            }
-
-            if (randomSource.nextFloat() < 0.095F) {
-                i++;
-            }
-
-            if (randomSource.nextFloat() < 0.095F) {
-                i++;
-            }
-
-            if (randomSource.nextFloat() < 0.095F) {
-                i++;
-            }
-
             boolean bl = true;
 
             for (EquipmentSlot equipmentSlot : EQUIPMENT_POPULATION_ORDER) {
@@ -1394,6 +1389,30 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         super.onAttributeUpdated(holder);
         if (holder.is(Attributes.FOLLOW_RANGE) || holder.is(Attributes.TEMPT_RANGE)) {
             this.getNavigation().updatePathfinderMaxVisitedNodes();
+        }
+    }
+
+    @Override
+    public void registerDebugValues(ServerLevel serverLevel, DebugValueSource.Registration registration) {
+        registration.register(DebugSubscriptions.ENTITY_PATHS, () -> {
+            Path path = this.getNavigation().getPath();
+            return path != null && path.debugData() != null ? new DebugPathInfo(path.copy(), this.getNavigation().getMaxDistanceToWaypoint()) : null;
+        });
+        registration.register(
+            DebugSubscriptions.GOAL_SELECTORS,
+            () -> {
+                Set<WrappedGoal> set = this.goalSelector.getAvailableGoals();
+                List<DebugGoalInfo.DebugGoal> list = new ArrayList<>(set.size());
+                set.forEach(
+                    wrappedGoal -> list.add(
+                        new DebugGoalInfo.DebugGoal(wrappedGoal.getPriority(), wrappedGoal.isRunning(), wrappedGoal.getGoal().getClass().getSimpleName())
+                    )
+                );
+                return new DebugGoalInfo(list);
+            }
+        );
+        if (!this.brain.isBrainDead()) {
+            registration.register(DebugSubscriptions.BRAINS, () -> DebugBrainDump.takeBrainDump(serverLevel, this));
         }
     }
 }

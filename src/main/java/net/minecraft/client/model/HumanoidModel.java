@@ -105,7 +105,7 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         Function<CubeDeformation, MeshDefinition> function, CubeDeformation cubeDeformation, CubeDeformation cubeDeformation2
     ) {
         MeshDefinition meshDefinition = function.apply(cubeDeformation2);
-        meshDefinition.getRoot().retainExactParts(Set.of("head"));
+        meshDefinition.getRoot().retainPartsAndChildren(Set.of("head"));
         MeshDefinition meshDefinition2 = function.apply(cubeDeformation2);
         meshDefinition2.getRoot().retainExactParts(Set.of("body", "left_arm", "right_arm"));
         MeshDefinition meshDefinition3 = function.apply(cubeDeformation);

@@ -1,8 +1,10 @@
 package net.minecraft.client.gui.components.debug;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -10,6 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.lighting.LevelLightEngine;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryLight implements DebugScreenEntry {
@@ -25,7 +28,23 @@ public class DebugEntryLight implements DebugScreenEntry {
             int j = minecraft.level.getBrightness(LightLayer.SKY, blockPos);
             int k = minecraft.level.getBrightness(LightLayer.BLOCK, blockPos);
             String string = "Client Light: " + i + " (" + j + " sky, " + k + " block)";
-            debugScreenDisplayer.addToGroup(GROUP, string);
+            if (SharedConstants.DEBUG_SHOW_SERVER_DEBUG_VALUES) {
+                String string2;
+                if (levelChunk2 != null) {
+                    LevelLightEngine levelLightEngine = levelChunk2.getLevel().getLightEngine();
+                    string2 = "Server Light: ("
+                        + levelLightEngine.getLayerListener(LightLayer.SKY).getLightValue(blockPos)
+                        + " sky, "
+                        + levelLightEngine.getLayerListener(LightLayer.BLOCK).getLightValue(blockPos)
+                        + " block)";
+                } else {
+                    string2 = "Server Light: (?? sky, ?? block)";
+                }
+
+                debugScreenDisplayer.addToGroup(GROUP, List.of(string, string2));
+            } else {
+                debugScreenDisplayer.addToGroup(GROUP, string);
+            }
         }
     }
 }

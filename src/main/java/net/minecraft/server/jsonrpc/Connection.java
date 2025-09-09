@@ -1,5 +1,7 @@
 package net.minecraft.server.jsonrpc;
 
+import com.google.common.annotations.VisibleForTesting;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -26,6 +28,8 @@ import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.server.jsonrpc.methods.EncodeJsonRpcException;
 import net.minecraft.server.jsonrpc.methods.InvalidParameterJsonRpcException;
+import net.minecraft.server.jsonrpc.methods.InvalidRequestJsonRpcException;
+import net.minecraft.server.jsonrpc.methods.MethodNotFoundJsonRpcException;
 import net.minecraft.server.jsonrpc.methods.RemoteRpcErrorException;
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
@@ -99,9 +103,17 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
             if (jsonObject != null) {
                 this.channel.writeAndFlush(jsonObject);
             }
+        } else if (jsonElement.isJsonArray()) {
+            this.channel.writeAndFlush(this.handleBatchRequest(jsonElement.getAsJsonArray().asList()));
         } else {
             this.channel.writeAndFlush(JsonRPCErrors.INVALID_REQUEST.create(null));
         }
+    }
+
+    private JsonArray handleBatchRequest(List<JsonElement> list) {
+        JsonArray jsonArray = new JsonArray();
+        list.stream().map(jsonElement -> this.handleJsonObject(jsonElement.getAsJsonObject())).filter(Objects::nonNull).forEach(jsonArray::add);
+        return jsonArray;
     }
 
     public void sendNotification(OutgoingRpcMethod<Void, ?> outgoingRpcMethod) {
@@ -139,56 +151,73 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
     }
 
     @Nullable
-    private JsonObject handleJsonObject(JsonObject jsonObject) {
-        Integer integer = JsonRPCUtils.getRequestId(jsonObject);
-        String string = JsonRPCUtils.getMethodName(jsonObject);
-        JsonElement jsonElement = JsonRPCUtils.getResult(jsonObject);
-        JsonElement jsonElement2 = JsonRPCUtils.getParams(jsonObject);
-        JsonObject jsonObject2 = JsonRPCUtils.getError(jsonObject);
-        if (string != null && jsonElement == null && jsonObject2 == null) {
-            return this.handleIncomingRequest(integer, string, jsonElement2);
-        } else if (string == null && jsonElement != null && jsonObject2 == null && integer != null) {
-            this.handleRequestResponse(integer, jsonElement);
-            return null;
-        } else {
-            return string == null && jsonElement == null && jsonObject2 != null
-                ? this.handleError(integer, jsonObject2)
-                : JsonRPCErrors.INVALID_REQUEST.create(integer);
+    @VisibleForTesting
+    JsonObject handleJsonObject(JsonObject jsonObject) {
+        try {
+            JsonElement jsonElement = JsonRPCUtils.getRequestId(jsonObject);
+            if (jsonObject.has("id") && jsonElement == null) {
+                return JsonRPCErrors.INVALID_REQUEST.create(null, "invalid request id - only String, Number and NULL supported");
+            } else {
+                String string = JsonRPCUtils.getMethodName(jsonObject);
+                JsonElement jsonElement2 = JsonRPCUtils.getResult(jsonObject);
+                JsonElement jsonElement3 = JsonRPCUtils.getParams(jsonObject);
+                JsonObject jsonObject2 = JsonRPCUtils.getError(jsonObject);
+                if (string != null && jsonElement2 == null && jsonObject2 == null) {
+                    JsonObject jsonObject3 = this.handleIncomingRequest(jsonElement, string, jsonElement3);
+                    return jsonElement == null ? null : jsonObject3;
+                } else if (string == null && jsonElement2 != null && jsonObject2 == null && jsonElement != null) {
+                    this.handleRequestResponse(jsonElement, jsonElement2);
+                    return null;
+                } else {
+                    return string == null && jsonElement2 == null && jsonObject2 != null
+                        ? this.handleError(jsonElement, jsonObject2)
+                        : JsonRPCErrors.INVALID_REQUEST.create(jsonElement);
+                }
+            }
+        } catch (Exception exception) {
+            LOGGER.error("Error while handling rpc request", exception);
+            return JsonRPCErrors.INTERNAL_ERROR.createWithMessage("Unknown error handling request - check server logs for stack trace");
         }
     }
 
     @Nullable
-    private JsonObject handleIncomingRequest(@Nullable Integer integer, String string, @Nullable JsonElement jsonElement) {
+    private JsonObject handleIncomingRequest(@Nullable JsonElement jsonElement, String string, @Nullable JsonElement jsonElement2) {
+        boolean bl = Objects.nonNull(jsonElement);
+
         try {
-            JsonElement jsonElement2 = this.dispatchIncomingRequest(integer, string, jsonElement);
-            return jsonElement2 != null && integer != null ? JsonRPCUtils.createResult(integer, jsonElement2) : null;
+            JsonElement jsonElement3 = this.dispatchIncomingRequest(jsonElement, string, jsonElement2);
+            return jsonElement3 != null && bl ? JsonRPCUtils.createResult(jsonElement, jsonElement3) : null;
         } catch (InvalidParameterJsonRpcException invalidParameterJsonRpcException) {
-            LOGGER.debug("Invalid parameter invocation {}: {}", string, invalidParameterJsonRpcException.getMessage());
-            return JsonRPCErrors.INVALID_PARAMS.create(integer, invalidParameterJsonRpcException.getMessage());
+            LOGGER.debug("Invalid parameter invocation {}: {}, {}", string, jsonElement2, invalidParameterJsonRpcException.getMessage());
+            return bl ? JsonRPCErrors.INVALID_PARAMS.create(jsonElement, invalidParameterJsonRpcException.getMessage()) : null;
         } catch (EncodeJsonRpcException encodeJsonRpcException) {
             LOGGER.error("Failed to encode json rpc response {}: {}", string, encodeJsonRpcException.getMessage());
-            return JsonRPCErrors.INTERNAL_ERROR.create(integer, encodeJsonRpcException.getMessage());
+            return bl ? JsonRPCErrors.INTERNAL_ERROR.create(jsonElement, encodeJsonRpcException.getMessage()) : null;
+        } catch (InvalidRequestJsonRpcException invalidRequestJsonRpcException) {
+            return bl ? JsonRPCErrors.INVALID_REQUEST.create(jsonElement, invalidRequestJsonRpcException.getMessage()) : null;
+        } catch (MethodNotFoundJsonRpcException methodNotFoundJsonRpcException) {
+            return bl ? JsonRPCErrors.METHOD_NOT_FOUND.create(jsonElement, methodNotFoundJsonRpcException.getMessage()) : null;
         } catch (Exception exception) {
             LOGGER.error("Error while dispatching rpc method {}", string, exception);
-            return JsonRPCErrors.INTERNAL_ERROR.create(integer);
+            return bl ? JsonRPCErrors.INTERNAL_ERROR.create(jsonElement) : null;
         }
     }
 
     @Nullable
-    public JsonElement dispatchIncomingRequest(@Nullable Integer integer, String string, @Nullable JsonElement jsonElement) {
+    public JsonElement dispatchIncomingRequest(@Nullable JsonElement jsonElement, String string, @Nullable JsonElement jsonElement2) {
         ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
         if (resourceLocation == null) {
-            return JsonRPCErrors.INVALID_REQUEST.create(integer, "Failed to parse method value: " + string);
+            throw new InvalidRequestJsonRpcException("Failed to parse method value: " + string);
         }
 
         Optional<IncomingRpcMethod> optional = BuiltInRegistries.INCOMING_RPC_METHOD.getOptional(resourceLocation);
         if (optional.isEmpty()) {
-            return JsonRPCErrors.METHOD_NOT_FOUND.create(integer, "Method not found: " + string);
+            throw new MethodNotFoundJsonRpcException("Method not found: " + string);
         }
 
         if (optional.get().methodInfo().runOnMainThread()) {
             try {
-                return this.minecraftApi.<JsonElement>submit(() -> optional.get().apply(this.minecraftApi, jsonElement, this.clientInfo)).join();
+                return this.minecraftApi.<JsonElement>submit(() -> optional.get().apply(this.minecraftApi, jsonElement2, this.clientInfo)).join();
             } catch (CompletionException completionException) {
                 if (completionException.getCause() instanceof RuntimeException runtimeException) {
                     throw runtimeException;
@@ -197,29 +226,29 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
                 }
             }
         } else {
-            return optional.get().apply(this.minecraftApi, jsonElement, this.clientInfo);
+            return optional.get().apply(this.minecraftApi, jsonElement2, this.clientInfo);
         }
     }
 
-    private void handleRequestResponse(int i, JsonElement jsonElement) {
-        PendingRpcRequest<?> pendingRpcRequest = this.pendingRequests.remove(i);
+    private void handleRequestResponse(JsonElement jsonElement, JsonElement jsonElement2) {
+        PendingRpcRequest<?> pendingRpcRequest = this.pendingRequests.remove(jsonElement.hashCode());
         if (pendingRpcRequest == null) {
-            LOGGER.warn("Received unknown response (id: {}): {}", i, jsonElement);
+            LOGGER.warn("Received unknown response (id: {}): {}", jsonElement, jsonElement2);
         } else {
-            pendingRpcRequest.accept(jsonElement);
+            pendingRpcRequest.accept(jsonElement2);
         }
     }
 
     @Nullable
-    private JsonObject handleError(@Nullable Integer integer, JsonObject jsonObject) {
-        if (integer != null) {
-            PendingRpcRequest<?> pendingRpcRequest = this.pendingRequests.remove(integer.intValue());
+    private JsonObject handleError(@Nullable JsonElement jsonElement, JsonObject jsonObject) {
+        if (jsonElement != null) {
+            PendingRpcRequest<?> pendingRpcRequest = this.pendingRequests.remove(jsonElement.hashCode());
             if (pendingRpcRequest != null) {
-                pendingRpcRequest.resultFuture().completeExceptionally(new RemoteRpcErrorException(integer, jsonObject));
+                pendingRpcRequest.resultFuture().completeExceptionally(new RemoteRpcErrorException(jsonElement, jsonObject));
             }
         }
 
-        LOGGER.error("Received error (id: {}): {}", integer, jsonObject);
+        LOGGER.error("Received error (id: {}): {}", jsonElement, jsonObject);
         return null;
     }
 }

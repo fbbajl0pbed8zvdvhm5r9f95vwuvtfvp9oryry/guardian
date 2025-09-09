@@ -16,6 +16,7 @@ import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -62,13 +63,12 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
                 submitNodeCollector,
                 i,
                 j,
-                this.model.plate(),
+                this.model,
+                Unit.INSTANCE,
                 material,
                 false,
                 Objects.requireNonNullElse(dyeColor, DyeColor.WHITE),
                 bannerPatternLayers,
-                bl,
-                false,
                 null
             );
         } else {

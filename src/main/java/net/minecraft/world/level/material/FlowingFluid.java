@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -203,48 +204,52 @@ public abstract class FlowingFluid extends Fluid {
     private static boolean canPassThroughWall(
         Direction direction, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2
     ) {
-        VoxelShape voxelShape = blockState2.getCollisionShape(blockGetter, blockPos2);
-        if (voxelShape == Shapes.block()) {
-            return false;
-        }
-
-        VoxelShape voxelShape2 = blockState.getCollisionShape(blockGetter, blockPos);
-        if (voxelShape2 == Shapes.block()) {
-            return false;
-        }
-
-        if (voxelShape2 == Shapes.empty() && voxelShape == Shapes.empty()) {
-            return true;
-        }
-
-        Object2ByteLinkedOpenHashMap<FlowingFluid.BlockStatePairKey> object2ByteLinkedOpenHashMap2;
-        if (!blockState.getBlock().hasDynamicShape() && !blockState2.getBlock().hasDynamicShape()) {
-            object2ByteLinkedOpenHashMap2 = OCCLUSION_CACHE.get();
-        } else {
-            object2ByteLinkedOpenHashMap2 = null;
-        }
-
-        FlowingFluid.BlockStatePairKey blockStatePairKey;
-        if (object2ByteLinkedOpenHashMap2 != null) {
-            blockStatePairKey = new FlowingFluid.BlockStatePairKey(blockState, blockState2, direction);
-            byte b = object2ByteLinkedOpenHashMap2.getAndMoveToFirst(blockStatePairKey);
-            if (b != 127) {
-                return b != 0;
-            }
-        } else {
-            blockStatePairKey = null;
-        }
-
-        boolean bl = !Shapes.mergedFaceOccludes(voxelShape2, voxelShape, direction);
-        if (object2ByteLinkedOpenHashMap2 != null) {
-            if (object2ByteLinkedOpenHashMap2.size() == 200) {
-                object2ByteLinkedOpenHashMap2.removeLastByte();
+        if (!SharedConstants.DEBUG_DISABLE_LIQUID_SPREADING && (!SharedConstants.DEBUG_ONLY_GENERATE_HALF_THE_WORLD || blockPos2.getZ() >= 0)) {
+            VoxelShape voxelShape = blockState2.getCollisionShape(blockGetter, blockPos2);
+            if (voxelShape == Shapes.block()) {
+                return false;
             }
 
-            object2ByteLinkedOpenHashMap2.putAndMoveToFirst(blockStatePairKey, (byte)(bl ? 1 : 0));
-        }
+            VoxelShape voxelShape2 = blockState.getCollisionShape(blockGetter, blockPos);
+            if (voxelShape2 == Shapes.block()) {
+                return false;
+            }
 
-        return bl;
+            if (voxelShape2 == Shapes.empty() && voxelShape == Shapes.empty()) {
+                return true;
+            }
+
+            Object2ByteLinkedOpenHashMap<FlowingFluid.BlockStatePairKey> object2ByteLinkedOpenHashMap2;
+            if (!blockState.getBlock().hasDynamicShape() && !blockState2.getBlock().hasDynamicShape()) {
+                object2ByteLinkedOpenHashMap2 = OCCLUSION_CACHE.get();
+            } else {
+                object2ByteLinkedOpenHashMap2 = null;
+            }
+
+            FlowingFluid.BlockStatePairKey blockStatePairKey;
+            if (object2ByteLinkedOpenHashMap2 != null) {
+                blockStatePairKey = new FlowingFluid.BlockStatePairKey(blockState, blockState2, direction);
+                byte b = object2ByteLinkedOpenHashMap2.getAndMoveToFirst(blockStatePairKey);
+                if (b != 127) {
+                    return b != 0;
+                }
+            } else {
+                blockStatePairKey = null;
+            }
+
+            boolean bl = !Shapes.mergedFaceOccludes(voxelShape2, voxelShape, direction);
+            if (object2ByteLinkedOpenHashMap2 != null) {
+                if (object2ByteLinkedOpenHashMap2.size() == 200) {
+                    object2ByteLinkedOpenHashMap2.removeLastByte();
+                }
+
+                object2ByteLinkedOpenHashMap2.putAndMoveToFirst(blockStatePairKey, (byte)(bl ? 1 : 0));
+            }
+
+            return bl;
+        } else {
+            return false;
+        }
     }
 
     public abstract Fluid getFlowing();

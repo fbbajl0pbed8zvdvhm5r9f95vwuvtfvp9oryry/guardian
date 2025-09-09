@@ -338,7 +338,7 @@ public abstract class PlayerList {
     public Component canPlayerLogin(SocketAddress socketAddress, NameAndId nameAndId) {
         if (this.bans.isBanned(nameAndId)) {
             UserBanListEntry userBanListEntry = this.bans.get(nameAndId);
-            MutableComponent mutableComponent = Component.translatable("multiplayer.disconnect.banned.reason", this.getReasonMessage(userBanListEntry));
+            MutableComponent mutableComponent = Component.translatable("multiplayer.disconnect.banned.reason", userBanListEntry.getReasonMessage());
             if (userBanListEntry.getExpires() != null) {
                 mutableComponent.append(
                     Component.translatable("multiplayer.disconnect.banned.expiration", BAN_DATE_FORMAT.format(userBanListEntry.getExpires()))
@@ -353,7 +353,7 @@ public abstract class PlayerList {
 
             if (this.ipBans.isBanned(socketAddress)) {
                 IpBanListEntry ipBanListEntry = this.ipBans.get(socketAddress);
-                MutableComponent mutableComponent2 = Component.translatable("multiplayer.disconnect.banned_ip.reason", this.getReasonMessage(ipBanListEntry));
+                MutableComponent mutableComponent2 = Component.translatable("multiplayer.disconnect.banned_ip.reason", ipBanListEntry.getReasonMessage());
                 if (ipBanListEntry.getExpires() != null) {
                     mutableComponent2.append(
                         Component.translatable("multiplayer.disconnect.banned_ip.expiration", BAN_DATE_FORMAT.format(ipBanListEntry.getExpires()))
@@ -367,11 +367,6 @@ public abstract class PlayerList {
                     : null;
             }
         }
-    }
-
-    private Component getReasonMessage(BanListEntry<?> banListEntry) {
-        String string = banListEntry.getReason();
-        return string == null ? Component.translatable("multiplayer.disconnect.banned.reason.default") : Component.literal(string);
     }
 
     public boolean disconnectAllPlayersWithProfile(UUID uUID) {

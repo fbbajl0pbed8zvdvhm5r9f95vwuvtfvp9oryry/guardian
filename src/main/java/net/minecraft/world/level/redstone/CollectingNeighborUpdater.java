@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,10 +21,16 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
     private final ArrayDeque<CollectingNeighborUpdater.NeighborUpdates> stack = new ArrayDeque<>();
     private final List<CollectingNeighborUpdater.NeighborUpdates> addedThisLayer = new ArrayList<>();
     private int count = 0;
+    @Nullable
+    private Consumer<BlockPos> debugListener;
 
     public CollectingNeighborUpdater(Level level, int i) {
         this.level = level;
         this.maxChainedNeighborUpdates = i;
+    }
+
+    public void setDebugListener(@Nullable Consumer<BlockPos> consumer) {
+        this.debugListener = consumer;
     }
 
     @Override
@@ -74,6 +81,9 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
 
                 this.addedThisLayer.clear();
                 CollectingNeighborUpdater.NeighborUpdates neighborUpdates = this.stack.peek();
+                if (this.debugListener != null) {
+                    neighborUpdates.forEachUpdatedPos(this.debugListener);
+                }
 
                 while (this.addedThisLayer.isEmpty()) {
                     if (!neighborUpdates.runNext(this.level)) {
@@ -95,6 +105,11 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
         public boolean runNext(Level level) {
             NeighborUpdater.executeUpdate(level, this.state, this.pos, this.block, this.orientation, this.movedByPiston);
             return false;
+        }
+
+        @Override
+        public void forEachUpdatedPos(Consumer<BlockPos> consumer) {
+            consumer.accept(this.pos);
         }
     }
 
@@ -140,10 +155,22 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
 
             return this.idx < NeighborUpdater.UPDATE_ORDER.length;
         }
+
+        @Override
+        public void forEachUpdatedPos(Consumer<BlockPos> consumer) {
+            for (Direction direction : NeighborUpdater.UPDATE_ORDER) {
+                if (direction != this.skipDirection) {
+                    BlockPos blockPos = this.sourcePos.relative(direction);
+                    consumer.accept(blockPos);
+                }
+            }
+        }
     }
 
     interface NeighborUpdates {
         boolean runNext(Level level);
+
+        void forEachUpdatedPos(Consumer<BlockPos> consumer);
     }
 
     record ShapeUpdate(Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, int updateFlags, int updateLimit)
@@ -153,6 +180,11 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
             NeighborUpdater.executeShapeUpdate(level, this.direction, this.pos, this.neighborPos, this.neighborState, this.updateFlags, this.updateLimit);
             return false;
         }
+
+        @Override
+        public void forEachUpdatedPos(Consumer<BlockPos> consumer) {
+            consumer.accept(this.pos);
+        }
     }
 
     record SimpleNeighborUpdate(BlockPos pos, Block block, @Nullable Orientation orientation) implements CollectingNeighborUpdater.NeighborUpdates {
@@ -161,6 +193,11 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
             BlockState blockState = level.getBlockState(this.pos);
             NeighborUpdater.executeUpdate(level, blockState, this.pos, this.block, this.orientation, false);
             return false;
+        }
+
+        @Override
+        public void forEachUpdatedPos(Consumer<BlockPos> consumer) {
+            consumer.accept(this.pos);
         }
     }
 }

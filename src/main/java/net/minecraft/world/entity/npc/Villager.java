@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -22,7 +23,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -653,7 +653,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                     BiPredicate<Villager, Holder<PoiType>> biPredicate = POI_MEMORIES.get(memoryModuleType);
                     if (optional.isPresent() && biPredicate.test(this, optional.get())) {
                         poiManager.release(globalPos.pos());
-                        DebugPackets.sendPoiTicketCountPacket(serverLevel, globalPos.pos());
+                        serverLevel.debugSynchronizers().updatePoi(globalPos.pos());
                     }
                 }
             });
@@ -847,6 +847,9 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                 if (itemListings != null) {
                     MerchantOffers merchantOffers = this.getOffers();
                     this.addOffersFromItemListings(merchantOffers, itemListings, 2);
+                    if (SharedConstants.DEBUG_UNLOCK_ALL_TRADES && villagerData.level() < int2ObjectMap2.size()) {
+                        this.increaseMerchantCareer();
+                    }
                 }
             }
         }
@@ -933,12 +936,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     public void setGossips(GossipContainer gossipContainer) {
         this.gossips.putAll(gossipContainer);
-    }
-
-    @Override
-    protected void sendDebugPackets() {
-        super.sendDebugPackets();
-        DebugPackets.sendEntityBrain(this);
     }
 
     @Override

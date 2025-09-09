@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
@@ -191,10 +190,6 @@ public class GameTestRunner {
         return gameTestInfo.getTestBlockPos() == null
             ? this.newStructureSpawner.spawnStructure(gameTestInfo)
             : this.existingStructureSpawner.spawnStructure(gameTestInfo);
-    }
-
-    public static void clearMarkers(ServerLevel serverLevel) {
-        DebugPackets.sendGameTestClearPacket(serverLevel);
     }
 
     public static class Builder {

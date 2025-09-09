@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.TriState;
 import net.minecraft.util.thread.TaskScheduler;
@@ -68,7 +69,8 @@ public abstract class DistanceManager {
         this.playerTicketManager.runAllUpdates();
         int i = Integer.MAX_VALUE - this.loadingChunkTracker.runDistanceUpdates(Integer.MAX_VALUE);
         boolean bl = i != 0;
-        if (bl) {
+        if (bl && SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
+            LOGGER.debug("DMU {}", i);
         }
 
         if (!this.chunksToUpdateFutures.isEmpty()) {

@@ -27,6 +27,7 @@ public class SandBlock extends ColoredFallingBlock {
 
     @Override
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
+        super.animateTick(blockState, level, blockPos, randomSource);
         AmbientDesertBlockSoundsPlayer.playAmbientSandSounds(level, blockPos, randomSource);
     }
 }

@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -99,7 +100,9 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
         boolean bl2 = minecraft.getChatStatus().isChatAllowed(minecraft.isLocalServer());
         boolean bl3 = !minecraft.player.getUUID().equals(uUID);
-        if (bl3 && bl2 && !playerSocialManager.isBlocked(uUID)) {
+        if (!SharedConstants.DEBUG_SOCIAL_INTERACTIONS && (!bl3 || !bl2 || playerSocialManager.isBlocked(uUID))) {
+            this.children = ImmutableList.of();
+        } else {
             this.reportButton = new ImageButton(
                 0,
                 0,
@@ -148,8 +151,6 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
             this.children.add(this.hideButton);
             this.children.add(this.reportButton);
             this.updateHideAndShowButton(playerSocialManager.isHidden(this.id));
-        } else {
-            this.children = ImmutableList.of();
         }
     }
 

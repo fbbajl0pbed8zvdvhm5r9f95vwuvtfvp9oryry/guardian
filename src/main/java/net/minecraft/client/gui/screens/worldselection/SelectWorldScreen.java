@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -57,6 +58,10 @@ public class SelectWorldScreen extends Screen {
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
         linearLayout.addChild(new StringWidget(this.title, this.font));
         LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal().spacing(4));
+        if (SharedConstants.DEBUG_WORLD_RECREATE) {
+            linearLayout2.addChild(this.createDebugWorldRecreateButton());
+        }
+
         this.searchBox = linearLayout2.addChild(
             new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, Component.translatable("selectWorld.search"))
         );

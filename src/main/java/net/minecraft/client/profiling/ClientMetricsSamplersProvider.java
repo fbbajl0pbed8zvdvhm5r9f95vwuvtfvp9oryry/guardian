@@ -1,6 +1,5 @@
 package net.minecraft.client.profiling;
 
-import com.mojang.blaze3d.systems.TimerQuery;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Set;
 import java.util.function.LongSupplier;
@@ -54,9 +53,7 @@ public class ClientMetricsSamplersProvider implements MetricsSamplerProvider {
                 );
         }
 
-        if (TimerQuery.getInstance().isPresent()) {
-            this.samplers.add(MetricSampler.create("gpuUtilization", MetricCategory.GPU, Minecraft.getInstance(), Minecraft::getGpuUtilization));
-        }
+        this.samplers.add(MetricSampler.create("gpuUtilization", MetricCategory.GPU, Minecraft.getInstance(), Minecraft::getGpuUtilization));
     }
 
     @Override

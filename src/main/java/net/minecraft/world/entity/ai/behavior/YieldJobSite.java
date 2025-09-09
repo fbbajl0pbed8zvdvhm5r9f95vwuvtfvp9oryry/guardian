@@ -5,7 +5,6 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
@@ -56,7 +55,7 @@ public class YieldJobSite {
                                 if (villagerx.getBrain().getMemory(MemoryModuleType.JOB_SITE).isEmpty()) {
                                     BehaviorUtils.setWalkAndLookTargetMemories(villagerx, blockPos, f, 1);
                                     villagerx.getBrain().setMemory(MemoryModuleType.POTENTIAL_JOB_SITE, GlobalPos.of(serverLevel.dimension(), blockPos));
-                                    DebugPackets.sendPoiTicketCountPacket(serverLevel, blockPos);
+                                    serverLevel.debugSynchronizers().updatePoi(blockPos);
                                 }
                             });
                         return true;

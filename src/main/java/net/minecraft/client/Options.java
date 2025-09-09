@@ -50,6 +50,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.client.sounds.SoundPreviewHandler;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
@@ -550,13 +551,15 @@ public class Options {
     public final KeyMapping keyDown = new KeyMapping("key.back", 83, KeyMapping.Category.MOVEMENT);
     public final KeyMapping keyRight = new KeyMapping("key.right", 68, KeyMapping.Category.MOVEMENT);
     public final KeyMapping keyJump = new KeyMapping("key.jump", 32, KeyMapping.Category.MOVEMENT);
-    public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, KeyMapping.Category.MOVEMENT, this.toggleCrouch::get);
-    public final KeyMapping keySprint = new ToggleKeyMapping("key.sprint", 341, KeyMapping.Category.MOVEMENT, this.toggleSprint::get);
+    public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, KeyMapping.Category.MOVEMENT, this.toggleCrouch::get, true);
+    public final KeyMapping keySprint = new ToggleKeyMapping("key.sprint", 341, KeyMapping.Category.MOVEMENT, this.toggleSprint::get, true);
     public final KeyMapping keyInventory = new KeyMapping("key.inventory", 69, KeyMapping.Category.INVENTORY);
     public final KeyMapping keySwapOffhand = new KeyMapping("key.swapOffhand", 70, KeyMapping.Category.INVENTORY);
     public final KeyMapping keyDrop = new KeyMapping("key.drop", 81, KeyMapping.Category.INVENTORY);
-    public final KeyMapping keyUse = new ToggleKeyMapping("key.use", InputConstants.Type.MOUSE, 1, KeyMapping.Category.GAMEPLAY, this.toggleUse::get);
-    public final KeyMapping keyAttack = new ToggleKeyMapping("key.attack", InputConstants.Type.MOUSE, 0, KeyMapping.Category.GAMEPLAY, this.toggleAttack::get);
+    public final KeyMapping keyUse = new ToggleKeyMapping("key.use", InputConstants.Type.MOUSE, 1, KeyMapping.Category.GAMEPLAY, this.toggleUse::get, false);
+    public final KeyMapping keyAttack = new ToggleKeyMapping(
+        "key.attack", InputConstants.Type.MOUSE, 0, KeyMapping.Category.GAMEPLAY, this.toggleAttack::get, true
+    );
     public final KeyMapping keyPickItem = new KeyMapping("key.pickItem", InputConstants.Type.MOUSE, 2, KeyMapping.Category.GAMEPLAY);
     public final KeyMapping keyChat = new KeyMapping("key.chat", 84, KeyMapping.Category.MULTIPLAYER);
     public final KeyMapping keyPlayerList = new KeyMapping("key.playerlist", 258, KeyMapping.Category.MULTIPLAYER);
@@ -1075,14 +1078,14 @@ public class Options {
     }
 
     private OptionInstance<Double> createSoundSliderOptionInstance(String string, SoundSource soundSource) {
-        return new OptionInstance<>(
-            string,
-            OptionInstance.noTooltip(),
-            Options::percentValueOrOffLabel,
-            OptionInstance.UnitDouble.INSTANCE,
-            1.0,
-            double_ -> Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource)
-        );
+        return new OptionInstance<>(string, OptionInstance.noTooltip(), Options::percentValueOrOffLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, double_ -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            SoundManager soundManager = minecraft.getSoundManager();
+            soundManager.updateSourceVolume(soundSource);
+            if (minecraft.level == null) {
+                SoundPreviewHandler.preview(soundManager, soundSource, double_.floatValue());
+            }
+        });
     }
 
     public OptionInstance<Boolean> showSubtitles() {
@@ -1226,7 +1229,7 @@ public class Options {
             "options.simulationDistance",
             OptionInstance.noTooltip(),
             (component, integer) -> genericValueLabel(component, Component.translatable("options.chunks", integer)),
-            new OptionInstance.IntRange(5, bl ? 32 : 16, false),
+            new OptionInstance.IntRange(SharedConstants.DEBUG_ALLOW_LOW_SIM_DISTANCE ? 2 : 5, bl ? 32 : 16, false),
             12,
             integer -> {}
         );

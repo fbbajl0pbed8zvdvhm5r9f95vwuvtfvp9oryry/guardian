@@ -100,7 +100,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
         condiutRenderState.activeRotation = conduitBlockEntity.getActiveRotation(conduitBlockEntity.isActive() ? f : 0.0F);
         condiutRenderState.animTime = conduitBlockEntity.tickCount + f;
         condiutRenderState.animationPhase = conduitBlockEntity.tickCount / 66 % 3;
-        condiutRenderState.isActive = conduitBlockEntity.isHunting();
+        condiutRenderState.isHunting = conduitBlockEntity.isHunting();
     }
 
     public void submit(CondiutRenderState condiutRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {

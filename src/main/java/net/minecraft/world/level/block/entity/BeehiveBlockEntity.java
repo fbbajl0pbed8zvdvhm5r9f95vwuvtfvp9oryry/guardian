@@ -17,13 +17,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.VisibleForDebug;
+import net.minecraft.util.debug.DebugHiveInfo;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -280,8 +283,6 @@ public class BeehiveBlockEntity extends BlockEntity {
             double f = blockPos.getZ() + 0.5;
             level.playSound(null, d, e, f, SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
-
-        DebugPackets.sendHiveInfo(level, blockPos, blockState, beehiveBlockEntity);
     }
 
     @Override
@@ -321,6 +322,11 @@ public class BeehiveBlockEntity extends BlockEntity {
 
     private List<BeehiveBlockEntity.Occupant> getBees() {
         return this.stored.stream().map(BeehiveBlockEntity.BeeData::toOccupant).toList();
+    }
+
+    @Override
+    public void registerDebugValues(ServerLevel serverLevel, DebugValueSource.Registration registration) {
+        registration.register(DebugSubscriptions.BEE_HIVES, () -> DebugHiveInfo.pack(this));
     }
 
     static class BeeData {

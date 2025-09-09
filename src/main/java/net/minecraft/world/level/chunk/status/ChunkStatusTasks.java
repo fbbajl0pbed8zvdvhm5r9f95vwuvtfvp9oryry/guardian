@@ -3,6 +3,7 @@ package net.minecraft.world.level.chunk.status;
 import com.mojang.logging.LogUtils;
 import java.util.EnumSet;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.SharedConstants;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
@@ -155,7 +156,10 @@ public class ChunkStatusTasks {
             EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE)
         );
         WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, staticCache2D, chunkStep, chunkAccess);
-        worldGenContext.generator().applyBiomeDecoration(worldGenRegion, chunkAccess, serverLevel.structureManager().forWorldGenRegion(worldGenRegion));
+        if (!SharedConstants.DEBUG_DISABLE_FEATURES) {
+            worldGenContext.generator().applyBiomeDecoration(worldGenRegion, chunkAccess, serverLevel.structureManager().forWorldGenRegion(worldGenRegion));
+        }
+
         Blender.generateBorderTicks(worldGenRegion, chunkAccess);
         return CompletableFuture.completedFuture(chunkAccess);
     }

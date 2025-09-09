@@ -375,7 +375,7 @@ public interface ByteBufCodecs {
         };
     }
 
-    static <B extends ByteBuf, V> StreamCodec<B, Optional<V>> optional(final StreamCodec<B, V> streamCodec) {
+    static <B extends ByteBuf, V> StreamCodec<B, Optional<V>> optional(final StreamCodec<? super B, V> streamCodec) {
         return new StreamCodec<B, Optional<V>>() {
             public Optional<V> decode(B byteBuf) {
                 return byteBuf.readBoolean() ? Optional.of(streamCodec.decode(byteBuf)) : Optional.empty();

@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.model.BannerFlagModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -53,7 +54,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private static final float BANNER_PATTERN_TEXTURE_SIZE = 64.0F;
     private static final float BANNER_PATTERN_WIDTH = 21.0F;
     private static final float BANNER_PATTERN_HEIGHT = 40.0F;
-    private ModelPart flag;
+    private BannerFlagModel flag;
     @Nullable
     private BannerPatternLayers resultBannerPatterns;
     private ItemStack bannerStack = ItemStack.EMPTY;
@@ -74,7 +75,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     @Override
     protected void init() {
         super.init();
-        this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER_FLAG).getChild("flag");
+        ModelPart modelPart = this.minecraft.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER_FLAG);
+        this.flag = new BannerFlagModel(modelPart);
     }
 
     @Override

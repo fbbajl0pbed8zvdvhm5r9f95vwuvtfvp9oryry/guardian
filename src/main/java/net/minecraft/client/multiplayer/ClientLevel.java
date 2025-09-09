@@ -19,6 +19,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintCache;
@@ -165,6 +166,10 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
     public void handleBlockChangedAck(int i) {
+        if (SharedConstants.DEBUG_BLOCK_BREAK) {
+            LOGGER.debug("ACK {}", i);
+        }
+
         this.blockStatePredictionHandler.endPredictionsUpTo(i, this);
     }
 

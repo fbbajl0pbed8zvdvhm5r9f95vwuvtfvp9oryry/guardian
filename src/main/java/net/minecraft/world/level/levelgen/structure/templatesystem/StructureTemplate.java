@@ -16,6 +16,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
@@ -306,7 +307,7 @@ public class StructureTemplate {
                             if (structureBlockInfo.nbt != null) {
                                 BlockEntity blockEntity = serverLevelAccessor.getBlockEntity(blockPos3);
                                 if (blockEntity != null) {
-                                    if (blockEntity instanceof RandomizableContainer) {
+                                    if (!SharedConstants.DEBUG_STRUCTURE_EDIT_MODE && blockEntity instanceof RandomizableContainer) {
                                         structureBlockInfo.nbt.putLong("LootTableSeed", randomSource.nextLong());
                                     }
 

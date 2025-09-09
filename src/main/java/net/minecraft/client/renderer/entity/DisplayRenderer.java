@@ -11,6 +11,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -266,13 +267,15 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
                 );
             }
 
+            OrderedSubmitNodeCollector orderedSubmitNodeCollector = submitNodeCollector.order(j != 0 ? 1 : 0);
+
             for (Display.TextDisplay.CachedLine cachedLine : cachedInfo.lines()) {
                 float p = switch (align) {
                     case LEFT -> 0.0F;
                     case RIGHT -> n - cachedLine.width();
                     case CENTER -> n / 2.0F - cachedLine.width() / 2.0F;
                 };
-                submitNodeCollector.submitText(
+                orderedSubmitNodeCollector.submitText(
                     poseStack,
                     p,
                     h,

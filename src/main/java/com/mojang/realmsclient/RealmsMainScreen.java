@@ -1260,9 +1260,11 @@ public class RealmsMainScreen extends RealmsScreen {
 
                 PlayerSkinRenderCache playerSkinRenderCache = RealmsMainScreen.this.minecraft.playerSkinRenderCache();
 
-                for (ResolvableProfile resolvableProfile : list) {
+                for (int t = 0; t < list.size(); t++) {
+                    ResolvableProfile resolvableProfile = list.get(t);
                     PlayerSkinRenderCache.RenderInfo renderInfo = playerSkinRenderCache.getOrDefault(resolvableProfile);
-                    PlayerFaceRenderer.draw(guiGraphics, renderInfo.playerSkin(), s, q, 9);
+                    int u = s + 12 * t;
+                    PlayerFaceRenderer.draw(guiGraphics, renderInfo.playerSkin(), u, q, 9);
                     if (list2 != null) {
                         list2.add(renderInfo);
                     }

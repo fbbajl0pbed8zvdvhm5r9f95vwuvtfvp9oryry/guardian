@@ -27,6 +27,7 @@ import net.minecraft.client.gui.render.state.ColoredRectangleRenderState;
 import net.minecraft.client.gui.render.state.GuiItemRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.GuiTextRenderState;
+import net.minecraft.client.gui.render.state.TiledBlitRenderState;
 import net.minecraft.client.gui.render.state.pip.GuiBannerResultRenderState;
 import net.minecraft.client.gui.render.state.pip.GuiBookModelRenderState;
 import net.minecraft.client.gui.render.state.pip.GuiEntityRenderState;
@@ -38,10 +39,10 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
+import net.minecraft.client.model.BannerFlagModel;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -553,16 +554,24 @@ public class GuiGraphics {
     ) {
         if (k > 0 && l > 0) {
             if (o > 0 && p > 0) {
-                for (int t = 0; t < k; t += o) {
-                    int u = Math.min(o, k - t);
-
-                    for (int v = 0; v < l; v += p) {
-                        int w = Math.min(p, l - v);
-                        this.blitSprite(renderPipeline, textureAtlasSprite, q, r, m, n, i + t, j + v, u, w, s);
-                    }
-                }
+                GpuTextureView gpuTextureView = this.minecraft.getTextureManager().getTexture(textureAtlasSprite.atlasLocation()).getTextureView();
+                this.submitTiledBlit(
+                    renderPipeline,
+                    gpuTextureView,
+                    o,
+                    p,
+                    i,
+                    j,
+                    i + k,
+                    j + l,
+                    textureAtlasSprite.getU((float)m / q),
+                    textureAtlasSprite.getU((float)(m + o) / q),
+                    textureAtlasSprite.getV((float)n / r),
+                    textureAtlasSprite.getV((float)(n + p) / r),
+                    s
+                );
             } else {
-                throw new IllegalArgumentException("Tiled sprite texture size must be positive, got " + o + "x" + p);
+                throw new IllegalArgumentException("Tile size must be positive, got " + o + "x" + p);
             }
         }
     }
@@ -601,6 +610,31 @@ public class GuiGraphics {
             .submitGuiElement(
                 new BlitRenderState(
                     renderPipeline, TextureSetup.singleTexture(gpuTextureView), new Matrix3x2f(this.pose), i, j, k, l, f, g, h, m, n, this.scissorStack.peek()
+                )
+            );
+    }
+
+    private void submitTiledBlit(
+        RenderPipeline renderPipeline, GpuTextureView gpuTextureView, int i, int j, int k, int l, int m, int n, float f, float g, float h, float o, int p
+    ) {
+        this.guiRenderState
+            .submitGuiElement(
+                new TiledBlitRenderState(
+                    renderPipeline,
+                    TextureSetup.singleTexture(gpuTextureView),
+                    new Matrix3x2f(this.pose),
+                    i,
+                    j,
+                    k,
+                    l,
+                    m,
+                    n,
+                    f,
+                    g,
+                    h,
+                    o,
+                    p,
+                    this.scissorStack.peek()
                 )
             );
     }
@@ -955,9 +989,11 @@ public class GuiGraphics {
             .submitPicturesInPictureState(new GuiBookModelRenderState(bookModel, resourceLocation, g, h, i, j, k, l, f, this.scissorStack.peek()));
     }
 
-    public void submitBannerPatternRenderState(ModelPart modelPart, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers, int i, int j, int k, int l) {
+    public void submitBannerPatternRenderState(
+        BannerFlagModel bannerFlagModel, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers, int i, int j, int k, int l
+    ) {
         this.guiRenderState
-            .submitPicturesInPictureState(new GuiBannerResultRenderState(modelPart, dyeColor, bannerPatternLayers, i, j, k, l, this.scissorStack.peek()));
+            .submitPicturesInPictureState(new GuiBannerResultRenderState(bannerFlagModel, dyeColor, bannerPatternLayers, i, j, k, l, this.scissorStack.peek()));
     }
 
     public void submitSignRenderState(Model.Simple simple, float f, WoodType woodType, int i, int j, int k, int l) {

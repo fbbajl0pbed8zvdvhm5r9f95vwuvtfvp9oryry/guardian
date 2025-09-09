@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -23,6 +24,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerBossEvent;
@@ -324,6 +326,26 @@ public class Raid {
                     } else {
                         this.raidEvent.setName(RAID_NAME_COMPONENT);
                     }
+                }
+
+                if (SharedConstants.DEBUG_RAIDS) {
+                    this.raidEvent
+                        .setName(
+                            RAID_NAME_COMPONENT.copy()
+                                .append(" wave: ")
+                                .append(this.groupsSpawned + "")
+                                .append(CommonComponents.SPACE)
+                                .append("Raiders alive: ")
+                                .append(this.getTotalRaidersAlive() + "")
+                                .append(CommonComponents.SPACE)
+                                .append(this.getHealthOfLivingRaiders() + "")
+                                .append(" / ")
+                                .append(this.totalHealth + "")
+                                .append(" Is bonus? ")
+                                .append((this.hasBonusWave() && this.hasSpawnedBonusWave()) + "")
+                                .append(" Status: ")
+                                .append(this.status.getSerializedName())
+                        );
                 }
 
                 boolean bl4 = false;

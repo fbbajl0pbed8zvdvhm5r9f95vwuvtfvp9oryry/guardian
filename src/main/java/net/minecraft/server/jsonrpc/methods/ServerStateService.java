@@ -27,20 +27,9 @@ public class ServerStateService {
     }
 
     public static boolean systemMessage(MinecraftApi minecraftApi, ServerStateService.SystemMessage systemMessage, ClientInfo clientInfo) {
-        Message message = systemMessage.message();
-        Component component;
-        if (message.translatable().isPresent()) {
-            if (message.translatableParams().isPresent() && !message.translatableParams().get().isEmpty()) {
-                component = Component.translatable(message.translatable().get(), message.translatableParams().get().toArray());
-            } else {
-                component = Component.translatable(message.translatable().get());
-            }
-        } else {
-            if (!message.literal().isPresent()) {
-                return false;
-            }
-
-            component = Component.literal(message.literal().get());
+        Component component = systemMessage.message().asComponent().orElse(null);
+        if (component == null) {
+            return false;
         }
 
         if (systemMessage.receivingPlayers().isPresent()) {

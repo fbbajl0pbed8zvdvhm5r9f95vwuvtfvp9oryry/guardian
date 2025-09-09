@@ -166,19 +166,31 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
                 return InteractionResult.PASS;
             }
 
+            if (level.isClientSide()) {
+                return InteractionResult.SUCCESS;
+            }
+
             Inventory inventory = player.getInventory();
             if (!blockState.getValue(POWERED)) {
                 boolean bl = swapSingleItem(itemStack, player, shelfBlockEntity, optionalInt.getAsInt(), inventory);
                 if (bl) {
                     this.playSound(level, blockPos, itemStack.isEmpty() ? SoundEvents.SHELF_TAKE_ITEM : SoundEvents.SHELF_SINGLE_SWAP);
-                } else if (!itemStack.isEmpty()) {
+                } else {
+                    if (itemStack.isEmpty()) {
+                        return InteractionResult.PASS;
+                    }
+
                     this.playSound(level, blockPos, SoundEvents.SHELF_PLACE_ITEM);
                 }
 
                 return InteractionResult.SUCCESS.heldItemTransformedTo(itemStack);
             } else {
                 ItemStack itemStack2 = inventory.getSelectedItem();
-                this.swapHotbar(level, blockPos, inventory);
+                boolean bl2 = this.swapHotbar(level, blockPos, inventory);
+                if (!bl2) {
+                    return InteractionResult.CONSUME;
+                }
+
                 this.playSound(level, blockPos, SoundEvents.SHELF_MULTI_SWAP);
                 return itemStack2 == inventory.getSelectedItem()
                     ? InteractionResult.SUCCESS
@@ -198,25 +210,35 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
         return !itemStack2.isEmpty();
     }
 
-    private void swapHotbar(Level level, BlockPos blockPos, Inventory inventory) {
+    private boolean swapHotbar(Level level, BlockPos blockPos, Inventory inventory) {
         List<BlockPos> list = this.getAllBlocksConnectedTo(level, blockPos);
-        if (!list.isEmpty()) {
-            for (int i = 0; i < list.size(); i++) {
-                ShelfBlockEntity shelfBlockEntity = (ShelfBlockEntity)level.getBlockEntity(list.get(i));
-                if (shelfBlockEntity != null) {
-                    for (int j = 0; j < shelfBlockEntity.getContainerSize(); j++) {
-                        int k = 9 - (list.size() - i) * shelfBlockEntity.getContainerSize() + j;
-                        if (k >= 0 && k <= inventory.getContainerSize()) {
-                            ItemStack itemStack = shelfBlockEntity.swapItemNoUpdate(j, inventory.removeItemNoUpdate(k));
-                            inventory.setItem(k, itemStack);
+        if (list.isEmpty()) {
+            return false;
+        }
+
+        boolean bl = false;
+
+        for (int i = 0; i < list.size(); i++) {
+            ShelfBlockEntity shelfBlockEntity = (ShelfBlockEntity)level.getBlockEntity(list.get(i));
+            if (shelfBlockEntity != null) {
+                for (int j = 0; j < shelfBlockEntity.getContainerSize(); j++) {
+                    int k = 9 - (list.size() - i) * shelfBlockEntity.getContainerSize() + j;
+                    if (k >= 0 && k <= inventory.getContainerSize()) {
+                        ItemStack itemStack = inventory.removeItemNoUpdate(k);
+                        ItemStack itemStack2 = shelfBlockEntity.swapItemNoUpdate(j, itemStack);
+                        if (!itemStack.isEmpty() || !itemStack2.isEmpty()) {
+                            inventory.setItem(k, itemStack2);
+                            bl = true;
                         }
                     }
-
-                    inventory.setChanged();
-                    shelfBlockEntity.setChanged(GameEvent.ENTITY_INTERACT);
                 }
+
+                inventory.setChanged();
+                shelfBlockEntity.setChanged(GameEvent.ENTITY_INTERACT);
             }
         }
+
+        return bl;
     }
 
     @Override

@@ -71,6 +71,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.Util;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -497,7 +498,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         RenderSystem.initRenderer(
             this.window.handle(),
             this.options.glDebugVerbosity,
-            false,
+            SharedConstants.DEBUG_SYNCHRONOUS_GL_LOGS,
             (resourceLocation, shaderType) -> this.getShaderManager().getShader(resourceLocation, shaderType),
             gameConfig.game.renderDebugLabels
         );
@@ -529,6 +530,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.atlasManager);
         ProfileResolver profileResolver = new LocalPlayerResolver(this, this.services.profileResolver());
         this.playerSkinRenderCache = new PlayerSkinRenderCache(this.textureManager, this.skinManager, profileResolver);
+        ClientMannequin.registerOverrides(this.playerSkinRenderCache);
         this.fontManager = new FontManager(this.textureManager, this.atlasManager, this.playerSkinRenderCache);
         this.font = this.fontManager.createFont();
         this.fontFilterFishy = this.fontManager.createFontFilterFishy();
@@ -757,7 +759,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private boolean addInitialScreens(List<Function<Runnable, Screen>> list) {
         boolean bl = false;
-        if (this.options.onboardAccessibility) {
+        if (this.options.onboardAccessibility || SharedConstants.DEBUG_FORCE_ONBOARDING_SCREEN) {
             list.add(runnable -> new AccessibilityOnboardingScreen(this.options, runnable));
             bl = true;
         }
@@ -1262,8 +1264,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.packetProcessor.processQueuedPackets();
             profilerFiller.popPush("scheduledExecutables");
             this.runAllTasks();
-            profilerFiller.pop();
-            profilerFiller.push("tick");
+            profilerFiller.popPush("tick");
 
             for (int j = 0; j < Math.min(10, i); j++) {
                 profilerFiller.incrementCounter("clientTick");
@@ -1289,29 +1290,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         } else {
             bl3 = this.currentFrameProfile == null || this.currentFrameProfile.isDone();
             if (bl3) {
-                TimerQuery.getInstance().ifPresent(TimerQuery::beginProfile);
+                TimerQuery.getInstance().beginProfile();
             }
         }
 
         RenderTarget renderTarget = this.getMainRenderTarget();
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(renderTarget.getColorTexture(), 0, renderTarget.getDepthTexture(), 1.0);
-        profilerFiller.push("mouse");
+        profilerFiller.popPush("mouse");
         this.mouseHandler.handleAccumulatedMovement();
-        profilerFiller.pop();
         if (!this.noRender) {
             profilerFiller.popPush("gameRenderer");
             this.gameRenderer.render(this.deltaTracker, bl);
-            profilerFiller.pop();
         }
 
-        profilerFiller.push("blit");
+        profilerFiller.popPush("blit");
         if (!this.window.isMinimized()) {
             renderTarget.blitToScreen();
         }
 
         this.frameTimeNs = Util.getNanos() - l;
         if (bl3) {
-            TimerQuery.getInstance().ifPresent(timerQuery -> this.currentFrameProfile = timerQuery.endProfile());
+            this.currentFrameProfile = TimerQuery.getInstance().endProfile();
         }
 
         profilerFiller.popPush("updateDisplay");
@@ -1893,7 +1892,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         while (this.options.keySocialInteractions.consumeClick()) {
-            if (!this.isMultiplayerServer()) {
+            if (!this.isMultiplayerServer() && !SharedConstants.DEBUG_SOCIAL_INTERACTIONS) {
                 this.player.displayClientMessage(SOCIAL_INTERACTIONS_NOT_AVAILABLE, true);
                 this.narrator.saySystemNow(SOCIAL_INTERACTIONS_NOT_AVAILABLE);
             } else {
@@ -2214,7 +2213,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public boolean allowsTelemetry() {
-        return SharedConstants.IS_RUNNING_IN_IDE ? false : this.userProperties().flag(UserFlag.TELEMETRY_ENABLED);
+        return SharedConstants.IS_RUNNING_IN_IDE && !SharedConstants.DEBUG_FORCE_TELEMETRY ? false : this.userProperties().flag(UserFlag.TELEMETRY_ENABLED);
     }
 
     public boolean allowsMultiplayer() {

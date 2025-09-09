@@ -516,48 +516,8 @@ public abstract class RenderType extends RenderStateShard {
         RenderPipelines.DEBUG_SECTION_QUADS,
         RenderType.CompositeState.builder().setLayeringState(VIEW_OFFSET_Z_LAYERING).createCompositeState(false)
     );
-    private static final Function<ResourceLocation, RenderType> OPAQUE_PARTICLE = Util.memoize(
-        resourceLocation -> create(
-            "opaque_particle",
-            1536,
-            false,
-            false,
-            RenderPipelines.OPAQUE_PARTICLE,
-            RenderType.CompositeState.builder()
-                .setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false))
-                .setLightmapState(LIGHTMAP)
-                .createCompositeState(false)
-        )
-    );
-    private static final Function<ResourceLocation, RenderType> TRANSLUCENT_PARTICLE = Util.memoize(
-        resourceLocation -> create(
-            "translucent_particle",
-            1536,
-            false,
-            false,
-            RenderPipelines.TRANSLUCENT_PARTICLE,
-            RenderType.CompositeState.builder()
-                .setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false))
-                .setOutputState(PARTICLES_TARGET)
-                .setLightmapState(LIGHTMAP)
-                .createCompositeState(false)
-        )
-    );
     private static final Function<ResourceLocation, RenderType> WEATHER_DEPTH_WRITE = createWeather(RenderPipelines.WEATHER_DEPTH_WRITE);
     private static final Function<ResourceLocation, RenderType> WEATHER_NO_DEPTH_WRITE = createWeather(RenderPipelines.WEATHER_NO_DEPTH_WRITE);
-    private static final RenderType SUNRISE_SUNSET = create(
-        "sunrise_sunset", 1536, false, false, RenderPipelines.SUNRISE_SUNSET, RenderType.CompositeState.builder().createCompositeState(false)
-    );
-    private static final Function<ResourceLocation, RenderType> CELESTIAL = Util.memoize(
-        resourceLocation -> create(
-            "celestial",
-            1536,
-            false,
-            false,
-            RenderPipelines.CELESTIAL,
-            RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false)).createCompositeState(false)
-        )
-    );
     private static final Function<ResourceLocation, RenderType> BLOCK_SCREEN_EFFECT = Util.memoize(
         resourceLocation -> create(
             "block_screen_effect",
@@ -852,14 +812,6 @@ public abstract class RenderType extends RenderStateShard {
         return DEBUG_SECTION_QUADS;
     }
 
-    public static RenderType opaqueParticle(ResourceLocation resourceLocation) {
-        return OPAQUE_PARTICLE.apply(resourceLocation);
-    }
-
-    public static RenderType translucentParticle(ResourceLocation resourceLocation) {
-        return TRANSLUCENT_PARTICLE.apply(resourceLocation);
-    }
-
     private static Function<ResourceLocation, RenderType> createWeather(RenderPipeline renderPipeline) {
         return Util.memoize(
             resourceLocation -> create(
@@ -879,14 +831,6 @@ public abstract class RenderType extends RenderStateShard {
 
     public static RenderType weather(ResourceLocation resourceLocation, boolean bl) {
         return (bl ? WEATHER_DEPTH_WRITE : WEATHER_NO_DEPTH_WRITE).apply(resourceLocation);
-    }
-
-    public static RenderType sunriseSunset() {
-        return SUNRISE_SUNSET;
-    }
-
-    public static RenderType celestial(ResourceLocation resourceLocation) {
-        return CELESTIAL.apply(resourceLocation);
     }
 
     public static RenderType blockScreenEffect(ResourceLocation resourceLocation) {

@@ -57,9 +57,9 @@ public class IpBanlistService {
         return minecraftApi.playerListService().getPlayersWithAddress(ipBan.ip());
     }
 
-    public static boolean clear(MinecraftApi minecraftApi, ClientInfo clientInfo) {
+    public static List<IpBanlistService.IpBanDto> clear(MinecraftApi minecraftApi, ClientInfo clientInfo) {
         minecraftApi.banListService().clearIpBans(clientInfo);
-        return true;
+        return get(minecraftApi);
     }
 
     public static List<IpBanlistService.IpBanDto> remove(MinecraftApi minecraftApi, List<String> list, ClientInfo clientInfo) {

@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.resources.model.AtlasManager;
 
 @Environment(EnvType.CLIENT)
-public class FeatureRenderDispatcher {
+public class FeatureRenderDispatcher implements AutoCloseable {
     private final SubmitNodeStorage submitNodeStorage;
     private final BlockRenderDispatcher blockRenderDispatcher;
     private final MultiBufferSource.BufferSource bufferSource;
@@ -63,14 +63,23 @@ public class FeatureRenderDispatcher {
             this.itemFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.outlineBufferSource);
             this.blockFeatureRenderer.render(submitNodeCollection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource);
             this.customFeatureRenderer.render(submitNodeCollection, this.bufferSource);
-            this.particleFeatureRenderer.render(submitNodeCollection, this.bufferSource);
+            this.particleFeatureRenderer.render(submitNodeCollection);
         }
 
         this.submitNodeStorage.clear();
     }
 
+    public void endFrame() {
+        this.particleFeatureRenderer.endFrame();
+    }
+
     public SubmitNodeStorage getSubmitNodeStorage() {
         return this.submitNodeStorage;
+    }
+
+    @Override
+    public void close() {
+        this.particleFeatureRenderer.close();
     }
 }
 

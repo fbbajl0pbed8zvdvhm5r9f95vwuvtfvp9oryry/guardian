@@ -340,7 +340,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "cod", EntityType.Builder.of(Cod::new, MobCategory.WATER_AMBIENT).sized(0.5F, 0.3F).eyeHeight(0.195F).clientTrackingRange(4)
     );
     public static final EntityType<CopperGolem> COPPER_GOLEM = register(
-        "copper_golem", EntityType.Builder.of(CopperGolem::new, MobCategory.MISC).sized(0.6F, 0.98F).eyeHeight(0.8125F).clientTrackingRange(10)
+        "copper_golem", EntityType.Builder.of(CopperGolem::new, MobCategory.MISC).sized(0.49F, 0.98F).eyeHeight(0.8125F).clientTrackingRange(10)
     );
     public static final EntityType<MinecartCommandBlock> COMMAND_BLOCK_MINECART = register(
         "command_block_minecart",
@@ -703,7 +703,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Mannequin> MANNEQUIN = register(
         "mannequin",
-        EntityType.Builder.<Mannequin>of(Mannequin::new, MobCategory.MISC)
+        EntityType.Builder.of(Mannequin::create, MobCategory.MISC)
             .sized(0.6F, 1.8F)
             .eyeHeight(1.62F)
             .vehicleAttachment(Avatar.DEFAULT_VEHICLE_ATTACHMENT)

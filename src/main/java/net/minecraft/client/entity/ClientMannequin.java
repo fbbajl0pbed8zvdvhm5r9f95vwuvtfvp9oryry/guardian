@@ -6,8 +6,8 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
-import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -22,16 +22,22 @@ import org.slf4j.Logger;
 public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component BELOW_NAME_TAG = Component.translatable("entity.minecraft.mannequin.label");
+    public static final PlayerSkin DEFAULT_SKIN = mannequinProfileToPlayerSkin(Mannequin.DEFAULT_PROFILE);
     private final ClientAvatarState avatarState = new ClientAvatarState();
     @Nullable
     private CompletableFuture<Optional<PlayerSkin>> skinLookup;
-    private PlayerSkin skin;
+    private PlayerSkin skin = DEFAULT_SKIN;
     private final PlayerSkinRenderCache skinRenderCache;
+
+    public static void registerOverrides(PlayerSkinRenderCache playerSkinRenderCache) {
+        Mannequin.constructor = (entityType, level) -> level instanceof ClientLevel
+            ? new ClientMannequin(level, playerSkinRenderCache)
+            : new Mannequin(entityType, level);
+    }
 
     public ClientMannequin(Level level, PlayerSkinRenderCache playerSkinRenderCache) {
         super(level);
         this.skinRenderCache = playerSkinRenderCache;
-        this.skin = DefaultPlayerSkin.getDefaultSkin();
     }
 
     @Override
@@ -40,7 +46,7 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
         this.avatarState.tick(this.position(), this.getDeltaMovement());
         if (this.skinLookup != null && this.skinLookup.isDone()) {
             try {
-                this.skinLookup.get().ifPresent(playerSkin -> this.skin = playerSkin);
+                this.skinLookup.get().ifPresent(this::setSkin);
                 this.skinLookup = null;
             } catch (Exception exception) {
                 LOGGER.error("Error when trying to look up skin", exception);
@@ -51,15 +57,25 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
         super.onSyncedDataUpdated(entityDataAccessor);
-        if (entityDataAccessor == DATA_PROFILE) {
-            this.getProfile()
-                .ifRight(
-                    resolvableProfile -> this.skinLookup = this.skinRenderCache
-                        .lookup(resolvableProfile)
-                        .thenApply(optional -> optional.map(PlayerSkinRenderCache.RenderInfo::playerSkin))
-                )
-                .ifLeft(mannequinProfile -> this.skin = mannequinProfileToPlayerSkin(mannequinProfile));
+        if (entityDataAccessor.equals(DATA_PROFILE)) {
+            this.updateSkin();
         }
+    }
+
+    private void updateSkin() {
+        if (this.skinLookup != null) {
+            CompletableFuture<Optional<PlayerSkin>> completableFuture = this.skinLookup;
+            this.skinLookup = null;
+            completableFuture.cancel(false);
+        }
+
+        this.getProfile()
+            .ifRight(
+                resolvableProfile -> this.skinLookup = this.skinRenderCache
+                    .lookup(resolvableProfile)
+                    .thenApply(optional -> optional.map(PlayerSkinRenderCache.RenderInfo::playerSkin))
+            )
+            .ifLeft(mannequinProfile -> this.setSkin(mannequinProfileToPlayerSkin(mannequinProfile)));
     }
 
     private static PlayerSkin mannequinProfileToPlayerSkin(MannequinProfile mannequinProfile) {
@@ -85,6 +101,10 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
     @Override
     public PlayerSkin getSkin() {
         return this.skin;
+    }
+
+    private void setSkin(PlayerSkin playerSkin) {
+        this.skin = playerSkin;
     }
 
     @Nullable

@@ -69,6 +69,11 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         return this.reason;
     }
 
+    public Component getReasonMessage() {
+        String string = this.getReason();
+        return string == null ? Component.translatable("multiplayer.disconnect.banned.reason.default") : Component.literal(string);
+    }
+
     public abstract Component getDisplayName();
 
     @Override

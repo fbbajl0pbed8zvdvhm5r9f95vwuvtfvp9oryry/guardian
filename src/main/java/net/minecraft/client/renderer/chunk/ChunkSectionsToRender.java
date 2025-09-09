@@ -12,6 +12,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 
@@ -25,7 +26,7 @@ public record ChunkSectionsToRender(
         VertexFormat.IndexType indexType = this.maxIndicesRequired == 0 ? null : autoStorageIndexBuffer.type();
         ChunkSectionLayer[] chunkSectionLayers = chunkSectionLayerGroup.layers();
         Minecraft minecraft = Minecraft.getInstance();
-        boolean bl = false;
+        boolean bl = SharedConstants.DEBUG_HOTKEYS && minecraft.wireframe;
         RenderTarget renderTarget = chunkSectionLayerGroup.outputTarget();
 
         try (RenderPass renderPass = RenderSystem.getDevice()

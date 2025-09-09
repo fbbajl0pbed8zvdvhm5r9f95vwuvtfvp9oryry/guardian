@@ -60,7 +60,6 @@ import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -77,6 +76,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.LevelDebugSynchronizers;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.random.WeightedList;
@@ -97,6 +98,7 @@ import net.minecraft.world.entity.ReputationEventHandler;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
@@ -123,6 +125,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -210,6 +213,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     private final StructureCheck structureCheck;
     private final boolean tickTime;
     private final RandomSequences randomSequences;
+    final LevelDebugSynchronizers debugSynchronizers = new LevelDebugSynchronizers(this);
 
     public ServerLevel(
         MinecraftServer minecraftServer,
@@ -420,6 +424,16 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
         profilerFiller.push("entityManagement");
         this.entityManager.tick();
+        profilerFiller.pop();
+        profilerFiller.push("debugSynchronizers");
+        if (this.debugSynchronizers.hasAnySubscriberFor(DebugSubscriptions.NEIGHBOR_UPDATES)) {
+            this.neighborUpdater
+                .setDebugListener(blockPos -> this.debugSynchronizers.broadcastEventToTracking(blockPos, DebugSubscriptions.NEIGHBOR_UPDATES, blockPos));
+        } else {
+            this.neighborUpdater.setDebugListener(null);
+        }
+
+        this.debugSynchronizers.tick(this.server.debugSubscribers());
         profilerFiller.pop();
     }
 
@@ -953,6 +967,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     public void unload(LevelChunk levelChunk) {
         levelChunk.clearAllBlockEntities();
         levelChunk.unregisterTickContainerFromLevel(this);
+        this.debugSynchronizers.dropChunk(levelChunk.getPos());
     }
 
     public void removePlayerImmediately(ServerPlayer serverPlayer, Entity.RemovalReason removalReason) {
@@ -1113,12 +1128,12 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     @Override
     public void broadcastEntityEvent(Entity entity, byte b) {
-        this.getChunkSource().broadcastAndSend(entity, new ClientboundEntityEventPacket(entity, b));
+        this.getChunkSource().sendToTrackingPlayersAndSelf(entity, new ClientboundEntityEventPacket(entity, b));
     }
 
     @Override
     public void broadcastDamageEvent(Entity entity, DamageSource damageSource) {
-        this.getChunkSource().broadcastAndSend(entity, new ClientboundDamageEventPacket(entity, damageSource));
+        this.getChunkSource().sendToTrackingPlayersAndSelf(entity, new ClientboundDamageEventPacket(entity, damageSource));
     }
 
     public ServerChunkCache getChunkSource() {
@@ -1410,11 +1425,13 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             BlockPos blockPos2 = blockPos.immutable();
             optional.ifPresent(holder -> this.getServer().execute(() -> {
                 this.getPoiManager().remove(blockPos2);
-                DebugPackets.sendPoiRemovedPacket(this, blockPos2);
+                this.debugSynchronizers.dropPoi(blockPos2);
             }));
             optional2.ifPresent(holder -> this.getServer().execute(() -> {
-                this.getPoiManager().add(blockPos2, (Holder<PoiType>)holder);
-                DebugPackets.sendPoiAddedPacket(this, blockPos2);
+                PoiRecord poiRecord = this.getPoiManager().add(blockPos2, (Holder<PoiType>)holder);
+                if (poiRecord != null) {
+                    this.debugSynchronizers.registerPoi(poiRecord);
+                }
             }));
         }
     }
@@ -1737,6 +1754,16 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.chunkSource.getGenerator().getSeaLevel();
     }
 
+    @Override
+    public void onBlockEntityAdded(BlockEntity blockEntity) {
+        super.onBlockEntityAdded(blockEntity);
+        this.debugSynchronizers.registerBlockEntity(blockEntity);
+    }
+
+    public LevelDebugSynchronizers debugSynchronizers() {
+        return this.debugSynchronizers;
+    }
+
     final class EntityCallbacks implements LevelCallback<Entity> {
         public void onCreated(Entity entity) {
             if (entity instanceof WaypointTransmitter waypointTransmitter && waypointTransmitter.isTransmittingWaypoint()) {
@@ -1821,6 +1848,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             }
 
             entity.updateDynamicGameEventListener(DynamicGameEventListener::remove);
+            ServerLevel.this.debugSynchronizers.dropEntity(entity);
         }
 
         public void onSectionChange(Entity entity) {

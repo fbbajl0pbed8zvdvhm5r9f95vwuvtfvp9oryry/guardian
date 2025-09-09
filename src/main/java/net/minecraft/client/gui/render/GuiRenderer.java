@@ -40,6 +40,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.TextRenderable;
@@ -166,6 +167,10 @@ public class GuiRenderer implements AutoCloseable {
         this.renderState.reset();
         this.firstDrawIndexAfterBlur = Integer.MAX_VALUE;
         this.clearUnusedOversizedItemRenderers();
+        if (SharedConstants.DEBUG_SHUFFLE_UI_RENDERING_ORDER) {
+            RenderPipeline.updateSortKeySeed();
+            TextureSetup.updateSortKeySeed();
+        }
     }
 
     private void clearUnusedOversizedItemRenderers() {
@@ -557,8 +562,10 @@ public class GuiRenderer implements AutoCloseable {
     }
 
     private void recordMesh(BufferBuilder bufferBuilder, RenderPipeline renderPipeline, TextureSetup textureSetup, @Nullable ScreenRectangle screenRectangle) {
-        MeshData meshData = bufferBuilder.buildOrThrow();
-        this.meshesToDraw.add(new GuiRenderer.MeshToDraw(meshData, renderPipeline, textureSetup, screenRectangle));
+        MeshData meshData = bufferBuilder.build();
+        if (meshData != null) {
+            this.meshesToDraw.add(new GuiRenderer.MeshToDraw(meshData, renderPipeline, textureSetup, screenRectangle));
+        }
     }
 
     private void recordDraws() {

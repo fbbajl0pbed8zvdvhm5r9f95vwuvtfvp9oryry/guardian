@@ -53,7 +53,7 @@ public class BanPlayerCommands {
                 userBanList.add(userBanListEntry);
                 i++;
                 commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.ban.success", Component.literal(nameAndId.name()), userBanListEntry.getReason()), true
+                    () -> Component.translatable("commands.ban.success", Component.literal(nameAndId.name()), userBanListEntry.getReasonMessage()), true
                 );
                 ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayer(nameAndId.id());
                 if (serverPlayer != null) {

@@ -6,7 +6,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
@@ -122,7 +121,8 @@ class ReportGameListener implements GameTestListener {
         say(gameTestInfo.getLevel(), gameTestInfo.isRequired() ? ChatFormatting.RED : ChatFormatting.YELLOW, string2);
         Throwable throwable2 = MoreObjects.firstNonNull(ExceptionUtils.getRootCause(throwable), throwable);
         if (throwable2 instanceof GameTestAssertPosException gameTestAssertPosException) {
-            showRedBox(gameTestInfo.getLevel(), gameTestAssertPosException.getAbsolutePos(), gameTestAssertPosException.getMessageToShowAtBlock());
+            gameTestInfo.getTestInstanceBlockEntity()
+                .markError(gameTestAssertPosException.getAbsolutePos(), gameTestAssertPosException.getMessageToShowAtBlock());
         }
 
         GlobalTestReporter.onTestFailed(gameTestInfo);
@@ -137,10 +137,6 @@ class ReportGameListener implements GameTestListener {
     protected static void say(ServerLevel serverLevel, ChatFormatting chatFormatting, String string) {
         serverLevel.getPlayers(serverPlayer -> true)
             .forEach(serverPlayer -> serverPlayer.sendSystemMessage(Component.literal(string).withStyle(chatFormatting)));
-    }
-
-    private static void showRedBox(ServerLevel serverLevel, BlockPos blockPos, String string) {
-        DebugPackets.sendGameTestAddMarker(serverLevel, blockPos, string, -2130771968, Integer.MAX_VALUE);
     }
 }
 

@@ -17,6 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.FeatureCountTracker;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -169,6 +171,21 @@ public class KeyboardHandler {
     private boolean handleDebugKeys(KeyEvent keyEvent) {
         if (this.debugCrashKeyTime > 0L && this.debugCrashKeyTime < Util.getMillis() - 100L) {
             return true;
+        }
+
+        if (SharedConstants.DEBUG_HOTKEYS && this.handleChunkDebugKeys(keyEvent)) {
+            return true;
+        }
+
+        if (SharedConstants.DEBUG_FEATURE_COUNT) {
+            switch (keyEvent.key()) {
+                case 76:
+                    FeatureCountTracker.logCounts();
+                    return true;
+                case 82:
+                    FeatureCountTracker.clearCounts();
+                    return true;
+            }
         }
 
         switch (keyEvent.key()) {
@@ -449,14 +466,16 @@ public class KeyboardHandler {
                 }
 
                 if (this.minecraft.options.keyScreenshot.matches(keyEvent)) {
-                    if (keyEvent.hasControlDown()) {
+                    if (keyEvent.hasControlDown() && SharedConstants.DEBUG_PANORAMA_SCREENSHOT) {
+                        this.showDebugChat(this.minecraft.grabPanoramixScreenshot(this.minecraft.gameDirectory));
+                    } else {
+                        Screenshot.grab(
+                            this.minecraft.gameDirectory,
+                            this.minecraft.getMainRenderTarget(),
+                            component -> this.minecraft.execute(() -> this.showDebugChat(component))
+                        );
                     }
 
-                    Screenshot.grab(
-                        this.minecraft.gameDirectory,
-                        this.minecraft.getMainRenderTarget(),
-                        component -> this.minecraft.execute(() -> this.showDebugChat(component))
-                    );
                     return;
                 }
             }

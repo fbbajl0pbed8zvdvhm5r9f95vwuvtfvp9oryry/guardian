@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -59,12 +60,14 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     private static final List<BeaconBeamOwner.Section> BEAM_REQUIRED_FAILED = List.of(new BeaconBeamOwner.Section(ARGB.color(255, 0, 0)));
     private static final List<BeaconBeamOwner.Section> BEAM_OPTIONAL_FAILED = List.of(new BeaconBeamOwner.Section(ARGB.color(255, 128, 0)));
     private static final Vec3i STRUCTURE_OFFSET = new Vec3i(0, 1, 1);
-    private TestInstanceBlockEntity.Data data = new TestInstanceBlockEntity.Data(
-        Optional.empty(), Vec3i.ZERO, Rotation.NONE, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty()
-    );
+    private TestInstanceBlockEntity.Data data;
+    private final List<TestInstanceBlockEntity.ErrorMarker> errorMarkers = new ArrayList<>();
 
     public TestInstanceBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.TEST_INSTANCE_BLOCK, blockPos, blockState);
+        this.data = new TestInstanceBlockEntity.Data(
+            Optional.empty(), Vec3i.ZERO, Rotation.NONE, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty()
+        );
     }
 
     public void set(TestInstanceBlockEntity.Data data) {
@@ -153,11 +156,16 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     @Override
     protected void loadAdditional(ValueInput valueInput) {
         valueInput.read("data", TestInstanceBlockEntity.Data.CODEC).ifPresent(this::set);
+        this.errorMarkers.clear();
+        this.errorMarkers.addAll(valueInput.read("errors", TestInstanceBlockEntity.ErrorMarker.LIST_CODEC).orElse(List.of()));
     }
 
     @Override
     protected void saveAdditional(ValueOutput valueOutput) {
         valueOutput.store("data", TestInstanceBlockEntity.Data.CODEC, this.data);
+        if (!this.errorMarkers.isEmpty()) {
+            valueOutput.store("errors", TestInstanceBlockEntity.ErrorMarker.LIST_CODEC, this.errorMarkers);
+        }
     }
 
     @Override
@@ -200,6 +208,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
 
     public void resetTest(Consumer<Component> consumer) {
         this.removeBarriers();
+        this.clearErrorMarkers();
         boolean bl = this.placeStructure();
         if (bl) {
             consumer.accept(Component.translatable("test_instance_block.reset_success", this.getTestName()).withStyle(ChatFormatting.GREEN));
@@ -277,7 +286,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
                         .withStyle(ChatFormatting.RED)
                 );
             } else {
-                GameTestRunner.clearMarkers(serverLevel);
+                this.clearErrorMarkers();
                 GameTestTicker.SINGLETON.clear();
                 FailedTestTracker.forgetFailedTests();
                 consumer.accept(Component.translatable("test_instance_block.starting", ((Holder.Reference)var7.get()).getRegisteredName()));
@@ -377,6 +386,22 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
             );
     }
 
+    public void markError(BlockPos blockPos, Component component) {
+        this.errorMarkers.add(new TestInstanceBlockEntity.ErrorMarker(blockPos, component));
+        this.setChanged();
+    }
+
+    public void clearErrorMarkers() {
+        if (!this.errorMarkers.isEmpty()) {
+            this.errorMarkers.clear();
+            this.setChanged();
+        }
+    }
+
+    public List<TestInstanceBlockEntity.ErrorMarker> getErrorMarkers() {
+        return this.errorMarkers;
+    }
+
     public record Data(
         Optional<ResourceKey<GameTestInstance>> test,
         Vec3i size,
@@ -425,6 +450,17 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
                 this.test, this.size, this.rotation, this.ignoreEntities, TestInstanceBlockEntity.Status.FINISHED, Optional.of(component)
             );
         }
+    }
+
+    public record ErrorMarker(BlockPos pos, Component text) {
+        public static final Codec<TestInstanceBlockEntity.ErrorMarker> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    BlockPos.CODEC.fieldOf("pos").forGetter(TestInstanceBlockEntity.ErrorMarker::pos),
+                    ComponentSerialization.CODEC.fieldOf("text").forGetter(TestInstanceBlockEntity.ErrorMarker::text)
+                )
+                .apply(instance, TestInstanceBlockEntity.ErrorMarker::new)
+        );
+        public static final Codec<List<TestInstanceBlockEntity.ErrorMarker>> LIST_CODEC = CODEC.listOf();
     }
 
     public enum Status implements StringRepresentable {

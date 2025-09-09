@@ -24,6 +24,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
@@ -540,12 +541,12 @@ public class ServerChunkCache extends ChunkSource {
         this.chunkMap.addEntity(entity);
     }
 
-    public void broadcastAndSend(Entity entity, Packet<?> packet) {
-        this.chunkMap.broadcastAndSend(entity, packet);
+    public void sendToTrackingPlayersAndSelf(Entity entity, Packet<? super ClientGamePacketListener> packet) {
+        this.chunkMap.sendToTrackingPlayersAndSelf(entity, packet);
     }
 
-    public void broadcast(Entity entity, Packet<?> packet) {
-        this.chunkMap.broadcast(entity, packet);
+    public void sendToTrackingPlayers(Entity entity, Packet<? super ClientGamePacketListener> packet) {
+        this.chunkMap.sendToTrackingPlayers(entity, packet);
     }
 
     public void setViewDistance(int i) {

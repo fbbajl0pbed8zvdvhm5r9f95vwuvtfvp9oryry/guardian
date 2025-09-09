@@ -1,18 +1,15 @@
 package com.mojang.blaze3d.systems;
 
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.opengl.ARBTimerQuery;
-import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL32C;
 
 @Environment(EnvType.CLIENT)
 public class TimerQuery {
     private int nextQueryName;
 
-    public static Optional<TimerQuery> getInstance() {
+    public static TimerQuery getInstance() {
         return TimerQuery.TimerQueryLazyLoader.INSTANCE;
     }
 
@@ -83,14 +80,13 @@ public class TimerQuery {
 
     @Environment(EnvType.CLIENT)
     static class TimerQueryLazyLoader {
-        static final Optional<TimerQuery> INSTANCE = Optional.ofNullable(instantiate());
+        static final TimerQuery INSTANCE = instantiate();
 
         private TimerQueryLazyLoader() {
         }
 
-        @Nullable
         private static TimerQuery instantiate() {
-            return !GL.getCapabilities().GL_ARB_timer_query ? null : new TimerQuery();
+            return new TimerQuery();
         }
     }
 }

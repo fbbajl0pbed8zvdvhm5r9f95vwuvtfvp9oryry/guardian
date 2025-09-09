@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -79,6 +80,10 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
 
             if (bl2) {
                 largeDripstone2.placeBlocks(worldGenLevel, randomSource, windOffsetter);
+            }
+
+            if (SharedConstants.DEBUG_LARGE_DRIPSTONE) {
+                this.placeDebugMarkers(worldGenLevel, blockPos, range, windOffsetter);
             }
 
             return true;
@@ -184,7 +189,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
                                 BlockPos blockPos = windOffsetter.offset(mutableBlockPos);
                                 if (DripstoneUtils.isEmptyOrWaterOrLava(worldGenLevel, blockPos)) {
                                     bl = true;
-                                    Block block = Blocks.DRIPSTONE_BLOCK;
+                                    Block block = SharedConstants.DEBUG_LARGE_DRIPSTONE ? Blocks.GLASS : Blocks.DRIPSTONE_BLOCK;
                                     worldGenLevel.setBlock(blockPos, block.defaultBlockState(), 2);
                                 } else if (bl && worldGenLevel.getBlockState(blockPos).is(BlockTags.BASE_STONE_OVERWORLD)) {
                                     break;

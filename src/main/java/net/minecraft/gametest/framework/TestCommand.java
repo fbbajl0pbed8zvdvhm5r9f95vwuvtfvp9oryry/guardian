@@ -42,10 +42,11 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.network.protocol.game.ClientboundGameTestHighlightPosPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.commands.InCommandFunction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -63,7 +64,6 @@ public class TestCommand {
     private static final int DEFAULT_CLEAR_RADIUS = 250;
     private static final int MAX_CLEAR_RADIUS = 1024;
     private static final int TEST_POS_Z_OFFSET_FROM_PLAYER = 3;
-    private static final int SHOW_POS_DURATION_MS = 10000;
     private static final int DEFAULT_X_SIZE = 5;
     private static final int DEFAULT_Y_SIZE = 5;
     private static final int DEFAULT_Z_SIZE = 5;
@@ -107,7 +107,6 @@ public class TestCommand {
         stopTests();
         CommandSourceStack commandSourceStack = testFinder.source();
         ServerLevel serverLevel = commandSourceStack.getLevel();
-        GameTestRunner.clearMarkers(serverLevel);
         List<TestInstanceBlockEntity> list = testFinder.findTestPos()
             .flatMap(blockPos -> serverLevel.getBlockEntity(blockPos, BlockEntityType.TEST_INSTANCE_BLOCK).stream())
             .toList();
@@ -162,7 +161,6 @@ public class TestCommand {
                 toGameTestInfo(commandSourceStack, RetryOptions.noRetries(), testFinder, 0)
             )
             .toList();
-        GameTestRunner.clearMarkers(serverLevel);
         FailedTestTracker.forgetFailedTests();
         Collection<GameTestBatch> collection2 = new ArrayList<>();
 
@@ -205,7 +203,6 @@ public class TestCommand {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.no_tests"), false);
             return 0;
         } else {
-            GameTestRunner.clearMarkers(serverLevel);
             FailedTestTracker.forgetFailedTests();
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.run.running", collection.size()), false);
             GameTestRunner gameTestRunner = GameTestRunner.Builder.fromInfo(collection, serverLevel)
@@ -557,7 +554,8 @@ public class TestCommand {
     }
 
     private static int showPos(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
-        BlockHitResult blockHitResult = (BlockHitResult)commandSourceStack.getPlayerOrException().pick(10.0, 1.0F, false);
+        ServerPlayer serverPlayer = commandSourceStack.getPlayerOrException();
+        BlockHitResult blockHitResult = (BlockHitResult)serverPlayer.pick(10.0, 1.0F, false);
         BlockPos blockPos = blockHitResult.getBlockPos();
         ServerLevel serverLevel = commandSourceStack.getLevel();
         Optional<BlockPos> optional = StructureUtils.findTestContainingPos(blockPos, 15, serverLevel);
@@ -568,8 +566,8 @@ public class TestCommand {
         if (optional.isEmpty()) {
             throw NO_TEST_CONTAINING.create(blockPos.getX(), blockPos.getY(), blockPos.getZ());
         } else if (serverLevel.getBlockEntity(optional.get()) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
-            BlockPos var12 = testInstanceBlockEntity.getStructurePos();
-            BlockPos blockPos3 = blockPos.subtract(var12);
+            BlockPos var13 = testInstanceBlockEntity.getStructurePos();
+            BlockPos blockPos3 = blockPos.subtract(var13);
             String string2 = blockPos3.getX() + ", " + blockPos3.getY() + ", " + blockPos3.getZ();
             String string3 = testInstanceBlockEntity.getTestName().getString();
             MutableComponent component = Component.translatable("commands.test.coordinates", blockPos3.getX(), blockPos3.getY(), blockPos3.getZ())
@@ -581,7 +579,7 @@ public class TestCommand {
                         .withClickEvent(new ClickEvent.CopyToClipboard("final BlockPos " + string + " = new BlockPos(" + string2 + ");"))
                 );
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.test.relative_position", string3, component), false);
-            DebugPackets.sendGameTestAddMarker(serverLevel, new BlockPos(blockPos), string2, -2147418368, 10000);
+            serverPlayer.connection.send(new ClientboundGameTestHighlightPosPacket(blockPos, blockPos3));
             return 1;
         } else {
             throw TEST_INSTANCE_COULD_NOT_BE_FOUND.create();

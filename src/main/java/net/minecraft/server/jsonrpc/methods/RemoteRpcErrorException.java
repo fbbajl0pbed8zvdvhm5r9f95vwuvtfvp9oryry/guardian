@@ -1,13 +1,14 @@
 package net.minecraft.server.jsonrpc.methods;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 public class RemoteRpcErrorException extends RuntimeException {
-    private final Integer id;
+    private final JsonElement id;
     private final JsonObject error;
 
-    public RemoteRpcErrorException(Integer integer, JsonObject jsonObject) {
-        this.id = integer;
+    public RemoteRpcErrorException(JsonElement jsonElement, JsonObject jsonObject) {
+        this.id = jsonElement;
         this.error = jsonObject;
     }
 
@@ -15,7 +16,7 @@ public class RemoteRpcErrorException extends RuntimeException {
         return this.error;
     }
 
-    private Integer getId() {
+    private JsonElement getId() {
         return this.id;
     }
 }

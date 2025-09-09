@@ -1,220 +1,88 @@
 package net.minecraft.server.jsonrpc.internalapi;
 
-import net.minecraft.server.dedicated.DedicatedServer;
-import net.minecraft.server.jsonrpc.JsonRpcLogger;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 
-public class MinecraftServerSettingsService {
-    private final DedicatedServer server;
-    private final JsonRpcLogger jsonrpcLogger;
+public interface MinecraftServerSettingsService {
+    boolean isAutoSave();
 
-    public MinecraftServerSettingsService(DedicatedServer dedicatedServer, JsonRpcLogger jsonRpcLogger) {
-        this.server = dedicatedServer;
-        this.jsonrpcLogger = jsonRpcLogger;
-    }
+    boolean setAutoSave(boolean bl, ClientInfo clientInfo);
 
-    public boolean isAutoSave() {
-        return this.server.isAutoSave();
-    }
+    Difficulty getDifficulty();
 
-    public boolean setAutoSave(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update autosave from {} to {}", this.isAutoSave(), bl);
-        this.server.setAutoSave(bl);
-        return this.isAutoSave();
-    }
+    Difficulty setDifficulty(Difficulty difficulty, ClientInfo clientInfo);
 
-    public Difficulty getDifficulty() {
-        return this.server.getWorldData().getDifficulty();
-    }
+    boolean isEnforceWhitelist();
 
-    public Difficulty setDifficulty(Difficulty difficulty, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update difficulty from '{}' to '{}'", this.getDifficulty(), difficulty);
-        this.server.setDifficulty(difficulty);
-        return this.getDifficulty();
-    }
+    boolean setEnforceWhitelist(boolean bl, ClientInfo clientInfo);
 
-    public boolean isEnforceWhitelist() {
-        return this.server.isEnforceWhitelist();
-    }
+    boolean isUsingWhitelist();
 
-    public boolean setEnforceWhitelist(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update enforce allowlist from {} to {}", this.isEnforceWhitelist(), bl);
-        this.server.setEnforceWhitelist(bl);
-        this.server.kickUnlistedPlayers();
-        return this.isEnforceWhitelist();
-    }
+    boolean setUsingWhitelist(boolean bl, ClientInfo clientInfo);
 
-    public boolean isUsingWhitelist() {
-        return this.server.isUsingWhitelist();
-    }
+    int getMaxPlayers();
 
-    public boolean setUsingWhitelist(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update using allowlist from {} to {}", this.isUsingWhitelist(), bl);
-        this.server.setUsingWhitelist(bl);
-        this.server.kickUnlistedPlayers();
-        return this.isUsingWhitelist();
-    }
+    int setMaxPlayers(int i, ClientInfo clientInfo);
 
-    public int getMaxPlayers() {
-        return this.server.getMaxPlayers();
-    }
+    int getPauseWhenEmptySeconds();
 
-    public int setMaxPlayers(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update max players from {} to {}", this.getMaxPlayers(), i);
-        this.server.setMaxPlayers(i);
-        return this.getMaxPlayers();
-    }
+    int setPauseWhenEmptySeconds(int i, ClientInfo clientInfo);
 
-    public int getPauseWhenEmptySeconds() {
-        return this.server.pauseWhenEmptySeconds();
-    }
+    int getPlayerIdleTimeout();
 
-    public int setPauseWhenEmptySeconds(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update pause when empty from {} seconds to {} seconds", this.getPauseWhenEmptySeconds(), i);
-        this.server.setPauseWhenEmptySeconds(i);
-        return this.getPauseWhenEmptySeconds();
-    }
+    int setPlayerIdleTimeout(int i, ClientInfo clientInfo);
 
-    public int getPlayerIdleTimeout() {
-        return this.server.playerIdleTimeout();
-    }
+    boolean allowFlight();
 
-    public int setPlayerIdleTimeout(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update player idle timeout from {} minutes to {} minutes", this.getPlayerIdleTimeout(), i);
-        this.server.setPlayerIdleTimeout(i);
-        return this.getPlayerIdleTimeout();
-    }
+    boolean setAllowFlight(boolean bl, ClientInfo clientInfo);
 
-    public boolean allowFlight() {
-        return this.server.allowFlight();
-    }
+    int getSpawnProtectionRadius();
 
-    public boolean setAllowFlight(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update allow flight from {} to {}", this.allowFlight(), bl);
-        this.server.setAllowFlight(bl);
-        return this.allowFlight();
-    }
+    int setSpawnProtectionRadius(int i, ClientInfo clientInfo);
 
-    public int getSpawnProtectionRadius() {
-        return this.server.spawnProtectionRadius();
-    }
+    String getMotd();
 
-    public int setSpawnProtectionRadius(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update spawn protection radius from {} to {}", this.getSpawnProtectionRadius(), i);
-        this.server.setSpawnProtectionRadius(i);
-        return this.getSpawnProtectionRadius();
-    }
+    String setMotd(String string, ClientInfo clientInfo);
 
-    public String getMotd() {
-        return this.server.getMotd();
-    }
+    boolean forceGameMode();
 
-    public String setMotd(String string, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update MOTD from '{}' to '{}'", this.getMotd(), string);
-        this.server.setMotd(string);
-        return this.getMotd();
-    }
+    boolean setForceGameMode(boolean bl, ClientInfo clientInfo);
 
-    public boolean forceGameMode() {
-        return this.server.forceGameMode();
-    }
+    GameType getGameMode();
 
-    public boolean setForceGameMode(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update force game mode from {} to {}", this.forceGameMode(), bl);
-        this.server.setForceGameMode(bl);
-        return this.forceGameMode();
-    }
+    GameType setGameMode(GameType gameType, ClientInfo clientInfo);
 
-    public GameType getGameMode() {
-        return this.server.gameMode();
-    }
+    int getViewDistance();
 
-    public GameType setGameMode(GameType gameType, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update game mode from '{}' to '{}'", this.getGameMode(), gameType);
-        this.server.setGameMode(gameType);
-        return this.getGameMode();
-    }
+    int setViewDistance(int i, ClientInfo clientInfo);
 
-    public int getViewDistance() {
-        return this.server.viewDistance();
-    }
+    int getSimulationDistance();
 
-    public int setViewDistance(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update view distance from {} to {}", this.getViewDistance(), i);
-        this.server.setViewDistance(i);
-        return this.getViewDistance();
-    }
+    int setSimulationDistance(int i, ClientInfo clientInfo);
 
-    public int getSimulationDistance() {
-        return this.server.simulationDistance();
-    }
+    boolean acceptsTransfers();
 
-    public int setSimulationDistance(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update simulation distance from {} to {}", this.getSimulationDistance(), i);
-        this.server.setSimulationDistance(i);
-        return this.getSimulationDistance();
-    }
+    boolean setAcceptsTransfers(boolean bl, ClientInfo clientInfo);
 
-    public boolean acceptsTransfers() {
-        return this.server.acceptsTransfers();
-    }
+    int getStatusHeartbeatInterval();
 
-    public boolean setAcceptsTransfers(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update accepts transfers from {} to {}", this.acceptsTransfers(), bl);
-        this.server.setAcceptsTransfers(bl);
-        return this.acceptsTransfers();
-    }
+    int setStatusHeartbeatInterval(int i, ClientInfo clientInfo);
 
-    public int getStatusHeartbeatInterval() {
-        return this.server.statusHeartbeatInterval();
-    }
+    int getOperatorUserPermissionLevel();
 
-    public int setStatusHeartbeatInterval(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update status heartbeat interval from {} to {}", this.getStatusHeartbeatInterval(), i);
-        this.server.setStatusHeartbeatInterval(i);
-        return this.getStatusHeartbeatInterval();
-    }
+    int setOperatorUserPermissionLevel(int i, ClientInfo clientInfo);
 
-    public int getOperatorUserPermissionLevel() {
-        return this.server.operatorUserPermissionLevel();
-    }
+    boolean hidesOnlinePlayers();
 
-    public int setOperatorUserPermissionLevel(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update operator user permission level from {} to {}", this.getOperatorUserPermissionLevel(), i);
-        this.server.setOperatorUserPermissionLevel(i);
-        return this.getOperatorUserPermissionLevel();
-    }
+    boolean setHidesOnlinePlayers(boolean bl, ClientInfo clientInfo);
 
-    public boolean hidesOnlinePlayers() {
-        return this.server.hidesOnlinePlayers();
-    }
+    boolean repliesToStatus();
 
-    public boolean setHidesOnlinePlayers(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update hides online players from {} to {}", this.hidesOnlinePlayers(), bl);
-        this.server.setHidesOnlinePlayers(bl);
-        return this.hidesOnlinePlayers();
-    }
+    boolean setRepliesToStatus(boolean bl, ClientInfo clientInfo);
 
-    public boolean repliesToStatus() {
-        return this.server.repliesToStatus();
-    }
+    int getEntityBroadcastRangePercentage();
 
-    public boolean setRepliesToStatus(boolean bl, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update replies to status from {} to {}", this.repliesToStatus(), bl);
-        this.server.setRepliesToStatus(bl);
-        return this.repliesToStatus();
-    }
-
-    public int getEntityBroadcastRangePercentage() {
-        return this.server.entityBroadcastRangePercentage();
-    }
-
-    public int setEntityBroadcastRangePercentage(int i, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Update entity broadcast range percentage from {}% to {}%", this.getEntityBroadcastRangePercentage(), i);
-        this.server.setEntityBroadcastRangePercentage(i);
-        return this.getEntityBroadcastRangePercentage();
-    }
+    int setEntityBroadcastRangePercentage(int i, ClientInfo clientInfo);
 }
 

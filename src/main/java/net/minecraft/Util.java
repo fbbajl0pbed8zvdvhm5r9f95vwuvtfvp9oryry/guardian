@@ -27,8 +27,6 @@ import it.unimi.dsi.fastutil.objects.ReferenceImmutableList;
 import it.unimi.dsi.fastutil.objects.ReferenceList;
 import java.io.File;
 import java.io.IOException;
-import java.lang.management.ManagementFactory;
-import java.lang.management.RuntimeMXBean;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -497,11 +495,6 @@ public class Util {
         }
     }
 
-    public static Stream<String> getVmArguments() {
-        RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-        return runtimeMXBean.getInputArguments().stream().filter(string -> string.startsWith("-X"));
-    }
-
     public static <T> T lastOf(List<T> list) {
         return list.get(list.size() - 1);
     }
@@ -628,12 +621,42 @@ public class Util {
         return optional;
     }
 
-    public static <T> Supplier<T> name(Supplier<T> supplier, Supplier<String> supplier2) {
-        return supplier;
+    public static <T> Supplier<T> name(final Supplier<T> supplier, Supplier<String> supplier2) {
+        if (SharedConstants.DEBUG_NAMED_RUNNABLES) {
+            final String string = supplier2.get();
+            return new Supplier<T>() {
+                @Override
+                public T get() {
+                    return supplier.get();
+                }
+
+                @Override
+                public String toString() {
+                    return string;
+                }
+            };
+        } else {
+            return supplier;
+        }
     }
 
-    public static Runnable name(Runnable runnable, Supplier<String> supplier) {
-        return runnable;
+    public static Runnable name(final Runnable runnable, Supplier<String> supplier) {
+        if (SharedConstants.DEBUG_NAMED_RUNNABLES) {
+            final String string = supplier.get();
+            return new Runnable() {
+                @Override
+                public void run() {
+                    runnable.run();
+                }
+
+                @Override
+                public String toString() {
+                    return string;
+                }
+            };
+        } else {
+            return runnable;
+        }
     }
 
     public static void logAndPauseIfInIde(String string) {

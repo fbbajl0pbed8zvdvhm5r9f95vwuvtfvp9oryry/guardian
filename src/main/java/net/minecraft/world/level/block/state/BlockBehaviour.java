@@ -23,7 +23,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.DependantName;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -719,7 +718,6 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public void handleNeighborChanged(Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-            DebugPackets.sendNeighborsUpdatePacket(level, blockPos);
             this.getBlock().neighborChanged(this.asState(), level, blockPos, block, orientation, bl);
         }
 

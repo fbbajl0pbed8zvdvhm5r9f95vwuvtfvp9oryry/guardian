@@ -2,43 +2,19 @@ package net.minecraft.server.jsonrpc.internalapi;
 
 import java.util.Collection;
 import java.util.Optional;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.jsonrpc.JsonRpcLogger;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.ServerOpListEntry;
 
-public class MinecraftOperatorListService {
-    private final MinecraftServer minecraftServer;
-    private final JsonRpcLogger jsonrpcLogger;
+public interface MinecraftOperatorListService {
+    Collection<ServerOpListEntry> getEntries();
 
-    public MinecraftOperatorListService(MinecraftServer minecraftServer, JsonRpcLogger jsonRpcLogger) {
-        this.minecraftServer = minecraftServer;
-        this.jsonrpcLogger = jsonRpcLogger;
-    }
+    void op(NameAndId nameAndId, Optional<Integer> optional, Optional<Boolean> optional2, ClientInfo clientInfo);
 
-    public Collection<ServerOpListEntry> getEntries() {
-        return this.minecraftServer.getPlayerList().getOps().getEntries();
-    }
+    void op(NameAndId nameAndId, ClientInfo clientInfo);
 
-    public void op(NameAndId nameAndId, Optional<Integer> optional, Optional<Boolean> optional2, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Op '{}'", nameAndId);
-        this.minecraftServer.getPlayerList().op(nameAndId, optional, optional2);
-    }
+    void deop(NameAndId nameAndId, ClientInfo clientInfo);
 
-    public void op(NameAndId nameAndId, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Op '{}'", nameAndId);
-        this.minecraftServer.getPlayerList().op(nameAndId);
-    }
-
-    public void deop(NameAndId nameAndId, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Deop '{}'", nameAndId);
-        this.minecraftServer.getPlayerList().deop(nameAndId);
-    }
-
-    public void clear(ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Clear operator list");
-        this.minecraftServer.getPlayerList().getOps().clear();
-    }
+    void clear(ClientInfo clientInfo);
 }
 

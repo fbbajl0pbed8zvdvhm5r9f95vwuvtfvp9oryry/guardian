@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -43,15 +44,17 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
     public static <T extends BlockEntity & BoundingBoxRenderable> void extract(
         T blockEntity, BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState
     ) {
-        blockEntityWithBoundingBoxRenderState.isVisible = Minecraft.getInstance().player.canUseGameMasterBlocks()
-            && !Minecraft.getInstance().player.isSpectator();
+        LocalPlayer localPlayer = Minecraft.getInstance().player;
+        blockEntityWithBoundingBoxRenderState.isVisible = localPlayer.canUseGameMasterBlocks() || localPlayer.isSpectator();
         blockEntityWithBoundingBoxRenderState.box = blockEntity.getRenderableBox();
         blockEntityWithBoundingBoxRenderState.mode = blockEntity.renderMode();
         BlockPos blockPos = blockEntityWithBoundingBoxRenderState.box.localPos();
         Vec3i vec3i = blockEntityWithBoundingBoxRenderState.box.size();
         BlockPos blockPos2 = blockEntityWithBoundingBoxRenderState.blockPos;
         BlockPos blockPos3 = blockPos2.offset(blockPos);
-        if (blockEntity.getLevel() != null && blockEntityWithBoundingBoxRenderState.mode == BoundingBoxRenderable.Mode.BOX_AND_INVISIBLE_BLOCKS) {
+        if (blockEntityWithBoundingBoxRenderState.isVisible
+            && blockEntity.getLevel() != null
+            && blockEntityWithBoundingBoxRenderState.mode == BoundingBoxRenderable.Mode.BOX_AND_INVISIBLE_BLOCKS) {
             blockEntityWithBoundingBoxRenderState.invisibleBlocks = new BlockEntityWithBoundingBoxRenderState.InvisibleBlockType[vec3i.getX()
                 * vec3i.getY()
                 * vec3i.getZ()];
@@ -75,6 +78,9 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
             }
         } else {
             blockEntityWithBoundingBoxRenderState.invisibleBlocks = null;
+        }
+
+        if (blockEntityWithBoundingBoxRenderState.isVisible) {
         }
 
         blockEntityWithBoundingBoxRenderState.structureVoids = null;

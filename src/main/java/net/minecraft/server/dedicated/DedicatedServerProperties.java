@@ -28,6 +28,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.jsonrpc.security.SecurityConfig;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StrictJsonParser;
@@ -47,6 +48,9 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     static final Logger LOGGER = LogUtils.getLogger();
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     private static final Splitter COMMA_SPLITTER = Splitter.on(',').trimResults();
+    public static final String MANAGEMENT_SERVER_TLS_ENABLED_KEY = "management-server-tls-enabled";
+    public static final String MANAGEMENT_SERVER_TLS_KEYSTORE_KEY = "management-server-tls-keystore";
+    public static final String MANAGEMENT_SERVER_TLS_KEYSTORE_PASSWORD_KEY = "management-server-tls-keystore-password";
     public final boolean onlineMode = this.get("online-mode", true);
     public final boolean preventProxyConnections = this.get("prevent-proxy-connections", false);
     public final String serverIp = this.get("server-ip", "");
@@ -66,7 +70,11 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final int serverPort = this.get("server-port", 25565);
     public final boolean managementServerEnabled = this.get("management-server-enabled", false);
     public final String managementServerHost = this.get("management-server-host", "localhost");
-    public final int managementServerPort = this.get("management-server-port", 25585);
+    public final int managementServerPort = this.get("management-server-port", 0);
+    public final String managementServerSecret = this.get("management-server-secret", SecurityConfig.generateSecretKey());
+    public final boolean managementServerTlsEnabled = this.get("management-server-tls-enabled", true);
+    public final String managementServerTlsKeystore = this.get("management-server-tls-keystore", "");
+    public final String managementServerTlsKeystorePassword = this.get("management-server-tls-keystore-password", "");
     @Nullable
     public final Boolean announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
     public final boolean enableQuery = this.get("enable-query", false);

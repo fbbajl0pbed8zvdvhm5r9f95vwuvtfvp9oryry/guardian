@@ -128,15 +128,13 @@ public final class ModelPart {
 
     public void getExtentsForGui(PoseStack poseStack, Set<Vector3f> set) {
         this.visit(poseStack, (pose, string, i, cube) -> {
-            Vector3f vector3f = new Vector3f();
-
             for (ModelPart.Polygon polygon : cube.polygons) {
                 for (ModelPart.Vertex vertex : polygon.vertices()) {
                     float f = vertex.worldX();
                     float g = vertex.worldY();
                     float h = vertex.worldZ();
-                    Vector3f vector3f2 = pose.pose().transformPosition(f, g, h, vector3f);
-                    set.add(vector3f2);
+                    Vector3f vector3f = pose.pose().transformPosition(f, g, h, new Vector3f());
+                    set.add(vector3f);
                 }
             }
         });

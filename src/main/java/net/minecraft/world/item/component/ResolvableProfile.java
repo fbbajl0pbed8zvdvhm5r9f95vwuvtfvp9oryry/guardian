@@ -23,6 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 
 public abstract sealed class ResolvableProfile implements TooltipProvider permits ResolvableProfile.Static, ResolvableProfile.Dynamic {
+    private static final GameProfile NIL_PROFILE = new GameProfile(Util.NIL_UUID, "");
     public static final Codec<ResolvableProfile> CODEC = Codec.either(ExtraCodecs.STORED_GAME_PROFILE, ResolvableProfile.Partial.CODEC)
         .xmap(ResolvableProfile::create, ResolvableProfile::unpack);
     public static final StreamCodec<ByteBuf, ResolvableProfile> STREAM_CODEC = ByteBufCodecs.either(
@@ -63,6 +64,10 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
     }
 
     static GameProfile createPartialProfile(Optional<String> optional, Optional<UUID> optional2, PropertyMap propertyMap) {
+        if (optional.isEmpty() && optional2.isEmpty()) {
+            return NIL_PROFILE;
+        }
+
         String string = optional.orElse("");
         UUID uUID = optional2.orElseGet(() -> UUIDUtil.createOfflinePlayerUUID(string));
         return new GameProfile(uUID, string, propertyMap);
