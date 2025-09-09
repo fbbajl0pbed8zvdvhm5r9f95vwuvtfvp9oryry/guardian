@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.TriState;
 import net.minecraft.util.math.ChunkPos;
@@ -78,7 +79,8 @@ public abstract class ChunkLevelManager {
         this.nearbyChunkTicketUpdater.updateLevels();
         int i = Integer.MAX_VALUE - this.ticketDistanceLevelPropagator.update(Integer.MAX_VALUE);
         boolean bl = i != 0;
-        if (bl) {
+        if (bl && SharedConstants.VERBOSE_SERVER_EVENTS) {
+            LOGGER.debug("DMU {}", i);
         }
 
         if (!this.chunkHoldersWithPendingUpdates.isEmpty()) {

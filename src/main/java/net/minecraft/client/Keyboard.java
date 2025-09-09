@@ -9,6 +9,7 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
@@ -60,6 +61,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.feature.util.FeatureDebugLogger;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
@@ -168,12 +170,27 @@ public class Keyboard {
         this.debugLog(Text.literal(MessageFormat.format(pattern, args)));
     }
 
-    private boolean processF3(KeyInput input) {
+    private boolean processF3(KeyInput keyInput) {
         if (this.debugCrashStartTime > 0L && this.debugCrashStartTime < Util.getMeasuringTimeMs() - 100L) {
             return true;
         }
 
-        switch (input.key()) {
+        if (SharedConstants.HOTKEYS && this.processDebugKeys(keyInput)) {
+            return true;
+        }
+
+        if (SharedConstants.FEATURE_COUNT) {
+            switch (keyInput.key()) {
+                case 76:
+                    FeatureDebugLogger.dump();
+                    return true;
+                case 82:
+                    FeatureDebugLogger.clear();
+                    return true;
+            }
+        }
+
+        switch (keyInput.key()) {
             case 49:
                 this.client.getDebugHud().toggleRenderingChart();
                 return true;
@@ -240,7 +257,7 @@ public class Keyboard {
                 return true;
             case 73:
                 if (this.client.player != null && !this.client.player.hasReducedDebugInfo()) {
-                    this.copyLookAt(this.client.player.hasPermissionLevel(2), !input.hasShift());
+                    this.copyLookAt(this.client.player.hasPermissionLevel(2), !keyInput.hasShift());
                 }
 
                 return true;
@@ -454,12 +471,14 @@ public class Keyboard {
                 }
 
                 if (this.client.options.screenshotKey.matchesKey(input)) {
-                    if (input.hasCtrl()) {
+                    if (input.hasCtrl() && SharedConstants.PANORAMA_SCREENSHOT) {
+                        this.sendMessage(this.client.takePanorama(this.client.runDirectory));
+                    } else {
+                        ScreenshotRecorder.saveScreenshot(
+                            this.client.runDirectory, this.client.getFramebuffer(), message -> this.client.execute(() -> this.sendMessage(message))
+                        );
                     }
 
-                    ScreenshotRecorder.saveScreenshot(
-                        this.client.runDirectory, this.client.getFramebuffer(), message -> this.client.execute(() -> this.sendMessage(message))
-                    );
                     return;
                 }
             }

@@ -51,7 +51,7 @@ public class BanCommand {
                 bannedPlayerList.add(bannedPlayerEntry);
                 i++;
                 source.sendFeedback(
-                    () -> Text.translatable("commands.ban.success", Text.literal(playerConfigEntry.name()), bannedPlayerEntry.getReason()), true
+                    () -> Text.translatable("commands.ban.success", Text.literal(playerConfigEntry.name()), bannedPlayerEntry.getReasonText()), true
                 );
                 ServerPlayerEntity serverPlayerEntity = source.getServer().getPlayerManager().getPlayer(playerConfigEntry.id());
                 if (serverPlayerEntity != null) {

@@ -33,6 +33,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextDrawable;
 import net.minecraft.client.font.TextRenderer;
@@ -162,6 +163,10 @@ public class GuiRenderer implements AutoCloseable {
         this.state.clear();
         this.blurLayer = Integer.MAX_VALUE;
         this.clearOversizedItems();
+        if (SharedConstants.SHUFFLE_UI_RENDERING_ORDER) {
+            RenderPipeline.updateSortKeySeed();
+            TextureSetup.method_71298();
+        }
     }
 
     private void clearOversizedItems() {
@@ -530,8 +535,10 @@ public class GuiRenderer implements AutoCloseable {
     }
 
     private void endBuffer(BufferBuilder builder, RenderPipeline pipeline, TextureSetup textureSetup, @Nullable ScreenRect scissorArea) {
-        BuiltBuffer builtBuffer = builder.end();
-        this.preparations.add(new GuiRenderer.Preparation(builtBuffer, pipeline, textureSetup, scissorArea));
+        BuiltBuffer builtBuffer = builder.endNullable();
+        if (builtBuffer != null) {
+            this.preparations.add(new GuiRenderer.Preparation(builtBuffer, pipeline, textureSetup, scissorArea));
+        }
     }
 
     private void finishPreparation() {

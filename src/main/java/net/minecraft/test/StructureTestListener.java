@@ -4,7 +4,6 @@ import com.google.common.base.MoreObjects;
 import java.util.Optional;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -120,7 +119,7 @@ class StructureTestListener implements TestListener {
         sendMessageToAllPlayers(test.getWorld(), test.isRequired() ? Formatting.RED : Formatting.YELLOW, string2);
         Throwable throwable = MoreObjects.firstNonNull(ExceptionUtils.getRootCause(output), output);
         if (throwable instanceof PositionedException positionedException) {
-            addGameTestMarker(test.getWorld(), positionedException.getPos(), positionedException.getDebugMessage());
+            test.getTestInstanceBlockEntity().addError(positionedException.getPos(), positionedException.getDebugMessage());
         }
 
         TestFailureLogger.failTest(test);
@@ -134,10 +133,6 @@ class StructureTestListener implements TestListener {
 
     protected static void sendMessageToAllPlayers(ServerWorld world, Formatting formatting, String message) {
         world.getPlayers(player -> true).forEach(player -> player.sendMessage(Text.literal(message).formatted(formatting)));
-    }
-
-    private static void addGameTestMarker(ServerWorld world, BlockPos pos, String message) {
-        DebugInfoSender.addGameTestMarker(world, pos, message, -2130771968, Integer.MAX_VALUE);
     }
 }
 

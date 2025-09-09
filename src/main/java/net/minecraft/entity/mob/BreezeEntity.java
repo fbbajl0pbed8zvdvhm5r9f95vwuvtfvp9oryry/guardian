@@ -22,7 +22,6 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.EntityTypeTags;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -31,6 +30,9 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.World;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.DebugTrackable;
+import net.minecraft.world.debug.data.BreezeDebugData;
 
 public class BreezeEntity extends HostileEntity {
     private static final int field_47271 = 20;
@@ -242,13 +244,6 @@ public class BreezeEntity extends HostileEntity {
     }
 
     @Override
-    protected void sendAiDebugData() {
-        super.sendAiDebugData();
-        DebugInfoSender.sendBrainDebugData(this);
-        DebugInfoSender.sendBreezeDebugData(this);
-    }
-
-    @Override
     public boolean canTarget(EntityType<?> type) {
         return type == EntityType.PLAYER || type == EntityType.IRON_GOLEM;
     }
@@ -295,6 +290,18 @@ public class BreezeEntity extends HostileEntity {
     @Override
     public LivingEntity getTarget() {
         return this.getTargetInBrain();
+    }
+
+    @Override
+    public void registerTracking(ServerWorld world, DebugTrackable.Tracker tracker) {
+        super.registerTracking(world, tracker);
+        tracker.track(
+            DebugSubscriptionTypes.BREEZES,
+            () -> new BreezeDebugData(
+                this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.ATTACK_TARGET).map(Entity::getId),
+                this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.BREEZE_JUMP_TARGET)
+            )
+        );
     }
 }
 

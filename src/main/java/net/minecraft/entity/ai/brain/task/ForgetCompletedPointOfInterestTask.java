@@ -9,7 +9,6 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -31,7 +30,7 @@ public class ForgetCompletedPointOfInterestTask {
                     poiPos.forget();
                     if (!isSleepingVillagerAt(serverWorld, blockPos)) {
                         world.getPointOfInterestStorage().releaseTicket(blockPos);
-                        DebugInfoSender.sendPointOfInterest(world, blockPos);
+                        world.getSubscriptionTracker().onPoiUpdated(blockPos);
                     }
                 }
 

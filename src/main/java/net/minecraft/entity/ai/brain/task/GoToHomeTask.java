@@ -12,7 +12,6 @@ import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestType;
@@ -76,7 +75,7 @@ public class GoToHomeTask {
                                 Optional<RegistryEntry<PointOfInterestType>> optional2 = pointOfInterestStorage.getType(blockPos);
                                 if (optional2.isPresent()) {
                                     walkTarget.remember(new WalkTarget(blockPos, speed, 1));
-                                    DebugInfoSender.sendPointOfInterest(world, blockPos);
+                                    world.getSubscriptionTracker().onPoiUpdated(blockPos);
                                 }
                             } else if (mutableInt.getValue() < 5) {
                                 long2LongMap.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < mutableLong.getValue());

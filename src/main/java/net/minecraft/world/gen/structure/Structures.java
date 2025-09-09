@@ -338,7 +338,7 @@ public class Structures {
                 ConstantHeightProvider.create(YOffset.fixed(-27)),
                 false,
                 Optional.empty(),
-                new JigsawStructure.class_11600(116),
+                new JigsawStructure.MaxDistanceFromCenter(116),
                 List.of(),
                 JigsawStructure.DEFAULT_DIMENSION_PADDING,
                 JigsawStructure.DEFAULT_LIQUID_SETTINGS
@@ -379,7 +379,7 @@ public class Structures {
                 UniformHeightProvider.create(YOffset.fixed(-40), YOffset.fixed(-20)),
                 false,
                 Optional.empty(),
-                new JigsawStructure.class_11600(116),
+                new JigsawStructure.MaxDistanceFromCenter(116),
                 TrialChamberData.ALIAS_BINDINGS,
                 new DimensionPadding(10),
                 StructureLiquidSettings.IGNORE_WATERLOGGING

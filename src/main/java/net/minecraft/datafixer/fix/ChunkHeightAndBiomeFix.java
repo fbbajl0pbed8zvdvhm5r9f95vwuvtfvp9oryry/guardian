@@ -33,6 +33,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
+import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.mutable.MutableBoolean;
@@ -276,41 +277,43 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                 level = level.set(
                     "blending_data", level.createMap(ImmutableMap.of(level.createString("old_noise"), level.createBoolean(field_35668.contains(string))))
                 );
-                ProtoChunkTickListFix.PalettedSection palettedSection = supplier.get();
-                if (palettedSection != null) {
-                    BitSet bitSet = new BitSet(256);
-                    boolean bl = string.equals("noise");
+                if (!SharedConstants.DISABLE_BELOW_ZERO_RETROGENERATION) {
+                    ProtoChunkTickListFix.PalettedSection palettedSection = supplier.get();
+                    if (palettedSection != null) {
+                        BitSet bitSet = new BitSet(256);
+                        boolean bl = string.equals("noise");
 
-                    for (int i = 0; i < 16; i++) {
-                        for (int j = 0; j < 16; j++) {
-                            Dynamic<?> dynamic2 = palettedSection.get(j, 0, i);
-                            boolean bl2 = dynamic2 != null && "minecraft:bedrock".equals(dynamic2.get("Name").asString(""));
-                            boolean bl3 = dynamic2 != null && "minecraft:air".equals(dynamic2.get("Name").asString(""));
-                            if (bl3) {
-                                bitSet.set(i * 16 + j);
+                        for (int i = 0; i < 16; i++) {
+                            for (int j = 0; j < 16; j++) {
+                                Dynamic<?> dynamic2 = palettedSection.get(j, 0, i);
+                                boolean bl2 = dynamic2 != null && "minecraft:bedrock".equals(dynamic2.get("Name").asString(""));
+                                boolean bl3 = dynamic2 != null && "minecraft:air".equals(dynamic2.get("Name").asString(""));
+                                if (bl3) {
+                                    bitSet.set(i * 16 + j);
+                                }
+
+                                bl |= bl2;
                             }
-
-                            bl |= bl2;
                         }
-                    }
 
-                    if (bl && bitSet.cardinality() != bitSet.size()) {
-                        Dynamic<?> dynamic3 = "full".equals(string) ? level.createString("heightmaps") : dynamic;
-                        level = level.set(
-                            "below_zero_retrogen",
-                            level.createMap(
-                                ImmutableMap.of(
-                                    level.createString("target_status"),
-                                    dynamic3,
-                                    level.createString("missing_bedrock"),
-                                    level.createLongList(LongStream.of(bitSet.toLongArray()))
+                        if (bl && bitSet.cardinality() != bitSet.size()) {
+                            Dynamic<?> dynamic3 = "full".equals(string) ? level.createString("heightmaps") : dynamic;
+                            level = level.set(
+                                "below_zero_retrogen",
+                                level.createMap(
+                                    ImmutableMap.of(
+                                        level.createString("target_status"),
+                                        dynamic3,
+                                        level.createString("missing_bedrock"),
+                                        level.createLongList(LongStream.of(bitSet.toLongArray()))
+                                    )
                                 )
-                            )
-                        );
-                        level = level.set("Status", level.createString("empty"));
-                    }
+                            );
+                            level = level.set("Status", level.createString("empty"));
+                        }
 
-                    level = level.set("isLightOn", level.createBoolean(false));
+                        level = level.set("isLightOn", level.createBoolean(false));
+                    }
                 }
             }
         }

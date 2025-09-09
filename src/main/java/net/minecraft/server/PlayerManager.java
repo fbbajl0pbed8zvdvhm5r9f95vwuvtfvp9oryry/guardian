@@ -335,7 +335,7 @@ public abstract class PlayerManager {
     public Text checkCanJoin(SocketAddress address, PlayerConfigEntry configEntry) {
         if (this.bannedProfiles.contains(configEntry)) {
             BannedPlayerEntry bannedPlayerEntry = this.bannedProfiles.get(configEntry);
-            MutableText mutableText = Text.translatable("multiplayer.disconnect.banned.reason", this.getBanReason(bannedPlayerEntry));
+            MutableText mutableText = Text.translatable("multiplayer.disconnect.banned.reason", bannedPlayerEntry.getReasonText());
             if (bannedPlayerEntry.getExpiryDate() != null) {
                 mutableText.append(Text.translatable("multiplayer.disconnect.banned.expiration", DATE_FORMATTER.format(bannedPlayerEntry.getExpiryDate())));
             }
@@ -348,7 +348,7 @@ public abstract class PlayerManager {
 
             if (this.bannedIps.isBanned(address)) {
                 BannedIpEntry bannedIpEntry = this.bannedIps.get(address);
-                MutableText mutableText2 = Text.translatable("multiplayer.disconnect.banned_ip.reason", this.getBanReason(bannedIpEntry));
+                MutableText mutableText2 = Text.translatable("multiplayer.disconnect.banned_ip.reason", bannedIpEntry.getReasonText());
                 if (bannedIpEntry.getExpiryDate() != null) {
                     mutableText2.append(Text.translatable("multiplayer.disconnect.banned_ip.expiration", DATE_FORMATTER.format(bannedIpEntry.getExpiryDate())));
                 }
@@ -360,11 +360,6 @@ public abstract class PlayerManager {
                     : null;
             }
         }
-    }
-
-    private Text getBanReason(BanEntry<?> ban) {
-        String string = ban.getReason();
-        return string == null ? Text.translatable("multiplayer.disconnect.banned.reason.default") : Text.literal(string);
     }
 
     public boolean disconnectDuplicateLogins(UUID uuid) {

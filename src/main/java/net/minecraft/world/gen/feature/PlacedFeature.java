@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.SharedConstants;
 import net.minecraft.registry.RegistryCodecs;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryElementCodec;
@@ -14,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.feature.util.FeatureDebugLogger;
 import net.minecraft.world.gen.placementmodifier.PlacementModifier;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
@@ -57,6 +59,9 @@ public record PlacedFeature(RegistryEntry<ConfiguredFeature<?, ?>> feature, List
         stream.forEach(placedPos -> {
             if (configuredFeature.generate(context.getWorld(), context.getChunkGenerator(), random, placedPos)) {
                 mutableBoolean.setTrue();
+                if (SharedConstants.FEATURE_COUNT) {
+                    FeatureDebugLogger.incrementFeatureCount(context.getWorld().toServerWorld(), configuredFeature, context.getPlacedFeature());
+                }
             }
         });
         return mutableBoolean.isTrue();

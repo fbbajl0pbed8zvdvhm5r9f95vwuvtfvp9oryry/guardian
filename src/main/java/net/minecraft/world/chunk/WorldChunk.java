@@ -5,7 +5,9 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
@@ -31,10 +33,13 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ChunkLevelType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.NbtReadView;
+import net.minecraft.structure.StructurePiece;
+import net.minecraft.structure.StructureStart;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -43,6 +48,9 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.light.ChunkLightProvider;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.DebugTrackable;
+import net.minecraft.world.debug.data.StructureDebugData;
 import net.minecraft.world.event.listener.GameEventDispatcher;
 import net.minecraft.world.event.listener.GameEventListener;
 import net.minecraft.world.event.listener.SimpleGameEventDispatcher;
@@ -52,7 +60,7 @@ import net.minecraft.world.tick.BasicTickScheduler;
 import net.minecraft.world.tick.ChunkTickScheduler;
 import org.slf4j.Logger;
 
-public class WorldChunk extends Chunk {
+public class WorldChunk extends Chunk implements DebugTrackable {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final BlockEntityTickInvoker EMPTY_BLOCK_ENTITY_TICKER = new BlockEntityTickInvoker() {
         @Override
@@ -471,6 +479,7 @@ public class WorldChunk extends Chunk {
             if (blockEntity != null) {
                 if (this.world instanceof ServerWorld serverWorld) {
                     this.removeGameEventListener(blockEntity, serverWorld);
+                    serverWorld.getSubscriptionTracker().untrackBlockEntity(pos);
                 }
 
                 blockEntity.markRemoved();
@@ -623,6 +632,32 @@ public class WorldChunk extends Chunk {
     public void removeChunkTickSchedulers(ServerWorld world) {
         world.getBlockTickScheduler().removeChunkTickScheduler(this.pos);
         world.getFluidTickScheduler().removeChunkTickScheduler(this.pos);
+    }
+
+    @Override
+    public void registerTracking(ServerWorld world, DebugTrackable.Tracker tracker) {
+        if (!this.getStructureStarts().isEmpty()) {
+            tracker.track(DebugSubscriptionTypes.STRUCTURES, () -> {
+                List<StructureDebugData> list = new ArrayList<>();
+
+                for (StructureStart structureStart : this.getStructureStarts().values()) {
+                    BlockBox blockBox = structureStart.getBoundingBox();
+                    List<StructurePiece> list2 = structureStart.getChildren();
+                    List<StructureDebugData.Piece> list3 = new ArrayList<>(list2.size());
+
+                    for (int i = 0; i < list2.size(); i++) {
+                        boolean bl = i == 0;
+                        list3.add(new StructureDebugData.Piece(list2.get(i).getBoundingBox(), bl));
+                    }
+
+                    list.add(new StructureDebugData(blockBox, list3));
+                }
+
+                return list;
+            });
+        }
+
+        tracker.track(DebugSubscriptionTypes.RAIDS, () -> world.getRaidManager().getRaidCenters(this.pos));
     }
 
     @Override

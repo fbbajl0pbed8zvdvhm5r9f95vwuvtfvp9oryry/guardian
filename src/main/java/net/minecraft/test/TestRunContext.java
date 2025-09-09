@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ChunkPos;
@@ -189,10 +188,6 @@ public class TestRunContext {
 
     private Optional<GameTestState> prepareStructure(GameTestState oldState) {
         return oldState.getPos() == null ? this.initialSpawner.spawnStructure(oldState) : this.reuseSpawner.spawnStructure(oldState);
-    }
-
-    public static void clearDebugMarkers(ServerWorld world) {
-        DebugInfoSender.clearGameTestMarkers(world);
     }
 
     public interface Batcher {

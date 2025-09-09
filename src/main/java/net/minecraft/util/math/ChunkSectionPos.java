@@ -1,10 +1,13 @@
 package net.minecraft.util.math;
 
+import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongConsumer;
 import java.util.Spliterators.AbstractSpliterator;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.CuboidBlockIterator;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.entity.EntityLike;
@@ -27,6 +30,7 @@ public class ChunkSectionPos extends Vec3i {
     private static final int field_33110 = 8;
     private static final int field_33111 = 0;
     private static final int field_33112 = 4;
+    public static final PacketCodec<ByteBuf, ChunkSectionPos> PACKET_CODEC = PacketCodecs.LONG.xmap(ChunkSectionPos::from, ChunkSectionPos::asLong);
 
     ChunkSectionPos(int i, int j, int k) {
         super(i, j, k);

@@ -505,6 +505,10 @@ public class Brain<E extends LivingEntity> {
         return builder.build();
     }
 
+    public boolean isEmpty() {
+        return this.memories.isEmpty() && this.sensors.isEmpty() && this.tasks.isEmpty();
+    }
+
     static final class MemoryEntry<U> {
         private final MemoryModuleType<U> type;
         private final Optional<? extends Memory<U>> data;

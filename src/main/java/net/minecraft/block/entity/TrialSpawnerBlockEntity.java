@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.TrialSpawnerBlock;
@@ -26,7 +27,7 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     }
 
     private TrialSpawnerLogic createDefaultLogic() {
-        EntityDetector entityDetector = EntityDetector.SURVIVAL_PLAYERS;
+        EntityDetector entityDetector = SharedConstants.TRIAL_SPAWNER_DETECTS_SHEEP_AS_PLAYERS ? EntityDetector.SHEEP : EntityDetector.SURVIVAL_PLAYERS;
         EntityDetector.Selector selector = EntityDetector.Selector.IN_WORLD;
         return new TrialSpawnerLogic(TrialSpawnerLogic.FullConfig.DEFAULT, this, entityDetector, selector);
     }

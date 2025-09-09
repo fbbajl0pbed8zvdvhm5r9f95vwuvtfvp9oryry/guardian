@@ -10,7 +10,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.server.network.DebugInfoSender;
+import net.minecraft.server.debug.SubscriberTracker;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -21,6 +22,7 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkCache;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
 
 public abstract class EntityNavigation {
     private static final int RECALCULATE_COOLDOWN = 20;
@@ -58,6 +60,10 @@ public abstract class EntityNavigation {
         this.entity = entity;
         this.world = world;
         this.pathNodeNavigator = this.createPathNodeNavigator(MathHelper.floor(entity.getAttributeBaseValue(EntityAttributes.FOLLOW_RANGE) * 16.0));
+        if (world instanceof ServerWorld serverWorld) {
+            SubscriberTracker subscriberTracker = serverWorld.getServer().getSubscriberTracker();
+            this.pathNodeNavigator.setShouldSendDebugData(() -> subscriberTracker.hasSubscriber(DebugSubscriptionTypes.ENTITY_PATHS));
+        }
     }
 
     public void updateRange() {
@@ -239,7 +245,6 @@ public abstract class EntityNavigation {
                 }
             }
 
-            DebugInfoSender.sendPathfindingData(this.world, this.entity, this.currentPath, this.nodeReachProximity);
             if (!this.isIdle()) {
                 Vec3d vec3d3 = this.currentPath.getNodePosition(this.entity);
                 this.entity.getMoveControl().moveTo(vec3d3.x, this.adjustTargetY(vec3d3), vec3d3.z, this.speed);

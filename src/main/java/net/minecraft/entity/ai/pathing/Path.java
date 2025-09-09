@@ -6,11 +6,13 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-public class Path {
+public final class Path {
+    public static final PacketCodec<PacketByteBuf, Path> PACKET_CODEC = PacketCodec.ofStatic((buf, path) -> path.toBuf(buf), Path::fromBuf);
     private final List<PathNode> nodes;
     @Nullable
     private Path.DebugNodeInfo debugNodeInfos;
@@ -98,24 +100,24 @@ public class Path {
         return this.currentNodeIndex > 0 ? this.nodes.get(this.currentNodeIndex - 1) : null;
     }
 
-    public boolean equalsPath(@Nullable Path o) {
-        if (o == null) {
-            return false;
-        }
+    public boolean equalsPath(@Nullable Path path) {
+        return path != null && this.nodes.equals(path.nodes);
+    }
 
-        if (o.nodes.size() != this.nodes.size()) {
-            return false;
-        }
+    @Override
+    public boolean equals(Object o) {
+        return !(o instanceof Path path)
+            ? false
+            : this.currentNodeIndex == path.currentNodeIndex
+                && this.debugNodeInfos == path.debugNodeInfos
+                && this.reachesTarget == path.reachesTarget
+                && this.target.equals(path.target)
+                && this.nodes.equals(path.nodes);
+    }
 
-        for (int i = 0; i < this.nodes.size(); i++) {
-            PathNode pathNode = this.nodes.get(i);
-            PathNode pathNode2 = o.nodes.get(i);
-            if (pathNode.x != pathNode2.x || pathNode.y != pathNode2.y || pathNode.z != pathNode2.z) {
-                return false;
-            }
-        }
-
-        return true;
+    @Override
+    public int hashCode() {
+        return this.currentNodeIndex + this.nodes.hashCode() * 31;
     }
 
     public boolean reachesTarget() {
@@ -139,6 +141,8 @@ public class Path {
             buf.writeBlockPos(this.target);
             buf.writeCollection(this.nodes, (bufx, node) -> node.write(bufx));
             this.debugNodeInfos.write(buf);
+        } else {
+            throw new IllegalStateException("Missing debug data");
         }
     }
 

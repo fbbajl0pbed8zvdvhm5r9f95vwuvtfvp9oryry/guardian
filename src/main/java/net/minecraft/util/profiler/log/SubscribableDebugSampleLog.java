@@ -1,17 +1,17 @@
 package net.minecraft.util.profiler.log;
 
 import net.minecraft.network.packet.s2c.play.DebugSampleS2CPacket;
-import net.minecraft.server.SampleSubscriptionTracker;
+import net.minecraft.server.debug.SubscriberTracker;
 
 public class SubscribableDebugSampleLog extends ArrayDebugSampleLog {
-    private final SampleSubscriptionTracker tracker;
+    private final SubscriberTracker tracker;
     private final DebugSampleType type;
 
-    public SubscribableDebugSampleLog(int size, SampleSubscriptionTracker tracker, DebugSampleType type) {
+    public SubscribableDebugSampleLog(int size, SubscriberTracker tracker, DebugSampleType type) {
         this(size, tracker, type, new long[size]);
     }
 
-    public SubscribableDebugSampleLog(int size, SampleSubscriptionTracker tracker, DebugSampleType type, long[] defaults) {
+    public SubscribableDebugSampleLog(int size, SubscriberTracker tracker, DebugSampleType type, long[] defaults) {
         super(size, defaults);
         this.tracker = tracker;
         this.type = type;
@@ -19,7 +19,9 @@ public class SubscribableDebugSampleLog extends ArrayDebugSampleLog {
 
     @Override
     protected void onPush() {
-        this.tracker.sendPacket(new DebugSampleS2CPacket((long[])this.values.clone(), this.type));
+        if (this.tracker.hasSubscriber(this.type.getSubscriptionType())) {
+            this.tracker.send(this.type.getSubscriptionType(), new DebugSampleS2CPacket((long[])this.values.clone(), this.type));
+        }
     }
 }
 

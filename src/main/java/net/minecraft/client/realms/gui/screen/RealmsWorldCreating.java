@@ -52,9 +52,7 @@ public class RealmsWorldCreating {
                     return true;
                 }
 
-                RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.create(
-                    levelProperties.getLevelInfo(), levelProperties.getLevelInfo().areCommandsAllowed(), SharedConstants.getGameVersion().name()
-                );
+                RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.create(levelProperties.getLevelInfo(), SharedConstants.getGameVersion().name());
                 RealmsSlot realmsSlot = new RealmsSlot(
                     slotId, realmsWorldOptions, List.of(RealmsSettingDto.ofHardcore(levelProperties.getLevelInfo().isHardcore()))
                 );

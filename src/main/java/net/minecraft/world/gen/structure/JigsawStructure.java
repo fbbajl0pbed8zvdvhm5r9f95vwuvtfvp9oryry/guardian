@@ -39,7 +39,7 @@ public final class JigsawStructure extends Structure {
                     HeightProvider.CODEC.fieldOf("start_height").forGetter(structure -> structure.startHeight),
                     Codec.BOOL.fieldOf("use_expansion_hack").forGetter(structure -> structure.useExpansionHack),
                     Heightmap.Type.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter(structure -> structure.projectStartToHeightmap),
-                    JigsawStructure.class_11600.field_61481.fieldOf("max_distance_from_center").forGetter(structure -> structure.maxDistanceFromCenter),
+                    JigsawStructure.MaxDistanceFromCenter.CODEC.fieldOf("max_distance_from_center").forGetter(structure -> structure.maxDistanceFromCenter),
                     Codec.list(StructurePoolAliasBinding.CODEC).optionalFieldOf("pool_aliases", List.of()).forGetter(structure -> structure.poolAliasBindings),
                     DimensionPadding.CODEC.optionalFieldOf("dimension_padding", DEFAULT_DIMENSION_PADDING).forGetter(structure -> structure.dimensionPadding),
                     StructureLiquidSettings.codec
@@ -55,7 +55,7 @@ public final class JigsawStructure extends Structure {
     private final HeightProvider startHeight;
     private final boolean useExpansionHack;
     private final Optional<Heightmap.Type> projectStartToHeightmap;
-    private final JigsawStructure.class_11600 maxDistanceFromCenter;
+    private final JigsawStructure.MaxDistanceFromCenter maxDistanceFromCenter;
     private final List<StructurePoolAliasBinding> poolAliasBindings;
     private final DimensionPadding dimensionPadding;
     private final StructureLiquidSettings liquidSettings;
@@ -78,7 +78,7 @@ public final class JigsawStructure extends Structure {
         HeightProvider startHeight,
         boolean useExpansionHack,
         Optional<Heightmap.Type> projectStartToHeightmap,
-        JigsawStructure.class_11600 record,
+        JigsawStructure.MaxDistanceFromCenter maxDistanceFromCenter,
         List<StructurePoolAliasBinding> poolAliasBindings,
         DimensionPadding dimensionPadding,
         StructureLiquidSettings liquidSettings
@@ -90,7 +90,7 @@ public final class JigsawStructure extends Structure {
         this.startHeight = startHeight;
         this.useExpansionHack = useExpansionHack;
         this.projectStartToHeightmap = projectStartToHeightmap;
-        this.maxDistanceFromCenter = record;
+        this.maxDistanceFromCenter = maxDistanceFromCenter;
         this.poolAliasBindings = poolAliasBindings;
         this.dimensionPadding = dimensionPadding;
         this.liquidSettings = liquidSettings;
@@ -112,7 +112,7 @@ public final class JigsawStructure extends Structure {
             startHeight,
             useExpansionHack,
             Optional.of(projectStartToHeightmap),
-            new JigsawStructure.class_11600(80),
+            new JigsawStructure.MaxDistanceFromCenter(80),
             List.of(),
             DEFAULT_DIMENSION_PADDING,
             DEFAULT_LIQUID_SETTINGS
@@ -128,7 +128,7 @@ public final class JigsawStructure extends Structure {
             startHeight,
             useExpansionHack,
             Optional.empty(),
-            new JigsawStructure.class_11600(80),
+            new JigsawStructure.MaxDistanceFromCenter(80),
             List.of(),
             DEFAULT_DIMENSION_PADDING,
             DEFAULT_LIQUID_SETTINGS
@@ -170,25 +170,25 @@ public final class JigsawStructure extends Structure {
         return this.poolAliasBindings;
     }
 
-    public record class_11600(int horizontal, int vertical) {
-        private static final Codec<Integer> field_61482 = Codec.intRange(1, 128);
-        private static final Codec<JigsawStructure.class_11600> field_61483 = RecordCodecBuilder.create(
+    public record MaxDistanceFromCenter(int horizontal, int vertical) {
+        private static final Codec<Integer> DISTANCE_CODEC = Codec.intRange(1, 128);
+        private static final Codec<JigsawStructure.MaxDistanceFromCenter> EXPANDED_CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    field_61482.fieldOf("horizontal").forGetter(JigsawStructure.class_11600::horizontal),
+                    DISTANCE_CODEC.fieldOf("horizontal").forGetter(JigsawStructure.MaxDistanceFromCenter::horizontal),
                     Codecs.rangedInt(1, DimensionType.MAX_HEIGHT)
                         .optionalFieldOf("vertical", DimensionType.MAX_HEIGHT)
-                        .forGetter(JigsawStructure.class_11600::vertical)
+                        .forGetter(JigsawStructure.MaxDistanceFromCenter::vertical)
                 )
-                .apply(instance, JigsawStructure.class_11600::new)
+                .apply(instance, JigsawStructure.MaxDistanceFromCenter::new)
         );
-        public static final Codec<JigsawStructure.class_11600> field_61481 = Codec.either(field_61483, field_61482)
+        public static final Codec<JigsawStructure.MaxDistanceFromCenter> CODEC = Codec.either(EXPANDED_CODEC, DISTANCE_CODEC)
             .xmap(
-                either -> either.map(Function.identity(), JigsawStructure.class_11600::new),
-                record -> record.horizontal == record.vertical ? Either.right(record.horizontal) : Either.left(record)
+                either -> either.map(Function.identity(), JigsawStructure.MaxDistanceFromCenter::new),
+                distance -> distance.horizontal == distance.vertical ? Either.right(distance.horizontal) : Either.left(distance)
             );
 
-        public class_11600(int i) {
-            this(i, i);
+        public MaxDistanceFromCenter(int distance) {
+            this(distance, distance);
         }
     }
 }

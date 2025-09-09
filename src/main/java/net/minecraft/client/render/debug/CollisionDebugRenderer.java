@@ -13,6 +13,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Util;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.world.debug.DebugDataStore;
 
 @Environment(EnvType.CLIENT)
 public class CollisionDebugRenderer implements DebugRenderer.Renderer {
@@ -25,7 +26,7 @@ public class CollisionDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
         double d = Util.getMeasuringTimeNano();
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;

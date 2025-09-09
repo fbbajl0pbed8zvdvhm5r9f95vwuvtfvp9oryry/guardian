@@ -321,6 +321,11 @@ public class TestServer extends MinecraftServer {
     }
 
     @Override
+    public boolean areSpawnerBlocksEnabled() {
+        return true;
+    }
+
+    @Override
     public boolean isRemote() {
         return false;
     }

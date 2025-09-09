@@ -138,7 +138,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         Function<Dilation, ModelData> toModelData, Dilation hatDilation, Dilation armorDilation
     ) {
         ModelData modelData = toModelData.apply(armorDilation);
-        modelData.getRoot().resetChildrenExceptExact(Set.of("head"));
+        modelData.getRoot().resetChildrenExcept(Set.of("head"));
         ModelData modelData2 = toModelData.apply(armorDilation);
         modelData2.getRoot().resetChildrenExceptExact(Set.of("body", "left_arm", "right_arm"));
         ModelData modelData3 = toModelData.apply(hatDilation);

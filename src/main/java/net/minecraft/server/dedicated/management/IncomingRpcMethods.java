@@ -54,7 +54,7 @@ public class IncomingRpcMethods {
             .parameter(new RpcRequestParameter("remove", RpcSchema.PLAYER.array()))
             .result(new RpcResponseResult("allowlist", RpcSchema.PLAYER.array()))
             .buildAndRegisterVanilla(registry, "minecraft", "allowlist/remove");
-        IncomingRpcMethod.createParameterlessBuilder(AllowlistRpcDispatcher::clear, Codec.BOOL)
+        IncomingRpcMethod.createParameterlessBuilder(AllowlistRpcDispatcher::clear, RpcPlayer.CODEC.codec().listOf())
             .description("Clear all players in allowlist")
             .result(new RpcResponseResult("allowlist", RpcSchema.PLAYER.array()))
             .buildAndRegisterVanilla(registry, "minecraft", "allowlist/clear");
@@ -86,7 +86,7 @@ public class IncomingRpcMethods {
             .parameter(new RpcRequestParameter("remove", RpcSchema.PLAYER.array()))
             .result(new RpcResponseResult("banlist", RpcSchema.USER_BAN.array()))
             .buildAndRegisterVanilla(registry, "minecraft", "bans/remove");
-        IncomingRpcMethod.createParameterlessBuilder(PlayerBansRpcDispatcher::clear, Codec.BOOL)
+        IncomingRpcMethod.createParameterlessBuilder(PlayerBansRpcDispatcher::clear, PlayerBansRpcDispatcher.RpcEntry.CODEC.codec().listOf())
             .description("Clear all players in ban list")
             .result(new RpcResponseResult("banlist", RpcSchema.USER_BAN.array()))
             .buildAndRegisterVanilla(registry, "minecraft", "bans/clear");
@@ -95,7 +95,7 @@ public class IncomingRpcMethods {
     private static void registerIpBans(Registry<IncomingRpcMethod> registry) {
         IncomingRpcMethod.createParameterlessBuilder(IpBansRpcDispatcher::get, IpBansRpcDispatcher.IpBanData.CODEC.codec().listOf())
             .description("Get the ip ban list")
-            .result(new RpcResponseResult("banlist", RpcSchema.PLAYER.array()))
+            .result(new RpcResponseResult("banlist", RpcSchema.IP_BAN.array()))
             .buildAndRegisterVanilla(registry, "minecraft", "ip_bans");
         IncomingRpcMethod.createParameterizedBuilder(
                 IpBansRpcDispatcher::set, IpBansRpcDispatcher.IpBanData.CODEC.codec().listOf(), IpBansRpcDispatcher.IpBanData.CODEC.codec().listOf()
@@ -116,7 +116,7 @@ public class IncomingRpcMethods {
             .parameter(new RpcRequestParameter("ip", RpcSchema.STRING.asArray()))
             .result(new RpcResponseResult("banlist", RpcSchema.IP_BAN.array()))
             .buildAndRegisterVanilla(registry, "minecraft", "ip_bans/remove");
-        IncomingRpcMethod.createParameterlessBuilder(IpBansRpcDispatcher::clearIpBans, Codec.BOOL)
+        IncomingRpcMethod.createParameterlessBuilder(IpBansRpcDispatcher::clearIpBans, IpBansRpcDispatcher.IpBanData.CODEC.codec().listOf())
             .description("Clear all ips in ban list")
             .result(new RpcResponseResult("banlist", RpcSchema.IP_BAN.array()))
             .buildAndRegisterVanilla(registry, "minecraft", "ip_bans/clear");
@@ -160,7 +160,7 @@ public class IncomingRpcMethods {
             .parameter(new RpcRequestParameter("remove", RpcSchema.PLAYER.array()))
             .result(new RpcResponseResult("operators", RpcSchema.OPERATOR.array()))
             .buildAndRegisterVanilla(registry, "minecraft", "operators/remove");
-        IncomingRpcMethod.createParameterlessBuilder(OperatorsRpcDispatcher::clear, Codec.BOOL)
+        IncomingRpcMethod.createParameterlessBuilder(OperatorsRpcDispatcher::clear, OperatorsRpcDispatcher.RpcEntry.CODEC.codec().listOf())
             .description("Deop all players")
             .result(new RpcResponseResult("operators", RpcSchema.OPERATOR.array()))
             .buildAndRegisterVanilla(registry, "minecraft", "operators/clear");

@@ -20,6 +20,7 @@ import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DyeColor;
+import net.minecraft.util.Unit;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -64,13 +65,12 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
                 orderedRenderCommandQueue,
                 i,
                 j,
-                this.model.getPlate(),
+                this.model,
+                Unit.INSTANCE,
                 spriteIdentifier,
                 false,
                 Objects.requireNonNullElse(dyeColor, DyeColor.WHITE),
                 bannerPatternsComponent,
-                bl,
-                false,
                 null
             );
         } else {

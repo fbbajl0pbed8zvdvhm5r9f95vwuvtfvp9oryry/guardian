@@ -7,7 +7,6 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gl.GlTimer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.util.profiler.ReadableProfiler;
@@ -41,9 +40,7 @@ public class ClientSamplerSource implements SamplerSource {
             this.samplers.add(Sampler.create("compileQueueSize", SampleType.CHUNK_RENDERING_DISPATCHING, chunkBuilder, ChunkBuilder::getScheduledTaskCount));
         }
 
-        if (GlTimer.getInstance().isPresent()) {
-            this.samplers.add(Sampler.create("gpuUtilization", SampleType.GPU, MinecraftClient.getInstance(), MinecraftClient::getGpuUtilizationPercentage));
-        }
+        this.samplers.add(Sampler.create("gpuUtilization", SampleType.GPU, MinecraftClient.getInstance(), MinecraftClient::getGpuUtilizationPercentage));
     }
 
     @Override

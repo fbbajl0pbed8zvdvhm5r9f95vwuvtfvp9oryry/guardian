@@ -1,21 +1,18 @@
 package net.minecraft.client.render.debug;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.EntityType;
-import net.minecraft.network.packet.s2c.custom.DebugBreezeCustomPayload;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.debug.DebugDataStore;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -28,66 +25,65 @@ public class BreezeDebugRenderer {
     private static final int field_47470 = 20;
     private static final float field_47471 = (float) (Math.PI / 10);
     private final MinecraftClient client;
-    private final Map<Integer, DebugBreezeCustomPayload.BreezeInfo> breezes = new HashMap<>();
 
     public BreezeDebugRenderer(MinecraftClient client) {
         this.client = client;
     }
 
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
-        ClientPlayerEntity clientPlayerEntity = this.client.player;
-        clientPlayerEntity.getEntityWorld()
-            .getEntitiesByType(EntityType.BREEZE, clientPlayerEntity.getBoundingBox().expand(100.0), entity -> true)
-            .forEach(
-                breeze -> {
-                    Optional<DebugBreezeCustomPayload.BreezeInfo> optional = Optional.ofNullable(this.breezes.get(breeze.getId()));
-                    optional.map(DebugBreezeCustomPayload.BreezeInfo::attackTarget)
-                        .map(attackTarget -> clientPlayerEntity.getEntityWorld().getEntityById(attackTarget))
-                        .map(attackTarget -> attackTarget.getLerpedPos(this.client.getRenderTickCounter().getTickProgress(true)))
-                        .ifPresent(
-                            targetPos -> {
-                                drawLine(matrices, vertexConsumers, cameraX, cameraY, cameraZ, breeze.getPos(), targetPos, LIGHT_BLUE);
-                                Vec3d vec3d = targetPos.add(0.0, 0.01F, 0.0);
-                                drawCurve(
-                                    matrices.peek().getPositionMatrix(),
-                                    cameraX,
-                                    cameraY,
-                                    cameraZ,
-                                    vertexConsumers.getBuffer(RenderLayer.getDebugLineStrip(2.0)),
-                                    vec3d,
-                                    4.0F,
-                                    GREEN
-                                );
-                                drawCurve(
-                                    matrices.peek().getPositionMatrix(),
-                                    cameraX,
-                                    cameraY,
-                                    cameraZ,
-                                    vertexConsumers.getBuffer(RenderLayer.getDebugLineStrip(2.0)),
-                                    vec3d,
-                                    8.0F,
-                                    ORANGE
-                                );
-                                drawCurve(
-                                    matrices.peek().getPositionMatrix(),
-                                    cameraX,
-                                    cameraY,
-                                    cameraZ,
-                                    vertexConsumers.getBuffer(RenderLayer.getDebugLineStrip(2.0)),
-                                    vec3d,
-                                    24.0F,
-                                    RED
-                                );
-                            }
-                        );
-                    optional.map(DebugBreezeCustomPayload.BreezeInfo::jumpTarget).ifPresent(jumpTarget -> {
-                        drawLine(matrices, vertexConsumers, cameraX, cameraY, cameraZ, breeze.getPos(), jumpTarget.toCenterPos(), PINK);
-                        DebugRenderer.drawBox(
-                            matrices, vertexConsumers, Box.from(Vec3d.of(jumpTarget)).offset(-cameraX, -cameraY, -cameraZ), 1.0F, 0.0F, 0.0F, 1.0F
-                        );
-                    });
-                }
-            );
+    public void render(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore debugDataStore
+    ) {
+        ClientWorld clientWorld = this.client.world;
+        debugDataStore.forEachEntityData(
+            DebugSubscriptionTypes.BREEZES,
+            (entity, breezeDebugData) -> {
+                breezeDebugData.attackTarget()
+                    .map(clientWorld::getEntityById)
+                    .map(attackTarget -> attackTarget.getLerpedPos(this.client.getRenderTickCounter().getTickProgress(true)))
+                    .ifPresent(
+                        targetPos -> {
+                            drawLine(matrices, vertexConsumers, cameraX, cameraY, cameraZ, entity.getPos(), targetPos, LIGHT_BLUE);
+                            Vec3d vec3d = targetPos.add(0.0, 0.01F, 0.0);
+                            drawCurve(
+                                matrices.peek().getPositionMatrix(),
+                                cameraX,
+                                cameraY,
+                                cameraZ,
+                                vertexConsumers.getBuffer(RenderLayer.getDebugLineStrip(2.0)),
+                                vec3d,
+                                4.0F,
+                                GREEN
+                            );
+                            drawCurve(
+                                matrices.peek().getPositionMatrix(),
+                                cameraX,
+                                cameraY,
+                                cameraZ,
+                                vertexConsumers.getBuffer(RenderLayer.getDebugLineStrip(2.0)),
+                                vec3d,
+                                8.0F,
+                                ORANGE
+                            );
+                            drawCurve(
+                                matrices.peek().getPositionMatrix(),
+                                cameraX,
+                                cameraY,
+                                cameraZ,
+                                vertexConsumers.getBuffer(RenderLayer.getDebugLineStrip(2.0)),
+                                vec3d,
+                                24.0F,
+                                RED
+                            );
+                        }
+                    );
+                breezeDebugData.jumpTarget().ifPresent(jumpTarget -> {
+                    drawLine(matrices, vertexConsumers, cameraX, cameraY, cameraZ, entity.getPos(), jumpTarget.toCenterPos(), PINK);
+                    DebugRenderer.drawBox(
+                        matrices, vertexConsumers, Box.from(Vec3d.of(jumpTarget)).offset(-cameraX, -cameraY, -cameraZ), 1.0F, 0.0F, 0.0F, 1.0F
+                    );
+                });
+            }
+        );
     }
 
     private static void drawLine(
@@ -121,14 +117,6 @@ public class BreezeDebugRenderer {
         float f = index * (float) (Math.PI / 10);
         Vec3d vec3d = targetPos.add(multiplier * Math.cos(f), 0.0, multiplier * Math.sin(f));
         vertexConsumer.vertex(matrix, (float)(vec3d.x - cameraX), (float)(vec3d.y - cameraY), (float)(vec3d.z - cameraZ)).color(color);
-    }
-
-    public void clear() {
-        this.breezes.clear();
-    }
-
-    public void addBreezeDebugInfo(DebugBreezeCustomPayload.BreezeInfo breezeDebugInfo) {
-        this.breezes.put(breezeDebugInfo.id(), breezeDebugInfo);
     }
 }
 

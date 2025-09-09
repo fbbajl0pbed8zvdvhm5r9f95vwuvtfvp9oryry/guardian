@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
@@ -57,6 +58,10 @@ public class SelectWorldScreen extends Screen {
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(new TextWidget(this.title, this.textRenderer));
         DirectionalLayoutWidget directionalLayoutWidget2 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(4));
+        if (SharedConstants.WORLD_RECREATE) {
+            directionalLayoutWidget2.add(this.method_73450());
+        }
+
         this.searchBox = directionalLayoutWidget2.add(
             new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 22, 200, 20, this.searchBox, Text.translatable("selectWorld.search"))
         );

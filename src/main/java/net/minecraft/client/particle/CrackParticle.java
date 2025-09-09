@@ -32,7 +32,7 @@ public class CrackParticle extends BillboardParticle {
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return BillboardParticle.RenderType.TERRAIN;
+        return BillboardParticle.RenderType.field_62639;
     }
 
     protected CrackParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {

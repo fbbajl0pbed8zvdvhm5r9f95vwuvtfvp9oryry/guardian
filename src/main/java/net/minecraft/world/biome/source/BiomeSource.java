@@ -131,7 +131,7 @@ public abstract class BiomeSource implements BiomeSupplier {
         int o = n;
 
         while (o <= k) {
-            for (int p = SharedConstants.DEBUG_BIOME_SOURCE ? 0 : -o; p <= o; p += blockCheckInterval) {
+            for (int p = !SharedConstants.ONLY_GENERATE_HALF_THE_WORLD && !SharedConstants.DEBUG_BIOME_SOURCE ? -o : 0; p <= o; p += blockCheckInterval) {
                 boolean bl2 = Math.abs(p) == o;
 
                 for (int q = -o; q <= o; q += blockCheckInterval) {

@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -547,11 +548,11 @@ public class ServerChunkManager extends ChunkManager {
         this.chunkLoadingManager.loadEntity(entity);
     }
 
-    public void sendToNearbyPlayers(Entity entity, Packet<?> packet) {
+    public void sendToNearbyPlayers(Entity entity, Packet<? super ClientPlayPacketListener> packet) {
         this.chunkLoadingManager.sendToNearbyPlayers(entity, packet);
     }
 
-    public void sendToOtherNearbyPlayers(Entity entity, Packet<?> packet) {
+    public void sendToOtherNearbyPlayers(Entity entity, Packet<? super ClientPlayPacketListener> packet) {
         this.chunkLoadingManager.sendToOtherNearbyPlayers(entity, packet);
     }
 

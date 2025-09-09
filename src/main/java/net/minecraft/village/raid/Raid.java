@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BannerPattern;
@@ -40,6 +41,7 @@ import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -337,6 +339,26 @@ public class Raid {
                     } else {
                         this.bar.setName(EVENT_TEXT);
                     }
+                }
+
+                if (SharedConstants.RAIDS) {
+                    this.bar
+                        .setName(
+                            EVENT_TEXT.copy()
+                                .append(" wave: ")
+                                .append(this.wavesSpawned + "")
+                                .append(ScreenTexts.SPACE)
+                                .append("Raiders alive: ")
+                                .append(this.getRaiderCount() + "")
+                                .append(ScreenTexts.SPACE)
+                                .append(this.getCurrentRaiderHealth() + "")
+                                .append(" / ")
+                                .append(this.totalHealth + "")
+                                .append(" Is bonus? ")
+                                .append((this.hasExtraWave() && this.hasSpawnedExtraWave()) + "")
+                                .append(" Status: ")
+                                .append(this.status.asString())
+                        );
                 }
 
                 boolean bl4 = false;

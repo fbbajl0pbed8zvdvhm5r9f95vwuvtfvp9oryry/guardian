@@ -1071,9 +1071,11 @@ public class RealmsMainScreen extends RealmsScreen {
 
                 PlayerSkinCache playerSkinCache = RealmsMainScreen.this.client.getPlayerSkinCache();
 
-                for (ProfileComponent profileComponent : list) {
+                for (int n = 0; n < list.size(); n++) {
+                    ProfileComponent profileComponent = list.get(n);
                     PlayerSkinCache.Entry entry = playerSkinCache.get(profileComponent);
-                    PlayerSkinDrawer.draw(drawContext, entry.getTextures(), m, k, 9);
+                    int o = m + 12 * n;
+                    PlayerSkinDrawer.draw(drawContext, entry.getTextures(), o, k, 9);
                     if (list2 != null) {
                         list2.add(entry);
                     }

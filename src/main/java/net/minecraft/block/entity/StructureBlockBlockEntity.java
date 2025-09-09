@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -419,6 +420,11 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
         }
 
         BlockPos blockPos = this.getPos().add(this.offset);
+        if (SharedConstants.STRUCTURE_EDIT_MODE) {
+            BlockPos.iterate(blockPos, blockPos.add(this.size))
+                .forEach(pos -> world.setBlockState(pos, Blocks.STRUCTURE_VOID.getDefaultState(), Block.NOTIFY_LISTENERS));
+        }
+
         template.place(
             world,
             blockPos,

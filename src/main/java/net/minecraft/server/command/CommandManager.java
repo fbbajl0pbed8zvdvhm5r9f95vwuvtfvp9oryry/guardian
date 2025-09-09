@@ -175,6 +175,10 @@ public class CommandManager {
             JfrCommand.register(this.dispatcher);
         }
 
+        if (SharedConstants.CHASE_COMMAND) {
+            ChaseCommand.register(this.dispatcher);
+        }
+
         if (SharedConstants.isDevelopment) {
             RaidCommand.register(this.dispatcher, commandRegistryAccess);
             DebugPathCommand.register(this.dispatcher);

@@ -8,6 +8,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.dedicated.management.dispatch.ManagementHandlerDispatcher;
+import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.util.Identifier;
 
 public interface IncomingRpcMethod {
@@ -107,7 +108,7 @@ public interface IncomingRpcMethod {
                 if (!jsonArray.isEmpty() && jsonArray.size() <= 1) {
                     Params object = this.paramsCodec.parse(JsonOps.INSTANCE, jsonArray.get(0)).getOrThrow(RpcException::new);
                     Result object2 = this.handler.apply(dispatcher, object, remote);
-                    return this.resultCodec.encodeStart(JsonOps.INSTANCE, object2).getOrThrow(RpcResultException::new);
+                    return this.resultCodec.encodeStart(JsonOps.INSTANCE, object2).getOrThrow(RpcEncodingException::new);
                 } else {
                     throw new RpcException("Expected exactly one element in the params array");
                 }

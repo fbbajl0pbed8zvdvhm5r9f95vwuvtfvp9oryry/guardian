@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -510,7 +511,7 @@ public final class SpawnHelper {
         }
 
         boolean canSpawn(SpawnGroup group, ChunkPos chunkPos) {
-            return this.densityCapper.canSpawn(group, chunkPos);
+            return this.densityCapper.canSpawn(group, chunkPos) || SharedConstants.IGNORE_LOCAL_MOB_CAP;
         }
     }
 

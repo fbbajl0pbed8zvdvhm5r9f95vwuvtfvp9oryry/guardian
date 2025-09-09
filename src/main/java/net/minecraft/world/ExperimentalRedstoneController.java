@@ -11,10 +11,12 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.block.enums.WireConnection;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.block.WireOrientation;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
 
 public class ExperimentalRedstoneController extends RedstoneController {
     private final Deque<BlockPos> powerIncreaseQueue = new ArrayDeque<>();
@@ -73,6 +75,13 @@ public class ExperimentalRedstoneController extends RedstoneController {
                 }
             }
         });
+        if (world instanceof ServerWorld serverWorld && serverWorld.getSubscriptionTracker().isSubscribed(DebugSubscriptionTypes.REDSTONE_WIRE_ORIENTATIONS)) {
+            this.wireOrientationsAndPowers
+                .forEach(
+                    (pos, power) -> serverWorld.getSubscriptionTracker()
+                        .sendBlockDebugData(pos, DebugSubscriptionTypes.REDSTONE_WIRE_ORIENTATIONS, unpackOrientation(power))
+                );
+        }
     }
 
     private static boolean canProvidePowerTo(BlockState wireState, Direction direction) {

@@ -26,8 +26,6 @@ import it.unimi.dsi.fastutil.objects.ReferenceImmutableList;
 import it.unimi.dsi.fastutil.objects.ReferenceList;
 import java.io.File;
 import java.io.IOException;
-import java.lang.management.ManagementFactory;
-import java.lang.management.RuntimeMXBean;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -562,16 +560,6 @@ public class Util {
     }
 
     /**
-     * {@return a stream of JVM flags passed when launching}
-     * 
-     * <p>The streamed strings include the {@code -X} prefix.
-     */
-    public static Stream<String> getJVMFlags() {
-        RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-        return runtimeMXBean.getInputArguments().stream().filter(runtimeArg -> runtimeArg.startsWith("-X"));
-    }
-
-    /**
      * {@return the last item of {@code list}}
      * 
      * @throws IndexOutOfBoundsException if {@code list} is empty
@@ -782,12 +770,42 @@ public class Util {
         return optional;
     }
 
-    public static <T> Supplier<T> debugSupplier(Supplier<T> supplier, Supplier<String> messageSupplier) {
-        return supplier;
+    public static <T> Supplier<T> debugSupplier(final Supplier<T> supplier, Supplier<String> messageSupplier) {
+        if (SharedConstants.NAMED_RUNNABLES) {
+            final String string = messageSupplier.get();
+            return new Supplier<T>() {
+                @Override
+                public T get() {
+                    return supplier.get();
+                }
+
+                @Override
+                public String toString() {
+                    return string;
+                }
+            };
+        } else {
+            return supplier;
+        }
     }
 
-    public static Runnable debugRunnable(Runnable runnable, Supplier<String> messageSupplier) {
-        return runnable;
+    public static Runnable debugRunnable(final Runnable runnable, Supplier<String> messageSupplier) {
+        if (SharedConstants.NAMED_RUNNABLES) {
+            final String string = messageSupplier.get();
+            return new Runnable() {
+                @Override
+                public void run() {
+                    runnable.run();
+                }
+
+                @Override
+                public String toString() {
+                    return string;
+                }
+            };
+        } else {
+            return runnable;
+        }
     }
 
     /**

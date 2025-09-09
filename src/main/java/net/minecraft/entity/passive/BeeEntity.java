@@ -69,7 +69,6 @@ import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.registry.tag.PointOfInterestTypeTags;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -88,6 +87,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.DebugTrackable;
+import net.minecraft.world.debug.data.BeeDebugData;
 import net.minecraft.world.poi.PointOfInterest;
 import net.minecraft.world.poi.PointOfInterestStorage;
 
@@ -463,12 +465,6 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         return this.goalSelector;
     }
 
-    @Override
-    protected void sendAiDebugData() {
-        super.sendAiDebugData();
-        DebugInfoSender.sendBeeDebugData(this);
-    }
-
     int getCropsGrownSincePollination() {
         return this.cropsGrownSincePollination;
     }
@@ -700,6 +696,17 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
         } else {
             return false;
         }
+    }
+
+    @Override
+    public void registerTracking(ServerWorld world, DebugTrackable.Tracker tracker) {
+        super.registerTracking(world, tracker);
+        tracker.track(
+            DebugSubscriptionTypes.BEES,
+            () -> new BeeDebugData(
+                Optional.ofNullable(this.getHivePos()), Optional.ofNullable(this.getFlowerPos()), this.getMoveGoalTicks(), this.getPossibleHives()
+            )
+        );
     }
 
     class BeeLookControl extends LookControl {

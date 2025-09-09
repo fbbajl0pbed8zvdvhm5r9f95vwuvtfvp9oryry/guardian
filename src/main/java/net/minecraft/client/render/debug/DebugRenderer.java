@@ -5,6 +5,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.hud.debug.DebugHudEntries;
@@ -28,6 +29,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.LightType;
+import net.minecraft.world.debug.DebugDataStore;
 
 @Environment(EnvType.CLIENT)
 public class DebugRenderer {
@@ -41,15 +43,16 @@ public class DebugRenderer {
     public final RedstoneUpdateOrderDebugRenderer redstoneUpdateOrderDebugRenderer;
     public final StructureDebugRenderer structureDebugRenderer;
     public final DebugRenderer.Renderer skyLightDebugRenderer;
-    public final DebugRenderer.Renderer worldGenAttemptDebugRenderer;
     public final DebugRenderer.Renderer blockOutlineDebugRenderer;
     public final DebugRenderer.Renderer chunkLoadingDebugRenderer;
-    public final VillageDebugRenderer villageDebugRenderer;
+    public final BrainDebugRenderer brainDebugRenderer;
+    public final PoiDebugRenderer poiDebugRenderer;
     public final VillageSectionsDebugRenderer villageSectionsDebugRenderer;
     public final BeeDebugRenderer beeDebugRenderer;
     public final RaidCenterDebugRenderer raidCenterDebugRenderer;
     public final GoalSelectorDebugRenderer goalSelectorDebugRenderer;
     public final GameTestDebugRenderer gameTestDebugRenderer;
+    public final EntityBlockIntersectionsDebugRenderer entityBlockIntersectionsDebugRenderer;
     public final GameEventDebugRenderer gameEventDebugRenderer;
     public final LightDebugRenderer lightDebugRenderer;
     public final BreezeDebugRenderer breezeDebugRenderer;
@@ -62,20 +65,21 @@ public class DebugRenderer {
         this.heightmapDebugRenderer = new HeightmapDebugRenderer(client);
         this.collisionDebugRenderer = new CollisionDebugRenderer(client);
         this.supportingBlockDebugRenderer = new SupportingBlockDebugRenderer(client);
-        this.neighborUpdateDebugRenderer = new NeighborUpdateDebugRenderer(client);
-        this.redstoneUpdateOrderDebugRenderer = new RedstoneUpdateOrderDebugRenderer(client);
-        this.structureDebugRenderer = new StructureDebugRenderer(client);
+        this.neighborUpdateDebugRenderer = new NeighborUpdateDebugRenderer();
+        this.redstoneUpdateOrderDebugRenderer = new RedstoneUpdateOrderDebugRenderer();
+        this.structureDebugRenderer = new StructureDebugRenderer();
         this.skyLightDebugRenderer = new SkyLightDebugRenderer(client);
-        this.worldGenAttemptDebugRenderer = new WorldGenAttemptDebugRenderer();
         this.blockOutlineDebugRenderer = new BlockOutlineDebugRenderer(client);
         this.chunkLoadingDebugRenderer = new ChunkLoadingDebugRenderer(client);
-        this.villageDebugRenderer = new VillageDebugRenderer(client);
+        this.brainDebugRenderer = new BrainDebugRenderer(client);
+        this.poiDebugRenderer = new PoiDebugRenderer(this.brainDebugRenderer);
         this.villageSectionsDebugRenderer = new VillageSectionsDebugRenderer();
         this.beeDebugRenderer = new BeeDebugRenderer(client);
         this.raidCenterDebugRenderer = new RaidCenterDebugRenderer(client);
         this.goalSelectorDebugRenderer = new GoalSelectorDebugRenderer(client);
         this.gameTestDebugRenderer = new GameTestDebugRenderer();
-        this.gameEventDebugRenderer = new GameEventDebugRenderer(client);
+        this.entityBlockIntersectionsDebugRenderer = new EntityBlockIntersectionsDebugRenderer();
+        this.gameEventDebugRenderer = new GameEventDebugRenderer();
         this.lightDebugRenderer = new LightDebugRenderer(client, LightType.SKY);
         this.breezeDebugRenderer = new BreezeDebugRenderer(client);
         this.chunkDebugRenderer = new ChunkDebugRenderer(client);
@@ -92,10 +96,10 @@ public class DebugRenderer {
         this.neighborUpdateDebugRenderer.clear();
         this.structureDebugRenderer.clear();
         this.skyLightDebugRenderer.clear();
-        this.worldGenAttemptDebugRenderer.clear();
         this.blockOutlineDebugRenderer.clear();
         this.chunkLoadingDebugRenderer.clear();
-        this.villageDebugRenderer.clear();
+        this.brainDebugRenderer.clear();
+        this.poiDebugRenderer.clear();
         this.villageSectionsDebugRenderer.clear();
         this.beeDebugRenderer.clear();
         this.raidCenterDebugRenderer.clear();
@@ -103,25 +107,111 @@ public class DebugRenderer {
         this.gameTestDebugRenderer.clear();
         this.gameEventDebugRenderer.clear();
         this.lightDebugRenderer.clear();
-        this.breezeDebugRenderer.clear();
         this.chunkDebugRenderer.clear();
     }
 
     public void render(MatrixStack matrices, Frustum frustum, VertexConsumerProvider.Immediate vertexConsumers, double cameraX, double cameraY, double cameraZ) {
-        if (MinecraftClient.getInstance().debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_BORDERS)
-            && !MinecraftClient.getInstance().hasReducedDebugInfo()) {
-            this.chunkBorderDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ);
+        MinecraftClient minecraftClient = MinecraftClient.getInstance();
+        DebugDataStore debugDataStore = minecraftClient.getNetworkHandler().method_74750();
+        if (SharedConstants.PATHFINDING) {
+            this.pathfindingDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
         }
 
-        if (MinecraftClient.getInstance().debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_OCTREE)) {
+        if (minecraftClient.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_BORDERS) && !minecraftClient.hasReducedDebugInfo()) {
+            this.chunkBorderDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (minecraftClient.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_OCTREE)) {
             this.octreeDebugRenderer.render(matrices, frustum, vertexConsumers, cameraX, cameraY, cameraZ);
         }
 
-        this.gameTestDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ);
+        if (SharedConstants.WATER) {
+            this.waterDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.HEIGHTMAP) {
+            this.heightmapDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.COLLISION) {
+            this.collisionDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.SUPPORT_BLOCKS) {
+            this.supportingBlockDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.NEIGHBORSUPDATE) {
+            this.neighborUpdateDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.EXPERIMENTAL_REDSTONEWIRE_UPDATE_ORDER) {
+            this.redstoneUpdateOrderDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.STRUCTURES) {
+            this.structureDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.LIGHT) {
+            this.skyLightDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.SOLID_FACE) {
+            this.blockOutlineDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.VILLAGE_SECTIONS) {
+            this.villageSectionsDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.BRAIN) {
+            this.brainDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.POI) {
+            this.poiDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.BEES) {
+            this.beeDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.RAIDS) {
+            this.raidCenterDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.GOAL_SELECTOR) {
+            this.goalSelectorDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.CHUNKS) {
+            this.chunkLoadingDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.GAME_EVENT_LISTENERS) {
+            this.gameEventDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.SKY_LIGHT_SECTIONS) {
+            this.lightDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.BREEZE_MOB) {
+            this.breezeDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        if (SharedConstants.ENTITY_BLOCK_INTERSECTION) {
+            this.entityBlockIntersectionsDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
+        }
+
+        this.gameTestDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
     }
 
     public void renderLate(MatrixStack matrices, VertexConsumerProvider.Immediate vertexConsumers, double cameraX, double cameraY, double cameraZ) {
-        this.chunkDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ);
+        MinecraftClient minecraftClient = MinecraftClient.getInstance();
+        DebugDataStore debugDataStore = minecraftClient.getNetworkHandler().method_74750();
+        this.chunkDebugRenderer.render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, debugDataStore);
     }
 
     public static Optional<Entity> getTargetedEntity(@Nullable Entity entity, int maxDistance) {
@@ -188,6 +278,27 @@ public class DebugRenderer {
     ) {
         VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugFilledBox());
         VertexRendering.drawFilledBox(matrices, vertexConsumer, minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha);
+    }
+
+    public static void drawFloatingText(
+        MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, String string, BlockPos blockPos, int i, int j, float f
+    ) {
+        double d = 1.3;
+        double e = 0.2;
+        double g = blockPos.getX() + 0.5;
+        double h = blockPos.getY() + 1.3 + i * 0.2;
+        double k = blockPos.getZ() + 0.5;
+        drawString(matrixStack, vertexConsumerProvider, string, g, h, k, j, f, true, 0.0F, true);
+    }
+
+    public static void method_74784(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, Entity entity, int i, String string, int j, float f) {
+        double d = 2.4;
+        double e = 0.25;
+        double g = entity.getBlockX() + 0.5;
+        double h = entity.getY() + 2.4 + i * 0.25;
+        double k = entity.getBlockZ() + 0.5;
+        float l = 0.5F;
+        drawString(matrixStack, vertexConsumerProvider, string, g, h, k, j, f, false, 0.5F, true);
     }
 
     public static void drawString(MatrixStack matrices, VertexConsumerProvider vertexConsumers, String string, int x, int y, int z, int color) {
@@ -310,7 +421,7 @@ public class DebugRenderer {
 
     @Environment(EnvType.CLIENT)
     public interface Renderer {
-        void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ);
+        void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store);
 
         default void clear() {
         }

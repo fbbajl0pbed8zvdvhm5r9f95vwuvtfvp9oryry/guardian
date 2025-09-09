@@ -6,6 +6,7 @@ import java.util.concurrent.Executor;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.util.Unit;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.thread.PrioritizedConsecutiveExecutor;
@@ -36,6 +37,10 @@ public class ChunkTaskScheduler implements ChunkHolder.LevelUpdateListener, Auto
     public void updateLevel(ChunkPos pos, IntSupplier levelGetter, int targetLevel, IntConsumer levelSetter) {
         this.dispatcher.send(new TaskQueue.PrioritizedTask(0, () -> {
             int j = levelGetter.getAsInt();
+            if (SharedConstants.VERBOSE_SERVER_EVENTS) {
+                LOGGER.debug("RES {} {} -> {}", pos, j, targetLevel);
+            }
+
             this.queue.updateLevel(j, pos, targetLevel);
             levelSetter.accept(targetLevel);
         }));
@@ -57,6 +62,10 @@ public class ChunkTaskScheduler implements ChunkHolder.LevelUpdateListener, Auto
     public void add(Runnable runnable, long pos, IntSupplier levelGetter) {
         this.dispatcher.send(new TaskQueue.PrioritizedTask(2, () -> {
             int i = levelGetter.getAsInt();
+            if (SharedConstants.VERBOSE_SERVER_EVENTS) {
+                LOGGER.debug("SUB {} {} {} {}", new ChunkPos(pos), i, this.executor, this.queue);
+            }
+
             this.queue.add(runnable, pos, i);
             if (this.pollOnUpdate) {
                 this.pollOnUpdate = false;

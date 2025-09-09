@@ -128,15 +128,13 @@ public final class ModelPart {
 
     public void collectVertices(MatrixStack matrices, Set<Vector3f> vertices) {
         this.forEachCuboid(matrices, (matrix, path, index, cuboid) -> {
-            Vector3f vector3f = new Vector3f();
-
             for (ModelPart.Quad quad : cuboid.sides) {
                 for (ModelPart.Vertex vertex : quad.vertices()) {
                     float f = vertex.worldX();
                     float g = vertex.worldY();
                     float h = vertex.worldZ();
-                    Vector3f vector3f2 = matrix.getPositionMatrix().transformPosition(f, g, h, vector3f);
-                    vertices.add(vector3f2);
+                    Vector3f vector3f = matrix.getPositionMatrix().transformPosition(f, g, h, new Vector3f());
+                    vertices.add(vector3f);
                 }
             }
         });

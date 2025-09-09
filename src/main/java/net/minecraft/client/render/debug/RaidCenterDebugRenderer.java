@@ -1,7 +1,5 @@
 package net.minecraft.client.render.debug;
 
-import com.google.common.collect.Lists;
-import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -9,31 +7,29 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.debug.DebugDataStore;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
 
 @Environment(EnvType.CLIENT)
 public class RaidCenterDebugRenderer implements DebugRenderer.Renderer {
     private static final int RANGE = 160;
     private static final float DRAWN_STRING_SIZE = 0.04F;
     private final MinecraftClient client;
-    private Collection<BlockPos> raidCenters = Lists.newArrayList();
 
     public RaidCenterDebugRenderer(MinecraftClient client) {
         this.client = client;
     }
 
-    public void setRaidCenters(Collection<BlockPos> raidCenters) {
-        this.raidCenters = raidCenters;
-    }
-
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
         BlockPos blockPos = this.getCamera().getBlockPos();
-
-        for (BlockPos blockPos2 : this.raidCenters) {
-            if (blockPos.isWithinDistance(blockPos2, 160.0)) {
-                drawRaidCenter(matrices, vertexConsumers, blockPos2);
+        store.forEachChunkData(DebugSubscriptionTypes.RAIDS, (chunkPos, list) -> {
+            for (BlockPos blockPos2 : list) {
+                if (blockPos.isWithinDistance(blockPos2, 160.0)) {
+                    drawRaidCenter(matrices, vertexConsumers, blockPos2);
+                }
             }
-        }
+        });
     }
 
     private static void drawRaidCenter(MatrixStack matrices, VertexConsumerProvider vertexConsumers, BlockPos pos) {

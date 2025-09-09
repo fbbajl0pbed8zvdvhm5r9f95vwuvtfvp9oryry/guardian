@@ -32,9 +32,10 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.command.argument.RegistryEntryReferenceArgumentType;
 import net.minecraft.command.argument.RegistrySelectorArgumentType;
+import net.minecraft.network.packet.s2c.play.GameTestHighlightPosS2CPacket;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.DebugInfoSender;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.BatchListener;
 import net.minecraft.test.Batches;
@@ -75,7 +76,6 @@ public class TestCommand {
     private static final int field_33178 = 250;
     private static final int field_33179 = 1024;
     private static final int field_33182 = 3;
-    private static final int field_33183 = 10000;
     private static final int field_33184 = 5;
     private static final int field_33185 = 5;
     private static final int field_33186 = 5;
@@ -116,7 +116,6 @@ public class TestCommand {
         stop();
         ServerCommandSource serverCommandSource = finder.getCommandSource();
         ServerWorld serverWorld = serverCommandSource.getWorld();
-        TestRunContext.clearDebugMarkers(serverWorld);
         List<TestInstanceBlockEntity> list = finder.findTestPos()
             .flatMap(pos -> serverWorld.getBlockEntity(pos, BlockEntityType.TEST_INSTANCE_BLOCK).stream())
             .toList();
@@ -170,7 +169,6 @@ public class TestCommand {
                 stream(serverCommandSource, TestAttemptConfig.once(), finder), stream(serverCommandSource, TestAttemptConfig.once(), finder, 0)
             )
             .toList();
-        TestRunContext.clearDebugMarkers(serverWorld);
         RuntimeTestInstances.clear();
         Collection<GameTestBatch> collection2 = new ArrayList<>();
 
@@ -215,7 +213,6 @@ public class TestCommand {
             serverCommandSource.sendFeedback(() -> Text.translatable("commands.test.no_tests"), false);
             return 0;
         } else {
-            TestRunContext.clearDebugMarkers(serverWorld);
             RuntimeTestInstances.clear();
             serverCommandSource.sendFeedback(() -> Text.translatable("commands.test.run.running", collection.size()), false);
             TestRunContext testRunContext = TestRunContext.Builder.ofStates(collection, serverWorld)
@@ -539,7 +536,8 @@ public class TestCommand {
     }
 
     private static int executePos(ServerCommandSource source, String variableName) throws CommandSyntaxException {
-        BlockHitResult blockHitResult = (BlockHitResult)source.getPlayerOrThrow().raycast(10.0, 1.0F, false);
+        ServerPlayerEntity serverPlayerEntity = source.getPlayerOrThrow();
+        BlockHitResult blockHitResult = (BlockHitResult)serverPlayerEntity.raycast(10.0, 1.0F, false);
         BlockPos blockPos = blockHitResult.getBlockPos();
         ServerWorld serverWorld = source.getWorld();
         Optional<BlockPos> optional = TestInstanceUtil.findContainingTestInstanceBlock(blockPos, 15, serverWorld);
@@ -563,7 +561,7 @@ public class TestCommand {
                         .withClickEvent(new ClickEvent.CopyToClipboard("final BlockPos " + variableName + " = new BlockPos(" + string + ");"))
                 );
             source.sendFeedback(() -> Text.translatable("commands.test.relative_position", string2, text), false);
-            DebugInfoSender.addGameTestMarker(serverWorld, new BlockPos(blockPos), string, -2147418368, 10000);
+            serverPlayerEntity.networkHandler.sendPacket(new GameTestHighlightPosS2CPacket(blockPos, blockPos3));
             return 1;
         } else {
             throw TEST_INSTANCE_NOT_FOUND_EXCEPTION.create();

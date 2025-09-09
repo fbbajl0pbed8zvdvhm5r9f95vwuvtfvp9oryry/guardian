@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -13,6 +14,7 @@ import net.minecraft.client.gui.hud.debug.DebugHudEntries;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.entity.state.EntityDebugInfo;
 import net.minecraft.client.render.entity.state.EntityHitbox;
 import net.minecraft.client.render.entity.state.EntityHitboxAndView;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -320,7 +322,27 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
     private void updateDebugState(T entity, S state, float tickProgress) {
         state.hitbox = this.createHitbox(entity, tickProgress, false);
-        state.debugInfo = null;
+        if (SharedConstants.SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES) {
+            Entity entity2 = getServerEntity(entity);
+            if (entity2 != null) {
+                Vec3d vec3d = entity2.getVelocity();
+                state.debugInfo = new EntityDebugInfo(
+                    false,
+                    entity2.getX(),
+                    entity2.getY(),
+                    entity2.getZ(),
+                    vec3d.x,
+                    vec3d.y,
+                    vec3d.z,
+                    entity2.getStandingEyeHeight(),
+                    this.createHitbox((T)entity2, 1.0F, true)
+                );
+            } else {
+                state.debugInfo = new EntityDebugInfo(true);
+            }
+        } else {
+            state.debugInfo = null;
+        }
     }
 
     private EntityHitboxAndView createHitbox(T entity, float tickProgress, boolean green) {

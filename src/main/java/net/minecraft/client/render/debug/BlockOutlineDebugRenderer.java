@@ -14,6 +14,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.debug.DebugDataStore;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -25,7 +26,7 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
         Matrix4f matrix4f = matrices.peek().getPositionMatrix();
         BlockView blockView = this.client.player.getEntityWorld();
         BlockPos blockPos = BlockPos.ofFloored(cameraX, cameraY, cameraZ);

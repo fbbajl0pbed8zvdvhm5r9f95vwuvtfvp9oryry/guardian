@@ -202,13 +202,12 @@ public class FallingBlockEntity extends Entity {
                                 }
 
                                 if (this.getEntityWorld().setBlockState(blockPos, this.blockState, Block.NOTIFY_ALL)) {
-                                    ((ServerWorld)this.getEntityWorld())
-                                        .getChunkManager()
+                                    serverWorld.getChunkManager()
                                         .chunkLoadingManager
                                         .sendToOtherNearbyPlayers(this, new BlockUpdateS2CPacket(blockPos, this.getEntityWorld().getBlockState(blockPos)));
                                     this.discard();
-                                    if (block instanceof Falling) {
-                                        ((Falling)block).onLanding(this.getEntityWorld(), blockPos, this.blockState, blockState, this);
+                                    if (block instanceof Falling falling) {
+                                        falling.onLanding(this.getEntityWorld(), blockPos, this.blockState, blockState, this);
                                     }
 
                                     if (this.blockEntityData != null && this.blockState.hasBlockEntity()) {

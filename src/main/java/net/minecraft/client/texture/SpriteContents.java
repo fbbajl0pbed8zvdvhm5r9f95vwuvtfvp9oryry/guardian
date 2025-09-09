@@ -1,10 +1,14 @@
 package net.minecraft.client.texture;
 
+import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -14,6 +18,7 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.resource.metadata.AnimationFrameResourceMetadata;
 import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
@@ -27,7 +32,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Identifier id;
+    final Identifier id;
     final int width;
     final int height;
     private final NativeImage image;
@@ -324,6 +329,18 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
                 }
 
                 SpriteContents.this.upload(i, j, 0, 0, this.images, gpuTexture);
+                if (SharedConstants.DUMP_INTERPOLATED_TEXTURE_FRAMES) {
+                    try {
+                        Path path = TextureUtil.getDebugTexturePath();
+                        Path path2 = path.resolve(SpriteContents.this.id.toUnderscoreSeparatedString());
+                        Files.createDirectories(path2);
+
+                        for (int t = 0; t < this.images.length; t++) {
+                            this.images[t].writeTo(path2.resolve(SpriteContents.this.id.toUnderscoreSeparatedString() + "_" + t + "_" + k + "_" + l + ".png"));
+                        }
+                    } catch (IOException var18) {
+                    }
+                }
             }
         }
 

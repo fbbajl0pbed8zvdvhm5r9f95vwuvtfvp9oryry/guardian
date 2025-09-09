@@ -56,7 +56,7 @@ public record ServerMetadata(
             instance -> instance.group(
                     Codec.INT.fieldOf("max").forGetter(ServerMetadata.Players::max),
                     Codec.INT.fieldOf("online").forGetter(ServerMetadata.Players::online),
-                    PlayerConfigEntry.field_62419.listOf().lenientOptionalFieldOf("sample", List.of()).forGetter(ServerMetadata.Players::sample)
+                    PlayerConfigEntry.CODEC.listOf().lenientOptionalFieldOf("sample", List.of()).forGetter(ServerMetadata.Players::sample)
                 )
                 .apply(instance, ServerMetadata.Players::new)
         );

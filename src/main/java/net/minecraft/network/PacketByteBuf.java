@@ -63,7 +63,6 @@ import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.MathHelper;
@@ -872,31 +871,6 @@ public class PacketByteBuf extends ByteBuf {
 
     public static void writeChunkPos(ByteBuf buf, ChunkPos pos) {
         buf.writeLong(pos.toLong());
-    }
-
-    /**
-     * Reads a chunk section position from this buf. A chunk section position is
-     * represented by a regular long.
-     * 
-     * @return the read chunk section pos
-     * @see #writeChunkSectionPos(ChunkSectionPos)
-     */
-    public ChunkSectionPos readChunkSectionPos() {
-        return ChunkSectionPos.from(this.readLong());
-    }
-
-    /**
-     * Reads a chunk section position from this buf. A chunk section position is
-     * represented by a regular long.
-     * 
-     * @return this buf, for chaining
-     * @see #readChunkSectionPos()
-     * 
-     * @param pos the section position to write
-     */
-    public PacketByteBuf writeChunkSectionPos(ChunkSectionPos pos) {
-        this.writeLong(pos.asLong());
-        return this;
     }
 
     /**

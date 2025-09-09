@@ -33,7 +33,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -82,6 +81,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     public CopperGolemEntity(EntityType<? extends GolemEntity> entityType, World world) {
         super(entityType, world);
         this.getNavigation().setMaxFollowRange(48.0F);
+        this.getNavigation().setCanOpenDoors(true);
         this.setPersistent();
         this.setState(CopperGolemState.IDLE);
         this.setPathfindingPenalty(PathNodeType.DANGER_FIRE, 16.0F);
@@ -153,12 +153,6 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     @Override
     public Brain<CopperGolemEntity> getBrain() {
         return (Brain<CopperGolemEntity>)super.getBrain();
-    }
-
-    @Override
-    protected void sendAiDebugData() {
-        super.sendAiDebugData();
-        DebugInfoSender.sendBrainDebugData(this);
     }
 
     @Override

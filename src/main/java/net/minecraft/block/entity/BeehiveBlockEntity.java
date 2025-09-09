@@ -28,7 +28,7 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.EntityTypeTags;
-import net.minecraft.server.network.DebugInfoSender;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.NbtWriteView;
@@ -39,6 +39,9 @@ import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.DebugTrackable;
+import net.minecraft.world.debug.data.BeeHiveDebugData;
 import net.minecraft.world.event.GameEvent;
 import org.slf4j.Logger;
 
@@ -276,8 +279,6 @@ public class BeehiveBlockEntity extends BlockEntity {
             double f = pos.getZ() + 0.5;
             world.playSound(null, d, e, f, SoundEvents.BLOCK_BEEHIVE_WORK, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
-
-        DebugInfoSender.sendBeehiveDebugData(world, pos, state, blockEntity);
     }
 
     @Override
@@ -317,6 +318,11 @@ public class BeehiveBlockEntity extends BlockEntity {
 
     private List<BeehiveBlockEntity.BeeData> createBeesData() {
         return this.bees.stream().map(BeehiveBlockEntity.Bee::createData).toList();
+    }
+
+    @Override
+    public void registerTracking(ServerWorld world, DebugTrackable.Tracker tracker) {
+        tracker.track(DebugSubscriptionTypes.BEE_HIVES, () -> BeeHiveDebugData.fromBeehive(this));
     }
 
     static class Bee {

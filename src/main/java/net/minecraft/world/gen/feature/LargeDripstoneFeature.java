@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.BlockTags;
@@ -80,6 +81,10 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneFeatureConfig> 
 
             if (bl2) {
                 dripstoneGenerator2.generate(structureWorldAccess, random, windModifier);
+            }
+
+            if (SharedConstants.LARGE_DRIPSTONE) {
+                this.testGeneration(structureWorldAccess, blockPos, bounded, windModifier);
             }
 
             return true;
@@ -180,7 +185,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneFeatureConfig> 
                                 BlockPos blockPos = wind.modify(mutable);
                                 if (DripstoneHelper.canGenerateOrLava(world, blockPos)) {
                                     bl = true;
-                                    Block block = Blocks.DRIPSTONE_BLOCK;
+                                    Block block = SharedConstants.LARGE_DRIPSTONE ? Blocks.GLASS : Blocks.DRIPSTONE_BLOCK;
                                     world.setBlockState(blockPos, block.getDefaultState(), Block.NOTIFY_LISTENERS);
                                 } else if (bl && world.getBlockState(blockPos).isIn(BlockTags.BASE_STONE_OVERWORLD)) {
                                     break;

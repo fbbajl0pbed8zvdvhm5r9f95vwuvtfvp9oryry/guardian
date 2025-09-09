@@ -16,6 +16,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.debug.DebugDataStore;
 
 @Environment(EnvType.CLIENT)
 public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
@@ -28,7 +29,7 @@ public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
         double d = Util.getMeasuringTimeNano();
         if (d - this.lastEntityCheckTime > 1.0E8) {
             this.lastEntityCheckTime = d;

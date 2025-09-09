@@ -366,7 +366,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         "cod", EntityType.Builder.create(CodEntity::new, SpawnGroup.WATER_AMBIENT).dimensions(0.5F, 0.3F).eyeHeight(0.195F).maxTrackingRange(4)
     );
     public static final EntityType<CopperGolemEntity> COPPER_GOLEM = register(
-        "copper_golem", EntityType.Builder.create(CopperGolemEntity::new, SpawnGroup.MISC).dimensions(0.6F, 0.98F).eyeHeight(0.8125F).maxTrackingRange(10)
+        "copper_golem", EntityType.Builder.create(CopperGolemEntity::new, SpawnGroup.MISC).dimensions(0.49F, 0.98F).eyeHeight(0.8125F).maxTrackingRange(10)
     );
     public static final EntityType<CommandBlockMinecartEntity> COMMAND_BLOCK_MINECART = register(
         "command_block_minecart",
@@ -789,7 +789,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
     );
     public static final EntityType<MannequinEntity> MANNEQUIN = register(
         "mannequin",
-        EntityType.Builder.<MannequinEntity>create(MannequinEntity::new, SpawnGroup.MISC)
+        EntityType.Builder.create(MannequinEntity::create, SpawnGroup.MISC)
             .dimensions(0.6F, 1.8F)
             .eyeHeight(1.62F)
             .vehicleAttachment(PlayerLikeEntity.VEHICLE_ATTACHMENT)

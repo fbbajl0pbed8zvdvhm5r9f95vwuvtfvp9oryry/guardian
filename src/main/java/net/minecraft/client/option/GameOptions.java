@@ -47,6 +47,7 @@ import net.minecraft.client.resource.VideoWarningManager;
 import net.minecraft.client.sound.MusicTracker;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundManager;
+import net.minecraft.client.sound.SoundPreviewer;
 import net.minecraft.client.sound.SoundSystem;
 import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.InputUtil;
@@ -556,12 +557,12 @@ public class GameOptions {
      * A key binding for sneaking.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_LEFT_SHIFT the left shift key} by default.
      */
-    public final KeyBinding sneakKey = new StickyKeyBinding("key.sneak", 340, KeyBinding.Category.MOVEMENT, this.sneakToggled::getValue);
+    public final KeyBinding sneakKey = new StickyKeyBinding("key.sneak", 340, KeyBinding.Category.MOVEMENT, this.sneakToggled::getValue, true);
     /**
      * A key binding for sprinting.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_LEFT_CONTROL the left control key} by default.
      */
-    public final KeyBinding sprintKey = new StickyKeyBinding("key.sprint", 341, KeyBinding.Category.MOVEMENT, this.sprintToggled::getValue);
+    public final KeyBinding sprintKey = new StickyKeyBinding("key.sprint", 341, KeyBinding.Category.MOVEMENT, this.sprintToggled::getValue, true);
     /**
      * A key binding for opening {@linkplain net.minecraft.client.gui.screen.ingame.InventoryScreen the inventory screen}.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_E the E key} by default.
@@ -587,12 +588,14 @@ public class GameOptions {
      * A key binding for using an item, such as placing a block.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_RIGHT the right mouse button} by default.
      */
-    public final KeyBinding useKey = new StickyKeyBinding("key.use", InputUtil.Type.MOUSE, 1, KeyBinding.Category.GAMEPLAY, this.useToggled::getValue);
+    public final KeyBinding useKey = new StickyKeyBinding("key.use", InputUtil.Type.MOUSE, 1, KeyBinding.Category.GAMEPLAY, this.useToggled::getValue, false);
     /**
      * A key binding for attacking an entity or breaking a block.
      * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_MOUSE_BUTTON_LEFT the left mouse button} by default.
      */
-    public final KeyBinding attackKey = new StickyKeyBinding("key.attack", InputUtil.Type.MOUSE, 0, KeyBinding.Category.GAMEPLAY, this.attackToggled::getValue);
+    public final KeyBinding attackKey = new StickyKeyBinding(
+        "key.attack", InputUtil.Type.MOUSE, 0, KeyBinding.Category.GAMEPLAY, this.attackToggled::getValue, true
+    );
     /**
      * A key binding for holding an item corresponding to the {@linkplain net.minecraft.entity.Entity#getPickBlockStack() entity}
      * or {@linkplain net.minecraft.block.Block#getPickStack(net.minecraft.world.WorldView,
@@ -1184,12 +1187,14 @@ public class GameOptions {
 
     private SimpleOption<Double> createSoundVolumeOption(String key, SoundCategory category) {
         return new SimpleOption<>(
-            key,
-            SimpleOption.emptyTooltip(),
-            GameOptions::getPercentValueOrOffText,
-            SimpleOption.DoubleSliderCallbacks.INSTANCE,
-            1.0,
-            value -> MinecraftClient.getInstance().getSoundManager().updateSoundVolume(category)
+            key, SimpleOption.emptyTooltip(), GameOptions::getPercentValueOrOffText, SimpleOption.DoubleSliderCallbacks.INSTANCE, 1.0, value -> {
+                MinecraftClient minecraftClient = MinecraftClient.getInstance();
+                SoundManager soundManager = minecraftClient.getSoundManager();
+                soundManager.updateSoundVolume(category);
+                if (minecraftClient.world == null) {
+                    SoundPreviewer.preview(soundManager, category, value.floatValue());
+                }
+            }
         );
     }
 
@@ -1334,7 +1339,7 @@ public class GameOptions {
             "options.simulationDistance",
             SimpleOption.emptyTooltip(),
             (optionText, value) -> getGenericValueText(optionText, Text.translatable("options.chunks", value)),
-            new SimpleOption.ValidatingIntSliderCallbacks(5, bl ? 32 : 16, false),
+            new SimpleOption.ValidatingIntSliderCallbacks(SharedConstants.ALLOW_LOW_SIM_DISTANCE ? 2 : 5, bl ? 32 : 16, false),
             12,
             value -> {}
         );

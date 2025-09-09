@@ -63,7 +63,7 @@ public class EntityPositionSource implements PositionSource {
             .ifPresent(entity -> this.source = Either.left(entity));
     }
 
-    private UUID getUuid() {
+    public UUID getUuid() {
         return this.source.map(Entity::getUuid, entityId -> entityId.map(Function.identity(), entityIdx -> {
             throw new RuntimeException("Unable to get entityId from uuid");
         }));

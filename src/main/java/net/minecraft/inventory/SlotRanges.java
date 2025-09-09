@@ -44,8 +44,8 @@ public class SlotRanges {
         createAndAdd(list, "player.cursor", 499);
         createAndAdd(list, "player.crafting.", 500, 4);
     });
-    public static final Codec<SlotRange> CODEC = StringIdentifiable.createBasicCodec(() -> SLOT_RANGES.toArray(new SlotRange[0]));
-    private static final Function<String, SlotRange> FROM_NAME = StringIdentifiable.createMapper(SLOT_RANGES.toArray(new SlotRange[0]), name -> name);
+    public static final Codec<SlotRange> CODEC = StringIdentifiable.createBasicCodec(() -> SLOT_RANGES.toArray(SlotRange[]::new));
+    private static final Function<String, SlotRange> FROM_NAME = StringIdentifiable.createMapper(SLOT_RANGES.toArray(SlotRange[]::new));
 
     private static SlotRange create(String name, int slotId) {
         return SlotRange.create(name, IntLists.singleton(slotId));

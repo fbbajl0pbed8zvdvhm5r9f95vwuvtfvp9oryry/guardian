@@ -34,7 +34,7 @@ public class PortalParticle extends BillboardParticle {
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return BillboardParticle.RenderType.OPAQUE;
+        return BillboardParticle.RenderType.field_62640;
     }
 
     @Override

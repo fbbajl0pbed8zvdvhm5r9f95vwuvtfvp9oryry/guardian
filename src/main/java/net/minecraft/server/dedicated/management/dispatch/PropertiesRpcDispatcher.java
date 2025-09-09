@@ -1,6 +1,6 @@
 package net.minecraft.server.dedicated.management.dispatch;
 
-import net.minecraft.server.dedicated.management.ManagementConnectionId;
+import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 

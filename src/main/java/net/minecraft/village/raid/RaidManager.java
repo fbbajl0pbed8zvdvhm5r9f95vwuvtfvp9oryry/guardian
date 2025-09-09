@@ -15,10 +15,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.PointOfInterestTypeTags;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.PersistentState;
@@ -102,8 +103,6 @@ public class RaidManager extends PersistentState {
         if (this.currentTime % 200 == 0) {
             this.markDirty();
         }
-
-        DebugInfoSender.sendRaids(world, this.raids.values());
     }
 
     public static boolean isValidRaiderFor(RaiderEntity raider) {
@@ -186,6 +185,11 @@ public class RaidManager extends PersistentState {
         }
 
         return raid;
+    }
+
+    @Debug
+    public List<BlockPos> getRaidCenters(ChunkPos chunkPos) {
+        return this.raids.values().stream().map(Raid::getCenter).filter(chunkPos::contains).toList();
     }
 
     record RaidWithId(int id, Raid raid) {

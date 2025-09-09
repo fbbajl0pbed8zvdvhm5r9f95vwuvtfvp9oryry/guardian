@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -34,6 +35,7 @@ import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.texture.NativeImage;
@@ -60,7 +62,10 @@ public class PackScreen extends Screen {
     private static final Text AVAILABLE_TITLE = Text.translatable("pack.available.title");
     private static final Text SELECTED_TITLE = Text.translatable("pack.selected.title");
     private static final Text OPEN_FOLDER = Text.translatable("pack.openFolder");
+    private static final Text field_62929 = Text.translatable("gui.packSelection.search").fillStyle(TextFieldWidget.SEARCH_STYLE);
     private static final int field_32395 = 200;
+    private static final int field_62930 = 4;
+    private static final int field_62931 = 15;
     private static final Text DROP_INFO = Text.translatable("pack.dropInfo").formatted(Formatting.GRAY);
     private static final Text FOLDER_INFO = Text.translatable("pack.folderInfo");
     private static final int field_32396 = 20;
@@ -70,9 +75,14 @@ public class PackScreen extends Screen {
     @Nullable
     private PackScreen.DirectoryWatcher directoryWatcher;
     private long refreshTimeout;
+    @Nullable
     private PackListWidget availablePackList;
+    @Nullable
     private PackListWidget selectedPackList;
+    @Nullable
+    private TextFieldWidget field_62928;
     private final Path file;
+    @Nullable
     private ButtonWidget doneButton;
     private final Map<String, Identifier> iconTextures = Maps.newHashMap();
 
@@ -101,10 +111,14 @@ public class PackScreen extends Screen {
 
     @Override
     protected void init() {
-        DirectionalLayoutWidget directionalLayoutWidget = this.layout.addHeader(DirectionalLayoutWidget.vertical().spacing(5));
+        this.layout.setHeaderHeight(4 + 9 + 4 + 9 + 4 + 15 + 4);
+        DirectionalLayoutWidget directionalLayoutWidget = this.layout.addHeader(DirectionalLayoutWidget.vertical().spacing(4));
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(new TextWidget(this.getTitle(), this.textRenderer));
         directionalLayoutWidget.add(new TextWidget(DROP_INFO, this.textRenderer));
+        this.field_62928 = directionalLayoutWidget.add(new TextFieldWidget(this.textRenderer, 0, 0, 200, 15, Text.empty()));
+        this.field_62928.setPlaceholder(field_62929);
+        this.field_62928.setChangedListener(this::method_74709);
         this.availablePackList = this.addDrawableChild(new PackListWidget(this.client, this, 200, this.height - 66, AVAILABLE_TITLE));
         this.selectedPackList = this.addDrawableChild(new PackListWidget(this.client, this, 200, this.height - 66, SELECTED_TITLE));
         DirectionalLayoutWidget directionalLayoutWidget2 = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
@@ -116,14 +130,38 @@ public class PackScreen extends Screen {
             ClickableWidget var10000 = this.addDrawableChild(element);
         });
         this.refreshWidgetPositions();
+        this.setInitialFocus(this.field_62928);
         this.refresh();
+    }
+
+    private void method_74709(String string) {
+        this.method_74711(string, this.organizer.getEnabledPacks(), this.selectedPackList);
+        this.method_74711(string, this.organizer.getDisabledPacks(), this.availablePackList);
+    }
+
+    private void method_74711(String string, Stream<ResourcePackOrganizer.Pack> stream, @Nullable PackListWidget packListWidget) {
+        if (packListWidget != null) {
+            String string2 = string.toLowerCase(Locale.ROOT);
+            Stream<ResourcePackOrganizer.Pack> stream2 = stream.filter(
+                pack -> string.isBlank()
+                    || pack.getName().toLowerCase(Locale.ROOT).contains(string2)
+                    || pack.getDisplayName().getString().toLowerCase(Locale.ROOT).contains(string2)
+                    || pack.getDescription().getString().toLowerCase(Locale.ROOT).contains(string2)
+            );
+            packListWidget.method_73445(stream2, null);
+        }
     }
 
     @Override
     protected void refreshWidgetPositions() {
         this.layout.refreshPositions();
-        this.availablePackList.position(200, this.layout.getContentHeight(), this.width / 2 - 15 - 200, this.layout.getHeaderHeight());
-        this.selectedPackList.position(200, this.layout.getContentHeight(), this.width / 2 + 15, this.layout.getHeaderHeight());
+        if (this.availablePackList != null) {
+            this.availablePackList.position(200, this.layout.getContentHeight(), this.width / 2 - 15 - 200, this.layout.getHeaderHeight());
+        }
+
+        if (this.selectedPackList != null) {
+            this.selectedPackList.position(200, this.layout.getContentHeight(), this.width / 2 + 15, this.layout.getHeaderHeight());
+        }
     }
 
     @Override
@@ -145,14 +183,31 @@ public class PackScreen extends Screen {
     }
 
     private void updatePackLists(@Nullable ResourcePackOrganizer.AbstractPack abstractPack) {
-        this.selectedPackList.method_73445(this.organizer.getEnabledPacks(), abstractPack);
-        this.availablePackList.method_73445(this.organizer.getDisabledPacks(), abstractPack);
-        this.doneButton.active = !this.selectedPackList.children().isEmpty();
+        if (this.selectedPackList != null) {
+            this.selectedPackList.method_73445(this.organizer.getEnabledPacks(), abstractPack);
+        }
+
+        if (this.availablePackList != null) {
+            this.availablePackList.method_73445(this.organizer.getDisabledPacks(), abstractPack);
+        }
+
+        if (this.field_62928 != null) {
+            this.method_74709(this.field_62928.getText());
+        }
+
+        if (this.doneButton != null) {
+            this.doneButton.active = !this.selectedPackList.children().isEmpty();
+        }
     }
 
     public void clearSelection() {
-        this.selectedPackList.setSelected(null);
-        this.availablePackList.setSelected(null);
+        if (this.selectedPackList != null) {
+            this.selectedPackList.setSelected(null);
+        }
+
+        if (this.availablePackList != null) {
+            this.availablePackList.setSelected(null);
+        }
     }
 
     private void refresh() {

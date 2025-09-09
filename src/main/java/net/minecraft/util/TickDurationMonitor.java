@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.util.function.LongSupplier;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.util.profiler.DummyProfiler;
 import net.minecraft.util.profiler.ProfileResult;
 import net.minecraft.util.profiler.Profiler;
@@ -45,7 +46,7 @@ public class TickDurationMonitor {
 
     @Nullable
     public static TickDurationMonitor create(String name) {
-        return null;
+        return SharedConstants.MONITOR_TICK_TIMES ? new TickDurationMonitor(Util.nanoTimeSupplier, name, SharedConstants.field_22251) : null;
     }
 
     public static Profiler tickProfiler(Profiler profiler, @Nullable TickDurationMonitor monitor) {

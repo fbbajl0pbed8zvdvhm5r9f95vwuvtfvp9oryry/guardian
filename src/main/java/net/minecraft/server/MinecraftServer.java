@@ -91,6 +91,7 @@ import net.minecraft.scoreboard.ServerScoreboard;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.debug.SubscriberTracker;
 import net.minecraft.server.dedicated.management.listener.CompositeManagementListener;
 import net.minecraft.server.filter.TextStream;
 import net.minecraft.server.function.CommandFunctionManager;
@@ -142,8 +143,8 @@ import net.minecraft.util.profiler.Recorder;
 import net.minecraft.util.profiler.ServerSamplerSource;
 import net.minecraft.util.profiler.ServerTickType;
 import net.minecraft.util.profiler.log.DebugSampleLog;
-import net.minecraft.util.profiler.log.DebugSampleType;
 import net.minecraft.util.profiling.jfr.FlightProfiler;
+import net.minecraft.util.profiling.jfr.InstanceType;
 import net.minecraft.util.thread.ReentrantThreadExecutor;
 import net.minecraft.village.ZombieSiegeManager;
 import net.minecraft.world.Difficulty;
@@ -275,7 +276,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private final BossBarManager bossBarManager = new BossBarManager();
     private final CommandFunctionManager commandFunctionManager;
     private boolean enforceWhitelist;
-    private boolean field_62495;
+    private boolean useAllowlist;
     private float averageTickTime;
     private final Executor workerExecutor;
     @Nullable
@@ -283,6 +284,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private MinecraftServer.ResourceManagerHolder resourceManagerHolder;
     private final StructureTemplateManager structureTemplateManager;
     private final ServerTickManager tickManager;
+    private final SubscriberTracker subscriberTracker = new SubscriberTracker(this);
     protected final SaveProperties saveProperties;
     private final BrewingRecipeRegistry brewingRecipeRegistry;
     private FuelRegistry fuelRegistry;
@@ -396,10 +398,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     protected void loadWorld() {
-        if (!FlightProfiler.INSTANCE.isProfiling()) {
-        }
-
-        boolean bl = false;
+        boolean bl = !FlightProfiler.INSTANCE.isProfiling()
+            && SharedConstants.JFR_PROFILING_ENABLE_LEVEL_LOADING
+            && FlightProfiler.INSTANCE.start(InstanceType.get(this));
         Finishable finishable = FlightProfiler.INSTANCE.startWorldLoadProfiling();
         this.saveProperties.addServerBrand(this.getServerModName(), this.getModStatus().isModded());
         this.createWorlds();
@@ -528,7 +529,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private static void setupSpawn(
         ServerWorld world, ServerWorldProperties worldProperties, boolean bonusChest, boolean debugWorld, ChunkLoadProgress loadProgress
     ) {
-        if (debugWorld) {
+        if (SharedConstants.ONLY_GENERATE_HALF_THE_WORLD && SharedConstants.WORLD_RECREATE) {
+            worldProperties.setSpawnPos(new BlockPos(0, 64, -100), 0.0F);
+        } else if (debugWorld) {
             worldProperties.setSpawnPos(BlockPos.ORIGIN.up(80), 0.0F);
         } else {
             ServerChunkManager serverChunkManager = world.getChunkManager();
@@ -649,7 +652,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                 LOGGER.info("Saving chunks for level '{}'/{}", serverWorld, serverWorld.getRegistryKey().getValue());
             }
 
-            serverWorld.save(null, flush, serverWorld.savingDisabled && !force);
+            serverWorld.save(null, flush, SharedConstants.DONT_SAVE_WORLD || serverWorld.savingDisabled && !force);
             bl = true;
         }
 
@@ -1175,7 +1178,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.tickNetworkIo();
         profiler.swap("players");
         this.playerManager.updatePlayerLatency();
+        profiler.swap("debugSubscribers");
+        this.subscriberTracker.tick();
         if (this.tickManager.shouldTick()) {
+            profiler.swap("gameTests");
             TestManager.INSTANCE.tick();
         }
 
@@ -1379,7 +1385,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return initialDistance;
     }
 
-    private void updateMobSpawnOptions() {
+    public void updateMobSpawnOptions() {
         for (ServerWorld serverWorld : this.getWorlds()) {
             serverWorld.setMobSpawnOptions(this.shouldSpawnMonsters());
         }
@@ -1477,7 +1483,11 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
      * Specifies whether command blocks can execute commands on the server.
      */
     public boolean areCommandBlocksEnabled() {
-        return this.getGameRules().getBoolean(GameRules.ENABLE_COMMAND_BLOCKS);
+        return this.getGameRules().getBoolean(GameRules.COMMAND_BLOCKS_ENABLED);
+    }
+
+    public boolean areSpawnerBlocksEnabled() {
+        return this.getGameRules().getBoolean(GameRules.SPAWNER_BLOCKS_ENABLED);
     }
 
     @Override
@@ -1901,11 +1911,11 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     public boolean getUseAllowlist() {
-        return this.field_62495;
+        return this.useAllowlist;
     }
 
-    public void setUseAllowlist(boolean bl) {
-        this.field_62495 = bl;
+    public void setUseAllowlist(boolean useAllowlist) {
+        this.useAllowlist = useAllowlist;
     }
 
     public float getAverageTickTime() {
@@ -2183,9 +2193,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         return true;
     }
 
-    public void subscribeToDebugSample(ServerPlayerEntity player, DebugSampleType type) {
-    }
-
     public void handleCustomClickAction(Identifier id, Optional<NbtElement> payload) {
         LOGGER.debug("Received custom click action {} with payload {}", id, payload.orElse(null));
     }
@@ -2288,6 +2295,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     public PacketApplyBatcher getPacketApplyBatcher() {
         return this.packetApplyBatcher;
+    }
+
+    public SubscriberTracker getSubscriberTracker() {
+        return this.subscriberTracker;
     }
 
     static class DebugStart {

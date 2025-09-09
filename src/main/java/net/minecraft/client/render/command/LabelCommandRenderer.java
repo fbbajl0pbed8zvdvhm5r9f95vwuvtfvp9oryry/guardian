@@ -3,15 +3,17 @@ package net.minecraft.client.render.command;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11689$class_12050;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.VertexConsumerProvider;
 
 @Environment(EnvType.CLIENT)
 public class LabelCommandRenderer {
     public void render(BatchingRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers, TextRenderer renderer) {
-        queue.getSeeThroughLabelCommands().sort(Comparator.comparing(OrderedRenderCommandQueueImpl.LabelCommand::distanceToCameraSq).reversed());
+        class_11689$class_12050 lvt4 = queue.method_74770();
+        lvt4.field_62987.sort(Comparator.comparing(OrderedRenderCommandQueueImpl.LabelCommand::distanceToCameraSq).reversed());
 
-        for (OrderedRenderCommandQueueImpl.LabelCommand labelCommand : queue.getSeeThroughLabelCommands()) {
+        for (OrderedRenderCommandQueueImpl.LabelCommand labelCommand : lvt4.field_62987) {
             renderer.draw(
                 labelCommand.text(),
                 labelCommand.x(),
@@ -26,7 +28,7 @@ public class LabelCommandRenderer {
             );
         }
 
-        for (OrderedRenderCommandQueueImpl.LabelCommand labelCommand2 : queue.getLabelCommands()) {
+        for (OrderedRenderCommandQueueImpl.LabelCommand labelCommand2 : lvt4.field_62988) {
             renderer.draw(
                 labelCommand2.text(),
                 labelCommand2.x(),

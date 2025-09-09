@@ -48,27 +48,30 @@ public interface StringIdentifiable {
         Supplier<E[]> enumValues, Function<String, String> valueNameTransformer
     ) {
         E[] enums = (E[])enumValues.get();
-        Function<String, E> function = createMapper(enums, valueNameTransformer);
+        Function<String, E> function = createMapper(enums, enum_ -> valueNameTransformer.apply(enum_.asString()));
         return new StringIdentifiable.EnumCodec<>(enums, function);
     }
 
     static <T extends StringIdentifiable> Codec<T> createBasicCodec(Supplier<T[]> values) {
         T[] stringIdentifiables = (T[])values.get();
-        Function<String, T> function = createMapper(stringIdentifiables, valueName -> valueName);
+        Function<String, T> function = createMapper(stringIdentifiables);
         ToIntFunction<T> toIntFunction = Util.lastIndexGetter(Arrays.asList(stringIdentifiables));
         return new StringIdentifiable.BasicCodec<>(stringIdentifiables, function, toIntFunction);
     }
 
-    static <T extends StringIdentifiable> Function<String, T> createMapper(T[] values, Function<String, String> valueNameTransformer) {
+    static <T extends StringIdentifiable> Function<String, T> createMapper(T[] values) {
+        return createMapper(values, StringIdentifiable::asString);
+    }
+
+    static <T> Function<String, T> createMapper(T[] values, Function<T, String> valueNameTransformer) {
         if (values.length > 16) {
-            Map<String, T> map = Arrays.<StringIdentifiable>stream(values)
-                .collect(Collectors.toMap(value -> valueNameTransformer.apply(value.asString()), value -> (T)value));
+            Map<String, T> map = Arrays.<T>stream(values).collect(Collectors.toMap(valueNameTransformer, object -> (T)object));
             return name -> name == null ? null : map.get(name);
         } else {
             return name -> {
-                for (T stringIdentifiable : values) {
-                    if (valueNameTransformer.apply(stringIdentifiable.asString()).equals(name)) {
-                        return stringIdentifiable;
+                for (T object : values) {
+                    if (valueNameTransformer.apply(object).equals(name)) {
+                        return object;
                     }
                 }
 

@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.DirectoryStream;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.NotDirectoryException;
@@ -43,7 +44,20 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
     }
 
     public static boolean isValidPath(Path path) {
-        return true;
+        if (!SharedConstants.VALIDATE_RESOURCE_PATH_CASE) {
+            return true;
+        }
+
+        if (path.getFileSystem() != FileSystems.getDefault()) {
+            return true;
+        }
+
+        try {
+            return path.toRealPath().endsWith(path);
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to resolve real path for {}", path, iOException);
+            return false;
+        }
     }
 
     @Nullable

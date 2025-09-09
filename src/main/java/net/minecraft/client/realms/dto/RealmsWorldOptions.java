@@ -14,14 +14,8 @@ import net.minecraft.world.level.LevelInfo;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldOptions extends ValueObject implements RealmsSerializable {
-    @SerializedName("pvp")
-    public boolean pvp = true;
-    @SerializedName("spawnMonsters")
-    public boolean spawnMonsters = true;
     @SerializedName("spawnProtection")
     public int spawnProtection = 0;
-    @SerializedName("commandBlocks")
-    public boolean commandBlocks = false;
     @SerializedName("forceGameMode")
     public boolean forceGameMode = false;
     @SerializedName("difficulty")
@@ -44,27 +38,13 @@ public class RealmsWorldOptions extends ValueObject implements RealmsSerializabl
     private RealmsWorldOptions() {
     }
 
-    public RealmsWorldOptions(
-        boolean pvp,
-        boolean spawnAnimals,
-        int spawnProtection,
-        boolean commandBlocks,
-        int difficulty,
-        int gameMode,
-        boolean hardcore,
-        String slotName,
-        String version,
-        RealmsServer.Compatibility compatibility
-    ) {
-        this.pvp = pvp;
-        this.spawnMonsters = spawnAnimals;
-        this.spawnProtection = spawnProtection;
-        this.commandBlocks = commandBlocks;
-        this.difficulty = difficulty;
-        this.gameMode = gameMode;
-        this.forceGameMode = hardcore;
-        this.slotName = slotName;
-        this.version = version;
+    public RealmsWorldOptions(int i, int j, int spawnProtection, boolean bl, String string, String string2, RealmsServer.Compatibility compatibility) {
+        this.spawnProtection = i;
+        this.difficulty = j;
+        this.gameMode = spawnProtection;
+        this.forceGameMode = bl;
+        this.slotName = string;
+        this.version = string2;
         this.compatibility = compatibility;
     }
 
@@ -72,18 +52,17 @@ public class RealmsWorldOptions extends ValueObject implements RealmsSerializabl
         return new RealmsWorldOptions();
     }
 
-    public static RealmsWorldOptions create(GameMode gameMode, boolean commandBlocks, Difficulty difficulty, boolean hardcore, String version, String slotName) {
+    public static RealmsWorldOptions create(GameMode gameMode, Difficulty difficulty, boolean bl, String string, String string2) {
         RealmsWorldOptions realmsWorldOptions = getDefaults();
-        realmsWorldOptions.commandBlocks = commandBlocks;
         realmsWorldOptions.difficulty = difficulty.getId();
         realmsWorldOptions.gameMode = gameMode.getIndex();
-        realmsWorldOptions.slotName = slotName;
-        realmsWorldOptions.version = version;
+        realmsWorldOptions.slotName = string2;
+        realmsWorldOptions.version = string;
         return realmsWorldOptions;
     }
 
-    public static RealmsWorldOptions create(LevelInfo levelInfo, boolean commandBlocks, String version) {
-        return create(levelInfo.getGameMode(), commandBlocks, levelInfo.getDifficulty(), levelInfo.isHardcore(), version, levelInfo.getLevelName());
+    public static RealmsWorldOptions create(LevelInfo levelInfo, String string) {
+        return create(levelInfo.getGameMode(), levelInfo.getDifficulty(), levelInfo.isHardcore(), string, levelInfo.getLevelName());
     }
 
     public static RealmsWorldOptions getEmptyDefaults() {
@@ -133,18 +112,7 @@ public class RealmsWorldOptions extends ValueObject implements RealmsSerializabl
     }
 
     public RealmsWorldOptions clone() {
-        return new RealmsWorldOptions(
-            this.pvp,
-            this.spawnMonsters,
-            this.spawnProtection,
-            this.commandBlocks,
-            this.difficulty,
-            this.gameMode,
-            this.forceGameMode,
-            this.slotName,
-            this.version,
-            this.compatibility
-        );
+        return new RealmsWorldOptions(this.spawnProtection, this.difficulty, this.gameMode, this.forceGameMode, this.slotName, this.version, this.compatibility);
     }
 }
 

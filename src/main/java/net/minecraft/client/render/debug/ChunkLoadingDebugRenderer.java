@@ -23,6 +23,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.debug.DebugDataStore;
 
 @Environment(EnvType.CLIENT)
 public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
@@ -37,7 +38,7 @@ public class ChunkLoadingDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
         double d = Util.getMeasuringTimeNano();
         if (d - this.lastUpdateTime > 3.0E9) {
             this.lastUpdateTime = d;

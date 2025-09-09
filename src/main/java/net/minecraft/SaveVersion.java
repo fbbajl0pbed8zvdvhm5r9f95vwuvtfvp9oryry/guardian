@@ -18,7 +18,7 @@ public record SaveVersion(int id, String series) {
      * {@return whether this save version can be loaded by the {@code other} version}
      */
     public boolean isAvailableTo(SaveVersion other) {
-        return this.series().equals(other.series());
+        return SharedConstants.OPEN_INCOMPATIBLE_WORLDS ? true : this.series().equals(other.series());
     }
 }
 

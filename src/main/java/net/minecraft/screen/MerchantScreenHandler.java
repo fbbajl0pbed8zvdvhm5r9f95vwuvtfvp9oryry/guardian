@@ -44,7 +44,7 @@ public class MerchantScreenHandler extends ScreenHandler {
         this.merchantInventory = new MerchantInventory(merchant);
         this.addSlot(new Slot(this.merchantInventory, 0, 136, 37));
         this.addSlot(new Slot(this.merchantInventory, 1, 162, 37));
-        this.addSlot(new TradeOutputSlot(playerInventory.player, merchant, this.merchantInventory, 2, 220, 38));
+        this.addSlot(new TradeOutputSlot(playerInventory.player, merchant, this.merchantInventory, 2, 220, 37));
         this.addPlayerSlots(playerInventory, 108, 84);
     }
 

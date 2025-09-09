@@ -37,7 +37,7 @@ import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
+import net.minecraft.network.packet.c2s.play.DebugSubscriptionRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
 import net.minecraft.network.packet.c2s.play.MessageAcknowledgmentC2SPacket;
@@ -94,6 +94,7 @@ import net.minecraft.network.packet.s2c.play.BlockBreakingProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.BlockValueDebugS2CPacket;
 import net.minecraft.network.packet.s2c.play.BossBarS2CPacket;
 import net.minecraft.network.packet.s2c.play.BundleDelimiterS2CPacket;
 import net.minecraft.network.packet.s2c.play.BundleS2CPacket;
@@ -105,6 +106,7 @@ import net.minecraft.network.packet.s2c.play.ChunkDeltaUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkLoadDistanceS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkRenderDistanceCenterS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkSentS2CPacket;
+import net.minecraft.network.packet.s2c.play.ChunkValueDebugS2CPacket;
 import net.minecraft.network.packet.s2c.play.ClearTitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
@@ -133,12 +135,15 @@ import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTrackerUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityValueDebugS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.EventDebugS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameTestHighlightPosS2CPacket;
 import net.minecraft.network.packet.s2c.play.HealthUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryS2CPacket;
 import net.minecraft.network.packet.s2c.play.ItemPickupAnimationS2CPacket;
@@ -253,7 +258,7 @@ public class PlayStateFactories {
             .add(PlayPackets.CONTAINER_SLOT_STATE_CHANGED, SlotChangedStateC2SPacket.CODEC)
             .add(CookiePackets.COOKIE_RESPONSE, CookieResponseC2SPacket.CODEC)
             .add(CommonPackets.CUSTOM_PAYLOAD_C2S, CustomPayloadC2SPacket.CODEC)
-            .add(PlayPackets.DEBUG_SAMPLE_SUBSCRIPTION, DebugSampleSubscriptionC2SPacket.CODEC)
+            .add(PlayPackets.DEBUG_SUBSCRIPTION_REQUEST, DebugSubscriptionRequestC2SPacket.CODEC)
             .add(PlayPackets.EDIT_BOOK, BookUpdateC2SPacket.CODEC)
             .add(PlayPackets.ENTITY_TAG_QUERY, QueryEntityNbtC2SPacket.CODEC)
             .add(PlayPackets.INTERACT, PlayerInteractEntityC2SPacket.CODEC)
@@ -326,6 +331,10 @@ public class PlayStateFactories {
             .add(PlayPackets.CUSTOM_CHAT_COMPLETIONS, ChatSuggestionsS2CPacket.CODEC)
             .add(CommonPackets.CUSTOM_PAYLOAD_S2C, CustomPayloadS2CPacket.PLAY_CODEC)
             .add(PlayPackets.DAMAGE_EVENT, EntityDamageS2CPacket.CODEC)
+            .add(PlayPackets.BLOCK_VALUE_DEBUG, BlockValueDebugS2CPacket.PACKET_CODEC)
+            .add(PlayPackets.CHUNK_VALUE_DEBUG, ChunkValueDebugS2CPacket.PACKET_CODEC)
+            .add(PlayPackets.ENTITY_VALUE_DEBUG, EntityValueDebugS2CPacket.PACKET_CODEC)
+            .add(PlayPackets.EVENT_DEBUG, EventDebugS2CPacket.PACKET_CODEC)
             .add(PlayPackets.DEBUG_SAMPLE, DebugSampleS2CPacket.CODEC)
             .add(PlayPackets.DELETE_CHAT, RemoveMessageS2CPacket.CODEC)
             .add(CommonPackets.DISCONNECT, DisconnectS2CPacket.CODEC)
@@ -335,6 +344,7 @@ public class PlayStateFactories {
             .add(PlayPackets.EXPLODE, ExplosionS2CPacket.CODEC)
             .add(PlayPackets.FORGET_LEVEL_CHUNK, UnloadChunkS2CPacket.CODEC)
             .add(PlayPackets.GAME_EVENT, GameStateChangeS2CPacket.CODEC)
+            .add(PlayPackets.GAME_TEST_HIGHLIGHT_POS, GameTestHighlightPosS2CPacket.PACKET_CODEC)
             .add(PlayPackets.HORSE_SCREEN_OPEN, OpenHorseScreenS2CPacket.CODEC)
             .add(PlayPackets.HURT_ANIMATION, DamageTiltS2CPacket.CODEC)
             .add(PlayPackets.INITIALIZE_BORDER, WorldBorderInitializeS2CPacket.CODEC)

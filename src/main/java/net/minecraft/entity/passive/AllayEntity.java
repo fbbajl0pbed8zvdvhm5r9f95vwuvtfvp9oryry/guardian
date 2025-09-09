@@ -45,7 +45,6 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.GameEventTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -379,12 +378,6 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     @Override
     protected void loot(ServerWorld world, ItemEntity itemEntity) {
         InventoryOwner.pickUpItem(world, this, this, itemEntity);
-    }
-
-    @Override
-    protected void sendAiDebugData() {
-        super.sendAiDebugData();
-        DebugInfoSender.sendBrainDebugData(this);
     }
 
     @Override

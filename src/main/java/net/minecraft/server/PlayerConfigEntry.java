@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 import net.minecraft.util.Uuids;
 
 public record PlayerConfigEntry(UUID id, String name) {
-    public static final Codec<PlayerConfigEntry> field_62419 = RecordCodecBuilder.create(
+    public static final Codec<PlayerConfigEntry> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Uuids.STRING_CODEC.fieldOf("id").forGetter(PlayerConfigEntry::id), Codec.STRING.fieldOf("name").forGetter(PlayerConfigEntry::name)
             )

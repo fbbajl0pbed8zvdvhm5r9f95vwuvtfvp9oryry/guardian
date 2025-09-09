@@ -16,6 +16,7 @@ import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -156,6 +157,10 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private static final Set<Item> BLOCK_MARKER_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
     public void handlePlayerActionResponse(int sequence) {
+        if (SharedConstants.BLOCK_BREAK) {
+            LOGGER.debug("ACK {}", sequence);
+        }
+
         this.pendingUpdateManager.processPendingUpdates(sequence, this);
     }
 

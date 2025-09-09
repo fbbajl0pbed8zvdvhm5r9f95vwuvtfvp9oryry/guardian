@@ -9,14 +9,16 @@ import net.minecraft.client.util.InputUtil;
 public class StickyKeyBinding extends KeyBinding {
     private final BooleanSupplier toggleGetter;
     private boolean resetOnScreenClose;
+    private final boolean field_62926;
 
-    public StickyKeyBinding(String id, int code, KeyBinding.Category category, BooleanSupplier toggleGetter) {
-        this(id, InputUtil.Type.KEYSYM, code, category, toggleGetter);
+    public StickyKeyBinding(String id, int code, KeyBinding.Category category, BooleanSupplier toggleGetter, boolean bl) {
+        this(id, InputUtil.Type.KEYSYM, code, category, toggleGetter, bl);
     }
 
-    public StickyKeyBinding(String id, InputUtil.Type type, int code, KeyBinding.Category category, BooleanSupplier toggleGetter) {
+    public StickyKeyBinding(String id, InputUtil.Type type, int code, KeyBinding.Category category, BooleanSupplier toggleGetter, boolean bl) {
         super(id, type, code, category);
         this.toggleGetter = toggleGetter;
+        this.field_62926 = bl;
     }
 
     @Override
@@ -45,7 +47,7 @@ public class StickyKeyBinding extends KeyBinding {
     }
 
     public boolean shouldRestoreOnScreenClose() {
-        boolean bl = this.toggleGetter.getAsBoolean() && this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.resetOnScreenClose;
+        boolean bl = this.field_62926 && this.toggleGetter.getAsBoolean() && this.boundKey.getCategory() == InputUtil.Type.KEYSYM && this.resetOnScreenClose;
         this.resetOnScreenClose = false;
         return bl;
     }

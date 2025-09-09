@@ -18,6 +18,7 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
+import net.minecraft.network.encryption.BearerToken;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -47,11 +48,14 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
     static final Logger LOGGER = LogUtils.getLogger();
     private static final Pattern SHA1_PATTERN = Pattern.compile("^[a-fA-F0-9]{40}$");
     private static final Splitter COMMA_SPLITTER = Splitter.on(',').trimResults();
+    public static final String MANAGEMENT_SERVER_TLS_ENABLED = "management-server-tls-enabled";
+    public static final String MANAGEMENT_SERVER_TLS_KEYSTORE = "management-server-tls-keystore";
+    public static final String MANAGEMENT_SERVER_TLS_KEYSTORE_PASSWORD = "management-server-tls-keystore-password";
     public final boolean onlineMode = this.parseBoolean("online-mode", true);
     public final boolean preventProxyConnections = this.parseBoolean("prevent-proxy-connections", false);
     public final String serverIp = this.getString("server-ip", "");
     public final AbstractPropertiesHandler<ServerPropertiesHandler>.PropertyAccessor<Boolean> allowFlight = this.booleanAccessor("allow-flight", false);
-    public final AbstractPropertiesHandler<ServerPropertiesHandler>.PropertyAccessor<String> motd = this.method_73604("motd", "A Minecraft Server");
+    public final AbstractPropertiesHandler<ServerPropertiesHandler>.PropertyAccessor<String> motd = this.stringAccessor("motd", "A Minecraft Server");
     public final boolean enableCodeOfConduct = this.parseBoolean("enable-code-of-conduct", false);
     public final String bugReportLink = this.getString("bug-report-link", "");
     public final AbstractPropertiesHandler<ServerPropertiesHandler>.PropertyAccessor<Boolean> forceGameMode = this.booleanAccessor("force-gamemode", false);
@@ -68,7 +72,11 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
     public final int serverPort = this.getInt("server-port", 25565);
     public final boolean managementServerEnabled = this.parseBoolean("management-server-enabled", false);
     public final String managementServerHost = this.getString("management-server-host", "localhost");
-    public final int managementServerPort = this.getInt("management-server-port", 25585);
+    public final int managementServerPort = this.getInt("management-server-port", 0);
+    public final String managementServerSecret = this.getString("management-server-secret", BearerToken.generate());
+    public final boolean managementServerTlsEnabled = this.parseBoolean("management-server-tls-enabled", true);
+    public final String managementServerTlsKeystore = this.getString("management-server-tls-keystore", "");
+    public final String managementServerKeystorePassword = this.getString("management-server-tls-keystore-password", "");
     @Nullable
     public final Boolean announcePlayerAchievements = this.getDeprecatedBoolean("announce-player-achievements");
     public final boolean enableQuery = this.parseBoolean("enable-query", false);
@@ -99,7 +107,7 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
         "hide-online-players", false
     );
     public final AbstractPropertiesHandler<ServerPropertiesHandler>.PropertyAccessor<Integer> entityBroadcastRangePercentage = this.accessor(
-        "entity-broadcast-range-percentage", stringx -> MathHelper.clamp(Integer.parseInt(stringx), 10, 1000), 100
+        "entity-broadcast-range-percentage", value -> MathHelper.clamp(Integer.parseInt(value), 10, 1000), 100
     );
     public final String textFilteringConfig = this.getString("text-filtering-config", "");
     public final int textFilteringVersion = this.getInt("text-filtering-version", 0);
@@ -160,7 +168,7 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
                 JsonElement jsonElement = StrictJsonParser.parse(prompt);
                 return TextCodecs.CODEC
                     .parse(DynamicRegistryManager.EMPTY.getOps(JsonOps.INSTANCE), jsonElement)
-                    .resultOrPartial(string2 -> LOGGER.warn("Failed to parse resource pack prompt '{}': {}", prompt, string2))
+                    .resultOrPartial(error -> LOGGER.warn("Failed to parse resource pack prompt '{}': {}", prompt, error))
                     .orElse(null);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to parse resource pack prompt '{}'", prompt, exception);

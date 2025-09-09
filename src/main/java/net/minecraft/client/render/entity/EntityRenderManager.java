@@ -239,9 +239,9 @@ public class EntityRenderManager implements SynchronousResourceReloader {
             this.textRenderer,
             this.skinCache
         );
-        this.renderers = EntityRenderers.reloadEntityRenderers(context);
-        this.playerRenderers = EntityRenderers.reloadPlayerRenderers(context);
-        this.mannequinRenderers = EntityRenderers.reloadPlayerRenderers(context);
+        this.renderers = EntityRendererFactories.reloadEntityRenderers(context);
+        this.playerRenderers = EntityRendererFactories.reloadPlayerRenderers(context);
+        this.mannequinRenderers = EntityRendererFactories.reloadPlayerRenderers(context);
     }
 }
 

@@ -56,7 +56,7 @@ public class StructurePoolBasedGenerator {
         BlockPos pos,
         boolean useExpansionHack,
         Optional<Heightmap.Type> projectStartToHeightmap,
-        JigsawStructure.class_11600 record,
+        JigsawStructure.MaxDistanceFromCenter maxDistanceFromCenter,
         StructurePoolAliasLookup aliasLookup,
         DimensionPadding dimensionPadding,
         StructureLiquidSettings liquidSettings
@@ -131,12 +131,12 @@ public class StructurePoolBasedGenerator {
                         list.add(poolStructurePiece);
                         if (size > 0) {
                             Box box = new Box(
-                                i - record.horizontal(),
-                                Math.max(m - record.vertical(), heightLimitView.getBottomY() + dimensionPadding.bottom()),
-                                j - record.horizontal(),
-                                i + record.horizontal() + 1,
-                                Math.min(m + record.vertical() + 1, heightLimitView.getTopYInclusive() + 1 - dimensionPadding.top()),
-                                j + record.horizontal() + 1
+                                i - maxDistanceFromCenter.horizontal(),
+                                Math.max(m - maxDistanceFromCenter.vertical(), heightLimitView.getBottomY() + dimensionPadding.bottom()),
+                                j - maxDistanceFromCenter.horizontal(),
+                                i + maxDistanceFromCenter.horizontal() + 1,
+                                Math.min(m + maxDistanceFromCenter.vertical() + 1, heightLimitView.getTopYInclusive() + 1 - dimensionPadding.top()),
+                                j + maxDistanceFromCenter.horizontal() + 1
                             );
                             VoxelShape voxelShape = VoxelShapes.combineAndSimplify(
                                 VoxelShapes.cuboid(box), VoxelShapes.cuboid(Box.from(blockBox)), BooleanBiFunction.ONLY_FIRST
@@ -247,7 +247,7 @@ public class StructurePoolBasedGenerator {
             pos,
             false,
             Optional.empty(),
-            new JigsawStructure.class_11600(128),
+            new JigsawStructure.MaxDistanceFromCenter(128),
             StructurePoolAliasLookup.EMPTY,
             JigsawStructure.DEFAULT_DIMENSION_PADDING,
             JigsawStructure.DEFAULT_LIQUID_SETTINGS

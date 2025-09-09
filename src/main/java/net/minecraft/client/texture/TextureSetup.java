@@ -4,6 +4,7 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 
 @Environment(EnvType.CLIENT)
@@ -28,7 +29,7 @@ public record TextureSetup(@Nullable GpuTextureView texure0, @Nullable GpuTextur
     }
 
     public int getSortKey() {
-        return this.hashCode();
+        return SharedConstants.SHUFFLE_UI_RENDERING_ORDER ? this.hashCode() * (field_60313 + 1) : this.hashCode();
     }
 
     public static void method_71298() {

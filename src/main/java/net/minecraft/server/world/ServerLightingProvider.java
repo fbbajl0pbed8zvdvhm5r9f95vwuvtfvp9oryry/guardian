@@ -9,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -173,6 +174,10 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
         this.enqueue(chunkPos.x, chunkPos.z, ServerLightingProvider.Stage.PRE_UPDATE, Util.debugRunnable(() -> {
             if (!excludeBlocks) {
                 super.propagateLight(chunkPos);
+            }
+
+            if (SharedConstants.VERBOSE_SERVER_EVENTS) {
+                LOGGER.debug("LIT {}", chunkPos);
             }
         }, () -> "lightChunk " + chunkPos + " " + excludeBlocks));
         return CompletableFuture.supplyAsync(() -> {

@@ -123,7 +123,7 @@ public class LightningRodBlock extends RodBlock implements Waterloggable {
     protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
         if (!state.isOf(oldState.getBlock())) {
             if (state.get(POWERED) && !world.getBlockTickScheduler().isQueued(pos, this)) {
-                world.setBlockState(pos, state.with(POWERED, false), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                world.scheduleBlockTick(pos, this, 8);
             }
         }
     }

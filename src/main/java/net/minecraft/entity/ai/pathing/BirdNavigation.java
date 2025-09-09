@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -58,7 +57,6 @@ public class BirdNavigation extends EntityNavigation {
                 }
             }
 
-            DebugInfoSender.sendPathfindingData(this.world, this.entity, this.currentPath, this.nodeReachProximity);
             if (!this.isIdle()) {
                 Vec3d vec3d2 = this.currentPath.getNodePosition(this.entity);
                 this.entity.getMoveControl().moveTo(vec3d2.x, vec3d2.y, vec3d2.z, this.speed);

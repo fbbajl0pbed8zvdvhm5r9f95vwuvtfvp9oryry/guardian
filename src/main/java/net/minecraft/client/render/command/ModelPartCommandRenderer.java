@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11793$class_12049;
 import net.minecraft.client.render.OverlayVertexConsumer;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -17,7 +18,9 @@ public class ModelPartCommandRenderer {
     private final MatrixStack matrices = new MatrixStack();
 
     public void render(BatchingRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers, VertexConsumerProvider.Immediate immediate) {
-        for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelPartCommand>> entry : queue.getModelPartCommands().entrySet()) {
+        class_11793$class_12049 lvt4 = queue.getModelPartCommands();
+
+        for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelPartCommand>> entry : lvt4.field_62985.entrySet()) {
             RenderLayer renderLayer = entry.getKey();
             List<OrderedRenderCommandQueueImpl.ModelPartCommand> list = entry.getValue();
             VertexConsumer vertexConsumer = vertexConsumers.getBuffer(renderLayer);

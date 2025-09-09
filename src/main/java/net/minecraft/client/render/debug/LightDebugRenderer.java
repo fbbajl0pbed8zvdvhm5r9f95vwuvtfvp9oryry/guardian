@@ -18,6 +18,7 @@ import net.minecraft.util.shape.VoxelSet;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.light.LightStorage;
 import net.minecraft.world.chunk.light.LightingProvider;
+import net.minecraft.world.debug.DebugDataStore;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -39,7 +40,7 @@ public class LightDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
         Instant instant = Instant.now();
         if (this.data == null || Duration.between(this.lastUpdateTime, instant).compareTo(UPDATE_INTERVAL) > 0) {
             this.lastUpdateTime = instant;

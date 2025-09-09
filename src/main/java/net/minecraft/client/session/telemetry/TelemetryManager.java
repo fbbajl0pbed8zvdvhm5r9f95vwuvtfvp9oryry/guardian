@@ -84,7 +84,9 @@ public class TelemetryManager implements AutoCloseable {
                 completableFuture.thenAccept(logger -> {
                     if (!logger.isEmpty()) {
                         logger.get().log(sentTelemetryEvent);
-                        sentTelemetryEvent.createEvent(telemetrySession).send();
+                        if (!SharedConstants.DONT_SEND_TELEMETRY_TO_BACKEND) {
+                            sentTelemetryEvent.createEvent(telemetrySession).send();
+                        }
                     }
                 });
             }

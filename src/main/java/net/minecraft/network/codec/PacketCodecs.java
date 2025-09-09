@@ -549,7 +549,7 @@ public interface PacketCodecs {
      * @see net.minecraft.network.PacketByteBuf#readOptional
      * @see net.minecraft.network.PacketByteBuf#writeOptional
      */
-    static <B extends ByteBuf, V> PacketCodec<B, Optional<V>> optional(final PacketCodec<B, V> codec) {
+    static <B extends ByteBuf, V> PacketCodec<B, Optional<V>> optional(final PacketCodec<? super B, V> codec) {
         return new PacketCodec<B, Optional<V>>() {
             public Optional<V> decode(B byteBuf) {
                 return byteBuf.readBoolean() ? Optional.of(codec.decode(byteBuf)) : Optional.empty();

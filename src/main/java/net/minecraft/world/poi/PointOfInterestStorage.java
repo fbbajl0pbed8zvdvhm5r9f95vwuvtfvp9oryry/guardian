@@ -16,6 +16,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.registry.DynamicRegistryManager;
@@ -34,6 +35,7 @@ import net.minecraft.world.SectionDistanceLevelPropagator;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.debug.data.PoiDebugData;
 import net.minecraft.world.storage.ChunkPosKeyedStorage;
 import net.minecraft.world.storage.SerializingRegionBasedStorage;
 import net.minecraft.world.storage.StorageKey;
@@ -66,8 +68,9 @@ public class PointOfInterestStorage extends SerializingRegionBasedStorage<PointO
         this.pointOfInterestDistanceTracker = new PointOfInterestStorage.PointOfInterestDistanceTracker();
     }
 
-    public void add(BlockPos pos, RegistryEntry<PointOfInterestType> type) {
-        this.getOrCreate(ChunkSectionPos.toLong(pos)).add(pos, type);
+    @Nullable
+    public PointOfInterest add(BlockPos pos, RegistryEntry<PointOfInterestType> type) {
+        return this.getOrCreate(ChunkSectionPos.toLong(pos)).add(pos, type);
     }
 
     public void remove(BlockPos pos) {
@@ -225,10 +228,10 @@ public class PointOfInterestStorage extends SerializingRegionBasedStorage<PointO
         return this.get(ChunkSectionPos.toLong(pos)).flatMap(poiSet -> poiSet.getType(pos));
     }
 
-    @Deprecated
+    @Nullable
     @Debug
-    public int getFreeTickets(BlockPos pos) {
-        return this.get(ChunkSectionPos.toLong(pos)).map(poiSet -> poiSet.getFreeTickets(pos)).orElse(0);
+    public PoiDebugData getDebugData(BlockPos pos) {
+        return this.get(ChunkSectionPos.toLong(pos)).flatMap(poiSet -> poiSet.getDebugData(pos)).orElse(null);
     }
 
     public int getDistanceFromNearestOccupied(ChunkSectionPos pos) {

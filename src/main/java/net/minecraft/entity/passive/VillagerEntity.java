@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
@@ -62,7 +63,6 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -668,7 +668,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
                     BiPredicate<VillagerEntity, RegistryEntry<PointOfInterestType>> biPredicate = POINTS_OF_INTEREST.get(pos);
                     if (optional.isPresent() && biPredicate.test(this, optional.get())) {
                         pointOfInterestStorage.releaseTicket(posx.pos());
-                        DebugInfoSender.sendPointOfInterest(serverWorld, posx.pos());
+                        serverWorld.getSubscriptionTracker().onPoiUpdated(posx.pos());
                     }
                 }
             });
@@ -855,6 +855,9 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
                 if (factorys != null) {
                     TradeOfferList tradeOfferList = this.getOffers();
                     this.fillRecipesFromPool(tradeOfferList, factorys, 2);
+                    if (SharedConstants.UNLOCK_ALL_TRADES && villagerData.level() < int2ObjectMap2.size()) {
+                        this.levelUp();
+                    }
                 }
             }
         }
@@ -942,12 +945,6 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
 
     public void readGossipData(VillagerGossips gossips) {
         this.gossip.add(gossips);
-    }
-
-    @Override
-    protected void sendAiDebugData() {
-        super.sendAiDebugData();
-        DebugInfoSender.sendBrainDebugData(this);
     }
 
     @Override

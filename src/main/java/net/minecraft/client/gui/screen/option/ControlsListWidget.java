@@ -37,7 +37,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             KeyBinding.Category category2 = keyBinding.getCategory();
             if (category2 != category) {
                 category = category2;
-                this.addEntry(new ControlsListWidget.CategoryEntry(Text.translatable(category2.getTranslationKey())));
+                this.addEntry(new ControlsListWidget.CategoryEntry(category2));
             }
 
             Text text = Text.translatable(keyBinding.getId());
@@ -68,10 +68,10 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
     public class CategoryEntry extends ControlsListWidget.Entry {
         private final NarratedMultilineTextWidget field_62179;
 
-        public CategoryEntry(final Text text) {
+        public CategoryEntry(final KeyBinding.Category category) {
             this.field_62179 = new NarratedMultilineTextWidget(
                 ControlsListWidget.this.getRowWidth(),
-                text,
+                category.method_74697(),
                 ControlsListWidget.this.client.textRenderer,
                 false,
                 NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS,

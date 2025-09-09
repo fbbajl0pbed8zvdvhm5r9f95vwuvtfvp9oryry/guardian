@@ -1,7 +1,6 @@
 package net.minecraft.server.world;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
@@ -32,7 +31,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -44,6 +42,7 @@ import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -52,6 +51,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
+import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.ChunkBiomeDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkRenderDistanceCenterS2CPacket;
@@ -160,16 +160,16 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         ChunkProvider chunkProvider,
         ChunkGenerator chunkGenerator,
         ChunkStatusChangeListener chunkStatusChangeListener,
-        Supplier<PersistentStateManager> supplier,
-        ChunkTicketManager chunkTicketManager,
-        int i,
-        boolean bl
+        Supplier<PersistentStateManager> persistentStateManagerFactory,
+        ChunkTicketManager ticketManager,
+        int viewDistance,
+        boolean dsync
     ) {
         super(
             new StorageKey(session.getDirectoryName(), world.getRegistryKey(), "chunk"),
             session.getWorldDirectory(world.getRegistryKey()).resolve("region"),
             dataFixer,
-            bl
+            dsync
         );
         Path path = session.getWorldDirectory(world.getRegistryKey());
         this.saveDir = path.getFileName().toString();
@@ -198,19 +198,19 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         this.lightingProvider = new ServerLightingProvider(
             chunkProvider, this, this.world.getDimension().hasSkyLight(), simpleConsecutiveExecutor2, this.lightScheduler
         );
-        this.levelManager = new ServerChunkLoadingManager.LevelManager(chunkTicketManager, executor, mainThreadExecutor);
-        this.persistentStateManagerFactory = supplier;
-        this.ticketManager = chunkTicketManager;
+        this.levelManager = new ServerChunkLoadingManager.LevelManager(ticketManager, executor, mainThreadExecutor);
+        this.persistentStateManagerFactory = persistentStateManagerFactory;
+        this.ticketManager = ticketManager;
         this.pointOfInterestStorage = new PointOfInterestStorage(
             new StorageKey(session.getDirectoryName(), world.getRegistryKey(), "poi"),
             path.resolve("poi"),
             dataFixer,
-            bl,
+            dsync,
             dynamicRegistryManager,
             world.getServer(),
             world
         );
-        this.setViewDistance(i);
+        this.setViewDistance(viewDistance);
         this.generationContext = new ChunkGenerationContext(
             world, chunkGenerator, structureTemplateManager, this.lightingProvider, mainThreadExecutor, this::markChunkNeedsSaving
         );
@@ -232,7 +232,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         return this.noiseConfig;
     }
 
-    boolean isTracked(ServerPlayerEntity player, int chunkX, int chunkZ) {
+    public boolean isTracked(ServerPlayerEntity player, int chunkX, int chunkZ) {
         return player.getChunkFilter().isWithinDistance(chunkX, chunkZ)
             && !player.networkHandler.chunkDataSender.isInNextBatch(ChunkPos.toLong(chunkX, chunkZ));
     }
@@ -719,6 +719,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         }
 
         this.world.getChunkManager().markForUpdate(chunkHolder);
+        this.world.getSubscriptionTracker().trackChunk(chunk);
     }
 
     public CompletableFuture<OptionalChunk<WorldChunk>> makeChunkAccessible(ChunkHolder holder) {
@@ -869,10 +870,6 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
 
     public ChunkLevelManager getLevelManager() {
         return this.levelManager;
-    }
-
-    protected Iterable<ChunkHolder> entryIterator() {
-        return Iterables.unmodifiableIterable(this.chunkHolders.values());
     }
 
     void dump(Writer writer) throws IOException {
@@ -1229,17 +1226,37 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         }
     }
 
-    public void sendToOtherNearbyPlayers(Entity entity, Packet<?> packet) {
+    public void sendToOtherNearbyPlayers(Entity entity, Packet<? super ClientPlayPacketListener> packet) {
         ServerChunkLoadingManager.EntityTracker entityTracker = this.entityTrackers.get(entity.getId());
         if (entityTracker != null) {
-            entityTracker.sendToOtherNearbyPlayers(packet);
+            entityTracker.sendToListeners(packet);
         }
     }
 
-    protected void sendToNearbyPlayers(Entity entity, Packet<?> packet) {
+    public void sendToOtherNearbyPlayersIf(Entity entity, Packet<? super ClientPlayPacketListener> packet, Predicate<ServerPlayerEntity> predicate) {
         ServerChunkLoadingManager.EntityTracker entityTracker = this.entityTrackers.get(entity.getId());
         if (entityTracker != null) {
-            entityTracker.sendToNearbyPlayers(packet);
+            entityTracker.sendToListenersIf(packet, predicate);
+        }
+    }
+
+    protected void sendToNearbyPlayers(Entity entity, Packet<? super ClientPlayPacketListener> packet) {
+        ServerChunkLoadingManager.EntityTracker entityTracker = this.entityTrackers.get(entity.getId());
+        if (entityTracker != null) {
+            entityTracker.sendToSelfAndListeners(packet);
+        }
+    }
+
+    public boolean hasTrackingPlayer(Entity entity) {
+        ServerChunkLoadingManager.EntityTracker entityTracker = this.entityTrackers.get(entity.getId());
+        return entityTracker != null ? !entityTracker.listeners.isEmpty() : false;
+    }
+
+    public void forEachEntityTrackedBy(ServerPlayerEntity player, Consumer<Entity> action) {
+        for (ServerChunkLoadingManager.EntityTracker entityTracker : this.entityTrackers.values()) {
+            if (entityTracker.listeners.contains(player.networkHandler)) {
+                action.accept(entityTracker.entity);
+            }
         }
     }
 
@@ -1285,6 +1302,15 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         });
     }
 
+    public void forEachChunk(Consumer<WorldChunk> action) {
+        for (ChunkHolder chunkHolder : this.chunkHolders.values()) {
+            WorldChunk worldChunk = chunkHolder.getPostProcessedChunk();
+            if (worldChunk != null) {
+                action.accept(worldChunk);
+            }
+        }
+    }
+
     /**
      * An entity tracker governs which players' clients can see an entity. Each
      * tracker corresponds to one entity in a server world and is mapped from the
@@ -1292,7 +1318,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
      * 
      * @see ServerChunkLoadingManager#entityTrackers
      */
-    class EntityTracker {
+    class EntityTracker implements EntityTrackerEntry.TrackerPacketSender {
         final EntityTrackerEntry entry;
         final Entity entity;
         private final int maxDistance;
@@ -1303,17 +1329,10 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
          * {@link #updateTrackedStatus(ServerPlayerEntity) updateTrackedStatus()}.
          */
         ChunkSectionPos trackedSection;
-        private final Set<PlayerAssociatedNetworkHandler> listeners = Sets.newIdentityHashSet();
+        final Set<PlayerAssociatedNetworkHandler> listeners = Sets.newIdentityHashSet();
 
         public EntityTracker(final Entity entity, final int maxDistance, final int tickInterval, final boolean alwaysUpdateVelocity) {
-            this.entry = new EntityTrackerEntry(
-                ServerChunkLoadingManager.this.world,
-                entity,
-                tickInterval,
-                alwaysUpdateVelocity,
-                this::sendToOtherNearbyPlayers,
-                this::sendToOtherNearbyPlayers
-            );
+            this.entry = new EntityTrackerEntry(ServerChunkLoadingManager.this.world, entity, tickInterval, alwaysUpdateVelocity, this);
             this.entity = entity;
             this.maxDistance = maxDistance;
             this.trackedSection = ChunkSectionPos.from(entity);
@@ -1331,24 +1350,27 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             return this.entity.getId();
         }
 
-        public void sendToOtherNearbyPlayers(Packet<?> packet) {
+        @Override
+        public void sendToListeners(Packet<? super ClientPlayPacketListener> packet) {
             for (PlayerAssociatedNetworkHandler playerAssociatedNetworkHandler : this.listeners) {
                 playerAssociatedNetworkHandler.sendPacket(packet);
             }
         }
 
-        public void sendToOtherNearbyPlayers(Packet<?> packet, List<UUID> except) {
-            for (PlayerAssociatedNetworkHandler playerAssociatedNetworkHandler : this.listeners) {
-                if (!except.contains(playerAssociatedNetworkHandler.getPlayer().getUuid())) {
-                    playerAssociatedNetworkHandler.sendPacket(packet);
-                }
+        @Override
+        public void sendToSelfAndListeners(Packet<? super ClientPlayPacketListener> packet) {
+            this.sendToListeners(packet);
+            if (this.entity instanceof ServerPlayerEntity serverPlayerEntity) {
+                serverPlayerEntity.networkHandler.sendPacket(packet);
             }
         }
 
-        public void sendToNearbyPlayers(Packet<?> packet) {
-            this.sendToOtherNearbyPlayers(packet);
-            if (this.entity instanceof ServerPlayerEntity) {
-                ((ServerPlayerEntity)this.entity).networkHandler.sendPacket(packet);
+        @Override
+        public void sendToListenersIf(Packet<? super ClientPlayPacketListener> packet, Predicate<ServerPlayerEntity> predicate) {
+            for (PlayerAssociatedNetworkHandler playerAssociatedNetworkHandler : this.listeners) {
+                if (predicate.test(playerAssociatedNetworkHandler.getPlayer())) {
+                    playerAssociatedNetworkHandler.sendPacket(packet);
+                }
             }
         }
 
@@ -1361,6 +1383,9 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
         public void stopTracking(ServerPlayerEntity player) {
             if (this.listeners.remove(player.networkHandler)) {
                 this.entry.stopTracking(player);
+                if (this.listeners.isEmpty()) {
+                    ServerChunkLoadingManager.this.world.getSubscriptionTracker().untrackEntity(this.entity);
+                }
             }
         }
 
@@ -1385,9 +1410,14 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
                 if (bl) {
                     if (this.listeners.add(player.networkHandler)) {
                         this.entry.startTracking(player);
+                        if (this.listeners.size() == 1) {
+                            ServerChunkLoadingManager.this.world.getSubscriptionTracker().trackEntity(this.entity);
+                        }
+
+                        ServerChunkLoadingManager.this.world.getSubscriptionTracker().sendInitialIfSubscribed(player, this.entity);
                     }
-                } else if (this.listeners.remove(player.networkHandler)) {
-                    this.entry.stopTracking(player);
+                } else {
+                    this.stopTracking(player);
                 }
             }
         }

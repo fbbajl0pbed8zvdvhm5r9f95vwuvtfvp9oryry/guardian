@@ -61,9 +61,6 @@ import net.minecraft.client.option.ServerList;
 import net.minecraft.client.particle.ItemPickupParticle;
 import net.minecraft.client.recipebook.ClientRecipeBook;
 import net.minecraft.client.recipebook.ClientRecipeManager;
-import net.minecraft.client.render.debug.VillageDebugRenderer;
-import net.minecraft.client.render.debug.VillageSectionsDebugRenderer;
-import net.minecraft.client.render.debug.WorldGenAttemptDebugRenderer;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.search.SearchManager;
 import net.minecraft.client.sound.AbstractBeeSoundInstance;
@@ -149,30 +146,12 @@ import net.minecraft.network.packet.c2s.play.PlayerSessionC2SPacket;
 import net.minecraft.network.packet.c2s.play.TeleportConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.network.packet.s2c.common.SynchronizeTagsS2CPacket;
-import net.minecraft.network.packet.s2c.custom.DebugBeeCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugBrainCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugBreezeCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugGameEventCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugGameEventListenersCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugGameTestAddMarkerCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugGameTestClearCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugGoalSelectorCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugHiveCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugNeighborsUpdateCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugPathCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugPoiAddedCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugPoiRemovedCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugPoiTicketCountCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugRaidsCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugRedstoneUpdateOrderCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugStructuresCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugVillageSectionsCustomPayload;
-import net.minecraft.network.packet.s2c.custom.DebugWorldgenAttemptCustomPayload;
 import net.minecraft.network.packet.s2c.play.AdvancementUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockBreakingProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.BlockValueDebugS2CPacket;
 import net.minecraft.network.packet.s2c.play.BossBarS2CPacket;
 import net.minecraft.network.packet.s2c.play.BundleS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
@@ -184,6 +163,7 @@ import net.minecraft.network.packet.s2c.play.ChunkDeltaUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkLoadDistanceS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkRenderDistanceCenterS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkSentS2CPacket;
+import net.minecraft.network.packet.s2c.play.ChunkValueDebugS2CPacket;
 import net.minecraft.network.packet.s2c.play.ClearTitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
@@ -213,12 +193,15 @@ import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTrackerUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityValueDebugS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.EventDebugS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExperienceBarUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameTestHighlightPosS2CPacket;
 import net.minecraft.network.packet.s2c.play.HealthUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryS2CPacket;
 import net.minecraft.network.packet.s2c.play.ItemPickupAnimationS2CPacket;
@@ -342,6 +325,7 @@ import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
+import net.minecraft.world.debug.DebugDataStore;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.tick.TickManager;
 import org.slf4j.Logger;
@@ -425,7 +409,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private SyncedClientOptions syncedOptions;
     private final ChunkBatchSizeCalculator chunkBatchSizeCalculator = new ChunkBatchSizeCalculator();
     private final PingMeasurer pingMeasurer;
-    private final DebugSampleSubscriber debugSampleSubscriber;
+    private final ClientDebugSubscriptionManager debugSubscriptionManager;
     @Nullable
     private ClientChunkLoadProgress chunkLoadProgress;
     private boolean secureChatEnforced;
@@ -448,7 +432,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.commandSource = new ClientCommandSource(this, client, true);
         this.restrictedCommandSource = new ClientCommandSource(this, client, false);
         this.pingMeasurer = new PingMeasurer(this, client.getDebugHud().getPingLog());
-        this.debugSampleSubscriber = new DebugSampleSubscriber(this, client.getDebugHud());
+        this.debugSubscriptionManager = new ClientDebugSubscriptionManager(this, client.getDebugHud());
         if (clientConnectionState.chatState() != null) {
             client.inGameHud.getChatHud().restoreChatState(clientConnectionState.chatState());
         }
@@ -527,6 +511,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             }
         }
 
+        this.debugSubscriptionManager.clearAllSubscriptions();
         this.client.debugRenderer.reset();
         this.client.player.init();
         this.client.player.setId(packet.playerEntityId());
@@ -600,9 +585,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 return new OtherClientPlayerEntity(this.world, playerListEntry.getProfile());
             }
         } else {
-            return entityType == EntityType.MANNEQUIN
-                ? new ClientMannequinEntity(this.world, this.client.getPlayerSkinCache())
-                : entityType.create(this.world, SpawnReason.LOAD);
+            return entityType.create(this.world, SpawnReason.LOAD);
         }
     }
 
@@ -791,6 +774,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 }
 
                 this.world.removeEntity(id, Entity.RemovalReason.DISCARDED);
+                this.debugSubscriptionManager.removeEntity(entity);
             }
         });
     }
@@ -836,7 +820,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     public void onPlayerRotation(PlayerRotationS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         PlayerEntity playerEntity = this.client.player;
-        Set<PositionFlag> set = PositionFlag.combine(PositionFlag.DELTA, PositionFlag.ofRot(packet.relativeYaw(), packet.relativePitch()));
+        Set<PositionFlag> set = PositionFlag.ofRot(packet.relativeYaw(), packet.relativePitch());
         EntityPosition entityPosition = EntityPosition.fromEntity(playerEntity);
         EntityPosition entityPosition2 = EntityPosition.apply(entityPosition, entityPosition.withRotation(packet.yaw(), packet.pitch()), set);
         playerEntity.setYaw(entityPosition2.yaw());
@@ -913,6 +897,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     public void onUnloadChunk(UnloadChunkS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         this.world.getChunkManager().unload(packet.pos());
+        this.debugSubscriptionManager.removeChunk(packet.pos());
         this.unloadChunk(packet);
     }
 
@@ -1273,6 +1258,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             );
             this.world.putMapStates(map);
             this.client.joinWorld(this.world);
+            this.debugSubscriptionManager.clearValues();
         }
 
         this.client.setCameraEntity(null);
@@ -2170,86 +2156,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onCustomPayload(CustomPayload payload) {
-        if (payload instanceof DebugPathCustomPayload debugPathCustomPayload) {
-            this.client
-                .debugRenderer
-                .pathfindingDebugRenderer
-                .addPath(debugPathCustomPayload.entityId(), debugPathCustomPayload.path(), debugPathCustomPayload.maxNodeDistance());
-        } else if (payload instanceof DebugNeighborsUpdateCustomPayload debugNeighborsUpdateCustomPayload) {
-            this.client
-                .debugRenderer
-                .neighborUpdateDebugRenderer
-                .addNeighborUpdate(debugNeighborsUpdateCustomPayload.time(), debugNeighborsUpdateCustomPayload.pos());
-        } else if (payload instanceof DebugRedstoneUpdateOrderCustomPayload debugRedstoneUpdateOrderCustomPayload) {
-            this.client.debugRenderer.redstoneUpdateOrderDebugRenderer.addUpdateOrder(debugRedstoneUpdateOrderCustomPayload);
-        } else if (payload instanceof DebugStructuresCustomPayload debugStructuresCustomPayload) {
-            this.client
-                .debugRenderer
-                .structureDebugRenderer
-                .addStructure(debugStructuresCustomPayload.mainBB(), debugStructuresCustomPayload.pieces(), debugStructuresCustomPayload.dimension());
-        } else if (payload instanceof DebugWorldgenAttemptCustomPayload debugWorldgenAttemptCustomPayload) {
-            ((WorldGenAttemptDebugRenderer)this.client.debugRenderer.worldGenAttemptDebugRenderer)
-                .addBox(
-                    debugWorldgenAttemptCustomPayload.pos(),
-                    debugWorldgenAttemptCustomPayload.scale(),
-                    debugWorldgenAttemptCustomPayload.red(),
-                    debugWorldgenAttemptCustomPayload.green(),
-                    debugWorldgenAttemptCustomPayload.blue(),
-                    debugWorldgenAttemptCustomPayload.alpha()
-                );
-        } else if (payload instanceof DebugPoiTicketCountCustomPayload debugPoiTicketCountCustomPayload) {
-            this.client
-                .debugRenderer
-                .villageDebugRenderer
-                .setFreeTicketCount(debugPoiTicketCountCustomPayload.pos(), debugPoiTicketCountCustomPayload.freeTicketCount());
-        } else if (payload instanceof DebugPoiAddedCustomPayload debugPoiAddedCustomPayload) {
-            VillageDebugRenderer.PointOfInterest pointOfInterest = new VillageDebugRenderer.PointOfInterest(
-                debugPoiAddedCustomPayload.pos(), debugPoiAddedCustomPayload.poiType(), debugPoiAddedCustomPayload.freeTicketCount()
-            );
-            this.client.debugRenderer.villageDebugRenderer.addPointOfInterest(pointOfInterest);
-        } else if (payload instanceof DebugPoiRemovedCustomPayload debugPoiRemovedCustomPayload) {
-            this.client.debugRenderer.villageDebugRenderer.removePointOfInterest(debugPoiRemovedCustomPayload.pos());
-        } else if (payload instanceof DebugVillageSectionsCustomPayload debugVillageSectionsCustomPayload) {
-            VillageSectionsDebugRenderer villageSectionsDebugRenderer = this.client.debugRenderer.villageSectionsDebugRenderer;
-            debugVillageSectionsCustomPayload.villageChunks().forEach(villageSectionsDebugRenderer::addSection);
-            debugVillageSectionsCustomPayload.notVillageChunks().forEach(villageSectionsDebugRenderer::removeSection);
-        } else if (payload instanceof DebugGoalSelectorCustomPayload debugGoalSelectorCustomPayload) {
-            this.client
-                .debugRenderer
-                .goalSelectorDebugRenderer
-                .setGoalSelectorList(debugGoalSelectorCustomPayload.entityId(), debugGoalSelectorCustomPayload.pos(), debugGoalSelectorCustomPayload.goals());
-        } else if (payload instanceof DebugBrainCustomPayload debugBrainCustomPayload) {
-            this.client.debugRenderer.villageDebugRenderer.addBrain(debugBrainCustomPayload.brainDump());
-        } else if (payload instanceof DebugBeeCustomPayload debugBeeCustomPayload) {
-            this.client.debugRenderer.beeDebugRenderer.addBee(debugBeeCustomPayload.beeInfo());
-        } else if (payload instanceof DebugHiveCustomPayload debugHiveCustomPayload) {
-            this.client.debugRenderer.beeDebugRenderer.addHive(debugHiveCustomPayload.hiveInfo(), this.world.getTime());
-        } else if (payload instanceof DebugGameTestAddMarkerCustomPayload debugGameTestAddMarkerCustomPayload) {
-            this.client
-                .debugRenderer
-                .gameTestDebugRenderer
-                .addMarker(
-                    debugGameTestAddMarkerCustomPayload.pos(),
-                    debugGameTestAddMarkerCustomPayload.color(),
-                    debugGameTestAddMarkerCustomPayload.text(),
-                    debugGameTestAddMarkerCustomPayload.durationMs()
-                );
-        } else if (payload instanceof DebugGameTestClearCustomPayload) {
-            this.client.debugRenderer.gameTestDebugRenderer.clear();
-        } else if (payload instanceof DebugRaidsCustomPayload debugRaidsCustomPayload) {
-            this.client.debugRenderer.raidCenterDebugRenderer.setRaidCenters(debugRaidsCustomPayload.raidCenters());
-        } else if (payload instanceof DebugGameEventCustomPayload debugGameEventCustomPayload) {
-            this.client.debugRenderer.gameEventDebugRenderer.addEvent(debugGameEventCustomPayload.gameEventType(), debugGameEventCustomPayload.pos());
-        } else if (payload instanceof DebugGameEventListenersCustomPayload debugGameEventListenersCustomPayload) {
-            this.client
-                .debugRenderer
-                .gameEventDebugRenderer
-                .addListener(debugGameEventListenersCustomPayload.listenerPos(), debugGameEventListenersCustomPayload.listenerRange());
-        } else if (payload instanceof DebugBreezeCustomPayload debugBreezeCustomPayload) {
-            this.client.debugRenderer.breezeDebugRenderer.addBreezeDebugInfo(debugBreezeCustomPayload.breezeInfo());
-        } else {
-            this.warnOnUnknownPayload(payload);
-        }
+        this.warnOnUnknownPayload(payload);
     }
 
     private void warnOnUnknownPayload(CustomPayload payload) {
@@ -2562,6 +2469,39 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         packet.apply(this.waypointHandler);
     }
 
+    @Override
+    public void onChunkValueDebug(ChunkValueDebugS2CPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
+        this.debugSubscriptionManager.updateChunk(this.world.getTime(), packet.chunkPos(), packet.update());
+    }
+
+    @Override
+    public void onBlockValueDebug(BlockValueDebugS2CPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
+        this.debugSubscriptionManager.updateBlock(this.world.getTime(), packet.blockPos(), packet.update());
+    }
+
+    @Override
+    public void onEntityValueDebug(EntityValueDebugS2CPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
+        Entity entity = this.world.getEntityById(packet.entityId());
+        if (entity != null) {
+            this.debugSubscriptionManager.updateEntity(this.world.getTime(), entity, packet.update());
+        }
+    }
+
+    @Override
+    public void onEventDebug(EventDebugS2CPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
+        this.debugSubscriptionManager.addEvent(this.world.getTime(), packet.event());
+    }
+
+    @Override
+    public void onGameTestHighlightPos(GameTestHighlightPosS2CPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
+        this.client.debugRenderer.gameTestDebugRenderer.method_74792(packet.absolutePos(), packet.relativePos());
+    }
+
     private void updateLighting(
         int chunkX,
         int chunkZ,
@@ -2808,7 +2748,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             this.pingMeasurer.ping();
         }
 
-        this.debugSampleSubscriber.tick();
+        if (this.world != null) {
+            this.debugSubscriptionManager.startTick(this.world.getTime());
+        }
+
         this.worldSession.tick();
         if (this.chunkLoadProgress != null) {
             this.chunkLoadProgress.tick();
@@ -2893,6 +2836,10 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     public ClientWaypointHandler getWaypointHandler() {
         return this.waypointHandler;
+    }
+
+    public DebugDataStore method_74750() {
+        return this.debugSubscriptionManager.createWorldAccess(this.world);
     }
 
     @Environment(EnvType.CLIENT)

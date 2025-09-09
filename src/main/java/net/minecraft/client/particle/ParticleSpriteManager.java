@@ -43,8 +43,8 @@ import org.slf4j.Logger;
 public class ParticleSpriteManager implements ResourceReloader {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceFinder PARTICLE_RESOURCE_FINDER = ResourceFinder.json("particles");
-    private final Map<Identifier, ParticleSpriteManager.SimpleSpriteProvider> SPRITE_AWARE_PARTICLE_FACTORIES = Maps.newHashMap();
-    private final Int2ObjectMap<ParticleFactory<?>> PARTICLE_FACTORIES = new Int2ObjectOpenHashMap<>();
+    private final Map<Identifier, ParticleSpriteManager.SimpleSpriteProvider> spriteAwareParticleFactories = Maps.newHashMap();
+    private final Int2ObjectMap<ParticleFactory<?>> particleFactories = new Int2ObjectOpenHashMap<>();
     @Nullable
     private Runnable onPreparedTask;
 
@@ -175,13 +175,13 @@ public class ParticleSpriteManager implements ResourceReloader {
     }
 
     private <T extends ParticleEffect> void register(ParticleType<T> type, ParticleFactory<T> factory) {
-        this.PARTICLE_FACTORIES.put(Registries.PARTICLE_TYPE.getRawId(type), factory);
+        this.particleFactories.put(Registries.PARTICLE_TYPE.getRawId(type), factory);
     }
 
     private <T extends ParticleEffect> void register(ParticleType<T> type, ParticleSpriteManager.SpriteAwareFactory<T> factory) {
         ParticleSpriteManager.SimpleSpriteProvider simpleSpriteProvider = new ParticleSpriteManager.SimpleSpriteProvider();
-        this.SPRITE_AWARE_PARTICLE_FACTORIES.put(Registries.PARTICLE_TYPE.getId(type), simpleSpriteProvider);
-        this.PARTICLE_FACTORIES.put(Registries.PARTICLE_TYPE.getRawId(type), factory.create(simpleSpriteProvider));
+        this.spriteAwareParticleFactories.put(Registries.PARTICLE_TYPE.getId(type), simpleSpriteProvider);
+        this.particleFactories.put(Registries.PARTICLE_TYPE.getRawId(type), factory.create(simpleSpriteProvider));
     }
 
     @Override
@@ -236,7 +236,7 @@ public class ParticleSpriteManager implements ResourceReloader {
                         list.add(sprite);
                     }
 
-                    this.SPRITE_AWARE_PARTICLE_FACTORIES.get(reloadResult.id()).setSprites(list);
+                    this.spriteAwareParticleFactories.get(reloadResult.id()).setSprites(list);
                 }
             });
             if (!set.isEmpty()) {
@@ -248,7 +248,7 @@ public class ParticleSpriteManager implements ResourceReloader {
     }
 
     private Optional<List<Identifier>> load(Identifier id, Resource resource) {
-        if (!this.SPRITE_AWARE_PARTICLE_FACTORIES.containsKey(id)) {
+        if (!this.spriteAwareParticleFactories.containsKey(id)) {
             LOGGER.debug("Redundant texture list for particle: {}", id);
             return Optional.empty();
         }
@@ -262,7 +262,7 @@ public class ParticleSpriteManager implements ResourceReloader {
     }
 
     public Int2ObjectMap<ParticleFactory<?>> getParticleFactories() {
-        return this.PARTICLE_FACTORIES;
+        return this.particleFactories;
     }
 
     @Environment(EnvType.CLIENT)

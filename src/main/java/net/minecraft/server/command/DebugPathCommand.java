@@ -8,7 +8,6 @@ import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
@@ -34,7 +33,6 @@ public class DebugPathCommand {
         } else {
             EntityNavigation entityNavigation = new MobNavigation(mobEntity, source.getWorld());
             Path path = entityNavigation.findPathTo(pos, 0);
-            DebugInfoSender.sendPathfindingData(source.getWorld(), mobEntity, path, entityNavigation.getNodeReachProximity());
             if (path == null) {
                 throw PATH_NOT_FOUND_EXCEPTION.create();
             }

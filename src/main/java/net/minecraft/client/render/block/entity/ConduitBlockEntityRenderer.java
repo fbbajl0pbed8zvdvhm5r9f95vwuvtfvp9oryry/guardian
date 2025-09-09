@@ -98,7 +98,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
         conduitBlockEntityRenderState.rotation = conduitBlockEntity.getRotation(conduitBlockEntity.isActive() ? f : 0.0F);
         conduitBlockEntityRenderState.ticks = conduitBlockEntity.ticks + f;
         conduitBlockEntityRenderState.rotationPhase = conduitBlockEntity.ticks / 66 % 3;
-        conduitBlockEntityRenderState.active = conduitBlockEntity.isEyeOpen();
+        conduitBlockEntityRenderState.eyeOpen = conduitBlockEntity.isEyeOpen();
     }
 
     public void render(

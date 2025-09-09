@@ -14,8 +14,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.PlayerConfigEntry;
-import net.minecraft.server.dedicated.management.ManagementConnectionId;
 import net.minecraft.server.dedicated.management.RpcPlayer;
+import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
@@ -59,9 +59,9 @@ public class PlayerBansRpcDispatcher {
         return get(dispatcher);
     }
 
-    public static boolean clear(ManagementHandlerDispatcher dispatcher, ManagementConnectionId remote) {
-        dispatcher.getAllowlistHandler().clear(remote);
-        return true;
+    public static List<PlayerBansRpcDispatcher.RpcEntry> clear(ManagementHandlerDispatcher dispatcher, ManagementConnectionId remote) {
+        dispatcher.getBanHandler().clearBanList(remote);
+        return get(dispatcher);
     }
 
     public static List<PlayerBansRpcDispatcher.RpcEntry> remove(ManagementHandlerDispatcher dispatcher, List<RpcPlayer> players, ManagementConnectionId remote) {

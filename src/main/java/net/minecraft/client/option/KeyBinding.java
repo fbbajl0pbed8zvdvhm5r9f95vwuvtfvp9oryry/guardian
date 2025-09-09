@@ -16,6 +16,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.Window;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class KeyBinding implements Comparable<KeyBinding> {
@@ -167,7 +168,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     public int compareTo(KeyBinding keyBinding) {
         return this.category == keyBinding.category
             ? I18n.translate(this.id).compareTo(I18n.translate(keyBinding.id))
-            : Integer.compare(this.category.ordinal(), keyBinding.category.ordinal());
+            : Integer.compare(KeyBinding.Category.field_62925.indexOf(this.category), KeyBinding.Category.field_62925.indexOf(keyBinding.category));
     }
 
     public static Supplier<Text> getLocalizedName(String id) {
@@ -219,24 +220,32 @@ public class KeyBinding implements Comparable<KeyBinding> {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum Category {
-        MOVEMENT("key.categories.movement"),
-        MISC("key.categories.misc"),
-        MULTIPLAYER("key.categories.multiplayer"),
-        GAMEPLAY("key.categories.gameplay"),
-        INVENTORY("key.categories.inventory"),
-        INTERFACE("key.categories.ui"),
-        CREATIVE("key.categories.creative"),
-        SPECTATOR("key.categories.spectator");
+    public record Category(Identifier id) {
+        static final List<KeyBinding.Category> field_62925 = new ArrayList<>();
+        public static final KeyBinding.Category MOVEMENT = method_74699("movement");
+        public static final KeyBinding.Category MISC = method_74699("misc");
+        public static final KeyBinding.Category MULTIPLAYER = method_74699("multiplayer");
+        public static final KeyBinding.Category GAMEPLAY = method_74699("gameplay");
+        public static final KeyBinding.Category INVENTORY = method_74699("inventory");
+        public static final KeyBinding.Category CREATIVE = method_74699("creative");
+        public static final KeyBinding.Category SPECTATOR = method_74699("spectator");
 
-        private final String translationKey;
-
-        Category(final String translationKey) {
-            this.translationKey = translationKey;
+        public static KeyBinding.Category method_74699(String string) {
+            return method_74698(Identifier.ofVanilla(string));
         }
 
-        public String getTranslationKey() {
-            return this.translationKey;
+        public static KeyBinding.Category method_74698(Identifier identifier) {
+            KeyBinding.Category category = new KeyBinding.Category(identifier);
+            if (field_62925.contains(category)) {
+                throw new IllegalArgumentException(String.format("Category '%s' is already registered.", identifier));
+            }
+
+            field_62925.add(category);
+            return category;
+        }
+
+        public Text method_74697() {
+            return Text.translatable(this.id.toTranslationKey("key.category"));
         }
     }
 }

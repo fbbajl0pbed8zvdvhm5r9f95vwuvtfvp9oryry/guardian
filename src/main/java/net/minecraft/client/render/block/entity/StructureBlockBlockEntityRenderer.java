@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBoxRendering;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexRendering;
@@ -41,14 +42,15 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
     }
 
     public static <T extends BlockEntity & StructureBoxRendering> void updateStructureBoxRenderState(T blockEntity, StructureBlockBlockEntityRenderState state) {
-        state.visible = MinecraftClient.getInstance().player.isCreativeLevelTwoOp() && !MinecraftClient.getInstance().player.isSpectator();
+        ClientPlayerEntity clientPlayerEntity = MinecraftClient.getInstance().player;
+        state.visible = clientPlayerEntity.isCreativeLevelTwoOp() || clientPlayerEntity.isSpectator();
         state.structureBox = blockEntity.getStructureBox();
         state.renderMode = blockEntity.getRenderMode();
         BlockPos blockPos = state.structureBox.localPos();
         Vec3i vec3i = state.structureBox.size();
         BlockPos blockPos2 = state.pos;
         BlockPos blockPos3 = blockPos2.add(blockPos);
-        if (blockEntity.getWorld() != null && state.renderMode == StructureBoxRendering.RenderMode.BOX_AND_INVISIBLE_BLOCKS) {
+        if (state.visible && blockEntity.getWorld() != null && state.renderMode == StructureBoxRendering.RenderMode.BOX_AND_INVISIBLE_BLOCKS) {
             state.invisibleBlocks = new StructureBlockBlockEntityRenderState.InvisibleRenderType[vec3i.getX() * vec3i.getY() * vec3i.getZ()];
 
             for (int i = 0; i < vec3i.getX(); i++) {
@@ -70,6 +72,9 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
             }
         } else {
             state.invisibleBlocks = null;
+        }
+
+        if (state.visible) {
         }
 
         state.field_62682 = null;

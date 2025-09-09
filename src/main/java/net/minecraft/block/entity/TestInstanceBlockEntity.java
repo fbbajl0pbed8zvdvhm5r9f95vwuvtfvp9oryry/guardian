@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -60,12 +61,14 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
     private static final List<BeamEmitter.BeamSegment> REQUIRED_FAIL_BEAM_SEGMENTS = List.of(new BeamEmitter.BeamSegment(ColorHelper.getArgb(255, 0, 0)));
     private static final List<BeamEmitter.BeamSegment> OPTIONAL_FAIL_BEAM_SEGMENTS = List.of(new BeamEmitter.BeamSegment(ColorHelper.getArgb(255, 128, 0)));
     private static final Vec3i STRUCTURE_OFFSET = new Vec3i(0, 1, 1);
-    private TestInstanceBlockEntity.Data data = new TestInstanceBlockEntity.Data(
-        Optional.empty(), Vec3i.ZERO, BlockRotation.NONE, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty()
-    );
+    private TestInstanceBlockEntity.Data data;
+    private final List<TestInstanceBlockEntity.Error> errors = new ArrayList<>();
 
     public TestInstanceBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.TEST_INSTANCE_BLOCK, pos, state);
+        this.data = new TestInstanceBlockEntity.Data(
+            Optional.empty(), Vec3i.ZERO, BlockRotation.NONE, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty()
+        );
     }
 
     public void setData(TestInstanceBlockEntity.Data data) {
@@ -154,11 +157,16 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
     @Override
     protected void readData(ReadView view) {
         view.read("data", TestInstanceBlockEntity.Data.CODEC).ifPresent(this::setData);
+        this.errors.clear();
+        this.errors.addAll(view.read("errors", TestInstanceBlockEntity.Error.LIST_CODEC).orElse(List.of()));
     }
 
     @Override
     protected void writeData(WriteView view) {
         view.put("data", TestInstanceBlockEntity.Data.CODEC, this.data);
+        if (!this.errors.isEmpty()) {
+            view.put("errors", TestInstanceBlockEntity.Error.LIST_CODEC, this.errors);
+        }
     }
 
     @Override
@@ -205,6 +213,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
 
     public void reset(Consumer<Text> messageConsumer) {
         this.clearBarriers();
+        this.clearErrors();
         boolean bl = this.placeStructure();
         if (bl) {
             messageConsumer.accept(Text.translatable("test_instance_block.reset_success", this.getTestName()).formatted(Formatting.GREEN));
@@ -280,7 +289,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
                         .formatted(Formatting.RED)
                 );
             } else {
-                TestRunContext.clearDebugMarkers(serverWorld);
+                this.clearErrors();
                 TestManager.INSTANCE.clear();
                 RuntimeTestInstances.clear();
                 messageConsumer.accept(Text.translatable("test_instance_block.starting", optional.get().getIdAsString()));
@@ -378,6 +387,22 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
             );
     }
 
+    public void addError(BlockPos pos, Text message) {
+        this.errors.add(new TestInstanceBlockEntity.Error(pos, message));
+        this.markDirty();
+    }
+
+    public void clearErrors() {
+        if (!this.errors.isEmpty()) {
+            this.errors.clear();
+            this.markDirty();
+        }
+    }
+
+    public List<TestInstanceBlockEntity.Error> getErrors() {
+        return this.errors;
+    }
+
     public record Data(
         Optional<RegistryKey<TestInstance>> test,
         Vec3i size,
@@ -426,6 +451,17 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
                 this.test, this.size, this.rotation, this.ignoreEntities, TestInstanceBlockEntity.Status.FINISHED, Optional.of(errorMessage)
             );
         }
+    }
+
+    public record Error(BlockPos pos, Text text) {
+        public static final Codec<TestInstanceBlockEntity.Error> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    BlockPos.CODEC.fieldOf("pos").forGetter(TestInstanceBlockEntity.Error::pos),
+                    TextCodecs.CODEC.fieldOf("text").forGetter(TestInstanceBlockEntity.Error::text)
+                )
+                .apply(instance, TestInstanceBlockEntity.Error::new)
+        );
+        public static final Codec<List<TestInstanceBlockEntity.Error>> LIST_CODEC = CODEC.listOf();
     }
 
     public enum Status implements StringIdentifiable {

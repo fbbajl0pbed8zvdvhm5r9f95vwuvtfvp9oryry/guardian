@@ -11,11 +11,11 @@ public class JsonRpc {
     public static final String JSON_RPC_VERSION = "2.0";
     public static final String field_62309 = "1.3.2";
 
-    public static JsonObject encodeResult(@Nullable Integer id, @Nullable JsonElement result) {
+    public static JsonObject encodeResult(@Nullable JsonElement id, @Nullable JsonElement result) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("jsonrpc", "2.0");
         if (id != null) {
-            jsonObject.addProperty("id", id);
+            jsonObject.add("id", id);
         }
 
         if (result != null) {
@@ -46,11 +46,11 @@ public class JsonRpc {
         return jsonObject;
     }
 
-    public static JsonObject encodeError(@Nullable Integer id, String message, int code, @Nullable String data) {
+    public static JsonObject encodeError(@Nullable JsonElement id, String message, int code, @Nullable String data) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("jsonrpc", "2.0");
         if (id != null) {
-            jsonObject.addProperty("id", id);
+            jsonObject.add("id", id);
         }
 
         JsonObject jsonObject2 = new JsonObject();
@@ -65,9 +65,9 @@ public class JsonRpc {
     }
 
     @Nullable
-    public static Integer getId(JsonObject request) {
+    public static JsonElement getId(JsonObject request) {
         JsonElement jsonElement = request.get("id");
-        return jsonElement != null && JsonHelper.isNumber(jsonElement) ? jsonElement.getAsInt() : null;
+        return jsonElement == null || !JsonHelper.isNumber(jsonElement) && !JsonHelper.isString(jsonElement) && !jsonElement.isJsonNull() ? null : jsonElement;
     }
 
     @Nullable

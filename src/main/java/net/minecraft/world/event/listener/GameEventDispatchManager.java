@@ -4,12 +4,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.data.GameEventDebugData;
 import net.minecraft.world.event.GameEvent;
 
 /**
@@ -58,7 +59,9 @@ public class GameEventDispatchManager {
         }
 
         if (bl) {
-            DebugInfoSender.sendGameEvent(this.world, event, emitterPos);
+            this.world
+                .getSubscriptionTracker()
+                .sendEventDebugData(BlockPos.ofFloored(emitterPos), DebugSubscriptionTypes.GAME_EVENTS, new GameEventDebugData(event, emitterPos));
         }
     }
 

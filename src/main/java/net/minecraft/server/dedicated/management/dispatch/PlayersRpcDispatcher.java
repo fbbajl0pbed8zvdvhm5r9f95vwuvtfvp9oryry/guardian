@@ -6,15 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.minecraft.server.dedicated.management.ManagementConnectionId;
 import net.minecraft.server.dedicated.management.RpcKickReason;
 import net.minecraft.server.dedicated.management.RpcPlayer;
+import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
 public class PlayersRpcDispatcher {
-    private static final MutableText DEFAULT_KICK_REASON = Text.translatable("multiplayer.disconnect.kicked");
+    private static final Text DEFAULT_KICK_REASON = Text.translatable("multiplayer.disconnect.kicked");
 
     public static List<RpcPlayer> get(ManagementHandlerDispatcher dispatcher) {
         return dispatcher.getPlayerListHandler().getPlayerList().stream().map(RpcPlayer::of).toList();
@@ -27,23 +26,7 @@ public class PlayersRpcDispatcher {
             ServerPlayerEntity serverPlayerEntity = getPlayer(dispatcher, rpcPlayer);
             if (serverPlayerEntity != null) {
                 dispatcher.getPlayerListHandler().removePlayer(serverPlayerEntity, remote);
-                Text text;
-                if (players.message().isPresent() && (players.message().get().literal().isPresent() || players.message().get().translatable().isPresent())) {
-                    RpcKickReason rpcKickReason = players.message().get();
-                    if (rpcKickReason.translatable().isPresent()) {
-                        if (rpcKickReason.translatableParams().isPresent() && !rpcKickReason.translatableParams().get().isEmpty()) {
-                            text = Text.translatable(rpcKickReason.translatable().get(), rpcKickReason.translatableParams().get().toArray());
-                        } else {
-                            text = Text.translatable(rpcKickReason.translatable().get());
-                        }
-                    } else {
-                        text = rpcKickReason.literal().map(Text::literal).orElse(DEFAULT_KICK_REASON);
-                    }
-                } else {
-                    text = DEFAULT_KICK_REASON;
-                }
-
-                serverPlayerEntity.networkHandler.disconnect(text);
+                serverPlayerEntity.networkHandler.disconnect(players.message.flatMap(RpcKickReason::toText).orElse(DEFAULT_KICK_REASON));
                 list.add(rpcPlayer);
             }
         }

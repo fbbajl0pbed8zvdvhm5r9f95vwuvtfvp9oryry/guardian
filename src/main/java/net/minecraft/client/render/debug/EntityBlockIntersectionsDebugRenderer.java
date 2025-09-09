@@ -1,0 +1,26 @@
+package net.minecraft.client.render.debug;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.math.ColorHelper;
+import net.minecraft.world.debug.DebugDataStore;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
+
+@Environment(EnvType.CLIENT)
+public class EntityBlockIntersectionsDebugRenderer implements DebugRenderer.Renderer {
+    private static final float field_62971 = 0.02F;
+
+    @Override
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
+        store.forEachBlockData(DebugSubscriptionTypes.ENTITY_BLOCK_INTERSECTIONS, (pos, intersection) -> {
+            float f = ColorHelper.getRedFloat(intersection.getColor());
+            float g = ColorHelper.getGreenFloat(intersection.getColor());
+            float h = ColorHelper.getBlueFloat(intersection.getColor());
+            float i = ColorHelper.getAlphaFloat(intersection.getColor());
+            DebugRenderer.drawBox(matrices, vertexConsumers, pos, 0.02F, f, g, h, i);
+        });
+    }
+}
+

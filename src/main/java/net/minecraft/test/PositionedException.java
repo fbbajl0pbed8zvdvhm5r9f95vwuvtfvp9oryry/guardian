@@ -29,9 +29,8 @@ public class PositionedException extends GameTestException {
         );
     }
 
-    @Nullable
-    public String getDebugMessage() {
-        return super.getMessage();
+    public Text getDebugMessage() {
+        return this.message;
     }
 
     @Nullable

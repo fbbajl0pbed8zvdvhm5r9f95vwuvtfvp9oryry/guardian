@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.render.state;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -9,8 +10,12 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.render.state.special.SpecialGuiElementRenderState;
+import net.minecraft.client.texture.TextureSetup;
+import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
@@ -77,6 +82,15 @@ public class GuiRenderState {
     }
 
     private void onElementAdded(@Nullable ScreenRect bounds) {
+        if (SharedConstants.RENDER_UI_LAYERING_RECTANGLES && bounds != null) {
+            this.goUpLayer();
+            this.currentLayer
+                .addSimpleElement(
+                    new ColoredQuadGuiElementRenderState(
+                        RenderPipelines.GUI, TextureSetup.empty(), new Matrix3x2f(), 0, 0, 10000, 10000, 2000962815, 2000962815, bounds
+                    )
+                );
+        }
     }
 
     private boolean findAndGoToLayerToAdd(GuiElementRenderState state) {
@@ -211,6 +225,10 @@ public class GuiRenderState {
     public void sortSimpleElements(Comparator<SimpleGuiElementRenderState> simpleElementStateComparator) {
         this.forEachLayer(layer -> {
             if (layer.simpleElementRenderStates != null) {
+                if (SharedConstants.SHUFFLE_UI_RENDERING_ORDER) {
+                    Collections.shuffle(layer.simpleElementRenderStates);
+                }
+
                 layer.simpleElementRenderStates.sort(simpleElementStateComparator);
             }
         }, GuiRenderState.LayerFilter.ALL);

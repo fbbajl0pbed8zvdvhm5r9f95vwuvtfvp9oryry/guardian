@@ -118,6 +118,8 @@ import net.minecraft.village.VillagerType;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.BiomeSources;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.debug.DebugSubscriptionType;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.event.PositionSourceType;
 import net.minecraft.world.gen.blockpredicate.BlockPredicateType;
@@ -151,6 +153,9 @@ public class Registries {
     public static final DefaultedRegistry<Fluid> FLUID = createIntrusive(RegistryKeys.FLUID, "empty", registry -> Fluids.EMPTY);
     public static final Registry<StatusEffect> STATUS_EFFECT = create(RegistryKeys.STATUS_EFFECT, StatusEffects::registerAndGetDefault);
     public static final DefaultedRegistry<Block> BLOCK = createIntrusive(RegistryKeys.BLOCK, "air", registry -> Blocks.AIR);
+    public static final Registry<DebugSubscriptionType<?>> DEBUG_SUBSCRIPTION = create(
+        RegistryKeys.DEBUG_SUBSCRIPTION, DebugSubscriptionTypes::registerAndGetDefault
+    );
     public static final DefaultedRegistry<EntityType<?>> ENTITY_TYPE = createIntrusive(RegistryKeys.ENTITY_TYPE, "pig", registry -> EntityType.PIG);
     public static final DefaultedRegistry<Item> ITEM = createIntrusive(RegistryKeys.ITEM, "air", registry -> Items.AIR);
     public static final Registry<Potion> POTION = create(RegistryKeys.POTION, Potions::registerAndGetDefault);

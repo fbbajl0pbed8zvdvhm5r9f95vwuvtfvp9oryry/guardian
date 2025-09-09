@@ -29,6 +29,8 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
+import net.minecraft.data.DataWriter;
+import net.minecraft.data.dev.NbtProvider;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
@@ -242,7 +244,7 @@ public class StructureTemplateManager {
         }
 
         StructureTemplate structureTemplate = optional.get();
-        Path path = this.getTemplatePath(id, ".nbt");
+        Path path = this.getTemplatePath(id, SharedConstants.SAVE_STRUCTURES_AS_SNBT ? ".snbt" : ".nbt");
         Path path2 = path.getParent();
         if (path2 == null) {
             return false;
@@ -256,13 +258,21 @@ public class StructureTemplateManager {
         }
 
         NbtCompound nbtCompound = structureTemplate.writeNbt(new NbtCompound());
-
-        try (OutputStream outputStream = new FileOutputStream(path.toFile())) {
-            NbtIo.writeCompressed(nbtCompound, outputStream);
-            return true;
-        } catch (Throwable throwable) {
-            return false;
+        if (SharedConstants.SAVE_STRUCTURES_AS_SNBT) {
+            try {
+                NbtProvider.writeTo(DataWriter.UNCACHED, path, NbtHelper.toNbtProviderString(nbtCompound));
+            } catch (Throwable throwable) {
+                return false;
+            }
+        } else {
+            try (OutputStream outputStream = new FileOutputStream(path.toFile())) {
+                NbtIo.writeCompressed(nbtCompound, outputStream);
+            } catch (Throwable throwable2) {
+                return false;
+            }
         }
+
+        return true;
     }
 
     public Path getTemplatePath(Identifier id, String extension) {

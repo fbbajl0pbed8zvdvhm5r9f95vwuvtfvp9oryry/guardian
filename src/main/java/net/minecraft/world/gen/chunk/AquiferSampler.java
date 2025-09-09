@@ -2,6 +2,7 @@ package net.minecraft.world.gen.chunk;
 
 import java.util.Arrays;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -170,7 +171,7 @@ public interface AquiferSampler {
 
             if (fluidLevel.getBlockState(j).isOf(Blocks.LAVA)) {
                 this.needsFluidTick = false;
-                return Blocks.LAVA.getDefaultState();
+                return SharedConstants.DISABLE_FLUID_GENERATION ? Blocks.AIR.getDefaultState() : Blocks.LAVA.getDefaultState();
             }
 
             int l = getLocalX(i + -5);
@@ -238,7 +239,7 @@ public interface AquiferSampler {
             AquiferSampler.FluidLevel fluidLevel2 = this.getWaterLevel(s);
             double d = maxDistance(o, p);
             BlockState blockState = fluidLevel2.getBlockState(j);
-            BlockState blockState2 = blockState;
+            BlockState blockState2 = SharedConstants.DISABLE_FLUID_GENERATION ? Blocks.AIR.getDefaultState() : blockState;
             if (d <= 0.0) {
                 if (d >= NEEDS_FLUID_TICK_DISTANCE_THRESHOLD) {
                     AquiferSampler.FluidLevel fluidLevel3 = this.getWaterLevel(t);

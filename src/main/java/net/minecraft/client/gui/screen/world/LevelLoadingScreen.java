@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
@@ -129,13 +130,17 @@ public class LevelLoadingScreen extends Screen {
         int k = j * i - chunkGap;
         int l = centerX - k / 2;
         int m = centerY - k / 2;
+        if (SharedConstants.CHUNKS) {
+            int n = i / 2 + 1;
+            context.fill(centerX - n, centerY - n, centerX + n, centerY + n, Colors.RED);
+        }
 
-        for (int n = 0; n < j; n++) {
-            for (int o = 0; o < j; o++) {
-                ChunkStatus chunkStatus = map.getStatus(n, o);
-                int p = l + n * i;
-                int q = m + o * i;
-                context.fill(p, q, p + chunkLength, q + chunkLength, ColorHelper.fullAlpha(STATUS_TO_COLOR.getInt(chunkStatus)));
+        for (int o = 0; o < j; o++) {
+            for (int p = 0; p < j; p++) {
+                ChunkStatus chunkStatus = map.getStatus(o, p);
+                int q = l + o * i;
+                int r = m + p * i;
+                context.fill(q, r, q + chunkLength, r + chunkLength, ColorHelper.fullAlpha(STATUS_TO_COLOR.getInt(chunkStatus)));
             }
         }
     }

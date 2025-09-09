@@ -19,7 +19,7 @@ import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
+import net.minecraft.network.packet.c2s.play.DebugSubscriptionRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
 import net.minecraft.network.packet.c2s.play.MessageAcknowledgmentC2SPacket;
@@ -172,7 +172,7 @@ public interface ServerPlayPacketListener extends ServerCommonPacketListener, Se
 
     void onAcknowledgeChunks(AcknowledgeChunksC2SPacket packet);
 
-    void onDebugSampleSubscription(DebugSampleSubscriptionC2SPacket packet);
+    void onDebugSubscriptionRequest(DebugSubscriptionRequestC2SPacket packet);
 
     void onClientTickEnd(ClientTickEndC2SPacket packet);
 }

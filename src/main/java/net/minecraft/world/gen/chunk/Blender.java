@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -65,41 +66,41 @@ public class Blender {
     }
 
     public static Blender getBlender(@Nullable ChunkRegion chunkRegion) {
-        if (chunkRegion == null) {
-            return NO_BLENDING;
-        }
+        if (!SharedConstants.DISABLE_BLENDING && chunkRegion != null) {
+            ChunkPos chunkPos = chunkRegion.getCenterPos();
+            if (!chunkRegion.needsBlending(chunkPos, BLENDING_CHUNK_DISTANCE_THRESHOLD)) {
+                return NO_BLENDING;
+            }
 
-        ChunkPos chunkPos = chunkRegion.getCenterPos();
-        if (!chunkRegion.needsBlending(chunkPos, BLENDING_CHUNK_DISTANCE_THRESHOLD)) {
-            return NO_BLENDING;
-        }
+            Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap = new Long2ObjectOpenHashMap<>();
+            Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap2 = new Long2ObjectOpenHashMap<>();
+            int i = MathHelper.square(BLENDING_CHUNK_DISTANCE_THRESHOLD + 1);
 
-        Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap = new Long2ObjectOpenHashMap<>();
-        Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap2 = new Long2ObjectOpenHashMap<>();
-        int i = MathHelper.square(BLENDING_CHUNK_DISTANCE_THRESHOLD + 1);
-
-        for (int j = -BLENDING_CHUNK_DISTANCE_THRESHOLD; j <= BLENDING_CHUNK_DISTANCE_THRESHOLD; j++) {
-            for (int k = -BLENDING_CHUNK_DISTANCE_THRESHOLD; k <= BLENDING_CHUNK_DISTANCE_THRESHOLD; k++) {
-                if (j * j + k * k <= i) {
-                    int l = chunkPos.x + j;
-                    int m = chunkPos.z + k;
-                    BlendingData blendingData = BlendingData.getBlendingData(chunkRegion, l, m);
-                    if (blendingData != null) {
-                        long2ObjectOpenHashMap.put(ChunkPos.toLong(l, m), blendingData);
-                        if (j >= -CLOSE_BLENDING_DISTANCE_THRESHOLD
-                            && j <= CLOSE_BLENDING_DISTANCE_THRESHOLD
-                            && k >= -CLOSE_BLENDING_DISTANCE_THRESHOLD
-                            && k <= CLOSE_BLENDING_DISTANCE_THRESHOLD) {
-                            long2ObjectOpenHashMap2.put(ChunkPos.toLong(l, m), blendingData);
+            for (int j = -BLENDING_CHUNK_DISTANCE_THRESHOLD; j <= BLENDING_CHUNK_DISTANCE_THRESHOLD; j++) {
+                for (int k = -BLENDING_CHUNK_DISTANCE_THRESHOLD; k <= BLENDING_CHUNK_DISTANCE_THRESHOLD; k++) {
+                    if (j * j + k * k <= i) {
+                        int l = chunkPos.x + j;
+                        int m = chunkPos.z + k;
+                        BlendingData blendingData = BlendingData.getBlendingData(chunkRegion, l, m);
+                        if (blendingData != null) {
+                            long2ObjectOpenHashMap.put(ChunkPos.toLong(l, m), blendingData);
+                            if (j >= -CLOSE_BLENDING_DISTANCE_THRESHOLD
+                                && j <= CLOSE_BLENDING_DISTANCE_THRESHOLD
+                                && k >= -CLOSE_BLENDING_DISTANCE_THRESHOLD
+                                && k <= CLOSE_BLENDING_DISTANCE_THRESHOLD) {
+                                long2ObjectOpenHashMap2.put(ChunkPos.toLong(l, m), blendingData);
+                            }
                         }
                     }
                 }
             }
-        }
 
-        return long2ObjectOpenHashMap.isEmpty() && long2ObjectOpenHashMap2.isEmpty()
-            ? NO_BLENDING
-            : new Blender(long2ObjectOpenHashMap, long2ObjectOpenHashMap2);
+            return long2ObjectOpenHashMap.isEmpty() && long2ObjectOpenHashMap2.isEmpty()
+                ? NO_BLENDING
+                : new Blender(long2ObjectOpenHashMap, long2ObjectOpenHashMap2);
+        } else {
+            return NO_BLENDING;
+        }
     }
 
     Blender(Long2ObjectOpenHashMap<BlendingData> blendingData, Long2ObjectOpenHashMap<BlendingData> closeBlendingData) {
@@ -265,38 +266,40 @@ public class Blender {
     }
 
     public static void tickLeavesAndFluids(ChunkRegion chunkRegion, Chunk chunk) {
-        ChunkPos chunkPos = chunk.getPos();
-        boolean bl = chunk.usesOldNoise();
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-        BlockPos blockPos = new BlockPos(chunkPos.getStartX(), 0, chunkPos.getStartZ());
-        BlendingData blendingData = chunk.getBlendingData();
-        if (blendingData != null) {
-            int i = blendingData.getOldHeightLimit().getBottomY();
-            int j = blendingData.getOldHeightLimit().getTopYInclusive();
-            if (bl) {
-                for (int k = 0; k < 16; k++) {
-                    for (int l = 0; l < 16; l++) {
-                        tickLeavesAndFluids(chunk, mutable.set(blockPos, k, i - 1, l));
-                        tickLeavesAndFluids(chunk, mutable.set(blockPos, k, i, l));
-                        tickLeavesAndFluids(chunk, mutable.set(blockPos, k, j, l));
-                        tickLeavesAndFluids(chunk, mutable.set(blockPos, k, j + 1, l));
+        if (!SharedConstants.DISABLE_BLENDING) {
+            ChunkPos chunkPos = chunk.getPos();
+            boolean bl = chunk.usesOldNoise();
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
+            BlockPos blockPos = new BlockPos(chunkPos.getStartX(), 0, chunkPos.getStartZ());
+            BlendingData blendingData = chunk.getBlendingData();
+            if (blendingData != null) {
+                int i = blendingData.getOldHeightLimit().getBottomY();
+                int j = blendingData.getOldHeightLimit().getTopYInclusive();
+                if (bl) {
+                    for (int k = 0; k < 16; k++) {
+                        for (int l = 0; l < 16; l++) {
+                            tickLeavesAndFluids(chunk, mutable.set(blockPos, k, i - 1, l));
+                            tickLeavesAndFluids(chunk, mutable.set(blockPos, k, i, l));
+                            tickLeavesAndFluids(chunk, mutable.set(blockPos, k, j, l));
+                            tickLeavesAndFluids(chunk, mutable.set(blockPos, k, j + 1, l));
+                        }
                     }
                 }
-            }
 
-            for (Direction direction : Direction.Type.HORIZONTAL) {
-                if (chunkRegion.getChunk(chunkPos.x + direction.getOffsetX(), chunkPos.z + direction.getOffsetZ()).usesOldNoise() != bl) {
-                    int m = direction == Direction.EAST ? 15 : 0;
-                    int n = direction == Direction.WEST ? 0 : 15;
-                    int o = direction == Direction.SOUTH ? 15 : 0;
-                    int p = direction == Direction.NORTH ? 0 : 15;
+                for (Direction direction : Direction.Type.HORIZONTAL) {
+                    if (chunkRegion.getChunk(chunkPos.x + direction.getOffsetX(), chunkPos.z + direction.getOffsetZ()).usesOldNoise() != bl) {
+                        int m = direction == Direction.EAST ? 15 : 0;
+                        int n = direction == Direction.WEST ? 0 : 15;
+                        int o = direction == Direction.SOUTH ? 15 : 0;
+                        int p = direction == Direction.NORTH ? 0 : 15;
 
-                    for (int q = m; q <= n; q++) {
-                        for (int r = o; r <= p; r++) {
-                            int s = Math.min(j, chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING, q, r)) + 1;
+                        for (int q = m; q <= n; q++) {
+                            for (int r = o; r <= p; r++) {
+                                int s = Math.min(j, chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING, q, r)) + 1;
 
-                            for (int t = i; t < s; t++) {
-                                tickLeavesAndFluids(chunk, mutable.set(blockPos, q, t, r));
+                                for (int t = i; t < s; t++) {
+                                    tickLeavesAndFluids(chunk, mutable.set(blockPos, q, t, r));
+                                }
                             }
                         }
                     }
@@ -318,28 +321,30 @@ public class Blender {
     }
 
     public static void createCarvingMasks(StructureWorldAccess world, ProtoChunk chunk) {
-        ChunkPos chunkPos = chunk.getPos();
-        Builder<EightWayDirection, BlendingData> builder = ImmutableMap.builder();
+        if (!SharedConstants.DISABLE_BLENDING) {
+            ChunkPos chunkPos = chunk.getPos();
+            Builder<EightWayDirection, BlendingData> builder = ImmutableMap.builder();
 
-        for (EightWayDirection eightWayDirection : EightWayDirection.values()) {
-            int i = chunkPos.x + eightWayDirection.getOffsetX();
-            int j = chunkPos.z + eightWayDirection.getOffsetZ();
-            BlendingData blendingData = world.getChunk(i, j).getBlendingData();
-            if (blendingData != null) {
-                builder.put(eightWayDirection, blendingData);
+            for (EightWayDirection eightWayDirection : EightWayDirection.values()) {
+                int i = chunkPos.x + eightWayDirection.getOffsetX();
+                int j = chunkPos.z + eightWayDirection.getOffsetZ();
+                BlendingData blendingData = world.getChunk(i, j).getBlendingData();
+                if (blendingData != null) {
+                    builder.put(eightWayDirection, blendingData);
+                }
             }
-        }
 
-        ImmutableMap<EightWayDirection, BlendingData> immutableMap = builder.build();
-        if (chunk.usesOldNoise() || !immutableMap.isEmpty()) {
-            Blender.DistanceFunction distanceFunction = createClosestDistanceFunction(chunk.getBlendingData(), immutableMap);
-            CarvingMask.MaskPredicate maskPredicate = (offsetX, y, offsetZ) -> {
-                double d = offsetX + 0.5 + OFFSET_NOISE.sample(offsetX, y, offsetZ) * 4.0;
-                double e = y + 0.5 + OFFSET_NOISE.sample(y, offsetZ, offsetX) * 4.0;
-                double f = offsetZ + 0.5 + OFFSET_NOISE.sample(offsetZ, offsetX, y) * 4.0;
-                return distanceFunction.getDistance(d, e, f) < 4.0;
-            };
-            chunk.getOrCreateCarvingMask().setMaskPredicate(maskPredicate);
+            ImmutableMap<EightWayDirection, BlendingData> immutableMap = builder.build();
+            if (chunk.usesOldNoise() || !immutableMap.isEmpty()) {
+                Blender.DistanceFunction distanceFunction = createClosestDistanceFunction(chunk.getBlendingData(), immutableMap);
+                CarvingMask.MaskPredicate maskPredicate = (offsetX, y, offsetZ) -> {
+                    double d = offsetX + 0.5 + OFFSET_NOISE.sample(offsetX, y, offsetZ) * 4.0;
+                    double e = y + 0.5 + OFFSET_NOISE.sample(y, offsetZ, offsetX) * 4.0;
+                    double f = offsetZ + 0.5 + OFFSET_NOISE.sample(offsetZ, offsetX, y) * 4.0;
+                    return distanceFunction.getDistance(d, e, f) < 4.0;
+                };
+                chunk.getOrCreateCarvingMask().setMaskPredicate(maskPredicate);
+            }
         }
     }
 

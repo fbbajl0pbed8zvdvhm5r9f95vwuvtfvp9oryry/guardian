@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.packet.s2c.play.ChunkDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkSentS2CPacket;
 import net.minecraft.network.packet.s2c.play.StartChunkSendS2CPacket;
@@ -74,7 +75,11 @@ public class ChunkDataSender {
     private static void sendChunkData(ServerPlayNetworkHandler handler, ServerWorld world, WorldChunk chunk) {
         handler.sendPacket(new ChunkDataS2CPacket(chunk, world.getLightingProvider(), null, null));
         ChunkPos chunkPos = chunk.getPos();
-        DebugInfoSender.sendChunkWatchingChange(world, chunkPos);
+        if (SharedConstants.VERBOSE_SERVER_EVENTS) {
+            LOGGER.debug("SEN {}", chunkPos);
+        }
+
+        world.getSubscriptionTracker().sendInitialIfSubscribed(handler.player, chunk.getPos());
     }
 
     private List<WorldChunk> makeBatch(ServerChunkLoadingManager chunkLoadingManager, ChunkPos playerPos) {

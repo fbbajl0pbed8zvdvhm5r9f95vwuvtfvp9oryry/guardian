@@ -47,7 +47,7 @@ public class ColorHelper {
      * @return the ARGB color value from its components
      */
     public static int getArgb(int alpha, int red, int green, int blue) {
-        return alpha << 24 | red << 16 | green << 8 | blue;
+        return (alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | blue & 0xFF;
     }
 
     /**

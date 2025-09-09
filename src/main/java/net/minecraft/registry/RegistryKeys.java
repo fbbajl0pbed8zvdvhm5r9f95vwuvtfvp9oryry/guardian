@@ -98,6 +98,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.minecraft.world.debug.DebugSubscriptionType;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.event.GameEvent;
@@ -146,6 +147,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<Identifier>> CUSTOM_STAT = of("custom_stat");
     public static final RegistryKey<Registry<ComponentPredicate.Type<?>>> DATA_COMPONENT_PREDICATE_TYPE = of("data_component_predicate_type");
     public static final RegistryKey<Registry<ComponentType<?>>> DATA_COMPONENT_TYPE = of("data_component_type");
+    public static final RegistryKey<Registry<DebugSubscriptionType<?>>> DEBUG_SUBSCRIPTION = of("debug_subscription");
     public static final RegistryKey<Registry<DecoratedPotPattern>> DECORATED_POT_PATTERN = of("decorated_pot_pattern");
     public static final RegistryKey<Registry<MapCodec<? extends DensityFunction>>> DENSITY_FUNCTION_TYPE = of("worldgen/density_function_type");
     public static final RegistryKey<Registry<MapCodec<? extends DialogBody>>> DIALOG_BODY_TYPE = of("dialog_body_type");

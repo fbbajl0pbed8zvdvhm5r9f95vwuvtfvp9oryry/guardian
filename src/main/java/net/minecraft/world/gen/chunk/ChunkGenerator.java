@@ -33,7 +33,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.StructureSet;
 import net.minecraft.structure.StructureStart;
@@ -74,6 +73,7 @@ import net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.gen.chunk.placement.StructurePlacement;
 import net.minecraft.world.gen.chunk.placement.StructurePlacementCalculator;
 import net.minecraft.world.gen.feature.PlacedFeature;
+import net.minecraft.world.gen.feature.util.FeatureDebugLogger;
 import net.minecraft.world.gen.feature.util.PlacedFeatureIndexer;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.gen.structure.Structure;
@@ -151,6 +151,10 @@ public abstract class ChunkGenerator {
     public Pair<BlockPos, RegistryEntry<Structure>> locateStructure(
         ServerWorld world, RegistryEntryList<Structure> structures, BlockPos center, int radius, boolean skipReferencedStructures
     ) {
+        if (SharedConstants.DISABLE_FEATURES) {
+            return null;
+        }
+
         StructurePlacementCalculator structurePlacementCalculator = world.getChunkManager().getStructurePlacementCalculator();
         Map<StructurePlacement, Set<RegistryEntry<Structure>>> map = new Object2ObjectArrayMap<>();
 
@@ -422,6 +426,9 @@ public abstract class ChunkGenerator {
                 }
 
                 world.setCurrentlyGeneratingStructureName(null);
+                if (SharedConstants.FEATURE_COUNT) {
+                    FeatureDebugLogger.incrementTotalChunksCount(world.toServerWorld());
+                }
             } catch (Exception exception3) {
                 CrashReport crashReport3 = CrashReport.create(exception3, "Biome decoration");
                 crashReport3.addElement("Generation").add("CenterX", chunkPos.x).add("CenterZ", chunkPos.z).add("Decoration Seed", l);
@@ -493,63 +500,27 @@ public abstract class ChunkGenerator {
         StructureTemplateManager structureTemplateManager,
         RegistryKey<World> dimension
     ) {
-        ChunkPos chunkPos = chunk.getPos();
-        ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(chunk);
-        NoiseConfig noiseConfig = placementCalculator.getNoiseConfig();
-        placementCalculator.getStructureSets()
-            .forEach(
-                structureSet -> {
-                    StructurePlacement structurePlacement = structureSet.value().placement();
-                    List<StructureSet.WeightedEntry> list = structureSet.value().structures();
+        if (!SharedConstants.DISABLE_STRUCTURES) {
+            ChunkPos chunkPos = chunk.getPos();
+            ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(chunk);
+            NoiseConfig noiseConfig = placementCalculator.getNoiseConfig();
+            placementCalculator.getStructureSets()
+                .forEach(
+                    structureSet -> {
+                        StructurePlacement structurePlacement = structureSet.value().placement();
+                        List<StructureSet.WeightedEntry> list = structureSet.value().structures();
 
-                    for (StructureSet.WeightedEntry weightedEntry : list) {
-                        StructureStart structureStart = structureAccessor.getStructureStart(chunkSectionPos, weightedEntry.structure().value(), chunk);
-                        if (structureStart != null && structureStart.hasChildren()) {
-                            return;
-                        }
-                    }
-
-                    if (structurePlacement.shouldGenerate(placementCalculator, chunkPos.x, chunkPos.z)) {
-                        if (list.size() == 1) {
-                            this.trySetStructureStart(
-                                list.get(0),
-                                structureAccessor,
-                                registryManager,
-                                noiseConfig,
-                                structureTemplateManager,
-                                placementCalculator.getStructureSeed(),
-                                chunk,
-                                chunkPos,
-                                chunkSectionPos,
-                                dimension
-                            );
-                        } else {
-                            ArrayList<StructureSet.WeightedEntry> arrayList = new ArrayList<>(list.size());
-                            arrayList.addAll(list);
-                            ChunkRandom chunkRandom = new ChunkRandom(new CheckedRandom(0L));
-                            chunkRandom.setCarverSeed(placementCalculator.getStructureSeed(), chunkPos.x, chunkPos.z);
-                            int i = 0;
-
-                            for (StructureSet.WeightedEntry weightedEntry2 : arrayList) {
-                                i += weightedEntry2.weight();
+                        for (StructureSet.WeightedEntry weightedEntry : list) {
+                            StructureStart structureStart = structureAccessor.getStructureStart(chunkSectionPos, weightedEntry.structure().value(), chunk);
+                            if (structureStart != null && structureStart.hasChildren()) {
+                                return;
                             }
+                        }
 
-                            while (!arrayList.isEmpty()) {
-                                int j = chunkRandom.nextInt(i);
-                                int k = 0;
-
-                                for (StructureSet.WeightedEntry weightedEntry3 : arrayList) {
-                                    j -= weightedEntry3.weight();
-                                    if (j < 0) {
-                                        break;
-                                    }
-
-                                    k++;
-                                }
-
-                                StructureSet.WeightedEntry weightedEntry4 = arrayList.get(k);
-                                if (this.trySetStructureStart(
-                                    weightedEntry4,
+                        if (structurePlacement.shouldGenerate(placementCalculator, chunkPos.x, chunkPos.z)) {
+                            if (list.size() == 1) {
+                                this.trySetStructureStart(
+                                    list.get(0),
                                     structureAccessor,
                                     registryManager,
                                     noiseConfig,
@@ -559,17 +530,55 @@ public abstract class ChunkGenerator {
                                     chunkPos,
                                     chunkSectionPos,
                                     dimension
-                                )) {
-                                    return;
+                                );
+                            } else {
+                                ArrayList<StructureSet.WeightedEntry> arrayList = new ArrayList<>(list.size());
+                                arrayList.addAll(list);
+                                ChunkRandom chunkRandom = new ChunkRandom(new CheckedRandom(0L));
+                                chunkRandom.setCarverSeed(placementCalculator.getStructureSeed(), chunkPos.x, chunkPos.z);
+                                int i = 0;
+
+                                for (StructureSet.WeightedEntry weightedEntry2 : arrayList) {
+                                    i += weightedEntry2.weight();
                                 }
 
-                                arrayList.remove(k);
-                                i -= weightedEntry4.weight();
+                                while (!arrayList.isEmpty()) {
+                                    int j = chunkRandom.nextInt(i);
+                                    int k = 0;
+
+                                    for (StructureSet.WeightedEntry weightedEntry3 : arrayList) {
+                                        j -= weightedEntry3.weight();
+                                        if (j < 0) {
+                                            break;
+                                        }
+
+                                        k++;
+                                    }
+
+                                    StructureSet.WeightedEntry weightedEntry4 = arrayList.get(k);
+                                    if (this.trySetStructureStart(
+                                        weightedEntry4,
+                                        structureAccessor,
+                                        registryManager,
+                                        noiseConfig,
+                                        structureTemplateManager,
+                                        placementCalculator.getStructureSeed(),
+                                        chunk,
+                                        chunkPos,
+                                        chunkSectionPos,
+                                        dimension
+                                    )) {
+                                        return;
+                                    }
+
+                                    arrayList.remove(k);
+                                    i -= weightedEntry4.weight();
+                                }
                             }
                         }
                     }
-                }
-            );
+                );
+        }
     }
 
     private boolean trySetStructureStart(
@@ -625,7 +634,6 @@ public abstract class ChunkGenerator {
                     try {
                         if (structureStart.hasChildren() && structureStart.getBoundingBox().intersectsXZ(l, m, l + 15, m + 15)) {
                             structureAccessor.addStructureReference(chunkSectionPos, structureStart.getStructure(), p, chunk);
-                            DebugInfoSender.sendStructureStart(world, structureStart);
                         }
                     } catch (Exception exception) {
                         CrashReport crashReport = CrashReport.create(exception, "Generating structure reference");

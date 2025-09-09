@@ -42,7 +42,7 @@ public class BanListCommand {
             source.sendFeedback(() -> Text.translatable("commands.banlist.list", targets.size()), false);
 
             for (BanEntry<?> banEntry : targets) {
-                source.sendFeedback(() -> Text.translatable("commands.banlist.entry", banEntry.toText(), banEntry.getSource(), banEntry.getReason()), false);
+                source.sendFeedback(() -> Text.translatable("commands.banlist.entry", banEntry.toText(), banEntry.getSource(), banEntry.getReasonText()), false);
             }
         }
 

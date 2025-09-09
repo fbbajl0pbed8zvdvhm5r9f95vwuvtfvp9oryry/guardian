@@ -24,6 +24,7 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.dynamic.Codecs;
 
 public abstract sealed class ProfileComponent implements TooltipAppender permits ProfileComponent.Static, ProfileComponent.Dynamic {
+    private static final GameProfile EMPTY = new GameProfile(Util.NIL_UUID, "");
     public static final Codec<ProfileComponent> CODEC = Codec.either(Codecs.INT_STREAM_UUID_GAME_PROFILE_CODEC, ProfileComponent.Data.CODEC)
         .xmap(ProfileComponent::ofDispatched, ProfileComponent::get);
     public static final PacketCodec<ByteBuf, ProfileComponent> PACKET_CODEC = PacketCodecs.either(PacketCodecs.GAME_PROFILE, ProfileComponent.Data.PACKET_CODEC)
@@ -61,10 +62,14 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
         return this.profile;
     }
 
-    static GameProfile createGameProfile(Optional<String> name, Optional<UUID> id, PropertyMap propertyMap) {
+    static GameProfile createGameProfile(Optional<String> name, Optional<UUID> id, PropertyMap properties) {
+        if (name.isEmpty() && id.isEmpty()) {
+            return EMPTY;
+        }
+
         String string = name.orElse("");
         UUID uUID = id.orElseGet(() -> Uuids.getOfflinePlayerUuid(string));
-        return new GameProfile(uUID, string, propertyMap);
+        return new GameProfile(uUID, string, properties);
     }
 
     public abstract Optional<String> getName();

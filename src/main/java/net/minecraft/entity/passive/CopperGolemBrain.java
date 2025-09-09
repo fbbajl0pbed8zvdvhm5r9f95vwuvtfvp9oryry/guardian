@@ -22,6 +22,7 @@ import net.minecraft.entity.ai.brain.task.FleeTask;
 import net.minecraft.entity.ai.brain.task.LookAtMobWithIntervalTask;
 import net.minecraft.entity.ai.brain.task.MoveItemsTask;
 import net.minecraft.entity.ai.brain.task.MoveToTargetTask;
+import net.minecraft.entity.ai.brain.task.OpenDoorsTask;
 import net.minecraft.entity.ai.brain.task.RandomTask;
 import net.minecraft.entity.ai.brain.task.StrollTask;
 import net.minecraft.entity.ai.brain.task.TickCooldownTask;
@@ -50,6 +51,7 @@ public class CopperGolemBrain {
         MemoryModuleType.IS_PANICKING,
         MemoryModuleType.HURT_BY,
         MemoryModuleType.HURT_BY_ENTITY,
+        MemoryModuleType.MOBS,
         MemoryModuleType.VISIBLE_MOBS,
         MemoryModuleType.WALK_TARGET,
         MemoryModuleType.LOOK_TARGET,
@@ -58,7 +60,8 @@ public class CopperGolemBrain {
         MemoryModuleType.GAZE_COOLDOWN_TICKS,
         MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS,
         MemoryModuleType.VISITED_BLOCK_POSITIONS,
-        MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS
+        MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS,
+        MemoryModuleType.DOORS_TO_CLOSE
     );
 
     public static Brain.Profile<CopperGolemEntity> createBrainProfile() {
@@ -86,6 +89,7 @@ public class CopperGolemBrain {
                 new FleeTask<>(1.5F),
                 new UpdateLookControlTask(45, 90),
                 new MoveToTargetTask(),
+                OpenDoorsTask.create(),
                 new TickCooldownTask(MemoryModuleType.GAZE_COOLDOWN_TICKS),
                 new TickCooldownTask(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS)
             )

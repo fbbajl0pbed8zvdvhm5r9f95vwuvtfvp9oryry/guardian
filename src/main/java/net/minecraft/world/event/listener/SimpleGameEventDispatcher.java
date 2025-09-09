@@ -6,12 +6,17 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.entity.Entity;
 import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.data.GameEventListenerDebugData;
+import net.minecraft.world.event.BlockPositionSource;
+import net.minecraft.world.event.EntityPositionSource;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.event.PositionSource;
 
 /**
  * A simple game event dispatcher implementation that has hooks to
@@ -47,7 +52,23 @@ public class SimpleGameEventDispatcher implements GameEventDispatcher {
             this.listeners.add(listener);
         }
 
-        DebugInfoSender.sendGameEventListener(this.world, listener);
+        sendDebugData(this.world, listener);
+    }
+
+    private static void sendDebugData(ServerWorld world, GameEventListener listener) {
+        if (world.getSubscriptionTracker().isSubscribed(DebugSubscriptionTypes.GAME_EVENT_LISTENERS)) {
+            GameEventListenerDebugData gameEventListenerDebugData = new GameEventListenerDebugData(listener.getRange());
+            PositionSource positionSource = listener.getPositionSource();
+            if (positionSource instanceof BlockPositionSource blockPositionSource) {
+                world.getSubscriptionTracker()
+                    .sendBlockDebugData(blockPositionSource.pos(), DebugSubscriptionTypes.GAME_EVENT_LISTENERS, gameEventListenerDebugData);
+            } else if (positionSource instanceof EntityPositionSource entityPositionSource) {
+                Entity entity = world.getEntity(entityPositionSource.getUuid());
+                if (entity != null) {
+                    world.getSubscriptionTracker().sendEntityDebugData(entity, DebugSubscriptionTypes.GAME_EVENT_LISTENERS, gameEventListenerDebugData);
+                }
+            }
+        }
     }
 
     @Override

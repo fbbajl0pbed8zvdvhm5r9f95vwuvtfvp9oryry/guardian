@@ -1,12 +1,14 @@
 package net.minecraft.client.particle;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -170,20 +172,16 @@ public abstract class BillboardParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum RenderType {
-        TERRAIN(RenderLayer.getTranslucentParticle(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)),
-        OPAQUE(RenderLayer.getOpaqueParticle(SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE)),
-        TRANSLUCENT(RenderLayer.getTranslucentParticle(SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE));
-
-        private final RenderLayer renderLayer;
-
-        RenderType(final RenderLayer renderLayer) {
-            this.renderLayer = renderLayer;
-        }
-
-        public RenderLayer getRenderLayer() {
-            return this.renderLayer;
-        }
+    public record RenderType(boolean translucent, Identifier textureAtlasLocation, RenderPipeline pipeline) {
+        public static final BillboardParticle.RenderType field_62639 = new BillboardParticle.RenderType(
+            true, SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, RenderPipelines.TRANSLUCENT_PARTICLE
+        );
+        public static final BillboardParticle.RenderType field_62640 = new BillboardParticle.RenderType(
+            false, SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE, RenderPipelines.OPAQUE_PARTICLE
+        );
+        public static final BillboardParticle.RenderType field_62641 = new BillboardParticle.RenderType(
+            true, SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE, RenderPipelines.TRANSLUCENT_PARTICLE
+        );
     }
 
     @Environment(EnvType.CLIENT)

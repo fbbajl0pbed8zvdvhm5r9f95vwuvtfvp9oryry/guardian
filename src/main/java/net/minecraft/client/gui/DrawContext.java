@@ -23,6 +23,7 @@ import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.ItemGuiElementRenderState;
 import net.minecraft.client.gui.render.state.TextGuiElementRenderState;
 import net.minecraft.client.gui.render.state.TexturedQuadGuiElementRenderState;
+import net.minecraft.client.gui.render.state.TiledTexturedQuadGuiElementRenderState;
 import net.minecraft.client.gui.render.state.special.BannerResultGuiElementRenderState;
 import net.minecraft.client.gui.render.state.special.BookModelGuiElementRenderState;
 import net.minecraft.client.gui.render.state.special.EntityGuiElementRenderState;
@@ -35,9 +36,9 @@ import net.minecraft.client.gui.tooltip.TooltipBackgroundRenderer;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.client.gui.tooltip.TooltipPositioner;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.MapRenderState;
+import net.minecraft.client.render.block.entity.model.BannerFlagBlockModel;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
@@ -546,16 +547,24 @@ public class DrawContext {
     ) {
         if (width > 0 && height > 0) {
             if (tileWidth > 0 && tileHeight > 0) {
-                for (int i = 0; i < width; i += tileWidth) {
-                    int j = Math.min(tileWidth, width - i);
-
-                    for (int k = 0; k < height; k += tileHeight) {
-                        int l = Math.min(tileHeight, height - k);
-                        this.drawSpriteRegion(pipeline, sprite, textureWidth, textureHeight, u, v, x + i, y + k, j, l, color);
-                    }
-                }
+                GpuTextureView gpuTextureView = this.client.getTextureManager().getTexture(sprite.getAtlasId()).getGlTextureView();
+                this.drawTiledTexturedQuad(
+                    pipeline,
+                    gpuTextureView,
+                    tileWidth,
+                    tileHeight,
+                    x,
+                    y,
+                    x + width,
+                    y + height,
+                    sprite.getFrameU((float)u / textureWidth),
+                    sprite.getFrameU((float)(u + tileWidth) / textureWidth),
+                    sprite.getFrameV((float)v / textureHeight),
+                    sprite.getFrameV((float)(v + tileHeight) / textureHeight),
+                    color
+                );
             } else {
-                throw new IllegalArgumentException("Tiled sprite texture size must be positive, got " + tileWidth + "x" + tileHeight);
+                throw new IllegalArgumentException("Tile size must be positive, got " + tileWidth + "x" + tileHeight);
             }
         }
     }
@@ -668,6 +677,43 @@ public class DrawContext {
                     u2,
                     v1,
                     v2,
+                    color,
+                    this.scissorStack.peekLast()
+                )
+            );
+    }
+
+    private void drawTiledTexturedQuad(
+        RenderPipeline pipeline,
+        GpuTextureView texture,
+        int tileWidth,
+        int tileHeight,
+        int x0,
+        int y0,
+        int x1,
+        int y1,
+        float u0,
+        float u1,
+        float v0,
+        float v1,
+        int color
+    ) {
+        this.state
+            .addSimpleElement(
+                new TiledTexturedQuadGuiElementRenderState(
+                    pipeline,
+                    TextureSetup.withoutGlTexture(texture),
+                    new Matrix3x2f(this.matrices),
+                    tileWidth,
+                    tileHeight,
+                    x0,
+                    y0,
+                    x1,
+                    y1,
+                    u0,
+                    u1,
+                    v0,
+                    v1,
                     color,
                     this.scissorStack.peekLast()
                 )
@@ -836,7 +882,7 @@ public class DrawContext {
         this.matrices.popMatrix();
     }
 
-    public void method_73199() {
+    public void drawDeferredElements() {
         if (!this.strokedRectangles.isEmpty()) {
             this.createNewRootLayer();
 
@@ -986,9 +1032,13 @@ public class DrawContext {
         this.state.addSpecialElement(new BookModelGuiElementRenderState(bookModel, texture, open, flip, x1, y1, x2, y2, scale, this.scissorStack.peekLast()));
     }
 
-    public void addBannerResult(ModelPart flag, DyeColor baseColor, BannerPatternsComponent resultBannerPatterns, int x1, int y1, int x2, int y2) {
+    public void addBannerResult(
+        BannerFlagBlockModel bannerModel, DyeColor baseColor, BannerPatternsComponent resultBannerPatterns, int x1, int y1, int x2, int y2
+    ) {
         this.state
-            .addSpecialElement(new BannerResultGuiElementRenderState(flag, baseColor, resultBannerPatterns, x1, y1, x2, y2, this.scissorStack.peekLast()));
+            .addSpecialElement(
+                new BannerResultGuiElementRenderState(bannerModel, baseColor, resultBannerPatterns, x1, y1, x2, y2, this.scissorStack.peekLast())
+            );
     }
 
     public void addSign(Model.SinglePartModel model, float scale, WoodType woodType, int x1, int y1, int x2, int y2) {

@@ -36,7 +36,7 @@ public abstract class AnimatedParticle extends BillboardParticle {
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return BillboardParticle.RenderType.TRANSLUCENT;
+        return BillboardParticle.RenderType.field_62641;
     }
 
     @Override

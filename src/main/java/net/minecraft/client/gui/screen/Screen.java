@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
@@ -105,7 +106,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.renderBackground(context, mouseX, mouseY, deltaTicks);
         context.createNewRootLayer();
         this.render(context, mouseX, mouseY, deltaTicks);
-        context.method_73199();
+        context.drawDeferredElements();
     }
 
     @Override
@@ -544,7 +545,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     private boolean isNarratorActive() {
-        return this.client.getNarratorManager().isActive();
+        return SharedConstants.UI_NARRATION || this.client.getNarratorManager().isActive();
     }
 
     public void updateNarrator() {

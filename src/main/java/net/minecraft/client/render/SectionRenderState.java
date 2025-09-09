@@ -11,6 +11,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.RenderPipelines;
@@ -25,7 +26,7 @@ public record SectionRenderState(
         VertexFormat.IndexType indexType = this.maxIndicesRequired == 0 ? null : shapeIndexBuffer.getIndexType();
         BlockRenderLayer[] blockRenderLayers = group.getLayers();
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        boolean bl = false;
+        boolean bl = SharedConstants.HOTKEYS && minecraftClient.wireFrame;
         Framebuffer framebuffer = group.getFramebuffer();
 
         try (RenderPass renderPass = RenderSystem.getDevice()

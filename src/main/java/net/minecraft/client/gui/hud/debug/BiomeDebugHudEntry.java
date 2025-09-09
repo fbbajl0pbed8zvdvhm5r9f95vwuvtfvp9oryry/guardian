@@ -1,11 +1,14 @@
 package net.minecraft.client.gui.hud.debug;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -23,7 +26,17 @@ public class BiomeDebugHudEntry implements DebugHudEntry {
         if (entity != null && minecraftClient.world != null) {
             BlockPos blockPos = entity.getBlockPos();
             if (minecraftClient.world.isInHeightLimit(blockPos.getY())) {
-                lines.addLine("Biome: " + getBiomeAsString(minecraftClient.world.getBiome(blockPos)));
+                if (SharedConstants.SHOW_SERVER_DEBUG_VALUES && world instanceof ServerWorld) {
+                    lines.addLinesToSection(
+                        SECTION_ID,
+                        List.of(
+                            "Biome: " + getBiomeAsString(minecraftClient.world.getBiome(blockPos)),
+                            "Server Biome: " + getBiomeAsString(world.getBiome(blockPos))
+                        )
+                    );
+                } else {
+                    lines.addLine("Biome: " + getBiomeAsString(minecraftClient.world.getBiome(blockPos)));
+                }
             }
         }
     }

@@ -40,6 +40,7 @@ public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<Ba
             15728880,
             OverlayTexture.DEFAULT_UV,
             bannerResultGuiElementRenderState.flag(),
+            0.0F,
             ModelBaker.BANNER_BASE,
             true,
             bannerResultGuiElementRenderState.baseColor(),

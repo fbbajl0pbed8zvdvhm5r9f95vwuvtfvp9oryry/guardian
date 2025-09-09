@@ -9,7 +9,7 @@ import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.texture.AtlasManager;
 
 @Environment(EnvType.CLIENT)
-public class RenderDispatcher {
+public class RenderDispatcher implements AutoCloseable {
     private final OrderedRenderCommandQueueImpl queue;
     private final BlockRenderManager blockRenderManager;
     private final VertexConsumerProvider.Immediate vertexConsumers;
@@ -62,14 +62,23 @@ public class RenderDispatcher {
             this.itemCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.outlineVertexConsumers);
             this.fallingBlockCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.blockRenderManager, this.outlineVertexConsumers);
             this.customCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
-            this.layeredCustomCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
+            this.layeredCustomCommandRenderer.render(batchingRenderCommandQueue);
         }
 
         this.queue.clear();
     }
 
+    public void method_74817() {
+        this.layeredCustomCommandRenderer.method_74830();
+    }
+
     public OrderedRenderCommandQueueImpl getQueue() {
         return this.queue;
+    }
+
+    @Override
+    public void close() {
+        this.layeredCustomCommandRenderer.close();
     }
 }
 

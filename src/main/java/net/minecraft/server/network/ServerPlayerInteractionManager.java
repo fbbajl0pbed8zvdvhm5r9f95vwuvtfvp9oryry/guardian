@@ -1,14 +1,17 @@
 package net.minecraft.server.network;
 
 import com.mojang.logging.LogUtils;
+import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.OperatorBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerAbilities;
 import net.minecraft.item.ItemStack;
@@ -20,23 +23,23 @@ import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TriState;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import org.slf4j.Logger;
 
 public class ServerPlayerInteractionManager {
+    private static final double field_62843 = 1.0;
     private static final Logger LOGGER = LogUtils.getLogger();
     protected ServerWorld world;
     protected final ServerPlayerEntity player;
     private GameMode gameMode = GameMode.DEFAULT;
     @Nullable
     private GameMode previousGameMode;
-    private TriState flyingAllowed = TriState.DEFAULT;
     private boolean mining;
     private int startMiningTime;
     private BlockPos miningPos = BlockPos.ORIGIN;
@@ -61,9 +64,12 @@ public class ServerPlayerInteractionManager {
             return false;
         }
 
-        boolean bl = this.player.getAbilities().flying;
-        this.setGameMode(gameMode, this.gameMode, this.flyingAllowed);
-        this.flyingAllowed = bl ? TriState.TRUE : TriState.FALSE;
+        PlayerAbilities playerAbilities = this.player.getAbilities();
+        this.setGameMode(gameMode, this.gameMode);
+        if (playerAbilities.flying && gameMode != GameMode.SPECTATOR && this.isHoveringOnGround()) {
+            playerAbilities.flying = false;
+        }
+
         this.player.sendAbilitiesUpdate();
         this.world.getServer().getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_GAME_MODE, this.player));
         this.world.updateSleepingPlayers();
@@ -75,14 +81,20 @@ public class ServerPlayerInteractionManager {
     }
 
     protected void setGameMode(GameMode gameMode, @Nullable GameMode previousGameMode) {
-        this.setGameMode(gameMode, previousGameMode, TriState.DEFAULT);
-    }
-
-    protected void setGameMode(GameMode gameMode, @Nullable GameMode previousGameMode, TriState flying) {
         this.previousGameMode = previousGameMode;
         this.gameMode = gameMode;
         PlayerAbilities playerAbilities = this.player.getAbilities();
-        gameMode.setAbilities(playerAbilities, flying);
+        gameMode.setAbilities(playerAbilities);
+    }
+
+    /**
+     * {@return whether the player is hovering on the ground without collisions, up to 1m}
+     * 
+     * <p>If so, the player stops flying upon switching from spectator mode.
+     */
+    private boolean isHoveringOnGround() {
+        List<VoxelShape> list = Entity.findCollisions(this.player, this.world, this.player.getBoundingBox());
+        return list.isEmpty() && this.player.calcDistanceFromBottomCollision(1.0) < 1.0;
     }
 
     public GameMode getGameMode() {
@@ -140,6 +152,9 @@ public class ServerPlayerInteractionManager {
     }
 
     private void onBlockBreakingAction(BlockPos pos, boolean success, int sequence, String reason) {
+        if (SharedConstants.BLOCK_BREAK) {
+            LOGGER.debug("Server ACK {} {} {} {}", sequence, pos, success, reason);
+        }
     }
 
     public void processBlockBreakingAction(BlockPos pos, PlayerActionC2SPacket.Action action, Direction direction, int worldHeight, int sequence) {
@@ -265,6 +280,10 @@ public class ServerPlayerInteractionManager {
 
         BlockState blockState2 = block.onBreak(this.world, pos, blockState, this.player);
         boolean bl = this.world.removeBlock(pos, false);
+        if (SharedConstants.BLOCK_BREAK) {
+            LOGGER.info("server broke {} {} -> {}", pos, blockState2, this.world.getBlockState(pos));
+        }
+
         if (bl) {
             block.onBroken(this.world, pos, blockState2);
         }

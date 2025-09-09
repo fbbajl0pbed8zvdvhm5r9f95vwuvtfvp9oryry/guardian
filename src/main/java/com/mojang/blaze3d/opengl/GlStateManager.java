@@ -191,10 +191,14 @@ public class GlStateManager {
         GL20.glBindAttribLocation(program, index, name);
     }
 
-    public static int _glGenBuffers() {
-        RenderSystem.assertOnRenderThread();
+    public static void incrementTrackedBuffers() {
         numBuffers++;
         PLOT_BUFFERS.setValue(numBuffers);
+    }
+
+    public static int _glGenBuffers() {
+        RenderSystem.assertOnRenderThread();
+        incrementTrackedBuffers();
         return GL15.glGenBuffers();
     }
 

@@ -6,7 +6,6 @@ import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
@@ -49,7 +48,7 @@ public class WalkTowardsJobSiteTask extends MultiTickTask<VillagerEntity> {
                     pointOfInterestStorage.releaseTicket(blockPos);
                 }
 
-                DebugInfoSender.sendPointOfInterest(serverWorld, blockPos);
+                serverWorld.getSubscriptionTracker().onPoiUpdated(blockPos);
             }
         });
         villagerEntity.getBrain().forget(MemoryModuleType.POTENTIAL_JOB_SITE);

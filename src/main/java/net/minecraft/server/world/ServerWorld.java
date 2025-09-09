@@ -38,6 +38,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SnowBlock;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.entity.Entity;
@@ -87,7 +88,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.scoreboard.ServerScoreboard;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.DebugInfoSender;
+import net.minecraft.server.debug.SubscriptionTracker;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.network.ServerWaypointHandler;
 import net.minecraft.sound.SoundCategory;
@@ -142,6 +143,7 @@ import net.minecraft.world.chunk.BlockEntityTickInvoker;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.dimension.DimensionTypes;
 import net.minecraft.world.dimension.PortalForcer;
@@ -158,6 +160,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.level.ServerWorldProperties;
 import net.minecraft.world.level.storage.LevelStorage;
+import net.minecraft.world.poi.PointOfInterest;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestType;
 import net.minecraft.world.poi.PointOfInterestTypes;
@@ -213,6 +216,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     private final StructureLocator structureLocator;
     private final boolean shouldTickTime;
     private final RandomSequencesState randomSequences;
+    final SubscriptionTracker subscriptionTracker = new SubscriptionTracker(this);
 
     public ServerWorld(
         MinecraftServer server,
@@ -221,26 +225,35 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         ServerWorldProperties properties,
         RegistryKey<World> worldKey,
         DimensionOptions dimensionOptions,
-        boolean bl,
-        long l,
-        List<SpecialSpawner> list,
-        boolean bl2,
-        @Nullable RandomSequencesState randomSequencesState
+        boolean debugWorld,
+        long seed,
+        List<SpecialSpawner> spawners,
+        boolean shouldTickTime,
+        @Nullable RandomSequencesState randomSequenceState
     ) {
-        super(properties, worldKey, server.getRegistryManager(), dimensionOptions.dimensionTypeEntry(), false, bl, l, server.getMaxChainedNeighborUpdates());
-        this.shouldTickTime = bl2;
+        super(
+            properties,
+            worldKey,
+            server.getRegistryManager(),
+            dimensionOptions.dimensionTypeEntry(),
+            false,
+            debugWorld,
+            seed,
+            server.getMaxChainedNeighborUpdates()
+        );
+        this.shouldTickTime = shouldTickTime;
         this.server = server;
-        this.spawners = list;
+        this.spawners = spawners;
         this.worldProperties = properties;
         ChunkGenerator chunkGenerator = dimensionOptions.chunkGenerator();
-        boolean bl3 = server.syncChunkWrites();
+        boolean bl = server.syncChunkWrites();
         DataFixer dataFixer = server.getDataFixer();
         ChunkDataAccess<Entity> chunkDataAccess = new EntityChunkDataAccess(
             new ChunkPosKeyedStorage(
                 new StorageKey(session.getDirectoryName(), worldKey, "entities"),
                 session.getWorldDirectory(worldKey).resolve("entities"),
                 dataFixer,
-                bl3,
+                bl,
                 DataFixTypes.ENTITY_CHUNK
             ),
             this,
@@ -256,7 +269,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             chunkGenerator,
             server.getPlayerManager().getViewDistance(),
             server.getPlayerManager().getSimulationDistance(),
-            bl3,
+            bl,
             this.entityManager::updateTrackingStatus,
             () -> server.getOverworld().getPersistentStateManager()
         );
@@ -269,7 +282,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             properties.setGameMode(server.getDefaultGameMode());
         }
 
-        long m = server.getSaveProperties().getGeneratorOptions().getSeed();
+        long l = server.getSaveProperties().getGeneratorOptions().getSeed();
         this.structureLocator = new StructureLocator(
             this.chunkManager.getChunkIoWorker(),
             this.getRegistryManager(),
@@ -279,12 +292,12 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             this.chunkManager.getNoiseConfig(),
             this,
             chunkGenerator.getBiomeSource(),
-            m,
+            l,
             dataFixer
         );
         this.structureAccessor = new StructureAccessor(this, server.getSaveProperties().getGeneratorOptions(), this.structureLocator);
         if (this.getRegistryKey() == World.END && this.getDimensionEntry().matchesKey(DimensionTypes.THE_END)) {
-            this.enderDragonFight = new EnderDragonFight(this, m, server.getSaveProperties().getDragonFight());
+            this.enderDragonFight = new EnderDragonFight(this, l, server.getSaveProperties().getDragonFight());
         } else {
             this.enderDragonFight = null;
         }
@@ -292,7 +305,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         this.sleepManager = new SleepManager();
         this.gameEventDispatchManager = new GameEventDispatchManager(this);
         this.randomSequences = Objects.requireNonNullElseGet(
-            randomSequencesState, () -> this.getPersistentStateManager().getOrCreate(RandomSequencesState.STATE_TYPE)
+            randomSequenceState, () -> this.getPersistentStateManager().getOrCreate(RandomSequencesState.STATE_TYPE)
         );
         this.waypointHandler = new ServerWaypointHandler();
     }
@@ -442,6 +455,16 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
         profiler.push("entityManagement");
         this.entityManager.tick();
+        profiler.pop();
+        profiler.push("debugSynchronizers");
+        if (this.subscriptionTracker.isSubscribed(DebugSubscriptionTypes.NEIGHBOR_UPDATES)) {
+            this.neighborUpdater
+                .setNeighborUpdateCallback(pos -> this.subscriptionTracker.sendEventDebugData(pos, DebugSubscriptionTypes.NEIGHBOR_UPDATES, pos));
+        } else {
+            this.neighborUpdater.setNeighborUpdateCallback(null);
+        }
+
+        this.subscriptionTracker.tick(this.server.getSubscriberTracker());
         profiler.pop();
     }
 
@@ -1049,6 +1072,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     public void unloadEntities(WorldChunk chunk) {
         chunk.clear();
         chunk.removeChunkTickSchedulers(this);
+        this.subscriptionTracker.untrackChunk(chunk.getPos());
     }
 
     public void removePlayer(ServerPlayerEntity player, Entity.RemovalReason reason) {
@@ -1592,11 +1616,13 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             BlockPos blockPos = pos.toImmutable();
             optional.ifPresent(oldPoiType -> this.getServer().execute(() -> {
                 this.getPointOfInterestStorage().remove(blockPos);
-                DebugInfoSender.sendPoiRemoval(this, blockPos);
+                this.subscriptionTracker.onPoiRemoved(blockPos);
             }));
             optional2.ifPresent(newPoiType -> this.getServer().execute(() -> {
-                this.getPointOfInterestStorage().add(blockPos, (RegistryEntry<PointOfInterestType>)newPoiType);
-                DebugInfoSender.sendPoiAddition(this, blockPos);
+                PointOfInterest pointOfInterest = this.getPointOfInterestStorage().add(blockPos, (RegistryEntry<PointOfInterestType>)newPoiType);
+                if (pointOfInterest != null) {
+                    this.subscriptionTracker.onPoiAdded(pointOfInterest);
+                }
             }));
         }
     }
@@ -1938,6 +1964,16 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.chunkManager.getChunkGenerator().getSeaLevel();
     }
 
+    @Override
+    public void loadBlockEntity(BlockEntity blockEntity) {
+        super.loadBlockEntity(blockEntity);
+        this.subscriptionTracker.trackBlockEntity(blockEntity);
+    }
+
+    public SubscriptionTracker getSubscriptionTracker() {
+        return this.subscriptionTracker;
+    }
+
     final class ServerEntityHandler implements EntityHandler<Entity> {
         public void create(Entity entity) {
             if (entity instanceof ServerWaypoint serverWaypoint && serverWaypoint.hasWaypoint()) {
@@ -2022,6 +2058,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             }
 
             entity.updateEventHandler(EntityGameEventHandler::onEntityRemoval);
+            ServerWorld.this.subscriptionTracker.untrackEntity(entity);
         }
 
         public void updateLoadStatus(Entity entity) {

@@ -13,6 +13,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
+import net.minecraft.world.debug.DebugDataStore;
 
 @Environment(EnvType.CLIENT)
 public class SkyLightDebugRenderer implements DebugRenderer.Renderer {
@@ -24,7 +25,7 @@ public class SkyLightDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
         World world = this.client.world;
         BlockPos blockPos = BlockPos.ofFloored(cameraX, cameraY, cameraZ);
         LongSet longSet = new LongOpenHashSet();

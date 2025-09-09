@@ -973,27 +973,30 @@ public class MathHelper {
 
     public static IntStream stream(int seed, int lowerBound, int upperBound, int steps) {
         if (lowerBound > upperBound) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperbound %d expected to be > lowerBound %d", upperBound, lowerBound));
-        } else if (steps < 1) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "steps expected to be >= 1, was %d", steps));
-        } else {
-            return seed >= lowerBound && seed <= upperBound ? IntStream.iterate(seed, i -> {
-                int m = Math.abs(seed - i);
-                return seed - m >= lowerBound || seed + m <= upperBound;
-            }, i -> {
-                boolean bl = i <= seed;
-                int n = Math.abs(seed - i);
-                boolean bl2 = seed + n + steps <= upperBound;
-                if (!bl || !bl2) {
-                    int o = seed - n - (bl ? steps : 0);
-                    if (o >= lowerBound) {
-                        return o;
-                    }
-                }
-
-                return seed + n + steps;
-            }) : IntStream.empty();
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperBound %d expected to be > lowerBound %d", upperBound, lowerBound));
         }
+
+        if (steps < 1) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "step size expected to be >= 1, was %d", steps));
+        }
+
+        int i = clamp(seed, lowerBound, upperBound);
+        return IntStream.iterate(i, ix -> {
+            int m = Math.abs(i - ix);
+            return i - m >= lowerBound || i + m <= upperBound;
+        }, ix -> {
+            boolean bl = ix <= i;
+            int n = Math.abs(i - ix);
+            boolean bl2 = i + n + steps <= upperBound;
+            if (!bl || !bl2) {
+                int o = i - n - (bl ? steps : 0);
+                if (o >= lowerBound) {
+                    return o;
+                }
+            }
+
+            return i + n + steps;
+        });
     }
 
     public static Quaternionf rotateAround(Vector3f axis, Quaternionf rotation, Quaternionf result) {

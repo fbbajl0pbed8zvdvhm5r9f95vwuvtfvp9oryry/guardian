@@ -3,12 +3,14 @@ package net.minecraft.util.math;
 import com.google.common.base.MoreObjects;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
@@ -35,6 +37,13 @@ public class BlockBox {
             box -> IntStream.of(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)
         )
         .stable();
+    public static final PacketCodec<ByteBuf, BlockBox> PACKET_CODEC = PacketCodec.tuple(
+        BlockPos.PACKET_CODEC,
+        box -> new BlockPos(box.minX, box.minY, box.minZ),
+        BlockPos.PACKET_CODEC,
+        box -> new BlockPos(box.maxX, box.maxY, box.maxZ),
+        (min, max) -> new BlockBox(min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ())
+    );
     private int minX;
     private int minY;
     private int minZ;

@@ -1,11 +1,15 @@
 package net.minecraft.client.render.command;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
+import net.minecraft.class_11683$class_12048;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OutlineVertexConsumerProvider;
 import net.minecraft.client.render.OverlayVertexConsumer;
@@ -21,13 +25,14 @@ public class ModelCommandRenderer {
 
     public void render(
         BatchingRenderCommandQueue queue,
-        VertexConsumerProvider.Immediate vertexConsumers,
-        OutlineVertexConsumerProvider outlineVertexConsumers,
+        VertexConsumerProvider.Immediate immediate,
+        OutlineVertexConsumerProvider outlineVertexConsumerProvider,
         VertexConsumerProvider.Immediate crumblingOverlayVertexConsumers
     ) {
-        this.renderAll(vertexConsumers, outlineVertexConsumers, queue.getModelCommands(), crumblingOverlayVertexConsumers);
-        queue.getBlendedModelCommands().sort(Comparator.comparingDouble(modelCommand -> -modelCommand.position().lengthSquared()));
-        this.renderAllBlended(vertexConsumers, outlineVertexConsumers, queue.getBlendedModelCommands(), crumblingOverlayVertexConsumers);
+        class_11683$class_12048 lvt5 = queue.method_74771();
+        this.renderAll(immediate, outlineVertexConsumerProvider, lvt5.field_62982, crumblingOverlayVertexConsumers);
+        lvt5.field_62983.sort(Comparator.comparingDouble(modelCommand -> -modelCommand.position().lengthSquared()));
+        this.renderAllBlended(immediate, outlineVertexConsumerProvider, lvt5.field_62983, crumblingOverlayVertexConsumers);
     }
 
     private void renderAllBlended(
@@ -53,7 +58,16 @@ public class ModelCommandRenderer {
         Map<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> modelCommands,
         VertexConsumerProvider.Immediate crumblingOverlayVertexConsumers
     ) {
-        for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> entry : modelCommands.entrySet()) {
+        Iterable<Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>>> iterable;
+        if (SharedConstants.SHUFFLE_MODELS) {
+            List<Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>>> list = new ArrayList<>(modelCommands.entrySet());
+            Collections.shuffle(list);
+            iterable = list;
+        } else {
+            iterable = modelCommands.entrySet();
+        }
+
+        for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> entry : iterable) {
             VertexConsumer vertexConsumer = vertexConsumers.getBuffer(entry.getKey());
 
             for (OrderedRenderCommandQueueImpl.ModelCommand<?> modelCommand : entry.getValue()) {

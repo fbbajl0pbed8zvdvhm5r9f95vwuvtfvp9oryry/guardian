@@ -21,6 +21,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
@@ -94,7 +95,7 @@ public class GameRules {
         "naturalRegeneration", GameRules.Category.PLAYER, GameRules.BooleanRule.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanRule> DO_DAYLIGHT_CYCLE = register(
-        "doDaylightCycle", GameRules.Category.UPDATES, GameRules.BooleanRule.create(true)
+        "doDaylightCycle", GameRules.Category.UPDATES, GameRules.BooleanRule.create(!SharedConstants.WORLD_RECREATE)
     );
     public static final GameRules.Key<GameRules.BooleanRule> LOG_ADMIN_COMMANDS = register(
         "logAdminCommands", GameRules.Category.CHAT, GameRules.BooleanRule.create(true)
@@ -140,7 +141,7 @@ public class GameRules {
         "maxEntityCramming", GameRules.Category.MOBS, GameRules.IntRule.create(24)
     );
     public static final GameRules.Key<GameRules.BooleanRule> DO_WEATHER_CYCLE = register(
-        "doWeatherCycle", GameRules.Category.UPDATES, GameRules.BooleanRule.create(true)
+        "doWeatherCycle", GameRules.Category.UPDATES, GameRules.BooleanRule.create(!SharedConstants.WORLD_RECREATE)
     );
     public static final GameRules.Key<GameRules.BooleanRule> DO_LIMITED_CRAFTING = register(
         "doLimitedCrafting",
@@ -285,10 +286,13 @@ public class GameRules {
         "allowEnteringNetherUsingPortals", GameRules.Category.MISC, GameRules.BooleanRule.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanRule> SPAWN_MONSTERS = register(
-        "spawnMonsters", GameRules.Category.SPAWNING, GameRules.BooleanRule.create(true)
+        "spawnMonsters", GameRules.Category.SPAWNING, GameRules.BooleanRule.create(true, (server, rule) -> server.updateMobSpawnOptions())
     );
-    public static final GameRules.Key<GameRules.BooleanRule> ENABLE_COMMAND_BLOCKS = register(
-        "enableCommandBlocks", GameRules.Category.MISC, GameRules.BooleanRule.create(true)
+    public static final GameRules.Key<GameRules.BooleanRule> COMMAND_BLOCKS_ENABLED = register(
+        "commandBlocksEnabled", GameRules.Category.MISC, GameRules.BooleanRule.create(true)
+    );
+    public static final GameRules.Key<GameRules.BooleanRule> SPAWNER_BLOCKS_ENABLED = register(
+        "spawnerBlocksEnabled", GameRules.Category.MISC, GameRules.BooleanRule.create(true)
     );
     private final Map<GameRules.Key<?>, GameRules.Rule<?>> rules;
     private final FeatureSet enabledFeatures;
@@ -438,7 +442,7 @@ public class GameRules {
             );
         }
 
-        static GameRules.Type<GameRules.BooleanRule> create(boolean initialValue) {
+        public static GameRules.Type<GameRules.BooleanRule> create(boolean initialValue) {
             return create(initialValue, (server, rule) -> {});
         }
 
@@ -537,7 +541,7 @@ public class GameRules {
             );
         }
 
-        static GameRules.Type<GameRules.IntRule> create(int initialValue) {
+        public static GameRules.Type<GameRules.IntRule> create(int initialValue) {
             return create(initialValue, (server, rule) -> {});
         }
 

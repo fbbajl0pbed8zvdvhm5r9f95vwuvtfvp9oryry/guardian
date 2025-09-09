@@ -6,6 +6,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
@@ -27,7 +28,7 @@ public class LookingAtBlockDebugHudEntry implements DebugHudEntry {
     @Override
     public void render(DebugHudLines lines, @Nullable World world, @Nullable WorldChunk clientChunk, @Nullable WorldChunk chunk) {
         Entity entity = MinecraftClient.getInstance().getCameraEntity();
-        World world2 = MinecraftClient.getInstance().world;
+        World world2 = SharedConstants.SHOW_SERVER_DEBUG_VALUES ? world : MinecraftClient.getInstance().world;
         if (entity != null && world2 != null) {
             HitResult hitResult = entity.raycast(20.0, 0.0F, false);
             List<String> list = new ArrayList<>();

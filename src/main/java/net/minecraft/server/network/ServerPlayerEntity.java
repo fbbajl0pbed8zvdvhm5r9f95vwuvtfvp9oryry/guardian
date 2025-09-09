@@ -198,6 +198,7 @@ import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProperties;
 import net.minecraft.world.biome.source.BiomeAccess;
+import net.minecraft.world.debug.DebugSubscriptionType;
 import net.minecraft.world.event.GameEvent;
 import org.slf4j.Logger;
 
@@ -371,6 +372,7 @@ public class ServerPlayerEntity extends PlayerEntity {
             ServerPlayerEntity.this.sendMessage(message);
         }
     };
+    private Set<DebugSubscriptionType<?>> subscribedTypes = Set.of();
     private int screenHandlerSyncId;
     public boolean notInAnyWorld;
 
@@ -1597,6 +1599,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.seenCredits = oldPlayer.seenCredits;
         this.enteredNetherPos = oldPlayer.enteredNetherPos;
         this.chunkFilter = oldPlayer.chunkFilter;
+        this.subscribedTypes = oldPlayer.subscribedTypes;
         this.setLeftShoulderNbt(oldPlayer.getLeftShoulderNbt());
         this.setRightShoulderNbt(oldPlayer.getRightShoulderNbt());
         this.setLastDeathPos(oldPlayer.getLastDeathPos());
@@ -2260,6 +2263,14 @@ public class ServerPlayerEntity extends PlayerEntity {
     public static long addEnderPearlTicket(ServerWorld world, ChunkPos chunkPos) {
         world.getChunkManager().addTicket(ChunkTicketType.ENDER_PEARL, chunkPos, 2);
         return ChunkTicketType.ENDER_PEARL.expiryTicks();
+    }
+
+    public void setSubscribedTypes(Set<DebugSubscriptionType<?>> subscribedTypes) {
+        this.subscribedTypes = Set.copyOf(subscribedTypes);
+    }
+
+    public Set<DebugSubscriptionType<?>> getSubscribedTypes() {
+        return !this.server.getSubscriberTracker().canSubscribe(this) ? Set.of() : this.subscribedTypes;
     }
 
     public record Respawn(RegistryKey<World> dimension, BlockPos pos, float angle, boolean forced) {

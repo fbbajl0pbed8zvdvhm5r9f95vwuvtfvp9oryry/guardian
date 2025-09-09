@@ -64,14 +64,6 @@ public abstract class RenderPhase {
         Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getEntityOutlinesFramebuffer();
         return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();
     });
-    protected static final RenderPhase.Target TRANSLUCENT_TARGET = new RenderPhase.Target("translucent_target", () -> {
-        Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getTranslucentFramebuffer();
-        return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();
-    });
-    protected static final RenderPhase.Target PARTICLES_TARGET = new RenderPhase.Target("particles_target", () -> {
-        Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getParticlesFramebuffer();
-        return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();
-    });
     protected static final RenderPhase.Target WEATHER_TARGET = new RenderPhase.Target("weather_target", () -> {
         Framebuffer framebuffer = MinecraftClient.getInstance().worldRenderer.getWeatherFramebuffer();
         return framebuffer != null ? framebuffer : MinecraftClient.getInstance().getFramebuffer();

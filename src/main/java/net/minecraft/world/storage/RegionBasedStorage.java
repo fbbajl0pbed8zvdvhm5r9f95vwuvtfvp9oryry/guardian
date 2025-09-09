@@ -6,6 +6,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtSizeTracker;
@@ -66,12 +67,14 @@ public final class RegionBasedStorage implements AutoCloseable {
     }
 
     protected void write(ChunkPos pos, @Nullable NbtCompound nbt) throws IOException {
-        RegionFile regionFile = this.getRegionFile(pos);
-        if (nbt == null) {
-            regionFile.delete(pos);
-        } else {
-            try (DataOutputStream dataOutputStream = regionFile.getChunkOutputStream(pos)) {
-                NbtIo.writeCompound(nbt, dataOutputStream);
+        if (!SharedConstants.DONT_SAVE_WORLD) {
+            RegionFile regionFile = this.getRegionFile(pos);
+            if (nbt == null) {
+                regionFile.delete(pos);
+            } else {
+                try (DataOutputStream dataOutputStream = regionFile.getChunkOutputStream(pos)) {
+                    NbtIo.writeCompound(nbt, dataOutputStream);
+                }
             }
         }
     }

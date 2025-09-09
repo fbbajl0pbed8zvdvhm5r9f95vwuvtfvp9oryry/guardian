@@ -228,7 +228,7 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
     private void upload() {
         Path path = this.client.runDirectory.toPath().resolve("saves").resolve(this.selectedLevel.getName());
         RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.create(
-            this.selectedLevel.getLevelInfo(), true, this.selectedLevel.getVersionInfo().getVersionName()
+            this.selectedLevel.getLevelInfo(), this.selectedLevel.getVersionInfo().getVersionName()
         );
         RealmsSlot realmsSlot = new RealmsSlot(
             this.slotId, realmsWorldOptions, List.of(RealmsSettingDto.ofHardcore(this.selectedLevel.getLevelInfo().isHardcore()))

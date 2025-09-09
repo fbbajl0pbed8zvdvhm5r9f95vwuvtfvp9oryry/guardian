@@ -8,8 +8,8 @@ import java.util.stream.Collectors;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.ServerConfigEntry;
 import net.minecraft.server.WhitelistEntry;
-import net.minecraft.server.dedicated.management.ManagementConnectionId;
 import net.minecraft.server.dedicated.management.RpcPlayer;
+import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.util.Util;
 
 public class AllowlistRpcDispatcher {
@@ -34,9 +34,9 @@ public class AllowlistRpcDispatcher {
         return get(dispatcher);
     }
 
-    public static boolean clear(ManagementHandlerDispatcher dispatcher, ManagementConnectionId remote) {
+    public static List<RpcPlayer> clear(ManagementHandlerDispatcher dispatcher, ManagementConnectionId remote) {
         dispatcher.getAllowlistHandler().clear(remote);
-        return true;
+        return get(dispatcher);
     }
 
     public static List<RpcPlayer> remove(ManagementHandlerDispatcher dispatcher, List<RpcPlayer> players, ManagementConnectionId remote) {

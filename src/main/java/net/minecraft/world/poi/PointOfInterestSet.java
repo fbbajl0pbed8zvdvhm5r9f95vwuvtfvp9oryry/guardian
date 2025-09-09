@@ -16,11 +16,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.world.debug.data.PoiDebugData;
 import org.slf4j.Logger;
 
 public class PointOfInterestSet {
@@ -53,10 +55,15 @@ public class PointOfInterestSet {
             .filter(occupationStatus.getPredicate());
     }
 
-    public void add(BlockPos pos, RegistryEntry<PointOfInterestType> type) {
-        if (this.add(new PointOfInterest(pos, type, this.updateListener))) {
+    @Nullable
+    public PointOfInterest add(BlockPos pos, RegistryEntry<PointOfInterestType> type) {
+        PointOfInterest pointOfInterest = new PointOfInterest(pos, type, this.updateListener);
+        if (this.add(pointOfInterest)) {
             LOGGER.debug("Added POI of type {} @ {}", type.getIdAsString(), pos);
             this.updateListener.run();
+            return pointOfInterest;
+        } else {
+            return null;
         }
     }
 
@@ -116,6 +123,10 @@ public class PointOfInterestSet {
 
     private Optional<PointOfInterest> get(BlockPos pos) {
         return Optional.ofNullable(this.pointsOfInterestByPos.get(ChunkSectionPos.packLocal(pos)));
+    }
+
+    public Optional<PoiDebugData> getDebugData(BlockPos pos) {
+        return this.get(pos).map(PoiDebugData::new);
     }
 
     public void updatePointsOfInterest(Consumer<BiConsumer<BlockPos, RegistryEntry<PointOfInterestType>>> updater) {

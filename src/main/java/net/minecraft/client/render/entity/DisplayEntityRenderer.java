@@ -13,6 +13,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.command.RenderCommandQueue;
 import net.minecraft.client.render.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.ItemDisplayEntityRenderState;
@@ -270,13 +271,15 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
                 );
             }
 
+            RenderCommandQueue renderCommandQueue = orderedRenderCommandQueue.getBatchingQueue(j != 0 ? 1 : 0);
+
             for (DisplayEntity.TextDisplayEntity.TextLine textLine : textLines.lines()) {
                 float p = switch (textAlignment) {
                     case LEFT -> 0.0F;
                     case RIGHT -> n - textLine.width();
                     case CENTER -> n / 2.0F - textLine.width() / 2.0F;
                 };
-                orderedRenderCommandQueue.submitText(
+                renderCommandQueue.submitText(
                     matrixStack,
                     p,
                     h,

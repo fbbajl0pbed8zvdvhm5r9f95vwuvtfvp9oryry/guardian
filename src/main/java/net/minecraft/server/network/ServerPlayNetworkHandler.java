@@ -109,7 +109,7 @@ import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
+import net.minecraft.network.packet.c2s.play.DebugSubscriptionRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
 import net.minecraft.network.packet.c2s.play.MessageAcknowledgmentC2SPacket;
@@ -2063,9 +2063,9 @@ public class ServerPlayNetworkHandler
     }
 
     @Override
-    public void onDebugSampleSubscription(DebugSampleSubscriptionC2SPacket packet) {
+    public void onDebugSubscriptionRequest(DebugSubscriptionRequestC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        this.server.subscribeToDebugSample(this.player, packet.sampleType());
+        this.player.setSubscribedTypes(packet.subscriptions());
     }
 
     private void setSession(PublicPlayerSession session) {

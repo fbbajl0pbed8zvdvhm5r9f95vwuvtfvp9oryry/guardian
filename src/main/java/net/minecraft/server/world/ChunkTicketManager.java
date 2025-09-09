@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.class_10592$class_11581;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.util.math.ChunkPos;
@@ -155,6 +156,10 @@ public class ChunkTicketManager extends PersistentState {
         int i = getLevel(list, true);
         int j = getLevel(list, false);
         list.add(ticket);
+        if (SharedConstants.VERBOSE_SERVER_EVENTS) {
+            LOGGER.debug("ATI {} {}", new ChunkPos(pos), ticket);
+        }
+
         if (ticket.getType().isForSimulation() && ticket.getLevel() < i && this.simulationLevelUpdater != null) {
             this.simulationLevelUpdater.update(pos, ticket.getLevel(), true);
         }
@@ -227,6 +232,10 @@ public class ChunkTicketManager extends PersistentState {
             ChunkTicket chunkTicket = iterator.next();
             if (ticketsEqual(ticket, chunkTicket)) {
                 iterator.remove();
+                if (SharedConstants.VERBOSE_SERVER_EVENTS) {
+                    LOGGER.debug("RTI {} {}", new ChunkPos(pos), chunkTicket);
+                }
+
                 bl = true;
                 break;
             }

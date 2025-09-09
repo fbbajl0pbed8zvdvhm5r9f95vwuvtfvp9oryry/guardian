@@ -10,7 +10,6 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.entity.state.BrushableBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.state.property.Properties;
@@ -49,9 +48,15 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
             );
         }
 
-        ItemRenderState itemRenderState = new ItemRenderState();
         this.itemModelManager
-            .clearAndUpdate(itemRenderState, brushableBlockEntity.getItem(), ItemDisplayContext.FIXED, brushableBlockEntity.getWorld(), null, 0);
+            .clearAndUpdate(
+                brushableBlockEntityRenderState.itemRenderState,
+                brushableBlockEntity.getItem(),
+                ItemDisplayContext.FIXED,
+                brushableBlockEntity.getWorld(),
+                null,
+                0
+            );
     }
 
     public void render(

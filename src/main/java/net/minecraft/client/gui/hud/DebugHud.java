@@ -22,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.DynamicUniforms;
@@ -37,12 +38,14 @@ import net.minecraft.client.gui.hud.debug.chart.PieChart;
 import net.minecraft.client.gui.hud.debug.chart.PingChart;
 import net.minecraft.client.gui.hud.debug.chart.RenderingChart;
 import net.minecraft.client.gui.hud.debug.chart.TickChart;
+import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.server.world.ChunkLevels;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
@@ -55,6 +58,7 @@ import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.util.profiler.ServerTickType;
 import net.minecraft.util.profiler.log.DebugSampleType;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkLoadMap;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 import org.joml.Matrix4f;
@@ -267,6 +271,15 @@ public class DebugHud {
                     int q = this.pingChart.getWidth(p);
                     this.pingChart.render(context, o - q, q);
                     this.pieChart.setBottomMargin(this.pingChart.getHeight());
+                }
+
+                if (SharedConstants.CHUNKS) {
+                    IntegratedServer integratedServer = this.client.getServer();
+                    if (integratedServer != null) {
+                        ChunkLoadMap chunkLoadMap = integratedServer.createChunkLoadMap(16 + ChunkLevels.FULL_GENERATION_REQUIRED_LEVEL);
+                        chunkLoadMap.initSpawnPos(this.client.player.getEntityWorld().getRegistryKey(), this.client.player.getChunkPos());
+                        LevelLoadingScreen.drawChunkMap(context, context.getScaledWindowWidth() / 2, context.getScaledWindowHeight() / 2, 4, 1, chunkLoadMap);
+                    }
                 }
 
                 try (ScopedProfiler scopedProfiler = profiler.scoped("profilerPie")) {

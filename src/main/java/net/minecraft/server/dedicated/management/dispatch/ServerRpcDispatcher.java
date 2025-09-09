@@ -5,9 +5,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.server.ServerMetadata;
-import net.minecraft.server.dedicated.management.ManagementConnectionId;
 import net.minecraft.server.dedicated.management.RpcKickReason;
 import net.minecraft.server.dedicated.management.RpcPlayer;
+import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
@@ -28,20 +28,9 @@ public class ServerRpcDispatcher {
     }
 
     public static boolean systemMessage(ManagementHandlerDispatcher dispatcher, ServerRpcDispatcher.RpcSystemMessage message, ManagementConnectionId remote) {
-        RpcKickReason rpcKickReason = message.message();
-        Text text;
-        if (rpcKickReason.translatable().isPresent()) {
-            if (rpcKickReason.translatableParams().isPresent() && !rpcKickReason.translatableParams().get().isEmpty()) {
-                text = Text.translatable(rpcKickReason.translatable().get(), rpcKickReason.translatableParams().get().toArray());
-            } else {
-                text = Text.translatable(rpcKickReason.translatable().get());
-            }
-        } else {
-            if (!rpcKickReason.literal().isPresent()) {
-                return false;
-            }
-
-            text = Text.literal(rpcKickReason.literal().get());
+        Text text = message.message().toText().orElse(null);
+        if (text == null) {
+            return false;
         }
 
         if (message.receivingPlayers().isPresent()) {

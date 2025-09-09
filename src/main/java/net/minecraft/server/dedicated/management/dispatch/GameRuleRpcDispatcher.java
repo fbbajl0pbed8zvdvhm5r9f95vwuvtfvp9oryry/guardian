@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map.Entry;
-import net.minecraft.server.dedicated.management.ManagementConnectionId;
+import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.world.GameRules;
 

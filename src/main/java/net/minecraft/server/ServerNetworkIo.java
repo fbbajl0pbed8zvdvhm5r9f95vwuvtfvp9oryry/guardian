@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.PacketCallbacks;
@@ -107,17 +108,32 @@ public class ServerNetworkIo {
     public SocketAddress bindLocal() {
         ChannelFuture channelFuture;
         synchronized (this.channels) {
-            channelFuture = new ServerBootstrap().channel(LocalServerChannel.class).childHandler(new ChannelInitializer<Channel>() {
-                @Override
-                protected void initChannel(Channel channel) {
-                    ClientConnection clientConnection = new ClientConnection(NetworkSide.SERVERBOUND);
-                    clientConnection.setInitialPacketListener(new LocalServerHandshakeNetworkHandler(ServerNetworkIo.this.server, clientConnection));
-                    ServerNetworkIo.this.connections.add(clientConnection);
-                    ChannelPipeline channelPipeline = channel.pipeline();
-                    ClientConnection.addLocalValidator(channelPipeline, NetworkSide.SERVERBOUND);
-                    clientConnection.addFlowControlHandler(channelPipeline);
-                }
-            }).group(DEFAULT_CHANNEL.get()).localAddress(LocalAddress.ANY).bind().syncUninterruptibly();
+            channelFuture = new ServerBootstrap()
+                .channel(LocalServerChannel.class)
+                .childHandler(
+                    new ChannelInitializer<Channel>() {
+                        @Override
+                        protected void initChannel(Channel channel) {
+                            ClientConnection clientConnection = new ClientConnection(NetworkSide.SERVERBOUND);
+                            clientConnection.setInitialPacketListener(new LocalServerHandshakeNetworkHandler(ServerNetworkIo.this.server, clientConnection));
+                            ServerNetworkIo.this.connections.add(clientConnection);
+                            ChannelPipeline channelPipeline = channel.pipeline();
+                            ClientConnection.addLocalValidator(channelPipeline, NetworkSide.SERVERBOUND);
+                            if (SharedConstants.FAKE_LATENCY_MS > 0) {
+                                channelPipeline.addLast(
+                                    "latency",
+                                    new ServerNetworkIo.DelayingChannelInboundHandler(SharedConstants.FAKE_LATENCY_MS, SharedConstants.FAKE_JITTER_MS)
+                                );
+                            }
+
+                            clientConnection.addFlowControlHandler(channelPipeline);
+                        }
+                    }
+                )
+                .group(DEFAULT_CHANNEL.get())
+                .localAddress(LocalAddress.ANY)
+                .bind()
+                .syncUninterruptibly();
             this.channels.add(channelFuture);
         }
 

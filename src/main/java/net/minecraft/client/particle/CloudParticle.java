@@ -36,7 +36,7 @@ public class CloudParticle extends BillboardParticle {
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return BillboardParticle.RenderType.TRANSLUCENT;
+        return BillboardParticle.RenderType.field_62641;
     }
 
     @Override
@@ -88,7 +88,7 @@ public class CloudParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             CloudParticle cloudParticle = new CloudParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            cloudParticle.setColor(200.0F, 50.0F, 120.0F);
+            cloudParticle.setColor(0.22F, 1.0F, 0.53F);
             cloudParticle.setAlpha(0.4F);
             return cloudParticle;
         }

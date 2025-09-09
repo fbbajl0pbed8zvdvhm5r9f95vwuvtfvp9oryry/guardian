@@ -3,6 +3,7 @@ package net.minecraft.entity.mob;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -39,8 +40,10 @@ import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.GoalSelector;
+import net.minecraft.entity.ai.goal.PrioritizedGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -69,7 +72,6 @@ import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.storage.ReadView;
@@ -93,6 +95,11 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.debug.DebugSubscriptionTypes;
+import net.minecraft.world.debug.DebugTrackable;
+import net.minecraft.world.debug.data.BrainDebugData;
+import net.minecraft.world.debug.data.EntityPathDebugData;
+import net.minecraft.world.debug.data.GoalSelectorDebugData;
 import net.minecraft.world.event.GameEvent;
 
 public abstract class MobEntity extends LivingEntity implements EquipmentHolder, Leashable, Targeter {
@@ -114,6 +121,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
      * @see MobEntity#initEquipment
      */
     public static final float BASE_SPAWN_EQUIPMENT_CHANCE = 0.15F;
+    public static final float ARMOR_UPGRADE_CHANCE = 0.1087F;
+    public static final float ARMOR_UPGRADE_ROLLS = 3.0F;
     /**
      * Used by Zombies to control the chance that they spawn with the ability to pick up loot.
      * 
@@ -713,11 +722,6 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.jumpControl.tick();
         profiler.pop();
         profiler.pop();
-        this.sendAiDebugData();
-    }
-
-    protected void sendAiDebugData() {
-        DebugInfoSender.sendGoalSelector(this.getEntityWorld(), this, this.goalSelector);
     }
 
     protected void mobTick(ServerWorld world) {
@@ -966,24 +970,15 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     protected void initEquipment(Random random, LocalDifficulty localDifficulty) {
         if (random.nextFloat() < 0.15F * localDifficulty.getClampedLocalDifficulty()) {
-            int i = random.nextInt(2);
+            int i = random.nextInt(3);
+
+            for (int j = 1; j <= 3.0F; j++) {
+                if (random.nextFloat() < 0.1087F) {
+                    i++;
+                }
+            }
+
             float f = this.getEntityWorld().getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
-            if (random.nextFloat() < 0.095F) {
-                i++;
-            }
-
-            if (random.nextFloat() < 0.095F) {
-                i++;
-            }
-
-            if (random.nextFloat() < 0.095F) {
-                i++;
-            }
-
-            if (random.nextFloat() < 0.095F) {
-                i++;
-            }
-
             boolean bl = true;
 
             for (EquipmentSlot equipmentSlot : EQUIPMENT_INIT_ORDER) {
@@ -1481,6 +1476,23 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         super.updateAttribute(attribute);
         if (attribute.matches(EntityAttributes.FOLLOW_RANGE) || attribute.matches(EntityAttributes.TEMPT_RANGE)) {
             this.getNavigation().updateRange();
+        }
+    }
+
+    @Override
+    public void registerTracking(ServerWorld world, DebugTrackable.Tracker tracker) {
+        tracker.track(DebugSubscriptionTypes.ENTITY_PATHS, () -> {
+            Path path = this.getNavigation().getCurrentPath();
+            return path != null && path.getDebugNodeInfos() != null ? new EntityPathDebugData(path.copy(), this.getNavigation().getNodeReachProximity()) : null;
+        });
+        tracker.track(DebugSubscriptionTypes.GOAL_SELECTORS, () -> {
+            Set<PrioritizedGoal> set = this.goalSelector.getGoals();
+            List<GoalSelectorDebugData.Goal> list = new ArrayList<>(set.size());
+            set.forEach(goal -> list.add(new GoalSelectorDebugData.Goal(goal.getPriority(), goal.isRunning(), goal.getGoal().getClass().getSimpleName())));
+            return new GoalSelectorDebugData(list);
+        });
+        if (!this.brain.isEmpty()) {
+            tracker.track(DebugSubscriptionTypes.BRAINS, () -> BrainDebugData.fromEntity(world, this));
         }
     }
 }

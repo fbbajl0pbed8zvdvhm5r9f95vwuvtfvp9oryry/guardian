@@ -14,8 +14,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.server.BannedIpEntry;
-import net.minecraft.server.dedicated.management.ManagementConnectionId;
 import net.minecraft.server.dedicated.management.RpcPlayer;
+import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.dynamic.Codecs;
@@ -67,9 +67,9 @@ public class IpBansRpcDispatcher {
         return dispatcher.getPlayerListHandler().getPlayersByIpAddress(ipBanInfo.ipAddress());
     }
 
-    public static boolean clearIpBans(ManagementHandlerDispatcher dispatcher, ManagementConnectionId remote) {
+    public static List<IpBansRpcDispatcher.IpBanData> clearIpBans(ManagementHandlerDispatcher dispatcher, ManagementConnectionId remote) {
         dispatcher.getBanHandler().clearIpBanList(remote);
-        return true;
+        return get(dispatcher);
     }
 
     public static List<IpBansRpcDispatcher.IpBanData> remove(ManagementHandlerDispatcher dispatcher, List<String> ipAddresses, ManagementConnectionId remote) {

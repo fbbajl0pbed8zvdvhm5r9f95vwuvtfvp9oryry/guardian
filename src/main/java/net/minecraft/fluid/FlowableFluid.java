@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -201,48 +202,52 @@ public abstract class FlowableFluid extends Fluid {
     }
 
     private static boolean receivesFlow(Direction face, BlockView world, BlockPos pos, BlockState state, BlockPos fromPos, BlockState fromState) {
-        VoxelShape voxelShape = fromState.getCollisionShape(world, fromPos);
-        if (voxelShape == VoxelShapes.fullCube()) {
-            return false;
-        }
-
-        VoxelShape voxelShape2 = state.getCollisionShape(world, pos);
-        if (voxelShape2 == VoxelShapes.fullCube()) {
-            return false;
-        }
-
-        if (voxelShape2 == VoxelShapes.empty() && voxelShape == VoxelShapes.empty()) {
-            return true;
-        }
-
-        Object2ByteLinkedOpenHashMap<FlowableFluid.NeighborGroup> object2ByteLinkedOpenHashMap2;
-        if (!state.getBlock().hasDynamicBounds() && !fromState.getBlock().hasDynamicBounds()) {
-            object2ByteLinkedOpenHashMap2 = field_15901.get();
-        } else {
-            object2ByteLinkedOpenHashMap2 = null;
-        }
-
-        FlowableFluid.NeighborGroup neighborGroup;
-        if (object2ByteLinkedOpenHashMap2 != null) {
-            neighborGroup = new FlowableFluid.NeighborGroup(state, fromState, face);
-            byte b = object2ByteLinkedOpenHashMap2.getAndMoveToFirst(neighborGroup);
-            if (b != 127) {
-                return b != 0;
-            }
-        } else {
-            neighborGroup = null;
-        }
-
-        boolean bl = !VoxelShapes.adjacentSidesCoverSquare(voxelShape2, voxelShape, face);
-        if (object2ByteLinkedOpenHashMap2 != null) {
-            if (object2ByteLinkedOpenHashMap2.size() == 200) {
-                object2ByteLinkedOpenHashMap2.removeLastByte();
+        if (!SharedConstants.DISABLE_LIQUID_SPREADING && (!SharedConstants.ONLY_GENERATE_HALF_THE_WORLD || fromPos.getZ() >= 0)) {
+            VoxelShape voxelShape = fromState.getCollisionShape(world, fromPos);
+            if (voxelShape == VoxelShapes.fullCube()) {
+                return false;
             }
 
-            object2ByteLinkedOpenHashMap2.putAndMoveToFirst(neighborGroup, (byte)(bl ? 1 : 0));
-        }
+            VoxelShape voxelShape2 = state.getCollisionShape(world, pos);
+            if (voxelShape2 == VoxelShapes.fullCube()) {
+                return false;
+            }
 
-        return bl;
+            if (voxelShape2 == VoxelShapes.empty() && voxelShape == VoxelShapes.empty()) {
+                return true;
+            }
+
+            Object2ByteLinkedOpenHashMap<FlowableFluid.NeighborGroup> object2ByteLinkedOpenHashMap2;
+            if (!state.getBlock().hasDynamicBounds() && !fromState.getBlock().hasDynamicBounds()) {
+                object2ByteLinkedOpenHashMap2 = field_15901.get();
+            } else {
+                object2ByteLinkedOpenHashMap2 = null;
+            }
+
+            FlowableFluid.NeighborGroup neighborGroup;
+            if (object2ByteLinkedOpenHashMap2 != null) {
+                neighborGroup = new FlowableFluid.NeighborGroup(state, fromState, face);
+                byte b = object2ByteLinkedOpenHashMap2.getAndMoveToFirst(neighborGroup);
+                if (b != 127) {
+                    return b != 0;
+                }
+            } else {
+                neighborGroup = null;
+            }
+
+            boolean bl = !VoxelShapes.adjacentSidesCoverSquare(voxelShape2, voxelShape, face);
+            if (object2ByteLinkedOpenHashMap2 != null) {
+                if (object2ByteLinkedOpenHashMap2.size() == 200) {
+                    object2ByteLinkedOpenHashMap2.removeLastByte();
+                }
+
+                object2ByteLinkedOpenHashMap2.putAndMoveToFirst(neighborGroup, (byte)(bl ? 1 : 0));
+            }
+
+            return bl;
+        } else {
+            return false;
+        }
     }
 
     public abstract Fluid getFlowing();

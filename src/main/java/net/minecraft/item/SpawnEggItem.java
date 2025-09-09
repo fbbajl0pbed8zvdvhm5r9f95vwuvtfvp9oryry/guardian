@@ -19,8 +19,10 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.resource.featuretoggle.FeatureSet;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
@@ -47,34 +49,44 @@ public class SpawnEggItem extends Item {
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
         World world = context.getWorld();
-        if (world.isClient()) {
-            return ActionResult.SUCCESS;
-        }
-
-        ItemStack itemStack = context.getStack();
-        BlockPos blockPos = context.getBlockPos();
-        Direction direction = context.getSide();
-        BlockState blockState = world.getBlockState(blockPos);
-        if (world.getBlockEntity(blockPos) instanceof Spawner spawner) {
-            EntityType<?> entityType = this.getEntityType(itemStack);
-            if (entityType == null) {
-                return ActionResult.FAIL;
-            }
-
-            spawner.setEntityType(entityType, world.getRandom());
-            world.updateListeners(blockPos, blockState, blockState, Block.NOTIFY_ALL);
-            world.emitGameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
-            itemStack.decrement(1);
+        if (!(world instanceof ServerWorld serverWorld)) {
             return ActionResult.SUCCESS;
         } else {
-            BlockPos blockPos2;
-            if (blockState.getCollisionShape(world, blockPos).isEmpty()) {
-                blockPos2 = blockPos;
-            } else {
-                blockPos2 = blockPos.offset(direction);
-            }
+            ItemStack itemStack = context.getStack();
+            BlockPos blockPos = context.getBlockPos();
+            Direction direction = context.getSide();
+            BlockState blockState = world.getBlockState(blockPos);
+            if (world.getBlockEntity(blockPos) instanceof Spawner spawner) {
+                EntityType<?> entityType = this.getEntityType(itemStack);
+                if (entityType == null) {
+                    return ActionResult.FAIL;
+                }
 
-            return this.method_73193(context.getPlayer(), itemStack, world, blockPos2, true, !Objects.equals(blockPos, blockPos2) && direction == Direction.UP);
+                if (!serverWorld.getServer().areSpawnerBlocksEnabled()) {
+                    if (context.getPlayer() instanceof ServerPlayerEntity serverPlayerEntity) {
+                        serverPlayerEntity.sendMessage(Text.translatable("advMode.notEnabled.spawner"));
+                    }
+
+                    return ActionResult.FAIL;
+                } else {
+                    spawner.setEntityType(entityType, world.getRandom());
+                    world.updateListeners(blockPos, blockState, blockState, Block.NOTIFY_ALL);
+                    world.emitGameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
+                    itemStack.decrement(1);
+                    return ActionResult.SUCCESS;
+                }
+            } else {
+                BlockPos blockPos2;
+                if (blockState.getCollisionShape(world, blockPos).isEmpty()) {
+                    blockPos2 = blockPos;
+                } else {
+                    blockPos2 = blockPos.offset(direction);
+                }
+
+                return this.method_73193(
+                    context.getPlayer(), itemStack, world, blockPos2, true, !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
+                );
+            }
         }
     }
 

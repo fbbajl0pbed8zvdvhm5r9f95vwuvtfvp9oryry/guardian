@@ -1,25 +1,33 @@
 package net.minecraft.entity.player;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import java.util.Objects;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.util.StringIdentifiable;
 
 public enum PlayerSkinType implements StringIdentifiable {
-    SLIM("slim"),
-    WIDE("default");
+    SLIM("slim", "slim"),
+    WIDE("wide", "default");
 
-    public static final StringIdentifiable.EnumCodec<PlayerSkinType> CODEC = StringIdentifiable.createCodec(PlayerSkinType::values);
+    public static final Codec<PlayerSkinType> CODEC = StringIdentifiable.createCodec(PlayerSkinType::values);
+    private static final Function<String, PlayerSkinType> BY_MODEL_METADATA = StringIdentifiable.createMapper(
+        values(), playerSkinType -> playerSkinType.modelMetadata
+    );
     public static final PacketCodec<ByteBuf, PlayerSkinType> PACKET_CODEC = PacketCodecs.BOOLEAN.xmap(slim -> slim ? SLIM : WIDE, model -> model == SLIM);
     private final String name;
+    private final String modelMetadata;
 
-    PlayerSkinType(final String name) {
+    PlayerSkinType(final String name, final String modelMetadata) {
         this.name = name;
+        this.modelMetadata = modelMetadata;
     }
 
-    public static PlayerSkinType fromName(@Nullable String name) {
-        return CODEC.byId(name, WIDE);
+    public static PlayerSkinType byModelMetadata(@Nullable String modelMetadata) {
+        return Objects.requireNonNullElse(BY_MODEL_METADATA.apply(modelMetadata), WIDE);
     }
 
     @Override

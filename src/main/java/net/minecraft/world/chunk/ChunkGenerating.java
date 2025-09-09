@@ -3,6 +3,7 @@ package net.minecraft.world.chunk;
 import com.mojang.logging.LogUtils;
 import java.util.EnumSet;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.SharedConstants;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.server.world.ServerLightingProvider;
@@ -143,7 +144,10 @@ public class ChunkGenerating {
             EnumSet.of(Heightmap.Type.MOTION_BLOCKING, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, Heightmap.Type.OCEAN_FLOOR, Heightmap.Type.WORLD_SURFACE)
         );
         ChunkRegion chunkRegion = new ChunkRegion(serverWorld, chunks, step, chunk);
-        context.generator().generateFeatures(chunkRegion, chunk, serverWorld.getStructureAccessor().forRegion(chunkRegion));
+        if (!SharedConstants.DISABLE_FEATURES) {
+            context.generator().generateFeatures(chunkRegion, chunk, serverWorld.getStructureAccessor().forRegion(chunkRegion));
+        }
+
         Blender.tickLeavesAndFluids(chunkRegion, chunk);
         return CompletableFuture.completedFuture(chunk);
     }

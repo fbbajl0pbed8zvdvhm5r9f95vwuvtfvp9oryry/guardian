@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.PlayerLikeEntity;
@@ -31,9 +32,10 @@ public class MannequinEntity extends PlayerLikeEntity {
             parts -> (byte)parts.stream().mapToInt(PlayerModelPart::getBitFlag).reduce(ALL_MODEL_PARTS, (flagL, flagR) -> flagL & ~flagR),
             bitFlag -> Arrays.stream(PlayerModelPart.values()).filter(part -> (bitFlag & part.getBitFlag()) == 0).toList()
         );
-    private static final MannequinInfo DEFAULT_INFO = new MannequinInfo(
+    public static final MannequinInfo DEFAULT_INFO = new MannequinInfo(
         Identifier.ofVanilla("entity/player/wide/steve"), Optional.empty(), Optional.empty(), PlayerSkinType.WIDE
     );
+    protected static EntityType.EntityFactory<MannequinEntity> FACTORY = MannequinEntity::new;
     private static final String PROFILE_KEY = "profile";
     private static final String HIDDEN_LAYERS_KEY = "hidden_layers";
     private static final String MAIN_HAND_KEY = "main_hand";
@@ -45,6 +47,11 @@ public class MannequinEntity extends PlayerLikeEntity {
 
     protected MannequinEntity(World world) {
         this(EntityType.MANNEQUIN, world);
+    }
+
+    @Nullable
+    public static MannequinEntity create(EntityType<MannequinEntity> type, World world) {
+        return FACTORY.create(type, world);
     }
 
     @Override

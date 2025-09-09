@@ -69,6 +69,11 @@ public abstract class BanEntry<T> extends ServerConfigEntry<T> {
         return this.reason;
     }
 
+    public Text getReasonText() {
+        String string = this.getReason();
+        return string == null ? Text.translatable("multiplayer.disconnect.banned.reason.default") : Text.literal(string);
+    }
+
     public abstract Text toText();
 
     @Override
@@ -85,11 +90,11 @@ public abstract class BanEntry<T> extends ServerConfigEntry<T> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            BanEntry<?> banEntry = (BanEntry<?>)object;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            BanEntry<?> banEntry = (BanEntry<?>)o;
             return Objects.equals(this.source, banEntry.source)
                 && Objects.equals(this.expiryDate, banEntry.expiryDate)
                 && Objects.equals(this.reason, banEntry.reason)

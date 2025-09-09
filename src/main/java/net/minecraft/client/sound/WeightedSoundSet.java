@@ -5,7 +5,10 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.random.Random;
 
@@ -16,7 +19,16 @@ public class WeightedSoundSet implements SoundContainer<Sound> {
     private final Text subtitle;
 
     public WeightedSoundSet(Identifier id, @Nullable String subtitle) {
-        this.subtitle = subtitle == null ? null : Text.translatable(subtitle);
+        if (SharedConstants.SUBTITLES) {
+            MutableText mutableText = Text.literal(id.getPath());
+            if ("FOR THE DEBUG!".equals(subtitle)) {
+                mutableText = mutableText.append(Text.literal(" missing").formatted(Formatting.RED));
+            }
+
+            this.subtitle = mutableText;
+        } else {
+            this.subtitle = subtitle == null ? null : Text.translatable(subtitle);
+        }
     }
 
     @Override

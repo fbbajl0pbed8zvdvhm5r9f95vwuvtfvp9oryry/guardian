@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated.management;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import javax.annotation.Nullable;
 
@@ -18,12 +19,16 @@ public enum ManagementError {
         this.message = message;
     }
 
-    public JsonObject encode(@Nullable Integer id) {
-        return this.encode(id, null);
+    public JsonObject encode(@Nullable JsonElement json) {
+        return this.encode(json, null);
     }
 
-    public JsonObject encode(@Nullable Integer id, @Nullable String data) {
-        return JsonRpc.encodeError(id, this.message, this.code, data);
+    public JsonObject encode(@Nullable JsonElement json, @Nullable String data) {
+        return JsonRpc.encodeError(json, this.message, this.code, data);
+    }
+
+    public JsonObject encode(@Nullable String message) {
+        return this.encode(null, message);
     }
 }
 

@@ -41,7 +41,7 @@ public class ExplosionLargeParticle extends BillboardParticle {
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return BillboardParticle.RenderType.OPAQUE;
+        return BillboardParticle.RenderType.field_62640;
     }
 
     @Environment(EnvType.CLIENT)

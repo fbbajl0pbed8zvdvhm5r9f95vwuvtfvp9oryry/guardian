@@ -12,6 +12,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.TexturedRenderLayers;
+import net.minecraft.client.render.block.entity.model.BannerFlagBlockModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.texture.Sprite;
@@ -53,7 +54,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     private static final float field_59943 = 64.0F;
     private static final float field_59944 = 21.0F;
     private static final float field_59945 = 40.0F;
-    private ModelPart bannerField;
+    private BannerFlagBlockModel bannerField;
     @Nullable
     private BannerPatternsComponent bannerPatterns;
     private ItemStack banner = ItemStack.EMPTY;
@@ -74,7 +75,8 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     @Override
     protected void init() {
         super.init();
-        this.bannerField = this.client.getLoadedEntityModels().getModelPart(EntityModelLayers.STANDING_BANNER_FLAG).getChild("flag");
+        ModelPart modelPart = this.client.getLoadedEntityModels().getModelPart(EntityModelLayers.STANDING_BANNER_FLAG);
+        this.bannerField = new BannerFlagBlockModel(modelPart);
     }
 
     @Override

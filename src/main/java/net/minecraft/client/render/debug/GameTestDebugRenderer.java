@@ -9,14 +9,18 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ColorHelper;
+import net.minecraft.world.debug.DebugDataStore;
 
 @Environment(EnvType.CLIENT)
 public class GameTestDebugRenderer implements DebugRenderer.Renderer {
+    private static final int field_62972 = 10000;
     private static final float MARKER_BOX_SIZE = 0.02F;
     private final Map<BlockPos, GameTestDebugRenderer.Marker> markers = Maps.newHashMap();
 
-    public void addMarker(BlockPos pos, int color, String message, int duration) {
-        this.markers.put(pos, new GameTestDebugRenderer.Marker(color, message, Util.getMeasuringTimeMs() + duration));
+    public void method_74792(BlockPos blockPos, BlockPos blockPos2) {
+        String string = blockPos2.toShortString();
+        this.markers.put(blockPos, new GameTestDebugRenderer.Marker(-2147418368, string, Util.getMeasuringTimeMs() + 10000L));
     }
 
     @Override
@@ -25,7 +29,7 @@ public class GameTestDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
         long l = Util.getMeasuringTimeMs();
         this.markers.entrySet().removeIf(entry -> l > entry.getValue().removalTime);
         this.markers.forEach((pos, marker) -> this.renderMarker(matrices, vertexConsumers, pos, marker));
@@ -54,19 +58,19 @@ public class GameTestDebugRenderer implements DebugRenderer.Renderer {
         }
 
         public float getRed() {
-            return (this.color >> 16 & 0xFF) / 255.0F;
+            return ColorHelper.getRedFloat(this.color);
         }
 
         public float getBlue() {
-            return (this.color >> 8 & 0xFF) / 255.0F;
+            return ColorHelper.getGreenFloat(this.color);
         }
 
         public float getGreen() {
-            return (this.color & 0xFF) / 255.0F;
+            return ColorHelper.getBlueFloat(this.color);
         }
 
         public float getAlpha() {
-            return (this.color >> 24 & 0xFF) / 255.0F;
+            return ColorHelper.getAlphaFloat(this.color);
         }
     }
 }

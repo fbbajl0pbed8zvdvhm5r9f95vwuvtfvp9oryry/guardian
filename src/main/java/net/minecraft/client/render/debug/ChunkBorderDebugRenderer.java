@@ -10,6 +10,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ColorHelper;
+import net.minecraft.world.debug.DebugDataStore;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -23,7 +24,7 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
         Entity entity = this.client.gameRenderer.getCamera().getFocusedEntity();
         float f = (float)(this.client.world.getBottomY() - cameraY);
         float g = (float)(this.client.world.getTopYInclusive() + 1 - cameraY);

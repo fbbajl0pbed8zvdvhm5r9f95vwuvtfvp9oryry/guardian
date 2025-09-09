@@ -487,45 +487,8 @@ public abstract class RenderLayer extends RenderPhase {
         RenderPipelines.DEBUG_SECTION_QUADS,
         RenderLayer.MultiPhaseParameters.builder().layering(VIEW_OFFSET_Z_LAYERING).build(false)
     );
-    private static final Function<Identifier, RenderLayer> OPAQUE_PARTICLE = Util.memoize(
-        texture -> of(
-            "opaque_particle",
-            1536,
-            false,
-            false,
-            RenderPipelines.OPAQUE_PARTICLE,
-            RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, false)).lightmap(ENABLE_LIGHTMAP).build(false)
-        )
-    );
-    private static final Function<Identifier, RenderLayer> TRANSLUCENT_PARTICLE = Util.memoize(
-        texture -> of(
-            "translucent_particle",
-            1536,
-            false,
-            false,
-            RenderPipelines.TRANSLUCENT_PARTICLE,
-            RenderLayer.MultiPhaseParameters.builder()
-                .texture(new RenderPhase.Texture(texture, false))
-                .target(PARTICLES_TARGET)
-                .lightmap(ENABLE_LIGHTMAP)
-                .build(false)
-        )
-    );
     private static final Function<Identifier, RenderLayer> WEATHER_ALL_MASK = createWeather(RenderPipelines.WEATHER_DEPTH);
     private static final Function<Identifier, RenderLayer> WEATHER_COLOR_MASK = createWeather(RenderPipelines.WEATHER_NO_DEPTH);
-    private static final RenderLayer SUNRISE_SUNSET = of(
-        "sunrise_sunset", 1536, false, false, RenderPipelines.POSITION_COLOR_SUNRISE_SUNSET, RenderLayer.MultiPhaseParameters.builder().build(false)
-    );
-    private static final Function<Identifier, RenderLayer> CELESTIAL = Util.memoize(
-        texture -> of(
-            "celestial",
-            1536,
-            false,
-            false,
-            RenderPipelines.POSITION_TEX_COLOR_CELESTIAL,
-            RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, false)).build(false)
-        )
-    );
     private static final Function<Identifier, RenderLayer> BLOCK_SCREEN_EFFECT = Util.memoize(
         texture -> of(
             "block_screen_effect",
@@ -820,14 +783,6 @@ public abstract class RenderLayer extends RenderPhase {
         return DEBUG_SECTION_QUADS;
     }
 
-    public static RenderLayer getOpaqueParticle(Identifier texture) {
-        return OPAQUE_PARTICLE.apply(texture);
-    }
-
-    public static RenderLayer getTranslucentParticle(Identifier texture) {
-        return TRANSLUCENT_PARTICLE.apply(texture);
-    }
-
     private static Function<Identifier, RenderLayer> createWeather(RenderPipeline pipeline) {
         return Util.memoize(
             texture -> of(
@@ -847,14 +802,6 @@ public abstract class RenderLayer extends RenderPhase {
 
     public static RenderLayer getWeather(Identifier texture, boolean allMask) {
         return (allMask ? WEATHER_ALL_MASK : WEATHER_COLOR_MASK).apply(texture);
-    }
-
-    public static RenderLayer getSunriseSunset() {
-        return SUNRISE_SUNSET;
-    }
-
-    public static RenderLayer getCelestial(Identifier texture) {
-        return CELESTIAL.apply(texture);
     }
 
     public static RenderLayer getBlockScreenEffect(Identifier texture) {

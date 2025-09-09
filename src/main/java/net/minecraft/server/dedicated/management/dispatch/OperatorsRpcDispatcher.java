@@ -11,8 +11,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import net.minecraft.server.OperatorEntry;
 import net.minecraft.server.PlayerConfigEntry;
-import net.minecraft.server.dedicated.management.ManagementConnectionId;
 import net.minecraft.server.dedicated.management.RpcPlayer;
+import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.util.Util;
 
 public class OperatorsRpcDispatcher {
@@ -25,9 +25,9 @@ public class OperatorsRpcDispatcher {
             .toList();
     }
 
-    public static boolean clear(ManagementHandlerDispatcher dispatcher, ManagementConnectionId remote) {
+    public static List<OperatorsRpcDispatcher.RpcEntry> clear(ManagementHandlerDispatcher dispatcher, ManagementConnectionId remote) {
         dispatcher.getOperatorHandler().clearOperators(remote);
-        return true;
+        return get(dispatcher);
     }
 
     public static List<OperatorsRpcDispatcher.RpcEntry> remove(ManagementHandlerDispatcher dispatcher, List<RpcPlayer> players, ManagementConnectionId remote) {

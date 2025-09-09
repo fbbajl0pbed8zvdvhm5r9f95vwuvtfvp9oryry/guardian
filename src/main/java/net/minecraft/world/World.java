@@ -68,7 +68,6 @@ import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.block.ChainRestrictedNeighborUpdater;
-import net.minecraft.world.block.NeighborUpdater;
 import net.minecraft.world.block.WireOrientation;
 import net.minecraft.world.chunk.BlockEntityTickInvoker;
 import net.minecraft.world.chunk.Chunk;
@@ -101,7 +100,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         .add(new BlockParticleEffect(ParticleTypes.SMOKE, 1.0F, 1.0F))
         .build();
     protected final List<BlockEntityTickInvoker> blockEntityTickers = Lists.newArrayList();
-    protected final NeighborUpdater neighborUpdater;
+    protected final ChainRestrictedNeighborUpdater neighborUpdater;
     private final List<BlockEntityTickInvoker> pendingBlockEntityTickers = Lists.newArrayList();
     private boolean iteratingTickingBlockEntities;
     private final Thread thread;

@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
@@ -78,7 +79,9 @@ public class FixedBiomeSource extends BiomeSource implements BiomeAccess.Storage
         MultiNoiseUtil.MultiNoiseSampler noiseSampler,
         WorldView world
     ) {
-        return predicate.test(this.biome) ? Pair.of(origin, this.biome) : null;
+        return predicate.test(this.biome)
+            ? Pair.of(origin.withY(MathHelper.clamp(origin.getY(), world.getBottomY() + 1, world.getTopYInclusive() + 1)), this.biome)
+            : null;
     }
 
     @Override

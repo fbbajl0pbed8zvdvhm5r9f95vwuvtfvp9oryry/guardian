@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -98,7 +99,9 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         SocialInteractionsManager socialInteractionsManager = client.getSocialInteractionsManager();
         boolean bl = client.getChatRestriction().allowsChat(client.isInSingleplayer());
         boolean bl2 = !client.player.getUuid().equals(uuid);
-        if (bl2 && bl && !socialInteractionsManager.isPlayerBlocked(uuid)) {
+        if (!SharedConstants.SOCIAL_INTERACTIONS && (!bl2 || !bl || socialInteractionsManager.isPlayerBlocked(uuid))) {
+            this.buttons = ImmutableList.of();
+        } else {
             this.reportButton = new TexturedButtonWidget(
                 0,
                 0,
@@ -144,8 +147,6 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
             this.buttons.add(this.hideButton);
             this.buttons.add(this.reportButton);
             this.setShowButtonVisible(socialInteractionsManager.isPlayerHidden(this.uuid));
-        } else {
-            this.buttons = ImmutableList.of();
         }
     }
 

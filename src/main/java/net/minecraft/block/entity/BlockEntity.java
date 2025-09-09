@@ -19,6 +19,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.NbtReadView;
 import net.minecraft.storage.NbtWriteView;
 import net.minecraft.storage.ReadView;
@@ -32,6 +33,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.World;
+import net.minecraft.world.debug.DebugTrackable;
 import org.slf4j.Logger;
 
 /**
@@ -72,7 +74,7 @@ import org.slf4j.Logger;
  * which data is sent to the client. To sync the block entity to the client, call
  * {@code serverWorld.getChunkManager().markForUpdate(this.getPos());}.
  */
-public abstract class BlockEntity {
+public abstract class BlockEntity implements DebugTrackable {
     private static final Codec<BlockEntityType<?>> TYPE_CODEC = Registries.BLOCK_ENTITY_TYPE.getCodec();
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockEntityType<?> type;
@@ -513,6 +515,10 @@ public abstract class BlockEntity {
 
     public ErrorReporter.Context getReporterContext() {
         return new BlockEntity.ReporterContext(this);
+    }
+
+    @Override
+    public void registerTracking(ServerWorld world, DebugTrackable.Tracker tracker) {
     }
 
     record ReporterContext(BlockEntity blockEntity) implements ErrorReporter.Context {

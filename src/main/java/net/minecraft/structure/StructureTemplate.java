@@ -16,6 +16,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -324,7 +325,7 @@ public class StructureTemplate {
                             if (structureBlockInfo.nbt != null) {
                                 BlockEntity blockEntity = world.getBlockEntity(blockPos);
                                 if (blockEntity != null) {
-                                    if (blockEntity instanceof LootableInventory) {
+                                    if (!SharedConstants.STRUCTURE_EDIT_MODE && blockEntity instanceof LootableInventory) {
                                         structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                     }
 

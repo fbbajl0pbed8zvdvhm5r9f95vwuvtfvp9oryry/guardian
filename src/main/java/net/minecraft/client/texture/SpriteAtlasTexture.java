@@ -18,6 +18,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -92,6 +93,16 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
 
         this.spritesToLoad = List.copyOf(list);
         this.animatedSprites = List.copyOf(list2);
+        if (SharedConstants.DUMP_TEXTURE_ATLAS) {
+            Path path = TextureUtil.getDebugTexturePath();
+
+            try {
+                Files.createDirectories(path);
+                this.save(this.id, path);
+            } catch (IOException iOException) {
+                LOGGER.warn("Failed to dump atlas contents to {}", path);
+            }
+        }
     }
 
     @Override

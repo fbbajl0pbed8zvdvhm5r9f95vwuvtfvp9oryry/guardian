@@ -59,6 +59,7 @@ public abstract class BufferManager {
     static class ARBBufferManager extends BufferManager {
         @Override
         int createBuffer() {
+            GlStateManager.incrementTrackedBuffers();
             return ARBDirectStateAccess.glCreateBuffers();
         }
 
