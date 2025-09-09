@@ -1,13 +1,8 @@
 package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,7 +15,10 @@ import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
+import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.feature.ModelPartFeatureRenderer;
+import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -30,14 +28,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     private final List<SubmitNodeStorage.ShadowSubmit> shadowSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.FlameSubmit> flameSubmits = new ArrayList<>();
-    private final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsSeethrough = new ArrayList<>();
-    private final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsNormal = new ArrayList<>();
+    private final NameTagFeatureRenderer.Storage nameTagSubmits = new NameTagFeatureRenderer.Storage();
     private final List<SubmitNodeStorage.TextSubmit> textSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.HitboxSubmit> hitboxSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.LeashSubmit> leashSubmits = new ArrayList<>();
@@ -46,13 +42,9 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     private final List<SubmitNodeStorage.BlockModelSubmit> blockModelSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.ItemSubmit> itemSubmits = new ArrayList<>();
     private final List<SubmitNodeCollector.ParticleGroupRenderer> particleGroupRenderers = new ArrayList<>();
-    private final Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> opaqueModelSubmits = new HashMap<>();
-    private final List<SubmitNodeStorage.TranslucentModelSubmit<?>> translucentModelSubmits = new ArrayList<>();
-    private final Set<RenderType> usedModelSubmitBuckets = new ObjectOpenHashSet<>();
-    private final Map<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> modelPartSubmits = new HashMap<>();
-    private final Set<RenderType> modelPartSubmitsUsage = new ObjectOpenHashSet<>();
-    private final Map<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> customGeometrySubmits = new HashMap<>();
-    private final Set<RenderType> customGeometrySubmitsUsage = new ObjectOpenHashSet<>();
+    private final ModelFeatureRenderer.Storage modelSubmits = new ModelFeatureRenderer.Storage();
+    private final ModelPartFeatureRenderer.Storage modelPartSubmits = new ModelPartFeatureRenderer.Storage();
+    private final CustomFeatureRenderer.Storage customGeometrySubmits = new CustomFeatureRenderer.Storage();
     private final SubmitNodeStorage submitNodeStorage;
     private boolean wasUsed = false;
 
@@ -76,26 +68,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     @Override
     public void submitNameTag(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d) {
         this.wasUsed = true;
-        if (vec3 != null) {
-            int j = "deadmau5".equals(component.getString()) ? -10 : 0;
-            Minecraft minecraft = Minecraft.getInstance();
-            poseStack.pushPose();
-            poseStack.translate(vec3.x, vec3.y + 0.5, vec3.z);
-            poseStack.mulPose(minecraft.getEntityRenderDispatcher().cameraOrientation());
-            poseStack.scale(0.025F, -0.025F, 0.025F);
-            Matrix4f matrix4f = new Matrix4f(poseStack.last().pose());
-            float f = -minecraft.font.width(component) / 2.0F;
-            int k = (int)(minecraft.options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
-            if (bl) {
-                this.nameTagSubmitsNormal
-                    .add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, j, component, LightTexture.lightCoordsWithEmission(i, 2), -1, 0, d));
-                this.nameTagSubmitsSeethrough.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, j, component, i, -2130706433, k, d));
-            } else {
-                this.nameTagSubmitsNormal.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, j, component, i, -2130706433, k, d));
-            }
-
-            poseStack.popPose();
-        }
+        this.nameTagSubmits.add(poseStack, vec3, component, bl, i, d);
     }
 
     @Override
@@ -144,12 +117,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         SubmitNodeStorage.ModelSubmit<S> modelSubmit = new SubmitNodeStorage.ModelSubmit<>(
             poseStack.last().copy(), model, object, i, j, k, textureAtlasSprite, l, crumblingOverlay
         );
-        if (renderType.pipeline().getBlendFunction().isEmpty()) {
-            this.opaqueModelSubmits.computeIfAbsent(renderType, renderTypex -> new ArrayList<>()).add(modelSubmit);
-        } else {
-            Vector3f vector3f = poseStack.last().pose().transformPosition(new Vector3f());
-            this.translucentModelSubmits.add(new SubmitNodeStorage.TranslucentModelSubmit<>(modelSubmit, renderType, vector3f));
-        }
+        this.modelSubmits.add(renderType, modelSubmit);
     }
 
     @Override
@@ -167,8 +135,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     ) {
         this.wasUsed = true;
         this.modelPartSubmits
-            .computeIfAbsent(renderType, renderTypex -> new ArrayList<>())
-            .add(new SubmitNodeStorage.ModelPartSubmit(poseStack.last().copy(), modelPart, i, j, textureAtlasSprite, bl, bl2, k, crumblingOverlay));
+            .add(renderType, new SubmitNodeStorage.ModelPartSubmit(poseStack.last().copy(), modelPart, i, j, textureAtlasSprite, bl, bl2, k, crumblingOverlay));
     }
 
     @Override
@@ -213,8 +180,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     @Override
     public void submitCustomGeometry(PoseStack poseStack, RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer) {
         this.wasUsed = true;
-        List<SubmitNodeStorage.CustomGeometrySubmit> list = this.customGeometrySubmits.computeIfAbsent(renderType, renderTypex -> new ArrayList<>());
-        list.add(new SubmitNodeStorage.CustomGeometrySubmit(poseStack.last().copy(), customGeometryRenderer));
+        this.customGeometrySubmits.add(poseStack, renderType, customGeometryRenderer);
     }
 
     @Override
@@ -231,12 +197,8 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         return this.flameSubmits;
     }
 
-    public List<SubmitNodeStorage.NameTagSubmit> getNameTagSubmitsSeethrough() {
-        return this.nameTagSubmitsSeethrough;
-    }
-
-    public List<SubmitNodeStorage.NameTagSubmit> getNameTagSubmitsNormal() {
-        return this.nameTagSubmitsNormal;
+    public NameTagFeatureRenderer.Storage getNameTagSubmits() {
+        return this.nameTagSubmits;
     }
 
     public List<SubmitNodeStorage.TextSubmit> getTextSubmits() {
@@ -263,7 +225,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         return this.blockModelSubmits;
     }
 
-    public Map<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> getModelPartSubmits() {
+    public ModelPartFeatureRenderer.Storage getModelPartSubmits() {
         return this.modelPartSubmits;
     }
 
@@ -275,15 +237,11 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         return this.particleGroupRenderers;
     }
 
-    public Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> getOpaqueModelSubmits() {
-        return this.opaqueModelSubmits;
+    public ModelFeatureRenderer.Storage getModelSubmits() {
+        return this.modelSubmits;
     }
 
-    public List<SubmitNodeStorage.TranslucentModelSubmit<?>> getTranslucentModelSubmits() {
-        return this.translucentModelSubmits;
-    }
-
-    public Map<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> getCustomGeometrySubmits() {
+    public CustomFeatureRenderer.Storage getCustomGeometrySubmits() {
         return this.customGeometrySubmits;
     }
 
@@ -294,8 +252,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     public void clear() {
         this.shadowSubmits.clear();
         this.flameSubmits.clear();
-        this.nameTagSubmitsNormal.clear();
-        this.nameTagSubmitsSeethrough.clear();
+        this.nameTagSubmits.clear();
         this.textSubmits.clear();
         this.hitboxSubmits.clear();
         this.leashSubmits.clear();
@@ -303,39 +260,16 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         this.movingBlockSubmits.clear();
         this.blockModelSubmits.clear();
         this.itemSubmits.clear();
-        this.translucentModelSubmits.clear();
         this.particleGroupRenderers.clear();
-
-        for (Entry<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> entry : this.opaqueModelSubmits.entrySet()) {
-            List<SubmitNodeStorage.ModelSubmit<?>> list = entry.getValue();
-            if (!list.isEmpty()) {
-                this.usedModelSubmitBuckets.add(entry.getKey());
-                list.clear();
-            }
-        }
-
-        for (Entry<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> entry2 : this.customGeometrySubmits.entrySet()) {
-            if (!entry2.getValue().isEmpty()) {
-                this.customGeometrySubmitsUsage.add(entry2.getKey());
-                entry2.getValue().clear();
-            }
-        }
-
-        for (Entry<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> entry3 : this.modelPartSubmits.entrySet()) {
-            if (!entry3.getValue().isEmpty()) {
-                this.modelPartSubmitsUsage.add(entry3.getKey());
-                entry3.getValue().clear();
-            }
-        }
+        this.modelSubmits.clear();
+        this.customGeometrySubmits.clear();
+        this.modelPartSubmits.clear();
     }
 
     public void endFrame() {
-        this.opaqueModelSubmits.keySet().removeIf(renderType -> !this.usedModelSubmitBuckets.contains(renderType));
-        this.usedModelSubmitBuckets.clear();
-        this.modelPartSubmits.keySet().removeIf(renderType -> !this.modelPartSubmitsUsage.contains(renderType));
-        this.modelPartSubmitsUsage.clear();
-        this.customGeometrySubmits.keySet().removeIf(renderType -> !this.customGeometrySubmitsUsage.contains(renderType));
-        this.customGeometrySubmitsUsage.clear();
+        this.modelSubmits.endFrame();
+        this.modelPartSubmits.endFrame();
+        this.customGeometrySubmits.endFrame();
         this.wasUsed = false;
     }
 }

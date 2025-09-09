@@ -21,7 +21,7 @@ public class ARGB {
     }
 
     public static int color(int i, int j, int k, int l) {
-        return i << 24 | j << 16 | k << 8 | l;
+        return (i & 0xFF) << 24 | (j & 0xFF) << 16 | (k & 0xFF) << 8 | l & 0xFF;
     }
 
     public static int color(int i, int j, int k) {

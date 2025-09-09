@@ -167,6 +167,13 @@ public class ChunkPos {
         return new BlockPos(this.getMiddleBlockX(), i, this.getMiddleBlockZ());
     }
 
+    public boolean contains(BlockPos blockPos) {
+        return blockPos.getX() >= this.getMinBlockX()
+            && blockPos.getZ() >= this.getMinBlockZ()
+            && blockPos.getX() <= this.getMaxBlockX()
+            && blockPos.getZ() <= this.getMaxBlockZ();
+    }
+
     @Override
     public String toString() {
         return "[" + this.x + ", " + this.z + "]";

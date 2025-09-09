@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BrushableBlockRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -49,9 +48,10 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
             );
         }
 
-        ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
         this.itemModelResolver
-            .updateForTopItem(itemStackRenderState, brushableBlockEntity.getItem(), ItemDisplayContext.FIXED, brushableBlockEntity.getLevel(), null, 0);
+            .updateForTopItem(
+                brushableBlockRenderState.itemState, brushableBlockEntity.getItem(), ItemDisplayContext.FIXED, brushableBlockEntity.getLevel(), null, 0
+            );
     }
 
     public void submit(BrushableBlockRenderState brushableBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {

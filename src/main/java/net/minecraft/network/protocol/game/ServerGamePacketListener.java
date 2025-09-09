@@ -116,7 +116,7 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
 
     void handleChunkBatchReceived(ServerboundChunkBatchReceivedPacket serverboundChunkBatchReceivedPacket);
 
-    void handleDebugSampleSubscription(ServerboundDebugSampleSubscriptionPacket serverboundDebugSampleSubscriptionPacket);
+    void handleDebugSubscriptionRequest(ServerboundDebugSubscriptionRequestPacket serverboundDebugSubscriptionRequestPacket);
 
     void handleClientTickEnd(ServerboundClientTickEndPacket serverboundClientTickEndPacket);
 }

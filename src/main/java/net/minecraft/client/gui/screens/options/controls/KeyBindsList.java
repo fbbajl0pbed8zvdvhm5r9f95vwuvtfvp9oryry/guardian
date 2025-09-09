@@ -36,7 +36,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             KeyMapping.Category category2 = keyMapping.getCategory();
             if (category2 != category) {
                 category = category2;
-                this.addEntry(new KeyBindsList.CategoryEntry(Component.translatable(category2.descriptionId())));
+                this.addEntry(new KeyBindsList.CategoryEntry(category2));
             }
 
             Component component = Component.translatable(keyMapping.getName());
@@ -67,9 +67,9 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
     public class CategoryEntry extends KeyBindsList.Entry {
         private final FocusableTextWidget categoryName;
 
-        public CategoryEntry(final Component component) {
+        public CategoryEntry(final KeyMapping.Category category) {
             this.categoryName = new FocusableTextWidget(
-                KeyBindsList.this.getRowWidth(), component, KeyBindsList.this.minecraft.font, false, FocusableTextWidget.BackgroundFill.ON_FOCUS, 4
+                KeyBindsList.this.getRowWidth(), category.label(), KeyBindsList.this.minecraft.font, false, FocusableTextWidget.BackgroundFill.ON_FOCUS, 4
             );
         }
 

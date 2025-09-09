@@ -7,8 +7,10 @@ import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelException;
+import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
+import io.netty.channel.ChannelPipeline;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.codec.http.HttpObjectAggregator;
@@ -16,17 +18,13 @@ import io.netty.handler.codec.http.HttpServerCodec;
 import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
 import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
+import io.netty.handler.ssl.SslContext;
+import java.net.InetSocketAddress;
 import java.util.Set;
 import java.util.function.Consumer;
-import net.minecraft.server.dedicated.DedicatedServer;
-import net.minecraft.server.jsonrpc.internalapi.MinecraftAllowListService;
+import javax.annotation.Nullable;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
-import net.minecraft.server.jsonrpc.internalapi.MinecraftBanListService;
-import net.minecraft.server.jsonrpc.internalapi.MinecraftGameRuleService;
-import net.minecraft.server.jsonrpc.internalapi.MinecraftOperatorListService;
-import net.minecraft.server.jsonrpc.internalapi.MinecraftPlayerListService;
-import net.minecraft.server.jsonrpc.internalapi.MinecraftServerSettingsService;
-import net.minecraft.server.jsonrpc.internalapi.MinecraftServerStateService;
+import net.minecraft.server.jsonrpc.security.AuthenticationHandler;
 import net.minecraft.server.jsonrpc.websocket.JsonToWebSocketEncoder;
 import net.minecraft.server.jsonrpc.websocket.WebSocketToJsonCodec;
 import org.slf4j.Logger;
@@ -34,10 +32,22 @@ import org.slf4j.Logger;
 public class ManagementServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final HostAndPort hostAndPort;
+    final AuthenticationHandler authenticationHandler;
+    @Nullable
+    private Channel serverChannel;
+    private final NioEventLoopGroup nioEventLoopGroup;
     private final Set<Connection> connections = Sets.newIdentityHashSet();
 
-    public ManagementServer(HostAndPort hostAndPort) {
+    public ManagementServer(HostAndPort hostAndPort, AuthenticationHandler authenticationHandler) {
         this.hostAndPort = hostAndPort;
+        this.authenticationHandler = authenticationHandler;
+        this.nioEventLoopGroup = new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Management server IO #%d").setDaemon(true).build());
+    }
+
+    public ManagementServer(HostAndPort hostAndPort, AuthenticationHandler authenticationHandler, NioEventLoopGroup nioEventLoopGroup) {
+        this.hostAndPort = hostAndPort;
+        this.authenticationHandler = authenticationHandler;
+        this.nioEventLoopGroup = nioEventLoopGroup;
     }
 
     public void onConnected(Connection connection) {
@@ -52,12 +62,17 @@ public class ManagementServer {
         }
     }
 
-    public void start(DedicatedServer dedicatedServer) {
+    public void startWithoutTls(MinecraftApi minecraftApi) {
+        this.start(minecraftApi, null);
+    }
+
+    public void startWithTls(MinecraftApi minecraftApi, SslContext sslContext) {
+        this.start(minecraftApi, sslContext);
+    }
+
+    private void start(final MinecraftApi minecraftApi, @Nullable final SslContext sslContext) {
         final JsonRpcLogger jsonRpcLogger = new JsonRpcLogger();
-        final MinecraftApi minecraftApi = getApiService(dedicatedServer, jsonRpcLogger);
-        dedicatedServer.notificationManager().registerService(new JsonRpcNotificationService(minecraftApi, this));
-        LOGGER.info("Json-RPC Management connection listening on " + this.hostAndPort);
-        new ServerBootstrap()
+        ChannelFuture channelFuture = new ServerBootstrap()
             .handler(new LoggingHandler(LogLevel.DEBUG))
             .channel(NioServerSocketChannel.class)
             .childHandler(
@@ -69,9 +84,14 @@ public class ManagementServer {
                         } catch (ChannelException var3) {
                         }
 
-                        channel.pipeline()
-                            .addLast(new HttpServerCodec())
+                        ChannelPipeline channelPipeline = channel.pipeline();
+                        if (sslContext != null) {
+                            channelPipeline.addLast(sslContext.newHandler(channel.alloc()));
+                        }
+
+                        channelPipeline.addLast(new HttpServerCodec())
                             .addLast(new HttpObjectAggregator(65536))
+                            .addLast(ManagementServer.this.authenticationHandler)
                             .addLast(new WebSocketServerProtocolHandler("/"))
                             .addLast(new WebSocketToJsonCodec())
                             .addLast(new JsonToWebSocketEncoder())
@@ -79,34 +99,32 @@ public class ManagementServer {
                     }
                 }
             )
-            .group(new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Management server IO #%d").setDaemon(true).build()))
+            .group(this.nioEventLoopGroup)
             .localAddress(this.hostAndPort.getHost(), this.hostAndPort.getPort())
-            .bind()
-            .syncUninterruptibly();
+            .bind();
+        this.serverChannel = channelFuture.channel();
+        channelFuture.syncUninterruptibly();
+        LOGGER.info("Json-RPC Management connection listening on " + this.hostAndPort.getHost() + ":" + this.getPort());
     }
 
-    private static MinecraftApi getApiService(DedicatedServer dedicatedServer, JsonRpcLogger jsonRpcLogger) {
-        MinecraftAllowListService minecraftAllowListService = new MinecraftAllowListService(dedicatedServer, jsonRpcLogger);
-        MinecraftBanListService minecraftBanListService = new MinecraftBanListService(dedicatedServer, jsonRpcLogger);
-        MinecraftPlayerListService minecraftPlayerListService = new MinecraftPlayerListService(dedicatedServer, jsonRpcLogger);
-        MinecraftGameRuleService minecraftGameRuleService = new MinecraftGameRuleService(dedicatedServer, jsonRpcLogger);
-        MinecraftOperatorListService minecraftOperatorListService = new MinecraftOperatorListService(dedicatedServer, jsonRpcLogger);
-        MinecraftServerSettingsService minecraftServerSettingsService = new MinecraftServerSettingsService(dedicatedServer, jsonRpcLogger);
-        MinecraftServerStateService minecraftServerStateService = new MinecraftServerStateService(dedicatedServer, jsonRpcLogger);
-        return new MinecraftApi(
-            minecraftAllowListService,
-            minecraftBanListService,
-            minecraftPlayerListService,
-            minecraftGameRuleService,
-            minecraftOperatorListService,
-            minecraftServerSettingsService,
-            minecraftServerStateService,
-            dedicatedServer
-        );
+    public void stop(boolean bl) throws InterruptedException {
+        if (this.serverChannel != null) {
+            this.serverChannel.close().sync();
+            this.serverChannel = null;
+        }
+
+        this.connections.clear();
+        if (bl) {
+            this.nioEventLoopGroup.shutdownGracefully().sync();
+        }
     }
 
     public void tick() {
         this.forEachConnection(Connection::tick);
+    }
+
+    public int getPort() {
+        return this.serverChannel != null ? ((InetSocketAddress)this.serverChannel.localAddress()).getPort() : this.hostAndPort.getPort();
     }
 
     void forEachConnection(Consumer<Connection> consumer) {

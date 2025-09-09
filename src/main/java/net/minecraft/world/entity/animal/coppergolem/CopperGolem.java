@@ -4,7 +4,6 @@ import com.mojang.serialization.Dynamic;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -81,6 +80,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     public CopperGolem(EntityType<? extends AbstractGolem> entityType, Level level) {
         super(entityType, level);
         this.getNavigation().setRequiredPathLength(48.0F);
+        this.getNavigation().setCanOpenDoors(true);
         this.setPersistenceRequired();
         this.setState(CopperGolemState.IDLE);
         this.setPathfindingMalus(PathType.DANGER_FIRE, 16.0F);
@@ -149,12 +149,6 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     @Override
     public Brain<CopperGolem> getBrain() {
         return (Brain<CopperGolem>)super.getBrain();
-    }
-
-    @Override
-    protected void sendDebugPackets() {
-        super.sendDebugPackets();
-        DebugPackets.sendEntityBrain(this);
     }
 
     @Override

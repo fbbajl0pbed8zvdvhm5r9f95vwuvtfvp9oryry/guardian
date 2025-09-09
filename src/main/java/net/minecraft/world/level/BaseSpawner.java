@@ -84,7 +84,7 @@ public abstract class BaseSpawner {
     }
 
     public void serverTick(ServerLevel serverLevel, BlockPos blockPos) {
-        if (this.isNearPlayer(serverLevel, blockPos)) {
+        if (this.isNearPlayer(serverLevel, blockPos) && serverLevel.getServer().isSpawnerBlockEnabled()) {
             if (this.spawnDelay == -1) {
                 this.delay(serverLevel, blockPos);
             }

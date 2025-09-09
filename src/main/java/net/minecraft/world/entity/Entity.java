@@ -79,6 +79,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.debug.DebugEntityBlockIntersection;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.InteractionHand;
@@ -146,7 +149,7 @@ import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
 
-public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, EntityAccess, ScoreHolder, DataComponentGetter {
+public abstract class Entity implements SyncedDataHolder, DebugValueSource, Nameable, ItemOwner, EntityAccess, ScoreHolder, DataComponentGetter {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String TAG_ID = "id";
     public static final String TAG_UUID = "UUID";
@@ -705,7 +708,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
 
                 Vec3 vec34 = this.position();
                 Vec3 vec35 = vec34.add(vec32);
-                this.addMovementThisTick(new Entity.Movement(vec34, vec35, true));
+                this.addMovementThisTick(new Entity.Movement(vec34, vec35, vec3));
                 this.setPos(vec35);
             }
 
@@ -799,9 +802,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
         this.finalMovementsThisTick.addAll(this.movementThisTick);
         this.movementThisTick.clear();
         if (this.finalMovementsThisTick.isEmpty()) {
-            this.finalMovementsThisTick.add(new Entity.Movement(this.oldPosition(), this.position(), false));
+            this.finalMovementsThisTick.add(new Entity.Movement(this.oldPosition(), this.position()));
         } else if (this.finalMovementsThisTick.getLast().to.distanceToSqr(this.position()) > 9.9999994E-11F) {
-            this.finalMovementsThisTick.add(new Entity.Movement(this.finalMovementsThisTick.getLast().to, this.position(), false));
+            this.finalMovementsThisTick.add(new Entity.Movement(this.finalMovementsThisTick.getLast().to, this.position()));
         }
 
         this.applyEffectsFromBlocks(this.finalMovementsThisTick);
@@ -811,7 +814,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
         if (this.movementThisTick.size() >= 100) {
             Entity.Movement movement2 = this.movementThisTick.removeFirst();
             Entity.Movement movement3 = this.movementThisTick.removeFirst();
-            Entity.Movement movement4 = new Entity.Movement(movement2.from(), movement3.to(), false);
+            Entity.Movement movement4 = new Entity.Movement(movement2.from(), movement3.to());
             this.movementThisTick.addFirst(movement4);
         }
 
@@ -829,7 +832,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
     }
 
     public void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
-        this.applyEffectsFromBlocks(List.of(new Entity.Movement(vec3, vec32, false)));
+        this.applyEffectsFromBlocks(List.of(new Entity.Movement(vec3, vec32)));
     }
 
     private void applyEffectsFromBlocks(List<Entity.Movement> list) {
@@ -1011,6 +1014,13 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
         return d;
     }
 
+    public double getAvailableSpaceBelow(double d) {
+        AABB aABB = this.getBoundingBox();
+        AABB aABB2 = aABB.setMinY(aABB.minY - d).setMaxY(aABB.minY);
+        List<VoxelShape> list = collectAllColliders(this, this.level, aABB2);
+        return list.isEmpty() ? d : -Shapes.collide(Direction.Axis.Y, aABB, list, -d);
+    }
+
     private Vec3 collide(Vec3 vec3) {
         AABB aABB = this.getBoundingBox();
         List<VoxelShape> list = this.level().getEntityCollisions(this, aABB.expandTowards(vec3));
@@ -1066,6 +1076,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
     public static Vec3 collideBoundingBox(@Nullable Entity entity, Vec3 vec3, AABB aABB, Level level, List<VoxelShape> list) {
         List<VoxelShape> list2 = collectColliders(entity, level, list, aABB.expandTowards(vec3));
         return collideWithShapes(vec3, aABB, list2);
+    }
+
+    public static List<VoxelShape> collectAllColliders(@Nullable Entity entity, Level level, AABB aABB) {
+        List<VoxelShape> list = level.getEntityCollisions(entity, aABB);
+        return collectColliders(entity, level, list, aABB);
     }
 
     private static List<VoxelShape> collectColliders(@Nullable Entity entity, Level level, List<VoxelShape> list, AABB aABB) {
@@ -1125,10 +1140,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
             for (Entity.Movement movement : list) {
                 Vec3 vec3 = movement.from;
                 Vec3 vec32 = movement.to().subtract(movement.from());
-                if (movement.axisIndependant && vec32.lengthSqr() > 0.0) {
-                    int i = 16;
-
-                    for (Direction.Axis axis : Direction.axisStepOrder(vec32)) {
+                int i = 16;
+                if (movement.axisDependentOriginalMovement().isPresent() && vec32.lengthSqr() > 0.0) {
+                    for (Direction.Axis axis : Direction.axisStepOrder(movement.axisDependentOriginalMovement().get())) {
                         double d = vec32.get(axis);
                         if (d != 0.0) {
                             Vec3 vec33 = vec3.relative(axis.getPositive(), d);
@@ -1136,12 +1150,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
                             vec3 = vec33;
                         }
                     }
-
-                    if (i <= 0) {
-                        this.checkInsideBlocks(movement.to(), movement.to(), stepBasedCollector, longSet, 1);
-                    }
                 } else {
-                    this.checkInsideBlocks(movement.from(), movement.to(), stepBasedCollector, longSet, 16);
+                    i -= this.checkInsideBlocks(movement.from(), movement.to(), stepBasedCollector, longSet, 16);
+                }
+
+                if (i <= 0) {
+                    this.checkInsideBlocks(movement.to(), movement.to(), stepBasedCollector, longSet, 1);
                 }
             }
 
@@ -1151,6 +1165,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
 
     private int checkInsideBlocks(Vec3 vec3, Vec3 vec32, InsideBlockEffectApplier.StepBasedCollector stepBasedCollector, LongSet longSet, int i) {
         AABB aABB = this.makeBoundingBox(vec32).deflate(1.0E-5F);
+        boolean bl = this.level instanceof ServerLevel serverLevel
+            && serverLevel.getServer().debugSubscribers().hasAnySubscriberFor(DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS);
         AtomicInteger atomicInteger = new AtomicInteger();
         BlockGetter.forEachBlockIntersectedBetween(vec3, vec32, aABB, (blockPos, j) -> {
             if (!this.isAlive()) {
@@ -1164,44 +1180,60 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
             atomicInteger.set(j);
             BlockState blockState = this.level().getBlockState(blockPos);
             if (blockState.isAir()) {
-                this.debugBlockIntersection(blockPos, false, false);
-                return true;
-            }
-
-            VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
-            boolean bl = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
-            boolean bl2 = this.collidedWithFluid(blockState.getFluidState(), blockPos, vec3, vec32);
-            if ((bl || bl2) && longSet.add(blockPos.asLong())) {
                 if (bl) {
-                    try {
-                        stepBasedCollector.advanceStep(j);
-                        blockState.entityInside(this.level(), blockPos, this, stepBasedCollector);
-                        this.onInsideBlock(blockState);
-                    } catch (Throwable throwable) {
-                        CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
-                        CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
-                        CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), blockPos, blockState);
-                        CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity being checked for collision");
-                        this.fillCrashReportCategory(crashReportCategory2);
-                        throw new ReportedException(crashReport);
-                    }
+                    this.debugBlockIntersection((ServerLevel)this.level(), blockPos.immutable(), false, false);
                 }
 
-                if (bl2) {
-                    stepBasedCollector.advanceStep(j);
-                    blockState.getFluidState().entityInside(this.level(), blockPos, this, stepBasedCollector);
-                }
-
-                this.debugBlockIntersection(blockPos, bl, bl2);
                 return true;
             } else {
-                return true;
+                VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
+                boolean bl2 = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
+                boolean bl3 = this.collidedWithFluid(blockState.getFluidState(), blockPos, vec3, vec32);
+                if ((bl2 || bl3) && longSet.add(blockPos.asLong())) {
+                    if (bl2) {
+                        try {
+                            stepBasedCollector.advanceStep(j);
+                            blockState.entityInside(this.level(), blockPos, this, stepBasedCollector);
+                            this.onInsideBlock(blockState);
+                        } catch (Throwable throwable) {
+                            CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
+                            CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
+                            CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), blockPos, blockState);
+                            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity being checked for collision");
+                            this.fillCrashReportCategory(crashReportCategory2);
+                            throw new ReportedException(crashReport);
+                        }
+                    }
+
+                    if (bl3) {
+                        stepBasedCollector.advanceStep(j);
+                        blockState.getFluidState().entityInside(this.level(), blockPos, this, stepBasedCollector);
+                    }
+
+                    if (bl) {
+                        this.debugBlockIntersection((ServerLevel)this.level(), blockPos.immutable(), bl2, bl3);
+                    }
+
+                    return true;
+                } else {
+                    return true;
+                }
             }
         });
-        return atomicInteger.get();
+        return atomicInteger.get() + 1;
     }
 
-    private void debugBlockIntersection(BlockPos blockPos, boolean bl, boolean bl2) {
+    private void debugBlockIntersection(ServerLevel serverLevel, BlockPos blockPos, boolean bl, boolean bl2) {
+        DebugEntityBlockIntersection debugEntityBlockIntersection;
+        if (bl2) {
+            debugEntityBlockIntersection = DebugEntityBlockIntersection.IN_FLUID;
+        } else if (bl) {
+            debugEntityBlockIntersection = DebugEntityBlockIntersection.IN_BLOCK;
+        } else {
+            debugEntityBlockIntersection = DebugEntityBlockIntersection.IN_AIR;
+        }
+
+        serverLevel.debugSynchronizers().sendBlockValue(blockPos, DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS, debugEntityBlockIntersection);
     }
 
     public boolean collidedWithFluid(FluidState fluidState, BlockPos blockPos, Vec3 vec3, Vec3 vec32) {
@@ -3012,7 +3044,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
     }
 
     public void forceSetRotation(float f, boolean bl, float g, boolean bl2) {
-        Set<Relative> set = Relative.union(Relative.DELTA, Relative.rotation(bl, bl2));
+        Set<Relative> set = Relative.rotation(bl, bl2);
         PositionMoveRotation positionMoveRotation = PositionMoveRotation.of(this);
         PositionMoveRotation positionMoveRotation2 = positionMoveRotation.withRotation(f, g);
         PositionMoveRotation positionMoveRotation3 = PositionMoveRotation.calculateAbsolute(positionMoveRotation, positionMoveRotation2, set);
@@ -3960,6 +3992,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
         return new Entity.EntityPathElement(this);
     }
 
+    @Override
+    public void registerDebugValues(ServerLevel serverLevel, DebugValueSource.Registration registration) {
+    }
+
     record EntityPathElement(Entity entity) implements ProblemReporter.PathElement {
         @Override
         public String get() {
@@ -3972,7 +4008,14 @@ public abstract class Entity implements SyncedDataHolder, Nameable, ItemOwner, E
         void accept(Entity entity, double d, double e, double f);
     }
 
-    record Movement(Vec3 from, Vec3 to, boolean axisIndependant) {
+    record Movement(Vec3 from, Vec3 to, Optional<Vec3> axisDependentOriginalMovement) {
+        public Movement(Vec3 vec3, Vec3 vec32, Vec3 vec33) {
+            this(vec3, vec32, Optional.of(vec33));
+        }
+
+        public Movement(Vec3 vec3, Vec3 vec32) {
+            this(vec3, vec32, Optional.empty());
+        }
     }
 
     public enum MovementEmission {

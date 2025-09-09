@@ -36,7 +36,7 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
     }
 
     private ClientboundSectionBlocksUpdatePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.sectionPos = SectionPos.of(friendlyByteBuf.readLong());
+        this.sectionPos = SectionPos.STREAM_CODEC.decode(friendlyByteBuf);
         int i = friendlyByteBuf.readVarInt();
         this.positions = new short[i];
         this.states = new BlockState[i];
@@ -49,7 +49,7 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
     }
 
     private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeLong(this.sectionPos.asLong());
+        SectionPos.STREAM_CODEC.encode(friendlyByteBuf, this.sectionPos);
         friendlyByteBuf.writeVarInt(this.positions.length);
 
         for (int i = 0; i < this.positions.length; i++) {

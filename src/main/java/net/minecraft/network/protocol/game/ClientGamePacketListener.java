@@ -243,5 +243,15 @@ public interface ClientGamePacketListener extends ClientCommonPacketListener, Cl
     void handleTestInstanceBlockStatus(ClientboundTestInstanceBlockStatus clientboundTestInstanceBlockStatus);
 
     void handleWaypoint(ClientboundTrackedWaypointPacket clientboundTrackedWaypointPacket);
+
+    void handleDebugChunkValue(ClientboundDebugChunkValuePacket clientboundDebugChunkValuePacket);
+
+    void handleDebugBlockValue(ClientboundDebugBlockValuePacket clientboundDebugBlockValuePacket);
+
+    void handleDebugEntityValue(ClientboundDebugEntityValuePacket clientboundDebugEntityValuePacket);
+
+    void handleDebugEvent(ClientboundDebugEventPacket clientboundDebugEventPacket);
+
+    void handleGameTestHighlightPos(ClientboundGameTestHighlightPosPacket clientboundGameTestHighlightPosPacket);
 }
 

@@ -21,7 +21,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +36,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.slf4j.Logger;
 
-public abstract class BlockEntity {
+public abstract class BlockEntity implements DebugValueSource {
     private static final Codec<BlockEntityType<?>> TYPE_CODEC = BuiltInRegistries.BLOCK_ENTITY_TYPE.byNameCodec();
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockEntityType<?> type;
@@ -324,6 +326,10 @@ public abstract class BlockEntity {
 
     public ProblemReporter.PathElement problemPath() {
         return new BlockEntity.BlockEntityPathElement(this);
+    }
+
+    @Override
+    public void registerDebugValues(ServerLevel serverLevel, DebugValueSource.Registration registration) {
     }
 
     record BlockEntityPathElement(BlockEntity blockEntity) implements ProblemReporter.PathElement {

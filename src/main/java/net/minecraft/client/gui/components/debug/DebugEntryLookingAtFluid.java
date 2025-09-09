@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -27,7 +28,7 @@ public class DebugEntryLookingAtFluid implements DebugScreenEntry {
     @Override
     public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
         Entity entity = Minecraft.getInstance().getCameraEntity();
-        Level level2 = Minecraft.getInstance().level;
+        Level level2 = SharedConstants.DEBUG_SHOW_SERVER_DEBUG_VALUES ? level : Minecraft.getInstance().level;
         if (entity != null && level2 != null) {
             HitResult hitResult = entity.pick(20.0, 0.0F, true);
             List<String> list = new ArrayList<>();

@@ -148,7 +148,9 @@ public final class TrialSpawner {
     }
 
     public boolean canSpawnInLevel(ServerLevel serverLevel) {
-        if (this.overridePeacefulAndMobSpawnRule) {
+        if (!serverLevel.getServer().getGameRules().getBoolean(GameRules.RULE_SPAWNER_BLOCKS_ENABLED)) {
+            return false;
+        } else if (this.overridePeacefulAndMobSpawnRule) {
             return true;
         } else {
             return serverLevel.getDifficulty() == Difficulty.PEACEFUL ? false : serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING);

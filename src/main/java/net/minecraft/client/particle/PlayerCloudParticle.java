@@ -104,7 +104,7 @@ public class PlayerCloudParticle extends SingleQuadParticle {
             RandomSource randomSource
         ) {
             PlayerCloudParticle playerCloudParticle = new PlayerCloudParticle(clientLevel, d, e, f, g, h, i, this.sprites);
-            playerCloudParticle.setColor(200.0F, 50.0F, 120.0F);
+            playerCloudParticle.setColor(0.22F, 1.0F, 0.53F);
             playerCloudParticle.setAlpha(0.4F);
             return playerCloudParticle;
         }

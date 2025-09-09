@@ -131,7 +131,7 @@ public interface Leashable {
                 }
 
                 if (bl) {
-                    serverLevel.getChunkSource().broadcast(entity, new ClientboundSetEntityLinkPacket(entity, null));
+                    serverLevel.getChunkSource().sendToTrackingPlayers(entity, new ClientboundSetEntityLinkPacket(entity, null));
                 }
 
                 leashData.leashHolder.notifyLeasheeRemoved(entity);
@@ -311,7 +311,7 @@ public interface Leashable {
         }
 
         if (bl && entity.level() instanceof ServerLevel serverLevel) {
-            serverLevel.getChunkSource().broadcast(entity, new ClientboundSetEntityLinkPacket(entity, entity2));
+            serverLevel.getChunkSource().sendToTrackingPlayers(entity, new ClientboundSetEntityLinkPacket(entity, entity2));
         }
 
         if (entity.isPassenger()) {

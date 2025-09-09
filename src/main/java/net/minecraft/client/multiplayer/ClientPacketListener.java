@@ -38,7 +38,6 @@ import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.DebugQueryHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -63,9 +62,6 @@ import net.minecraft.client.particle.ItemPickupParticle;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.client.renderer.debug.BrainDebugRenderer;
-import net.minecraft.client.renderer.debug.VillageSectionsDebugRenderer;
-import net.minecraft.client.renderer.debug.WorldGenAttemptRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.resources.sounds.BeeAggressiveSoundInstance;
 import net.minecraft.client.resources.sounds.BeeFlyingSoundInstance;
@@ -104,26 +100,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
-import net.minecraft.network.protocol.common.custom.BeeDebugPayload;
-import net.minecraft.network.protocol.common.custom.BrainDebugPayload;
-import net.minecraft.network.protocol.common.custom.BreezeDebugPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.network.protocol.common.custom.GameEventDebugPayload;
-import net.minecraft.network.protocol.common.custom.GameEventListenerDebugPayload;
-import net.minecraft.network.protocol.common.custom.GameTestAddMarkerDebugPayload;
-import net.minecraft.network.protocol.common.custom.GameTestClearMarkersDebugPayload;
-import net.minecraft.network.protocol.common.custom.GoalDebugPayload;
-import net.minecraft.network.protocol.common.custom.HiveDebugPayload;
-import net.minecraft.network.protocol.common.custom.NeighborUpdatesDebugPayload;
-import net.minecraft.network.protocol.common.custom.PathfindingDebugPayload;
-import net.minecraft.network.protocol.common.custom.PoiAddedDebugPayload;
-import net.minecraft.network.protocol.common.custom.PoiRemovedDebugPayload;
-import net.minecraft.network.protocol.common.custom.PoiTicketCountDebugPayload;
-import net.minecraft.network.protocol.common.custom.RaidsDebugPayload;
-import net.minecraft.network.protocol.common.custom.RedstoneWireOrientationsDebugPayload;
-import net.minecraft.network.protocol.common.custom.StructuresDebugPayload;
-import net.minecraft.network.protocol.common.custom.VillageSectionsDebugPayload;
-import net.minecraft.network.protocol.common.custom.WorldGenAttemptDebugPayload;
 import net.minecraft.network.protocol.configuration.ConfigurationProtocols;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -150,6 +127,10 @@ import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomChatCompletionsPacket;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
+import net.minecraft.network.protocol.game.ClientboundDebugBlockValuePacket;
+import net.minecraft.network.protocol.game.ClientboundDebugChunkValuePacket;
+import net.minecraft.network.protocol.game.ClientboundDebugEntityValuePacket;
+import net.minecraft.network.protocol.game.ClientboundDebugEventPacket;
 import net.minecraft.network.protocol.game.ClientboundDebugSamplePacket;
 import net.minecraft.network.protocol.game.ClientboundDeleteChatPacket;
 import net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket;
@@ -158,6 +139,7 @@ import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
+import net.minecraft.network.protocol.game.ClientboundGameTestHighlightPosPacket;
 import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
@@ -276,6 +258,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SignatureValidator;
+import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -421,7 +404,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private ClientInformation remoteClientInformation;
     private final ChunkBatchSizeCalculator chunkBatchSizeCalculator = new ChunkBatchSizeCalculator();
     private final PingDebugMonitor pingDebugMonitor;
-    private final DebugSampleSubscriber debugSampleSubscriber;
+    private final ClientDebugSubscriber debugSubscriber;
     @Nullable
     private LevelLoadTracker levelLoadTracker;
     private boolean serverEnforcesSecureChat;
@@ -444,7 +427,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.suggestionsProvider = new ClientSuggestionProvider(this, minecraft, true);
         this.restrictedSuggestionsProvider = new ClientSuggestionProvider(this, minecraft, false);
         this.pingDebugMonitor = new PingDebugMonitor(this, minecraft.getDebugOverlay().getPingLogger());
-        this.debugSampleSubscriber = new DebugSampleSubscriber(this, minecraft.getDebugOverlay());
+        this.debugSubscriber = new ClientDebugSubscriber(this, minecraft.getDebugOverlay());
         if (commonListenerCookie.chatState() != null) {
             minecraft.gui.getChat().restoreState(commonListenerCookie.chatState());
         }
@@ -523,6 +506,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             }
         }
 
+        this.debugSubscriber.clear();
         this.minecraft.debugRenderer.clear();
         this.minecraft.player.resetPos();
         this.minecraft.player.setId(clientboundLoginPacket.playerId());
@@ -596,9 +580,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 return new RemotePlayer(this.level, playerInfo.getProfile());
             }
         } else {
-            return entityType == EntityType.MANNEQUIN
-                ? new ClientMannequin(this.level, this.minecraft.playerSkinRenderCache())
-                : entityType.create(this.level, EntitySpawnReason.LOAD);
+            return entityType.create(this.level, EntitySpawnReason.LOAD);
         }
     }
 
@@ -792,6 +774,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 }
 
                 this.level.removeEntity(i, Entity.RemovalReason.DISCARDED);
+                this.debugSubscriber.dropEntity(entity);
             }
         });
     }
@@ -833,9 +816,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleRotatePlayer(ClientboundPlayerRotationPacket clientboundPlayerRotationPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundPlayerRotationPacket, this, this.minecraft.packetProcessor());
         Player player = this.minecraft.player;
-        Set<Relative> set = Relative.union(
-            Relative.DELTA, Relative.rotation(clientboundPlayerRotationPacket.relativeY(), clientboundPlayerRotationPacket.relativeX())
-        );
+        Set<Relative> set = Relative.rotation(clientboundPlayerRotationPacket.relativeY(), clientboundPlayerRotationPacket.relativeX());
         PositionMoveRotation positionMoveRotation = PositionMoveRotation.of(player);
         PositionMoveRotation positionMoveRotation2 = PositionMoveRotation.calculateAbsolute(
             positionMoveRotation, positionMoveRotation.withRotation(clientboundPlayerRotationPacket.yRot(), clientboundPlayerRotationPacket.xRot()), set
@@ -922,6 +903,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleForgetLevelChunk(ClientboundForgetLevelChunkPacket clientboundForgetLevelChunkPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundForgetLevelChunkPacket, this, this.minecraft.packetProcessor());
         this.level.getChunkSource().drop(clientboundForgetLevelChunkPacket.pos());
+        this.debugSubscriber.dropChunk(clientboundForgetLevelChunkPacket.pos());
         this.queueLightRemoval(clientboundForgetLevelChunkPacket);
     }
 
@@ -1297,6 +1279,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             );
             this.level.addMapData(map);
             this.minecraft.setLevel(this.level);
+            this.debugSubscriber.dropLevel();
         }
 
         this.minecraft.setCameraEntity(null);
@@ -2210,77 +2193,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleCustomPayload(CustomPacketPayload customPacketPayload) {
-        if (customPacketPayload instanceof PathfindingDebugPayload pathfindingDebugPayload) {
-            this.minecraft
-                .debugRenderer
-                .pathfindingRenderer
-                .addPath(pathfindingDebugPayload.entityId(), pathfindingDebugPayload.path(), pathfindingDebugPayload.maxNodeDistance());
-        } else if (customPacketPayload instanceof NeighborUpdatesDebugPayload neighborUpdatesDebugPayload) {
-            this.minecraft.debugRenderer.neighborsUpdateRenderer.addUpdate(neighborUpdatesDebugPayload.time(), neighborUpdatesDebugPayload.pos());
-        } else if (customPacketPayload instanceof RedstoneWireOrientationsDebugPayload redstoneWireOrientationsDebugPayload) {
-            this.minecraft.debugRenderer.redstoneWireOrientationsRenderer.addWireOrientations(redstoneWireOrientationsDebugPayload);
-        } else if (customPacketPayload instanceof StructuresDebugPayload structuresDebugPayload) {
-            this.minecraft
-                .debugRenderer
-                .structureRenderer
-                .addBoundingBox(structuresDebugPayload.mainBB(), structuresDebugPayload.pieces(), structuresDebugPayload.dimension());
-        } else if (customPacketPayload instanceof WorldGenAttemptDebugPayload worldGenAttemptDebugPayload) {
-            ((WorldGenAttemptRenderer)this.minecraft.debugRenderer.worldGenAttemptRenderer)
-                .addPos(
-                    worldGenAttemptDebugPayload.pos(),
-                    worldGenAttemptDebugPayload.scale(),
-                    worldGenAttemptDebugPayload.red(),
-                    worldGenAttemptDebugPayload.green(),
-                    worldGenAttemptDebugPayload.blue(),
-                    worldGenAttemptDebugPayload.alpha()
-                );
-        } else if (customPacketPayload instanceof PoiTicketCountDebugPayload poiTicketCountDebugPayload) {
-            this.minecraft.debugRenderer.brainDebugRenderer.setFreeTicketCount(poiTicketCountDebugPayload.pos(), poiTicketCountDebugPayload.freeTicketCount());
-        } else if (customPacketPayload instanceof PoiAddedDebugPayload poiAddedDebugPayload) {
-            BrainDebugRenderer.PoiInfo poiInfo = new BrainDebugRenderer.PoiInfo(
-                poiAddedDebugPayload.pos(), poiAddedDebugPayload.poiType(), poiAddedDebugPayload.freeTicketCount()
-            );
-            this.minecraft.debugRenderer.brainDebugRenderer.addPoi(poiInfo);
-        } else if (customPacketPayload instanceof PoiRemovedDebugPayload poiRemovedDebugPayload) {
-            this.minecraft.debugRenderer.brainDebugRenderer.removePoi(poiRemovedDebugPayload.pos());
-        } else if (customPacketPayload instanceof VillageSectionsDebugPayload villageSectionsDebugPayload) {
-            VillageSectionsDebugRenderer villageSectionsDebugRenderer = this.minecraft.debugRenderer.villageSectionsDebugRenderer;
-            villageSectionsDebugPayload.villageChunks().forEach(villageSectionsDebugRenderer::setVillageSection);
-            villageSectionsDebugPayload.notVillageChunks().forEach(villageSectionsDebugRenderer::setNotVillageSection);
-        } else if (customPacketPayload instanceof GoalDebugPayload goalDebugPayload) {
-            this.minecraft.debugRenderer.goalSelectorRenderer.addGoalSelector(goalDebugPayload.entityId(), goalDebugPayload.pos(), goalDebugPayload.goals());
-        } else if (customPacketPayload instanceof BrainDebugPayload brainDebugPayload) {
-            this.minecraft.debugRenderer.brainDebugRenderer.addOrUpdateBrainDump(brainDebugPayload.brainDump());
-        } else if (customPacketPayload instanceof BeeDebugPayload beeDebugPayload) {
-            this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateBeeInfo(beeDebugPayload.beeInfo());
-        } else if (customPacketPayload instanceof HiveDebugPayload hiveDebugPayload) {
-            this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateHiveInfo(hiveDebugPayload.hiveInfo(), this.level.getGameTime());
-        } else if (customPacketPayload instanceof GameTestAddMarkerDebugPayload gameTestAddMarkerDebugPayload) {
-            this.minecraft
-                .debugRenderer
-                .gameTestDebugRenderer
-                .addMarker(
-                    gameTestAddMarkerDebugPayload.pos(),
-                    gameTestAddMarkerDebugPayload.color(),
-                    gameTestAddMarkerDebugPayload.text(),
-                    gameTestAddMarkerDebugPayload.durationMs()
-                );
-        } else if (customPacketPayload instanceof GameTestClearMarkersDebugPayload) {
-            this.minecraft.debugRenderer.gameTestDebugRenderer.clear();
-        } else if (customPacketPayload instanceof RaidsDebugPayload raidsDebugPayload) {
-            this.minecraft.debugRenderer.raidDebugRenderer.setRaidCenters(raidsDebugPayload.raidCenters());
-        } else if (customPacketPayload instanceof GameEventDebugPayload gameEventDebugPayload) {
-            this.minecraft.debugRenderer.gameEventListenerRenderer.trackGameEvent(gameEventDebugPayload.gameEventType(), gameEventDebugPayload.pos());
-        } else if (customPacketPayload instanceof GameEventListenerDebugPayload gameEventListenerDebugPayload) {
-            this.minecraft
-                .debugRenderer
-                .gameEventListenerRenderer
-                .trackListener(gameEventListenerDebugPayload.listenerPos(), gameEventListenerDebugPayload.listenerRange());
-        } else if (customPacketPayload instanceof BreezeDebugPayload breezeDebugPayload) {
-            this.minecraft.debugRenderer.breezeDebugRenderer.add(breezeDebugPayload.breezeInfo());
-        } else {
-            this.handleUnknownCustomPayload(customPacketPayload);
-        }
+        this.handleUnknownCustomPayload(customPacketPayload);
     }
 
     private void handleUnknownCustomPayload(CustomPacketPayload customPacketPayload) {
@@ -2610,6 +2523,42 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         clientboundTrackedWaypointPacket.apply(this.waypointManager);
     }
 
+    @Override
+    public void handleDebugChunkValue(ClientboundDebugChunkValuePacket clientboundDebugChunkValuePacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundDebugChunkValuePacket, this, this.minecraft.packetProcessor());
+        this.debugSubscriber.updateChunk(this.level.getGameTime(), clientboundDebugChunkValuePacket.chunkPos(), clientboundDebugChunkValuePacket.update());
+    }
+
+    @Override
+    public void handleDebugBlockValue(ClientboundDebugBlockValuePacket clientboundDebugBlockValuePacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundDebugBlockValuePacket, this, this.minecraft.packetProcessor());
+        this.debugSubscriber.updateBlock(this.level.getGameTime(), clientboundDebugBlockValuePacket.blockPos(), clientboundDebugBlockValuePacket.update());
+    }
+
+    @Override
+    public void handleDebugEntityValue(ClientboundDebugEntityValuePacket clientboundDebugEntityValuePacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundDebugEntityValuePacket, this, this.minecraft.packetProcessor());
+        Entity entity = this.level.getEntity(clientboundDebugEntityValuePacket.entityId());
+        if (entity != null) {
+            this.debugSubscriber.updateEntity(this.level.getGameTime(), entity, clientboundDebugEntityValuePacket.update());
+        }
+    }
+
+    @Override
+    public void handleDebugEvent(ClientboundDebugEventPacket clientboundDebugEventPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundDebugEventPacket, this, this.minecraft.packetProcessor());
+        this.debugSubscriber.pushEvent(this.level.getGameTime(), clientboundDebugEventPacket.event());
+    }
+
+    @Override
+    public void handleGameTestHighlightPos(ClientboundGameTestHighlightPosPacket clientboundGameTestHighlightPosPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundGameTestHighlightPosPacket, this, this.minecraft.packetProcessor());
+        this.minecraft
+            .debugRenderer
+            .gameTestDebugRenderer
+            .highlightPos(clientboundGameTestHighlightPosPacket.absolutePos(), clientboundGameTestHighlightPosPacket.relativePos());
+    }
+
     private void readSectionList(
         int i, int j, LevelLightEngine levelLightEngine, LightLayer lightLayer, BitSet bitSet, BitSet bitSet2, Iterator<byte[]> iterator, boolean bl
     ) {
@@ -2849,7 +2798,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             this.pingDebugMonitor.tick();
         }
 
-        this.debugSampleSubscriber.tick();
+        if (this.level != null) {
+            this.debugSubscriber.tick(this.level.getGameTime());
+        }
+
         this.telemetryManager.tick();
         if (this.levelLoadTracker != null) {
             this.levelLoadTracker.tickClientLoad();
@@ -2934,6 +2886,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     public ClientWaypointManager getWaypointManager() {
         return this.waypointManager;
+    }
+
+    public DebugValueAccess createDebugValueAccess() {
+        return this.debugSubscriber.createDebugValueAccess(this.level);
     }
 
     @Environment(EnvType.CLIENT)

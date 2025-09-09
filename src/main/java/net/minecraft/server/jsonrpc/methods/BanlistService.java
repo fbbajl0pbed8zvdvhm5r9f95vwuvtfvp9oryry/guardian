@@ -57,9 +57,9 @@ public class BanlistService {
         return get(minecraftApi);
     }
 
-    public static boolean clear(MinecraftApi minecraftApi, ClientInfo clientInfo) {
-        minecraftApi.allowListService().clear(clientInfo);
-        return true;
+    public static List<BanlistService.UserBanDto> clear(MinecraftApi minecraftApi, ClientInfo clientInfo) {
+        minecraftApi.banListService().clearUserBans(clientInfo);
+        return get(minecraftApi);
     }
 
     public static List<BanlistService.UserBanDto> remove(MinecraftApi minecraftApi, List<PlayerDto> list, ClientInfo clientInfo) {

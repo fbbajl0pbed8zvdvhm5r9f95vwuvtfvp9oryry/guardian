@@ -1,18 +1,20 @@
 package net.minecraft.server.level;
 
 import com.mojang.logging.LogUtils;
+import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.item.ItemStack;
@@ -26,16 +28,17 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.slf4j.Logger;
 
 public class ServerPlayerGameMode {
+    private static final double FLIGHT_DISABLE_RANGE = 1.0;
     private static final Logger LOGGER = LogUtils.getLogger();
     protected ServerLevel level;
     protected final ServerPlayer player;
     private GameType gameModeForPlayer = GameType.DEFAULT_MODE;
     @Nullable
     private GameType previousGameModeForPlayer;
-    private TriState previousFlying = TriState.DEFAULT;
     private boolean isDestroyingBlock;
     private int destroyProgressStart;
     private BlockPos destroyPos = BlockPos.ZERO;
@@ -55,9 +58,12 @@ public class ServerPlayerGameMode {
             return false;
         }
 
-        boolean bl = this.player.getAbilities().flying;
-        this.setGameModeForPlayer(gameType, this.gameModeForPlayer, this.previousFlying);
-        this.previousFlying = bl ? TriState.TRUE : TriState.FALSE;
+        Abilities abilities = this.player.getAbilities();
+        this.setGameModeForPlayer(gameType, this.gameModeForPlayer);
+        if (abilities.flying && gameType != GameType.SPECTATOR && this.isInRangeOfGround()) {
+            abilities.flying = false;
+        }
+
         this.player.onUpdateAbilities();
         this.level
             .getServer()
@@ -72,14 +78,15 @@ public class ServerPlayerGameMode {
     }
 
     protected void setGameModeForPlayer(GameType gameType, @Nullable GameType gameType2) {
-        this.setGameModeForPlayer(gameType, gameType2, TriState.DEFAULT);
-    }
-
-    protected void setGameModeForPlayer(GameType gameType, @Nullable GameType gameType2, TriState triState) {
         this.previousGameModeForPlayer = gameType2;
         this.gameModeForPlayer = gameType;
         Abilities abilities = this.player.getAbilities();
-        gameType.updatePlayerAbilities(abilities, triState);
+        gameType.updatePlayerAbilities(abilities);
+    }
+
+    private boolean isInRangeOfGround() {
+        List<VoxelShape> list = Entity.collectAllColliders(this.player, this.level, this.player.getBoundingBox());
+        return list.isEmpty() && this.player.getAvailableSpaceBelow(1.0) < 1.0;
     }
 
     public GameType getGameModeForPlayer() {
@@ -137,6 +144,9 @@ public class ServerPlayerGameMode {
     }
 
     private void debugLogging(BlockPos blockPos, boolean bl, int i, String string) {
+        if (SharedConstants.DEBUG_BLOCK_BREAK) {
+            LOGGER.debug("Server ACK {} {} {} {}", i, blockPos, bl, string);
+        }
     }
 
     public void handleBlockBreakAction(BlockPos blockPos, ServerboundPlayerActionPacket.Action action, Direction direction, int i, int j) {
@@ -262,6 +272,10 @@ public class ServerPlayerGameMode {
 
         BlockState blockState2 = block.playerWillDestroy(this.level, blockPos, blockState, this.player);
         boolean bl = this.level.removeBlock(blockPos, false);
+        if (SharedConstants.DEBUG_BLOCK_BREAK) {
+            LOGGER.info("server broke {} {} -> {}", blockPos, blockState2, this.level.getBlockState(blockPos));
+        }
+
         if (bl) {
             block.destroy(this.level, blockPos, blockState2);
         }

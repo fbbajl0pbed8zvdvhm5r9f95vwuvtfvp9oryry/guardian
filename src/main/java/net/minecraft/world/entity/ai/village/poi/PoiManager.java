@@ -16,6 +16,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -27,6 +28,7 @@ import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.debug.DebugPoiInfo;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -66,8 +68,9 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
         this.distanceTracker = new PoiManager.DistanceTracker();
     }
 
-    public void add(BlockPos blockPos, Holder<PoiType> holder) {
-        this.getOrCreate(SectionPos.asLong(blockPos)).add(blockPos, holder);
+    @Nullable
+    public PoiRecord add(BlockPos blockPos, Holder<PoiType> holder) {
+        return this.getOrCreate(SectionPos.asLong(blockPos)).add(blockPos, holder);
     }
 
     public void remove(BlockPos blockPos) {
@@ -190,10 +193,10 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
         return this.getOrLoad(SectionPos.asLong(blockPos)).flatMap(poiSection -> poiSection.getType(blockPos));
     }
 
-    @Deprecated
+    @Nullable
     @VisibleForDebug
-    public int getFreeTickets(BlockPos blockPos) {
-        return this.getOrLoad(SectionPos.asLong(blockPos)).map(poiSection -> poiSection.getFreeTickets(blockPos)).orElse(0);
+    public DebugPoiInfo getDebugPoiInfo(BlockPos blockPos) {
+        return this.getOrLoad(SectionPos.asLong(blockPos)).flatMap(poiSection -> poiSection.getDebugPoiInfo(blockPos)).orElse(null);
     }
 
     public int sectionsToVillage(SectionPos sectionPos) {

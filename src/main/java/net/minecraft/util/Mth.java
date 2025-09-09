@@ -682,27 +682,30 @@ public class Mth {
 
     public static IntStream outFromOrigin(int i, int j, int k, int l) {
         if (j > k) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperbound %d expected to be > lowerBound %d", k, j));
-        } else if (l < 1) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "steps expected to be >= 1, was %d", l));
-        } else {
-            return i >= j && i <= k ? IntStream.iterate(i, lx -> {
-                int m = Math.abs(i - lx);
-                return i - m >= j || i + m <= k;
-            }, m -> {
-                boolean bl = m <= i;
-                int n = Math.abs(i - m);
-                boolean bl2 = i + n + l <= k;
-                if (!bl || !bl2) {
-                    int o = i - n - (bl ? l : 0);
-                    if (o >= j) {
-                        return o;
-                    }
-                }
-
-                return i + n + l;
-            }) : IntStream.empty();
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperBound %d expected to be > lowerBound %d", k, j));
         }
+
+        if (l < 1) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "step size expected to be >= 1, was %d", l));
+        }
+
+        int m = clamp(i, j, k);
+        return IntStream.iterate(m, lx -> {
+            int mx = Math.abs(m - lx);
+            return m - mx >= j || m + mx <= k;
+        }, mx -> {
+            boolean bl = mx <= m;
+            int n = Math.abs(m - mx);
+            boolean bl2 = m + n + l <= k;
+            if (!bl || !bl2) {
+                int o = m - n - (bl ? l : 0);
+                if (o >= j) {
+                    return o;
+                }
+            }
+
+            return m + n + l;
+        });
     }
 
     public static Quaternionf rotationAroundAxis(Vector3f vector3f, Quaternionf quaternionf, Quaternionf quaternionf2) {

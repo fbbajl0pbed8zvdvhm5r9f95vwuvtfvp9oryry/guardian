@@ -58,7 +58,7 @@ public class IncomingRpcMethods {
             .param(new ParamInfo("remove", Schema.PLAYER_SCHEMA.asArray()))
             .response(new ResultInfo("allowlist", Schema.PLAYER_SCHEMA.asArray()))
             .register(registry, "minecraft", "allowlist/remove");
-        IncomingRpcMethod.method(AllowlistService::clear, Codec.BOOL)
+        IncomingRpcMethod.method(AllowlistService::clear, PlayerDto.CODEC.codec().listOf())
             .description("Clear all players in allowlist")
             .response(new ResultInfo("allowlist", Schema.PLAYER_SCHEMA.asArray()))
             .register(registry, "minecraft", "allowlist/clear");
@@ -84,7 +84,7 @@ public class IncomingRpcMethods {
             .param(new ParamInfo("remove", Schema.PLAYER_SCHEMA.asArray()))
             .response(new ResultInfo("banlist", Schema.PLAYER_BAN_SCHEMA.asArray()))
             .register(registry, "minecraft", "bans/remove");
-        IncomingRpcMethod.method(BanlistService::clear, Codec.BOOL)
+        IncomingRpcMethod.method(BanlistService::clear, BanlistService.UserBanDto.CODEC.codec().listOf())
             .description("Clear all players in ban list")
             .response(new ResultInfo("banlist", Schema.PLAYER_BAN_SCHEMA.asArray()))
             .register(registry, "minecraft", "bans/clear");
@@ -93,7 +93,7 @@ public class IncomingRpcMethods {
     private static void registerIpBanlistService(Registry<IncomingRpcMethod> registry) {
         IncomingRpcMethod.method(IpBanlistService::get, IpBanlistService.IpBanDto.CODEC.codec().listOf())
             .description("Get the ip ban list")
-            .response(new ResultInfo("banlist", Schema.PLAYER_SCHEMA.asArray()))
+            .response(new ResultInfo("banlist", Schema.IP_BAN_SCHEMA.asArray()))
             .register(registry, "minecraft", "ip_bans");
         IncomingRpcMethod.method(IpBanlistService::set, IpBanlistService.IpBanDto.CODEC.codec().listOf(), IpBanlistService.IpBanDto.CODEC.codec().listOf())
             .description("Set the ip banlist")
@@ -112,7 +112,7 @@ public class IncomingRpcMethods {
             .param(new ParamInfo("ip", Schema.STRING_SCHEMA.asArray()))
             .response(new ResultInfo("banlist", Schema.IP_BAN_SCHEMA.asArray()))
             .register(registry, "minecraft", "ip_bans/remove");
-        IncomingRpcMethod.method(IpBanlistService::clear, Codec.BOOL)
+        IncomingRpcMethod.method(IpBanlistService::clear, IpBanlistService.IpBanDto.CODEC.codec().listOf())
             .description("Clear all ips in ban list")
             .response(new ResultInfo("banlist", Schema.IP_BAN_SCHEMA.asArray()))
             .register(registry, "minecraft", "ip_bans/clear");
@@ -150,7 +150,7 @@ public class IncomingRpcMethods {
             .param(new ParamInfo("remove", Schema.PLAYER_SCHEMA.asArray()))
             .response(new ResultInfo("operators", Schema.OPERATOR_SCHEMA.asArray()))
             .register(registry, "minecraft", "operators/remove");
-        IncomingRpcMethod.method(OperatorService::clear, Codec.BOOL)
+        IncomingRpcMethod.method(OperatorService::clear, OperatorService.OperatorDto.CODEC.codec().listOf())
             .description("Deop all players")
             .response(new ResultInfo("operators", Schema.OPERATOR_SCHEMA.asArray()))
             .register(registry, "minecraft", "operators/clear");

@@ -69,7 +69,13 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         int i = noiseGeneratorSettings.seaLevel();
         Aquifer.FluidStatus fluidStatus2 = new Aquifer.FluidStatus(i, noiseGeneratorSettings.defaultFluid());
         Aquifer.FluidStatus fluidStatus3 = new Aquifer.FluidStatus(DimensionType.MIN_Y * 2, Blocks.AIR.defaultBlockState());
-        return (j, k, l) -> k < Math.min(-54, i) ? fluidStatus : fluidStatus2;
+        return (j, k, l) -> {
+            if (SharedConstants.DEBUG_DISABLE_FLUID_GENERATION) {
+                return fluidStatus3;
+            } else {
+                return k < Math.min(-54, i) ? fluidStatus : fluidStatus2;
+            }
+        };
     }
 
     @Override
@@ -227,7 +233,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
 
     @Override
     public void buildSurface(WorldGenRegion worldGenRegion, StructureManager structureManager, RandomState randomState, ChunkAccess chunkAccess) {
-        if (!SharedConstants.debugVoidTerrain(chunkAccess.getPos())) {
+        if (!SharedConstants.debugVoidTerrain(chunkAccess.getPos()) && !SharedConstants.DEBUG_DISABLE_SURFACE) {
             WorldGenerationContext worldGenerationContext = new WorldGenerationContext(this, worldGenRegion);
             this.buildSurface(
                 chunkAccess,
@@ -270,40 +276,49 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     public void applyCarvers(
         WorldGenRegion worldGenRegion, long l, RandomState randomState, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunkAccess
     ) {
-        BiomeManager biomeManager2 = biomeManager.withDifferentSource((ix, jx, kx) -> this.biomeSource.getNoiseBiome(ix, jx, kx, randomState.sampler()));
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
-        int i = 8;
-        ChunkPos chunkPos = chunkAccess.getPos();
-        NoiseChunk noiseChunk = chunkAccess.getOrCreateNoiseChunk(
-            chunkAccessx -> this.createNoiseChunk(chunkAccessx, structureManager, Blender.of(worldGenRegion), randomState)
-        );
-        Aquifer aquifer = noiseChunk.aquifer();
-        CarvingContext carvingContext = new CarvingContext(
-            this, worldGenRegion.registryAccess(), chunkAccess.getHeightAccessorForGeneration(), noiseChunk, randomState, this.settings.value().surfaceRule()
-        );
-        CarvingMask carvingMask = ((ProtoChunk)chunkAccess).getOrCreateCarvingMask();
+        if (!SharedConstants.DEBUG_DISABLE_CARVERS) {
+            BiomeManager biomeManager2 = biomeManager.withDifferentSource((ix, jx, kx) -> this.biomeSource.getNoiseBiome(ix, jx, kx, randomState.sampler()));
+            WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
+            int i = 8;
+            ChunkPos chunkPos = chunkAccess.getPos();
+            NoiseChunk noiseChunk = chunkAccess.getOrCreateNoiseChunk(
+                chunkAccessx -> this.createNoiseChunk(chunkAccessx, structureManager, Blender.of(worldGenRegion), randomState)
+            );
+            Aquifer aquifer = noiseChunk.aquifer();
+            CarvingContext carvingContext = new CarvingContext(
+                this,
+                worldGenRegion.registryAccess(),
+                chunkAccess.getHeightAccessorForGeneration(),
+                noiseChunk,
+                randomState,
+                this.settings.value().surfaceRule()
+            );
+            CarvingMask carvingMask = ((ProtoChunk)chunkAccess).getOrCreateCarvingMask();
 
-        for (int j = -8; j <= 8; j++) {
-            for (int k = -8; k <= 8; k++) {
-                ChunkPos chunkPos2 = new ChunkPos(chunkPos.x + j, chunkPos.z + k);
-                ChunkAccess chunkAccess2 = worldGenRegion.getChunk(chunkPos2.x, chunkPos2.z);
-                BiomeGenerationSettings biomeGenerationSettings = chunkAccess2.carverBiome(
-                    () -> this.getBiomeGenerationSettings(
-                        this.biomeSource
-                            .getNoiseBiome(QuartPos.fromBlock(chunkPos2.getMinBlockX()), 0, QuartPos.fromBlock(chunkPos2.getMinBlockZ()), randomState.sampler())
-                    )
-                );
-                Iterable<Holder<ConfiguredWorldCarver<?>>> iterable = biomeGenerationSettings.getCarvers();
-                int m = 0;
+            for (int j = -8; j <= 8; j++) {
+                for (int k = -8; k <= 8; k++) {
+                    ChunkPos chunkPos2 = new ChunkPos(chunkPos.x + j, chunkPos.z + k);
+                    ChunkAccess chunkAccess2 = worldGenRegion.getChunk(chunkPos2.x, chunkPos2.z);
+                    BiomeGenerationSettings biomeGenerationSettings = chunkAccess2.carverBiome(
+                        () -> this.getBiomeGenerationSettings(
+                            this.biomeSource
+                                .getNoiseBiome(
+                                    QuartPos.fromBlock(chunkPos2.getMinBlockX()), 0, QuartPos.fromBlock(chunkPos2.getMinBlockZ()), randomState.sampler()
+                                )
+                        )
+                    );
+                    Iterable<Holder<ConfiguredWorldCarver<?>>> iterable = biomeGenerationSettings.getCarvers();
+                    int m = 0;
 
-                for (Holder<ConfiguredWorldCarver<?>> holder : iterable) {
-                    ConfiguredWorldCarver<?> configuredWorldCarver = holder.value();
-                    worldgenRandom.setLargeFeatureSeed(l + m, chunkPos2.x, chunkPos2.z);
-                    if (configuredWorldCarver.isStartChunk(worldgenRandom)) {
-                        configuredWorldCarver.carve(carvingContext, chunkAccess, biomeManager2::getBiome, worldgenRandom, aquifer, chunkPos2, carvingMask);
+                    for (Holder<ConfiguredWorldCarver<?>> holder : iterable) {
+                        ConfiguredWorldCarver<?> configuredWorldCarver = holder.value();
+                        worldgenRandom.setLargeFeatureSeed(l + m, chunkPos2.x, chunkPos2.z);
+                        if (configuredWorldCarver.isStartChunk(worldgenRandom)) {
+                            configuredWorldCarver.carve(carvingContext, chunkAccess, biomeManager2::getBiome, worldgenRandom, aquifer, chunkPos2, carvingMask);
+                        }
+
+                        m++;
                     }
-
-                    m++;
                 }
             }
         }
@@ -413,6 +428,14 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     }
 
     private BlockState debugPreliminarySurfaceLevel(NoiseChunk noiseChunk, int i, int j, int k, BlockState blockState) {
+        if (SharedConstants.DEBUG_AQUIFERS && k >= 0 && k % 4 == 0) {
+            int l = noiseChunk.preliminarySurfaceLevel(i, k);
+            int m = l + 8;
+            if (j == m) {
+                blockState = m < this.getSeaLevel() ? Blocks.SLIME_BLOCK.defaultBlockState() : Blocks.HONEY_BLOCK.defaultBlockState();
+            }
+        }
+
         return blockState;
     }
 

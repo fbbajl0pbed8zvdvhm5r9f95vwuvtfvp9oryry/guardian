@@ -15,7 +15,7 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
         this.friction = 0.92F;
         this.quadSize = 0.5F;
         this.setAlpha(1.0F);
-        this.setColor(ARGB.red(j), ARGB.green(j), ARGB.blue(j));
+        this.setColor(ARGB.redFloat(j), ARGB.greenFloat(j), ARGB.blueFloat(j));
         this.lifetime = (int)(this.quadSize * 12.0F / (Math.random() * 0.8F + 0.2F));
         this.setSpriteFromAge(spriteSet);
         this.hasPhysics = false;
@@ -58,7 +58,7 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
             double i,
             RandomSource randomSource
         ) {
-            return new SquidInkParticle(clientLevel, d, e, f, g, h, i, ARGB.color(255, 204, 31, 102), this.sprites);
+            return new SquidInkParticle(clientLevel, d, e, f, g, h, i, ARGB.colorFromFloat(1.0F, 0.2F, 0.8F, 0.6F), this.sprites);
         }
     }
 
@@ -81,7 +81,7 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
             double i,
             RandomSource randomSource
         ) {
-            return new SquidInkParticle(clientLevel, d, e, f, g, h, i, ARGB.color(255, 255, 255, 255), this.sprites);
+            return new SquidInkParticle(clientLevel, d, e, f, g, h, i, -16777216, this.sprites);
         }
     }
 }

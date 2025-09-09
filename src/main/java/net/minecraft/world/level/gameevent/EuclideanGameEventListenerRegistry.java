@@ -8,8 +8,10 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.debug.DebugGameEventListenerInfo;
+import net.minecraft.util.debug.DebugSubscriptions;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 public class EuclideanGameEventListenerRegistry implements GameEventListenerRegistry {
@@ -40,7 +42,22 @@ public class EuclideanGameEventListenerRegistry implements GameEventListenerRegi
             this.listeners.add(gameEventListener);
         }
 
-        DebugPackets.sendGameEventListenerInfo(this.level, gameEventListener);
+        sendDebugInfo(this.level, gameEventListener);
+    }
+
+    private static void sendDebugInfo(ServerLevel serverLevel, GameEventListener gameEventListener) {
+        if (serverLevel.debugSynchronizers().hasAnySubscriberFor(DebugSubscriptions.GAME_EVENT_LISTENERS)) {
+            DebugGameEventListenerInfo debugGameEventListenerInfo = new DebugGameEventListenerInfo(gameEventListener.getListenerRadius());
+            PositionSource positionSource = gameEventListener.getListenerSource();
+            if (positionSource instanceof BlockPositionSource blockPositionSource) {
+                serverLevel.debugSynchronizers().sendBlockValue(blockPositionSource.pos(), DebugSubscriptions.GAME_EVENT_LISTENERS, debugGameEventListenerInfo);
+            } else if (positionSource instanceof EntityPositionSource entityPositionSource) {
+                Entity entity = serverLevel.getEntity(entityPositionSource.getUuid());
+                if (entity != null) {
+                    serverLevel.debugSynchronizers().sendEntityValue(entity, DebugSubscriptions.GAME_EVENT_LISTENERS, debugGameEventListenerInfo);
+                }
+            }
+        }
     }
 
     @Override

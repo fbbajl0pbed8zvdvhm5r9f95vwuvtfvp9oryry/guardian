@@ -1,9 +1,13 @@
 package net.minecraft.client.renderer;
 
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.feature.ParticleFeatureRenderer;
+import net.minecraft.client.renderer.texture.TextureManager;
 
 @Environment(EnvType.CLIENT)
 public interface SubmitNodeCollector extends OrderedSubmitNodeCollector {
@@ -16,7 +20,16 @@ public interface SubmitNodeCollector extends OrderedSubmitNodeCollector {
 
     @Environment(EnvType.CLIENT)
     interface ParticleGroupRenderer {
-        void render(MultiBufferSource.BufferSource bufferSource);
+        @Nullable
+        QuadParticleRenderState.PreparedBuffers prepare(ParticleFeatureRenderer.ParticleBufferCache particleBufferCache);
+
+        void render(
+            QuadParticleRenderState.PreparedBuffers preparedBuffers,
+            ParticleFeatureRenderer.ParticleBufferCache particleBufferCache,
+            RenderPass renderPass,
+            TextureManager textureManager,
+            boolean bl
+        );
     }
 }
 

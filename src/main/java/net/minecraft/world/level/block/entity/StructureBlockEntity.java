@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ResourceLocationException;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -425,6 +426,11 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
         }
 
         BlockPos blockPos = this.getBlockPos().offset(this.structurePos);
+        if (SharedConstants.DEBUG_STRUCTURE_EDIT_MODE) {
+            BlockPos.betweenClosed(blockPos, blockPos.offset(this.structureSize))
+                .forEach(blockPosx -> serverLevel.setBlock(blockPosx, Blocks.STRUCTURE_VOID.defaultBlockState(), 2));
+        }
+
         structureTemplate.placeInWorld(serverLevel, blockPos, blockPos, structurePlaceSettings, createRandom(this.seed), 2 | (this.strict ? 816 : 0));
     }
 

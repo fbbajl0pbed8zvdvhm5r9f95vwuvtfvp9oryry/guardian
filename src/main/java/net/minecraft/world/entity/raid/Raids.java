@@ -13,13 +13,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.PoiTypeTags;
+import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -99,8 +100,6 @@ public class Raids extends SavedData {
         if (this.tick % 200 == 0) {
             this.setDirty();
         }
-
-        DebugPackets.sendRaids(serverLevel, this.raidMap.values());
     }
 
     public static boolean canJoinRaid(Raider raider) {
@@ -183,6 +182,11 @@ public class Raids extends SavedData {
         }
 
         return raid;
+    }
+
+    @VisibleForDebug
+    public List<BlockPos> getRaidCentersInChunk(ChunkPos chunkPos) {
+        return this.raidMap.values().stream().map(Raid::getCenter).filter(chunkPos::contains).toList();
     }
 
     record RaidWithId(int id, Raid raid) {

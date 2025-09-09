@@ -1,13 +1,14 @@
 package net.minecraft.world.level.pathfinder;
 
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -23,12 +24,16 @@ public class PathFinder {
     private final Node[] neighbors = new Node[32];
     private int maxVisitedNodes;
     private final NodeEvaluator nodeEvaluator;
-    private static final boolean DEBUG = false;
     private final BinaryHeap openSet = new BinaryHeap();
+    private BooleanSupplier captureDebug = () -> false;
 
     public PathFinder(NodeEvaluator nodeEvaluator, int i) {
         this.nodeEvaluator = nodeEvaluator;
         this.maxVisitedNodes = i;
+    }
+
+    public void setCaptureDebug(BooleanSupplier booleanSupplier) {
+        this.captureDebug = booleanSupplier;
     }
 
     public void setMaxVisitedNodes(int i) {
@@ -62,7 +67,8 @@ public class PathFinder {
         node.f = node.h;
         this.openSet.clear();
         this.openSet.insert(node);
-        Set<Node> set2 = ImmutableSet.of();
+        boolean bl = this.captureDebug.getAsBoolean();
+        Set<Node> set2 = bl ? new HashSet<>() : Set.of();
         int j = 0;
         Set<Target> set3 = Sets.newHashSetWithExpectedSize(set.size());
         int k = (int)(this.maxVisitedNodes * g);
@@ -80,6 +86,10 @@ public class PathFinder {
 
             if (!set3.isEmpty()) {
                 break;
+            }
+
+            if (bl) {
+                set2.add(node2);
             }
 
             if (!(node2.distanceTo(node) >= f)) {
@@ -111,7 +121,16 @@ public class PathFinder {
                 .map(target -> this.reconstructPath(target.getBestNode(), map.get(target), false))
                 .min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
         profilerFiller.pop();
-        return optional.isEmpty() ? null : optional.get();
+        if (optional.isEmpty()) {
+            return null;
+        }
+
+        Path path = optional.get();
+        if (bl) {
+            path.setDebug(this.openSet.getHeap(), set2.toArray(Node[]::new), set);
+        }
+
+        return path;
     }
 
     protected float distance(Node node, Node node2) {

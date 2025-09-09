@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.AnimalPanic;
 import net.minecraft.world.entity.ai.behavior.CountDownCooldownTicks;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
+import net.minecraft.world.entity.ai.behavior.InteractWithDoor;
 import net.minecraft.world.entity.ai.behavior.LookAtTargetSink;
 import net.minecraft.world.entity.ai.behavior.MoveToTargetSink;
 import net.minecraft.world.entity.ai.behavior.RandomStroll;
@@ -51,6 +52,7 @@ public class CopperGolemAi {
         MemoryModuleType.IS_PANICKING,
         MemoryModuleType.HURT_BY,
         MemoryModuleType.HURT_BY_ENTITY,
+        MemoryModuleType.NEAREST_LIVING_ENTITIES,
         MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
         MemoryModuleType.WALK_TARGET,
         MemoryModuleType.LOOK_TARGET,
@@ -59,7 +61,8 @@ public class CopperGolemAi {
         MemoryModuleType.GAZE_COOLDOWN_TICKS,
         MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS,
         MemoryModuleType.VISITED_BLOCK_POSITIONS,
-        MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS
+        MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS,
+        MemoryModuleType.DOORS_TO_CLOSE
     );
 
     public static Brain.Provider<CopperGolem> brainProvider() {
@@ -87,6 +90,7 @@ public class CopperGolemAi {
                 new AnimalPanic<>(1.5F),
                 new LookAtTargetSink(45, 90),
                 new MoveToTargetSink(),
+                InteractWithDoor.create(),
                 new CountDownCooldownTicks(MemoryModuleType.GAZE_COOLDOWN_TICKS),
                 new CountDownCooldownTicks(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS)
             )

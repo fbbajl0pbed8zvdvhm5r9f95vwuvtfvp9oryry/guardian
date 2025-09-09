@@ -3,7 +3,12 @@ package net.minecraft.client.renderer.feature;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,7 +24,9 @@ public class ModelPartFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
     public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource, MultiBufferSource.BufferSource bufferSource2) {
-        for (Entry<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> entry : submitNodeCollection.getModelPartSubmits().entrySet()) {
+        ModelPartFeatureRenderer.Storage storage = submitNodeCollection.getModelPartSubmits();
+
+        for (Entry<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> entry : storage.modelPartSubmits.entrySet()) {
             RenderType renderType = entry.getKey();
             List<SubmitNodeStorage.ModelPartSubmit> list = entry.getValue();
             VertexConsumer vertexConsumer = bufferSource.getBuffer(renderType);
@@ -51,6 +58,30 @@ public class ModelPartFeatureRenderer {
                         .render(this.poseStack, vertexConsumer6, modelPartSubmit.lightCoords(), modelPartSubmit.overlayCoords(), modelPartSubmit.tintedColor());
                 }
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Storage {
+        final Map<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> modelPartSubmits = new HashMap<>();
+        private final Set<RenderType> modelPartSubmitsUsage = new ObjectOpenHashSet<>();
+
+        public void add(RenderType renderType, SubmitNodeStorage.ModelPartSubmit modelPartSubmit) {
+            this.modelPartSubmits.computeIfAbsent(renderType, renderTypex -> new ArrayList<>()).add(modelPartSubmit);
+        }
+
+        public void clear() {
+            for (Entry<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> entry : this.modelPartSubmits.entrySet()) {
+                if (!entry.getValue().isEmpty()) {
+                    this.modelPartSubmitsUsage.add(entry.getKey());
+                    entry.getValue().clear();
+                }
+            }
+        }
+
+        public void endFrame() {
+            this.modelPartSubmits.keySet().removeIf(renderType -> !this.modelPartSubmitsUsage.contains(renderType));
+            this.modelPartSubmitsUsage.clear();
         }
     }
 }

@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -29,9 +30,10 @@ public class Mannequin extends Avatar {
             list -> (byte)list.stream().mapToInt(PlayerModelPart::getMask).reduce(ALL_LAYERS, (i, j) -> i & ~j),
             byte_ -> Arrays.stream(PlayerModelPart.values()).filter(playerModelPart -> (byte_ & playerModelPart.getMask()) == 0).toList()
         );
-    private static final MannequinProfile DEFAULT_PROFILE = new MannequinProfile(
+    public static final MannequinProfile DEFAULT_PROFILE = new MannequinProfile(
         ResourceLocation.withDefaultNamespace("entity/player/wide/steve"), Optional.empty(), Optional.empty(), PlayerModelType.WIDE
     );
+    protected static EntityType.EntityFactory<Mannequin> constructor = Mannequin::new;
     private static final String PROFILE_FIELD = "profile";
     private static final String HIDDEN_LAYERS_FIELD = "hidden_layers";
     private static final String MAIN_HAND_FIELD = "main_hand";
@@ -43,6 +45,11 @@ public class Mannequin extends Avatar {
 
     protected Mannequin(Level level) {
         this(EntityType.MANNEQUIN, level);
+    }
+
+    @Nullable
+    public static Mannequin create(EntityType<Mannequin> entityType, Level level) {
+        return constructor.create(entityType, level);
     }
 
     @Override

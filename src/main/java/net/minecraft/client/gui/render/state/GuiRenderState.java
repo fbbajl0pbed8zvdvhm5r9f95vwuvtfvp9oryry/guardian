@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.render.state;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -9,8 +10,12 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
+import net.minecraft.client.renderer.RenderPipelines;
+import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
@@ -77,6 +82,15 @@ public class GuiRenderState {
     }
 
     private void sumbitDebugRectangleIfEnabled(@Nullable ScreenRectangle screenRectangle) {
+        if (SharedConstants.DEBUG_RENDER_UI_LAYERING_RECTANGLES && screenRectangle != null) {
+            this.up();
+            this.current
+                .submitGuiElement(
+                    new ColoredRectangleRenderState(
+                        RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(), 0, 0, 10000, 10000, 2000962815, 2000962815, screenRectangle
+                    )
+                );
+        }
     }
 
     private boolean findAppropriateNode(ScreenArea screenArea) {
@@ -211,6 +225,10 @@ public class GuiRenderState {
     public void sortElements(Comparator<GuiElementRenderState> comparator) {
         this.traverse(node -> {
             if (node.elementStates != null) {
+                if (SharedConstants.DEBUG_SHUFFLE_UI_RENDERING_ORDER) {
+                    Collections.shuffle(node.elementStates);
+                }
+
                 node.elementStates.sort(comparator);
             }
         }, GuiRenderState.TraverseRange.ALL);

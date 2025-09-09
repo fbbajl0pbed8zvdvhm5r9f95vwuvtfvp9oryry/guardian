@@ -7,13 +7,12 @@ import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.jsonrpc.api.PlayerDto;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
 import net.minecraft.server.level.ServerPlayer;
 
 public class PlayerService {
-    private static final MutableComponent DEFAULT_KICK_MESSAGE = Component.translatable("multiplayer.disconnect.kicked");
+    private static final Component DEFAULT_KICK_MESSAGE = Component.translatable("multiplayer.disconnect.kicked");
 
     public static List<PlayerDto> get(MinecraftApi minecraftApi) {
         return minecraftApi.playerListService().getPlayers().stream().map(PlayerDto::from).toList();
@@ -26,23 +25,7 @@ public class PlayerService {
             ServerPlayer serverPlayer = getServerPlayer(minecraftApi, playerDto);
             if (serverPlayer != null) {
                 minecraftApi.playerListService().remove(serverPlayer, clientInfo);
-                Component component;
-                if (kickDto.message().isPresent() && (kickDto.message().get().literal().isPresent() || kickDto.message().get().translatable().isPresent())) {
-                    Message message = kickDto.message().get();
-                    if (message.translatable().isPresent()) {
-                        if (message.translatableParams().isPresent() && !message.translatableParams().get().isEmpty()) {
-                            component = Component.translatable(message.translatable().get(), message.translatableParams().get().toArray());
-                        } else {
-                            component = Component.translatable(message.translatable().get());
-                        }
-                    } else {
-                        component = message.literal().map(Component::literal).orElse(DEFAULT_KICK_MESSAGE);
-                    }
-                } else {
-                    component = DEFAULT_KICK_MESSAGE;
-                }
-
-                serverPlayer.connection.disconnect(component);
+                serverPlayer.connection.disconnect(kickDto.message.flatMap(Message::asComponent).orElse(DEFAULT_KICK_MESSAGE));
                 list.add(playerDto);
             }
         }

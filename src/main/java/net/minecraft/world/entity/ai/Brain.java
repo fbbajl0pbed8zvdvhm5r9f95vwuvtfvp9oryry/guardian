@@ -496,6 +496,10 @@ public class Brain<E extends LivingEntity> {
         return builder.build();
     }
 
+    public boolean isBrainDead() {
+        return this.memories.isEmpty() && this.sensors.isEmpty() && this.availableBehaviorsByPriority.isEmpty();
+    }
+
     static final class MemoryValue<U> {
         private final MemoryModuleType<U> type;
         private final Optional<? extends ExpirableValue<U>> value;

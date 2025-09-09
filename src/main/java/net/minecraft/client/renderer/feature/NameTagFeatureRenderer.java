@@ -1,19 +1,29 @@
 package net.minecraft.client.renderer.feature;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class NameTagFeatureRenderer {
     public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource, Font font) {
-        submitNodeCollection.getNameTagSubmitsSeethrough().sort(Comparator.comparing(SubmitNodeStorage.NameTagSubmit::distanceToCameraSq).reversed());
+        NameTagFeatureRenderer.Storage storage = submitNodeCollection.getNameTagSubmits();
+        storage.nameTagSubmitsSeethrough.sort(Comparator.comparing(SubmitNodeStorage.NameTagSubmit::distanceToCameraSq).reversed());
 
-        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit : submitNodeCollection.getNameTagSubmitsSeethrough()) {
+        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit : storage.nameTagSubmitsSeethrough) {
             font.drawInBatch(
                 nameTagSubmit.text(),
                 nameTagSubmit.x(),
@@ -28,7 +38,7 @@ public class NameTagFeatureRenderer {
             );
         }
 
-        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit2 : submitNodeCollection.getNameTagSubmitsNormal()) {
+        for (SubmitNodeStorage.NameTagSubmit nameTagSubmit2 : storage.nameTagSubmitsNormal) {
             font.drawInBatch(
                 nameTagSubmit2.text(),
                 nameTagSubmit2.x(),
@@ -41,6 +51,40 @@ public class NameTagFeatureRenderer {
                 nameTagSubmit2.backgroundColor(),
                 nameTagSubmit2.lightCoords()
             );
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Storage {
+        final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsSeethrough = new ArrayList<>();
+        final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsNormal = new ArrayList<>();
+
+        public void add(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d) {
+            if (vec3 != null) {
+                int j = "deadmau5".equals(component.getString()) ? -10 : 0;
+                Minecraft minecraft = Minecraft.getInstance();
+                poseStack.pushPose();
+                poseStack.translate(vec3.x, vec3.y + 0.5, vec3.z);
+                poseStack.mulPose(minecraft.getEntityRenderDispatcher().cameraOrientation());
+                poseStack.scale(0.025F, -0.025F, 0.025F);
+                Matrix4f matrix4f = new Matrix4f(poseStack.last().pose());
+                float f = -minecraft.font.width(component) / 2.0F;
+                int k = (int)(minecraft.options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
+                if (bl) {
+                    this.nameTagSubmitsNormal
+                        .add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, j, component, LightTexture.lightCoordsWithEmission(i, 2), -1, 0, d));
+                    this.nameTagSubmitsSeethrough.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, j, component, i, -2130706433, k, d));
+                } else {
+                    this.nameTagSubmitsNormal.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, j, component, i, -2130706433, k, d));
+                }
+
+                poseStack.popPose();
+            }
+        }
+
+        public void clear() {
+            this.nameTagSubmitsNormal.clear();
+            this.nameTagSubmitsSeethrough.clear();
         }
     }
 }

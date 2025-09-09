@@ -34,9 +34,9 @@ public class AllowlistService {
         return get(minecraftApi);
     }
 
-    public static boolean clear(MinecraftApi minecraftApi, ClientInfo clientInfo) {
+    public static List<PlayerDto> clear(MinecraftApi minecraftApi, ClientInfo clientInfo) {
         minecraftApi.allowListService().clear(clientInfo);
-        return true;
+        return get(minecraftApi);
     }
 
     public static List<PlayerDto> remove(MinecraftApi minecraftApi, List<PlayerDto> list, ClientInfo clientInfo) {

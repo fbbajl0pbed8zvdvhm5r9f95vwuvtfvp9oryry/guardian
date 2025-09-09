@@ -9,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -169,6 +170,10 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
             if (!bl) {
                 super.propagateLightSources(chunkPos);
+            }
+
+            if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
+                LOGGER.debug("LIT {}", chunkPos);
             }
         }, () -> "lightChunk " + chunkPos + " " + bl));
         return CompletableFuture.supplyAsync(() -> {

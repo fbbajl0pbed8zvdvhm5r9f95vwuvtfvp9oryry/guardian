@@ -8,14 +8,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.debug.DebugValueAccess;
 
 @Environment(EnvType.CLIENT)
 public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
+    private static final int SHOW_POS_DURATION_MS = 10000;
     private static final float PADDING = 0.02F;
     private final Map<BlockPos, GameTestDebugRenderer.Marker> markers = Maps.newHashMap();
 
-    public void addMarker(BlockPos blockPos, int i, String string, int j) {
-        this.markers.put(blockPos, new GameTestDebugRenderer.Marker(i, string, Util.getMillis() + j));
+    public void highlightPos(BlockPos blockPos, BlockPos blockPos2) {
+        String string = blockPos2.toShortString();
+        this.markers.put(blockPos, new GameTestDebugRenderer.Marker(-2147418368, string, Util.getMillis() + 10000L));
     }
 
     @Override
@@ -24,7 +28,7 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess) {
         long l = Util.getMillis();
         this.markers.entrySet().removeIf(entry -> l > entry.getValue().removeAtTime);
         this.markers.forEach((blockPos, marker) -> this.renderMarker(poseStack, multiBufferSource, blockPos, marker));
@@ -53,19 +57,19 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
         }
 
         public float getR() {
-            return (this.color >> 16 & 0xFF) / 255.0F;
+            return ARGB.redFloat(this.color);
         }
 
         public float getG() {
-            return (this.color >> 8 & 0xFF) / 255.0F;
+            return ARGB.greenFloat(this.color);
         }
 
         public float getB() {
-            return (this.color & 0xFF) / 255.0F;
+            return ARGB.blueFloat(this.color);
         }
 
         public float getA() {
-            return (this.color >> 24 & 0xFF) / 255.0F;
+            return ARGB.alphaFloat(this.color);
         }
     }
 }

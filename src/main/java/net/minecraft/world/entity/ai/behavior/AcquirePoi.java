@@ -13,7 +13,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
@@ -104,7 +103,7 @@ public class AcquirePoi {
                                 memoryAccessor.set(GlobalPos.of(serverLevel.dimension(), blockPos));
                                 optional.ifPresent(byte_ -> serverLevel.broadcastEntityEvent(pathfinderMob, byte_));
                                 long2ObjectMap.clear();
-                                DebugPackets.sendPoiTicketCountPacket(serverLevel, blockPos);
+                                serverLevel.debugSynchronizers().updatePoi(blockPos);
                             });
                         } else {
                             for (Pair<Holder<PoiType>, BlockPos> pair : set) {

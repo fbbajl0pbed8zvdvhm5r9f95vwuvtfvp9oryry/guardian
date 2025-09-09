@@ -29,9 +29,8 @@ public class GameTestAssertPosException extends GameTestAssertException {
         );
     }
 
-    @Nullable
-    public String getMessageToShowAtBlock() {
-        return super.getMessage();
+    public Component getMessageToShowAtBlock() {
+        return this.message;
     }
 
     @Nullable

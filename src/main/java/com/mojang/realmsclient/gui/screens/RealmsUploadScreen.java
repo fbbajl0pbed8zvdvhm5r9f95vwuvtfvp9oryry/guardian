@@ -229,7 +229,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
     private void upload() {
         Path path = this.minecraft.gameDirectory.toPath().resolve("saves").resolve(this.selectedLevel.getLevelId());
         RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.createFromSettings(
-            this.selectedLevel.getSettings(), true, this.selectedLevel.levelVersion().minecraftVersionName()
+            this.selectedLevel.getSettings(), this.selectedLevel.levelVersion().minecraftVersionName()
         );
         RealmsSlot realmsSlot = new RealmsSlot(
             this.slotId, realmsWorldOptions, List.of(RealmsSetting.hardcoreSetting(this.selectedLevel.getSettings().hardcore()))

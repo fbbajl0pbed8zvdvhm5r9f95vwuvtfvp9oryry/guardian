@@ -6,11 +6,15 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
-public class Path {
+public final class Path {
+    public static final StreamCodec<FriendlyByteBuf, Path> STREAM_CODEC = StreamCodec.of(
+        (friendlyByteBuf, path) -> path.writeToStream(friendlyByteBuf), Path::createFromStream
+    );
     private final List<Node> nodes;
     @Nullable
     private Path.DebugData debugData;
@@ -99,23 +103,23 @@ public class Path {
     }
 
     public boolean sameAs(@Nullable Path path) {
-        if (path == null) {
-            return false;
-        }
+        return path != null && this.nodes.equals(path.nodes);
+    }
 
-        if (path.nodes.size() != this.nodes.size()) {
-            return false;
-        }
+    @Override
+    public boolean equals(Object object) {
+        return !(object instanceof Path path)
+            ? false
+            : this.nextNodeIndex == path.nextNodeIndex
+                && this.debugData == path.debugData
+                && this.reached == path.reached
+                && this.target.equals(path.target)
+                && this.nodes.equals(path.nodes);
+    }
 
-        for (int i = 0; i < this.nodes.size(); i++) {
-            Node node = this.nodes.get(i);
-            Node node2 = path.nodes.get(i);
-            if (node.x != node2.x || node.y != node2.y || node.z != node2.z) {
-                return false;
-            }
-        }
-
-        return true;
+    @Override
+    public int hashCode() {
+        return this.nextNodeIndex + this.nodes.hashCode() * 31;
     }
 
     public boolean canReach() {
@@ -139,6 +143,8 @@ public class Path {
             friendlyByteBuf.writeBlockPos(this.target);
             friendlyByteBuf.writeCollection(this.nodes, (friendlyByteBufx, node) -> node.writeToStream(friendlyByteBufx));
             this.debugData.write(friendlyByteBuf);
+        } else {
+            throw new IllegalStateException("Missing debug data");
         }
     }
 

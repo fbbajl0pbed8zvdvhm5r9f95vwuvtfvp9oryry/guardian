@@ -9,14 +9,8 @@ import net.fabricmc.api.Environment;
 public final class RealmsSlotUpdateDto implements ReflectionBasedSerialization {
     @SerializedName("slotId")
     public final int slotId;
-    @SerializedName("pvp")
-    private final boolean pvp;
-    @SerializedName("spawnMonsters")
-    private final boolean spawnMonsters;
     @SerializedName("spawnProtection")
     private final int spawnProtection;
-    @SerializedName("commandBlocks")
-    private final boolean commandBlocks;
     @SerializedName("forceGameMode")
     private final boolean forceGameMode;
     @SerializedName("difficulty")
@@ -39,10 +33,7 @@ public final class RealmsSlotUpdateDto implements ReflectionBasedSerialization {
 
     public RealmsSlotUpdateDto(int i, RealmsWorldOptions realmsWorldOptions, boolean bl) {
         this.slotId = i;
-        this.pvp = realmsWorldOptions.pvp;
-        this.spawnMonsters = realmsWorldOptions.spawnMonsters;
         this.spawnProtection = realmsWorldOptions.spawnProtection;
-        this.commandBlocks = realmsWorldOptions.commandBlocks;
         this.forceGameMode = realmsWorldOptions.forceGameMode;
         this.difficulty = realmsWorldOptions.difficulty;
         this.gameMode = realmsWorldOptions.gameMode;

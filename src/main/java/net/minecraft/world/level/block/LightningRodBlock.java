@@ -121,7 +121,7 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!blockState.is(blockState2.getBlock())) {
             if (blockState.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(blockPos, this)) {
-                level.setBlock(blockPos, blockState.setValue(POWERED, false), 18);
+                level.scheduleTick(blockPos, this, 8);
             }
         }
     }

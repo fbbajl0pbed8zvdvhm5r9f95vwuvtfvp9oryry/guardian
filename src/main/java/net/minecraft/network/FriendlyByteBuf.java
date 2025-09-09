@@ -46,7 +46,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.EndTag;
@@ -415,15 +414,6 @@ public class FriendlyByteBuf extends ByteBuf {
 
     public static void writeChunkPos(ByteBuf byteBuf, ChunkPos chunkPos) {
         byteBuf.writeLong(chunkPos.toLong());
-    }
-
-    public SectionPos readSectionPos() {
-        return SectionPos.of(this.readLong());
-    }
-
-    public FriendlyByteBuf writeSectionPos(SectionPos sectionPos) {
-        this.writeLong(sectionPos.asLong());
-        return this;
     }
 
     public GlobalPos readGlobalPos() {

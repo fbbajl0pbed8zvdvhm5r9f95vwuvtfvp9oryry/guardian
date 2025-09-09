@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -15,6 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.FeatureCountTracker;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<PlacementModifier> placement) {
@@ -52,6 +54,9 @@ public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<Placem
         stream.forEach(blockPosx -> {
             if (configuredFeature.place(placementContext.getLevel(), placementContext.generator(), randomSource, blockPosx)) {
                 mutableBoolean.setTrue();
+                if (SharedConstants.DEBUG_FEATURE_COUNT) {
+                    FeatureCountTracker.featurePlaced(placementContext.getLevel().getLevel(), configuredFeature, placementContext.topFeature());
+                }
             }
         });
         return mutableBoolean.isTrue();

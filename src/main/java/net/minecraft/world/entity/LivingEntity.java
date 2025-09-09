@@ -1940,9 +1940,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 ClientboundAnimatePacket clientboundAnimatePacket = new ClientboundAnimatePacket(this, interactionHand == InteractionHand.MAIN_HAND ? 0 : 3);
                 ServerChunkCache serverChunkCache = ((ServerLevel)this.level()).getChunkSource();
                 if (bl) {
-                    serverChunkCache.broadcastAndSend(this, clientboundAnimatePacket);
+                    serverChunkCache.sendToTrackingPlayersAndSelf(this, clientboundAnimatePacket);
                 } else {
-                    serverChunkCache.broadcast(this, clientboundAnimatePacket);
+                    serverChunkCache.sendToTrackingPlayers(this, clientboundAnimatePacket);
                 }
             }
         }
@@ -2736,7 +2736,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             && itemStack2 != null
             && ItemStack.matches(itemStack, this.lastEquipmentItems.get(EquipmentSlot.OFFHAND))
             && ItemStack.matches(itemStack2, this.lastEquipmentItems.get(EquipmentSlot.MAINHAND))) {
-            ((ServerLevel)this.level()).getChunkSource().broadcast(this, new ClientboundEntityEventPacket(this, (byte)55));
+            ((ServerLevel)this.level()).getChunkSource().sendToTrackingPlayers(this, new ClientboundEntityEventPacket(this, (byte)55));
             map.remove(EquipmentSlot.MAINHAND);
             map.remove(EquipmentSlot.OFFHAND);
             this.lastEquipmentItems.put(EquipmentSlot.MAINHAND, itemStack.copy());
@@ -2751,7 +2751,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             list.add(Pair.of(equipmentSlot, itemStack2));
             this.lastEquipmentItems.put(equipmentSlot, itemStack2);
         });
-        ((ServerLevel)this.level()).getChunkSource().broadcast(this, new ClientboundSetEquipmentPacket(this.getId(), list));
+        ((ServerLevel)this.level()).getChunkSource().sendToTrackingPlayers(this, new ClientboundSetEquipmentPacket(this.getId(), list));
     }
 
     protected void tickHeadTurn(float f) {
@@ -3061,7 +3061,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         if (!entity.isRemoved()
             && !this.level().isClientSide()
             && (entity instanceof ItemEntity || entity instanceof AbstractArrow || entity instanceof ExperienceOrb)) {
-            ((ServerLevel)this.level()).getChunkSource().broadcast(entity, new ClientboundTakeItemEntityPacket(entity.getId(), this.getId(), i));
+            ((ServerLevel)this.level()).getChunkSource().sendToTrackingPlayers(entity, new ClientboundTakeItemEntityPacket(entity.getId(), this.getId(), i));
         }
     }
 

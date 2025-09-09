@@ -15,6 +15,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class KeyMapping implements Comparable<KeyMapping> {
@@ -138,7 +139,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
     public int compareTo(KeyMapping keyMapping) {
         return this.category == keyMapping.category
             ? I18n.get(this.name).compareTo(I18n.get(keyMapping.name))
-            : Integer.compare(this.category.ordinal(), keyMapping.category.ordinal());
+            : Integer.compare(KeyMapping.Category.SORT_ORDER.indexOf(this.category), KeyMapping.Category.SORT_ORDER.indexOf(keyMapping.category));
     }
 
     public static Supplier<Component> createNameSupplier(String string) {
@@ -190,24 +191,32 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum Category {
-        MOVEMENT("key.categories.movement"),
-        MISC("key.categories.misc"),
-        MULTIPLAYER("key.categories.multiplayer"),
-        GAMEPLAY("key.categories.gameplay"),
-        INVENTORY("key.categories.inventory"),
-        INTERFACE("key.categories.ui"),
-        CREATIVE("key.categories.creative"),
-        SPECTATOR("key.categories.spectator");
+    public record Category(ResourceLocation id) {
+        static final List<KeyMapping.Category> SORT_ORDER = new ArrayList<>();
+        public static final KeyMapping.Category MOVEMENT = register("movement");
+        public static final KeyMapping.Category MISC = register("misc");
+        public static final KeyMapping.Category MULTIPLAYER = register("multiplayer");
+        public static final KeyMapping.Category GAMEPLAY = register("gameplay");
+        public static final KeyMapping.Category INVENTORY = register("inventory");
+        public static final KeyMapping.Category CREATIVE = register("creative");
+        public static final KeyMapping.Category SPECTATOR = register("spectator");
 
-        private final String descriptionId;
-
-        Category(final String string) {
-            this.descriptionId = string;
+        public static KeyMapping.Category register(String string) {
+            return register(ResourceLocation.withDefaultNamespace(string));
         }
 
-        public String descriptionId() {
-            return this.descriptionId;
+        public static KeyMapping.Category register(ResourceLocation resourceLocation) {
+            KeyMapping.Category category = new KeyMapping.Category(resourceLocation);
+            if (SORT_ORDER.contains(category)) {
+                throw new IllegalArgumentException(String.format("Category '%s' is already registered.", resourceLocation));
+            }
+
+            SORT_ORDER.add(category);
+            return category;
+        }
+
+        public Component label() {
+            return Component.translatable(this.id.toLanguageKey("key.category"));
         }
     }
 }

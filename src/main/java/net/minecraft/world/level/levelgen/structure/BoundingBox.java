@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.structure;
 import com.google.common.base.MoreObjects;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.Optional;
@@ -14,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.level.ChunkPos;
 import org.slf4j.Logger;
 
@@ -25,6 +27,13 @@ public class BoundingBox {
             boundingBox -> IntStream.of(boundingBox.minX, boundingBox.minY, boundingBox.minZ, boundingBox.maxX, boundingBox.maxY, boundingBox.maxZ)
         )
         .stable();
+    public static final StreamCodec<ByteBuf, BoundingBox> STREAM_CODEC = StreamCodec.composite(
+        BlockPos.STREAM_CODEC,
+        boundingBox -> new BlockPos(boundingBox.minX, boundingBox.minY, boundingBox.minZ),
+        BlockPos.STREAM_CODEC,
+        boundingBox -> new BlockPos(boundingBox.maxX, boundingBox.maxY, boundingBox.maxZ),
+        (blockPos, blockPos2) -> new BoundingBox(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ())
+    );
     private int minX;
     private int minY;
     private int minZ;

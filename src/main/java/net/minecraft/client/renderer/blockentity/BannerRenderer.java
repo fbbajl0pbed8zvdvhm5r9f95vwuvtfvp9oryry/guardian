@@ -8,9 +8,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BannerFlagModel;
 import net.minecraft.client.model.BannerModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -144,70 +144,53 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         submitNodeCollector.submitModel(
             bannerModel, Unit.INSTANCE, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, materialSet.get(material), 0, crumblingOverlay
         );
-        bannerFlagModel.setupAnim(g);
-        submitPatterns(
-            materialSet, poseStack, submitNodeCollector, i, j, bannerFlagModel.root(), material, true, dyeColor, bannerPatternLayers, crumblingOverlay
-        );
+        submitPatterns(materialSet, poseStack, submitNodeCollector, i, j, bannerFlagModel, g, material, true, dyeColor, bannerPatternLayers, crumblingOverlay);
         poseStack.popPose();
     }
 
-    public static void submitPatterns(
+    public static <S> void submitPatterns(
         MaterialSet materialSet,
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
         int i,
         int j,
-        ModelPart modelPart,
+        Model<S> model,
+        S object,
         Material material,
         boolean bl,
         DyeColor dyeColor,
         BannerPatternLayers bannerPatternLayers,
         @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        submitPatterns(materialSet, poseStack, submitNodeCollector, i, j, modelPart, material, bl, dyeColor, bannerPatternLayers, false, true, crumblingOverlay);
-    }
-
-    public static void submitPatterns(
-        MaterialSet materialSet,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        ModelPart modelPart,
-        Material material,
-        boolean bl,
-        DyeColor dyeColor,
-        BannerPatternLayers bannerPatternLayers,
-        boolean bl2,
-        boolean bl3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
-    ) {
-        submitNodeCollector.submitModelPart(modelPart, poseStack, material.renderType(RenderType::entitySolid), i, j, materialSet.get(material), bl3, bl2);
+        submitNodeCollector.submitModel(
+            model, object, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, materialSet.get(material), 0, crumblingOverlay
+        );
         submitPatternLayer(
-            materialSet, poseStack, submitNodeCollector, i, j, modelPart, bl ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, dyeColor, crumblingOverlay
+            materialSet, poseStack, submitNodeCollector, i, j, model, object, bl ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, dyeColor, crumblingOverlay
         );
 
         for (int k = 0; k < 16 && k < bannerPatternLayers.layers().size(); k++) {
             BannerPatternLayers.Layer layer = bannerPatternLayers.layers().get(k);
             Material material2 = bl ? Sheets.getBannerMaterial(layer.pattern()) : Sheets.getShieldMaterial(layer.pattern());
-            submitPatternLayer(materialSet, poseStack, submitNodeCollector, i, j, modelPart, material2, layer.color(), null);
+            submitPatternLayer(materialSet, poseStack, submitNodeCollector, i, j, model, object, material2, layer.color(), null);
         }
     }
 
-    private static void submitPatternLayer(
+    private static <S> void submitPatternLayer(
         MaterialSet materialSet,
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
         int i,
         int j,
-        ModelPart modelPart,
+        Model<S> model,
+        S object,
         Material material,
         DyeColor dyeColor,
         @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
         int k = dyeColor.getTextureDiffuseColor();
-        submitNodeCollector.submitModelPart(
-            modelPart, poseStack, material.renderType(RenderType::entityNoOutline), i, j, materialSet.get(material), k, crumblingOverlay
+        submitNodeCollector.submitModel(
+            model, object, poseStack, material.renderType(RenderType::entityNoOutline), i, j, k, materialSet.get(material), 0, crumblingOverlay
         );
     }
 

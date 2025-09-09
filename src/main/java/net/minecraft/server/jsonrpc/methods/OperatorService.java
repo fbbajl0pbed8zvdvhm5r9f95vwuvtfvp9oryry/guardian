@@ -25,9 +25,9 @@ public class OperatorService {
             .toList();
     }
 
-    public static boolean clear(MinecraftApi minecraftApi, ClientInfo clientInfo) {
+    public static List<OperatorService.OperatorDto> clear(MinecraftApi minecraftApi, ClientInfo clientInfo) {
         minecraftApi.operatorListService().clear(clientInfo);
-        return true;
+        return get(minecraftApi);
     }
 
     public static List<OperatorService.OperatorDto> remove(MinecraftApi minecraftApi, List<PlayerDto> list, ClientInfo clientInfo) {

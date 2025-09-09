@@ -11,6 +11,7 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -137,6 +138,10 @@ public class MultiPlayerGameMode {
             block.destroy(level, blockPos, blockState);
         }
 
+        if (SharedConstants.DEBUG_BLOCK_BREAK) {
+            LOGGER.error("client broke {} {} -> {}", blockPos, blockState, level.getBlockState(blockPos));
+        }
+
         return bl;
     }
 
@@ -152,6 +157,10 @@ public class MultiPlayerGameMode {
         if (this.minecraft.player.getAbilities().instabuild) {
             BlockState blockState = this.minecraft.level.getBlockState(blockPos);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, blockPos, blockState, 1.0F);
+            if (SharedConstants.DEBUG_BLOCK_BREAK) {
+                LOGGER.info("Creative start {} {}", blockPos, blockState);
+            }
+
             this.startPrediction(this.minecraft.level, i -> {
                 this.destroyBlock(blockPos);
                 return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, blockPos, direction, i);
@@ -159,12 +168,20 @@ public class MultiPlayerGameMode {
             this.destroyDelay = 5;
         } else if (!this.isDestroying || !this.sameDestroyTarget(blockPos)) {
             if (this.isDestroying) {
+                if (SharedConstants.DEBUG_BLOCK_BREAK) {
+                    LOGGER.info("Abort old break {} {}", blockPos, this.minecraft.level.getBlockState(blockPos));
+                }
+
                 this.connection
                     .send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, this.destroyBlockPos, direction));
             }
 
             BlockState blockState2 = this.minecraft.level.getBlockState(blockPos);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, blockPos, blockState2, 0.0F);
+            if (SharedConstants.DEBUG_BLOCK_BREAK) {
+                LOGGER.info("Start break {} {}", blockPos, blockState2);
+            }
+
             this.startPrediction(this.minecraft.level, i -> {
                 boolean bl = !blockState2.isAir();
                 if (bl && this.destroyProgress == 0.0F) {
@@ -193,6 +210,10 @@ public class MultiPlayerGameMode {
         if (this.isDestroying) {
             BlockState blockState = this.minecraft.level.getBlockState(this.destroyBlockPos);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, this.destroyBlockPos, blockState, -1.0F);
+            if (SharedConstants.DEBUG_BLOCK_BREAK) {
+                LOGGER.info("Stop dest {} {}", this.destroyBlockPos, blockState);
+            }
+
             this.connection
                 .send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, this.destroyBlockPos, Direction.DOWN));
             this.isDestroying = false;
@@ -213,14 +234,16 @@ public class MultiPlayerGameMode {
             this.destroyDelay = 5;
             BlockState blockState = this.minecraft.level.getBlockState(blockPos);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, blockPos, blockState, 1.0F);
+            if (SharedConstants.DEBUG_BLOCK_BREAK) {
+                LOGGER.info("Creative cont {} {}", blockPos, blockState);
+            }
+
             this.startPrediction(this.minecraft.level, i -> {
                 this.destroyBlock(blockPos);
                 return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, blockPos, direction, i);
             });
             return true;
-        }
-
-        if (this.sameDestroyTarget(blockPos)) {
+        } else if (this.sameDestroyTarget(blockPos)) {
             BlockState blockState2 = this.minecraft.level.getBlockState(blockPos);
             if (blockState2.isAir()) {
                 this.isDestroying = false;
@@ -248,6 +271,10 @@ public class MultiPlayerGameMode {
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, blockPos, blockState2, Mth.clamp(this.destroyProgress, 0.0F, 1.0F));
             if (this.destroyProgress >= 1.0F) {
                 this.isDestroying = false;
+                if (SharedConstants.DEBUG_BLOCK_BREAK) {
+                    LOGGER.info("Finished breaking {} {}", blockPos, blockState2);
+                }
+
                 this.startPrediction(this.minecraft.level, i -> {
                     this.destroyBlock(blockPos);
                     return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, blockPos, direction, i);

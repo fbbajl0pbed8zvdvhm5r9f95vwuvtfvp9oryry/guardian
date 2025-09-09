@@ -7,6 +7,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -18,6 +19,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -40,15 +42,16 @@ public class DebugRenderer {
     public final RedstoneWireOrientationsRenderer redstoneWireOrientationsRenderer;
     public final StructureRenderer structureRenderer;
     public final DebugRenderer.SimpleDebugRenderer lightDebugRenderer;
-    public final DebugRenderer.SimpleDebugRenderer worldGenAttemptRenderer;
     public final DebugRenderer.SimpleDebugRenderer solidFaceRenderer;
     public final DebugRenderer.SimpleDebugRenderer chunkRenderer;
     public final BrainDebugRenderer brainDebugRenderer;
+    public final PoiDebugRenderer poiDebugRenderer;
     public final VillageSectionsDebugRenderer villageSectionsDebugRenderer;
     public final BeeDebugRenderer beeDebugRenderer;
     public final RaidDebugRenderer raidDebugRenderer;
     public final GoalSelectorDebugRenderer goalSelectorRenderer;
     public final GameTestDebugRenderer gameTestDebugRenderer;
+    public final EntityBlockIntersectionDebugRenderer entityBlockIntersectionRenderer;
     public final GameEventListenerRenderer gameEventListenerRenderer;
     public final LightSectionDebugRenderer skyLightSectionDebugRenderer;
     public final BreezeDebugRenderer breezeDebugRenderer;
@@ -61,20 +64,21 @@ public class DebugRenderer {
         this.heightMapRenderer = new HeightMapRenderer(minecraft);
         this.collisionBoxRenderer = new CollisionBoxRenderer(minecraft);
         this.supportBlockRenderer = new SupportBlockRenderer(minecraft);
-        this.neighborsUpdateRenderer = new NeighborsUpdateRenderer(minecraft);
-        this.redstoneWireOrientationsRenderer = new RedstoneWireOrientationsRenderer(minecraft);
-        this.structureRenderer = new StructureRenderer(minecraft);
+        this.neighborsUpdateRenderer = new NeighborsUpdateRenderer();
+        this.redstoneWireOrientationsRenderer = new RedstoneWireOrientationsRenderer();
+        this.structureRenderer = new StructureRenderer();
         this.lightDebugRenderer = new LightDebugRenderer(minecraft);
-        this.worldGenAttemptRenderer = new WorldGenAttemptRenderer();
         this.solidFaceRenderer = new SolidFaceRenderer(minecraft);
         this.chunkRenderer = new ChunkDebugRenderer(minecraft);
         this.brainDebugRenderer = new BrainDebugRenderer(minecraft);
+        this.poiDebugRenderer = new PoiDebugRenderer(this.brainDebugRenderer);
         this.villageSectionsDebugRenderer = new VillageSectionsDebugRenderer();
         this.beeDebugRenderer = new BeeDebugRenderer(minecraft);
         this.raidDebugRenderer = new RaidDebugRenderer(minecraft);
         this.goalSelectorRenderer = new GoalSelectorDebugRenderer(minecraft);
         this.gameTestDebugRenderer = new GameTestDebugRenderer();
-        this.gameEventListenerRenderer = new GameEventListenerRenderer(minecraft);
+        this.entityBlockIntersectionRenderer = new EntityBlockIntersectionDebugRenderer();
+        this.gameEventListenerRenderer = new GameEventListenerRenderer();
         this.skyLightSectionDebugRenderer = new LightSectionDebugRenderer(minecraft, LightLayer.SKY);
         this.breezeDebugRenderer = new BreezeDebugRenderer(minecraft);
         this.chunkCullingDebugRenderer = new ChunkCullingDebugRenderer(minecraft);
@@ -91,10 +95,10 @@ public class DebugRenderer {
         this.neighborsUpdateRenderer.clear();
         this.structureRenderer.clear();
         this.lightDebugRenderer.clear();
-        this.worldGenAttemptRenderer.clear();
         this.solidFaceRenderer.clear();
         this.chunkRenderer.clear();
         this.brainDebugRenderer.clear();
+        this.poiDebugRenderer.clear();
         this.villageSectionsDebugRenderer.clear();
         this.beeDebugRenderer.clear();
         this.raidDebugRenderer.clear();
@@ -102,24 +106,111 @@ public class DebugRenderer {
         this.gameTestDebugRenderer.clear();
         this.gameEventListenerRenderer.clear();
         this.skyLightSectionDebugRenderer.clear();
-        this.breezeDebugRenderer.clear();
         this.chunkCullingDebugRenderer.clear();
     }
 
     public void render(PoseStack poseStack, Frustum frustum, MultiBufferSource.BufferSource bufferSource, double d, double e, double f) {
-        if (Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_BORDERS) && !Minecraft.getInstance().showOnlyReducedInfo()) {
-            this.chunkBorderRenderer.render(poseStack, bufferSource, d, e, f);
+        Minecraft minecraft = Minecraft.getInstance();
+        DebugValueAccess debugValueAccess = minecraft.getConnection().createDebugValueAccess();
+        if (SharedConstants.DEBUG_PATHFINDING) {
+            this.pathfindingRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
         }
 
-        if (Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_OCTREE)) {
+        if (minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_BORDERS) && !minecraft.showOnlyReducedInfo()) {
+            this.chunkBorderRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_OCTREE)) {
             this.octreeDebugRenderer.render(poseStack, frustum, bufferSource, d, e, f);
         }
 
-        this.gameTestDebugRenderer.render(poseStack, bufferSource, d, e, f);
+        if (SharedConstants.DEBUG_WATER) {
+            this.waterDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_HEIGHTMAP) {
+            this.heightMapRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_COLLISION) {
+            this.collisionBoxRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_SUPPORT_BLOCKS) {
+            this.supportBlockRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_NEIGHBORSUPDATE) {
+            this.neighborsUpdateRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_EXPERIMENTAL_REDSTONEWIRE_UPDATE_ORDER) {
+            this.redstoneWireOrientationsRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_STRUCTURES) {
+            this.structureRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_LIGHT) {
+            this.lightDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_SOLID_FACE) {
+            this.solidFaceRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_VILLAGE_SECTIONS) {
+            this.villageSectionsDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_BRAIN) {
+            this.brainDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_POI) {
+            this.poiDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_BEES) {
+            this.beeDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_RAIDS) {
+            this.raidDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_GOAL_SELECTOR) {
+            this.goalSelectorRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_CHUNKS) {
+            this.chunkRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_GAME_EVENT_LISTENERS) {
+            this.gameEventListenerRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_SKY_LIGHT_SECTIONS) {
+            this.skyLightSectionDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_BREEZE_MOB) {
+            this.breezeDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        if (SharedConstants.DEBUG_ENTITY_BLOCK_INTERSECTION) {
+            this.entityBlockIntersectionRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
+        }
+
+        this.gameTestDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
     }
 
     public void renderAfterTranslucents(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, double d, double e, double f) {
-        this.chunkCullingDebugRenderer.render(poseStack, bufferSource, d, e, f);
+        Minecraft minecraft = Minecraft.getInstance();
+        DebugValueAccess debugValueAccess = minecraft.getConnection().createDebugValueAccess();
+        this.chunkCullingDebugRenderer.render(poseStack, bufferSource, d, e, f, debugValueAccess);
     }
 
     public static Optional<Entity> getTargetedEntity(@Nullable Entity entity, int i) {
@@ -184,6 +275,25 @@ public class DebugRenderer {
     ) {
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugFilledBox());
         ShapeRenderer.addChainedFilledBoxVertices(poseStack, vertexConsumer, d, e, f, g, h, i, j, k, l, m);
+    }
+
+    public static void renderTextOverBlock(PoseStack poseStack, MultiBufferSource multiBufferSource, String string, BlockPos blockPos, int i, int j, float f) {
+        double d = 1.3;
+        double e = 0.2;
+        double g = blockPos.getX() + 0.5;
+        double h = blockPos.getY() + 1.3 + i * 0.2;
+        double k = blockPos.getZ() + 0.5;
+        renderFloatingText(poseStack, multiBufferSource, string, g, h, k, j, f, true, 0.0F, true);
+    }
+
+    public static void renderTextOverMob(PoseStack poseStack, MultiBufferSource multiBufferSource, Entity entity, int i, String string, int j, float f) {
+        double d = 2.4;
+        double e = 0.25;
+        double g = entity.getBlockX() + 0.5;
+        double h = entity.getY() + 2.4 + i * 0.25;
+        double k = entity.getBlockZ() + 0.5;
+        float l = 0.5F;
+        renderFloatingText(poseStack, multiBufferSource, string, g, h, k, j, f, false, 0.5F, true);
     }
 
     public static void renderFloatingText(PoseStack poseStack, MultiBufferSource multiBufferSource, String string, int i, int j, int k, int l) {
@@ -276,7 +386,7 @@ public class DebugRenderer {
 
     @Environment(EnvType.CLIENT)
     public interface SimpleDebugRenderer {
-        void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f);
+        void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess);
 
         default void clear() {
         }

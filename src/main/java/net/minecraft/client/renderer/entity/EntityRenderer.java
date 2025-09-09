@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HitboxRenderState;
 import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
+import net.minecraft.client.renderer.entity.state.ServerHitboxesRenderState;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -324,7 +326,27 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
     private void extractHitboxes(T entity, S entityRenderState, float f) {
         entityRenderState.hitboxesRenderState = this.extractHitboxes(entity, f, false);
-        entityRenderState.serverHitboxesRenderState = null;
+        if (SharedConstants.DEBUG_SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES) {
+            Entity entity2 = getServerSideEntity(entity);
+            if (entity2 != null) {
+                Vec3 vec3 = entity2.getDeltaMovement();
+                entityRenderState.serverHitboxesRenderState = new ServerHitboxesRenderState(
+                    false,
+                    entity2.getX(),
+                    entity2.getY(),
+                    entity2.getZ(),
+                    vec3.x,
+                    vec3.y,
+                    vec3.z,
+                    entity2.getEyeHeight(),
+                    this.extractHitboxes((T)entity2, 1.0F, true)
+                );
+            } else {
+                entityRenderState.serverHitboxesRenderState = new ServerHitboxesRenderState(true);
+            }
+        } else {
+            entityRenderState.serverHitboxesRenderState = null;
+        }
     }
 
     private HitboxesRenderState extractHitboxes(T entity, float f, boolean bl) {

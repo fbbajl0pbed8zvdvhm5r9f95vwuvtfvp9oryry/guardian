@@ -40,6 +40,7 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
             15728880,
             OverlayTexture.NO_OVERLAY,
             guiBannerResultRenderState.flag(),
+            0.0F,
             ModelBakery.BANNER_BASE,
             true,
             guiBannerResultRenderState.baseColor(),

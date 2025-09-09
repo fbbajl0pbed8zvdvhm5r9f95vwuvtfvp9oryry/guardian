@@ -109,6 +109,7 @@ import net.minecraft.util.HashOps;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Unit;
+import net.minecraft.util.debug.DebugSubscription;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Container;
@@ -366,6 +367,7 @@ public class ServerPlayer extends Player {
             ServerPlayer.this.sendSystemMessage(component);
         }
     };
+    private Set<DebugSubscription<?>> requestedDebugSubscriptions = Set.of();
     private int containerCounter;
     public boolean wonGame;
 
@@ -1242,7 +1244,7 @@ public class ServerPlayer extends Player {
     @Override
     public void stopSleepInBed(boolean bl, boolean bl2) {
         if (this.isSleeping()) {
-            this.level().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(this, 2));
+            this.level().getChunkSource().sendToTrackingPlayersAndSelf(this, new ClientboundAnimatePacket(this, 2));
         }
 
         super.stopSleepInBed(bl, bl2);
@@ -1600,6 +1602,7 @@ public class ServerPlayer extends Player {
         this.seenCredits = serverPlayer.seenCredits;
         this.enteredNetherPosition = serverPlayer.enteredNetherPosition;
         this.chunkTrackingView = serverPlayer.chunkTrackingView;
+        this.requestedDebugSubscriptions = serverPlayer.requestedDebugSubscriptions;
         this.setShoulderEntityLeft(serverPlayer.getShoulderEntityLeft());
         this.setShoulderEntityRight(serverPlayer.getShoulderEntityRight());
         this.setLastDeathLocation(serverPlayer.getLastDeathLocation());
@@ -1674,12 +1677,12 @@ public class ServerPlayer extends Player {
 
     @Override
     public void crit(Entity entity) {
-        this.level().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entity, 4));
+        this.level().getChunkSource().sendToTrackingPlayersAndSelf(this, new ClientboundAnimatePacket(entity, 4));
     }
 
     @Override
     public void magicCrit(Entity entity) {
-        this.level().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entity, 5));
+        this.level().getChunkSource().sendToTrackingPlayersAndSelf(this, new ClientboundAnimatePacket(entity, 5));
     }
 
     @Override
@@ -2222,6 +2225,14 @@ public class ServerPlayer extends Player {
     public static long placeEnderPearlTicket(ServerLevel serverLevel, ChunkPos chunkPos) {
         serverLevel.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, chunkPos, 2);
         return TicketType.ENDER_PEARL.timeout();
+    }
+
+    public void requestDebugSubscriptions(Set<DebugSubscription<?>> set) {
+        this.requestedDebugSubscriptions = Set.copyOf(set);
+    }
+
+    public Set<DebugSubscription<?>> debugSubscriptions() {
+        return !this.server.debugSubscribers().hasRequiredPermissions(this) ? Set.of() : this.requestedDebugSubscriptions;
     }
 
     public record RespawnConfig(ResourceKey<Level> dimension, BlockPos pos, float angle, boolean forced) {
