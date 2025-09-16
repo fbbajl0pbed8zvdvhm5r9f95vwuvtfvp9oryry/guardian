@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.FallingBlockRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.RenderShape;
@@ -24,14 +25,16 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, Fal
             : fallingBlockEntity.getBlockState() != fallingBlockEntity.level().getBlockState(fallingBlockEntity.blockPosition());
     }
 
-    public void submit(FallingBlockRenderState fallingBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        FallingBlockRenderState fallingBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         BlockState blockState = fallingBlockRenderState.movingBlockRenderState.blockState;
         if (blockState.getRenderShape() == RenderShape.MODEL) {
             poseStack.pushPose();
             poseStack.translate(-0.5, 0.0, -0.5);
             submitNodeCollector.submitMovingBlock(poseStack, fallingBlockRenderState.movingBlockRenderState);
             poseStack.popPose();
-            super.submit(fallingBlockRenderState, poseStack, submitNodeCollector);
+            super.submit(fallingBlockRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 

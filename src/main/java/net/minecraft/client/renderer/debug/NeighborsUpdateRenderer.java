@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
@@ -18,7 +19,9 @@ import net.minecraft.world.phys.AABB;
 @Environment(EnvType.CLIENT)
 public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess) {
+    public void render(
+        PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
         int i = DebugSubscriptions.NEIGHBOR_UPDATES.expireAfterTicks();
         double g = 1.0 / (i * 2);
         Map<BlockPos, NeighborsUpdateRenderer.LastUpdate> map = new HashMap<>();

@@ -6,8 +6,11 @@ import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.registries.VanillaRegistries;
+import net.minecraft.data.worldgen.NoiseData;
 import net.minecraft.data.worldgen.TerrainProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.BoundedFloatFunction;
@@ -142,7 +145,10 @@ public final class OverworldBiomeBuilder {
     }
 
     private void addDebugBiomes(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {
-        HolderLookup.Provider provider = VanillaRegistries.createLookup();
+        HolderLookup.Provider provider = new RegistrySetBuilder()
+            .add(Registries.DENSITY_FUNCTION, NoiseRouterData::bootstrap)
+            .add(Registries.NOISE, NoiseData::bootstrap)
+            .build(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
         HolderGetter<DensityFunction> holderGetter = provider.lookupOrThrow(Registries.DENSITY_FUNCTION);
         DensityFunctions.Spline.Coordinate coordinate = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(NoiseRouterData.CONTINENTS));
         DensityFunctions.Spline.Coordinate coordinate2 = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(NoiseRouterData.EROSION));

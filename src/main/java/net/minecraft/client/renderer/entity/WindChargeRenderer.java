@@ -8,6 +8,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge;
@@ -23,7 +24,7 @@ public class WindChargeRenderer extends EntityRenderer<AbstractWindCharge, Entit
     }
 
     @Override
-    public void submit(EntityRenderState entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(EntityRenderState entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         submitNodeCollector.submitModel(
             this.model,
             entityRenderState,
@@ -34,7 +35,7 @@ public class WindChargeRenderer extends EntityRenderer<AbstractWindCharge, Entit
             entityRenderState.outlineColor,
             null
         );
-        super.submit(entityRenderState, poseStack, submitNodeCollector);
+        super.submit(entityRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     protected float xOffset(float f) {

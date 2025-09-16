@@ -1,13 +1,13 @@
 package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.state.WeatherRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -55,44 +55,33 @@ public class WeatherEffectRenderer {
         }
     }
 
-    public void render(Level level, MultiBufferSource multiBufferSource, int i, float f, Vec3 vec3) {
-        float g = level.getRainLevel(f);
-        if (!(g <= 0.0F)) {
-            int j = Minecraft.useFancyGraphics() ? 10 : 5;
-            List<WeatherEffectRenderer.ColumnInstance> list = new ArrayList<>();
-            List<WeatherEffectRenderer.ColumnInstance> list2 = new ArrayList<>();
-            this.collectColumnInstances(level, i, f, vec3, j, list, list2);
-            if (!list.isEmpty() || !list2.isEmpty()) {
-                this.render(multiBufferSource, vec3, j, g, list, list2);
-            }
-        }
-    }
+    public void extractRenderState(Level level, int i, float f, Vec3 vec3, WeatherRenderState weatherRenderState) {
+        weatherRenderState.intensity = level.getRainLevel(f);
+        if (!(weatherRenderState.intensity <= 0.0F)) {
+            weatherRenderState.radius = Minecraft.useFancyGraphics() ? 10 : 5;
+            int j = Mth.floor(vec3.x);
+            int k = Mth.floor(vec3.y);
+            int l = Mth.floor(vec3.z);
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            RandomSource randomSource = RandomSource.create();
 
-    private void collectColumnInstances(
-        Level level, int i, float f, Vec3 vec3, int j, List<WeatherEffectRenderer.ColumnInstance> list, List<WeatherEffectRenderer.ColumnInstance> list2
-    ) {
-        int k = Mth.floor(vec3.x);
-        int l = Mth.floor(vec3.y);
-        int m = Mth.floor(vec3.z);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        RandomSource randomSource = RandomSource.create();
-
-        for (int n = m - j; n <= m + j; n++) {
-            for (int o = k - j; o <= k + j; o++) {
-                int p = level.getHeight(Heightmap.Types.MOTION_BLOCKING, o, n);
-                int q = Math.max(l - j, p);
-                int r = Math.max(l + j, p);
-                if (r - q != 0) {
-                    Biome.Precipitation precipitation = this.getPrecipitationAt(level, mutableBlockPos.set(o, l, n));
-                    if (precipitation != Biome.Precipitation.NONE) {
-                        int s = o * o * 3121 + o * 45238971 ^ n * n * 418711 + n * 13761;
-                        randomSource.setSeed(s);
-                        int t = Math.max(l, p);
-                        int u = LevelRenderer.getLightColor(level, mutableBlockPos.set(o, t, n));
-                        if (precipitation == Biome.Precipitation.RAIN) {
-                            list.add(this.createRainColumnInstance(randomSource, i, o, q, r, n, u, f));
-                        } else if (precipitation == Biome.Precipitation.SNOW) {
-                            list2.add(this.createSnowColumnInstance(randomSource, i, o, q, r, n, u, f));
+            for (int m = l - weatherRenderState.radius; m <= l + weatherRenderState.radius; m++) {
+                for (int n = j - weatherRenderState.radius; n <= j + weatherRenderState.radius; n++) {
+                    int o = level.getHeight(Heightmap.Types.MOTION_BLOCKING, n, m);
+                    int p = Math.max(k - weatherRenderState.radius, o);
+                    int q = Math.max(k + weatherRenderState.radius, o);
+                    if (q - p != 0) {
+                        Biome.Precipitation precipitation = this.getPrecipitationAt(level, mutableBlockPos.set(n, k, m));
+                        if (precipitation != Biome.Precipitation.NONE) {
+                            int r = n * n * 3121 + n * 45238971 ^ m * m * 418711 + m * 13761;
+                            randomSource.setSeed(r);
+                            int s = Math.max(k, o);
+                            int t = LevelRenderer.getLightColor(level, mutableBlockPos.set(n, s, m));
+                            if (precipitation == Biome.Precipitation.RAIN) {
+                                weatherRenderState.rainColumns.add(this.createRainColumnInstance(randomSource, i, n, p, q, m, t, f));
+                            } else if (precipitation == Biome.Precipitation.SNOW) {
+                                weatherRenderState.snowColumns.add(this.createSnowColumnInstance(randomSource, i, n, p, q, m, t, f));
+                            }
                         }
                     }
                 }
@@ -100,22 +89,19 @@ public class WeatherEffectRenderer {
         }
     }
 
-    private void render(
-        MultiBufferSource multiBufferSource,
-        Vec3 vec3,
-        int i,
-        float f,
-        List<WeatherEffectRenderer.ColumnInstance> list,
-        List<WeatherEffectRenderer.ColumnInstance> list2
-    ) {
-        if (!list.isEmpty()) {
+    public void render(MultiBufferSource multiBufferSource, Vec3 vec3, WeatherRenderState weatherRenderState) {
+        if (!weatherRenderState.rainColumns.isEmpty()) {
             RenderType renderType = RenderType.weather(RAIN_LOCATION, Minecraft.useShaderTransparency());
-            this.renderInstances(multiBufferSource.getBuffer(renderType), list, vec3, 1.0F, i, f);
+            this.renderInstances(
+                multiBufferSource.getBuffer(renderType), weatherRenderState.rainColumns, vec3, 1.0F, weatherRenderState.radius, weatherRenderState.intensity
+            );
         }
 
-        if (!list2.isEmpty()) {
+        if (!weatherRenderState.snowColumns.isEmpty()) {
             RenderType renderType2 = RenderType.weather(SNOW_LOCATION, Minecraft.useShaderTransparency());
-            this.renderInstances(multiBufferSource.getBuffer(renderType2), list2, vec3, 0.8F, i, f);
+            this.renderInstances(
+                multiBufferSource.getBuffer(renderType2), weatherRenderState.snowColumns, vec3, 0.8F, weatherRenderState.radius, weatherRenderState.intensity
+            );
         }
     }
 
@@ -224,7 +210,7 @@ public class WeatherEffectRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    record ColumnInstance(int x, int z, int bottomY, int topY, float uOffset, float vOffset, int lightCoords) {
+    public record ColumnInstance(int x, int z, int bottomY, int topY, float uOffset, float vOffset, int lightCoords) {
     }
 }
 

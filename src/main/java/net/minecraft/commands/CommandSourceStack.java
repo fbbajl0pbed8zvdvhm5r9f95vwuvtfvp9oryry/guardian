@@ -157,7 +157,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.rotation,
                 this.level,
                 this.permissionLevel,
-                entity.getName().getString(),
+                entity.getPlainTextName(),
                 entity.getDisplayName(),
                 this.server,
                 entity,

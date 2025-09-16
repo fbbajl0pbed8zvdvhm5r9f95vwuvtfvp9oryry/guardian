@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LightningBoltRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LightningBolt;
 import org.joml.Matrix4f;
@@ -17,7 +18,9 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt, Lightni
         super(context);
     }
 
-    public void submit(LightningBoltRenderState lightningBoltRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        LightningBoltRenderState lightningBoltRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         float[] fs = new float[8];
         float[] gs = new float[8];
         float f = 0.0F;

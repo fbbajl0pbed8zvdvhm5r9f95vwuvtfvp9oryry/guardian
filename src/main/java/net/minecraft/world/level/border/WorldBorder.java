@@ -3,12 +3,9 @@ package net.minecraft.world.level.border;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.Entity;
@@ -102,16 +99,6 @@ public class WorldBorder extends SavedData {
         double j = Math.min(h, i);
         j = Math.min(j, f);
         return Math.min(j, g);
-    }
-
-    public List<WorldBorder.DistancePerDirection> closestBorder(double d, double e) {
-        WorldBorder.DistancePerDirection[] distancePerDirections = new WorldBorder.DistancePerDirection[]{
-            new WorldBorder.DistancePerDirection(Direction.NORTH, e - this.getMinZ()),
-            new WorldBorder.DistancePerDirection(Direction.SOUTH, this.getMaxZ() - e),
-            new WorldBorder.DistancePerDirection(Direction.WEST, d - this.getMinX()),
-            new WorldBorder.DistancePerDirection(Direction.EAST, this.getMaxX() - d)
-        };
-        return Arrays.stream(distancePerDirections).sorted(Comparator.comparingDouble(distancePerDirection -> distancePerDirection.distance)).toList();
     }
 
     public boolean isInsideCloseToBorder(Entity entity, AABB aABB) {
@@ -308,9 +295,6 @@ public class WorldBorder extends SavedData {
         WorldBorder.BorderExtent update();
 
         VoxelShape getCollisionShape();
-    }
-
-    public record DistancePerDirection(Direction direction, double distance) {
     }
 
     class MovingBorderExtent implements WorldBorder.BorderExtent {

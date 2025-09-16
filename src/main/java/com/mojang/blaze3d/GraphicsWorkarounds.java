@@ -8,6 +8,7 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 
 @Environment(EnvType.CLIENT)
 public class GraphicsWorkarounds {
@@ -39,10 +40,12 @@ public class GraphicsWorkarounds {
     private static GraphicsWorkarounds instance;
     private final WeakReference<GpuDevice> gpuDevice;
     private final boolean alwaysCreateFreshImmediateBuffer;
+    private final boolean isGlOnDx12;
 
     private GraphicsWorkarounds(GpuDevice gpuDevice) {
         this.gpuDevice = new WeakReference<>(gpuDevice);
         this.alwaysCreateFreshImmediateBuffer = isIntelGen11(gpuDevice);
+        this.isGlOnDx12 = isGlOnDx12(gpuDevice);
     }
 
     public static GraphicsWorkarounds get(GpuDevice gpuDevice) {
@@ -56,6 +59,10 @@ public class GraphicsWorkarounds {
 
     public boolean alwaysCreateFreshImmediateBuffer() {
         return this.alwaysCreateFreshImmediateBuffer;
+    }
+
+    public boolean isGlOnDx12() {
+        return this.isGlOnDx12;
     }
 
     private static boolean isIntelGen11(GpuDevice gpuDevice) {
@@ -73,6 +80,11 @@ public class GraphicsWorkarounds {
                     || string.contains("pentium") && INTEL_GEN11_PENTIUM.stream().anyMatch(string::contains)
                     || INTEL_GEN11_CORE.stream().anyMatch(string::contains);
         }
+    }
+
+    private static boolean isGlOnDx12(GpuDevice gpuDevice) {
+        boolean bl = Util.getPlatform() == Util.OS.WINDOWS && Util.isAarch64();
+        return bl || gpuDevice.getRenderer().startsWith("D3D12");
     }
 }
 

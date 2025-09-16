@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.OminousItemSpawner;
@@ -34,7 +35,9 @@ public class OminousItemSpawnerRenderer extends EntityRenderer<OminousItemSpawne
         itemClusterRenderState.extractItemGroupRenderState(ominousItemSpawner, itemStack, this.itemModelResolver);
     }
 
-    public void submit(ItemClusterRenderState itemClusterRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        ItemClusterRenderState itemClusterRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         if (!itemClusterRenderState.item.isEmpty()) {
             poseStack.pushPose();
             if (itemClusterRenderState.ageInTicks <= 50.0F) {

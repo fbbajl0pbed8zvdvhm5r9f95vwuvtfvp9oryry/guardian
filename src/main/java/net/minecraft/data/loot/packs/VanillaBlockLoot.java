@@ -50,6 +50,7 @@ import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.LimitCount;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -1060,7 +1061,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                             .add(
                                 LootItem.lootTableItem(block)
                                     .apply(
-                                        CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                             .include(DataComponents.PROFILE)
                                             .include(DataComponents.NOTE_BLOCK_SOUND)
                                             .include(DataComponents.CUSTOM_NAME)
@@ -1570,7 +1571,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                             .otherwise(
                                 LootItem.lootTableItem(block)
                                     .apply(
-                                        CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                        CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY)
                                             .include(DataComponents.POT_DECORATIONS)
                                     )
                             )
@@ -1621,7 +1622,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                         .setRolls(ConstantValue.exactly(1.0F))
                         .add(
                             LootItem.lootTableItem(block)
-                                .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.CUSTOM_NAME))
+                                .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponents.CUSTOM_NAME))
                         )
                 )
             );

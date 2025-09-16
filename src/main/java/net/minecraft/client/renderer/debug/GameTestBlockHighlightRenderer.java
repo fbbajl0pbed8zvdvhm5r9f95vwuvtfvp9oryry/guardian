@@ -9,32 +9,29 @@ import net.minecraft.Util;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.debug.DebugValueAccess;
 
 @Environment(EnvType.CLIENT)
-public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
+public class GameTestBlockHighlightRenderer {
     private static final int SHOW_POS_DURATION_MS = 10000;
     private static final float PADDING = 0.02F;
-    private final Map<BlockPos, GameTestDebugRenderer.Marker> markers = Maps.newHashMap();
+    private final Map<BlockPos, GameTestBlockHighlightRenderer.Marker> markers = Maps.newHashMap();
 
     public void highlightPos(BlockPos blockPos, BlockPos blockPos2) {
         String string = blockPos2.toShortString();
-        this.markers.put(blockPos, new GameTestDebugRenderer.Marker(-2147418368, string, Util.getMillis() + 10000L));
+        this.markers.put(blockPos, new GameTestBlockHighlightRenderer.Marker(-2147418368, string, Util.getMillis() + 10000L));
     }
 
-    @Override
     public void clear() {
         this.markers.clear();
     }
 
-    @Override
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess) {
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource) {
         long l = Util.getMillis();
         this.markers.entrySet().removeIf(entry -> l > entry.getValue().removeAtTime);
         this.markers.forEach((blockPos, marker) -> this.renderMarker(poseStack, multiBufferSource, blockPos, marker));
     }
 
-    private void renderMarker(PoseStack poseStack, MultiBufferSource multiBufferSource, BlockPos blockPos, GameTestDebugRenderer.Marker marker) {
+    private void renderMarker(PoseStack poseStack, MultiBufferSource multiBufferSource, BlockPos blockPos, GameTestBlockHighlightRenderer.Marker marker) {
         DebugRenderer.renderFilledBox(poseStack, multiBufferSource, blockPos, 0.02F, marker.getR(), marker.getG(), marker.getB(), marker.getA() * 0.75F);
         if (!marker.text.isEmpty()) {
             double d = blockPos.getX() + 0.5;
@@ -45,17 +42,7 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
     }
 
     @Environment(EnvType.CLIENT)
-    static class Marker {
-        public int color;
-        public String text;
-        public long removeAtTime;
-
-        public Marker(int i, String string, long l) {
-            this.color = i;
-            this.text = string;
-            this.removeAtTime = l;
-        }
-
+    record Marker(int color, String text, long removeAtTime) {
         public float getR() {
             return ARGB.redFloat(this.color);
         }

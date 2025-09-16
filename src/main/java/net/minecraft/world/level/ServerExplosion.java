@@ -18,7 +18,6 @@ import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -180,50 +179,27 @@ public class ServerExplosion implements Explosion {
         for (Entity entity : this.level.getEntities(this.source, new AABB(i, k, m, j, l, n))) {
             if (!entity.ignoreExplosion(this)) {
                 double d = Math.sqrt(entity.distanceToSqr(this.center)) / f;
-                if (d <= 1.0) {
-                    double e = entity.getX() - this.center.x;
-                    double g = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - this.center.y;
-                    double h = entity.getZ() - this.center.z;
-                    double o = Math.sqrt(e * e + g * g + h * h);
-                    if (o != 0.0) {
-                        e /= o;
-                        g /= o;
-                        h /= o;
-                        boolean bl = this.damageCalculator.shouldDamageEntity(this, entity);
-                        float p = this.damageCalculator.getKnockbackMultiplier(entity);
-                        float q = !bl && p == 0.0F ? 0.0F : getSeenPercent(this.center, entity);
-                        if (bl) {
-                            entity.hurtServer(this.level, this.damageSource, this.damageCalculator.getEntityDamageAmount(this, entity, q));
-                        }
-
-                        double r = (1.0 - d) * q * p;
-                        double s;
-                        if (entity instanceof LivingEntity livingEntity) {
-                            s = r * (1.0 - livingEntity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE));
-                        } else {
-                            s = r;
-                        }
-
-                        e *= s;
-                        g *= s;
-                        h *= s;
-                        Vec3 vec3 = new Vec3(e, g, h);
-                        if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
-                            projectile.deflect(
-                                (projectilex, entityx, randomSource) -> projectilex.push(vec3),
-                                this.damageSource.getDirectEntity(),
-                                EntityReference.of(this.damageSource.getEntity()),
-                                false
-                            );
-                        } else {
-                            entity.push(vec3);
-                            if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                                this.hitPlayers.put(player, vec3);
-                            }
-                        }
-
-                        entity.onExplosionHit(this.source);
+                if (!(d > 1.0)) {
+                    Vec3 vec3 = entity instanceof PrimedTnt ? entity.position() : entity.getEyePosition();
+                    Vec3 vec32 = vec3.subtract(this.center).normalize();
+                    boolean bl = this.damageCalculator.shouldDamageEntity(this, entity);
+                    float g = this.damageCalculator.getKnockbackMultiplier(entity);
+                    float h = !bl && g == 0.0F ? 0.0F : getSeenPercent(this.center, entity);
+                    if (bl) {
+                        entity.hurtServer(this.level, this.damageSource, this.damageCalculator.getEntityDamageAmount(this, entity, h));
                     }
+
+                    double e = entity instanceof LivingEntity livingEntity ? livingEntity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE) : 0.0;
+                    double o = (1.0 - d) * h * g * (1.0 - e);
+                    Vec3 vec33 = vec32.scale(o);
+                    entity.push(vec33);
+                    if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
+                        projectile.setOwner(this.damageSource.getEntity());
+                    } else if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
+                        this.hitPlayers.put(player, vec33);
+                    }
+
+                    entity.onExplosionHit(this.source);
                 }
             }
         }

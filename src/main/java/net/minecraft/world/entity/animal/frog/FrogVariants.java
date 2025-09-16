@@ -36,7 +36,9 @@ public interface FrogVariants {
     private static void register(
         BootstrapContext<FrogVariant> bootstrapContext, ResourceKey<FrogVariant> resourceKey, String string, SpawnPrioritySelectors spawnPrioritySelectors
     ) {
-        bootstrapContext.register(resourceKey, new FrogVariant(new ClientAsset(ResourceLocation.withDefaultNamespace(string)), spawnPrioritySelectors));
+        bootstrapContext.register(
+            resourceKey, new FrogVariant(new ClientAsset.ResourceTexture(ResourceLocation.withDefaultNamespace(string)), spawnPrioritySelectors)
+        );
     }
 }
 

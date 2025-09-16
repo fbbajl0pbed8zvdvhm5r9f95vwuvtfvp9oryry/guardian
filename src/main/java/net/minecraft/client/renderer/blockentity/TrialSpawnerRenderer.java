@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.SpawnerRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
@@ -58,10 +59,16 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
         }
     }
 
-    public void submit(SpawnerRenderState spawnerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(SpawnerRenderState spawnerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (spawnerRenderState.displayEntity != null) {
             SpawnerRenderer.submitEntityInSpawner(
-                poseStack, submitNodeCollector, spawnerRenderState.displayEntity, this.entityRenderer, spawnerRenderState.spin, spawnerRenderState.scale
+                poseStack,
+                submitNodeCollector,
+                spawnerRenderState.displayEntity,
+                this.entityRenderer,
+                spawnerRenderState.spin,
+                spawnerRenderState.scale,
+                cameraRenderState
             );
         }
     }

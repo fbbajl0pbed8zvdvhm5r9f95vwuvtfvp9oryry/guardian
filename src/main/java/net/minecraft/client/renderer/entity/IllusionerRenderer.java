@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.IllusionerRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Illusioner;
@@ -50,7 +51,9 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRe
         illusionerRenderState.isCastingSpell = illusioner.isCastingSpell();
     }
 
-    public void submit(IllusionerRenderState illusionerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        IllusionerRenderState illusionerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         if (illusionerRenderState.isInvisible) {
             Vec3[] vec3s = illusionerRenderState.illusionOffsets;
 
@@ -61,11 +64,11 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRe
                     vec3s[i].y + Mth.cos(i + illusionerRenderState.ageInTicks * 0.75F) * 0.0125,
                     vec3s[i].z + Mth.cos(i + illusionerRenderState.ageInTicks * 0.7F) * 0.025
                 );
-                super.submit(illusionerRenderState, poseStack, submitNodeCollector);
+                super.submit(illusionerRenderState, poseStack, submitNodeCollector, cameraRenderState);
                 poseStack.popPose();
             }
         } else {
-            super.submit(illusionerRenderState, poseStack, submitNodeCollector);
+            super.submit(illusionerRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 

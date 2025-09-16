@@ -17,7 +17,9 @@ public class JsonRpcSslContextProvider {
     private static final Logger log = LogUtils.getLogger();
 
     public static SslContext createFrom(String string, String string2) throws Exception {
-        if (string != null && !string.isEmpty()) {
+        if (string.isEmpty()) {
+            throw new IllegalArgumentException("TLS is enabled but keystore is not configured");
+        } else {
             File file = new File(string);
             if (file.exists() && file.isFile()) {
                 String string3 = getKeystorePassword(string2);
@@ -25,8 +27,6 @@ public class JsonRpcSslContextProvider {
             } else {
                 throw new IllegalArgumentException("Supplied keystore is not a file or does not exist: '" + string + "'");
             }
-        } else {
-            throw new IllegalArgumentException("TLS is enabled but keystore is not configured");
         }
     }
 
@@ -34,16 +34,10 @@ public class JsonRpcSslContextProvider {
         String string2 = System.getenv().get("MINECRAFT_MANAGEMENT_TLS_KEYSTORE_PASSWORD");
         if (string2 != null) {
             return string2;
-        } else {
-            String string3 = System.getProperty("management.tls.keystore.password", null);
-            if (string3 != null) {
-                return string3;
-            } else if (string != null) {
-                return string;
-            } else {
-                throw new IllegalArgumentException("Keystore password not set");
-            }
         }
+
+        String string3 = System.getProperty("management.tls.keystore.password", null);
+        return string3 != null ? string3 : string;
     }
 
     private static SslContext loadKeystoreFromPath(File file, String string) throws Exception {

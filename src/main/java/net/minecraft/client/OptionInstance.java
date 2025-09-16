@@ -446,8 +446,26 @@ public final class OptionInstance<T> {
     public enum UnitDouble implements OptionInstance.SliderableValueSet<Double> {
         INSTANCE;
 
-        public Optional<Double> validateValue(Double double_) {
-            return double_ >= 0.0 && double_ <= 1.0 ? Optional.of(double_) : Optional.empty();
+        public Optional<Double> validateValue(Double param1) {
+            // $VF: Couldn't be decompiled
+            // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+            //
+            // Bytecode:
+            // 00: aload 1
+            // 01: invokevirtual java/lang/Double.doubleValue ()D
+            // 04: dconst_0
+            // 05: dcmpl
+            // 06: iflt 19
+            // 09: aload 1
+            // 0a: invokevirtual java/lang/Double.doubleValue ()D
+            // 0d: dconst_1
+            // 0e: dcmpg
+            // 0f: ifgt 19
+            // 12: aload 1
+            // 13: invokestatic java/util/Optional.of (Ljava/lang/Object;)Ljava/util/Optional;
+            // 16: goto 1c
+            // 19: invokestatic java/util/Optional.empty ()Ljava/util/Optional;
+            // 1c: areturn
         }
 
         public double toSliderValue(Double double_) {

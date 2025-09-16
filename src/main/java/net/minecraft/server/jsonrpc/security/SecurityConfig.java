@@ -6,7 +6,7 @@ public record SecurityConfig(String secretKey) {
     private static final String SECRET_KEY_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
     public static boolean isValid(String string) {
-        return string != null && !string.isEmpty() ? string.matches("^[a-zA-Z0-9]{40}$") : false;
+        return string.isEmpty() ? false : string.matches("^[a-zA-Z0-9]{40}$");
     }
 
     public static String generateSecretKey() {

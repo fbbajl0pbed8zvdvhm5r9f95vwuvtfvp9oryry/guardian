@@ -3,13 +3,14 @@ package net.minecraft.server.jsonrpc.api;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.net.URI;
 import java.util.List;
 import java.util.Optional;
 
-public record FlatSchema(Optional<String> reference, Optional<String> type, Optional<TypeRefSchema> items, Optional<List<String>> enumValues) {
+public record FlatSchema(Optional<URI> reference, Optional<String> type, Optional<TypeRefSchema> items, Optional<List<String>> enumValues) {
     public static final MapCodec<FlatSchema> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.STRING.optionalFieldOf("$ref").forGetter(FlatSchema::reference),
+                ReferenceUtil.REFERENCE_CODEC.optionalFieldOf("$ref").forGetter(FlatSchema::reference),
                 Codec.STRING.optionalFieldOf("type").forGetter(FlatSchema::type),
                 TypeRefSchema.CODEC.codec().optionalFieldOf("items").forGetter(FlatSchema::items),
                 Codec.STRING.listOf().optionalFieldOf("enum").forGetter(FlatSchema::enumValues)
@@ -17,8 +18,8 @@ public record FlatSchema(Optional<String> reference, Optional<String> type, Opti
             .apply(instance, FlatSchema::new)
     );
 
-    public static FlatSchema ofRef(String string) {
-        return new FlatSchema(Optional.of(string), Optional.empty(), Optional.empty(), Optional.empty());
+    public static FlatSchema ofRef(URI uRI) {
+        return new FlatSchema(Optional.of(uRI), Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     public static FlatSchema ofType(String string) {

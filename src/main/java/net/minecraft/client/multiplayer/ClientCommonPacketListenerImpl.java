@@ -376,7 +376,9 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     }
 
     protected Screen createDisconnectScreen(DisconnectionDetails disconnectionDetails) {
-        Screen screen = Objects.requireNonNullElseGet(this.postDisconnectScreen, () -> new JoinMultiplayerScreen(new TitleScreen()));
+        Screen screen = Objects.requireNonNullElseGet(
+            this.postDisconnectScreen, () -> this.serverData != null ? new JoinMultiplayerScreen(new TitleScreen()) : new TitleScreen()
+        );
         return this.serverData != null && this.serverData.isRealm()
             ? new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, disconnectionDetails, CommonComponents.GUI_BACK)
             : new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, disconnectionDetails);
@@ -406,6 +408,12 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Environment(EnvType.CLIENT)
     protected abstract class CommonDialogAccess implements DialogConnectionAccess {
+        @Override
+        public void disconnect(Component component) {
+            ClientCommonPacketListenerImpl.this.connection.disconnect(component);
+            ClientCommonPacketListenerImpl.this.connection.handleDisconnection();
+        }
+
         @Override
         public void openDialog(Holder<Dialog> holder, @Nullable Screen screen) {
             ClientCommonPacketListenerImpl.this.showDialog(holder, this, screen);

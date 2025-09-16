@@ -104,7 +104,7 @@ public class ManagementServer {
             .bind();
         this.serverChannel = channelFuture.channel();
         channelFuture.syncUninterruptibly();
-        LOGGER.info("Json-RPC Management connection listening on " + this.hostAndPort.getHost() + ":" + this.getPort());
+        LOGGER.info("Json-RPC Management connection listening on {}:{}", this.hostAndPort.getHost(), this.getPort());
     }
 
     public void stop(boolean bl) throws InterruptedException {

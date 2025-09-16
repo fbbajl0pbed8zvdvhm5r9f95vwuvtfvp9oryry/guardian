@@ -187,7 +187,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
             string = "Lectern";
             component = Component.literal("Lectern");
         } else {
-            string = player.getName().getString();
+            string = player.getPlainTextName();
             component = player.getDisplayName();
         }
 

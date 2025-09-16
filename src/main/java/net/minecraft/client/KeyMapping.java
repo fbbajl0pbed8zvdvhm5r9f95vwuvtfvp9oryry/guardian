@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -201,14 +202,14 @@ public class KeyMapping implements Comparable<KeyMapping> {
         public static final KeyMapping.Category CREATIVE = register("creative");
         public static final KeyMapping.Category SPECTATOR = register("spectator");
 
-        public static KeyMapping.Category register(String string) {
+        private static KeyMapping.Category register(String string) {
             return register(ResourceLocation.withDefaultNamespace(string));
         }
 
         public static KeyMapping.Category register(ResourceLocation resourceLocation) {
             KeyMapping.Category category = new KeyMapping.Category(resourceLocation);
             if (SORT_ORDER.contains(category)) {
-                throw new IllegalArgumentException(String.format("Category '%s' is already registered.", resourceLocation));
+                throw new IllegalArgumentException(String.format(Locale.ROOT, "Category '%s' is already registered.", resourceLocation));
             }
 
             SORT_ORDER.add(category);

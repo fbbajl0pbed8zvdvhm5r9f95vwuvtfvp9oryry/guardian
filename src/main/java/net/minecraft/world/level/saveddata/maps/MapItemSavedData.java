@@ -173,13 +173,13 @@ public class MapItemSavedData extends SavedData {
 
         Predicate<ItemStack> predicate = mapMatcher(itemStack);
         if (!player.getInventory().contains(predicate)) {
-            this.removeDecoration(player.getName().getString());
+            this.removeDecoration(player.getPlainTextName());
         }
 
         for (int i = 0; i < this.carriedBy.size(); i++) {
             MapItemSavedData.HoldingPlayer holdingPlayer2 = this.carriedBy.get(i);
             Player player2 = holdingPlayer2.player;
-            String string = player2.getName().getString();
+            String string = player2.getPlainTextName();
             if (!player2.isRemoved() && (player2.getInventory().contains(predicate) || itemStack.isFramed())) {
                 if (!itemStack.isFramed() && player2.level().dimension() == this.dimension && this.trackingPosition) {
                     this.addDecoration(MapDecorationTypes.PLAYER, player2.level(), string, player2.getX(), player2.getZ(), player2.getYRot(), null);

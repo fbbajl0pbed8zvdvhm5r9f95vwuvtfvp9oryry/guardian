@@ -19,7 +19,6 @@ import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.Container;
-import net.minecraft.world.Nameable;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -92,7 +91,7 @@ public record DebugBrainDump(
     }
 
     public static DebugBrainDump takeBrainDump(ServerLevel serverLevel, LivingEntity livingEntity) {
-        String string = getShortDescription(serverLevel, livingEntity);
+        String string = DebugEntityNameGenerator.getEntityName(livingEntity);
         String string2;
         int i;
         if (livingEntity instanceof Villager villager) {
@@ -130,7 +129,12 @@ public record DebugBrainDump(
 
     @SafeVarargs
     private static Set<BlockPos> getKnownBlockPositions(Brain<?> brain, MemoryModuleType<GlobalPos>... memoryModuleTypes) {
-        return Stream.of(memoryModuleTypes).map(brain::getMemory).flatMap(Optional::stream).map(GlobalPos::pos).collect(Collectors.toSet());
+        return Stream.of(memoryModuleTypes)
+            .filter(brain::hasMemoryValue)
+            .map(brain::getMemory)
+            .flatMap(Optional::stream)
+            .map(GlobalPos::pos)
+            .collect(Collectors.toSet());
     }
 
     private static List<String> getVillagerGossips(Villager villager) {
@@ -176,15 +180,14 @@ public record DebugBrainDump(
         return switch (object) {
             case null -> "-";
             case UUID uUID -> getShortDescription(serverLevel, serverLevel.getEntity(uUID));
-            case LivingEntity livingEntity -> DebugEntityNameGenerator.getEntityName(livingEntity);
-            case Nameable nameable -> nameable.getName().getString();
+            case Entity entity -> DebugEntityNameGenerator.getEntityName(entity);
             case WalkTarget walkTarget -> getShortDescription(serverLevel, walkTarget.getTarget());
             case EntityTracker entityTracker -> getShortDescription(serverLevel, entityTracker.getEntity());
             case GlobalPos globalPos -> getShortDescription(serverLevel, globalPos.pos());
             case BlockPosTracker blockPosTracker -> getShortDescription(serverLevel, blockPosTracker.currentBlockPosition());
             case DamageSource damageSource -> {
-                Entity entity = damageSource.getEntity();
-                yield entity == null ? object.toString() : getShortDescription(serverLevel, entity);
+                Entity entity2 = damageSource.getEntity();
+                yield entity2 == null ? object.toString() : getShortDescription(serverLevel, entity2);
             }
             case Collection<?> collection -> "["
                 + (String)collection.stream().map(objectx -> getShortDescription(serverLevel, objectx)).collect(Collectors.joining(", "))

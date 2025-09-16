@@ -23,13 +23,14 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Optionull;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.SkinTextureDownloader;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Services;
 import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -109,31 +110,29 @@ public class SkinManager {
 
     CompletableFuture<PlayerSkin> registerTextures(UUID uUID, MinecraftProfileTextures minecraftProfileTextures) {
         MinecraftProfileTexture minecraftProfileTexture = minecraftProfileTextures.skin();
-        CompletableFuture<ResourceLocation> completableFuture;
+        CompletableFuture<ClientAsset.Texture> completableFuture;
         PlayerModelType playerModelType;
         if (minecraftProfileTexture != null) {
             completableFuture = this.skinTextures.getOrLoad(minecraftProfileTexture);
             playerModelType = PlayerModelType.byLegacyServicesName(minecraftProfileTexture.getMetadata("model"));
         } else {
             PlayerSkin playerSkin = DefaultPlayerSkin.get(uUID);
-            completableFuture = CompletableFuture.completedFuture(playerSkin.texture());
+            completableFuture = CompletableFuture.completedFuture(playerSkin.body());
             playerModelType = playerSkin.model();
         }
 
-        String string = Optionull.map(minecraftProfileTexture, MinecraftProfileTexture::getUrl);
         MinecraftProfileTexture minecraftProfileTexture2 = minecraftProfileTextures.cape();
-        CompletableFuture<ResourceLocation> completableFuture3 = minecraftProfileTexture2 != null
+        CompletableFuture<ClientAsset.Texture> completableFuture3 = minecraftProfileTexture2 != null
             ? this.capeTextures.getOrLoad(minecraftProfileTexture2)
             : CompletableFuture.completedFuture(null);
         MinecraftProfileTexture minecraftProfileTexture3 = minecraftProfileTextures.elytra();
-        CompletableFuture<ResourceLocation> completableFuture4 = minecraftProfileTexture3 != null
+        CompletableFuture<ClientAsset.Texture> completableFuture4 = minecraftProfileTexture3 != null
             ? this.elytraTextures.getOrLoad(minecraftProfileTexture3)
             : CompletableFuture.completedFuture(null);
         return CompletableFuture.allOf(completableFuture, completableFuture3, completableFuture4)
             .thenApply(
                 void_ -> new PlayerSkin(
                     completableFuture.join(),
-                    string,
                     completableFuture3.join(),
                     completableFuture4.join(),
                     playerModelType,
@@ -150,16 +149,16 @@ public class SkinManager {
     class TextureCache {
         private final Path root;
         private final Type type;
-        private final Map<String, CompletableFuture<ResourceLocation>> textures = new Object2ObjectOpenHashMap<>();
+        private final Map<String, CompletableFuture<ClientAsset.Texture>> textures = new Object2ObjectOpenHashMap<>();
 
         TextureCache(final Path path, final Type type) {
             this.root = path;
             this.type = type;
         }
 
-        public CompletableFuture<ResourceLocation> getOrLoad(MinecraftProfileTexture minecraftProfileTexture) {
+        public CompletableFuture<ClientAsset.Texture> getOrLoad(MinecraftProfileTexture minecraftProfileTexture) {
             String string = minecraftProfileTexture.getHash();
-            CompletableFuture<ResourceLocation> completableFuture = this.textures.get(string);
+            CompletableFuture<ClientAsset.Texture> completableFuture = this.textures.get(string);
             if (completableFuture == null) {
                 completableFuture = this.registerTexture(minecraftProfileTexture);
                 this.textures.put(string, completableFuture);
@@ -168,7 +167,7 @@ public class SkinManager {
             return completableFuture;
         }
 
-        private CompletableFuture<ResourceLocation> registerTexture(MinecraftProfileTexture minecraftProfileTexture) {
+        private CompletableFuture<ClientAsset.Texture> registerTexture(MinecraftProfileTexture minecraftProfileTexture) {
             String string = Hashing.sha1().hashUnencodedChars(minecraftProfileTexture.getHash()).toString();
             ResourceLocation resourceLocation = this.getTextureLocation(string);
             Path path = this.root.resolve(string.length() > 2 ? string.substring(0, 2) : "xx").resolve(string);

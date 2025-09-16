@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.CopperGolemStatueRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
@@ -49,7 +50,12 @@ public class CopperGolemStatueBlockRenderer implements BlockEntityRenderer<Coppe
         copperGolemStatueRenderState.pose = copperGolemStatueBlockEntity.getBlockState().getValue(BlockStateProperties.COPPER_GOLEM_POSE);
     }
 
-    public void submit(CopperGolemStatueRenderState copperGolemStatueRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        CopperGolemStatueRenderState copperGolemStatueRenderState,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        CameraRenderState cameraRenderState
+    ) {
         if (copperGolemStatueRenderState.blockState.getBlock() instanceof CopperGolemStatueBlock copperGolemStatueBlock) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.0F, 0.5F);

@@ -121,11 +121,11 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
         return object;
     }
 
-    static <T> Holder.Reference<T> registerForHolder(Registry<T> registry, ResourceKey<T> resourceKey, T object) {
-        return ((WritableRegistry)registry).register(resourceKey, object, RegistrationInfo.BUILT_IN);
+    static <R, T extends R> Holder.Reference<T> registerForHolder(Registry<R> registry, ResourceKey<R> resourceKey, T object) {
+        return ((WritableRegistry)registry).register(resourceKey, (R)object, RegistrationInfo.BUILT_IN);
     }
 
-    static <T> Holder.Reference<T> registerForHolder(Registry<T> registry, ResourceLocation resourceLocation, T object) {
+    static <R, T extends R> Holder.Reference<T> registerForHolder(Registry<R> registry, ResourceLocation resourceLocation, T object) {
         return registerForHolder(registry, ResourceKey.create(registry.key(), resourceLocation), object);
     }
 

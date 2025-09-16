@@ -211,8 +211,8 @@ public class ExtraCodecs {
                 ? DataResult.success(string)
                 : DataResult.error(() -> "Player name contained disallowed characters: '" + string + "'")
         );
-    public static final Codec<GameProfile> AUTHLIB_GAME_PROFILE = gameProfileCodec(UUIDUtil.AUTHLIB_CODEC);
-    public static final Codec<GameProfile> STORED_GAME_PROFILE = gameProfileCodec(UUIDUtil.CODEC);
+    public static final Codec<GameProfile> AUTHLIB_GAME_PROFILE = gameProfileCodec(UUIDUtil.AUTHLIB_CODEC).codec();
+    public static final MapCodec<GameProfile> STORED_GAME_PROFILE = gameProfileCodec(UUIDUtil.CODEC);
     public static final Codec<String> NON_EMPTY_STRING = Codec.STRING
         .validate(string -> string.isEmpty() ? DataResult.error(() -> "Expected non-empty string") : DataResult.success(string));
     public static final Codec<Integer> CODEPOINT = Codec.STRING.comapFlatMap(string -> {
@@ -515,8 +515,8 @@ public class ExtraCodecs {
         return mapCodec.xmap(toOptionalLong, fromOptionalLong);
     }
 
-    private static Codec<GameProfile> gameProfileCodec(Codec<UUID> codec) {
-        return RecordCodecBuilder.create(
+    private static MapCodec<GameProfile> gameProfileCodec(Codec<UUID> codec) {
+        return RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     codec.fieldOf("id").forGetter(GameProfile::id),
                     PLAYER_NAME.fieldOf("name").forGetter(GameProfile::name),

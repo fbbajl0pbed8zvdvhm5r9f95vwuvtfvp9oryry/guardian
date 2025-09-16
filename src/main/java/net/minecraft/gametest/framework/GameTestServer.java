@@ -61,6 +61,7 @@ import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import org.slf4j.Logger;
@@ -289,7 +290,7 @@ public class GameTestServer extends MinecraftServer {
         BlockPos blockPos = new BlockPos(
             serverLevel.random.nextIntBetweenInclusive(-14999992, 14999992), -59, serverLevel.random.nextIntBetweenInclusive(-14999992, 14999992)
         );
-        serverLevel.setDefaultSpawnPos(blockPos, 0.0F);
+        serverLevel.setRespawnData(LevelData.RespawnData.of(serverLevel.dimension(), blockPos, 0.0F, 0.0F));
         GameTestRunner gameTestRunner = GameTestRunner.Builder.fromBatches(this.testBatches, serverLevel)
             .newStructureSpawner(new StructureGridSpawner(blockPos, 8, false))
             .build();

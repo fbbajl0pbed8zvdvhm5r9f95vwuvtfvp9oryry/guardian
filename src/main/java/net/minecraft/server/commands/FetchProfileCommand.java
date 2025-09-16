@@ -62,8 +62,6 @@ public class FetchProfileCommand {
                                     () -> {
                                         Component component2 = ComponentUtils.formatList(
                                             List.of(
-                                                Component.translatable("commands.fetchprofile.copy_text", mutableComponent.withStyle(ChatFormatting.WHITE))
-                                                    .withStyle(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(string3))),
                                                 Component.translatable("commands.fetchprofile.copy_component")
                                                     .withStyle(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(string2))),
                                                 Component.translatable("commands.fetchprofile.give_item")
@@ -71,7 +69,15 @@ public class FetchProfileCommand {
                                                         style -> style.withClickEvent(
                                                             new ClickEvent.RunCommand("give @s minecraft:player_head[profile=" + string2 + "]")
                                                         )
-                                                    )
+                                                    ),
+                                                Component.translatable("commands.fetchprofile.summon_mannequin")
+                                                    .withStyle(
+                                                        style -> style.withClickEvent(
+                                                            new ClickEvent.RunCommand("summon minecraft:mannequin ~ ~ ~ {profile:" + string2 + "}")
+                                                        )
+                                                    ),
+                                                Component.translatable("commands.fetchprofile.copy_text", mutableComponent.withStyle(ChatFormatting.WHITE))
+                                                    .withStyle(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(string3)))
                                             ),
                                             CommonComponents.SPACE,
                                             mutableComponentxxx -> ComponentUtils.wrapInSquareBrackets(mutableComponentxxx.withStyle(ChatFormatting.GREEN))

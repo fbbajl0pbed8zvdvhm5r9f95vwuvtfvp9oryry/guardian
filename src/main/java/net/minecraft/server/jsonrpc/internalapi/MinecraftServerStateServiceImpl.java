@@ -7,6 +7,7 @@ import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.jsonrpc.JsonRpcLogger;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 
 public class MinecraftServerStateServiceImpl implements MinecraftServerStateService {
     private final DedicatedServer server;
@@ -42,7 +43,7 @@ public class MinecraftServerStateServiceImpl implements MinecraftServerStateServ
 
     @Override
     public void sendSystemMessage(Component component, boolean bl, Collection<ServerPlayer> collection, ClientInfo clientInfo) {
-        List<String> list = collection.stream().map(serverPlayerx -> serverPlayerx.getName().getString()).toList();
+        List<String> list = collection.stream().map(Player::getPlainTextName).toList();
         this.jsonrpcLogger.log(clientInfo, "Send system message to '{}' players (overlay: {}): '{}'", list.size(), bl, component.getString());
 
         for (ServerPlayer serverPlayer : collection) {

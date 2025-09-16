@@ -3,8 +3,8 @@ package net.minecraft.server.jsonrpc;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
-import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -13,7 +13,11 @@ import net.minecraft.server.jsonrpc.api.ParamInfo;
 import net.minecraft.server.jsonrpc.api.ResultInfo;
 
 public interface OutgoingRpcMethod<Params, Result> {
-    MethodInfo methodInfo();
+    String NOTIFICATION_PREFIX = "notification/";
+
+    MethodInfo info();
+
+    OutgoingRpcMethod.Attributes attributes();
 
     @Nullable
     default JsonElement encodeParams(Params object) {
@@ -30,20 +34,33 @@ public interface OutgoingRpcMethod<Params, Result> {
     }
 
     static <Params> OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.Notification<Params>> notification(Codec<Params> codec) {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(methodInfo -> new OutgoingRpcMethod.Notification<>(methodInfo, codec));
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> new OutgoingRpcMethod.Notification<>(methodInfo, attributes, codec));
     }
 
     static <Result> OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.ParameterlessMethod<Result>> request(Codec<Result> codec) {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(methodInfo -> new OutgoingRpcMethod.ParameterlessMethod<>(methodInfo, codec));
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(
+            (methodInfo, attributes) -> new OutgoingRpcMethod.ParameterlessMethod<>(methodInfo, attributes, codec)
+        );
     }
 
     static <Params, Result> OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.Method<Params, Result>> request(
         Codec<Params> codec, Codec<Result> codec2
     ) {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(methodInfo -> new OutgoingRpcMethod.Method<>(methodInfo, codec, codec2));
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(
+            (methodInfo, attributes) -> new OutgoingRpcMethod.Method<>(methodInfo, attributes, codec, codec2)
+        );
     }
 
-    record Method<Params, Result>(MethodInfo methodInfo, Codec<Params> paramsCodec, Codec<Result> resultCodec) implements OutgoingRpcMethod<Params, Result> {
+    record Attributes(boolean discoverable) {
+    }
+
+    @FunctionalInterface
+    interface Factory<T extends OutgoingRpcMethod<?, ?>> {
+        T create(MethodInfo methodInfo, OutgoingRpcMethod.Attributes attributes);
+    }
+
+    record Method<Params, Result>(MethodInfo info, OutgoingRpcMethod.Attributes attributes, Codec<Params> paramsCodec, Codec<Result> resultCodec)
+        implements OutgoingRpcMethod<Params, Result> {
         @Nullable
         @Override
         public JsonElement encodeParams(Params object) {
@@ -56,7 +73,7 @@ public interface OutgoingRpcMethod<Params, Result> {
         }
     }
 
-    record Notification<Params>(MethodInfo methodInfo, Codec<Params> paramsCodec) implements OutgoingRpcMethod<Params, Void> {
+    record Notification<Params>(MethodInfo info, OutgoingRpcMethod.Attributes attributes, Codec<Params> paramsCodec) implements OutgoingRpcMethod<Params, Void> {
         @Nullable
         @Override
         public JsonElement encodeParams(Params object) {
@@ -65,15 +82,16 @@ public interface OutgoingRpcMethod<Params, Result> {
     }
 
     class OutgoingRpcMethodBuilder<T extends OutgoingRpcMethod<?, ?>> {
-        private final Function<MethodInfo, T> method;
+        public static final OutgoingRpcMethod.Attributes DEFAULT_ATTRIBUTES = new OutgoingRpcMethod.Attributes(true);
+        private final OutgoingRpcMethod.Factory<T> method;
         private String description = "";
         @Nullable
         private ParamInfo paramInfo;
         @Nullable
         private ResultInfo resultInfo;
 
-        public OutgoingRpcMethodBuilder(Function<MethodInfo, T> function) {
-            this.method = function;
+        public OutgoingRpcMethodBuilder(OutgoingRpcMethod.Factory<T> factory) {
+            this.method = factory;
         }
 
         public OutgoingRpcMethod.OutgoingRpcMethodBuilder<T> description(String string) {
@@ -91,33 +109,29 @@ public interface OutgoingRpcMethod<Params, Result> {
             return this;
         }
 
-        private T build(String string, String string2) {
-            MethodInfo methodInfo = new MethodInfo(ResourceLocation.fromNamespaceAndPath(string, string2), this.description, true, true);
-            if (this.paramInfo != null) {
-                methodInfo = methodInfo.withParam(this.paramInfo);
-            }
-
-            if (this.resultInfo != null) {
-                methodInfo = methodInfo.withResult(this.resultInfo);
-            }
-
-            return this.method.apply(methodInfo);
+        private T build() {
+            MethodInfo methodInfo = new MethodInfo(this.description, this.paramInfo, this.resultInfo);
+            return this.method.create(methodInfo, DEFAULT_ATTRIBUTES);
         }
 
-        public T register(String string, String string2) {
-            ResourceLocation resourceLocation = ResourceLocation.fromNamespaceAndPath(string, string2);
-            return Registry.register(BuiltInRegistries.OUTGOING_RPC_METHOD, resourceLocation, this.build(string, string2));
+        public Holder.Reference<T> register(String string) {
+            return this.register(ResourceLocation.withDefaultNamespace("notification/" + string));
+        }
+
+        private Holder.Reference<T> register(ResourceLocation resourceLocation) {
+            return Registry.registerForHolder(BuiltInRegistries.OUTGOING_RPC_METHOD, resourceLocation, this.build());
         }
     }
 
-    record ParameterlessMethod<Result>(MethodInfo methodInfo, Codec<Result> resultCodec) implements OutgoingRpcMethod<Void, Result> {
+    record ParameterlessMethod<Result>(MethodInfo info, OutgoingRpcMethod.Attributes attributes, Codec<Result> resultCodec)
+        implements OutgoingRpcMethod<Void, Result> {
         @Override
         public Result decodeResult(JsonElement jsonElement) {
             return this.resultCodec.parse(JsonOps.INSTANCE, jsonElement).getOrThrow();
         }
     }
 
-    record ParmeterlessNotification(MethodInfo methodInfo) implements OutgoingRpcMethod<Void, Void> {
+    record ParmeterlessNotification(MethodInfo info, OutgoingRpcMethod.Attributes attributes) implements OutgoingRpcMethod<Void, Void> {
     }
 }
 

@@ -1006,12 +1006,14 @@ public class ServerPlayer extends Player {
             Optional<ServerPlayer.RespawnPosAngle> optional = findRespawnAndUseSpawnBlock(serverLevel, respawnConfig, bl);
             if (optional.isPresent()) {
                 ServerPlayer.RespawnPosAngle respawnPosAngle = optional.get();
-                return new TeleportTransition(serverLevel, respawnPosAngle.position(), Vec3.ZERO, respawnPosAngle.yaw(), 0.0F, postTeleportTransition);
+                return new TeleportTransition(
+                    serverLevel, respawnPosAngle.position(), Vec3.ZERO, respawnPosAngle.yaw(), respawnPosAngle.pitch(), postTeleportTransition
+                );
             } else {
-                return TeleportTransition.missingRespawnBlock(this.server.overworld(), this, postTeleportTransition);
+                return TeleportTransition.missingRespawnBlock(this, postTeleportTransition);
             }
         } else {
-            return new TeleportTransition(this.server.overworld(), this, postTeleportTransition);
+            return TeleportTransition.createDefault(this, postTeleportTransition);
         }
     }
 
@@ -1036,8 +1038,10 @@ public class ServerPlayer extends Player {
     private static Optional<ServerPlayer.RespawnPosAngle> findRespawnAndUseSpawnBlock(
         ServerLevel serverLevel, ServerPlayer.RespawnConfig respawnConfig, boolean bl
     ) {
-        BlockPos blockPos = respawnConfig.pos;
-        float f = respawnConfig.angle;
+        LevelData.RespawnData respawnData = respawnConfig.respawnData;
+        BlockPos blockPos = respawnData.pos();
+        float f = respawnData.yaw();
+        float g = respawnData.pitch();
         boolean bl2 = respawnConfig.forced;
         BlockState blockState = serverLevel.getBlockState(blockPos);
         Block block = blockState.getBlock();
@@ -1047,11 +1051,11 @@ public class ServerPlayer extends Player {
                 serverLevel.setBlock(blockPos, blockState.setValue(RespawnAnchorBlock.CHARGE, blockState.getValue(RespawnAnchorBlock.CHARGE) - 1), 3);
             }
 
-            return optional.map(vec3 -> ServerPlayer.RespawnPosAngle.of(vec3, blockPos));
+            return optional.map(vec3 -> ServerPlayer.RespawnPosAngle.of(vec3, blockPos, 0.0F));
         } else {
             if (block instanceof BedBlock && BedBlock.canSetSpawn(serverLevel)) {
                 return BedBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, blockPos, blockState.getValue(BedBlock.FACING), f)
-                    .map(vec3 -> ServerPlayer.RespawnPosAngle.of(vec3, blockPos));
+                    .map(vec3 -> ServerPlayer.RespawnPosAngle.of(vec3, blockPos, 0.0F));
             }
 
             if (!bl2) {
@@ -1062,7 +1066,7 @@ public class ServerPlayer extends Player {
             BlockState blockState2 = serverLevel.getBlockState(blockPos.above());
             boolean bl4 = blockState2.getBlock().isPossibleToRespawnInThis(blockState2);
             return bl3 && bl4
-                ? Optional.of(new ServerPlayer.RespawnPosAngle(new Vec3(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5), f))
+                ? Optional.of(new ServerPlayer.RespawnPosAngle(new Vec3(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5), f, g))
                 : Optional.empty();
         }
     }
@@ -1189,7 +1193,9 @@ public class ServerPlayer extends Player {
             return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
         }
 
-        this.setRespawnPosition(new ServerPlayer.RespawnConfig(this.level().dimension(), blockPos, this.getYRot(), false), true);
+        this.setRespawnPosition(
+            new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(this.level().dimension(), blockPos, this.getYRot(), this.getXRot()), false), true
+        );
         if (this.level().isBrightOutside()) {
             return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
         }
@@ -1737,7 +1743,7 @@ public class ServerPlayer extends Player {
             this.getRotationVector(),
             this.level(),
             this.getPermissionLevel(),
-            this.getName().getString(),
+            this.getPlainTextName(),
             this.getDisplayName(),
             this.server,
             this
@@ -2235,29 +2241,27 @@ public class ServerPlayer extends Player {
         return !this.server.debugSubscribers().hasRequiredPermissions(this) ? Set.of() : this.requestedDebugSubscriptions;
     }
 
-    public record RespawnConfig(ResourceKey<Level> dimension, BlockPos pos, float angle, boolean forced) {
+    public record RespawnConfig(LevelData.RespawnData respawnData, boolean forced) {
         public static final Codec<ServerPlayer.RespawnConfig> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    Level.RESOURCE_KEY_CODEC.optionalFieldOf("dimension", Level.OVERWORLD).forGetter(ServerPlayer.RespawnConfig::dimension),
-                    BlockPos.CODEC.fieldOf("pos").forGetter(ServerPlayer.RespawnConfig::pos),
-                    Codec.FLOAT.optionalFieldOf("angle", 0.0F).forGetter(ServerPlayer.RespawnConfig::angle),
+                    LevelData.RespawnData.MAP_CODEC.forGetter(ServerPlayer.RespawnConfig::respawnData),
                     Codec.BOOL.optionalFieldOf("forced", false).forGetter(ServerPlayer.RespawnConfig::forced)
                 )
                 .apply(instance, ServerPlayer.RespawnConfig::new)
         );
 
         static ResourceKey<Level> getDimensionOrDefault(@Nullable ServerPlayer.RespawnConfig respawnConfig) {
-            return respawnConfig != null ? respawnConfig.dimension() : Level.OVERWORLD;
+            return respawnConfig != null ? respawnConfig.respawnData().dimension() : Level.OVERWORLD;
         }
 
         public boolean isSamePosition(@Nullable ServerPlayer.RespawnConfig respawnConfig) {
-            return respawnConfig != null && this.dimension == respawnConfig.dimension && this.pos.equals(respawnConfig.pos);
+            return respawnConfig != null && this.respawnData.globalPos().equals(respawnConfig.respawnData.globalPos());
         }
     }
 
-    record RespawnPosAngle(Vec3 position, float yaw) {
-        public static ServerPlayer.RespawnPosAngle of(Vec3 vec3, BlockPos blockPos) {
-            return new ServerPlayer.RespawnPosAngle(vec3, calculateLookAtYaw(vec3, blockPos));
+    record RespawnPosAngle(Vec3 position, float yaw, float pitch) {
+        public static ServerPlayer.RespawnPosAngle of(Vec3 vec3, BlockPos blockPos, float f) {
+            return new ServerPlayer.RespawnPosAngle(vec3, calculateLookAtYaw(vec3, blockPos), f);
         }
 
         private static float calculateLookAtYaw(Vec3 vec3, BlockPos blockPos) {

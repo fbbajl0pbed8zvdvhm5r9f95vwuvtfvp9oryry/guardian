@@ -8,21 +8,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.entity.decoration.MannequinProfile;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Component BELOW_NAME_TAG = Component.translatable("entity.minecraft.mannequin.label");
-    public static final PlayerSkin DEFAULT_SKIN = mannequinProfileToPlayerSkin(Mannequin.DEFAULT_PROFILE);
+    public static final PlayerSkin DEFAULT_SKIN = DefaultPlayerSkin.get(Mannequin.DEFAULT_PROFILE.partialProfile());
     private final ClientAvatarState avatarState = new ClientAvatarState();
     @Nullable
     private CompletableFuture<Optional<PlayerSkin>> skinLookup;
@@ -69,28 +67,7 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
             completableFuture.cancel(false);
         }
 
-        this.getProfile()
-            .ifRight(
-                resolvableProfile -> this.skinLookup = this.skinRenderCache
-                    .lookup(resolvableProfile)
-                    .thenApply(optional -> optional.map(PlayerSkinRenderCache.RenderInfo::playerSkin))
-            )
-            .ifLeft(mannequinProfile -> this.setSkin(mannequinProfileToPlayerSkin(mannequinProfile)));
-    }
-
-    private static PlayerSkin mannequinProfileToPlayerSkin(MannequinProfile mannequinProfile) {
-        return new PlayerSkin(
-            mapTexture(mannequinProfile.texture()),
-            null,
-            mannequinProfile.capeTexture().map(ClientMannequin::mapTexture).orElse(null),
-            mannequinProfile.elytraTexture().map(ClientMannequin::mapTexture).orElse(null),
-            mannequinProfile.model(),
-            false
-        );
-    }
-
-    private static ResourceLocation mapTexture(ResourceLocation resourceLocation) {
-        return resourceLocation.withPath(string -> "textures/" + string + ".png");
+        this.skinLookup = this.skinRenderCache.lookup(this.getProfile()).thenApply(optional -> optional.map(PlayerSkinRenderCache.RenderInfo::playerSkin));
     }
 
     @Override
@@ -110,7 +87,7 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
     @Nullable
     @Override
     public Component belowNameDisplay() {
-        return BELOW_NAME_TAG;
+        return this.getDescription();
     }
 
     @Nullable

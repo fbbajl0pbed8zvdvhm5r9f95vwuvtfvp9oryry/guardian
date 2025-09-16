@@ -2,23 +2,13 @@ package net.minecraft.commands.arguments.coordinates;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Objects;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-public class LocalCoordinates implements Coordinates {
+public record LocalCoordinates(double left, double up, double forwards) implements Coordinates {
     public static final char PREFIX_LOCAL_COORDINATE = '^';
-    private final double left;
-    private final double up;
-    private final double forwards;
-
-    public LocalCoordinates(double d, double e, double f) {
-        this.left = d;
-        this.up = e;
-        this.forwards = f;
-    }
 
     @Override
     public Vec3 getPosition(CommandSourceStack commandSourceStack) {
@@ -89,22 +79,6 @@ public class LocalCoordinates implements Coordinates {
             stringReader.skip();
             return stringReader.canRead() && stringReader.peek() != ' ' ? stringReader.readDouble() : 0.0;
         }
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else {
-            return !(object instanceof LocalCoordinates localCoordinates)
-                ? false
-                : this.left == localCoordinates.left && this.up == localCoordinates.up && this.forwards == localCoordinates.forwards;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.left, this.up, this.forwards);
     }
 }
 

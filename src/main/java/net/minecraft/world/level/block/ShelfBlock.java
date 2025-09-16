@@ -258,7 +258,7 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
 
     @Override
     public boolean isConnectable(BlockState blockState) {
-        return blockState.is(BlockTags.WOODEN_SHELVES) && blockState.getValue(POWERED);
+        return blockState.is(BlockTags.WOODEN_SHELVES) && blockState.hasProperty(POWERED) && blockState.getValue(POWERED);
     }
 
     @Override

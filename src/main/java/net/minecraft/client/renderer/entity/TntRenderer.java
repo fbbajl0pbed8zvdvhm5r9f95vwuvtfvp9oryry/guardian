@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.TntRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.PrimedTnt;
 
@@ -16,7 +17,7 @@ public class TntRenderer extends EntityRenderer<PrimedTnt, TntRenderState> {
         this.shadowRadius = 0.5F;
     }
 
-    public void submit(TntRenderState tntRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(TntRenderState tntRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.5F, 0.0F);
         float f = tntRenderState.fuseRemainingInTicks;
@@ -39,7 +40,7 @@ public class TntRenderer extends EntityRenderer<PrimedTnt, TntRenderState> {
         }
 
         poseStack.popPose();
-        super.submit(tntRenderState, poseStack, submitNodeCollector);
+        super.submit(tntRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public TntRenderState createRenderState() {

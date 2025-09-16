@@ -19,7 +19,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
@@ -203,8 +203,8 @@ public class PlayerTabOverlay {
                 GameProfile gameProfile = playerInfo2.getProfile();
                 if (bl) {
                     Player player = this.minecraft.level.getPlayerByUUID(gameProfile.id());
-                    boolean bl2 = player != null && LivingEntityRenderer.isEntityUpsideDown(player);
-                    PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkin().texture(), db, eb, 8, playerInfo2.showHat(), bl2, -1);
+                    boolean bl2 = player != null && AvatarRenderer.isPlayerUpsideDown(player);
+                    PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkin().body().texturePath(), db, eb, 8, playerInfo2.showHat(), bl2, -1);
                     db += 9;
                 }
 

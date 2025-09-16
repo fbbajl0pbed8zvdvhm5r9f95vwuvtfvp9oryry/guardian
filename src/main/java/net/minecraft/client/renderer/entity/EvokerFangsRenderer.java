@@ -8,6 +8,7 @@ import net.minecraft.client.model.EvokerFangsModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EvokerFangsRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.projectile.EvokerFangs;
@@ -22,7 +23,9 @@ public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs, EvokerFangs
         this.model = new EvokerFangsModel(context.bakeLayer(ModelLayers.EVOKER_FANGS));
     }
 
-    public void submit(EvokerFangsRenderState evokerFangsRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        EvokerFangsRenderState evokerFangsRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         float f = evokerFangsRenderState.biteProgress;
         if (f != 0.0F) {
             poseStack.pushPose();
@@ -40,7 +43,7 @@ public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs, EvokerFangs
                 null
             );
             poseStack.popPose();
-            super.submit(evokerFangsRenderState, poseStack, submitNodeCollector);
+            super.submit(evokerFangsRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 

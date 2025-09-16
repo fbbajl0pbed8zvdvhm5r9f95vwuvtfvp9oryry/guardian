@@ -27,12 +27,14 @@ import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.SpinAttackEffectLayer;
 import net.minecraft.client.renderer.entity.layers.WingsLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -131,7 +133,7 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
     }
 
     public ResourceLocation getTextureLocation(AvatarRenderState avatarRenderState) {
-        return avatarRenderState.skin.texture();
+        return avatarRenderState.skin.body().texturePath();
     }
 
     protected void scale(AvatarRenderState avatarRenderState, PoseStack poseStack) {
@@ -139,7 +141,9 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         poseStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 
-    protected void submitNameTag(AvatarRenderState avatarRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    protected void submitNameTag(
+        AvatarRenderState avatarRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         if (avatarRenderState.scoreText != null) {
             submitNodeCollector.submitNameTag(
@@ -148,7 +152,8 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
                 avatarRenderState.scoreText,
                 !avatarRenderState.isDiscrete,
                 avatarRenderState.lightCoords,
-                avatarRenderState.distanceToCameraSq
+                avatarRenderState.distanceToCameraSq,
+                cameraRenderState
             );
             poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
         }
@@ -160,7 +165,8 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
                 avatarRenderState.nameTag,
                 !avatarRenderState.isDiscrete,
                 avatarRenderState.lightCoords,
-                avatarRenderState.distanceToCameraSq
+                avatarRenderState.distanceToCameraSq,
+                cameraRenderState
             );
         }
 
@@ -206,6 +212,11 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
                 this.itemModelResolver.updateForLiving(avatarRenderState.heldOnHead, itemStack, ItemDisplayContext.HEAD, avatar);
             }
         }
+    }
+
+    protected boolean shouldShowName(AvatarlikeEntity avatar, double d) {
+        return super.shouldShowName(avatar, d)
+            && (avatar.shouldShowName() || avatar.hasCustomName() && avatar == this.entityRenderDispatcher.crosshairPickEntity);
     }
 
     private void extractFlightData(AvatarlikeEntity avatar, AvatarRenderState avatarRenderState, float f) {
@@ -288,6 +299,18 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         } else {
             super.setupRotations(avatarRenderState, poseStack, f, g);
         }
+    }
+
+    public boolean isEntityUpsideDown(AvatarlikeEntity avatar) {
+        if (avatar.isModelPartShown(PlayerModelPart.CAPE)) {
+            return avatar instanceof Player player ? isPlayerUpsideDown(player) : super.isEntityUpsideDown(avatar);
+        } else {
+            return false;
+        }
+    }
+
+    public static boolean isPlayerUpsideDown(Player player) {
+        return isUpsideDownName(player.getGameProfile().name());
     }
 }
 

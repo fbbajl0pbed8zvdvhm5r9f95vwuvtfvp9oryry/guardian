@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 
 public record TeleportTransition(
@@ -36,20 +37,6 @@ public record TeleportTransition(
         this(serverLevel, vec3, vec32, f, g, false, false, set, postTeleportTransition);
     }
 
-    public TeleportTransition(ServerLevel serverLevel, Entity entity, TeleportTransition.PostTeleportTransition postTeleportTransition) {
-        this(
-            serverLevel,
-            findAdjustedSharedSpawnPos(serverLevel, entity),
-            Vec3.ZERO,
-            serverLevel.getSharedSpawnAngle(),
-            0.0F,
-            false,
-            false,
-            Set.of(),
-            postTeleportTransition
-        );
-    }
-
     private static void playPortalSound(Entity entity) {
         if (entity instanceof ServerPlayer serverPlayer) {
             serverPlayer.connection.send(new ClientboundLevelEventPacket(1032, BlockPos.ZERO, 0, false));
@@ -60,15 +47,31 @@ public record TeleportTransition(
         entity.placePortalTicket(BlockPos.containing(entity.position()));
     }
 
-    public static TeleportTransition missingRespawnBlock(
-        ServerLevel serverLevel, Entity entity, TeleportTransition.PostTeleportTransition postTeleportTransition
-    ) {
+    public static TeleportTransition createDefault(ServerPlayer serverPlayer, TeleportTransition.PostTeleportTransition postTeleportTransition) {
+        ServerLevel serverLevel = serverPlayer.level().getServer().findRespawnDimension();
+        LevelData.RespawnData respawnData = serverLevel.getRespawnData();
         return new TeleportTransition(
             serverLevel,
-            findAdjustedSharedSpawnPos(serverLevel, entity),
+            findAdjustedSharedSpawnPos(serverLevel, serverPlayer),
             Vec3.ZERO,
-            serverLevel.getSharedSpawnAngle(),
-            0.0F,
+            respawnData.yaw(),
+            respawnData.pitch(),
+            false,
+            false,
+            Set.of(),
+            postTeleportTransition
+        );
+    }
+
+    public static TeleportTransition missingRespawnBlock(ServerPlayer serverPlayer, TeleportTransition.PostTeleportTransition postTeleportTransition) {
+        ServerLevel serverLevel = serverPlayer.level().getServer().findRespawnDimension();
+        LevelData.RespawnData respawnData = serverLevel.getRespawnData();
+        return new TeleportTransition(
+            serverLevel,
+            findAdjustedSharedSpawnPos(serverLevel, serverPlayer),
+            Vec3.ZERO,
+            respawnData.yaw(),
+            respawnData.pitch(),
             true,
             false,
             Set.of(),
@@ -77,7 +80,7 @@ public record TeleportTransition(
     }
 
     private static Vec3 findAdjustedSharedSpawnPos(ServerLevel serverLevel, Entity entity) {
-        return entity.adjustSpawnLocation(serverLevel, serverLevel.getSharedSpawnPos()).getBottomCenter();
+        return entity.adjustSpawnLocation(serverLevel, serverLevel.getRespawnData().pos()).getBottomCenter();
     }
 
     public TeleportTransition withRotation(float f, float g) {

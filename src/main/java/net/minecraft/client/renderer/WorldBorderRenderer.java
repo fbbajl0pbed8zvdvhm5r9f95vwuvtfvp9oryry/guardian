@@ -20,6 +20,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.state.WorldBorderRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
@@ -45,12 +46,12 @@ public class WorldBorderRenderer {
         .createBuffer(() -> "World border vertex buffer", 40, 16 * DefaultVertexFormat.POSITION_TEX.getVertexSize());
     private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 
-    private void rebuildWorldBorderBuffer(WorldBorder worldBorder, double d, double e, double f, float g, float h, float i) {
+    private void rebuildWorldBorderBuffer(WorldBorderRenderState worldBorderRenderState, double d, double e, double f, float g, float h, float i) {
         try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION_TEX.getVertexSize() * 4 * 4)) {
-            double j = worldBorder.getMinX();
-            double k = worldBorder.getMaxX();
-            double l = worldBorder.getMinZ();
-            double m = worldBorder.getMaxZ();
+            double j = worldBorderRenderState.minX;
+            double k = worldBorderRenderState.maxX;
+            double l = worldBorderRenderState.minZ;
+            double m = worldBorderRenderState.maxZ;
             double n = Math.max(Mth.floor(e - d), l);
             double o = Math.min(Mth.ceil(e + d), m);
             float p = (Mth.floor(n) & 1) * 0.5F;
@@ -91,31 +92,43 @@ public class WorldBorderRenderer {
         }
     }
 
-    public void render(WorldBorder worldBorder, Vec3 vec3, double d, double e) {
-        double f = worldBorder.getMinX();
-        double g = worldBorder.getMaxX();
-        double h = worldBorder.getMinZ();
-        double i = worldBorder.getMaxZ();
-        if ((!(vec3.x < g - d) || !(vec3.x > f + d) || !(vec3.z < i - d) || !(vec3.z > h + d))
-            && !(vec3.x < f - d)
-            && !(vec3.x > g + d)
-            && !(vec3.z < h - d)
-            && !(vec3.z > i + d)) {
-            double j = 1.0 - worldBorder.getDistanceToBorder(vec3.x, vec3.z) / d;
-            j = Math.pow(j, 4.0);
-            j = Mth.clamp(j, 0.0, 1.0);
-            double k = vec3.x;
-            double l = vec3.z;
-            float m = (float)e;
-            int n = worldBorder.getStatus().getColor();
-            float o = ARGB.red(n) / 255.0F;
-            float p = ARGB.green(n) / 255.0F;
-            float q = ARGB.blue(n) / 255.0F;
-            float r = (float)(Util.getMillis() % 3000L) / 3000.0F;
-            float s = (float)(-Mth.frac(vec3.y * 0.5));
-            float t = s + m;
-            if (this.shouldRebuildWorldBorderBuffer(worldBorder)) {
-                this.rebuildWorldBorderBuffer(worldBorder, d, l, k, m, t, s);
+    public void extract(WorldBorder worldBorder, Vec3 vec3, double d, WorldBorderRenderState worldBorderRenderState) {
+        worldBorderRenderState.minX = worldBorder.getMinX();
+        worldBorderRenderState.maxX = worldBorder.getMaxX();
+        worldBorderRenderState.minZ = worldBorder.getMinZ();
+        worldBorderRenderState.maxZ = worldBorder.getMaxZ();
+        if ((
+                !(vec3.x < worldBorderRenderState.maxX - d)
+                    || !(vec3.x > worldBorderRenderState.minX + d)
+                    || !(vec3.z < worldBorderRenderState.maxZ - d)
+                    || !(vec3.z > worldBorderRenderState.minZ + d)
+            )
+            && !(vec3.x < worldBorderRenderState.minX - d)
+            && !(vec3.x > worldBorderRenderState.maxX + d)
+            && !(vec3.z < worldBorderRenderState.minZ - d)
+            && !(vec3.z > worldBorderRenderState.maxZ + d)) {
+            worldBorderRenderState.alpha = 1.0 - worldBorder.getDistanceToBorder(vec3.x, vec3.z) / d;
+            worldBorderRenderState.alpha = Math.pow(worldBorderRenderState.alpha, 4.0);
+            worldBorderRenderState.alpha = Mth.clamp(worldBorderRenderState.alpha, 0.0, 1.0);
+            worldBorderRenderState.tint = worldBorder.getStatus().getColor();
+        } else {
+            worldBorderRenderState.alpha = 0.0;
+        }
+    }
+
+    public void render(WorldBorderRenderState worldBorderRenderState, Vec3 vec3, double d, double e) {
+        if (!(worldBorderRenderState.alpha <= 0.0)) {
+            double f = vec3.x;
+            double g = vec3.z;
+            float h = (float)e;
+            float i = ARGB.red(worldBorderRenderState.tint) / 255.0F;
+            float j = ARGB.green(worldBorderRenderState.tint) / 255.0F;
+            float k = ARGB.blue(worldBorderRenderState.tint) / 255.0F;
+            float l = (float)(Util.getMillis() % 3000L) / 3000.0F;
+            float m = (float)(-Mth.frac(vec3.y * 0.5));
+            float n = m + h;
+            if (this.shouldRebuildWorldBorderBuffer(worldBorderRenderState)) {
+                this.rebuildWorldBorderBuffer(worldBorderRenderState, d, g, f, h, n, m);
             }
 
             TextureManager textureManager = Minecraft.getInstance().getTextureManager();
@@ -138,9 +151,9 @@ public class WorldBorderRenderer {
             GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
                 .writeTransform(
                     RenderSystem.getModelViewMatrix(),
-                    new Vector4f(o, p, q, (float)j),
-                    new Vector3f((float)(this.lastMinX - k), (float)(-vec3.y), (float)(this.lastMinZ - l)),
-                    new Matrix4f().translation(r, r, 0.0F),
+                    new Vector4f(i, j, k, (float)worldBorderRenderState.alpha),
+                    new Vector3f((float)(this.lastMinX - f), (float)(-vec3.y), (float)(this.lastMinZ - g)),
+                    new Matrix4f().translation(l, l, 0.0F),
                     0.0F
                 );
 
@@ -155,10 +168,10 @@ public class WorldBorderRenderer {
                 renderPass.setVertexBuffer(0, this.worldBorderBuffer);
                 ArrayList<RenderPass.Draw<WorldBorderRenderer>> arrayList = new ArrayList<>();
 
-                for (WorldBorder.DistancePerDirection distancePerDirection : worldBorder.closestBorder(k, l)) {
+                for (WorldBorderRenderState.DistancePerDirection distancePerDirection : worldBorderRenderState.closestBorder(f, g)) {
                     if (distancePerDirection.distance() < d) {
-                        int u = distancePerDirection.direction().get2DDataValue();
-                        arrayList.add(new RenderPass.Draw<>(0, this.worldBorderBuffer, gpuBuffer, this.indices.type(), 6 * u, 6));
+                        int o = distancePerDirection.direction().get2DDataValue();
+                        arrayList.add(new RenderPass.Draw<>(0, this.worldBorderBuffer, gpuBuffer, this.indices.type(), 6 * o, 6));
                     }
                 }
 
@@ -171,12 +184,12 @@ public class WorldBorderRenderer {
         this.needsRebuild = true;
     }
 
-    private boolean shouldRebuildWorldBorderBuffer(WorldBorder worldBorder) {
+    private boolean shouldRebuildWorldBorderBuffer(WorldBorderRenderState worldBorderRenderState) {
         return this.needsRebuild
-            || worldBorder.getMinX() != this.lastBorderMinX
-            || worldBorder.getMinZ() != this.lastBorderMinZ
-            || worldBorder.getMaxX() != this.lastBorderMaxX
-            || worldBorder.getMaxZ() != this.lastBorderMaxZ;
+            || worldBorderRenderState.minX != this.lastBorderMinX
+            || worldBorderRenderState.minZ != this.lastBorderMinZ
+            || worldBorderRenderState.maxX != this.lastBorderMaxX
+            || worldBorderRenderState.maxZ != this.lastBorderMaxZ;
     }
 }
 

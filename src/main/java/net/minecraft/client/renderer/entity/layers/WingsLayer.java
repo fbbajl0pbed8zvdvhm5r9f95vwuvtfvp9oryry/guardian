@@ -12,10 +12,10 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
 
@@ -62,12 +62,12 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
     private static ResourceLocation getPlayerElytraTexture(HumanoidRenderState humanoidRenderState) {
         if (humanoidRenderState instanceof AvatarRenderState avatarRenderState) {
             PlayerSkin playerSkin = avatarRenderState.skin;
-            if (playerSkin.elytraTexture() != null) {
-                return playerSkin.elytraTexture();
+            if (playerSkin.elytra() != null) {
+                return playerSkin.elytra().texturePath();
             }
 
-            if (playerSkin.capeTexture() != null && avatarRenderState.showCape) {
-                return playerSkin.capeTexture();
+            if (playerSkin.cape() != null && avatarRenderState.showCape) {
+                return playerSkin.cape().texturePath();
             }
         }
 

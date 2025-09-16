@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
 @Environment(EnvType.CLIENT)
@@ -19,6 +21,11 @@ public abstract class MobRenderer<T extends Mob, S extends LivingEntityRenderSta
     @Override
     protected float getShadowRadius(S livingEntityRenderState) {
         return super.getShadowRadius(livingEntityRenderState) * livingEntityRenderState.ageScale;
+    }
+
+    protected static boolean checkMagicName(Entity entity, String string) {
+        Component component = entity.getCustomName();
+        return component != null && string.equals(component.getString());
     }
 }
 

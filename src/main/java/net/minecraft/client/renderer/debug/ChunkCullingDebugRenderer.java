@@ -29,7 +29,9 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess) {
+    public void render(
+        PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
         LevelRenderer levelRenderer = this.minecraft.levelRenderer;
         boolean bl = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_PATHS);
         boolean bl2 = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
@@ -122,12 +124,12 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
             }
         }
 
-        Frustum frustum = levelRenderer.getCapturedFrustum();
-        if (frustum != null) {
+        Frustum frustum2 = levelRenderer.getCapturedFrustum();
+        if (frustum2 != null) {
             poseStack.pushPose();
-            poseStack.translate((float)(frustum.getCamX() - d), (float)(frustum.getCamY() - e), (float)(frustum.getCamZ() - f));
+            poseStack.translate((float)(frustum2.getCamX() - d), (float)(frustum2.getCamY() - e), (float)(frustum2.getCamZ() - f));
             Matrix4f matrix4f2 = poseStack.last().pose();
-            Vector4f[] vector4fs = frustum.getFrustumPoints();
+            Vector4f[] vector4fs = frustum2.getFrustumPoints();
             VertexConsumer vertexConsumer4 = multiBufferSource.getBuffer(RenderType.debugQuads());
             this.addFrustumQuad(vertexConsumer4, matrix4f2, vector4fs, 0, 1, 2, 3, 0, 1, 1);
             this.addFrustumQuad(vertexConsumer4, matrix4f2, vector4fs, 4, 5, 6, 7, 1, 0, 0);

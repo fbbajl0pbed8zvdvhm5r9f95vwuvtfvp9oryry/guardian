@@ -32,6 +32,7 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
@@ -722,6 +723,11 @@ public final class ItemStack implements DataComponentHolder {
     @Nullable
     public <T> T set(DataComponentType<T> dataComponentType, @Nullable T object) {
         return this.components.set(dataComponentType, object);
+    }
+
+    @Nullable
+    public <T> T set(TypedDataComponent<T> typedDataComponent) {
+        return this.components.set(typedDataComponent);
     }
 
     public <T> void copyFrom(DataComponentType<T> dataComponentType, DataComponentGetter dataComponentGetter) {

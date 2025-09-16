@@ -17,6 +17,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HitboxRenderState;
 import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
 import net.minecraft.client.renderer.entity.state.ServerHitboxesRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -106,14 +107,14 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return entityRenderState.passengerOffset != null ? entityRenderState.passengerOffset : Vec3.ZERO;
     }
 
-    public void submit(S entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(S entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (entityRenderState.leashStates != null) {
             for (EntityRenderState.LeashState leashState : entityRenderState.leashStates) {
                 submitNodeCollector.submitLeash(poseStack, leashState);
             }
         }
 
-        this.submitNameTag(entityRenderState, poseStack, submitNodeCollector);
+        this.submitNameTag(entityRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     protected boolean shouldShowName(T entity, double d) {
@@ -124,7 +125,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return this.font;
     }
 
-    protected void submitNameTag(S entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    protected void submitNameTag(S entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (entityRenderState.nameTag != null) {
             submitNodeCollector.submitNameTag(
                 poseStack,
@@ -132,7 +133,8 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
                 entityRenderState.nameTag,
                 !entityRenderState.isDiscrete,
                 entityRenderState.lightCoords,
-                entityRenderState.distanceToCameraSq
+                entityRenderState.distanceToCameraSq,
+                cameraRenderState
             );
         }
     }

@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ShulkerBulletRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -30,7 +31,9 @@ public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBullet, Shulker
         return 15;
     }
 
-    public void submit(ShulkerBulletRenderState shulkerBulletRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        ShulkerBulletRenderState shulkerBulletRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         float f = shulkerBulletRenderState.ageInTicks;
         poseStack.translate(0.0F, 0.15F, 0.0F);
@@ -63,7 +66,7 @@ public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBullet, Shulker
                 null
             );
         poseStack.popPose();
-        super.submit(shulkerBulletRenderState, poseStack, submitNodeCollector);
+        super.submit(shulkerBulletRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public ShulkerBulletRenderState createRenderState() {

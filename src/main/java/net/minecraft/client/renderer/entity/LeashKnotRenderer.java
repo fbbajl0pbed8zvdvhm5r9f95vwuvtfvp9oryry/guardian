@@ -7,6 +7,7 @@ import net.minecraft.client.model.LeashKnotModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
@@ -22,7 +23,7 @@ public class LeashKnotRenderer extends EntityRenderer<LeashFenceKnotEntity, Enti
     }
 
     @Override
-    public void submit(EntityRenderState entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(EntityRenderState entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         submitNodeCollector.submitModel(
@@ -36,7 +37,7 @@ public class LeashKnotRenderer extends EntityRenderer<LeashFenceKnotEntity, Enti
             null
         );
         poseStack.popPose();
-        super.submit(entityRenderState, poseStack, submitNodeCollector);
+        super.submit(entityRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     @Override

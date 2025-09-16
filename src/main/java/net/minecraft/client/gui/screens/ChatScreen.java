@@ -179,12 +179,7 @@ public class ChatScreen extends Screen {
             }
         }
 
-        return this.input.mouseClicked(mouseButtonEvent, bl) ? true : super.mouseClicked(mouseButtonEvent, bl);
-    }
-
-    @Override
-    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
-        return this.input.mouseDragged(mouseButtonEvent, d, e) ? true : super.mouseDragged(mouseButtonEvent, d, e);
+        return super.mouseClicked(mouseButtonEvent, bl);
     }
 
     @Override

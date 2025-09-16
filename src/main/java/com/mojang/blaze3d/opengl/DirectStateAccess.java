@@ -1,11 +1,11 @@
 package com.mojang.blaze3d.opengl;
 
+import com.mojang.blaze3d.GraphicsWorkarounds;
 import java.nio.ByteBuffer;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.ARBDirectStateAccess;
 import org.lwjgl.opengl.GL30;
@@ -14,9 +14,8 @@ import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
 public abstract class DirectStateAccess {
-    public static DirectStateAccess create(GLCapabilities gLCapabilities, Set<String> set) {
-        boolean bl = Util.getPlatform() == Util.OS.WINDOWS && Util.isAarch64();
-        if (gLCapabilities.GL_ARB_direct_state_access && GlDevice.USE_GL_ARB_direct_state_access && !bl) {
+    public static DirectStateAccess create(GLCapabilities gLCapabilities, Set<String> set, GraphicsWorkarounds graphicsWorkarounds) {
+        if (gLCapabilities.GL_ARB_direct_state_access && GlDevice.USE_GL_ARB_direct_state_access && !graphicsWorkarounds.isGlOnDx12()) {
             set.add("GL_ARB_direct_state_access");
             return new DirectStateAccess.Core();
         } else {

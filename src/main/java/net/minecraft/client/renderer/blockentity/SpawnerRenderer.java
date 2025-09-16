@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.blockentity.state.SpawnerRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
@@ -42,10 +43,16 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity, 
         }
     }
 
-    public void submit(SpawnerRenderState spawnerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(SpawnerRenderState spawnerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (spawnerRenderState.displayEntity != null) {
             submitEntityInSpawner(
-                poseStack, submitNodeCollector, spawnerRenderState.displayEntity, this.entityRenderer, spawnerRenderState.spin, spawnerRenderState.scale
+                poseStack,
+                submitNodeCollector,
+                spawnerRenderState.displayEntity,
+                this.entityRenderer,
+                spawnerRenderState.spin,
+                spawnerRenderState.scale,
+                cameraRenderState
             );
         }
     }
@@ -56,7 +63,8 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity, 
         EntityRenderState entityRenderState,
         EntityRenderDispatcher entityRenderDispatcher,
         float f,
-        float g
+        float g,
+        CameraRenderState cameraRenderState
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.4F, 0.5F);
@@ -64,7 +72,7 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity, 
         poseStack.translate(0.0F, -0.2F, 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(-30.0F));
         poseStack.scale(g, g, g);
-        entityRenderDispatcher.submit(entityRenderState, 0.0, 0.0, 0.0, poseStack, submitNodeCollector);
+        entityRenderDispatcher.submit(entityRenderState, cameraRenderState, 0.0, 0.0, 0.0, poseStack, submitNodeCollector);
         poseStack.popPose();
     }
 }

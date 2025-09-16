@@ -27,7 +27,14 @@ public class Deadmau5EarsLayer extends RenderLayer<AvatarRenderState, PlayerMode
         if (avatarRenderState.showDeadMouseEars && !avatarRenderState.isInvisible) {
             int j = LivingEntityRenderer.getOverlayCoords(avatarRenderState, 0.0F);
             submitNodeCollector.submitModel(
-                this.model, avatarRenderState, poseStack, RenderType.entitySolid(avatarRenderState.skin.texture()), i, j, avatarRenderState.outlineColor, null
+                this.model,
+                avatarRenderState,
+                poseStack,
+                RenderType.entitySolid(avatarRenderState.skin.body().texturePath()),
+                i,
+                j,
+                avatarRenderState.outlineColor,
+                null
             );
         }
     }

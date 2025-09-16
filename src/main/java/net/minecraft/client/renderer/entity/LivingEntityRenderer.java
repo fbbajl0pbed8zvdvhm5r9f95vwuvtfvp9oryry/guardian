@@ -8,7 +8,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.player.LocalPlayer;
@@ -19,17 +18,17 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HitboxRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -73,7 +72,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
     }
 
-    public void submit(S livingEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(S livingEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         if (livingEntityRenderState.hasPose(Pose.SLEEPING)) {
             Direction direction = livingEntityRenderState.bedOrientation;
@@ -126,7 +125,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
 
         poseStack.popPose();
-        super.submit(livingEntityRenderState, poseStack, submitNodeCollector);
+        super.submit(livingEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     protected boolean shouldRenderLayers(S livingEntityRenderState) {
@@ -255,15 +254,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         return Minecraft.renderNames() && livingEntity != minecraft.getCameraEntity() && bl && !livingEntity.isVehicle();
     }
 
-    public static boolean isEntityUpsideDown(LivingEntity livingEntity) {
-        if (livingEntity instanceof Player || livingEntity.hasCustomName()) {
-            String string = ChatFormatting.stripFormatting(livingEntity.getName().getString());
-            if ("Dinnerbone".equals(string) || "Grumm".equals(string)) {
-                return !(livingEntity instanceof Player player && !player.isModelPartShown(PlayerModelPart.CAPE));
-            }
-        }
+    public boolean isEntityUpsideDown(T livingEntity) {
+        Component component = livingEntity.getCustomName();
+        return component != null && isUpsideDownName(component.getString());
+    }
 
-        return false;
+    protected static boolean isUpsideDownName(String string) {
+        return "Dinnerbone".equals(string) || "Grumm".equals(string);
     }
 
     protected float getShadowRadius(S livingEntityRenderState) {
@@ -276,8 +273,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.bodyRot = solveBodyRot(livingEntity, g, f);
         livingEntityRenderState.yRot = Mth.wrapDegrees(g - livingEntityRenderState.bodyRot);
         livingEntityRenderState.xRot = livingEntity.getXRot(f);
-        livingEntityRenderState.customName = livingEntity.getCustomName();
-        livingEntityRenderState.isUpsideDown = isEntityUpsideDown(livingEntity);
+        livingEntityRenderState.isUpsideDown = this.isEntityUpsideDown(livingEntity);
         if (livingEntityRenderState.isUpsideDown) {
             livingEntityRenderState.xRot *= -1.0F;
             livingEntityRenderState.yRot *= -1.0F;

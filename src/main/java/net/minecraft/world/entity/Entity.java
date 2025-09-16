@@ -1251,7 +1251,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     }
 
     public BlockPos adjustSpawnLocation(ServerLevel serverLevel, BlockPos blockPos) {
-        BlockPos blockPos2 = serverLevel.getSharedSpawnPos();
+        BlockPos blockPos2 = serverLevel.getRespawnData().pos();
         Vec3 vec3 = blockPos2.getCenter();
         int i = serverLevel.getChunkAt(blockPos2).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos2.getX(), blockPos2.getZ()) + 1;
         return BlockPos.containing(vec3.x, i, vec3.z);
@@ -2866,7 +2866,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
                 Locale.ROOT,
                 "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f, removed=%s]",
                 this.getClass().getSimpleName(),
-                this.getName().getString(),
+                this.getPlainTextName(),
                 this.id,
                 string,
                 this.getX(),
@@ -2878,7 +2878,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
                 Locale.ROOT,
                 "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f]",
                 this.getClass().getSimpleName(),
-                this.getName().getString(),
+                this.getPlainTextName(),
                 this.id,
                 string,
                 this.getX(),
@@ -2974,7 +2974,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
 
         entity3.restoreFrom(this);
         this.removeAfterChangingDimensions();
-        entity3.teleportSetPosition(PositionMoveRotation.of(teleportTransition), teleportTransition.relatives());
+        entity3.teleportSetPosition(PositionMoveRotation.of(this), PositionMoveRotation.of(teleportTransition), teleportTransition.relatives());
         serverLevel2.addDuringTeleport(entity3);
 
         for (Entity entity4 : list2) {
@@ -3031,8 +3031,11 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     }
 
     public void teleportSetPosition(PositionMoveRotation positionMoveRotation, Set<Relative> set) {
-        PositionMoveRotation positionMoveRotation2 = PositionMoveRotation.of(this);
-        PositionMoveRotation positionMoveRotation3 = PositionMoveRotation.calculateAbsolute(positionMoveRotation2, positionMoveRotation, set);
+        this.teleportSetPosition(PositionMoveRotation.of(this), positionMoveRotation, set);
+    }
+
+    public void teleportSetPosition(PositionMoveRotation positionMoveRotation, PositionMoveRotation positionMoveRotation2, Set<Relative> set) {
+        PositionMoveRotation positionMoveRotation3 = PositionMoveRotation.calculateAbsolute(positionMoveRotation, positionMoveRotation2, set);
         this.setPosRaw(positionMoveRotation3.position().x, positionMoveRotation3.position().y, positionMoveRotation3.position().z);
         this.setYRot(positionMoveRotation3.yRot());
         this.setYHeadRot(positionMoveRotation3.yRot());
@@ -3112,7 +3115,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
         crashReportCategory.setDetail("Entity Type", () -> EntityType.getKey(this.getType()) + " (" + this.getClass().getCanonicalName() + ")");
         crashReportCategory.setDetail("Entity ID", this.id);
-        crashReportCategory.setDetail("Entity Name", () -> this.getName().getString());
+        crashReportCategory.setDetail("Entity Name", () -> this.getPlainTextName());
         crashReportCategory.setDetail("Entity's Exact location", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.getX(), this.getY(), this.getZ()));
         crashReportCategory.setDetail(
             "Entity's Block location", CrashReportCategory.formatLocation(this.level(), Mth.floor(this.getX()), Mth.floor(this.getY()), Mth.floor(this.getZ()))
@@ -3502,7 +3505,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
             this.getRotationVector(),
             serverLevel,
             0,
-            this.getName().getString(),
+            this.getPlainTextName(),
             this.getDisplayName(),
             serverLevel.getServer(),
             this

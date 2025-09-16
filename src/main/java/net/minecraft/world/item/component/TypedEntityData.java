@@ -105,20 +105,18 @@ public final class TypedEntityData<IdType> implements TooltipProvider {
         if (object == this) {
             return true;
         } else {
-            return !(object instanceof TypedEntityData<?> typedEntityData)
-                ? false
-                : this.type == typedEntityData.type && this.getUnsafe().equals(typedEntityData.getUnsafe());
+            return !(object instanceof TypedEntityData<?> typedEntityData) ? false : this.type == typedEntityData.type && this.tag.equals(typedEntityData.tag);
         }
     }
 
     @Override
     public int hashCode() {
-        return 31 * this.type.hashCode() + super.hashCode();
+        return 31 * this.type.hashCode() + this.tag.hashCode();
     }
 
     @Override
     public String toString() {
-        return this.type + " " + super.toString();
+        return this.type + " " + this.tag;
     }
 
     public void loadInto(Entity entity) {

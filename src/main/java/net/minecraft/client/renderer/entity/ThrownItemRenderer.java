@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ThrownItemRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -34,14 +35,16 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
         return this.fullBright ? 15 : super.getBlockLightLevel(entity, blockPos);
     }
 
-    public void submit(ThrownItemRenderState thrownItemRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        ThrownItemRenderState thrownItemRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.scale(this.scale, this.scale, this.scale);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.mulPose(cameraRenderState.orientation);
         thrownItemRenderState.item
             .submit(poseStack, submitNodeCollector, thrownItemRenderState.lightCoords, OverlayTexture.NO_OVERLAY, thrownItemRenderState.outlineColor);
         poseStack.popPose();
-        super.submit(thrownItemRenderState, poseStack, submitNodeCollector);
+        super.submit(thrownItemRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public ThrownItemRenderState createRenderState() {

@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.EndCrystalRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -28,7 +29,9 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal, EndCrystalRen
         this.model = new EndCrystalModel(context.bakeLayer(ModelLayers.END_CRYSTAL));
     }
 
-    public void submit(EndCrystalRenderState endCrystalRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        EndCrystalRenderState endCrystalRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
         poseStack.translate(0.0F, -0.5F, 0.0F);
@@ -55,7 +58,7 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal, EndCrystalRen
             );
         }
 
-        super.submit(endCrystalRenderState, poseStack, submitNodeCollector);
+        super.submit(endCrystalRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public static float getY(float f) {

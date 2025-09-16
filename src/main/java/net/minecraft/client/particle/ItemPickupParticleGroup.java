@@ -6,11 +6,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ParticleGroupRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.ParticleGroupRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,13 +47,14 @@ public class ItemPickupParticleGroup extends ParticleGroup<ItemPickupParticle> {
     @Environment(EnvType.CLIENT)
     record State(List<ItemPickupParticleGroup.ParticleInstance> instances) implements ParticleGroupRenderState {
         @Override
-        public void submit(SubmitNodeCollector submitNodeCollector) {
+        public void submit(SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
             PoseStack poseStack = new PoseStack();
             EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
 
             for (ItemPickupParticleGroup.ParticleInstance particleInstance : this.instances) {
                 entityRenderDispatcher.submit(
                     particleInstance.itemRenderState,
+                    cameraRenderState,
                     particleInstance.xOffset,
                     particleInstance.yOffset,
                     particleInstance.zOffset,

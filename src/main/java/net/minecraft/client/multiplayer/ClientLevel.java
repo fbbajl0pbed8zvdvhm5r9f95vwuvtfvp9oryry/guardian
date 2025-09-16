@@ -21,6 +21,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintCache;
 import net.minecraft.client.gui.screens.WinScreen;
@@ -48,9 +49,11 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -60,7 +63,6 @@ import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.Profiler;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
@@ -104,6 +106,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -240,10 +243,10 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         this.clientLevelData = clientLevelData;
         this.levelRenderer = levelRenderer;
         this.seaLevel = k;
-        this.levelEventHandler = new LevelEventHandler(this.minecraft, this, levelRenderer);
+        this.levelEventHandler = new LevelEventHandler(this.minecraft, this);
         this.effects = DimensionSpecialEffects.forType(holder.value());
         this.endFlashState = this.effects.hasEndFlashes() ? new EndFlashState() : null;
-        this.setDefaultSpawnPos(new BlockPos(8, 64, 8), 0.0F);
+        this.setRespawnData(LevelData.RespawnData.of(resourceKey, new BlockPos(8, 64, 8), 0.0F, 0.0F));
         this.serverSimulationDistance = j;
         this.updateSkyBrightness();
         this.prepareWeather();
@@ -331,15 +334,11 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     public void tickEntities() {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("entities");
         this.tickingEntities.forEach(entity -> {
             if (!entity.isRemoved() && !entity.isPassenger() && !this.tickRateManager.isEntityFrozen(entity)) {
                 this.guardEntityTick(this::tickNonPassenger, entity);
             }
         });
-        profilerFiller.pop();
-        this.tickBlockEntities();
     }
 
     public boolean isTickingEntity(Entity entity) {
@@ -710,22 +709,59 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
     @Override
     public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-        this.levelRenderer.addParticle(particleOptions, particleOptions.getType().getOverrideLimiter(), d, e, f, g, h, i);
+        this.doAddParticle(particleOptions, particleOptions.getType().getOverrideLimiter(), false, d, e, f, g, h, i);
     }
 
     @Override
     public void addParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
-        this.levelRenderer.addParticle(particleOptions, particleOptions.getType().getOverrideLimiter() || bl, bl2, d, e, f, g, h, i);
+        this.doAddParticle(particleOptions, particleOptions.getType().getOverrideLimiter() || bl, bl2, d, e, f, g, h, i);
     }
 
     @Override
     public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-        this.levelRenderer.addParticle(particleOptions, false, true, d, e, f, g, h, i);
+        this.doAddParticle(particleOptions, false, true, d, e, f, g, h, i);
     }
 
     @Override
     public void addAlwaysVisibleParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
-        this.levelRenderer.addParticle(particleOptions, particleOptions.getType().getOverrideLimiter() || bl, true, d, e, f, g, h, i);
+        this.doAddParticle(particleOptions, particleOptions.getType().getOverrideLimiter() || bl, true, d, e, f, g, h, i);
+    }
+
+    private void doAddParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
+        try {
+            Camera camera = this.minecraft.gameRenderer.getMainCamera();
+            ParticleStatus particleStatus = this.calculateParticleLevel(bl2);
+            if (bl) {
+                this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
+            } else if (!(camera.getPosition().distanceToSqr(d, e, f) > 1024.0)) {
+                if (particleStatus != ParticleStatus.MINIMAL) {
+                    this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
+                }
+            }
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while adding particle");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being added");
+            crashReportCategory.setDetail("ID", BuiltInRegistries.PARTICLE_TYPE.getKey(particleOptions.getType()));
+            crashReportCategory.setDetail(
+                "Parameters",
+                () -> ParticleTypes.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), particleOptions).toString()
+            );
+            crashReportCategory.setDetail("Position", () -> CrashReportCategory.formatLocation(this, d, e, f));
+            throw new ReportedException(crashReport);
+        }
+    }
+
+    private ParticleStatus calculateParticleLevel(boolean bl) {
+        ParticleStatus particleStatus = this.minecraft.options.particles().get();
+        if (bl && particleStatus == ParticleStatus.MINIMAL && this.random.nextInt(10) == 0) {
+            particleStatus = ParticleStatus.DECREASED;
+        }
+
+        if (particleStatus == ParticleStatus.DECREASED && this.random.nextInt(3) == 0) {
+            particleStatus = ParticleStatus.MINIMAL;
+        }
+
+        return particleStatus;
     }
 
     @Override
@@ -878,8 +914,14 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return (k / j & 0xFF) << 16 | (l / j & 0xFF) << 8 | m / j & 0xFF;
     }
 
-    public void setDefaultSpawnPos(BlockPos blockPos, float f) {
-        this.levelData.setSpawn(blockPos, f);
+    @Override
+    public void setRespawnData(LevelData.RespawnData respawnData) {
+        this.levelData.setSpawn(this.getWorldBorderAdjustedRespawnData(respawnData));
+    }
+
+    @Override
+    public LevelData.RespawnData getRespawnData() {
+        return this.levelData.getRespawnData();
     }
 
     @Override
@@ -1062,8 +1104,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     public static class ClientLevelData implements WritableLevelData {
         private final boolean hardcore;
         private final boolean isFlat;
-        private BlockPos spawnPos;
-        private float spawnAngle;
+        private LevelData.RespawnData respawnData;
         private long gameTime;
         private long dayTime;
         private boolean raining;
@@ -1077,13 +1118,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
 
         @Override
-        public BlockPos getSpawnPos() {
-            return this.spawnPos;
-        }
-
-        @Override
-        public float getSpawnAngle() {
-            return this.spawnAngle;
+        public LevelData.RespawnData getRespawnData() {
+            return this.respawnData;
         }
 
         @Override
@@ -1105,9 +1141,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
 
         @Override
-        public void setSpawn(BlockPos blockPos, float f) {
-            this.spawnPos = blockPos.immutable();
-            this.spawnAngle = f;
+        public void setSpawn(LevelData.RespawnData respawnData) {
+            this.respawnData = respawnData;
         }
 
         @Override

@@ -7,10 +7,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.ParticleGroupRenderState;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.ParticleGroupRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -54,7 +55,7 @@ public class ElderGuardianParticleGroup extends ParticleGroup<ElderGuardianParti
     @Environment(EnvType.CLIENT)
     record State(List<ElderGuardianParticleGroup.ElderGuardianParticleRenderState> states) implements ParticleGroupRenderState {
         @Override
-        public void submit(SubmitNodeCollector submitNodeCollector) {
+        public void submit(SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
             for (ElderGuardianParticleGroup.ElderGuardianParticleRenderState elderGuardianParticleRenderState : this.states) {
                 submitNodeCollector.submitModel(
                     elderGuardianParticleRenderState.model,

@@ -1,5 +1,6 @@
 package net.minecraft.server.jsonrpc;
 
+import net.minecraft.core.Holder;
 import net.minecraft.server.jsonrpc.api.PlayerDto;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
 import net.minecraft.server.jsonrpc.methods.BanlistService;
@@ -104,12 +105,12 @@ public class JsonRpcNotificationService implements NotificationService {
         this.broadcastNotification(OutgoingRpcMethods.STATUS_HEARTBEAT, ServerStateService.status(this.minecraftApi));
     }
 
-    private void broadcastNotification(OutgoingRpcMethod<Void, ?> outgoingRpcMethod) {
-        this.managementServer.forEachConnection(connection -> connection.sendNotification(outgoingRpcMethod));
+    private void broadcastNotification(Holder.Reference<? extends OutgoingRpcMethod<Void, ?>> reference) {
+        this.managementServer.forEachConnection(connection -> connection.sendNotification(reference));
     }
 
-    private <Params> void broadcastNotification(OutgoingRpcMethod<Params, ?> outgoingRpcMethod, Params object) {
-        this.managementServer.forEachConnection(connection -> connection.sendNotification(outgoingRpcMethod, object));
+    private <Params> void broadcastNotification(Holder.Reference<? extends OutgoingRpcMethod<Params, ?>> reference, Params object) {
+        this.managementServer.forEachConnection(connection -> connection.sendNotification(reference, object));
     }
 }
 

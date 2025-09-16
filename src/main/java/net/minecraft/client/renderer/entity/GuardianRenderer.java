@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.GuardianRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -61,8 +62,10 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
         return new Vec3(e, g, h);
     }
 
-    public void submit(GuardianRenderState guardianRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
-        super.submit(guardianRenderState, poseStack, submitNodeCollector);
+    public void submit(
+        GuardianRenderState guardianRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        super.submit(guardianRenderState, poseStack, submitNodeCollector, cameraRenderState);
         Vec3 vec3 = guardianRenderState.attackTargetPosition;
         if (vec3 != null) {
             float f = guardianRenderState.attackTime * 0.5F % 1.0F;

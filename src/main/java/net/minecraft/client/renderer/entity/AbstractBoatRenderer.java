@@ -8,6 +8,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.BoatRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.vehicle.AbstractBoat;
@@ -20,7 +21,7 @@ public abstract class AbstractBoatRenderer extends EntityRenderer<AbstractBoat, 
         this.shadowRadius = 0.8F;
     }
 
-    public void submit(BoatRenderState boatRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(BoatRenderState boatRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.375F, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - boatRenderState.yRot));
@@ -47,7 +48,7 @@ public abstract class AbstractBoatRenderer extends EntityRenderer<AbstractBoat, 
         );
         this.submitTypeAdditions(boatRenderState, poseStack, submitNodeCollector, boatRenderState.lightCoords);
         poseStack.popPose();
-        super.submit(boatRenderState, poseStack, submitNodeCollector);
+        super.submit(boatRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     protected void submitTypeAdditions(BoatRenderState boatRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i) {

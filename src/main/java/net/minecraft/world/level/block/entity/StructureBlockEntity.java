@@ -175,7 +175,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     }
 
     public void createdBy(LivingEntity livingEntity) {
-        this.author = livingEntity.getName().getString();
+        this.author = livingEntity.getPlainTextName();
     }
 
     public BlockPos getStructurePos() {

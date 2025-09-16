@@ -1,9 +1,10 @@
-package net.minecraft.client.renderer;
+package net.minecraft.client.renderer.state;
 
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.SubmitNodeStorage;
 
 @Environment(EnvType.CLIENT)
 public class ParticlesRenderState {
@@ -18,9 +19,9 @@ public class ParticlesRenderState {
         this.particles.add(particleGroupRenderState);
     }
 
-    public void submit(SubmitNodeStorage submitNodeStorage) {
+    public void submit(SubmitNodeStorage submitNodeStorage, CameraRenderState cameraRenderState) {
         for (ParticleGroupRenderState particleGroupRenderState : this.particles) {
-            particleGroupRenderState.submit(submitNodeStorage);
+            particleGroupRenderState.submit(submitNodeStorage, cameraRenderState);
         }
     }
 }

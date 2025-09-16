@@ -1,0 +1,23 @@
+package net.minecraft.client.renderer.state;
+
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+@Environment(EnvType.CLIENT)
+public record BlockOutlineRenderState(
+    BlockPos pos,
+    boolean isTranslucent,
+    boolean highContrast,
+    VoxelShape shape,
+    @Nullable VoxelShape collisionShape,
+    @Nullable VoxelShape occlusionShape,
+    @Nullable VoxelShape interactionShape
+) {
+    public BlockOutlineRenderState(BlockPos blockPos, boolean bl, boolean bl2, VoxelShape voxelShape) {
+        this(blockPos, bl, bl2, voxelShape, null, null, null);
+    }
+}
+

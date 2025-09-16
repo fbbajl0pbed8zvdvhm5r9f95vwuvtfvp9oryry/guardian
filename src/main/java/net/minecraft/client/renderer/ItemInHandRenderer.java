@@ -167,7 +167,7 @@ public class ItemInHandRenderer {
         poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(f * -41.0F));
         poseStack.translate(f * 0.3F, -1.1F, 0.45F);
-        ResourceLocation resourceLocation = this.minecraft.player.getSkin().texture();
+        ResourceLocation resourceLocation = this.minecraft.player.getSkin().body().texturePath();
         if (humanoidArm == HumanoidArm.RIGHT) {
             avatarRenderer.renderRightHand(
                 poseStack, submitNodeCollector, i, resourceLocation, this.minecraft.player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE)
@@ -271,7 +271,7 @@ public class ItemInHandRenderer {
         poseStack.mulPose(Axis.YP.rotationDegrees(h * -135.0F));
         poseStack.translate(h * 5.6F, 0.0F, 0.0F);
         AvatarRenderer<AbstractClientPlayer> avatarRenderer = this.entityRenderDispatcher.getPlayerRenderer(abstractClientPlayer);
-        ResourceLocation resourceLocation = abstractClientPlayer.getSkin().texture();
+        ResourceLocation resourceLocation = abstractClientPlayer.getSkin().body().texturePath();
         if (bl) {
             avatarRenderer.renderRightHand(
                 poseStack, submitNodeCollector, i, resourceLocation, abstractClientPlayer.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE)

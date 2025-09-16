@@ -14,12 +14,12 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemDisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.TextDisplayEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -71,11 +71,11 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         return renderState == null ? 0.0F : renderState.shadowStrength().get(displayEntityRenderState.interpolationProgress);
     }
 
-    public void submit(ST displayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(ST displayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         Display.RenderState renderState = displayEntityRenderState.renderState;
         if (renderState != null && displayEntityRenderState.hasSubState()) {
             float f = displayEntityRenderState.interpolationProgress;
-            super.submit(displayEntityRenderState, poseStack, submitNodeCollector);
+            super.submit(displayEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
             poseStack.pushPose();
             poseStack.mulPose(this.calculateOrientation(renderState, displayEntityRenderState, new Quaternionf()));
             Transformation transformation = renderState.transformation().get(f);
@@ -86,28 +86,34 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
     }
 
     private Quaternionf calculateOrientation(Display.RenderState renderState, ST displayEntityRenderState, Quaternionf quaternionf) {
-        Camera camera = this.entityRenderDispatcher.camera;
-
         return switch (renderState.billboardConstraints()) {
             case FIXED -> quaternionf.rotationYXZ(
                 (float) (-Math.PI / 180.0) * displayEntityRenderState.entityYRot, (float) (Math.PI / 180.0) * displayEntityRenderState.entityXRot, 0.0F
             );
             case HORIZONTAL -> quaternionf.rotationYXZ(
-                (float) (-Math.PI / 180.0) * displayEntityRenderState.entityYRot, (float) (Math.PI / 180.0) * cameraXRot(camera), 0.0F
+                (float) (-Math.PI / 180.0) * displayEntityRenderState.entityYRot,
+                (float) (Math.PI / 180.0) * transformXRot(displayEntityRenderState.cameraXRot),
+                0.0F
             );
             case VERTICAL -> quaternionf.rotationYXZ(
-                (float) (-Math.PI / 180.0) * cameraYrot(camera), (float) (Math.PI / 180.0) * displayEntityRenderState.entityXRot, 0.0F
+                (float) (-Math.PI / 180.0) * transformYRot(displayEntityRenderState.cameraYRot),
+                (float) (Math.PI / 180.0) * displayEntityRenderState.entityXRot,
+                0.0F
             );
-            case CENTER -> quaternionf.rotationYXZ((float) (-Math.PI / 180.0) * cameraYrot(camera), (float) (Math.PI / 180.0) * cameraXRot(camera), 0.0F);
+            case CENTER -> quaternionf.rotationYXZ(
+                (float) (-Math.PI / 180.0) * transformYRot(displayEntityRenderState.cameraYRot),
+                (float) (Math.PI / 180.0) * transformXRot(displayEntityRenderState.cameraXRot),
+                0.0F
+            );
         };
     }
 
-    private static float cameraYrot(Camera camera) {
-        return camera.getYRot() - 180.0F;
+    private static float transformYRot(float f) {
+        return f - 180.0F;
     }
 
-    private static float cameraXRot(Camera camera) {
-        return -camera.getXRot();
+    private static float transformXRot(float f) {
+        return -f;
     }
 
     private static <T extends Display> float entityYRot(T display, float f) {
@@ -126,16 +132,16 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         displayEntityRenderState.interpolationProgress = display.calculateInterpolationProgress(f);
         displayEntityRenderState.entityYRot = entityYRot(display, f);
         displayEntityRenderState.entityXRot = entityXRot(display, f);
+        Camera camera = this.entityRenderDispatcher.camera;
+        displayEntityRenderState.cameraXRot = camera.getXRot();
+        displayEntityRenderState.cameraXRot = camera.getYRot();
     }
 
     @Environment(EnvType.CLIENT)
     public static class BlockDisplayRenderer
         extends DisplayRenderer<Display.BlockDisplay, Display.BlockDisplay.BlockRenderState, BlockDisplayEntityRenderState> {
-        private final BlockRenderDispatcher blockRenderer;
-
         protected BlockDisplayRenderer(EntityRendererProvider.Context context) {
             super(context);
-            this.blockRenderer = context.getBlockRenderDispatcher();
         }
 
         public BlockDisplayEntityRenderState createRenderState() {

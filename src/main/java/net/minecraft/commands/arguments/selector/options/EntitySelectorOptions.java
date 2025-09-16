@@ -100,7 +100,7 @@ public class EntitySelectorOptions {
                     entitySelectorParser.setHasNameEquals(true);
                 }
 
-                entitySelectorParser.addPredicate(entity -> entity.getName().getString().equals(string) != bl);
+                entitySelectorParser.addPredicate(entity -> entity.getPlainTextName().equals(string) != bl);
             }, entitySelectorParser -> !entitySelectorParser.hasNameEquals(), Component.translatable("argument.entity.options.name.description"));
             register(
                 "distance",

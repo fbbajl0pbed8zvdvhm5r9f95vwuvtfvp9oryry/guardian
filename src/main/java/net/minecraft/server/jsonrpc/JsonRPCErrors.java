@@ -1,6 +1,7 @@
 package net.minecraft.server.jsonrpc;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import javax.annotation.Nullable;
 
@@ -19,16 +20,16 @@ public enum JsonRPCErrors {
         this.message = string;
     }
 
-    public JsonObject create(@Nullable JsonElement jsonElement) {
-        return this.create(jsonElement, null);
+    public JsonObject createWithUnknownId(@Nullable String string) {
+        return JsonRPCUtils.createError(JsonNull.INSTANCE, this.message, this.errorCode, string);
     }
 
-    public JsonObject create(@Nullable JsonElement jsonElement, @Nullable String string) {
+    public JsonObject createWithoutData(JsonElement jsonElement) {
+        return JsonRPCUtils.createError(jsonElement, this.message, this.errorCode, null);
+    }
+
+    public JsonObject create(JsonElement jsonElement, String string) {
         return JsonRPCUtils.createError(jsonElement, this.message, this.errorCode, string);
-    }
-
-    public JsonObject createWithMessage(@Nullable String string) {
-        return this.create(null, string);
     }
 }
 

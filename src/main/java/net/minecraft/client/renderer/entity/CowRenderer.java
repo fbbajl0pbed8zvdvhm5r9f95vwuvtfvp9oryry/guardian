@@ -10,6 +10,7 @@ import net.minecraft.client.model.CowModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.CowRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Cow;
@@ -50,10 +51,10 @@ public class CowRenderer extends MobRenderer<Cow, CowRenderState, CowModel> {
         cowRenderState.variant = cow.getVariant().value();
     }
 
-    public void submit(CowRenderState cowRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(CowRenderState cowRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (cowRenderState.variant != null) {
             this.model = this.models.get(cowRenderState.variant.modelAndTexture().model()).getModel(cowRenderState.isBaby);
-            super.submit(cowRenderState, poseStack, submitNodeCollector);
+            super.submit(cowRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 }

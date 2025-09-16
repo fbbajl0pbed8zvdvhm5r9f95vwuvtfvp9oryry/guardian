@@ -15,7 +15,6 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -48,8 +47,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private final WorldOptions worldOptions;
     private final PrimaryLevelData.SpecialWorldProperty specialWorldProperty;
     private final Lifecycle worldGenSettingsLifecycle;
-    private BlockPos spawnPos;
-    private float spawnAngle;
+    private LevelData.RespawnData respawnData;
     private long gameTime;
     private long dayTime;
     @Nullable
@@ -79,8 +77,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private PrimaryLevelData(
         @Nullable CompoundTag compoundTag,
         boolean bl,
-        BlockPos blockPos,
-        float f,
+        LevelData.RespawnData respawnData,
         long l,
         long m,
         int i,
@@ -106,8 +103,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         Lifecycle lifecycle
     ) {
         this.wasModded = bl;
-        this.spawnPos = blockPos;
-        this.spawnAngle = f;
+        this.respawnData = respawnData;
         this.gameTime = l;
         this.dayTime = m;
         this.version = i;
@@ -140,8 +136,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this(
             null,
             false,
-            BlockPos.ZERO,
-            0.0F,
+            LevelData.RespawnData.DEFAULT,
             0L,
             0L,
             19133,
@@ -179,8 +174,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         return new PrimaryLevelData(
             dynamic.get("Player").flatMap(CompoundTag.CODEC::parse).result().orElse(null),
             dynamic.get("WasModded").asBoolean(false),
-            new BlockPos(dynamic.get("SpawnX").asInt(0), dynamic.get("SpawnY").asInt(0), dynamic.get("SpawnZ").asInt(0)),
-            dynamic.get("SpawnAngle").asFloat(0.0F),
+            dynamic.get("spawn").read(LevelData.RespawnData.CODEC).result().orElse(LevelData.RespawnData.DEFAULT),
             l,
             dynamic.get("DayTime").asLong(l),
             LevelVersion.parse(dynamic).levelDataVersion(),
@@ -240,10 +234,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
             .ifPresent(tag -> compoundTag.put("WorldGenSettings", tag));
         compoundTag.putInt("GameType", this.settings.gameType().getId());
-        compoundTag.putInt("SpawnX", this.spawnPos.getX());
-        compoundTag.putInt("SpawnY", this.spawnPos.getY());
-        compoundTag.putInt("SpawnZ", this.spawnPos.getZ());
-        compoundTag.putFloat("SpawnAngle", this.spawnAngle);
+        compoundTag.store("spawn", LevelData.RespawnData.CODEC, this.respawnData);
         compoundTag.putLong("Time", this.gameTime);
         compoundTag.putLong("DayTime", this.dayTime);
         compoundTag.putLong("LastPlayed", Util.getEpochMillis());
@@ -284,13 +275,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public BlockPos getSpawnPos() {
-        return this.spawnPos;
-    }
-
-    @Override
-    public float getSpawnAngle() {
-        return this.spawnAngle;
+    public LevelData.RespawnData getRespawnData() {
+        return this.respawnData;
     }
 
     @Override
@@ -320,9 +306,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setSpawn(BlockPos blockPos, float f) {
-        this.spawnPos = blockPos.immutable();
-        this.spawnAngle = f;
+    public void setSpawn(LevelData.RespawnData respawnData) {
+        this.respawnData = respawnData;
     }
 
     @Override
