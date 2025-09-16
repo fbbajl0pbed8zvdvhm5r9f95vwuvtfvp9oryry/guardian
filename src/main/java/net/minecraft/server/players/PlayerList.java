@@ -3,6 +3,7 @@ package net.minecraft.server.players;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.net.SocketAddress;
@@ -148,7 +149,7 @@ public abstract class PlayerList {
         String string2 = connection.getLoggableAddress(this.server.logIPs());
         LOGGER.info(
             "{}[{}] logged in with entity id {} at ({}, {}, {})",
-            serverPlayer.getName().getString(),
+            serverPlayer.getPlainTextName(),
             string2,
             serverPlayer.getId(),
             serverPlayer.getX(),
@@ -419,7 +420,7 @@ public abstract class PlayerList {
         LevelData levelData = serverLevel2.getLevelData();
         serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.createCommonSpawnInfo(serverLevel2), b));
         serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.getYRot(), serverPlayer2.getXRot());
-        serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle()));
+        serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getRespawnData()));
         serverPlayer2.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverPlayer2.connection
             .send(new ClientboundSetExperiencePacket(serverPlayer2.experienceProgress, serverPlayer2.totalExperience, serverPlayer2.experienceLevel));
@@ -433,9 +434,10 @@ public abstract class PlayerList {
         serverPlayer2.setHealth(serverPlayer2.getHealth());
         ServerPlayer.RespawnConfig respawnConfig = serverPlayer2.getRespawnConfig();
         if (!bl && respawnConfig != null) {
-            ServerLevel serverLevel3 = this.server.getLevel(respawnConfig.dimension());
+            LevelData.RespawnData respawnData = respawnConfig.respawnData();
+            ServerLevel serverLevel3 = this.server.getLevel(respawnData.dimension());
             if (serverLevel3 != null) {
-                BlockPos blockPos = respawnConfig.pos();
+                BlockPos blockPos = respawnData.pos();
                 BlockState blockState = serverLevel3.getBlockState(blockPos);
                 if (blockState.is(Blocks.RESPAWN_ANCHOR)) {
                     serverPlayer2.connection
@@ -653,7 +655,7 @@ public abstract class PlayerList {
                     serverLevel.getGameTime(), serverLevel.getDayTime(), serverLevel.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)
                 )
             );
-        serverPlayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle()));
+        serverPlayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel.getRespawnData()));
         if (serverLevel.isRaining()) {
             serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0.0F));
             serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, serverLevel.getRainLevel(1.0F)));
@@ -768,13 +770,14 @@ public abstract class PlayerList {
     }
 
     public ServerStatsCounter getPlayerStats(Player player) {
-        UUID uUID = player.getUUID();
+        GameProfile gameProfile = player.getGameProfile();
+        UUID uUID = gameProfile.id();
         ServerStatsCounter serverStatsCounter = this.stats.get(uUID);
         if (serverStatsCounter == null) {
             File file = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR).toFile();
             File file2 = new File(file, uUID + ".json");
             if (!file2.exists()) {
-                File file3 = new File(file, player.getName().getString() + ".json");
+                File file3 = new File(file, gameProfile.name() + ".json");
                 Path path = file3.toPath();
                 if (FileUtil.isPathNormalized(path) && FileUtil.isPathPortable(path) && path.startsWith(file.getPath()) && file3.isFile()) {
                     file3.renameTo(file2);

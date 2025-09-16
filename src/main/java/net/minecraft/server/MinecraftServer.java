@@ -75,6 +75,7 @@ import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
+import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.obfuscate.DontObfuscate;
@@ -267,6 +268,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private final ServerTickRateManager tickRateManager;
     private final ServerDebugSubscribers debugSubscribers = new ServerDebugSubscribers(this);
     protected final WorldData worldData;
+    private LevelData.RespawnData effectiveRespawnData = LevelData.RespawnData.DEFAULT;
     private final PotionBrewing potionBrewing;
     private FuelValues fuelValues;
     private int emptyTicks;
@@ -493,9 +495,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     private static void setInitialSpawn(ServerLevel serverLevel, ServerLevelData serverLevelData, boolean bl, boolean bl2, LevelLoadListener levelLoadListener) {
         if (SharedConstants.DEBUG_ONLY_GENERATE_HALF_THE_WORLD && SharedConstants.DEBUG_WORLD_RECREATE) {
-            serverLevelData.setSpawn(new BlockPos(0, 64, -100), 0.0F);
+            serverLevelData.setSpawn(LevelData.RespawnData.of(serverLevel.dimension(), new BlockPos(0, 64, -100), 0.0F, 0.0F));
         } else if (bl2) {
-            serverLevelData.setSpawn(BlockPos.ZERO.above(80), 0.0F);
+            serverLevelData.setSpawn(LevelData.RespawnData.of(serverLevel.dimension(), BlockPos.ZERO.above(80), 0.0F, 0.0F));
         } else {
             ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
             ChunkPos chunkPos = new ChunkPos(serverChunkCache.randomState().sampler().findSpawnPosition());
@@ -507,7 +509,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 i = serverLevel.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX() + 8, blockPos.getZ() + 8);
             }
 
-            serverLevelData.setSpawn(chunkPos.getWorldPosition().offset(8, i, 8), 0.0F);
+            serverLevelData.setSpawn(LevelData.RespawnData.of(serverLevel.dimension(), chunkPos.getWorldPosition().offset(8, i, 8), 0.0F, 0.0F));
             int j = 0;
             int k = 0;
             int l = 0;
@@ -517,7 +519,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 if (j >= -5 && j <= 5 && k >= -5 && k <= 5) {
                     BlockPos blockPos2 = PlayerSpawnFinder.getSpawnPosInChunk(serverLevel, new ChunkPos(chunkPos.x + j, chunkPos.z + k));
                     if (blockPos2 != null) {
-                        serverLevelData.setSpawn(blockPos2, 0.0F);
+                        serverLevelData.setSpawn(LevelData.RespawnData.of(serverLevel.dimension(), blockPos2, 0.0F, 0.0F));
                         break;
                     }
                 }
@@ -537,7 +539,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                     .lookup(Registries.CONFIGURED_FEATURE)
                     .flatMap(registry -> registry.get(MiscOverworldFeatures.BONUS_CHEST))
                     .ifPresent(
-                        reference -> reference.value().place(serverLevel, serverChunkCache.getGenerator(), serverLevel.random, serverLevelData.getSpawnPos())
+                        reference -> reference.value()
+                            .place(serverLevel, serverChunkCache.getGenerator(), serverLevel.random, serverLevelData.getRespawnData().pos())
                     );
             }
 
@@ -581,7 +584,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public GlobalPos selectLevelLoadFocusPos() {
-        return new GlobalPos(Level.OVERWORLD, this.overworld().getSharedSpawnPos());
+        return this.worldData.overworldData().getRespawnData().globalPos();
     }
 
     public GameType getDefaultGameType() {
@@ -1096,6 +1099,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         profilerFiller.push("commandFunctions");
         this.getFunctions().tick();
         profilerFiller.popPush("levels");
+        this.updateEffectiveRespawnData();
 
         for (ServerLevel serverLevel : this.getAllLevels()) {
             profilerFiller.push(() -> serverLevel + " " + serverLevel.dimension().location());
@@ -1144,6 +1148,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         profilerFiller.pop();
+    }
+
+    private void updateEffectiveRespawnData() {
+        LevelData.RespawnData respawnData = this.worldData.overworldData().getRespawnData();
+        ServerLevel serverLevel = this.findRespawnDimension();
+        this.effectiveRespawnData = serverLevel.getWorldBorderAdjustedRespawnData(respawnData);
     }
 
     public void tickConnection() {
@@ -1713,10 +1723,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public CommandSourceStack createCommandSourceStack() {
-        ServerLevel serverLevel = this.overworld();
+        ServerLevel serverLevel = this.findRespawnDimension();
         return new CommandSourceStack(
             this,
-            serverLevel == null ? Vec3.ZERO : Vec3.atLowerCornerOf(serverLevel.getSharedSpawnPos()),
+            serverLevel == null ? Vec3.ZERO : Vec3.atLowerCornerOf(this.getRespawnData().pos()),
             Vec2.ZERO,
             serverLevel,
             4,
@@ -1725,6 +1735,27 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this,
             null
         );
+    }
+
+    public ServerLevel findRespawnDimension() {
+        LevelData.RespawnData respawnData = this.getWorldData().overworldData().getRespawnData();
+        ResourceKey<Level> resourceKey = respawnData.dimension();
+        ServerLevel serverLevel = this.getLevel(resourceKey);
+        return serverLevel != null ? serverLevel : this.overworld();
+    }
+
+    public void setRespawnData(LevelData.RespawnData respawnData) {
+        ServerLevelData serverLevelData = this.worldData.overworldData();
+        LevelData.RespawnData respawnData2 = serverLevelData.getRespawnData();
+        if (!respawnData2.equals(respawnData)) {
+            serverLevelData.setSpawn(respawnData);
+            this.getPlayerList().broadcastAll(new ClientboundSetDefaultSpawnPositionPacket(respawnData));
+            this.updateEffectiveRespawnData();
+        }
+    }
+
+    public LevelData.RespawnData getRespawnData() {
+        return this.effectiveRespawnData;
     }
 
     @Override

@@ -29,7 +29,7 @@ public class RconConsoleSource implements CommandSource {
     public CommandSourceStack createCommandSourceStack() {
         ServerLevel serverLevel = this.server.overworld();
         return new CommandSourceStack(
-            this, Vec3.atLowerCornerOf(serverLevel.getSharedSpawnPos()), Vec2.ZERO, serverLevel, 4, "Rcon", RCON_COMPONENT, this.server, null
+            this, Vec3.atLowerCornerOf(serverLevel.getRespawnData().pos()), Vec2.ZERO, serverLevel, 4, "Rcon", RCON_COMPONENT, this.server, null
         );
     }
 

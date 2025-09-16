@@ -44,7 +44,7 @@ public class PlayerDataStorage {
             Path path4 = path.resolve(player.getStringUUID() + ".dat_old");
             Util.safeReplaceFile(path3, path2, path4);
         } catch (Exception exception) {
-            LOGGER.warn("Failed to save player data for {}", player.getName().getString());
+            LOGGER.warn("Failed to save player data for {}", player.getPlainTextName());
         }
     }
 

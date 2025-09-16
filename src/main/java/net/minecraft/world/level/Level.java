@@ -37,7 +37,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.profiling.Profiler;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.TickRateManager;
@@ -61,6 +60,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
@@ -437,9 +437,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         (this.tickingBlockEntities ? this.pendingBlockEntityTickers : this.blockEntityTickers).add(tickingBlockEntity);
     }
 
-    protected void tickBlockEntities() {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("blockEntities");
+    public void tickBlockEntities() {
         this.tickingBlockEntities = true;
         if (!this.pendingBlockEntityTickers.isEmpty()) {
             this.blockEntityTickers.addAll(this.pendingBlockEntityTickers);
@@ -459,7 +457,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         this.tickingBlockEntities = false;
-        profilerFiller.pop();
     }
 
     public <T extends Entity> void guardEntityTick(Consumer<T> consumer, T entity) {
@@ -650,19 +647,20 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.getChunkSource().setSpawnSettings(bl);
     }
 
-    public BlockPos getSharedSpawnPos() {
-        BlockPos blockPos = this.levelData.getSpawnPos();
-        if (!this.getWorldBorder().isWithinBounds(blockPos)) {
-            blockPos = this.getHeightmapPos(
-                Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())
+    public abstract void setRespawnData(LevelData.RespawnData respawnData);
+
+    public abstract LevelData.RespawnData getRespawnData();
+
+    public LevelData.RespawnData getWorldBorderAdjustedRespawnData(LevelData.RespawnData respawnData) {
+        WorldBorder worldBorder = this.getWorldBorder();
+        if (!worldBorder.isWithinBounds(respawnData.pos())) {
+            BlockPos blockPos = this.getHeightmapPos(
+                Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(worldBorder.getCenterX(), 0.0, worldBorder.getCenterZ())
             );
+            return LevelData.RespawnData.of(respawnData.dimension(), blockPos, respawnData.yaw(), respawnData.pitch());
+        } else {
+            return respawnData;
         }
-
-        return blockPos;
-    }
-
-    public float getSharedSpawnAngle() {
-        return this.levelData.getSpawnAngle();
     }
 
     protected void prepareWeather() {

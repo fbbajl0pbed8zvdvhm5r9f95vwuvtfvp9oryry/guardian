@@ -10,13 +10,15 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BlastFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
+    private static final Component DEFAULT_NAME = Component.translatable("container.blast_furnace");
+
     public BlastFurnaceBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.BLAST_FURNACE, blockPos, blockState, RecipeType.BLASTING);
     }
 
     @Override
     protected Component getDefaultName() {
-        return Component.translatable("container.blast_furnace");
+        return DEFAULT_NAME;
     }
 
     @Override

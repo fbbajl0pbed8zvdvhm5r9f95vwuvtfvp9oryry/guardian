@@ -70,7 +70,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import org.slf4j.Logger;
 
@@ -529,7 +529,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public boolean isUnderSpawnProtection(ServerLevel serverLevel, BlockPos blockPos, Player player) {
-        if (serverLevel.dimension() != Level.OVERWORLD) {
+        LevelData.RespawnData respawnData = serverLevel.getRespawnData();
+        if (serverLevel.dimension() != respawnData.dimension()) {
             return false;
         }
 
@@ -545,7 +546,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             return false;
         }
 
-        BlockPos blockPos2 = serverLevel.getSharedSpawnPos();
+        BlockPos blockPos2 = respawnData.pos();
         int i = Mth.abs(blockPos.getX() - blockPos2.getX());
         int j = Mth.abs(blockPos.getZ() - blockPos2.getZ());
         int k = Math.max(i, j);

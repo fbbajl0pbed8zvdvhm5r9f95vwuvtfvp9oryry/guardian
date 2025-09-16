@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -26,10 +27,10 @@ public class DragonFireballRenderer extends EntityRenderer<DragonFireball, Entit
     }
 
     @Override
-    public void submit(EntityRenderState entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(EntityRenderState entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.mulPose(cameraRenderState.orientation);
         submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
             vertex(vertexConsumer, pose, entityRenderState.lightCoords, 0.0F, 0, 0, 1);
             vertex(vertexConsumer, pose, entityRenderState.lightCoords, 1.0F, 0, 1, 1);
@@ -37,7 +38,7 @@ public class DragonFireballRenderer extends EntityRenderer<DragonFireball, Entit
             vertex(vertexConsumer, pose, entityRenderState.lightCoords, 0.0F, 1, 0, 0);
         });
         poseStack.popPose();
-        super.submit(entityRenderState, poseStack, submitNodeCollector);
+        super.submit(entityRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, int i, float f, int j, int k, int l) {

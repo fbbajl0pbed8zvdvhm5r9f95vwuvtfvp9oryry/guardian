@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -107,7 +108,9 @@ public class RespawnAnchorBlock extends Block {
         } else {
             if (player instanceof ServerPlayer serverPlayer) {
                 ServerPlayer.RespawnConfig respawnConfig = serverPlayer.getRespawnConfig();
-                ServerPlayer.RespawnConfig respawnConfig2 = new ServerPlayer.RespawnConfig(level.dimension(), blockPos, 0.0F, false);
+                ServerPlayer.RespawnConfig respawnConfig2 = new ServerPlayer.RespawnConfig(
+                    LevelData.RespawnData.of(level.dimension(), blockPos, 0.0F, 0.0F), false
+                );
                 if (respawnConfig == null || !respawnConfig.isSamePosition(respawnConfig2)) {
                     serverPlayer.setRespawnPosition(respawnConfig2, true);
                     level.playSound(

@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -45,8 +46,8 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitNameTag(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d) {
-        this.order(0).submitNameTag(poseStack, vec3, component, bl, i, d);
+    public void submitNameTag(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d, CameraRenderState cameraRenderState) {
+        this.order(0).submitNameTag(poseStack, vec3, component, bl, i, d, cameraRenderState);
     }
 
     @Override

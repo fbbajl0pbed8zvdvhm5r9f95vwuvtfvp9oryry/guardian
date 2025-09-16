@@ -9,6 +9,7 @@ import net.minecraft.client.model.MinecartModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.MinecartRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -32,8 +33,8 @@ public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S ext
         this.model = new MinecartModel(context.bakeLayer(modelLayerLocation));
     }
 
-    public void submit(S minecartRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
-        super.submit(minecartRenderState, poseStack, submitNodeCollector);
+    public void submit(S minecartRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+        super.submit(minecartRenderState, poseStack, submitNodeCollector, cameraRenderState);
         poseStack.pushPose();
         long l = minecartRenderState.offsetSeed;
         float f = (((float)(l >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;

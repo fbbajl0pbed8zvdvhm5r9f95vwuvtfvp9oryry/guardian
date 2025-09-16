@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.EndPlatformFeature;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -70,26 +71,31 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
     @Nullable
     @Override
     public TeleportTransition getPortalDestination(ServerLevel serverLevel, Entity entity, BlockPos blockPos) {
-        ResourceKey<Level> resourceKey = serverLevel.dimension() == Level.END ? Level.OVERWORLD : Level.END;
-        ServerLevel serverLevel2 = serverLevel.getServer().getLevel(resourceKey);
+        LevelData.RespawnData respawnData = serverLevel.getRespawnData();
+        ResourceKey<Level> resourceKey = serverLevel.dimension();
+        boolean bl = resourceKey == Level.END;
+        ResourceKey<Level> resourceKey2 = bl ? respawnData.dimension() : Level.END;
+        BlockPos blockPos2 = bl ? respawnData.pos() : ServerLevel.END_SPAWN_POINT;
+        ServerLevel serverLevel2 = serverLevel.getServer().getLevel(resourceKey2);
         if (serverLevel2 == null) {
             return null;
         }
 
-        boolean bl = resourceKey == Level.END;
-        BlockPos blockPos2 = bl ? ServerLevel.END_SPAWN_POINT : serverLevel2.getSharedSpawnPos();
         Vec3 vec3 = blockPos2.getBottomCenter();
         float f;
+        float g;
         Set<Relative> set;
-        if (bl) {
+        if (!bl) {
             EndPlatformFeature.createEndPlatform(serverLevel2, BlockPos.containing(vec3).below(), true);
             f = Direction.WEST.toYRot();
+            g = 0.0F;
             set = Relative.union(Relative.DELTA, Set.of(Relative.X_ROT));
             if (entity instanceof ServerPlayer) {
                 vec3 = vec3.subtract(0.0, 1.0, 0.0);
             }
         } else {
-            f = serverLevel2.getSharedSpawnAngle();
+            f = respawnData.yaw();
+            g = respawnData.pitch();
             set = Relative.union(Relative.DELTA, Relative.ROTATION);
             if (entity instanceof ServerPlayer serverPlayer) {
                 return serverPlayer.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
@@ -99,7 +105,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
         }
 
         return new TeleportTransition(
-            serverLevel2, vec3, Vec3.ZERO, f, 0.0F, set, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)
+            serverLevel2, vec3, Vec3.ZERO, f, g, set, TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)
         );
     }
 

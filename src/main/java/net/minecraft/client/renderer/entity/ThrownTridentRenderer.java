@@ -10,6 +10,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
@@ -25,7 +26,9 @@ public class ThrownTridentRenderer extends EntityRenderer<ThrownTrident, ThrownT
         this.model = new TridentModel(context.bakeLayer(ModelLayers.TRIDENT));
     }
 
-    public void submit(ThrownTridentRenderState thrownTridentRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        ThrownTridentRenderState thrownTridentRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(thrownTridentRenderState.yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(thrownTridentRenderState.xRot + 90.0F));
@@ -48,7 +51,7 @@ public class ThrownTridentRenderer extends EntityRenderer<ThrownTrident, ThrownT
         }
 
         poseStack.popPose();
-        super.submit(thrownTridentRenderState, poseStack, submitNodeCollector);
+        super.submit(thrownTridentRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public ThrownTridentRenderState createRenderState() {

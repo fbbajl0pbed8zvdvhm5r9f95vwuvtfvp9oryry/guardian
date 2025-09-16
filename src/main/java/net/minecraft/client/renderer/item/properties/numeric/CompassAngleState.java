@@ -118,10 +118,9 @@ public class CompassAngleState extends NeedleDirectionHelper {
             }
         },
         SPAWN("spawn") {
-            @Nullable
             @Override
             public GlobalPos get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner) {
-                return GlobalPos.of(clientLevel.dimension(), clientLevel.getSharedSpawnPos());
+                return clientLevel.getRespawnData().globalPos();
             }
         },
         RECOVERY("recovery") {

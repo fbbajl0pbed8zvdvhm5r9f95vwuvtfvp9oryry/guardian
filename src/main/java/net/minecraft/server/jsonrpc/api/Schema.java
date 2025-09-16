@@ -3,6 +3,8 @@ package net.minecraft.server.jsonrpc.api;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.net.URI;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,15 +17,11 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 
 public record Schema(
-    Optional<String> reference,
-    Optional<String> type,
-    Optional<FlatSchema> items,
-    Optional<Map<String, FlatSchema>> properties,
-    Optional<List<String>> enumValues
+    Optional<URI> reference, Optional<String> type, Optional<FlatSchema> items, Optional<Map<String, FlatSchema>> properties, Optional<List<String>> enumValues
 ) {
     public static final MapCodec<Schema> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.STRING.optionalFieldOf("$ref").forGetter(Schema::reference),
+                ReferenceUtil.REFERENCE_CODEC.optionalFieldOf("$ref").forGetter(Schema::reference),
                 Codec.STRING.optionalFieldOf("type").forGetter(Schema::type),
                 FlatSchema.CODEC.codec().optionalFieldOf("items").forGetter(Schema::items),
                 Codec.unboundedMap(Codec.STRING, FlatSchema.CODEC.codec()).optionalFieldOf("properties").forGetter(Schema::properties),
@@ -31,15 +29,15 @@ public record Schema(
             )
             .apply(instance, Schema::new)
     );
-    private static final Map<String, Schema> SCHEMA_REGISTRY = new HashMap<>();
+    private static final List<SchemaComponent> SCHEMA_REGISTRY = new ArrayList<>();
     public static final Schema BOOL_SCHEMA = ofType("boolean");
     public static final Schema INT_SCHEMA = ofType("integer");
     public static final Schema NUMBER_SCHEMA = ofType("number");
     public static final Schema STRING_SCHEMA = ofType("string");
     public static final Schema UUID_SCHEMA = STRING_SCHEMA;
     public static final Schema UUID_LIST_SCHEMA = UUID_SCHEMA.asArray();
-    public static final Schema DIFFICULTY_SCHEMA = ofEnum(Difficulty::values);
-    public static final Schema GAME_TYPE_SCHEMA = ofEnum(GameType::values);
+    public static final SchemaComponent DIFFICULTY_SCHEMA = registerSchema("difficulty", ofEnum(Difficulty::values));
+    public static final SchemaComponent GAME_TYPE_SCHEMA = registerSchema("game_type", ofEnum(GameType::values));
     public static final SchemaComponent PLAYER_SCHEMA = registerSchema(
         "player", record().withField("id", UUID_SCHEMA.flatten()).withField("name", STRING_SCHEMA.flatten())
     );
@@ -112,16 +110,17 @@ public record Schema(
     );
 
     private static SchemaComponent registerSchema(String string, Schema schema) {
-        SCHEMA_REGISTRY.put(string, schema);
-        return new SchemaComponent(string, schema);
+        SchemaComponent schemaComponent = new SchemaComponent(string, ReferenceUtil.createLocalReference(string), schema);
+        SCHEMA_REGISTRY.add(schemaComponent);
+        return schemaComponent;
     }
 
-    public static Map<String, Schema> getSchemaRegistry() {
+    public static List<SchemaComponent> getSchemaRegistry() {
         return SCHEMA_REGISTRY;
     }
 
-    public static Schema ofRef(String string) {
-        return new Schema(Optional.of(string), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+    public static Schema ofRef(URI uRI) {
+        return new Schema(Optional.of(uRI), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     }
 
     public static Schema ofType(String string) {

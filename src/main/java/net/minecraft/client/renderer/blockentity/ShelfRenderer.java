@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.blockentity.state.ShelfRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -58,7 +59,7 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, Shel
         }
     }
 
-    public void submit(ShelfRenderState shelfRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(ShelfRenderState shelfRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         Direction direction = shelfRenderState.blockState.getValue(ShelfBlock.FACING);
         float f = direction.getAxis().isHorizontal() ? -direction.toYRot() : 180.0F;
 

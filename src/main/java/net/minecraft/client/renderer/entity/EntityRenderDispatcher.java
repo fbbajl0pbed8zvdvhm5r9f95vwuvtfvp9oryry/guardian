@@ -28,6 +28,7 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
@@ -49,7 +50,6 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     public final TextureManager textureManager;
     @Nullable
     public Camera camera;
-    private Quaternionf cameraOrientation;
     public Entity crosshairPickEntity;
     private final ItemModelResolver itemModelResolver;
     private final MapRenderer mapRenderer;
@@ -125,12 +125,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
 
     public void prepare(Camera camera, Entity entity) {
         this.camera = camera;
-        this.cameraOrientation = camera.rotation();
         this.crosshairPickEntity = entity;
-    }
-
-    public void overrideCameraOrientation(Quaternionf quaternionf) {
-        this.cameraOrientation = quaternionf;
     }
 
     public <E extends Entity> boolean shouldRender(E entity, Frustum frustum, double d, double e, double f) {
@@ -154,7 +149,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     public <S extends EntityRenderState> void submit(
-        S entityRenderState, double d, double e, double f, PoseStack poseStack, SubmitNodeCollector submitNodeCollector
+        S entityRenderState, CameraRenderState cameraRenderState, double d, double e, double f, PoseStack poseStack, SubmitNodeCollector submitNodeCollector
     ) {
         EntityRenderer<?, ? super S> entityRenderer = this.getRenderer(entityRenderState);
 
@@ -165,16 +160,18 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             double i = f + vec3.z();
             poseStack.pushPose();
             poseStack.translate(g, h, i);
-            entityRenderer.submit(entityRenderState, poseStack, submitNodeCollector);
+            entityRenderer.submit(entityRenderState, poseStack, submitNodeCollector, cameraRenderState);
             if (entityRenderState.displayFireAnimation) {
-                submitNodeCollector.submitFlame(poseStack, entityRenderState, Mth.rotationAroundAxis(Mth.Y_AXIS, this.cameraOrientation, new Quaternionf()));
+                submitNodeCollector.submitFlame(
+                    poseStack, entityRenderState, Mth.rotationAroundAxis(Mth.Y_AXIS, cameraRenderState.orientation, new Quaternionf())
+                );
             }
 
             if (entityRenderState instanceof AvatarRenderState) {
                 poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
             }
 
-            if (this.options.entityShadows().get() && !entityRenderState.isInvisible && !entityRenderState.shadowPieces.isEmpty()) {
+            if (!entityRenderState.shadowPieces.isEmpty()) {
                 submitNodeCollector.submitShadow(poseStack, entityRenderState.shadowRadius, entityRenderState.shadowPieces);
             }
 
@@ -208,14 +205,6 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
 
     public double distanceToSqr(Entity entity) {
         return this.camera.getPosition().distanceToSqr(entity.position());
-    }
-
-    public double distanceToSqr(double d, double e, double f) {
-        return this.camera.getPosition().distanceToSqr(d, e, f);
-    }
-
-    public Quaternionf cameraOrientation() {
-        return this.cameraOrientation;
     }
 
     public ItemInHandRenderer getItemInHandRenderer() {

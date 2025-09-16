@@ -131,7 +131,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             20,
             20,
             WARNING_BUTTON_SPRITES,
-            button -> this.minecraft.setScreen(DialogScreen.WarningScreen.create(this.minecraft, this)),
+            button -> this.minecraft.setScreen(DialogScreen.WarningScreen.create(this.minecraft, this.connectionAccess, this)),
             Component.translatable("menu.custom_screen_info.button_narration")
         );
         imageButton.setTooltip(Tooltip.create(Component.translatable("menu.custom_screen_info.tooltip")));
@@ -222,15 +222,15 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     public static class WarningScreen extends ConfirmScreen {
         private final MutableObject<Screen> returnScreen;
 
-        public static Screen create(Minecraft minecraft, Screen screen) {
-            return new DialogScreen.WarningScreen(minecraft, new MutableObject<>(screen));
+        public static Screen create(Minecraft minecraft, DialogConnectionAccess dialogConnectionAccess, Screen screen) {
+            return new DialogScreen.WarningScreen(minecraft, dialogConnectionAccess, new MutableObject<>(screen));
         }
 
-        private WarningScreen(Minecraft minecraft, MutableObject<Screen> mutableObject) {
+        private WarningScreen(Minecraft minecraft, DialogConnectionAccess dialogConnectionAccess, MutableObject<Screen> mutableObject) {
             super(
                 bl -> {
                     if (bl) {
-                        minecraft.disconnectFromWorld(DialogScreen.DISCONNECT);
+                        dialogConnectionAccess.disconnect(DialogScreen.DISCONNECT);
                     } else {
                         minecraft.setScreen(mutableObject.getValue());
                     }

@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.animal.coppergolem;
 
 import com.mojang.serialization.Dynamic;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -36,6 +38,7 @@ import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -68,6 +71,8 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     );
     @Nullable
     private BlockPos openedChestPos;
+    @Nullable
+    private UUID lastLightningBoltUUID;
     private long nextWeatheringTick = -1L;
     private int idleAnimationStartTick = 0;
     private final AnimationState idleAnimationState = new AnimationState();
@@ -295,6 +300,13 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
             this.dropPreservedEquipment(serverLevel);
             this.discard();
             this.playSound(SoundEvents.COPPER_GOLEM_BECOME_STATUE);
+            if (this.isLeashed()) {
+                if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                    this.dropLeash();
+                } else {
+                    this.removeLeash();
+                }
+            }
         }
     }
 
@@ -443,6 +455,20 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     protected void actuallyHurt(ServerLevel serverLevel, DamageSource damageSource, float f) {
         super.actuallyHurt(serverLevel, damageSource, f);
         this.setState(CopperGolemState.IDLE);
+    }
+
+    @Override
+    public void thunderHit(ServerLevel serverLevel, LightningBolt lightningBolt) {
+        super.thunderHit(serverLevel, lightningBolt);
+        UUID uUID = lightningBolt.getUUID();
+        if (!uUID.equals(this.lastLightningBoltUUID)) {
+            this.lastLightningBoltUUID = uUID;
+            WeatheringCopper.WeatherState weatherState = this.getWeatherState();
+            if (weatherState != WeatheringCopper.WeatherState.UNAFFECTED) {
+                this.nextWeatheringTick = -1L;
+                this.entityData.set(DATA_WEATHER_STATE, weatherState.previous(), true);
+            }
+        }
     }
 }
 

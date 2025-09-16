@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
@@ -16,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class BreezeDebugRenderer {
+public class BreezeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int JUMP_TARGET_LINE_COLOR = ARGB.color(255, 255, 100, 255);
     private static final int TARGET_LINE_COLOR = ARGB.color(255, 100, 255, 255);
     private static final int INNER_CIRCLE_COLOR = ARGB.color(255, 0, 255, 0);
@@ -30,7 +31,10 @@ public class BreezeDebugRenderer {
         this.minecraft = minecraft;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess) {
+    @Override
+    public void render(
+        PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
         ClientLevel clientLevel = this.minecraft.level;
         debugValueAccess.forEachEntity(
             DebugSubscriptions.BREEZES,

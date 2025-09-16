@@ -1,6 +1,8 @@
 package net.minecraft.server.jsonrpc.api;
 
-public record SchemaComponent(String ref, Schema schema) {
+import java.net.URI;
+
+public record SchemaComponent(String name, URI ref, Schema schema) {
     public Schema asRef() {
         return Schema.ofRef(this.ref);
     }

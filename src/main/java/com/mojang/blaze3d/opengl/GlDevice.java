@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.GpuOutOfMemoryException;
+import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
@@ -63,11 +64,12 @@ public class GlDevice implements GpuDevice {
         GLCapabilities gLCapabilities = GL.createCapabilities();
         int j = getMaxSupportedTextureSize();
         GLFW.glfwSetWindowSizeLimits(l, -1, -1, j, j);
+        GraphicsWorkarounds graphicsWorkarounds = GraphicsWorkarounds.get(this);
         this.debugLog = GlDebug.enableDebugCallback(i, bl, this.enabledExtensions);
         this.debugLabels = GlDebugLabel.create(gLCapabilities, bl2, this.enabledExtensions);
         this.vertexArrayCache = VertexArrayCache.create(gLCapabilities, this.debugLabels, this.enabledExtensions);
         this.bufferStorage = BufferStorage.create(gLCapabilities, this.enabledExtensions);
-        this.directStateAccess = DirectStateAccess.create(gLCapabilities, this.enabledExtensions);
+        this.directStateAccess = DirectStateAccess.create(gLCapabilities, this.enabledExtensions, graphicsWorkarounds);
         this.maxSupportedTextureSize = j;
         this.defaultShaderSource = biFunction;
         this.encoder = new GlCommandEncoder(this);

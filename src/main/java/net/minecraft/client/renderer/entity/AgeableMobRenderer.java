@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.world.entity.Mob;
 
 @Deprecated
@@ -21,9 +22,9 @@ public abstract class AgeableMobRenderer<T extends Mob, S extends LivingEntityRe
     }
 
     @Override
-    public void submit(S livingEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(S livingEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         this.model = livingEntityRenderState.isBaby ? this.babyModel : this.adultModel;
-        super.submit(livingEntityRenderState, poseStack, submitNodeCollector);
+        super.submit(livingEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 }
 

@@ -10,7 +10,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.Nameable;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -104,9 +103,8 @@ public class EnchantingTableBlock extends BaseEntityBlock {
     @Nullable
     @Override
     protected MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        if (blockEntity instanceof EnchantingTableBlockEntity) {
-            Component component = ((Nameable)blockEntity).getDisplayName();
+        if (level.getBlockEntity(blockPos) instanceof EnchantingTableBlockEntity enchantingTableBlockEntity) {
+            Component component = enchantingTableBlockEntity.getDisplayName();
             return new SimpleMenuProvider((i, inventory, player) -> new EnchantmentMenu(i, inventory, ContainerLevelAccess.create(level, blockPos)), component);
         } else {
             return null;

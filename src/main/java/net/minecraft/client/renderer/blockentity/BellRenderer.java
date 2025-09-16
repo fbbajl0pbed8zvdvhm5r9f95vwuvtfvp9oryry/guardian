@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BellRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
@@ -40,7 +41,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity, BellRe
         bellRenderState.shakeDirection = bellBlockEntity.shaking ? bellBlockEntity.clickDirection : null;
     }
 
-    public void submit(BellRenderState bellRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(BellRenderState bellRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         BellModel.State state = new BellModel.State(bellRenderState.ticks, bellRenderState.shakeDirection);
         this.model.setupAnim(state);
         RenderType renderType = BELL_RESOURCE_LOCATION.renderType(RenderType::entitySolid);

@@ -16,6 +16,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
 import net.minecraft.Util;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import org.slf4j.Logger;
@@ -36,17 +37,18 @@ public class SkinTextureDownloader {
         this.mainThreadExecutor = executor;
     }
 
-    public CompletableFuture<ResourceLocation> downloadAndRegisterSkin(ResourceLocation resourceLocation, Path path, String string, boolean bl) {
+    public CompletableFuture<ClientAsset.Texture> downloadAndRegisterSkin(ResourceLocation resourceLocation, Path path, String string, boolean bl) {
+        ClientAsset.DownloadedTexture downloadedTexture = new ClientAsset.DownloadedTexture(resourceLocation, string);
         return CompletableFuture.<NativeImage>supplyAsync(() -> {
             NativeImage nativeImage;
             try {
-                nativeImage = this.downloadSkin(path, string);
+                nativeImage = this.downloadSkin(path, downloadedTexture.url());
             } catch (IOException iOException) {
                 throw new UncheckedIOException(iOException);
             }
 
-            return bl ? processLegacySkin(nativeImage, string) : nativeImage;
-        }, Util.nonCriticalIoPool().forName("downloadTexture")).thenCompose(nativeImage -> this.registerTextureInManager(resourceLocation, nativeImage));
+            return bl ? processLegacySkin(nativeImage, downloadedTexture.url()) : nativeImage;
+        }, Util.nonCriticalIoPool().forName("downloadTexture")).thenCompose(nativeImage -> this.registerTextureInManager(downloadedTexture, nativeImage));
     }
 
     private NativeImage downloadSkin(Path path, String string) throws IOException {
@@ -89,11 +91,11 @@ public class SkinTextureDownloader {
         }
     }
 
-    private CompletableFuture<ResourceLocation> registerTextureInManager(ResourceLocation resourceLocation, NativeImage nativeImage) {
+    private CompletableFuture<ClientAsset.Texture> registerTextureInManager(ClientAsset.Texture texture, NativeImage nativeImage) {
         return CompletableFuture.supplyAsync(() -> {
-            DynamicTexture dynamicTexture = new DynamicTexture(resourceLocation::toString, nativeImage);
-            this.textureManager.register(resourceLocation, dynamicTexture);
-            return resourceLocation;
+            DynamicTexture dynamicTexture = new DynamicTexture(texture.texturePath()::toString, nativeImage);
+            this.textureManager.register(texture.texturePath(), dynamicTexture);
+            return texture;
         }, this.mainThreadExecutor);
     }
 

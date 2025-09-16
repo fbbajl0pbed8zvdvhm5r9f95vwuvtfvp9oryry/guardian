@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -40,7 +41,9 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         itemEntityRenderState.extractItemGroupRenderState(itemEntity, itemEntity.getItem(), this.itemModelResolver);
     }
 
-    public void submit(ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         if (!itemEntityRenderState.item.isEmpty()) {
             poseStack.pushPose();
             AABB aABB = itemEntityRenderState.item.getModelBoundingBox();
@@ -51,7 +54,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             poseStack.mulPose(Axis.YP.rotation(h));
             submitMultipleFromCount(poseStack, submitNodeCollector, itemEntityRenderState.lightCoords, itemEntityRenderState, this.random, aABB);
             poseStack.popPose();
-            super.submit(itemEntityRenderState, poseStack, submitNodeCollector);
+            super.submit(itemEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 

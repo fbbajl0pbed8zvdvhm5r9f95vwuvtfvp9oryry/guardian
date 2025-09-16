@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ExperienceOrbRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -28,7 +29,9 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb, Experie
         return Mth.clamp(super.getBlockLightLevel(experienceOrb, blockPos) + 7, 0, 15);
     }
 
-    public void submit(ExperienceOrbRenderState experienceOrbRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        ExperienceOrbRenderState experienceOrbRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         int i = experienceOrbRenderState.icon;
         float f = (i % 4 * 16 + 0) / 64.0F;
@@ -44,7 +47,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb, Experie
         int q = 255;
         int r = (int)((Mth.sin(o + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
         poseStack.translate(0.0F, 0.1F, 0.0F);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+        poseStack.mulPose(cameraRenderState.orientation);
         float s = 0.3F;
         poseStack.scale(0.3F, 0.3F, 0.3F);
         submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
@@ -54,7 +57,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb, Experie
             vertex(vertexConsumer, pose, -0.5F, 0.75F, p, 255, r, f, h, experienceOrbRenderState.lightCoords);
         });
         poseStack.popPose();
-        super.submit(experienceOrbRenderState, poseStack, submitNodeCollector);
+        super.submit(experienceOrbRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, float f, float g, int i, int j, int k, float h, float l, int m) {

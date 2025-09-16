@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundTickingStatePacket;
 import net.minecraft.network.protocol.game.ClientboundTickingStepPacket;
@@ -80,7 +81,7 @@ public class ServerTickRateManager extends TickRateManager {
         long l = this.scheduledCurrentSprintTicks - this.remainingSprintTicks;
         double d = Math.max(1.0, this.sprintTimeSpend) / TimeUtil.NANOSECONDS_PER_MILLISECOND;
         int i = (int)(TimeUtil.MILLISECONDS_PER_SECOND * l / d);
-        String string = String.format("%.2f", l == 0L ? this.millisecondsPerTick() : d / l);
+        String string = String.format(Locale.ROOT, "%.2f", l == 0L ? this.millisecondsPerTick() : d / l);
         this.scheduledCurrentSprintTicks = 0L;
         this.sprintTimeSpend = 0L;
         this.server.createCommandSourceStack().sendSuccess(() -> Component.translatable("commands.tick.sprint.report", i, string), true);

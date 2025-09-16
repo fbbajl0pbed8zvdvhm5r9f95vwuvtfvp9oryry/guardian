@@ -15,22 +15,23 @@ import net.minecraft.world.entity.variant.SpawnCondition;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.SpawnPrioritySelectors;
 
-public record FrogVariant(ClientAsset assetInfo, SpawnPrioritySelectors spawnConditions) implements PriorityProvider<SpawnContext, SpawnCondition> {
+public record FrogVariant(ClientAsset.ResourceTexture assetInfo, SpawnPrioritySelectors spawnConditions)
+    implements PriorityProvider<SpawnContext, SpawnCondition> {
     public static final Codec<FrogVariant> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ClientAsset.DEFAULT_FIELD_CODEC.forGetter(FrogVariant::assetInfo),
+                ClientAsset.ResourceTexture.DEFAULT_FIELD_CODEC.forGetter(FrogVariant::assetInfo),
                 SpawnPrioritySelectors.CODEC.fieldOf("spawn_conditions").forGetter(FrogVariant::spawnConditions)
             )
             .apply(instance, FrogVariant::new)
     );
     public static final Codec<FrogVariant> NETWORK_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(ClientAsset.DEFAULT_FIELD_CODEC.forGetter(FrogVariant::assetInfo)).apply(instance, FrogVariant::new)
+        instance -> instance.group(ClientAsset.ResourceTexture.DEFAULT_FIELD_CODEC.forGetter(FrogVariant::assetInfo)).apply(instance, FrogVariant::new)
     );
     public static final Codec<Holder<FrogVariant>> CODEC = RegistryFixedCodec.create(Registries.FROG_VARIANT);
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<FrogVariant>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.FROG_VARIANT);
 
-    private FrogVariant(ClientAsset clientAsset) {
-        this(clientAsset, SpawnPrioritySelectors.EMPTY);
+    private FrogVariant(ClientAsset.ResourceTexture resourceTexture) {
+        this(resourceTexture, SpawnPrioritySelectors.EMPTY);
     }
 
     @Override

@@ -47,6 +47,7 @@ import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.structures.NetherFortressStructure;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
@@ -230,15 +231,16 @@ public final class NaturalSpawner {
     ) {
         if (d <= 576.0) {
             return false;
+        } else {
+            LevelData.RespawnData respawnData = serverLevel.getRespawnData();
+            if (respawnData.dimension() == serverLevel.dimension()
+                && !respawnData.pos().closerToCenterThan(new Vec3(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5), 24.0)) {
+                ChunkPos chunkPos = new ChunkPos(mutableBlockPos);
+                return Objects.equals(chunkPos, chunkAccess.getPos()) || serverLevel.canSpawnEntitiesInChunk(chunkPos);
+            } else {
+                return false;
+            }
         }
-
-        if (serverLevel.getSharedSpawnPos()
-            .closerToCenterThan(new Vec3(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5), 24.0)) {
-            return false;
-        }
-
-        ChunkPos chunkPos = new ChunkPos(mutableBlockPos);
-        return Objects.equals(chunkPos, chunkAccess.getPos()) || serverLevel.canSpawnEntitiesInChunk(chunkPos);
     }
 
     private static boolean isValidSpawnPostitionForType(

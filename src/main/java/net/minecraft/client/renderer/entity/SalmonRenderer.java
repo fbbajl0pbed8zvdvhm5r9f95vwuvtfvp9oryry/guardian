@@ -8,6 +8,7 @@ import net.minecraft.client.model.SalmonModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.SalmonRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Salmon;
@@ -56,13 +57,13 @@ public class SalmonRenderer extends MobRenderer<Salmon, SalmonRenderState, Salmo
         }
     }
 
-    public void submit(SalmonRenderState salmonRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(SalmonRenderState salmonRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         this.model = switch (salmonRenderState.variant) {
             case SMALL -> this.smallSalmonModel;
             case MEDIUM -> this.mediumSalmonModel;
             case LARGE -> this.largeSalmonModel;
         };
-        super.submit(salmonRenderState, poseStack, submitNodeCollector);
+        super.submit(salmonRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 }
 

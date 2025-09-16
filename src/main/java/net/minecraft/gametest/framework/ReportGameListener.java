@@ -1,6 +1,7 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.base.MoreObjects;
+import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -25,14 +26,14 @@ class ReportGameListener implements GameTestListener {
 
     private void handleRetry(GameTestInfo gameTestInfo, GameTestRunner gameTestRunner, boolean bl) {
         RetryOptions retryOptions = gameTestInfo.retryOptions();
-        String string = String.format("[Run: %4d, Ok: %4d, Fail: %4d", this.attempts, this.successes, this.attempts - this.successes);
+        String string = String.format(Locale.ROOT, "[Run: %4d, Ok: %4d, Fail: %4d", this.attempts, this.successes, this.attempts - this.successes);
         if (!retryOptions.unlimitedTries()) {
-            string = string + String.format(", Left: %4d", retryOptions.numberOfTries() - this.attempts);
+            string = string + String.format(Locale.ROOT, ", Left: %4d", retryOptions.numberOfTries() - this.attempts);
         }
 
         string = string + "]";
         String string2 = gameTestInfo.id() + " " + (bl ? "passed" : "failed") + "! " + gameTestInfo.getRunTime() + "ms";
-        String string3 = String.format("%-53s%s", string, string2);
+        String string3 = String.format(Locale.ROOT, "%-53s%s", string, string2);
         if (bl) {
             reportPassed(gameTestInfo, string3);
         } else {

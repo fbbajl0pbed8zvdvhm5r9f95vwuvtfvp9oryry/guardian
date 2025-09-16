@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ArrowRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -22,7 +23,7 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
         this.model = new ArrowModel(context.bakeLayer(ModelLayers.ARROW));
     }
 
-    public void submit(S arrowRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(S arrowRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(arrowRenderState.yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(arrowRenderState.xRot));
@@ -37,7 +38,7 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
             null
         );
         poseStack.popPose();
-        super.submit(arrowRenderState, poseStack, submitNodeCollector);
+        super.submit(arrowRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     protected abstract ResourceLocation getTextureLocation(S arrowRenderState);

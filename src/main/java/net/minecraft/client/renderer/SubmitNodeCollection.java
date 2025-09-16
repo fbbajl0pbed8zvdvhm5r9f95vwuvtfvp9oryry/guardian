@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelPartFeatureRenderer;
 import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -66,9 +67,9 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     }
 
     @Override
-    public void submitNameTag(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d) {
+    public void submitNameTag(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d, CameraRenderState cameraRenderState) {
         this.wasUsed = true;
-        this.nameTagSubmits.add(poseStack, vec3, component, bl, i, d);
+        this.nameTagSubmits.add(poseStack, vec3, component, bl, i, d, cameraRenderState);
     }
 
     @Override

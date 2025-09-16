@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.EndGatewayRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
@@ -50,7 +51,9 @@ public class TheEndGatewayRenderer extends AbstractEndPortalRenderer<TheEndGatew
         }
     }
 
-    public void submit(EndGatewayRenderState endGatewayRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        EndGatewayRenderState endGatewayRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         if (endGatewayRenderState.height > 0) {
             BeaconRenderer.submitBeaconBeam(
                 poseStack,
@@ -66,7 +69,7 @@ public class TheEndGatewayRenderer extends AbstractEndPortalRenderer<TheEndGatew
             );
         }
 
-        super.submit(endGatewayRenderState, poseStack, submitNodeCollector);
+        super.submit(endGatewayRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     @Override

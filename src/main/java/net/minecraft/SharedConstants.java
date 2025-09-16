@@ -13,13 +13,13 @@ public class SharedConstants {
     @Deprecated
     public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4547;
+    public static final int WORLD_VERSION = 4549;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 773;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 268;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 269;
     public static final int SNBT_NAG_VERSION = 4531;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean CRASH_EAGERLY = true;
@@ -30,7 +30,7 @@ public class SharedConstants {
     @Deprecated
     public static final int DATA_PACK_FORMAT_MAJOR = 87;
     @Deprecated
-    public static final int DATA_PACK_FORMAT_MINOR = 0;
+    public static final int DATA_PACK_FORMAT_MINOR = 1;
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
     public static final int REPORT_FORMAT_VERSION = 1;
@@ -96,6 +96,8 @@ public class SharedConstants {
     public static final boolean DEBUG_DEFAULT_SKIN_OVERRIDE = debugFlag("DEFAULT_SKIN_OVERRIDE");
     public static final boolean DEBUG_PANORAMA_SCREENSHOT = debugFlag("PANORAMA_SCREENSHOT");
     public static final boolean DEBUG_CHASE_COMMAND = debugFlag("CHASE_COMMAND");
+    public static final boolean DEBUG_VERBOSE_COMMAND_ERRORS = debugFlag("VERBOSE_COMMAND_ERRORS");
+    public static final boolean DEBUG_DEV_COMMANDS = debugFlag("DEV_COMMANDS");
     public static final boolean DEBUG_IGNORE_LOCAL_MOB_CAP = debugFlag("IGNORE_LOCAL_MOB_CAP");
     public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = debugFlag("DISABLE_LIQUID_SPREADING");
     public static final boolean DEBUG_AQUIFERS = debugFlag("AQUIFERS");
@@ -206,7 +208,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742092;
+        return 1073742093;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

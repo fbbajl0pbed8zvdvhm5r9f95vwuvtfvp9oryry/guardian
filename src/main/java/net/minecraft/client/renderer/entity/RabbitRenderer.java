@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.RabbitModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.RabbitRenderState;
@@ -47,7 +46,7 @@ public class RabbitRenderer extends AgeableMobRenderer<Rabbit, RabbitRenderState
     public void extractRenderState(Rabbit rabbit, RabbitRenderState rabbitRenderState, float f) {
         super.extractRenderState(rabbit, rabbitRenderState, f);
         rabbitRenderState.jumpCompletion = rabbit.getJumpCompletion(f);
-        rabbitRenderState.isToast = "Toast".equals(ChatFormatting.stripFormatting(rabbit.getName().getString()));
+        rabbitRenderState.isToast = checkMagicName(rabbit, "Toast");
         rabbitRenderState.variant = rabbit.getVariant();
     }
 }

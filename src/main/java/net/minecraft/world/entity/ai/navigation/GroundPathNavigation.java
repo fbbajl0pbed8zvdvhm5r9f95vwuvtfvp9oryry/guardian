@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class GroundPathNavigation extends PathNavigation {
     private boolean avoidSun;
+    private boolean canPathToTargetsBelowSurface;
 
     public GroundPathNavigation(Mob mob, Level level) {
         super(mob, level);
@@ -49,6 +50,14 @@ public class GroundPathNavigation extends PathNavigation {
             return null;
         }
 
+        if (!this.canPathToTargetsBelowSurface) {
+            blockPos = this.findSurfacePosition(levelChunk, blockPos, i);
+        }
+
+        return super.createPath(blockPos, i);
+    }
+
+    final BlockPos findSurfacePosition(LevelChunk levelChunk, BlockPos blockPos, int i) {
         if (levelChunk.getBlockState(blockPos).isAir()) {
             BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(Direction.DOWN);
 
@@ -57,7 +66,7 @@ public class GroundPathNavigation extends PathNavigation {
             }
 
             if (mutableBlockPos.getY() >= this.level.getMinY()) {
-                return super.createPath(mutableBlockPos.above(), i);
+                return mutableBlockPos.above();
             }
 
             mutableBlockPos.setY(blockPos.getY() + 1);
@@ -70,7 +79,7 @@ public class GroundPathNavigation extends PathNavigation {
         }
 
         if (!levelChunk.getBlockState(blockPos).isSolid()) {
-            return super.createPath(blockPos, i);
+            return blockPos;
         }
 
         BlockPos.MutableBlockPos mutableBlockPos2 = blockPos.mutable().move(Direction.UP);
@@ -79,7 +88,7 @@ public class GroundPathNavigation extends PathNavigation {
             mutableBlockPos2.move(Direction.UP);
         }
 
-        return super.createPath(mutableBlockPos2.immutable(), i);
+        return mutableBlockPos2.immutable();
     }
 
     @Override
@@ -143,6 +152,10 @@ public class GroundPathNavigation extends PathNavigation {
 
     public void setCanWalkOverFences(boolean bl) {
         this.nodeEvaluator.setCanWalkOverFences(bl);
+    }
+
+    public void setCanPathToTargetsBelowSurface(boolean bl) {
+        this.canPathToTargetsBelowSurface = bl;
     }
 }
 

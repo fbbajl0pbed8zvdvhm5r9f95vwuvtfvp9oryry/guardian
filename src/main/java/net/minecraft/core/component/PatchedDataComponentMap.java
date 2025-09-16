@@ -81,6 +81,11 @@ public final class PatchedDataComponentMap implements DataComponentMap {
     }
 
     @Nullable
+    public <T> T set(TypedDataComponent<T> typedDataComponent) {
+        return this.set(typedDataComponent.type(), typedDataComponent.value());
+    }
+
+    @Nullable
     public <T> T remove(DataComponentType<? extends T> dataComponentType) {
         this.ensureMapOwnership();
         T object = this.prototype.get(dataComponentType);

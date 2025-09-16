@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.TropicalFishPatternLayer;
 import net.minecraft.client.renderer.entity.state.TropicalFishRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.TropicalFish;
@@ -46,12 +47,14 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, TropicalFish
         tropicalFishRenderState.patternColor = tropicalFish.getPatternColor().getTextureDiffuseColor();
     }
 
-    public void submit(TropicalFishRenderState tropicalFishRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        TropicalFishRenderState tropicalFishRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         this.model = switch (tropicalFishRenderState.pattern.base()) {
             case SMALL -> this.modelA;
             case LARGE -> this.modelB;
         };
-        super.submit(tropicalFishRenderState, poseStack, submitNodeCollector);
+        super.submit(tropicalFishRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     protected int getModelTint(TropicalFishRenderState tropicalFishRenderState) {

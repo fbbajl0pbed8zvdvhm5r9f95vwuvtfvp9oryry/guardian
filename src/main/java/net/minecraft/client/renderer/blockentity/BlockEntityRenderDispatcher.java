@@ -21,13 +21,12 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
@@ -35,9 +34,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     private Map<BlockEntityType<?>, BlockEntityRenderer<?, ?>> renderers = ImmutableMap.of();
     private final Font font;
     private final Supplier<EntityModelSet> entityModelSet;
-    public Level level;
-    public Camera camera;
-    public HitResult cameraHitResult;
+    private Vec3 cameraPos;
     private final BlockRenderDispatcher blockRenderDispatcher;
     private final ItemModelResolver itemModelResolver;
     private final ItemRenderer itemRenderer;
@@ -75,13 +72,8 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         return (BlockEntityRenderer<E, S>)this.renderers.get(blockEntityRenderState.blockEntityType);
     }
 
-    public void prepare(Level level, Camera camera, HitResult hitResult) {
-        if (this.level != level) {
-            this.setLevel(level);
-        }
-
-        this.camera = camera;
-        this.cameraHitResult = hitResult;
+    public void prepare(Camera camera) {
+        this.cameraPos = camera.getPosition();
     }
 
     @Nullable
@@ -97,34 +89,29 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             return null;
         }
 
-        if (!blockEntityRenderer.shouldRender(blockEntity, this.camera.getPosition())) {
+        if (!blockEntityRenderer.shouldRender(blockEntity, this.cameraPos)) {
             return null;
         }
 
-        Vec3 vec3 = this.camera.getPosition();
+        Vec3 vec3 = this.cameraPos;
         S blockEntityRenderState = blockEntityRenderer.createRenderState();
         blockEntityRenderer.extractRenderState(blockEntity, blockEntityRenderState, f, vec3, crumblingOverlay);
         return blockEntityRenderState;
     }
 
-    public <S extends BlockEntityRenderState> void submit(S blockEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public <S extends BlockEntityRenderState> void submit(
+        S blockEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         BlockEntityRenderer<?, S> blockEntityRenderer = this.getRenderer(blockEntityRenderState);
         if (blockEntityRenderer != null) {
             try {
-                blockEntityRenderer.submit(blockEntityRenderState, poseStack, submitNodeCollector);
+                blockEntityRenderer.submit(blockEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Block Entity");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");
                 blockEntityRenderState.fillCrashReportCategory(crashReportCategory);
                 throw new ReportedException(crashReport);
             }
-        }
-    }
-
-    public void setLevel(@Nullable Level level) {
-        this.level = level;
-        if (level == null) {
-            this.camera = null;
         }
     }
 

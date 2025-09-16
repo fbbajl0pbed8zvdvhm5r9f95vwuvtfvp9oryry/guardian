@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -18,6 +17,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.CondiutRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -43,11 +43,9 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
     private final ModelPart wind;
     private final ModelPart shell;
     private final ModelPart cage;
-    private final BlockEntityRenderDispatcher renderer;
 
     public ConduitRenderer(BlockEntityRendererProvider.Context context) {
         this.materials = context.materials();
-        this.renderer = context.blockEntityRenderDispatcher();
         this.eye = context.bakeLayer(ModelLayers.CONDUIT_EYE);
         this.wind = context.bakeLayer(ModelLayers.CONDUIT_WIND);
         this.shell = context.bakeLayer(ModelLayers.CONDUIT_SHELL);
@@ -103,7 +101,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
         condiutRenderState.isHunting = conduitBlockEntity.isHunting();
     }
 
-    public void submit(CondiutRenderState condiutRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(CondiutRenderState condiutRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (!condiutRenderState.isActive) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.5F, 0.5F);
@@ -153,13 +151,11 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             poseStack.mulPose(new Quaternionf().rotationXYZ((float) Math.PI, 0.0F, (float) Math.PI));
             submitNodeCollector.submitModelPart(this.wind, poseStack, renderType, condiutRenderState.lightCoords, OverlayTexture.NO_OVERLAY, textureAtlasSprite);
             poseStack.popPose();
-            Camera camera = this.renderer.camera;
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.3F + g * 0.2F, 0.5F);
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            float h = -camera.getYRot();
-            poseStack.mulPose(new Quaternionf().rotationYXZ(h * (float) (Math.PI / 180.0), camera.getXRot() * (float) (Math.PI / 180.0), (float) Math.PI));
-            float i = 1.3333334F;
+            poseStack.mulPose(cameraRenderState.orientation);
+            float h = 1.3333334F;
             poseStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
             Material material2 = condiutRenderState.isHunting ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
             submitNodeCollector.submitModelPart(

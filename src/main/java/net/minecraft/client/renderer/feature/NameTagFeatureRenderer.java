@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -59,13 +60,13 @@ public class NameTagFeatureRenderer {
         final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsSeethrough = new ArrayList<>();
         final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsNormal = new ArrayList<>();
 
-        public void add(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d) {
+        public void add(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d, CameraRenderState cameraRenderState) {
             if (vec3 != null) {
                 int j = "deadmau5".equals(component.getString()) ? -10 : 0;
                 Minecraft minecraft = Minecraft.getInstance();
                 poseStack.pushPose();
                 poseStack.translate(vec3.x, vec3.y + 0.5, vec3.z);
-                poseStack.mulPose(minecraft.getEntityRenderDispatcher().cameraOrientation());
+                poseStack.mulPose(cameraRenderState.orientation);
                 poseStack.scale(0.025F, -0.025F, 0.025F);
                 Matrix4f matrix4f = new Matrix4f(poseStack.last().pose());
                 float f = -minecraft.font.width(component) / 2.0F;

@@ -8,6 +8,7 @@ import net.minecraft.client.model.LlamaSpitModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LlamaSpitRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.projectile.LlamaSpit;
@@ -22,7 +23,9 @@ public class LlamaSpitRenderer extends EntityRenderer<LlamaSpit, LlamaSpitRender
         this.model = new LlamaSpitModel(context.bakeLayer(ModelLayers.LLAMA_SPIT));
     }
 
-    public void submit(LlamaSpitRenderState llamaSpitRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        LlamaSpitRenderState llamaSpitRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.15F, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(llamaSpitRenderState.yRot - 90.0F));
@@ -38,7 +41,7 @@ public class LlamaSpitRenderer extends EntityRenderer<LlamaSpit, LlamaSpitRender
             null
         );
         poseStack.popPose();
-        super.submit(llamaSpitRenderState, poseStack, submitNodeCollector);
+        super.submit(llamaSpitRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     public LlamaSpitRenderState createRenderState() {

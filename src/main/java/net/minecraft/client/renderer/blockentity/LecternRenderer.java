@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.LecternRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.level.block.LecternBlock;
@@ -44,7 +45,7 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
         lecternRenderState.yRot = lecternBlockEntity.getBlockState().getValue(LecternBlock.FACING).getClockWise().toYRot();
     }
 
-    public void submit(LecternRenderState lecternRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(LecternRenderState lecternRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (lecternRenderState.hasBook) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.0625F, 0.5F);

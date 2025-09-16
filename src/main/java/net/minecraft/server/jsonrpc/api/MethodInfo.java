@@ -3,17 +3,14 @@ package net.minecraft.server.jsonrpc.api;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
-public record MethodInfo(
-    ResourceLocation name, String description, boolean runOnMainThread, boolean discoverable, List<ParamInfo> params, Optional<ResultInfo> result
-) {
-    public static final MapCodec<MethodInfo> CODEC = RecordCodecBuilder.mapCodec(
+public record MethodInfo(String description, List<ParamInfo> params, Optional<ResultInfo> result) {
+    public static final MapCodec<MethodInfo> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("name").forGetter(MethodInfo::name),
                 Codec.STRING.fieldOf("description").forGetter(MethodInfo::description),
                 Codec.list(ParamInfo.CODEC.codec()).fieldOf("params").forGetter(MethodInfo::params),
                 ResultInfo.CODEC.codec().optionalFieldOf("result").forGetter(MethodInfo::result)
@@ -21,22 +18,21 @@ public record MethodInfo(
             .apply(instance, MethodInfo::new)
     );
 
-    public MethodInfo(ResourceLocation resourceLocation, String string, boolean bl, boolean bl2) {
-        this(resourceLocation, string, bl2, bl, List.of(), Optional.empty());
+    public MethodInfo(String string, @Nullable ParamInfo paramInfo, @Nullable ResultInfo resultInfo) {
+        this(string, paramInfo != null ? List.of(paramInfo) : List.of(), Optional.ofNullable(resultInfo));
     }
 
-    public MethodInfo(ResourceLocation resourceLocation, String string, List<ParamInfo> list, Optional<ResultInfo> optional) {
-        this(resourceLocation, string, true, true, list, optional);
+    public MethodInfo.Named named(ResourceLocation resourceLocation) {
+        return new MethodInfo.Named(resourceLocation, this);
     }
 
-    public MethodInfo withParam(ParamInfo... paramInfos) {
-        ArrayList<ParamInfo> arrayList = new ArrayList<>(this.params());
-        arrayList.addAll(List.of(paramInfos));
-        return new MethodInfo(this.name, this.description, this.runOnMainThread, this.discoverable, arrayList, this.result);
-    }
-
-    public MethodInfo withResult(ResultInfo resultInfo) {
-        return new MethodInfo(this.name, this.description, this.runOnMainThread, this.discoverable, this.params, Optional.of(resultInfo));
+    public record Named(ResourceLocation name, MethodInfo contents) {
+        public static final Codec<MethodInfo.Named> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ResourceLocation.CODEC.fieldOf("name").forGetter(MethodInfo.Named::name), MethodInfo.MAP_CODEC.forGetter(MethodInfo.Named::contents)
+                )
+                .apply(instance, MethodInfo.Named::new)
+        );
     }
 }
 

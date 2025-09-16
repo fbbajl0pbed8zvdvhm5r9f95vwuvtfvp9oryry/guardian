@@ -1,6 +1,5 @@
 package net.minecraft.network.syncher;
 
-import com.mojang.datafixers.util.Either;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +32,6 @@ import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
 import net.minecraft.world.entity.animal.wolf.WolfVariant;
-import net.minecraft.world.entity.decoration.MannequinProfile;
 import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.item.ItemStack;
@@ -129,9 +127,7 @@ public class EntityDataSerializers {
     public static final EntityDataSerializer<CopperGolemState> COPPER_GOLEM_STATE = EntityDataSerializer.forValueType(CopperGolemState.STREAM_CODEC);
     public static final EntityDataSerializer<Vector3f> VECTOR3 = EntityDataSerializer.forValueType(ByteBufCodecs.VECTOR3F);
     public static final EntityDataSerializer<Quaternionf> QUATERNION = EntityDataSerializer.forValueType(ByteBufCodecs.QUATERNIONF);
-    public static final EntityDataSerializer<Either<MannequinProfile, ResolvableProfile>> MANNEQUIN_PROFILE = EntityDataSerializer.forValueType(
-        MannequinProfile.PLAYER_OR_MANNEQUIN_STREAM_CODEC
-    );
+    public static final EntityDataSerializer<ResolvableProfile> RESOLVABLE_PROFILE = EntityDataSerializer.forValueType(ResolvableProfile.STREAM_CODEC);
 
     public static void registerSerializer(EntityDataSerializer<?> entityDataSerializer) {
         SERIALIZERS.add(entityDataSerializer);
@@ -186,7 +182,7 @@ public class EntityDataSerializers {
         registerSerializer(WEATHERING_COPPER_STATE);
         registerSerializer(VECTOR3);
         registerSerializer(QUATERNION);
-        registerSerializer(MANNEQUIN_PROFILE);
+        registerSerializer(RESOLVABLE_PROFILE);
     }
 }
 

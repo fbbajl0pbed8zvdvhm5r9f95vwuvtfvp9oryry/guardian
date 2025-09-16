@@ -13,10 +13,10 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
 
@@ -46,7 +46,7 @@ public class CapeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
         if (!avatarRenderState.isInvisible && avatarRenderState.showCape) {
             PlayerSkin playerSkin = avatarRenderState.skin;
-            if (playerSkin.capeTexture() != null) {
+            if (playerSkin.cape() != null) {
                 if (!this.hasLayer(avatarRenderState.chestEquipment, EquipmentClientInfo.LayerType.WINGS)) {
                     poseStack.pushPose();
                     if (this.hasLayer(avatarRenderState.chestEquipment, EquipmentClientInfo.LayerType.HUMANOID)) {
@@ -57,7 +57,7 @@ public class CapeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                         this.model,
                         avatarRenderState,
                         poseStack,
-                        RenderType.entitySolid(playerSkin.capeTexture()),
+                        RenderType.entitySolid(playerSkin.cape().texturePath()),
                         i,
                         OverlayTexture.NO_OVERLAY,
                         avatarRenderState.outlineColor,

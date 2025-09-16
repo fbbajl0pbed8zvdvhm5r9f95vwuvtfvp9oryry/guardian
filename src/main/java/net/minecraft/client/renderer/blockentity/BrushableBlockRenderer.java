@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BrushableBlockRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -54,7 +55,9 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
             );
     }
 
-    public void submit(BrushableBlockRenderState brushableBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        BrushableBlockRenderState brushableBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         if (brushableBlockRenderState.dustProgress > 0 && brushableBlockRenderState.hitDirection != null && !brushableBlockRenderState.itemState.isEmpty()) {
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.5F, 0.0F);

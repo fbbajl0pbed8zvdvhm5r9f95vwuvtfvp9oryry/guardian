@@ -12,11 +12,11 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 @Environment(EnvType.CLIENT)
 public class PlayerSkinWidget extends AbstractWidget {
@@ -46,7 +46,16 @@ public class PlayerSkinWidget extends AbstractWidget {
         PlayerSkin playerSkin = this.skin.get();
         PlayerModel playerModel = playerSkin.model() == PlayerModelType.SLIM ? this.slimModel : this.wideModel;
         guiGraphics.submitSkinRenderState(
-            playerModel, playerSkin.texture(), g, this.rotationX, this.rotationY, -1.0625F, this.getX(), this.getY(), this.getRight(), this.getBottom()
+            playerModel,
+            playerSkin.body().texturePath(),
+            g,
+            this.rotationX,
+            this.rotationY,
+            -1.0625F,
+            this.getX(),
+            this.getY(),
+            this.getRight(),
+            this.getBottom()
         );
     }
 
@@ -62,11 +71,6 @@ public class PlayerSkinWidget extends AbstractWidget {
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-    }
-
-    @Override
-    public boolean isActive() {
-        return false;
     }
 
     @Nullable

@@ -212,6 +212,7 @@ import net.minecraft.util.datafix.fixes.OverreachingTickFix;
 import net.minecraft.util.datafix.fixes.ParticleUnflatteningFix;
 import net.minecraft.util.datafix.fixes.PlayerEquipmentFix;
 import net.minecraft.util.datafix.fixes.PlayerHeadBlockProfileFix;
+import net.minecraft.util.datafix.fixes.PlayerRespawnDataFix;
 import net.minecraft.util.datafix.fixes.PlayerUUIDFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRemoveFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRenameFix;
@@ -264,6 +265,7 @@ import net.minecraft.util.datafix.fixes.WeaponSmithChestLootTableFix;
 import net.minecraft.util.datafix.fixes.WorldGenSettingsDisallowOldCustomWorldsFix;
 import net.minecraft.util.datafix.fixes.WorldGenSettingsFix;
 import net.minecraft.util.datafix.fixes.WorldGenSettingsHeightAndBiomeFix;
+import net.minecraft.util.datafix.fixes.WorldSpawnDataFix;
 import net.minecraft.util.datafix.fixes.WriteAndReadFix;
 import net.minecraft.util.datafix.fixes.WrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.ZombieVillagerRebuildXpFix;
@@ -1585,6 +1587,9 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new AddNewChoices(schema276, "Added Mannequin", References.ENTITY));
         Schema schema277 = dataFixerBuilder.addSchema(4544, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new LegacyWorldBorderFix(schema277));
+        Schema schema278 = dataFixerBuilder.addSchema(4548, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new WorldSpawnDataFix(schema278));
+        dataFixerBuilder.addFixer(new PlayerRespawnDataFix(schema278));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

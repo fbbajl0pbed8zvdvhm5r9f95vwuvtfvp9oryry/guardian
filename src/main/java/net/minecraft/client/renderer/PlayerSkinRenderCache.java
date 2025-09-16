@@ -16,9 +16,9 @@ import net.minecraft.client.gui.font.GlyphRenderTypes;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.SkinManager;
 import net.minecraft.server.players.ProfileResolver;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.component.ResolvableProfile;
 
 @Environment(EnvType.CLIENT)
@@ -34,7 +34,11 @@ public class PlayerSkinRenderCache {
                         .thenCompose(
                             gameProfile -> PlayerSkinRenderCache.this.skinManager
                                 .get(gameProfile)
-                                .thenApply(optional -> optional.map(playerSkin -> PlayerSkinRenderCache.this.new RenderInfo(gameProfile, playerSkin)))
+                                .thenApply(
+                                    optional -> optional.map(
+                                        playerSkin -> PlayerSkinRenderCache.this.new RenderInfo(gameProfile, playerSkin, resolvableProfile.skinPatch())
+                                    )
+                                )
                         );
                 }
             }
@@ -44,7 +48,7 @@ public class PlayerSkinRenderCache {
         .build(new CacheLoader<ResolvableProfile, PlayerSkinRenderCache.RenderInfo>() {
             public PlayerSkinRenderCache.RenderInfo load(ResolvableProfile resolvableProfile) {
                 GameProfile gameProfile = resolvableProfile.partialProfile();
-                return PlayerSkinRenderCache.this.new RenderInfo(gameProfile, DefaultPlayerSkin.get(gameProfile));
+                return PlayerSkinRenderCache.this.new RenderInfo(gameProfile, DefaultPlayerSkin.get(gameProfile), resolvableProfile.skinPatch());
             }
         });
     final TextureManager textureManager;
@@ -79,7 +83,7 @@ public class PlayerSkinRenderCache {
     }
 
     static RenderType playerSkinRenderType(PlayerSkin playerSkin) {
-        return SkullBlockRenderer.getPlayerSkinRenderType(playerSkin.texture());
+        return SkullBlockRenderer.getPlayerSkinRenderType(playerSkin.body().texturePath());
     }
 
     @Environment(EnvType.CLIENT)
@@ -93,9 +97,9 @@ public class PlayerSkinRenderCache {
         @Nullable
         private GlyphRenderTypes glyphRenderTypes;
 
-        public RenderInfo(final GameProfile gameProfile, final PlayerSkin playerSkin) {
+        public RenderInfo(final GameProfile gameProfile, final PlayerSkin playerSkin, final PlayerSkin.Patch patch) {
             this.gameProfile = gameProfile;
-            this.playerSkin = playerSkin;
+            this.playerSkin = playerSkin.with(patch);
         }
 
         public GameProfile gameProfile() {
@@ -116,7 +120,7 @@ public class PlayerSkinRenderCache {
 
         public GpuTextureView textureView() {
             if (this.textureView == null) {
-                this.textureView = PlayerSkinRenderCache.this.textureManager.getTexture(this.playerSkin.texture()).getTextureView();
+                this.textureView = PlayerSkinRenderCache.this.textureManager.getTexture(this.playerSkin.body().texturePath()).getTextureView();
             }
 
             return this.textureView;
@@ -124,7 +128,7 @@ public class PlayerSkinRenderCache {
 
         public GlyphRenderTypes glyphRenderTypes() {
             if (this.glyphRenderTypes == null) {
-                this.glyphRenderTypes = GlyphRenderTypes.createForColorTexture(this.playerSkin.texture());
+                this.glyphRenderTypes = GlyphRenderTypes.createForColorTexture(this.playerSkin.body().texturePath());
             }
 
             return this.glyphRenderTypes;

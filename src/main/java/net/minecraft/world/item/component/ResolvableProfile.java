@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
@@ -19,42 +20,57 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.players.ProfileResolver;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 
 public abstract sealed class ResolvableProfile implements TooltipProvider permits ResolvableProfile.Static, ResolvableProfile.Dynamic {
-    private static final GameProfile NIL_PROFILE = new GameProfile(Util.NIL_UUID, "");
-    public static final Codec<ResolvableProfile> CODEC = Codec.either(ExtraCodecs.STORED_GAME_PROFILE, ResolvableProfile.Partial.CODEC)
-        .xmap(ResolvableProfile::create, ResolvableProfile::unpack);
-    public static final StreamCodec<ByteBuf, ResolvableProfile> STREAM_CODEC = ByteBufCodecs.either(
-            ByteBufCodecs.GAME_PROFILE, ResolvableProfile.Partial.STREAM_CODEC
-        )
-        .map(ResolvableProfile::create, ResolvableProfile::unpack);
+    private static final Codec<ResolvableProfile> FULL_CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                Codec.mapEither(ExtraCodecs.STORED_GAME_PROFILE, ResolvableProfile.Partial.MAP_CODEC).forGetter(ResolvableProfile::unpack),
+                PlayerSkin.Patch.MAP_CODEC.forGetter(ResolvableProfile::skinPatch)
+            )
+            .apply(instance, ResolvableProfile::create)
+    );
+    public static final Codec<ResolvableProfile> CODEC = Codec.withAlternative(FULL_CODEC, ExtraCodecs.PLAYER_NAME, ResolvableProfile::createUnresolved);
+    public static final StreamCodec<ByteBuf, ResolvableProfile> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.either(ByteBufCodecs.GAME_PROFILE, ResolvableProfile.Partial.STREAM_CODEC),
+        ResolvableProfile::unpack,
+        PlayerSkin.Patch.STREAM_CODEC,
+        ResolvableProfile::skinPatch,
+        ResolvableProfile::create
+    );
     protected final GameProfile partialProfile;
+    protected final PlayerSkin.Patch skinPatch;
 
-    private static ResolvableProfile create(Either<GameProfile, ResolvableProfile.Partial> either) {
+    private static ResolvableProfile create(Either<GameProfile, ResolvableProfile.Partial> either, PlayerSkin.Patch patch) {
         return either.map(
-            gameProfile -> new ResolvableProfile.Static(Either.left(gameProfile)),
+            gameProfile -> new ResolvableProfile.Static(Either.left(gameProfile), patch),
             partial -> partial.properties.isEmpty() && partial.id.isPresent() != partial.name.isPresent()
                 ? partial.name
-                    .<ResolvableProfile>map(string -> new ResolvableProfile.Dynamic(Either.left(string)))
-                    .orElseGet(() -> new ResolvableProfile.Dynamic(Either.right(partial.id.get())))
-                : new ResolvableProfile.Static(Either.right(partial))
+                    .<ResolvableProfile>map(string -> new ResolvableProfile.Dynamic(Either.left(string), patch))
+                    .orElseGet(() -> new ResolvableProfile.Dynamic(Either.right(partial.id.get()), patch))
+                : new ResolvableProfile.Static(Either.right(partial), patch)
         );
     }
 
     public static ResolvableProfile createResolved(GameProfile gameProfile) {
-        return new ResolvableProfile.Static(Either.left(gameProfile));
+        return new ResolvableProfile.Static(Either.left(gameProfile), PlayerSkin.Patch.EMPTY);
+    }
+
+    public static ResolvableProfile createUnresolved(String string) {
+        return new ResolvableProfile.Dynamic(Either.left(string), PlayerSkin.Patch.EMPTY);
     }
 
     public static ResolvableProfile createUnresolved(UUID uUID) {
-        return new ResolvableProfile.Dynamic(Either.right(uUID));
+        return new ResolvableProfile.Dynamic(Either.right(uUID), PlayerSkin.Patch.EMPTY);
     }
 
     protected abstract Either<GameProfile, ResolvableProfile.Partial> unpack();
 
-    protected ResolvableProfile(GameProfile gameProfile) {
+    protected ResolvableProfile(GameProfile gameProfile, PlayerSkin.Patch patch) {
         this.partialProfile = gameProfile;
+        this.skinPatch = patch;
     }
 
     public abstract CompletableFuture<GameProfile> resolveProfile(ProfileResolver profileResolver);
@@ -63,13 +79,13 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
         return this.partialProfile;
     }
 
-    static GameProfile createPartialProfile(Optional<String> optional, Optional<UUID> optional2, PropertyMap propertyMap) {
-        if (optional.isEmpty() && optional2.isEmpty()) {
-            return NIL_PROFILE;
-        }
+    public PlayerSkin.Patch skinPatch() {
+        return this.skinPatch;
+    }
 
+    static GameProfile createPartialProfile(Optional<String> optional, Optional<UUID> optional2, PropertyMap propertyMap) {
         String string = optional.orElse("");
-        UUID uUID = optional2.orElseGet(() -> UUIDUtil.createOfflinePlayerUUID(string));
+        UUID uUID = optional2.orElseGet(() -> optional.map(UUIDUtil::createOfflinePlayerUUID).orElse(Util.NIL_UUID));
         return new GameProfile(uUID, string, propertyMap);
     }
 
@@ -79,8 +95,8 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
         private static final Component DYNAMIC_TOOLTIP = Component.translatable("component.profile.dynamic").withStyle(ChatFormatting.GRAY);
         private final Either<String, UUID> nameOrId;
 
-        Dynamic(Either<String, UUID> either) {
-            super(ResolvableProfile.createPartialProfile(either.left(), either.right(), PropertyMap.EMPTY));
+        Dynamic(Either<String, UUID> either, PlayerSkin.Patch patch) {
+            super(ResolvableProfile.createPartialProfile(either.left(), either.right(), PropertyMap.EMPTY), patch);
             this.nameOrId = either;
         }
 
@@ -91,12 +107,14 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
 
         @Override
         public boolean equals(Object object) {
-            return this == object || object instanceof ResolvableProfile.Dynamic dynamic && this.nameOrId.equals(dynamic.nameOrId);
+            return this == object
+                || object instanceof ResolvableProfile.Dynamic dynamic && this.nameOrId.equals(dynamic.nameOrId) && this.skinPatch.equals(dynamic.skinPatch);
         }
 
         @Override
         public int hashCode() {
-            return this.nameOrId.hashCode();
+            int i = 31 + this.nameOrId.hashCode();
+            return 31 * i + this.skinPatch.hashCode();
         }
 
         @Override
@@ -118,16 +136,14 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
     }
 
     protected record Partial(Optional<String> name, Optional<UUID> id, PropertyMap properties) {
-        private static final Codec<ResolvableProfile.Partial> FULL_CODEC = RecordCodecBuilder.create(
+        public static final ResolvableProfile.Partial EMPTY = new ResolvableProfile.Partial(Optional.empty(), Optional.empty(), PropertyMap.EMPTY);
+        static final MapCodec<ResolvableProfile.Partial> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     ExtraCodecs.PLAYER_NAME.optionalFieldOf("name").forGetter(ResolvableProfile.Partial::name),
                     UUIDUtil.CODEC.optionalFieldOf("id").forGetter(ResolvableProfile.Partial::id),
                     ExtraCodecs.PROPERTY_MAP.optionalFieldOf("properties", PropertyMap.EMPTY).forGetter(ResolvableProfile.Partial::properties)
                 )
                 .apply(instance, ResolvableProfile.Partial::new)
-        );
-        public static final Codec<ResolvableProfile.Partial> CODEC = Codec.withAlternative(
-            FULL_CODEC, ExtraCodecs.PLAYER_NAME, string -> new ResolvableProfile.Partial(Optional.of(string), Optional.empty(), PropertyMap.EMPTY)
         );
         public static final StreamCodec<ByteBuf, ResolvableProfile.Partial> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.PLAYER_NAME.apply(ByteBufCodecs::optional),
@@ -145,10 +161,11 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
     }
 
     public static final class Static extends ResolvableProfile {
+        public static final ResolvableProfile.Static EMPTY = new ResolvableProfile.Static(Either.right(ResolvableProfile.Partial.EMPTY), PlayerSkin.Patch.EMPTY);
         private final Either<GameProfile, ResolvableProfile.Partial> contents;
 
-        Static(Either<GameProfile, ResolvableProfile.Partial> either) {
-            super(either.map(gameProfile -> (GameProfile)gameProfile, ResolvableProfile.Partial::createProfile));
+        Static(Either<GameProfile, ResolvableProfile.Partial> either, PlayerSkin.Patch patch) {
+            super(either.map(gameProfile -> (GameProfile)gameProfile, ResolvableProfile.Partial::createProfile), patch);
             this.contents = either;
         }
 
@@ -169,12 +186,14 @@ public abstract sealed class ResolvableProfile implements TooltipProvider permit
 
         @Override
         public boolean equals(Object object) {
-            return this == object || object instanceof ResolvableProfile.Static static_ && this.contents.equals(static_.contents);
+            return this == object
+                || object instanceof ResolvableProfile.Static static_ && this.contents.equals(static_.contents) && this.skinPatch.equals(static_.skinPatch);
         }
 
         @Override
         public int hashCode() {
-            return this.contents.hashCode();
+            int i = 31 + this.contents.hashCode();
+            return 31 * i + this.skinPatch.hashCode();
         }
 
         @Override

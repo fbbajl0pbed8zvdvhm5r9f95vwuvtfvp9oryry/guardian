@@ -14,6 +14,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -87,6 +88,27 @@ public class LootContext {
         return new LootContext.VisitedEntry<>(LootDataType.MODIFIER, lootItemFunction);
     }
 
+    public enum BlockEntityTarget implements StringRepresentable {
+        BLOCK_ENTITY("block_entity", LootContextParams.BLOCK_ENTITY);
+
+        private final String name;
+        private final ContextKey<? extends BlockEntity> param;
+
+        BlockEntityTarget(final String string, final ContextKey<? extends BlockEntity> contextKey) {
+            this.name = string;
+            this.param = contextKey;
+        }
+
+        public ContextKey<? extends BlockEntity> getParam() {
+            return this.param;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
     public static class Builder {
         private final LootParams params;
         @Nullable
@@ -151,6 +173,27 @@ public class LootContext {
             } else {
                 throw new IllegalArgumentException("Invalid entity target " + string);
             }
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
+    public enum ItemStackTarget implements StringRepresentable {
+        TOOL("tool", LootContextParams.TOOL);
+
+        private final String name;
+        private final ContextKey<? extends ItemStack> param;
+
+        ItemStackTarget(final String string, final ContextKey<? extends ItemStack> contextKey) {
+            this.name = string;
+            this.param = contextKey;
+        }
+
+        public ContextKey<? extends ItemStack> getParam() {
+            return this.param;
         }
 
         @Override

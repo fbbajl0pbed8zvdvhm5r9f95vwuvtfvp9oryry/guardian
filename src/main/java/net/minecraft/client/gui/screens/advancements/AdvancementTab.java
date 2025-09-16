@@ -98,7 +98,10 @@ public class AdvancementTab {
         guiGraphics.enableScissor(i, j, i + 234, j + 113);
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(i, j);
-        ResourceLocation resourceLocation = this.display.getBackground().map(ClientAsset::texturePath).orElse(TextureManager.INTENTIONAL_MISSING_TEXTURE);
+        ResourceLocation resourceLocation = this.display
+            .getBackground()
+            .map(ClientAsset.ResourceTexture::texturePath)
+            .orElse(TextureManager.INTENTIONAL_MISSING_TEXTURE);
         int k = Mth.floor(this.scrollX);
         int l = Mth.floor(this.scrollY);
         int m = k % 16;

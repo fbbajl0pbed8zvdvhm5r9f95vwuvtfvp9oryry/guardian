@@ -507,7 +507,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         }
 
         this.debugSubscriber.clear();
-        this.minecraft.debugRenderer.clear();
+        this.minecraft.levelRenderer.debugRenderer.refreshRendererList();
         this.minecraft.player.resetPos();
         this.minecraft.player.setId(clientboundLoginPacket.playerId());
         this.level.addEntity(this.minecraft.player);
@@ -1138,7 +1138,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleSetSpawn(ClientboundSetDefaultSpawnPositionPacket clientboundSetDefaultSpawnPositionPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSetDefaultSpawnPositionPacket, this, this.minecraft.packetProcessor());
-        this.minecraft.level.setDefaultSpawnPos(clientboundSetDefaultSpawnPositionPacket.getPos(), clientboundSetDefaultSpawnPositionPacket.getAngle());
+        this.minecraft.level.setRespawnData(clientboundSetDefaultSpawnPositionPacket.respawnData());
     }
 
     @Override
@@ -2554,8 +2554,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleGameTestHighlightPos(ClientboundGameTestHighlightPosPacket clientboundGameTestHighlightPosPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundGameTestHighlightPosPacket, this, this.minecraft.packetProcessor());
         this.minecraft
-            .debugRenderer
-            .gameTestDebugRenderer
+            .levelRenderer
+            .gameTestBlockHighlightRenderer
             .highlightPos(clientboundGameTestHighlightPosPacket.absolutePos(), clientboundGameTestHighlightPosPacket.relativePos());
     }
 

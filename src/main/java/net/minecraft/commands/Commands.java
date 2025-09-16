@@ -253,7 +253,7 @@ public class Commands {
             ChaseCommand.register(this.dispatcher);
         }
 
-        if (SharedConstants.IS_RUNNING_IN_IDE) {
+        if (SharedConstants.DEBUG_DEV_COMMANDS || SharedConstants.IS_RUNNING_IN_IDE) {
             RaidCommand.register(this.dispatcher, commandBuildContext);
             DebugPathCommand.register(this.dispatcher);
             DebugMobSpawningCommand.register(this.dispatcher);
@@ -338,7 +338,7 @@ public class Commands {
             commandSourceStack.sendFailure(
                 Component.translatable("command.failed").withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(mutableComponent)))
             );
-            if (SharedConstants.IS_RUNNING_IN_IDE) {
+            if (SharedConstants.DEBUG_VERBOSE_COMMAND_ERRORS || SharedConstants.IS_RUNNING_IN_IDE) {
                 commandSourceStack.sendFailure(Component.literal(Util.describeError(exception)));
                 LOGGER.error("'/{}' threw an exception", string, exception);
             }

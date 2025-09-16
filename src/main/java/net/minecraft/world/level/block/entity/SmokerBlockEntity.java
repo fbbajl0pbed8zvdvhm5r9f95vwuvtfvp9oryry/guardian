@@ -10,13 +10,15 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SmokerBlockEntity extends AbstractFurnaceBlockEntity {
+    private static final Component DEFAULT_NAME = Component.translatable("container.smoker");
+
     public SmokerBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.SMOKER, blockPos, blockState, RecipeType.SMOKING);
     }
 
     @Override
     protected Component getDefaultName() {
-        return Component.translatable("container.smoker");
+        return DEFAULT_NAME;
     }
 
     @Override

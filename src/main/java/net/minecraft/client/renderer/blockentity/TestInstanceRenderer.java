@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityWithBoundingBo
 import net.minecraft.client.renderer.blockentity.state.TestInstanceRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
@@ -58,16 +59,20 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         }
     }
 
-    public void submit(TestInstanceRenderState testInstanceRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
-        this.beacon.submit(testInstanceRenderState.beaconRenderState, poseStack, submitNodeCollector);
-        this.box.submit(testInstanceRenderState.blockEntityWithBoundingBoxRenderState, poseStack, submitNodeCollector);
+    public void submit(
+        TestInstanceRenderState testInstanceRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        this.beacon.submit(testInstanceRenderState.beaconRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        this.box.submit(testInstanceRenderState.blockEntityWithBoundingBoxRenderState, poseStack, submitNodeCollector, cameraRenderState);
 
         for (TestInstanceBlockEntity.ErrorMarker errorMarker : testInstanceRenderState.errorMarkers) {
-            this.submitErrorMarker(poseStack, submitNodeCollector, errorMarker);
+            this.submitErrorMarker(poseStack, submitNodeCollector, errorMarker, cameraRenderState);
         }
     }
 
-    private void submitErrorMarker(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TestInstanceBlockEntity.ErrorMarker errorMarker) {
+    private void submitErrorMarker(
+        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, TestInstanceBlockEntity.ErrorMarker errorMarker, CameraRenderState cameraRenderState
+    ) {
         BlockPos blockPos = errorMarker.pos();
         submitNodeCollector.order(1).submitCustomGeometry(poseStack, RenderType.debugFilledBox(), (pose, vertexConsumer) -> {
             float fx = blockPos.getX() - 0.02F;
@@ -85,7 +90,7 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         float f = 0.01F;
         poseStack.pushPose();
         poseStack.translate(blockPos.getX() + 0.5F, blockPos.getY() + 1.2F, blockPos.getZ() + 0.5F);
-        poseStack.mulPose(this.entityRenderer.cameraOrientation());
+        poseStack.mulPose(cameraRenderState.orientation);
         poseStack.scale(0.01F, -0.01F, 0.01F);
         submitNodeCollector.order(2).submitText(poseStack, -i / 2.0F, 0.0F, formattedCharSequence, false, Font.DisplayMode.SEE_THROUGH, 15728880, -1, 0, 0);
         poseStack.popPose();

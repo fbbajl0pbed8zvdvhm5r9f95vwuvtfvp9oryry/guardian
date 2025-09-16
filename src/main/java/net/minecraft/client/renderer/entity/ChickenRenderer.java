@@ -11,6 +11,7 @@ import net.minecraft.client.model.ColdChickenModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ChickenRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -41,10 +42,10 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
         );
     }
 
-    public void submit(ChickenRenderState chickenRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(ChickenRenderState chickenRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (chickenRenderState.variant != null) {
             this.model = this.models.get(chickenRenderState.variant.modelAndTexture().model()).getModel(chickenRenderState.isBaby);
-            super.submit(chickenRenderState, poseStack, submitNodeCollector);
+            super.submit(chickenRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 

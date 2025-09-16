@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -29,7 +30,9 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final float TEXT_SCALE = 0.02F;
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess) {
+    public void render(
+        PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum
+    ) {
         debugValueAccess.forEachEntity(
             DebugSubscriptions.ENTITY_PATHS,
             (entity, debugPathInfo) -> renderPath(poseStack, multiBufferSource, d, e, f, debugPathInfo.path(), debugPathInfo.maxNodeDistance())

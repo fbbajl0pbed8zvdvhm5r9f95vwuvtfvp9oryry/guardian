@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.PaintingRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -31,7 +32,9 @@ public class PaintingRenderer extends EntityRenderer<Painting, PaintingRenderSta
         this.paintingsAtlas = context.getAtlas(AtlasIds.PAINTINGS);
     }
 
-    public void submit(PaintingRenderState paintingRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        PaintingRenderState paintingRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         PaintingVariant paintingVariant = paintingRenderState.variant;
         if (paintingVariant != null) {
             poseStack.pushPose();
@@ -49,7 +52,7 @@ public class PaintingRenderer extends EntityRenderer<Painting, PaintingRenderSta
                 textureAtlasSprite2
             );
             poseStack.popPose();
-            super.submit(paintingRenderState, poseStack, submitNodeCollector);
+            super.submit(paintingRenderState, poseStack, submitNodeCollector, cameraRenderState);
         }
     }
 

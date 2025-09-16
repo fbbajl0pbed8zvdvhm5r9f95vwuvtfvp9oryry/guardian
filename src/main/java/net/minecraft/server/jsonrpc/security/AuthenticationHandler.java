@@ -10,6 +10,7 @@ import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpRequest;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpVersion;
+import io.netty.util.AttributeKey;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -18,6 +19,7 @@ import org.slf4j.Logger;
 @Sharable
 public class AuthenticationHandler extends ChannelInboundHandlerAdapter {
     private final Logger LOGGER = LogUtils.getLogger();
+    private static final AttributeKey<Boolean> AUTHENTICATED_KEY = AttributeKey.valueOf("authenticated");
     public static final String AUTH_HEADER = "Authorization";
     public static final String BEARER_PREFIX = "Bearer ";
     private final SecurityConfig securityConfig;
@@ -28,19 +30,26 @@ public class AuthenticationHandler extends ChannelInboundHandlerAdapter {
 
     @Override
     public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) throws Exception {
+        String string = this.getClientIp(channelHandlerContext);
         if (object instanceof HttpRequest httpRequest) {
-            String string = this.getClientIp(channelHandlerContext);
-            if (this.isWebSocketUpgrade(httpRequest)) {
-                AuthenticationHandler.SecurityCheckResult securityCheckResult = this.performSecurityChecks(httpRequest);
-                if (!securityCheckResult.isAllowed()) {
-                    this.LOGGER.debug("Authentication rejected for connection with ip " + string + ": {}", securityCheckResult.getReason());
-                    this.sendUnauthorizedResponse(channelHandlerContext, securityCheckResult.getReason());
-                    return;
-                }
+            AuthenticationHandler.SecurityCheckResult securityCheckResult = this.performSecurityChecks(httpRequest);
+            if (!securityCheckResult.isAllowed()) {
+                this.LOGGER.debug("Authentication rejected for connection with ip {}: {}", string, securityCheckResult.getReason());
+                channelHandlerContext.channel().attr(AUTHENTICATED_KEY).set(false);
+                this.sendUnauthorizedResponse(channelHandlerContext, securityCheckResult.getReason());
+                return;
             }
+
+            channelHandlerContext.channel().attr(AUTHENTICATED_KEY).set(true);
         }
 
-        super.channelRead(channelHandlerContext, object);
+        Boolean boolean_ = channelHandlerContext.channel().attr(AUTHENTICATED_KEY).get();
+        if (Boolean.TRUE.equals(boolean_)) {
+            super.channelRead(channelHandlerContext, object);
+        } else {
+            this.LOGGER.debug("Dropping unauthenticated connection with ip {}", string);
+            channelHandlerContext.close();
+        }
     }
 
     private AuthenticationHandler.SecurityCheckResult performSecurityChecks(HttpRequest httpRequest) {
@@ -69,12 +78,6 @@ public class AuthenticationHandler extends ChannelInboundHandlerAdapter {
         } else {
             return false;
         }
-    }
-
-    private boolean isWebSocketUpgrade(HttpRequest httpRequest) {
-        String string = httpRequest.headers().get(HttpHeaderNames.UPGRADE);
-        String string2 = httpRequest.headers().get(HttpHeaderNames.CONNECTION);
-        return "websocket".equalsIgnoreCase(string) && string2 != null && string2.toLowerCase().contains("upgrade");
     }
 
     private String getClientIp(ChannelHandlerContext channelHandlerContext) {

@@ -57,7 +57,6 @@ import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
-import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceKey;
@@ -164,6 +163,7 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapIndex;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.AABB;
@@ -418,8 +418,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
                         }
                     }
                 );
-            profilerFiller.pop();
+            profilerFiller.popPush("blockEntities");
             this.tickBlockEntities();
+            profilerFiller.pop();
         }
 
         profilerFiller.push("entityManagement");
@@ -1390,13 +1391,14 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.getServer().overworld().getDataStorage().computeIfAbsent(MapIndex.TYPE).getNextMapId();
     }
 
-    public void setDefaultSpawnPos(BlockPos blockPos, float f) {
-        BlockPos blockPos2 = this.levelData.getSpawnPos();
-        float g = this.levelData.getSpawnAngle();
-        if (!blockPos2.equals(blockPos) || g != f) {
-            this.levelData.setSpawn(blockPos, f);
-            this.getServer().getPlayerList().broadcastAll(new ClientboundSetDefaultSpawnPositionPacket(blockPos, f));
-        }
+    @Override
+    public void setRespawnData(LevelData.RespawnData respawnData) {
+        this.getServer().setRespawnData(respawnData);
+    }
+
+    @Override
+    public LevelData.RespawnData getRespawnData() {
+        return this.getServer().getRespawnData();
     }
 
     public LongSet getForceLoadedChunks() {

@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BlockStateDefinitions;
@@ -48,8 +49,10 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             : super.getBlockLightLevel(itemFrame, blockPos);
     }
 
-    public void submit(ItemFrameRenderState itemFrameRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
-        super.submit(itemFrameRenderState, poseStack, submitNodeCollector);
+    public void submit(
+        ItemFrameRenderState itemFrameRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
+        super.submit(itemFrameRenderState, poseStack, submitNodeCollector, cameraRenderState);
         poseStack.pushPose();
         Direction direction = itemFrameRenderState.direction;
         Vec3 vec3 = this.getRenderOffset(itemFrameRenderState);

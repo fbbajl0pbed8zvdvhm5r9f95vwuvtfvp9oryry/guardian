@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,7 +21,7 @@ public interface BlockEntityRenderer<T extends BlockEntity, S extends BlockEntit
         BlockEntityRenderState.extractBase(blockEntity, blockEntityRenderState, crumblingOverlay);
     }
 
-    void submit(S blockEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector);
+    void submit(S blockEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState);
 
     default boolean shouldRenderOffScreen() {
         return false;

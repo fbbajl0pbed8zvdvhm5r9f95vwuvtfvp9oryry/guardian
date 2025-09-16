@@ -17,7 +17,9 @@ import net.minecraft.server.jsonrpc.methods.EncodeJsonRpcException;
 import net.minecraft.server.jsonrpc.methods.InvalidParameterJsonRpcException;
 
 public interface IncomingRpcMethod {
-    MethodInfo methodInfo();
+    MethodInfo info();
+
+    IncomingRpcMethod.Attributes attributes();
 
     JsonElement apply(MinecraftApi minecraftApi, @Nullable JsonElement jsonElement, ClientInfo clientInfo);
 
@@ -25,26 +27,38 @@ public interface IncomingRpcMethod {
         IncomingRpcMethod.ParameterlessRpcMethodFunction<Result> parameterlessRpcMethodFunction, Codec<Result> codec
     ) {
         return new IncomingRpcMethod.IncomingRpcMethodBuilder<>(
-            methodInfo -> new IncomingRpcMethod.ParameterlessMethod<>(methodInfo, codec, parameterlessRpcMethodFunction)
+            (methodInfo, attributes) -> new IncomingRpcMethod.ParameterlessMethod<>(methodInfo, attributes, codec, parameterlessRpcMethodFunction)
         );
     }
 
     static <Params, Result> IncomingRpcMethod.IncomingRpcMethodBuilder<IncomingRpcMethod.Method<Params, Result>> method(
         IncomingRpcMethod.RpcMethodFunction<Params, Result> rpcMethodFunction, Codec<Params> codec, Codec<Result> codec2
     ) {
-        return new IncomingRpcMethod.IncomingRpcMethodBuilder<>(methodInfo -> new IncomingRpcMethod.Method<>(methodInfo, codec, codec2, rpcMethodFunction));
+        return new IncomingRpcMethod.IncomingRpcMethodBuilder<>(
+            (methodInfo, attributes) -> new IncomingRpcMethod.Method<>(methodInfo, attributes, codec, codec2, rpcMethodFunction)
+        );
     }
 
     static <Result> IncomingRpcMethod.IncomingRpcMethodBuilder<IncomingRpcMethod.ParameterlessMethod<Result>> method(
         Function<MinecraftApi, Result> function, Codec<Result> codec
     ) {
         return new IncomingRpcMethod.IncomingRpcMethodBuilder<>(
-            methodInfo -> new IncomingRpcMethod.ParameterlessMethod<>(methodInfo, codec, (minecraftApi, clientInfo) -> function.apply(minecraftApi))
+            (methodInfo, attributes) -> new IncomingRpcMethod.ParameterlessMethod<>(
+                methodInfo, attributes, codec, (minecraftApi, clientInfo) -> function.apply(minecraftApi)
+            )
         );
     }
 
+    record Attributes(boolean runOnMainThread, boolean discoverable) {
+    }
+
+    @FunctionalInterface
+    interface Factory<T extends IncomingRpcMethod> {
+        T create(MethodInfo methodInfo, IncomingRpcMethod.Attributes attributes);
+    }
+
     class IncomingRpcMethodBuilder<T extends IncomingRpcMethod> {
-        private final Function<MethodInfo, T> method;
+        private final IncomingRpcMethod.Factory<T> method;
         private String description = "";
         @Nullable
         private ParamInfo paramInfo;
@@ -53,8 +67,8 @@ public interface IncomingRpcMethod {
         private boolean discoverable = true;
         private boolean runOnMainThread = true;
 
-        public IncomingRpcMethodBuilder(Function<MethodInfo, T> function) {
-            this.method = function;
+        public IncomingRpcMethodBuilder(IncomingRpcMethod.Factory<T> factory) {
+            this.method = factory;
         }
 
         public IncomingRpcMethod.IncomingRpcMethodBuilder<T> description(String string) {
@@ -82,29 +96,26 @@ public interface IncomingRpcMethod {
             return this;
         }
 
-        public T build(String string, String string2) {
-            MethodInfo methodInfo = new MethodInfo(
-                ResourceLocation.fromNamespaceAndPath(string, string2), this.description, this.runOnMainThread, this.discoverable
-            );
-            if (this.paramInfo != null) {
-                methodInfo = methodInfo.withParam(this.paramInfo);
-            }
-
-            if (this.resultInfo != null) {
-                methodInfo = methodInfo.withResult(this.resultInfo);
-            }
-
-            return this.method.apply(methodInfo);
+        public T build() {
+            MethodInfo methodInfo = new MethodInfo(this.description, this.paramInfo, this.resultInfo);
+            return this.method.create(methodInfo, new IncomingRpcMethod.Attributes(this.runOnMainThread, this.discoverable));
         }
 
-        public IncomingRpcMethod register(Registry<IncomingRpcMethod> registry, String string, String string2) {
-            ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(string2);
-            return Registry.register(registry, resourceLocation, this.build(string, string2));
+        public T register(Registry<IncomingRpcMethod> registry, String string) {
+            return this.register(registry, ResourceLocation.withDefaultNamespace(string));
+        }
+
+        private T register(Registry<IncomingRpcMethod> registry, ResourceLocation resourceLocation) {
+            return Registry.register(registry, resourceLocation, this.build());
         }
     }
 
     record Method<Params, Result>(
-        MethodInfo methodInfo, Codec<Params> paramsCodec, Codec<Result> resultCodec, IncomingRpcMethod.RpcMethodFunction<Params, Result> function
+        MethodInfo info,
+        IncomingRpcMethod.Attributes attributes,
+        Codec<Params> paramsCodec,
+        Codec<Result> resultCodec,
+        IncomingRpcMethod.RpcMethodFunction<Params, Result> function
     ) implements IncomingRpcMethod {
         @Override
         public JsonElement apply(MinecraftApi minecraftApi, @Nullable JsonElement jsonElement, ClientInfo clientInfo) {
@@ -123,8 +134,9 @@ public interface IncomingRpcMethod {
         }
     }
 
-    record ParameterlessMethod<Result>(MethodInfo methodInfo, Codec<Result> resultCodec, IncomingRpcMethod.ParameterlessRpcMethodFunction<Result> supplier)
-        implements IncomingRpcMethod {
+    record ParameterlessMethod<Result>(
+        MethodInfo info, IncomingRpcMethod.Attributes attributes, Codec<Result> resultCodec, IncomingRpcMethod.ParameterlessRpcMethodFunction<Result> supplier
+    ) implements IncomingRpcMethod {
         @Override
         public JsonElement apply(MinecraftApi minecraftApi, @Nullable JsonElement jsonElement, ClientInfo clientInfo) {
             if (jsonElement == null || jsonElement.isJsonArray() && jsonElement.getAsJsonArray().isEmpty()) {

@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EnderDragonRenderState;
 import net.minecraft.client.renderer.entity.state.HitboxRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -48,7 +49,9 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         this.model = new EnderDragonModel(context.bakeLayer(ModelLayers.ENDER_DRAGON));
     }
 
-    public void submit(EnderDragonRenderState enderDragonRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        EnderDragonRenderState enderDragonRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         float f = enderDragonRenderState.getHistoricalPos(7).yRot();
         float g = (float)(enderDragonRenderState.getHistoricalPos(5).y() - enderDragonRenderState.getHistoricalPos(10).y());
@@ -134,7 +137,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
             );
         }
 
-        super.submit(enderDragonRenderState, poseStack, submitNodeCollector);
+        super.submit(enderDragonRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     private static void submitRays(PoseStack poseStack, float f, SubmitNodeCollector submitNodeCollector, RenderType renderType) {

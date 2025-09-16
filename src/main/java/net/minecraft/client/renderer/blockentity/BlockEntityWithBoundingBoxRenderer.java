@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityWithBoundingBoxRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.Blocks;
@@ -87,7 +88,10 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
     }
 
     public void submit(
-        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector
+        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        CameraRenderState cameraRenderState
     ) {
         if (blockEntityWithBoundingBoxRenderState.isVisible) {
             BoundingBoxRenderable.Mode mode = blockEntityWithBoundingBoxRenderState.mode;

@@ -1,4 +1,4 @@
-package net.minecraft.client.renderer;
+package net.minecraft.client.renderer.state;
 
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.ParticleFeatureRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import org.joml.Quaternionf;
@@ -24,7 +25,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
-public class QuadParticleRenderState implements ParticleGroupRenderState, SubmitNodeCollector.ParticleGroupRenderer {
+public class QuadParticleRenderState implements SubmitNodeCollector.ParticleGroupRenderer, ParticleGroupRenderState {
     private static final int INITIAL_PARTICLE_CAPACITY = 1024;
     private static final int FLOATS_PER_PARTICLE = 12;
     private static final int INTS_PER_PARTICLE = 2;
@@ -139,7 +140,7 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
     }
 
     @Override
-    public void submit(SubmitNodeCollector submitNodeCollector) {
+    public void submit(SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (this.particleCount > 0) {
             submitNodeCollector.submitParticleGroup(this);
         }

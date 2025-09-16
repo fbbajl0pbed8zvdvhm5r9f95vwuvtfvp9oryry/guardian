@@ -20,6 +20,7 @@ import net.minecraft.server.network.ConfigurationTask;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec2;
@@ -53,11 +54,15 @@ public class PrepareSpawnTask implements ConfigurationTask {
                     valueInput -> valueInput.read(ServerPlayer.SavedPosition.MAP_CODEC)
                 )
                 .orElse(ServerPlayer.SavedPosition.EMPTY);
-            ServerLevel serverLevel = savedPosition.dimension().map(this.server::getLevel).orElse(this.server.overworld());
+            LevelData.RespawnData respawnData = this.server.getWorldData().overworldData().getRespawnData();
+            ServerLevel serverLevel = savedPosition.dimension().map(this.server::getLevel).orElseGet(() -> {
+                ServerLevel serverLevelx = this.server.getLevel(respawnData.dimension());
+                return serverLevelx != null ? serverLevelx : this.server.overworld();
+            });
             CompletableFuture<Vec3> completableFuture = savedPosition.position()
                 .map(CompletableFuture::completedFuture)
-                .orElseGet(() -> PlayerSpawnFinder.findSpawn(serverLevel, serverLevel.getSharedSpawnPos()));
-            Vec2 vec2 = savedPosition.rotation().orElse(new Vec2(serverLevel.getSharedSpawnAngle(), 0.0F));
+                .orElseGet(() -> PlayerSpawnFinder.findSpawn(serverLevel, respawnData.pos()));
+            Vec2 vec2 = savedPosition.rotation().orElse(new Vec2(respawnData.yaw(), respawnData.pitch()));
             this.state = new PrepareSpawnTask.Preparing(serverLevel, completableFuture, vec2);
         }
     }

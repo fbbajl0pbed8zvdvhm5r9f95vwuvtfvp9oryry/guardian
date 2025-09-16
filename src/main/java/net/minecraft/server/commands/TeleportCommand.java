@@ -229,7 +229,7 @@ public class TeleportCommand {
 
     private static Set<Relative> getRelatives(Coordinates coordinates, @Nullable Coordinates coordinates2, boolean bl) {
         Set<Relative> set = Relative.direction(coordinates.isXRelative(), coordinates.isYRelative(), coordinates.isZRelative());
-        Set<Relative> set2 = !bl ? Relative.position(coordinates.isXRelative(), coordinates.isYRelative(), coordinates.isZRelative()) : Set.of();
+        Set<Relative> set2 = bl ? Relative.position(coordinates.isXRelative(), coordinates.isYRelative(), coordinates.isZRelative()) : Set.of();
         Set<Relative> set3 = coordinates2 == null ? Relative.ROTATION : Relative.rotation(coordinates2.isYRelative(), coordinates2.isXRelative());
         return Relative.union(set, set2, set3);
     }

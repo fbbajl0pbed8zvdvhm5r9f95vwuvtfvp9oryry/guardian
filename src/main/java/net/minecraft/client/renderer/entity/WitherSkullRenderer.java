@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.WitherSkullRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -39,7 +40,9 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
         return 15;
     }
 
-    public void submit(WitherSkullRenderState witherSkullRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+    public void submit(
+        WitherSkullRenderState witherSkullRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+    ) {
         poseStack.pushPose();
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         submitNodeCollector.submitModel(
@@ -53,7 +56,7 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
             null
         );
         poseStack.popPose();
-        super.submit(witherSkullRenderState, poseStack, submitNodeCollector);
+        super.submit(witherSkullRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     private ResourceLocation getTextureLocation(WitherSkullRenderState witherSkullRenderState) {

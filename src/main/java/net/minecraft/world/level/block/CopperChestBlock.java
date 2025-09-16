@@ -63,7 +63,7 @@ public class CopperChestBlock extends ChestBlock {
 
     @Override
     public boolean chestCanConnectTo(BlockState blockState) {
-        return blockState.is(BlockTags.COPPER_CHESTS);
+        return blockState.is(BlockTags.COPPER_CHESTS) && blockState.hasProperty(ChestBlock.TYPE);
     }
 
     @Override

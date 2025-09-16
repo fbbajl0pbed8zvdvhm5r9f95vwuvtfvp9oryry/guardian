@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
@@ -52,14 +53,12 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public class LevelEventHandler {
     private final Minecraft minecraft;
-    private final Level level;
-    private final LevelRenderer levelRenderer;
+    private final ClientLevel level;
     private final Map<BlockPos, SoundInstance> playingJukeboxSongs = new HashMap<>();
 
-    public LevelEventHandler(Minecraft minecraft, Level level, LevelRenderer levelRenderer) {
+    public LevelEventHandler(Minecraft minecraft, ClientLevel clientLevel) {
         this.minecraft = minecraft;
-        this.level = level;
-        this.levelRenderer = levelRenderer;
+        this.level = clientLevel;
     }
 
     public void globalLevelEvent(int i, BlockPos blockPos, int j) {
@@ -447,7 +446,7 @@ public class LevelEventHandler {
                 Vec3 vec3 = Vec3.atBottomCenterOf(blockPos);
 
                 for (int l = 0; l < 8; l++) {
-                    this.levelRenderer
+                    this.level
                         .addParticle(
                             new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.SPLASH_POTION)),
                             vec3.x,
@@ -472,8 +471,7 @@ public class LevelEventHandler {
                     double t = Math.sin(q) * p;
                     float u = 0.75F + randomSource.nextFloat() * 0.25F;
                     SpellParticleOption spellParticleOption = SpellParticleOption.create(particleType, h * u, m * u, n * u, (float)p);
-                    this.levelRenderer
-                        .addParticle(spellParticleOption, particleType.getOverrideLimiter(), vec3.x + r * 0.1, vec3.y + 0.3, vec3.z + t * 0.1, r, s, t);
+                    this.level.addParticle(spellParticleOption, vec3.x + r * 0.1, vec3.y + 0.3, vec3.z + t * 0.1, r, s, t);
                 }
 
                 this.level.playLocalSound(blockPos, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
@@ -484,7 +482,7 @@ public class LevelEventHandler {
                 double f = blockPos.getZ() + 0.5;
 
                 for (int k = 0; k < 8; k++) {
-                    this.levelRenderer
+                    this.level
                         .addParticle(
                             new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)),
                             d,
@@ -497,9 +495,9 @@ public class LevelEventHandler {
                 }
 
                 for (double g = 0.0; g < Math.PI * 2; g += Math.PI / 20) {
-                    this.levelRenderer
+                    this.level
                         .addParticle(ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -5.0, 0.0, Math.sin(g) * -5.0);
-                    this.levelRenderer
+                    this.level
                         .addParticle(ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -7.0, 0.0, Math.sin(g) * -7.0);
                 }
                 break;
@@ -519,10 +517,9 @@ public class LevelEventHandler {
                     double fc = Mth.cos(ec) * dc;
                     double gc = 0.01 + randomSource.nextDouble() * 0.5;
                     double hc = Mth.sin(ec) * dc;
-                    this.levelRenderer
+                    this.level
                         .addParticle(
                             PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, dc),
-                            false,
                             blockPos.getX() + fc * 0.1,
                             blockPos.getY() + 0.3,
                             blockPos.getZ() + hc * 0.1,
@@ -568,8 +565,8 @@ public class LevelEventHandler {
                 break;
             case 3000:
                 this.level
-                    .addParticle(
-                        ParticleTypes.EXPLOSION_EMITTER, true, true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0
+                    .addAlwaysVisibleParticle(
+                        ParticleTypes.EXPLOSION_EMITTER, true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0
                     );
                 this.level
                     .playLocalSound(
@@ -852,7 +849,7 @@ public class LevelEventHandler {
             double h = j * d + randomSource.nextGaussian() * 0.01;
             double n = k * d + randomSource.nextGaussian() * 0.01;
             double o = l * d + randomSource.nextGaussian() * 0.01;
-            this.levelRenderer.addParticle(simpleParticleType, e, f, g, h, n, o);
+            this.level.addParticle(simpleParticleType, e, f, g, h, n, o);
         }
     }
 

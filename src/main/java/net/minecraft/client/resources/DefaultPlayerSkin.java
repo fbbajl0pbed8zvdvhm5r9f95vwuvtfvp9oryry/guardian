@@ -4,34 +4,36 @@ import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 @Environment(EnvType.CLIENT)
 public class DefaultPlayerSkin {
     private static final PlayerSkin[] DEFAULT_SKINS = new PlayerSkin[]{
-        create("textures/entity/player/slim/alex.png", PlayerModelType.SLIM),
-        create("textures/entity/player/slim/ari.png", PlayerModelType.SLIM),
-        create("textures/entity/player/slim/efe.png", PlayerModelType.SLIM),
-        create("textures/entity/player/slim/kai.png", PlayerModelType.SLIM),
-        create("textures/entity/player/slim/makena.png", PlayerModelType.SLIM),
-        create("textures/entity/player/slim/noor.png", PlayerModelType.SLIM),
-        create("textures/entity/player/slim/steve.png", PlayerModelType.SLIM),
-        create("textures/entity/player/slim/sunny.png", PlayerModelType.SLIM),
-        create("textures/entity/player/slim/zuri.png", PlayerModelType.SLIM),
-        create("textures/entity/player/wide/alex.png", PlayerModelType.WIDE),
-        create("textures/entity/player/wide/ari.png", PlayerModelType.WIDE),
-        create("textures/entity/player/wide/efe.png", PlayerModelType.WIDE),
-        create("textures/entity/player/wide/kai.png", PlayerModelType.WIDE),
-        create("textures/entity/player/wide/makena.png", PlayerModelType.WIDE),
-        create("textures/entity/player/wide/noor.png", PlayerModelType.WIDE),
-        create("textures/entity/player/wide/steve.png", PlayerModelType.WIDE),
-        create("textures/entity/player/wide/sunny.png", PlayerModelType.WIDE),
-        create("textures/entity/player/wide/zuri.png", PlayerModelType.WIDE)
+        create("entity/player/slim/alex", PlayerModelType.SLIM),
+        create("entity/player/slim/ari", PlayerModelType.SLIM),
+        create("entity/player/slim/efe", PlayerModelType.SLIM),
+        create("entity/player/slim/kai", PlayerModelType.SLIM),
+        create("entity/player/slim/makena", PlayerModelType.SLIM),
+        create("entity/player/slim/noor", PlayerModelType.SLIM),
+        create("entity/player/slim/steve", PlayerModelType.SLIM),
+        create("entity/player/slim/sunny", PlayerModelType.SLIM),
+        create("entity/player/slim/zuri", PlayerModelType.SLIM),
+        create("entity/player/wide/alex", PlayerModelType.WIDE),
+        create("entity/player/wide/ari", PlayerModelType.WIDE),
+        create("entity/player/wide/efe", PlayerModelType.WIDE),
+        create("entity/player/wide/kai", PlayerModelType.WIDE),
+        create("entity/player/wide/makena", PlayerModelType.WIDE),
+        create("entity/player/wide/noor", PlayerModelType.WIDE),
+        create("entity/player/wide/steve", PlayerModelType.WIDE),
+        create("entity/player/wide/sunny", PlayerModelType.WIDE),
+        create("entity/player/wide/zuri", PlayerModelType.WIDE)
     };
 
     public static ResourceLocation getDefaultTexture() {
-        return getDefaultSkin().texture();
+        return getDefaultSkin().body().texturePath();
     }
 
     public static PlayerSkin getDefaultSkin() {
@@ -47,7 +49,7 @@ public class DefaultPlayerSkin {
     }
 
     private static PlayerSkin create(String string, PlayerModelType playerModelType) {
-        return new PlayerSkin(ResourceLocation.withDefaultNamespace(string), null, null, null, playerModelType, true);
+        return new PlayerSkin(new ClientAsset.ResourceTexture(ResourceLocation.withDefaultNamespace(string)), null, null, playerModelType, true);
     }
 }
 
