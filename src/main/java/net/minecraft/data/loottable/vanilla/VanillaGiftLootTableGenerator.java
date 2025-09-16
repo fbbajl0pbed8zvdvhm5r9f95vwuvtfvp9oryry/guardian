@@ -277,7 +277,7 @@ public record VanillaGiftLootTableGenerator(RegistryWrapper.WrapperLookup regist
                                 ItemEntry.builder(Items.EGG)
                                     .conditionally(
                                         EntityPropertiesLootCondition.builder(
-                                            LootContext.EntityTarget.THIS,
+                                            LootContext.EntityReference.THIS,
                                             EntityPredicate.Builder.create()
                                                 .components(
                                                     ComponentsPredicate.Builder.create()
@@ -294,7 +294,7 @@ public record VanillaGiftLootTableGenerator(RegistryWrapper.WrapperLookup regist
                                 ItemEntry.builder(Items.BROWN_EGG)
                                     .conditionally(
                                         EntityPropertiesLootCondition.builder(
-                                            LootContext.EntityTarget.THIS,
+                                            LootContext.EntityReference.THIS,
                                             EntityPredicate.Builder.create()
                                                 .components(
                                                     ComponentsPredicate.Builder.create()
@@ -311,7 +311,7 @@ public record VanillaGiftLootTableGenerator(RegistryWrapper.WrapperLookup regist
                                 ItemEntry.builder(Items.BLUE_EGG)
                                     .conditionally(
                                         EntityPropertiesLootCondition.builder(
-                                            LootContext.EntityTarget.THIS,
+                                            LootContext.EntityReference.THIS,
                                             EntityPredicate.Builder.create()
                                                 .components(
                                                     ComponentsPredicate.Builder.create()

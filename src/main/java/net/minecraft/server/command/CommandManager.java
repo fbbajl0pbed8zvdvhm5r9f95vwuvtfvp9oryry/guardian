@@ -179,7 +179,7 @@ public class CommandManager {
             ChaseCommand.register(this.dispatcher);
         }
 
-        if (SharedConstants.isDevelopment) {
+        if (SharedConstants.DEV_COMMANDS || SharedConstants.isDevelopment) {
             RaidCommand.register(this.dispatcher, commandRegistryAccess);
             DebugPathCommand.register(this.dispatcher);
             DebugMobSpawningCommand.register(this.dispatcher);
@@ -273,7 +273,7 @@ public class CommandManager {
             }
 
             serverCommandSource.sendError(Text.translatable("command.failed").styled(style -> style.withHoverEvent(new HoverEvent.ShowText(mutableText))));
-            if (SharedConstants.isDevelopment) {
+            if (SharedConstants.VERBOSE_COMMAND_ERRORS || SharedConstants.isDevelopment) {
                 serverCommandSource.sendError(Text.literal(Util.getInnermostMessage(exception)));
                 LOGGER.error("'/{}' threw an exception", command, exception);
             }

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
@@ -21,10 +22,12 @@ public class RaidCenterDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
+    public void render(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
+    ) {
         BlockPos blockPos = this.getCamera().getBlockPos();
-        store.forEachChunkData(DebugSubscriptionTypes.RAIDS, (chunkPos, list) -> {
-            for (BlockPos blockPos2 : list) {
+        store.forEachChunkData(DebugSubscriptionTypes.RAIDS, (chunkPos, raids) -> {
+            for (BlockPos blockPos2 : raids) {
                 if (blockPos.isWithinDistance(blockPos2, 160.0)) {
                     drawRaidCenter(matrices, vertexConsumers, blockPos2);
                 }

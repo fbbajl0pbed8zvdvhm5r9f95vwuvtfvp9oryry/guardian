@@ -3,19 +3,22 @@ package net.minecraft.server.dedicated.management.schema;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.net.URI;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.server.dedicated.management.UriUtil;
 import net.minecraft.server.dedicated.management.dispatch.GameRuleRpcDispatcher;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 
 public record RpcSchema(
-    Optional<String> reference,
+    Optional<URI> reference,
     Optional<String> type,
     Optional<RpcItemSchema> items,
     Optional<Map<String, RpcItemSchema>> properties,
@@ -23,7 +26,7 @@ public record RpcSchema(
 ) {
     public static final MapCodec<RpcSchema> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.STRING.optionalFieldOf("$ref").forGetter(RpcSchema::reference),
+                UriUtil.URI_CODEC.optionalFieldOf("$ref").forGetter(RpcSchema::reference),
                 Codec.STRING.optionalFieldOf("type").forGetter(RpcSchema::type),
                 RpcItemSchema.CODEC.codec().optionalFieldOf("items").forGetter(RpcSchema::items),
                 Codec.unboundedMap(Codec.STRING, RpcItemSchema.CODEC.codec()).optionalFieldOf("properties").forGetter(RpcSchema::properties),
@@ -31,15 +34,15 @@ public record RpcSchema(
             )
             .apply(instance, RpcSchema::new)
     );
-    private static final Map<String, RpcSchema> REGISTERED_SCHEMAS = new HashMap<>();
+    private static final List<RpcSchemaEntry> REGISTERED_SCHEMAS = new ArrayList<>();
     public static final RpcSchema BOOLEAN = ofLiteral("boolean");
     public static final RpcSchema INTEGER = ofLiteral("integer");
     public static final RpcSchema NUMBER = ofLiteral("number");
     public static final RpcSchema STRING = ofLiteral("string");
     public static final RpcSchema PLAYER_ID = STRING;
     public static final RpcSchema PLAYER_IDS = PLAYER_ID.asArray();
-    public static final RpcSchema DIFFICULTY = ofEnum(Difficulty::values);
-    public static final RpcSchema GAME_MODE = ofEnum(GameMode::values);
+    public static final RpcSchemaEntry DIFFICULTY = registerEntry("difficulty", ofEnum(Difficulty::values));
+    public static final RpcSchemaEntry GAME_MODE = registerEntry("game_type", ofEnum(GameMode::values));
     public static final RpcSchemaEntry PLAYER = registerEntry(
         "player", ofObject().withProperty("id", PLAYER_ID.toItemSchema()).withProperty("name", STRING.toItemSchema())
     );
@@ -115,15 +118,16 @@ public record RpcSchema(
     );
 
     private static RpcSchemaEntry registerEntry(String reference, RpcSchema schema) {
-        REGISTERED_SCHEMAS.put(reference, schema);
-        return new RpcSchemaEntry(reference, schema);
+        RpcSchemaEntry rpcSchemaEntry = new RpcSchemaEntry(reference, UriUtil.createSchemasUri(reference), schema);
+        REGISTERED_SCHEMAS.add(rpcSchemaEntry);
+        return rpcSchemaEntry;
     }
 
-    public static Map<String, RpcSchema> getRegisteredSchemas() {
+    public static List<RpcSchemaEntry> getRegisteredSchemas() {
         return REGISTERED_SCHEMAS;
     }
 
-    public static RpcSchema ofReference(String reference) {
+    public static RpcSchema ofReference(URI reference) {
         return new RpcSchema(Optional.of(reference), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     }
 

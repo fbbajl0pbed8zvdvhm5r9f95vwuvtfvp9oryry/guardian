@@ -3,6 +3,7 @@ package net.minecraft.client.render.debug;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -30,17 +31,19 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
     private static final float DRAWN_STRING_SIZE = 0.02F;
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
+    public void render(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
+    ) {
         store.forEachEntityData(
             DebugSubscriptionTypes.ENTITY_PATHS,
-            (entity, entityPathDebugData) -> method_74798(
-                matrices, vertexConsumers, cameraX, cameraY, cameraZ, entityPathDebugData.path(), entityPathDebugData.maxNodeDistance()
-            )
+            (entity, data) -> render(matrices, vertexConsumers, cameraX, cameraY, cameraZ, data.path(), data.maxNodeDistance())
         );
     }
 
-    private static void method_74798(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, double d, double e, double f, Path path, float g) {
-        drawPath(matrixStack, vertexConsumerProvider, path, g, true, true, d, e, f);
+    private static void render(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, Path path, float maxNodeDistance
+    ) {
+        drawPath(matrices, vertexConsumers, path, maxNodeDistance, true, true, cameraX, cameraY, cameraZ);
     }
 
     public static void drawPath(

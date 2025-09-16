@@ -10,6 +10,7 @@ import net.minecraft.client.render.entity.model.ChickenEntityModel;
 import net.minecraft.client.render.entity.model.ColdChickenEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.ChickenEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.ChickenEntity;
@@ -42,10 +43,15 @@ public class ChickenEntityRenderer extends MobEntityRenderer<ChickenEntity, Chic
         );
     }
 
-    public void render(ChickenEntityRenderState chickenEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        ChickenEntityRenderState chickenEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         if (chickenEntityRenderState.variant != null) {
             this.model = this.babyModelPairMap.get(chickenEntityRenderState.variant.modelAndTexture().model()).get(chickenEntityRenderState.baby);
-            super.render(chickenEntityRenderState, matrixStack, orderedRenderCommandQueue);
+            super.render(chickenEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         }
     }
 

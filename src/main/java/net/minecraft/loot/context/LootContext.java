@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootDataType;
@@ -88,6 +89,27 @@ public class LootContext {
         return new LootContext.Entry<>(LootDataType.ITEM_MODIFIERS, itemModifier);
     }
 
+    public enum BlockEntityReference implements StringIdentifiable {
+        BLOCK_ENTITY("block_entity", LootContextParameters.BLOCK_ENTITY);
+
+        private final String id;
+        private final ContextParameter<? extends BlockEntity> parameter;
+
+        BlockEntityReference(final String id, final ContextParameter<? extends BlockEntity> parameter) {
+            this.id = id;
+            this.parameter = parameter;
+        }
+
+        public ContextParameter<? extends BlockEntity> getParameter() {
+            return this.parameter;
+        }
+
+        @Override
+        public String asString() {
+            return this.id;
+        }
+    }
+
     public static class Builder {
         private final LootWorldContext worldContext;
         @Nullable
@@ -122,7 +144,7 @@ public class LootContext {
         }
     }
 
-    public enum EntityTarget implements StringIdentifiable {
+    public enum EntityReference implements StringIdentifiable {
         THIS("this", LootContextParameters.THIS_ENTITY),
         ATTACKER("attacker", LootContextParameters.ATTACKING_ENTITY),
         DIRECT_ATTACKER("direct_attacker", LootContextParameters.DIRECT_ATTACKING_ENTITY),
@@ -130,11 +152,13 @@ public class LootContext {
         TARGET_ENTITY("target_entity", LootContextParameters.TARGET_ENTITY),
         INTERACTING_ENTITY("interacting_entity", LootContextParameters.INTERACTING_ENTITY);
 
-        public static final StringIdentifiable.EnumCodec<LootContext.EntityTarget> CODEC = StringIdentifiable.createCodec(LootContext.EntityTarget::values);
+        public static final StringIdentifiable.EnumCodec<LootContext.EntityReference> CODEC = StringIdentifiable.createCodec(
+            LootContext.EntityReference::values
+        );
         private final String type;
         private final ContextParameter<? extends Entity> parameter;
 
-        EntityTarget(final String type, final ContextParameter<? extends Entity> parameter) {
+        EntityReference(final String type, final ContextParameter<? extends Entity> parameter) {
             this.type = type;
             this.parameter = parameter;
         }
@@ -143,10 +167,10 @@ public class LootContext {
             return this.parameter;
         }
 
-        public static LootContext.EntityTarget fromString(String type) {
-            LootContext.EntityTarget entityTarget = CODEC.byId(type);
-            if (entityTarget != null) {
-                return entityTarget;
+        public static LootContext.EntityReference fromString(String type) {
+            LootContext.EntityReference entityReference = CODEC.byId(type);
+            if (entityReference != null) {
+                return entityReference;
             } else {
                 throw new IllegalArgumentException("Invalid entity target " + type);
             }
@@ -159,6 +183,27 @@ public class LootContext {
     }
 
     public record Entry<T>(LootDataType<T> type, T value) {
+    }
+
+    public enum ItemStackReference implements StringIdentifiable {
+        TOOL("tool", LootContextParameters.TOOL);
+
+        private final String id;
+        private final ContextParameter<? extends ItemStack> parameter;
+
+        ItemStackReference(final String id, final ContextParameter<? extends ItemStack> parameter) {
+            this.id = id;
+            this.parameter = parameter;
+        }
+
+        public ContextParameter<? extends ItemStack> getParameter() {
+            return this.parameter;
+        }
+
+        @Override
+        public String asString() {
+            return this.id;
+        }
     }
 }
 

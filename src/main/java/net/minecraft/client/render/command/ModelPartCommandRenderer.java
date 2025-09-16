@@ -1,10 +1,14 @@
 package net.minecraft.client.render.command;
 
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11793$class_12049;
 import net.minecraft.client.render.OverlayVertexConsumer;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -18,9 +22,9 @@ public class ModelPartCommandRenderer {
     private final MatrixStack matrices = new MatrixStack();
 
     public void render(BatchingRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers, VertexConsumerProvider.Immediate immediate) {
-        class_11793$class_12049 lvt4 = queue.getModelPartCommands();
+        ModelPartCommandRenderer.Commands commands = queue.getModelPartCommands();
 
-        for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelPartCommand>> entry : lvt4.field_62985.entrySet()) {
+        for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelPartCommand>> entry : commands.modelPartCommands.entrySet()) {
             RenderLayer renderLayer = entry.getKey();
             List<OrderedRenderCommandQueueImpl.ModelPartCommand> list = entry.getValue();
             VertexConsumer vertexConsumer = vertexConsumers.getBuffer(renderLayer);
@@ -55,6 +59,30 @@ public class ModelPartCommandRenderer {
                         );
                 }
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Commands {
+        final Map<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelPartCommand>> modelPartCommands = new HashMap<>();
+        private final Set<RenderLayer> modelPartLayers = new ObjectOpenHashSet<>();
+
+        public void add(RenderLayer renderLayer, OrderedRenderCommandQueueImpl.ModelPartCommand command) {
+            this.modelPartCommands.computeIfAbsent(renderLayer, renderLayerx -> new ArrayList<>()).add(command);
+        }
+
+        public void clear() {
+            for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelPartCommand>> entry : this.modelPartCommands.entrySet()) {
+                if (!entry.getValue().isEmpty()) {
+                    this.modelPartLayers.add(entry.getKey());
+                    entry.getValue().clear();
+                }
+            }
+        }
+
+        public void nextFrame() {
+            this.modelPartCommands.keySet().removeIf(renderLayer -> !this.modelPartLayers.contains(renderLayer));
+            this.modelPartLayers.clear();
         }
     }
 }

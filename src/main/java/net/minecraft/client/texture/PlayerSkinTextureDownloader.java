@@ -13,6 +13,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.AssetInfo;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
@@ -35,17 +36,18 @@ public class PlayerSkinTextureDownloader {
         this.executor = executor;
     }
 
-    public CompletableFuture<Identifier> downloadAndRegisterTexture(Identifier id, Path path, String url, boolean remap) {
+    public CompletableFuture<AssetInfo.TextureAsset> downloadAndRegisterTexture(Identifier id, Path path, String string, boolean remap) {
+        AssetInfo.SkinAssetInfo skinAssetInfo = new AssetInfo.SkinAssetInfo(id, string);
         return CompletableFuture.<NativeImage>supplyAsync(() -> {
             NativeImage nativeImage;
             try {
-                nativeImage = this.download(path, url);
+                nativeImage = this.download(path, skinAssetInfo.url());
             } catch (IOException iOException) {
                 throw new UncheckedIOException(iOException);
             }
 
-            return remap ? remapTexture(nativeImage, url) : nativeImage;
-        }, Util.getDownloadWorkerExecutor().named("downloadTexture")).thenCompose(image -> this.registerTexture(id, image));
+            return remap ? remapTexture(nativeImage, skinAssetInfo.url()) : nativeImage;
+        }, Util.getDownloadWorkerExecutor().named("downloadTexture")).thenCompose(image -> this.registerTexture(skinAssetInfo, image));
     }
 
     private NativeImage download(Path path, String url) throws IOException {
@@ -88,11 +90,11 @@ public class PlayerSkinTextureDownloader {
         }
     }
 
-    private CompletableFuture<Identifier> registerTexture(Identifier id, NativeImage image) {
+    private CompletableFuture<AssetInfo.TextureAsset> registerTexture(AssetInfo.TextureAsset textureAsset, NativeImage image) {
         return CompletableFuture.supplyAsync(() -> {
-            NativeImageBackedTexture nativeImageBackedTexture = new NativeImageBackedTexture(id::toString, image);
-            this.textureManager.registerTexture(id, nativeImageBackedTexture);
-            return id;
+            NativeImageBackedTexture nativeImageBackedTexture = new NativeImageBackedTexture(textureAsset.texturePath()::toString, image);
+            this.textureManager.registerTexture(textureAsset.texturePath(), nativeImageBackedTexture);
+            return textureAsset;
         }, this.executor);
     }
 

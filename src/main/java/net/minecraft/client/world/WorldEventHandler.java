@@ -17,7 +17,6 @@ import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.block.spawner.TrialSpawnerLogic;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.entity.LivingEntity;
@@ -54,14 +53,12 @@ import net.minecraft.world.WorldEvents;
 @Environment(EnvType.CLIENT)
 public class WorldEventHandler {
     private final MinecraftClient client;
-    private final World world;
-    private final WorldRenderer worldRenderer;
+    private final ClientWorld world;
     private final Map<BlockPos, SoundInstance> playingSongs = new HashMap<>();
 
-    public WorldEventHandler(MinecraftClient client, World world, WorldRenderer worldRenderer) {
+    public WorldEventHandler(MinecraftClient client, ClientWorld world) {
         this.client = client;
         this.world = world;
-        this.worldRenderer = worldRenderer;
     }
 
     public void processGlobalEvent(int eventId, BlockPos pos, int data) {
@@ -419,8 +416,8 @@ public class WorldEventHandler {
                 Vec3d vec3d = Vec3d.ofBottomCenter(pos);
 
                 for (int j = 0; j < 8; j++) {
-                    this.worldRenderer
-                        .addParticle(
+                    this.world
+                        .addParticleClient(
                             new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.SPLASH_POTION)),
                             vec3d.x,
                             vec3d.y,
@@ -446,8 +443,7 @@ public class WorldEventHandler {
                     double r = Math.sin(o) * n;
                     float s = 0.75F + random.nextFloat() * 0.25F;
                     EffectParticleEffect effectParticleEffect = EffectParticleEffect.of(particleType, h * s, k * s, l * s, (float)n);
-                    this.worldRenderer
-                        .addParticle(effectParticleEffect, particleType.shouldAlwaysSpawn(), vec3d.x + p * 0.1, vec3d.y + 0.3, vec3d.z + r * 0.1, p, q, r);
+                    this.world.addParticleClient(effectParticleEffect, vec3d.x + p * 0.1, vec3d.y + 0.3, vec3d.z + r * 0.1, p, q, r);
                 }
 
                 this.world
@@ -461,8 +457,8 @@ public class WorldEventHandler {
                 double f = pos.getZ() + 0.5;
 
                 for (int i = 0; i < 8; i++) {
-                    this.worldRenderer
-                        .addParticle(
+                    this.world
+                        .addParticleClient(
                             new ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)),
                             d,
                             e,
@@ -474,10 +470,14 @@ public class WorldEventHandler {
                 }
 
                 for (double g = 0.0; g < Math.PI * 2; g += Math.PI / 20) {
-                    this.worldRenderer
-                        .addParticle(ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -5.0, 0.0, Math.sin(g) * -5.0);
-                    this.worldRenderer
-                        .addParticle(ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -7.0, 0.0, Math.sin(g) * -7.0);
+                    this.world
+                        .addParticleClient(
+                            ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -5.0, 0.0, Math.sin(g) * -5.0
+                        );
+                    this.world
+                        .addParticleClient(
+                            ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -7.0, 0.0, Math.sin(g) * -7.0
+                        );
                 }
                 break;
             case 2004:
@@ -496,10 +496,9 @@ public class WorldEventHandler {
                     double dc = MathHelper.cos(cc) * bc;
                     double ec = 0.01 + random.nextDouble() * 0.5;
                     double fc = MathHelper.sin(cc) * bc;
-                    this.worldRenderer
-                        .addParticle(
+                    this.world
+                        .addParticleClient(
                             DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, bc),
-                            false,
                             pos.getX() + dc * 0.1,
                             pos.getY() + 0.3,
                             pos.getZ() + fc * 0.1,
@@ -540,7 +539,8 @@ public class WorldEventHandler {
                 ParticleUtil.spawnSmashAttackParticles(this.world, pos, data);
                 break;
             case 3000:
-                this.world.addParticleClient(ParticleTypes.EXPLOSION_EMITTER, true, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                this.world
+                    .addImportantParticleClient(ParticleTypes.EXPLOSION_EMITTER, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 this.world
                     .playSoundAtBlockCenterClient(
                         pos,
@@ -798,7 +798,7 @@ public class WorldEventHandler {
             double h = i * d + random.nextGaussian() * 0.01;
             double m = j * d + random.nextGaussian() * 0.01;
             double n = k * d + random.nextGaussian() * 0.01;
-            this.worldRenderer.addParticle(particleType, e, f, g, h, m, n);
+            this.world.addParticleClient(particleType, e, f, g, h, m, n);
         }
     }
 

@@ -228,7 +228,7 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         .with(TagEntry.expandBuilder(ItemTags.CREEPER_DROP_MUSIC_DISCS))
                         .conditionally(
                             EntityPropertiesLootCondition.builder(
-                                LootContext.EntityTarget.ATTACKER, EntityPredicate.Builder.create().type(registryEntryLookup, EntityTypeTags.SKELETONS)
+                                LootContext.EntityReference.ATTACKER, EntityPredicate.Builder.create().type(registryEntryLookup, EntityTypeTags.SKELETONS)
                             )
                         )
                 )
@@ -503,7 +503,7 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                                 .conditionally(this.killedByFrog(registryEntryLookup).invert())
                                 .conditionally(
                                     EntityPropertiesLootCondition.builder(
-                                        LootContext.EntityTarget.THIS,
+                                        LootContext.EntityReference.THIS,
                                         EntityPredicate.Builder.create().typeSpecific(SlimePredicate.of(NumberRange.IntRange.atLeast(2)))
                                     )
                                 )
@@ -626,7 +626,7 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         )
                         .conditionally(
                             EntityPropertiesLootCondition.builder(
-                                LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().typeSpecific(RaiderPredicate.CAPTAIN_WITHOUT_RAID)
+                                LootContext.EntityReference.THIS, EntityPredicate.Builder.create().typeSpecific(RaiderPredicate.CAPTAIN_WITHOUT_RAID)
                             )
                         )
                 )
@@ -801,7 +801,7 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         )
                         .conditionally(
                             EntityPropertiesLootCondition.builder(
-                                LootContext.EntityTarget.THIS,
+                                LootContext.EntityReference.THIS,
                                 EntityPredicate.Builder.create().typeSpecific(SlimePredicate.of(NumberRange.IntRange.exactly(1)))
                             )
                         )
@@ -1093,7 +1093,7 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         .conditionally(KilledByPlayerLootCondition.builder())
                         .conditionally(
                             EntityPropertiesLootCondition.builder(
-                                LootContext.EntityTarget.THIS,
+                                LootContext.EntityReference.THIS,
                                 EntityPredicate.Builder.create()
                                     .flags(EntityFlagsPredicate.Builder.create().isBaby(true))
                                     .vehicle(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.CHICKEN))

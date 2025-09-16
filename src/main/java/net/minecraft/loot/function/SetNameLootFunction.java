@@ -31,18 +31,18 @@ public class SetNameLootFunction extends ConditionalLootFunction {
             .and(
                 instance.group(
                     TextCodecs.CODEC.optionalFieldOf("name").forGetter(function -> function.name),
-                    LootContext.EntityTarget.CODEC.optionalFieldOf("entity").forGetter(function -> function.entity),
+                    LootContext.EntityReference.CODEC.optionalFieldOf("entity").forGetter(function -> function.entity),
                     SetNameLootFunction.Target.CODEC.optionalFieldOf("target", SetNameLootFunction.Target.CUSTOM_NAME).forGetter(function -> function.target)
                 )
             )
             .apply(instance, SetNameLootFunction::new)
     );
     private final Optional<Text> name;
-    private final Optional<LootContext.EntityTarget> entity;
+    private final Optional<LootContext.EntityReference> entity;
     private final SetNameLootFunction.Target target;
 
     private SetNameLootFunction(
-        List<LootCondition> conditions, Optional<Text> name, Optional<LootContext.EntityTarget> entity, SetNameLootFunction.Target target
+        List<LootCondition> conditions, Optional<Text> name, Optional<LootContext.EntityReference> entity, SetNameLootFunction.Target target
     ) {
         super(conditions);
         this.name = name;
@@ -60,7 +60,7 @@ public class SetNameLootFunction extends ConditionalLootFunction {
         return this.entity.<Set<ContextParameter<?>>>map(entity -> Set.of(entity.getParameter())).orElse(Set.of());
     }
 
-    public static UnaryOperator<Text> applySourceEntity(LootContext context, @Nullable LootContext.EntityTarget sourceEntity) {
+    public static UnaryOperator<Text> applySourceEntity(LootContext context, @Nullable LootContext.EntityReference sourceEntity) {
         if (sourceEntity != null) {
             Entity entity = context.get(sourceEntity.getParameter());
             if (entity != null) {
@@ -89,7 +89,7 @@ public class SetNameLootFunction extends ConditionalLootFunction {
         return builder(conditions -> new SetNameLootFunction(conditions, Optional.of(name), Optional.empty(), target));
     }
 
-    public static ConditionalLootFunction.Builder<?> builder(Text name, SetNameLootFunction.Target target, LootContext.EntityTarget entity) {
+    public static ConditionalLootFunction.Builder<?> builder(Text name, SetNameLootFunction.Target target, LootContext.EntityReference entity) {
         return builder(conditions -> new SetNameLootFunction(conditions, Optional.of(name), Optional.of(entity), target));
     }
 

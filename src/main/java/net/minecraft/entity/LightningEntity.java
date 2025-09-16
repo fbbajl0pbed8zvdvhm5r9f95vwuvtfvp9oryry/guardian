@@ -13,7 +13,6 @@ import net.minecraft.block.LightningRodBlock;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
-import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -70,8 +69,8 @@ public class LightningEntity extends Entity {
     private void powerLightningRod() {
         BlockPos blockPos = this.getAffectedBlockPos();
         BlockState blockState = this.getEntityWorld().getBlockState(blockPos);
-        if (blockState.isIn(BlockTags.LIGHTNING_RODS)) {
-            ((LightningRodBlock)blockState.getBlock()).setPowered(blockState, this.getEntityWorld(), blockPos);
+        if (blockState.getBlock() instanceof LightningRodBlock lightningRodBlock) {
+            lightningRodBlock.setPowered(blockState, this.getEntityWorld(), blockPos);
         }
     }
 

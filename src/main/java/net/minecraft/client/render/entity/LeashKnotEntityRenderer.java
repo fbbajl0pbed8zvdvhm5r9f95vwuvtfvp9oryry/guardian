@@ -7,6 +7,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LeashKnotEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.util.Identifier;
@@ -22,7 +23,7 @@ public class LeashKnotEntityRenderer extends EntityRenderer<LeashKnotEntity, Ent
     }
 
     @Override
-    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
         matrices.push();
         matrices.scale(-1.0F, -1.0F, 1.0F);
         queue.submitModel(
@@ -36,7 +37,7 @@ public class LeashKnotEntityRenderer extends EntityRenderer<LeashKnotEntity, Ent
             null
         );
         matrices.pop();
-        super.render(renderState, matrices, queue);
+        super.render(renderState, matrices, queue, cameraRenderState);
     }
 
     @Override

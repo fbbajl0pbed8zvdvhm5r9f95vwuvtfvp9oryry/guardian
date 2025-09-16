@@ -15,6 +15,7 @@ import net.minecraft.util.math.random.Random;
 
 public class DispenserBlockEntity extends LootableContainerBlockEntity {
     public static final int INVENTORY_SIZE = 9;
+    private static final Text CONTAINER_NAME_TEXT = Text.translatable("container.dispenser");
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(9, ItemStack.EMPTY);
 
     protected DispenserBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
@@ -71,7 +72,7 @@ public class DispenserBlockEntity extends LootableContainerBlockEntity {
 
     @Override
     protected Text getContainerName() {
-        return Text.translatable("container.dispenser");
+        return CONTAINER_NAME_TEXT;
     }
 
     @Override

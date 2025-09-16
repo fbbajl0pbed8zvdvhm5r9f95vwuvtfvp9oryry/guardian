@@ -7,6 +7,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LlamaSpitEntityModel;
 import net.minecraft.client.render.entity.state.LlamaSpitEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.util.Identifier;
@@ -22,7 +23,12 @@ public class LlamaSpitEntityRenderer extends EntityRenderer<LlamaSpitEntity, Lla
         this.model = new LlamaSpitEntityModel(context.getPart(EntityModelLayers.LLAMA_SPIT));
     }
 
-    public void render(LlamaSpitEntityRenderState llamaSpitEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        LlamaSpitEntityRenderState llamaSpitEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         matrixStack.translate(0.0F, 0.15F, 0.0F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(llamaSpitEntityRenderState.yaw - 90.0F));
@@ -38,7 +44,7 @@ public class LlamaSpitEntityRenderer extends EntityRenderer<LlamaSpitEntity, Lla
             null
         );
         matrixStack.pop();
-        super.render(llamaSpitEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(llamaSpitEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     public LlamaSpitEntityRenderState createRenderState() {

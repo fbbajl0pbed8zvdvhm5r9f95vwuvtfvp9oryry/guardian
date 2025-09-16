@@ -17,7 +17,9 @@ public class ManagementServerEncryption {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static SslContext createContext(String keystore, String password) throws Exception {
-        if (keystore != null && !keystore.isEmpty()) {
+        if (keystore.isEmpty()) {
+            throw new IllegalArgumentException("TLS is enabled but keystore is not configured");
+        } else {
             File file = new File(keystore);
             if (file.exists() && file.isFile()) {
                 String string = getKeystorePassword(password);
@@ -25,8 +27,6 @@ public class ManagementServerEncryption {
             } else {
                 throw new IllegalArgumentException("Supplied keystore is not a file or does not exist: '" + keystore + "'");
             }
-        } else {
-            throw new IllegalArgumentException("TLS is enabled but keystore is not configured");
         }
     }
 
@@ -34,16 +34,10 @@ public class ManagementServerEncryption {
         String string = System.getenv().get("MINECRAFT_MANAGEMENT_TLS_KEYSTORE_PASSWORD");
         if (string != null) {
             return string;
-        } else {
-            String string2 = System.getProperty("management.tls.keystore.password", null);
-            if (string2 != null) {
-                return string2;
-            } else if (fallback != null) {
-                return fallback;
-            } else {
-                throw new IllegalArgumentException("Keystore password not set");
-            }
         }
+
+        String string2 = System.getProperty("management.tls.keystore.password", null);
+        return string2 != null ? string2 : fallback;
     }
 
     private static SslContext createContext(File keystore, String password) throws Exception {

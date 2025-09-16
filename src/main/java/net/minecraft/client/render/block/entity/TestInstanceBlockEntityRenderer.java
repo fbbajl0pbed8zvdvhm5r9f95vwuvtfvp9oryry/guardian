@@ -15,6 +15,7 @@ import net.minecraft.client.render.block.entity.state.TestInstanceBlockEntityRen
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.OrderedText;
 import net.minecraft.util.math.BlockPos;
@@ -25,12 +26,12 @@ public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<Test
     private static final float field_62965 = 0.02F;
     private final BeaconBlockEntityRenderer<TestInstanceBlockEntity> beaconBlockEntityRenderer = new BeaconBlockEntityRenderer<>();
     private final StructureBlockBlockEntityRenderer<TestInstanceBlockEntity> structureBlockBlockEntityRenderer = new StructureBlockBlockEntityRenderer<>();
-    private final TextRenderer field_62966;
-    private final EntityRenderManager field_62967;
+    private final TextRenderer textRenderer;
+    private final EntityRenderManager entityRenderDispatcher;
 
     public TestInstanceBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
-        this.field_62966 = context.textRenderer();
-        this.field_62967 = context.entityRenderDispatcher();
+        this.textRenderer = context.textRenderer();
+        this.entityRenderDispatcher = context.entityRenderDispatcher();
     }
 
     public TestInstanceBlockEntityRenderState createRenderState() {
@@ -51,50 +52,54 @@ public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<Test
         testInstanceBlockEntityRenderState.structureState = new StructureBlockBlockEntityRenderState();
         BlockEntityRenderState.updateBlockEntityRenderState(testInstanceBlockEntity, testInstanceBlockEntityRenderState.structureState, crumblingOverlayCommand);
         StructureBlockBlockEntityRenderer.updateStructureBoxRenderState(testInstanceBlockEntity, testInstanceBlockEntityRenderState.structureState);
-        testInstanceBlockEntityRenderState.field_62968.clear();
+        testInstanceBlockEntityRenderState.errors.clear();
 
         for (TestInstanceBlockEntity.Error error : testInstanceBlockEntity.getErrors()) {
-            testInstanceBlockEntityRenderState.field_62968
+            testInstanceBlockEntityRenderState.errors
                 .add(new TestInstanceBlockEntity.Error(error.pos().subtract(testInstanceBlockEntity.getPos()), error.text()));
         }
     }
 
     public void render(
-        TestInstanceBlockEntityRenderState testInstanceBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        TestInstanceBlockEntityRenderState testInstanceBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
-        this.beaconBlockEntityRenderer.render(testInstanceBlockEntityRenderState.beaconState, matrixStack, orderedRenderCommandQueue);
-        this.structureBlockBlockEntityRenderer.render(testInstanceBlockEntityRenderState.structureState, matrixStack, orderedRenderCommandQueue);
+        this.beaconBlockEntityRenderer.render(testInstanceBlockEntityRenderState.beaconState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
+        this.structureBlockBlockEntityRenderer
+            .render(testInstanceBlockEntityRenderState.structureState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
 
-        for (TestInstanceBlockEntity.Error error : testInstanceBlockEntityRenderState.field_62968) {
-            this.method_74772(matrixStack, orderedRenderCommandQueue, error);
+        for (TestInstanceBlockEntity.Error error : testInstanceBlockEntityRenderState.errors) {
+            this.renderError(matrixStack, orderedRenderCommandQueue, error, cameraRenderState);
         }
     }
 
-    private void method_74772(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, TestInstanceBlockEntity.Error error) {
+    private void renderError(MatrixStack matrices, OrderedRenderCommandQueue queue, TestInstanceBlockEntity.Error error, CameraRenderState cameraRenderState) {
         BlockPos blockPos = error.pos();
-        orderedRenderCommandQueue.getBatchingQueue(1).submitCustom(matrixStack, RenderLayer.getDebugFilledBox(), (entry, vertexConsumer) -> {
+        queue.getBatchingQueue(1).submitCustom(matrices, RenderLayer.getDebugFilledBox(), (matricesEntry, vertexConsumer) -> {
             float fx = blockPos.getX() - 0.02F;
             float g = blockPos.getY() - 0.02F;
             float h = blockPos.getZ() - 0.02F;
             float ix = blockPos.getX() + 1.0F + 0.02F;
             float j = blockPos.getY() + 1.0F + 0.02F;
             float k = blockPos.getZ() + 1.0F + 0.02F;
-            MatrixStack matrixStackx = new MatrixStack();
-            matrixStackx.peek().copy(entry);
-            VertexRendering.drawFilledBox(matrixStackx, vertexConsumer, fx, g, h, ix, j, k, 1.0F, 0.0F, 0.0F, 0.375F);
+            MatrixStack matrixStack = new MatrixStack();
+            matrixStack.peek().copy(matricesEntry);
+            VertexRendering.drawFilledBox(matrixStack, vertexConsumer, fx, g, h, ix, j, k, 1.0F, 0.0F, 0.0F, 0.375F);
         });
         OrderedText orderedText = error.text().asOrderedText();
-        int i = this.field_62966.getWidth(orderedText);
+        int i = this.textRenderer.getWidth(orderedText);
         float f = 0.01F;
-        matrixStack.push();
-        matrixStack.translate(blockPos.getX() + 0.5F, blockPos.getY() + 1.2F, blockPos.getZ() + 0.5F);
-        matrixStack.multiply(this.field_62967.getRotation());
-        matrixStack.scale(0.01F, -0.01F, 0.01F);
-        orderedRenderCommandQueue.getBatchingQueue(2)
+        matrices.push();
+        matrices.translate(blockPos.getX() + 0.5F, blockPos.getY() + 1.2F, blockPos.getZ() + 0.5F);
+        matrices.multiply(cameraRenderState.orientation);
+        matrices.scale(0.01F, -0.01F, 0.01F);
+        queue.getBatchingQueue(2)
             .submitText(
-                matrixStack, -i / 2.0F, 0.0F, orderedText, false, TextRenderer.TextLayerType.SEE_THROUGH, LightmapTextureManager.MAX_LIGHT_COORDINATE, -1, 0, 0
+                matrices, -i / 2.0F, 0.0F, orderedText, false, TextRenderer.TextLayerType.SEE_THROUGH, LightmapTextureManager.MAX_LIGHT_COORDINATE, -1, 0, 0
             );
-        matrixStack.pop();
+        matrices.pop();
     }
 
     @Override

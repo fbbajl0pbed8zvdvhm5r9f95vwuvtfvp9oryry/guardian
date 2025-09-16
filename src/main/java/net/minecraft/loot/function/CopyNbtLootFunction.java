@@ -84,7 +84,7 @@ public class CopyNbtLootFunction extends ConditionalLootFunction {
         return new CopyNbtLootFunction.Builder(source);
     }
 
-    public static CopyNbtLootFunction.Builder builder(LootContext.EntityTarget target) {
+    public static CopyNbtLootFunction.Builder builder(LootContext.EntityReference target) {
         return new CopyNbtLootFunction.Builder(ContextLootNbtProvider.fromTarget(target));
     }
 

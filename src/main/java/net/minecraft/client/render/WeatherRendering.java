@@ -1,6 +1,5 @@
 package net.minecraft.client.render;
 
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,6 +7,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.state.WeatherRenderState;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.particle.ParticleEffect;
@@ -60,44 +60,33 @@ public class WeatherRendering {
         }
     }
 
-    public void renderPrecipitation(World world, VertexConsumerProvider vertexConsumers, int ticks, float tickProgress, Vec3d pos) {
-        float f = world.getRainGradient(tickProgress);
-        if (!(f <= 0.0F)) {
-            int i = MinecraftClient.isFancyGraphicsOrBetter() ? 10 : 5;
-            List<WeatherRendering.Piece> list = new ArrayList<>();
-            List<WeatherRendering.Piece> list2 = new ArrayList<>();
-            this.buildPrecipitationPieces(world, ticks, tickProgress, pos, i, list, list2);
-            if (!list.isEmpty() || !list2.isEmpty()) {
-                this.renderPrecipitation(vertexConsumers, pos, i, f, list, list2);
-            }
-        }
-    }
+    public void buildPrecipitationPieces(World world, int ticks, float tickProgress, Vec3d vec3d, WeatherRenderState weatherRenderState) {
+        weatherRenderState.intensity = world.getRainGradient(tickProgress);
+        if (!(weatherRenderState.intensity <= 0.0F)) {
+            weatherRenderState.radius = MinecraftClient.isFancyGraphicsOrBetter() ? 10 : 5;
+            int i = MathHelper.floor(vec3d.x);
+            int j = MathHelper.floor(vec3d.y);
+            int k = MathHelper.floor(vec3d.z);
+            BlockPos.Mutable mutable = new BlockPos.Mutable();
+            Random random = Random.create();
 
-    private void buildPrecipitationPieces(
-        World world, int ticks, float tickProgress, Vec3d pos, int range, List<WeatherRendering.Piece> rainOut, List<WeatherRendering.Piece> snowOut
-    ) {
-        int i = MathHelper.floor(pos.x);
-        int j = MathHelper.floor(pos.y);
-        int k = MathHelper.floor(pos.z);
-        BlockPos.Mutable mutable = new BlockPos.Mutable();
-        Random random = Random.create();
-
-        for (int l = k - range; l <= k + range; l++) {
-            for (int m = i - range; m <= i + range; m++) {
-                int n = world.getTopY(Heightmap.Type.MOTION_BLOCKING, m, l);
-                int o = Math.max(j - range, n);
-                int p = Math.max(j + range, n);
-                if (p - o != 0) {
-                    Biome.Precipitation precipitation = this.getPrecipitationAt(world, mutable.set(m, j, l));
-                    if (precipitation != Biome.Precipitation.NONE) {
-                        int q = m * m * 3121 + m * 45238971 ^ l * l * 418711 + l * 13761;
-                        random.setSeed(q);
-                        int r = Math.max(j, n);
-                        int s = WorldRenderer.getLightmapCoordinates(world, mutable.set(m, r, l));
-                        if (precipitation == Biome.Precipitation.RAIN) {
-                            rainOut.add(this.createRainPiece(random, ticks, m, o, p, l, s, tickProgress));
-                        } else if (precipitation == Biome.Precipitation.SNOW) {
-                            snowOut.add(this.createSnowPiece(random, ticks, m, o, p, l, s, tickProgress));
+            for (int l = k - weatherRenderState.radius; l <= k + weatherRenderState.radius; l++) {
+                for (int m = i - weatherRenderState.radius; m <= i + weatherRenderState.radius; m++) {
+                    int n = world.getTopY(Heightmap.Type.MOTION_BLOCKING, m, l);
+                    int o = Math.max(j - weatherRenderState.radius, n);
+                    int p = Math.max(j + weatherRenderState.radius, n);
+                    if (p - o != 0) {
+                        Biome.Precipitation precipitation = this.getPrecipitationAt(world, mutable.set(m, j, l));
+                        if (precipitation != Biome.Precipitation.NONE) {
+                            int q = m * m * 3121 + m * 45238971 ^ l * l * 418711 + l * 13761;
+                            random.setSeed(q);
+                            int r = Math.max(j, n);
+                            int s = WorldRenderer.getLightmapCoordinates(world, mutable.set(m, r, l));
+                            if (precipitation == Biome.Precipitation.RAIN) {
+                                weatherRenderState.rainPieces.add(this.createRainPiece(random, ticks, m, o, p, l, s, tickProgress));
+                            } else if (precipitation == Biome.Precipitation.SNOW) {
+                                weatherRenderState.snowPieces.add(this.createSnowPiece(random, ticks, m, o, p, l, s, tickProgress));
+                            }
                         }
                     }
                 }
@@ -105,22 +94,19 @@ public class WeatherRendering {
         }
     }
 
-    private void renderPrecipitation(
-        VertexConsumerProvider vertexConsumers,
-        Vec3d pos,
-        int range,
-        float gradient,
-        List<WeatherRendering.Piece> rainPieces,
-        List<WeatherRendering.Piece> snowPieces
-    ) {
-        if (!rainPieces.isEmpty()) {
+    public void renderPrecipitation(VertexConsumerProvider vertexConsumers, Vec3d pos, WeatherRenderState weatherRenderState) {
+        if (!weatherRenderState.rainPieces.isEmpty()) {
             RenderLayer renderLayer = RenderLayer.getWeather(RAIN_TEXTURE, MinecraftClient.isFabulousGraphicsOrBetter());
-            this.renderPieces(vertexConsumers.getBuffer(renderLayer), rainPieces, pos, 1.0F, range, gradient);
+            this.renderPieces(
+                vertexConsumers.getBuffer(renderLayer), weatherRenderState.rainPieces, pos, 1.0F, weatherRenderState.radius, weatherRenderState.intensity
+            );
         }
 
-        if (!snowPieces.isEmpty()) {
+        if (!weatherRenderState.snowPieces.isEmpty()) {
             RenderLayer renderLayer2 = RenderLayer.getWeather(SNOW_TEXTURE, MinecraftClient.isFabulousGraphicsOrBetter());
-            this.renderPieces(vertexConsumers.getBuffer(renderLayer2), snowPieces, pos, 0.8F, range, gradient);
+            this.renderPieces(
+                vertexConsumers.getBuffer(renderLayer2), weatherRenderState.snowPieces, pos, 0.8F, weatherRenderState.radius, weatherRenderState.intensity
+            );
         }
     }
 
@@ -231,7 +217,7 @@ public class WeatherRendering {
     }
 
     @Environment(EnvType.CLIENT)
-    record Piece(int x, int z, int bottomY, int topY, float uOffset, float vOffset, int lightCoords) {
+    public record Piece(int x, int z, int bottomY, int topY, float uOffset, float vOffset, int lightCoords) {
     }
 }
 

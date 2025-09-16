@@ -167,7 +167,7 @@ public class ServerCommandSource implements AbstractServerCommandSource<ServerCo
                 this.rotation,
                 this.world,
                 this.level,
-                entity.getName().getString(),
+                entity.getStringifiedName(),
                 entity.getDisplayName(),
                 this.server,
                 entity,

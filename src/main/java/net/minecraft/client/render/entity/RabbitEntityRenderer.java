@@ -6,7 +6,6 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.RabbitEntityModel;
 import net.minecraft.client.render.entity.state.RabbitEntityRenderState;
 import net.minecraft.entity.passive.RabbitEntity;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -52,7 +51,7 @@ public class RabbitEntityRenderer extends AgeableMobEntityRenderer<RabbitEntity,
     public void updateRenderState(RabbitEntity rabbitEntity, RabbitEntityRenderState rabbitEntityRenderState, float f) {
         super.updateRenderState(rabbitEntity, rabbitEntityRenderState, f);
         rabbitEntityRenderState.jumpProgress = rabbitEntity.getJumpProgress(f);
-        rabbitEntityRenderState.isToast = "Toast".equals(Formatting.strip(rabbitEntity.getName().getString()));
+        rabbitEntityRenderState.isToast = method_74933(rabbitEntity, "Toast");
         rabbitEntityRenderState.type = rabbitEntity.getVariant();
     }
 }

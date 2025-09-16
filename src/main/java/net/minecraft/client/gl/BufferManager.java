@@ -7,7 +7,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Util;
 import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.ARBDirectStateAccess;
 import org.lwjgl.opengl.GL30;
@@ -16,9 +15,8 @@ import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
 public abstract class BufferManager {
-    public static BufferManager create(GLCapabilities capabilities, Set<String> usedCapabilities) {
-        boolean bl = Util.getOperatingSystem() == Util.OperatingSystem.WINDOWS && Util.isOnAarch64();
-        if (capabilities.GL_ARB_direct_state_access && GlBackend.allowGlArbDirectAccess && !bl) {
+    public static BufferManager create(GLCapabilities capabilities, Set<String> usedCapabilities, GpuDeviceInfo deviceInfo) {
+        if (capabilities.GL_ARB_direct_state_access && GlBackend.allowGlArbDirectAccess && !deviceInfo.shouldDisableArbDirectAccess()) {
             usedCapabilities.add("GL_ARB_direct_state_access");
             return new BufferManager.ARBBufferManager();
         } else {

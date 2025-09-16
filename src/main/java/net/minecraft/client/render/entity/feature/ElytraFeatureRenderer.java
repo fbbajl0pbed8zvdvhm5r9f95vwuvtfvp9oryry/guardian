@@ -12,10 +12,10 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 
@@ -62,12 +62,12 @@ public class ElytraFeatureRenderer<S extends BipedEntityRenderState, M extends E
     private static Identifier getTexture(BipedEntityRenderState state) {
         if (state instanceof PlayerEntityRenderState playerEntityRenderState) {
             SkinTextures skinTextures = playerEntityRenderState.skinTextures;
-            if (skinTextures.elytraTexture() != null) {
-                return skinTextures.elytraTexture();
+            if (skinTextures.elytra() != null) {
+                return skinTextures.elytra().texturePath();
             }
 
-            if (skinTextures.capeTexture() != null && playerEntityRenderState.capeVisible) {
-                return skinTextures.capeTexture();
+            if (skinTextures.cape() != null && playerEntityRenderState.capeVisible) {
+                return skinTextures.cape().texturePath();
             }
         }
 

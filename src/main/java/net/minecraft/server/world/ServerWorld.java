@@ -72,7 +72,6 @@ import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlaySoundFromEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.particle.BlockParticleEffect;
 import net.minecraft.particle.ParticleEffect;
@@ -135,6 +134,7 @@ import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.StructureLocator;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProperties;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.block.OrientationHelper;
 import net.minecraft.world.block.WireOrientation;
@@ -449,8 +449,9 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
                         }
                     }
                 );
-            profiler.pop();
+            profiler.swap("blockEntities");
             this.tickBlockEntities();
+            profiler.pop();
         }
 
         profiler.push("entityManagement");
@@ -1562,19 +1563,14 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.getServer().getOverworld().getPersistentStateManager().getOrCreate(IdCountsState.STATE_TYPE).createNextMapId();
     }
 
-    /**
-     * Sets the world spawn point.
-     * 
-     * @param pos the position of the spawn point
-     * @param angle the angle of the spawned entity
-     */
-    public void setSpawnPos(BlockPos pos, float angle) {
-        BlockPos blockPos = this.properties.getSpawnPos();
-        float f = this.properties.getSpawnAngle();
-        if (!blockPos.equals(pos) || f != angle) {
-            this.properties.setSpawnPos(pos, angle);
-            this.getServer().getPlayerManager().sendToAll(new PlayerSpawnPositionS2CPacket(pos, angle));
-        }
+    @Override
+    public void setSpawnPoint(WorldProperties.SpawnPoint spawnPoint) {
+        this.getServer().setSpawnPoint(spawnPoint);
+    }
+
+    @Override
+    public WorldProperties.SpawnPoint getSpawnPoint() {
+        return this.getServer().getSpawnPoint();
     }
 
     /**

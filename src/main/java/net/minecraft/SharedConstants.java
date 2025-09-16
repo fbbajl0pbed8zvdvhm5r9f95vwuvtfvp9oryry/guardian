@@ -14,13 +14,13 @@ public class SharedConstants {
     @Deprecated
     public static final boolean IS_DEVELOPMENT_VERSION = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4547;
+    public static final int WORLD_VERSION = 4549;
     @Deprecated
     public static final String CURRENT_SERIES = "main";
     @Deprecated
     public static final int RELEASE_TARGET_PROTOCOL_VERSION = 773;
     @Deprecated
-    public static final int field_29736 = 268;
+    public static final int field_29736 = 269;
     public static final int SNBT_TOO_OLD_THRESHOLD = 4531;
     private static final int field_29708 = 30;
     public static final boolean CRASH_ON_UNCAUGHT_THREAD_EXCEPTION = true;
@@ -31,7 +31,7 @@ public class SharedConstants {
     @Deprecated
     public static final int DATA_PACK_VERSION = 87;
     @Deprecated
-    public static final int field_61078 = 0;
+    public static final int field_61078 = 1;
     @Deprecated
     public static final int field_39963 = 1;
     public static final int field_39964 = 1;
@@ -97,6 +97,8 @@ public class SharedConstants {
     public static final boolean DEFAULT_SKIN_OVERRIDE = debugProperty("DEFAULT_SKIN_OVERRIDE");
     public static final boolean PANORAMA_SCREENSHOT = debugProperty("PANORAMA_SCREENSHOT");
     public static final boolean CHASE_COMMAND = debugProperty("CHASE_COMMAND");
+    public static final boolean VERBOSE_COMMAND_ERRORS = debugProperty("VERBOSE_COMMAND_ERRORS");
+    public static final boolean DEV_COMMANDS = debugProperty("DEV_COMMANDS");
     public static final boolean IGNORE_LOCAL_MOB_CAP = debugProperty("IGNORE_LOCAL_MOB_CAP");
     public static final boolean DISABLE_LIQUID_SPREADING = debugProperty("DISABLE_LIQUID_SPREADING");
     public static final boolean AQUIFERS = debugProperty("AQUIFERS");
@@ -210,7 +212,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742092;
+        return 1073742093;
     }
 
     public static boolean isOutsideGenerationArea(ChunkPos pos) {

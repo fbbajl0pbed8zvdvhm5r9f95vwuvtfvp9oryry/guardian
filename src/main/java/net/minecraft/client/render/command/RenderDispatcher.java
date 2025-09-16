@@ -68,8 +68,8 @@ public class RenderDispatcher implements AutoCloseable {
         this.queue.clear();
     }
 
-    public void method_74817() {
-        this.layeredCustomCommandRenderer.method_74830();
+    public void endLayeredCustoms() {
+        this.layeredCustomCommandRenderer.end();
     }
 
     public OrderedRenderCommandQueueImpl getQueue() {

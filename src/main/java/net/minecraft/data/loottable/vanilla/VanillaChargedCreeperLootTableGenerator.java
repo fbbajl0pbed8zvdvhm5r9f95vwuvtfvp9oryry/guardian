@@ -45,7 +45,7 @@ public record VanillaChargedCreeperLootTableGenerator(RegistryWrapper.WrapperLoo
                 LootTable.builder().pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(table.item)))
             );
             LootCondition.Builder builder = EntityPropertiesLootCondition.builder(
-                LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().type(EntityTypePredicate.create(registryEntryLookup, table.entityType))
+                LootContext.EntityReference.THIS, EntityPredicate.Builder.create().type(EntityTypePredicate.create(registryEntryLookup, table.entityType))
             );
             list.add(LootTableEntry.builder(table.lootTable).conditionally(builder));
         }

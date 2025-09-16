@@ -12,6 +12,7 @@ import net.minecraft.client.render.block.entity.state.BellBlockEntityRenderState
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -44,7 +45,12 @@ public class BellBlockEntityRenderer implements BlockEntityRenderer<BellBlockEnt
         bellBlockEntityRenderState.shakeDirection = bellBlockEntity.ringing ? bellBlockEntity.lastSideHit : null;
     }
 
-    public void render(BellBlockEntityRenderState bellBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        BellBlockEntityRenderState bellBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         BellBlockModel.BellModelState bellModelState = new BellBlockModel.BellModelState(
             bellBlockEntityRenderState.ringTicks, bellBlockEntityRenderState.shakeDirection
         );

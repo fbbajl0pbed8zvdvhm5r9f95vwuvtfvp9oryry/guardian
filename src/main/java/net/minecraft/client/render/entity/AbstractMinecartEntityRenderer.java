@@ -10,6 +10,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.MinecartEntityModel;
 import net.minecraft.client.render.entity.state.MinecartEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.DefaultMinecartController;
@@ -32,8 +33,10 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
         this.model = new MinecartEntityModel(ctx.getPart(layer));
     }
 
-    public void render(S minecartEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        super.render(minecartEntityRenderState, matrixStack, orderedRenderCommandQueue);
+    public void render(
+        S minecartEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState
+    ) {
+        super.render(minecartEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         matrixStack.push();
         long l = minecartEntityRenderState.hash;
         float f = (((float)(l >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;

@@ -17,6 +17,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public class EnchantingTableBlockEntity extends BlockEntity implements Nameable {
+    private static final Text CONTAINER_NAME_TEXT = Text.translatable("container.enchant");
     public int ticks;
     public float nextPageAngle;
     public float pageAngle;
@@ -107,7 +108,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
 
     @Override
     public Text getName() {
-        return this.customName != null ? this.customName : Text.translatable("container.enchant");
+        return this.customName != null ? this.customName : CONTAINER_NAME_TEXT;
     }
 
     public void setCustomName(@Nullable Text customName) {

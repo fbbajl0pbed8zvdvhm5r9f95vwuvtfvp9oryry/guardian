@@ -241,8 +241,8 @@ public interface Text extends Message, StringVisitable {
         return MutableText.of(new SelectorTextContent(selector, separator));
     }
 
-    static MutableText method_74062(TextObjectContents textObjectContents) {
-        return MutableText.of(new ObjectTextContent(textObjectContents));
+    static MutableText object(TextObjectContents object) {
+        return MutableText.of(new ObjectTextContent(object));
     }
 
     /**

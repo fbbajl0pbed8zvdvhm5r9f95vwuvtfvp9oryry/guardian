@@ -175,7 +175,7 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
     }
 
     public void setAuthor(LivingEntity entity) {
-        this.author = entity.getName().getString();
+        this.author = entity.getStringifiedName();
     }
 
     public BlockPos getOffset() {

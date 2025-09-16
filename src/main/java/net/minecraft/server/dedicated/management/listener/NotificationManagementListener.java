@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated.management.listener;
 
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.BannedIpEntry;
 import net.minecraft.server.BannedPlayerEntry;
 import net.minecraft.server.OperatorEntry;
@@ -106,11 +107,11 @@ public class NotificationManagementListener implements ManagementListener {
         this.notifyAll(OutgoingRpcMethods.SERVER_STATUS_HEARTBEAT, ServerRpcDispatcher.status(this.dispatcher));
     }
 
-    private void notifyAll(OutgoingRpcMethod<Void, ?> method) {
+    private void notifyAll(RegistryEntry.Reference<? extends OutgoingRpcMethod<Void, ?>> method) {
         this.managementServer.forEachConnection(connection -> connection.sendNotification(method));
     }
 
-    private <Params> void notifyAll(OutgoingRpcMethod<Params, ?> method, Params params) {
+    private <Params> void notifyAll(RegistryEntry.Reference<? extends OutgoingRpcMethod<Params, ?>> method, Params params) {
         this.managementServer.forEachConnection(connection -> connection.sendNotification(method, params));
     }
 }

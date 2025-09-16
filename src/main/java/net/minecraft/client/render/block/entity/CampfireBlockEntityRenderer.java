@@ -13,6 +13,7 @@ import net.minecraft.client.render.block.entity.state.CampfireBlockEntityRenderS
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.math.Direction;
@@ -55,7 +56,10 @@ public class CampfireBlockEntityRenderer implements BlockEntityRenderer<Campfire
     }
 
     public void render(
-        CampfireBlockEntityRenderState campfireBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        CampfireBlockEntityRenderState campfireBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         Direction direction = campfireBlockEntityRenderState.facing;
         List<ItemRenderState> list = campfireBlockEntityRenderState.cookedItemStates;

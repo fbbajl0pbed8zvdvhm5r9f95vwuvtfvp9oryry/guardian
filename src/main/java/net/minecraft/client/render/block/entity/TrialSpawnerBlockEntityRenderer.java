@@ -10,6 +10,7 @@ import net.minecraft.client.render.block.entity.state.MobSpawnerBlockEntityRende
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
@@ -71,7 +72,10 @@ public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<Tria
     }
 
     public void render(
-        MobSpawnerBlockEntityRenderState mobSpawnerBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        MobSpawnerBlockEntityRenderState mobSpawnerBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         if (mobSpawnerBlockEntityRenderState.displayEntityRenderState != null) {
             MobSpawnerBlockEntityRenderer.renderDisplayEntity(
@@ -80,7 +84,8 @@ public class TrialSpawnerBlockEntityRenderer implements BlockEntityRenderer<Tria
                 mobSpawnerBlockEntityRenderState.displayEntityRenderState,
                 this.entityRenderDispatcher,
                 mobSpawnerBlockEntityRenderState.displayEntityRotation,
-                mobSpawnerBlockEntityRenderState.displayEntityScale
+                mobSpawnerBlockEntityRenderState.displayEntityScale,
+                cameraRenderState
             );
         }
     }

@@ -19,20 +19,19 @@ import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.EntityHitbox;
 import net.minecraft.client.render.entity.state.LivingEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.scoreboard.AbstractTeam;
+import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ColorHelper;
@@ -75,7 +74,9 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
     }
 
-    public void render(S livingEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        S livingEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         if (livingEntityRenderState.isInPose(EntityPose.SLEEPING)) {
             Direction direction = livingEntityRenderState.sleepingDirection;
@@ -128,7 +129,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
 
         matrixStack.pop();
-        super.render(livingEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(livingEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     protected boolean shouldRenderFeatures(S state) {
@@ -267,15 +268,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         return MinecraftClient.isHudEnabled() && livingEntity != minecraftClient.getCameraEntity() && bl && !livingEntity.hasPassengers();
     }
 
-    public static boolean shouldFlipUpsideDown(LivingEntity entity) {
-        if (entity instanceof PlayerEntity || entity.hasCustomName()) {
-            String string = Formatting.strip(entity.getName().getString());
-            if ("Dinnerbone".equals(string) || "Grumm".equals(string)) {
-                return !(entity instanceof PlayerEntity playerEntity && !playerEntity.isModelPartVisible(PlayerModelPart.CAPE));
-            }
-        }
+    public boolean shouldFlipUpsideDown(T livingEntity) {
+        Text text = livingEntity.getCustomName();
+        return text != null && method_74932(text.getString());
+    }
 
-        return false;
+    protected static boolean method_74932(String string) {
+        return "Dinnerbone".equals(string) || "Grumm".equals(string);
     }
 
     protected float getShadowRadius(S livingEntityRenderState) {
@@ -288,8 +287,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.bodyYaw = clampBodyYaw(livingEntity, g, f);
         livingEntityRenderState.relativeHeadYaw = MathHelper.wrapDegrees(g - livingEntityRenderState.bodyYaw);
         livingEntityRenderState.pitch = livingEntity.getLerpedPitch(f);
-        livingEntityRenderState.customName = livingEntity.getCustomName();
-        livingEntityRenderState.flipUpsideDown = shouldFlipUpsideDown(livingEntity);
+        livingEntityRenderState.flipUpsideDown = this.shouldFlipUpsideDown(livingEntity);
         if (livingEntityRenderState.flipUpsideDown) {
             livingEntityRenderState.pitch *= -1.0F;
             livingEntityRenderState.relativeHeadYaw *= -1.0F;

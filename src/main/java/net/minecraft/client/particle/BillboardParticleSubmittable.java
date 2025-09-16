@@ -11,13 +11,14 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11977$class_12051;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.Submittable;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.render.command.LayeredCustomCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
 import org.joml.Quaternionf;
@@ -25,12 +26,12 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
-public class BillboardParticleSubmittable implements Submittable, OrderedRenderCommandQueue.LayeredCustom {
+public class BillboardParticleSubmittable implements OrderedRenderCommandQueue.LayeredCustom, Submittable {
     private static final int INITIAL_BUFFER_MAX_LENGTH = 1024;
     private static final int BUFFER_FLOAT_FIELDS = 12;
     private static final int BUFFER_INT_FIELDS = 2;
-    private final Map<BillboardParticle.RenderType, BillboardParticleSubmittable.Buffer> bufferByType = new HashMap<>();
-    private int field_62946;
+    private final Map<BillboardParticle.RenderType, BillboardParticleSubmittable.Vertices> bufferByType = new HashMap<>();
+    private int particles;
 
     public void render(
         BillboardParticle.RenderType renderType,
@@ -50,40 +51,44 @@ public class BillboardParticleSubmittable implements Submittable, OrderedRenderC
         int brightness
     ) {
         this.bufferByType
-            .computeIfAbsent(renderType, renderTypex -> new BillboardParticleSubmittable.Buffer())
+            .computeIfAbsent(renderType, renderTypex -> new BillboardParticleSubmittable.Vertices())
             .vertex(x, y, z, rotationX, rotationY, rotationZ, rotationW, size, minU, maxU, minV, maxV, color, brightness);
-        this.field_62946++;
+        this.particles++;
     }
 
     @Override
     public void onFrameEnd() {
-        this.bufferByType.values().forEach(BillboardParticleSubmittable.Buffer::reset);
-        this.field_62946 = 0;
+        this.bufferByType.values().forEach(BillboardParticleSubmittable.Vertices::reset);
+        this.particles = 0;
     }
 
     @Nullable
     @Override
-    public BillboardParticleSubmittable.class_12041 method_74755(class_11977$class_12051 autoCloseable) {
-        int i = this.field_62946 * 4;
+    public BillboardParticleSubmittable.Buffers submit(LayeredCustomCommandRenderer.VerticesCache cache) {
+        int i = this.particles * 4;
 
         try (BufferAllocator bufferAllocator = BufferAllocator.fixedSized(i * VertexFormats.POSITION_TEXTURE_COLOR_LIGHT.getVertexSize())) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
-            Map<BillboardParticle.RenderType, BillboardParticleSubmittable.class_12042> map = new HashMap<>();
+            Map<BillboardParticle.RenderType, BillboardParticleSubmittable.Layer> map = new HashMap<>();
             int j = 0;
 
-            for (Entry<BillboardParticle.RenderType, BillboardParticleSubmittable.Buffer> entry : this.bufferByType.entrySet()) {
+            for (Entry<BillboardParticle.RenderType, BillboardParticleSubmittable.Vertices> entry : this.bufferByType.entrySet()) {
                 entry.getValue()
-                    .render((f, g, h, ix, jx, k, l, m, n, o, p, q, r, s) -> this.drawFace(bufferBuilder, f, g, h, ix, jx, k, l, m, n, o, p, q, r, s));
-                if (entry.getValue().method_74756() > 0) {
-                    map.put(entry.getKey(), new BillboardParticleSubmittable.class_12042(j, entry.getValue().method_74756() * 6));
+                    .render(
+                        (x, y, z, rotationX, rotationY, rotationZ, rotationW, size, minU, maxU, minV, maxV, color, brightness) -> this.drawFace(
+                            bufferBuilder, x, y, z, rotationX, rotationY, rotationZ, rotationW, size, minU, maxU, minV, maxV, color, brightness
+                        )
+                    );
+                if (entry.getValue().nextVertexIndex() > 0) {
+                    map.put(entry.getKey(), new BillboardParticleSubmittable.Layer(j, entry.getValue().nextVertexIndex() * 6));
                 }
 
-                j += entry.getValue().method_74756() * 4;
+                j += entry.getValue().nextVertexIndex() * 4;
             }
 
             BuiltBuffer builtBuffer = bufferBuilder.endNullable();
             if (builtBuffer != null) {
-                autoCloseable.method_74835(builtBuffer.getBuffer());
+                cache.write(builtBuffer.getBuffer());
                 RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS).getIndexBuffer(builtBuffer.getDrawParameters().indexCount());
                 GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
                     .write(
@@ -93,7 +98,7 @@ public class BillboardParticleSubmittable implements Submittable, OrderedRenderC
                         RenderSystem.getTextureMatrix(),
                         RenderSystem.getShaderLineWidth()
                     );
-                return new BillboardParticleSubmittable.class_12041(builtBuffer.getDrawParameters().indexCount(), gpuBufferSlice, map);
+                return new BillboardParticleSubmittable.Buffers(builtBuffer.getDrawParameters().indexCount(), gpuBufferSlice, map);
             } else {
                 return null;
             }
@@ -101,22 +106,22 @@ public class BillboardParticleSubmittable implements Submittable, OrderedRenderC
     }
 
     @Override
-    public void draw(
-        BillboardParticleSubmittable.class_12041 record,
-        class_11977$class_12051 autoCloseable,
+    public void render(
+        BillboardParticleSubmittable.Buffers buffers,
+        LayeredCustomCommandRenderer.VerticesCache cache,
         RenderPass renderPass,
-        TextureManager textureManager,
-        boolean bl
+        TextureManager manager,
+        boolean translucent
     ) {
         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-        renderPass.setVertexBuffer(0, autoCloseable.method_74834());
-        renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(record.indexCount), shapeIndexBuffer.getIndexType());
-        renderPass.setUniform("DynamicTransforms", record.dynamicTransforms);
+        renderPass.setVertexBuffer(0, cache.get());
+        renderPass.setIndexBuffer(shapeIndexBuffer.getIndexBuffer(buffers.indexCount), shapeIndexBuffer.getIndexType());
+        renderPass.setUniform("DynamicTransforms", buffers.dynamicTransforms);
 
-        for (Entry<BillboardParticle.RenderType, BillboardParticleSubmittable.class_12042> entry : record.layers.entrySet()) {
-            if (bl == entry.getKey().translucent()) {
+        for (Entry<BillboardParticle.RenderType, BillboardParticleSubmittable.Layer> entry : buffers.layers.entrySet()) {
+            if (translucent == entry.getKey().translucent()) {
                 renderPass.setPipeline(entry.getKey().pipeline());
-                renderPass.bindSampler("Sampler0", textureManager.getTexture(entry.getKey().textureAtlasLocation()).getGlTextureView());
+                renderPass.bindSampler("Sampler0", manager.getTexture(entry.getKey().textureAtlasLocation()).getGlTextureView());
                 renderPass.drawIndexed(entry.getValue().vertexOffset, 0, entry.getValue().indexCount, 1);
             }
         }
@@ -165,14 +170,43 @@ public class BillboardParticleSubmittable implements Submittable, OrderedRenderC
     }
 
     @Override
-    public void submit(OrderedRenderCommandQueue queue) {
-        if (this.field_62946 > 0) {
+    public void submit(OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
+        if (this.particles > 0) {
             queue.submitCustom(this);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Buffer {
+    public record Buffers(int indexCount, GpuBufferSlice dynamicTransforms, Map<BillboardParticle.RenderType, BillboardParticleSubmittable.Layer> layers) {
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface Consumer {
+        void consume(
+            float x,
+            float y,
+            float z,
+            float rotationX,
+            float rotationY,
+            float rotationZ,
+            float rotationW,
+            float size,
+            float minU,
+            float maxU,
+            float minV,
+            float maxV,
+            int color,
+            int brightness
+        );
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record Layer(int vertexOffset, int indexCount) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Vertices {
         private int maxVertices = 1024;
         private float[] floatData = new float[12288];
         private int[] intData = new int[2048];
@@ -250,40 +284,9 @@ public class BillboardParticleSubmittable implements Submittable, OrderedRenderC
             this.intData = Arrays.copyOf(this.intData, this.maxVertices * 2);
         }
 
-        public int method_74756() {
+        public int nextVertexIndex() {
             return this.nextVertexIndex;
         }
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    public interface Consumer {
-        void consume(
-            float x,
-            float y,
-            float z,
-            float rotationX,
-            float rotationY,
-            float rotationZ,
-            float rotationW,
-            float size,
-            float minU,
-            float maxU,
-            float minV,
-            float maxV,
-            int color,
-            int brightness
-        );
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record class_12041(
-        int indexCount, GpuBufferSlice dynamicTransforms, Map<BillboardParticle.RenderType, BillboardParticleSubmittable.class_12042> layers
-    ) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record class_12042(int vertexOffset, int indexCount) {
     }
 }
 

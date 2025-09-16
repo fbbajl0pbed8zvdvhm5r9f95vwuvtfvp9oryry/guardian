@@ -9,6 +9,7 @@ import net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.IllagerEntityModel;
 import net.minecraft.client.render.entity.state.IllusionerEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.mob.IllusionerEntity;
 import net.minecraft.util.Identifier;
@@ -56,7 +57,12 @@ public class IllusionerEntityRenderer extends IllagerEntityRenderer<IllusionerEn
         illusionerEntityRenderState.spellcasting = illusionerEntity.isSpellcasting();
     }
 
-    public void render(IllusionerEntityRenderState illusionerEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        IllusionerEntityRenderState illusionerEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         if (illusionerEntityRenderState.invisible) {
             Vec3d[] vec3ds = illusionerEntityRenderState.mirrorCopyOffsets;
 
@@ -67,11 +73,11 @@ public class IllusionerEntityRenderer extends IllagerEntityRenderer<IllusionerEn
                     vec3ds[i].y + MathHelper.cos(i + illusionerEntityRenderState.age * 0.75F) * 0.0125,
                     vec3ds[i].z + MathHelper.cos(i + illusionerEntityRenderState.age * 0.7F) * 0.025
                 );
-                super.render(illusionerEntityRenderState, matrixStack, orderedRenderCommandQueue);
+                super.render(illusionerEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
                 matrixStack.pop();
             }
         } else {
-            super.render(illusionerEntityRenderState, matrixStack, orderedRenderCommandQueue);
+            super.render(illusionerEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         }
     }
 

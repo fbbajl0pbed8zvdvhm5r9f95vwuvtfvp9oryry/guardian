@@ -153,7 +153,9 @@ public record Advancement(
             boolean hidden
         ) {
             return this.display(
-                new AdvancementDisplay(icon, title, description, Optional.ofNullable(background).map(AssetInfo::new), frame, showToast, announceToChat, hidden)
+                new AdvancementDisplay(
+                    icon, title, description, Optional.ofNullable(background).map(AssetInfo.TextureAssetInfo::new), frame, showToast, announceToChat, hidden
+                )
             );
         }
 
@@ -172,7 +174,7 @@ public record Advancement(
                     new ItemStack(icon.asItem()),
                     title,
                     description,
-                    Optional.ofNullable(background).map(AssetInfo::new),
+                    Optional.ofNullable(background).map(AssetInfo.TextureAssetInfo::new),
                     frame,
                     showToast,
                     announceToChat,

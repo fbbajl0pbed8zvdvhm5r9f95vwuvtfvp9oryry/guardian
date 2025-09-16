@@ -27,6 +27,7 @@ import net.minecraft.world.World;
 
 public class ChestBlockEntity extends LootableContainerBlockEntity implements LidOpenable {
     private static final int VIEWER_COUNT_UPDATE_EVENT_TYPE = 1;
+    private static final Text CONTAINER_NAME_TEXT = Text.translatable("container.chest");
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(27, ItemStack.EMPTY);
     private final ViewerCountManager stateManager = new ViewerCountManager() {
         @Override
@@ -75,7 +76,7 @@ public class ChestBlockEntity extends LootableContainerBlockEntity implements Li
 
     @Override
     protected Text getContainerName() {
-        return Text.translatable("container.chest");
+        return CONTAINER_NAME_TEXT;
     }
 
     @Override

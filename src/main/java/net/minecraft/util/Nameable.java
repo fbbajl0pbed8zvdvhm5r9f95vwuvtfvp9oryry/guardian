@@ -15,6 +15,10 @@ public interface Nameable {
      */
     Text getName();
 
+    default String getStringifiedName() {
+        return this.getName().getString();
+    }
+
     /**
      * {@return whether this object has a custom name}
      */

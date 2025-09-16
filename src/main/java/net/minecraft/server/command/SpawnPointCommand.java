@@ -3,14 +3,18 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.Collection;
 import java.util.Collections;
-import net.minecraft.command.argument.AngleArgumentType;
 import net.minecraft.command.argument.BlockPosArgumentType;
+import net.minecraft.command.argument.DefaultPosArgument;
 import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.command.argument.PosArgument;
+import net.minecraft.command.argument.RotationArgumentType;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec2f;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProperties;
 
 public class SpawnPointCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -22,7 +26,7 @@ public class SpawnPointCommand {
                         context.getSource(),
                         Collections.singleton(context.getSource().getPlayerOrThrow()),
                         BlockPos.ofFloored(context.getSource().getPosition()),
-                        0.0F
+                        DefaultPosArgument.DEFAULT_ROTATION
                     )
                 )
                 .then(
@@ -32,7 +36,7 @@ public class SpawnPointCommand {
                                 context.getSource(),
                                 EntityArgumentType.getPlayers(context, "targets"),
                                 BlockPos.ofFloored(context.getSource().getPosition()),
-                                0.0F
+                                DefaultPosArgument.DEFAULT_ROTATION
                             )
                         )
                         .then(
@@ -42,17 +46,17 @@ public class SpawnPointCommand {
                                         context.getSource(),
                                         EntityArgumentType.getPlayers(context, "targets"),
                                         BlockPosArgumentType.getValidBlockPos(context, "pos"),
-                                        0.0F
+                                        DefaultPosArgument.DEFAULT_ROTATION
                                     )
                                 )
                                 .then(
-                                    CommandManager.argument("angle", AngleArgumentType.angle())
+                                    CommandManager.argument("rotation", RotationArgumentType.rotation())
                                         .executes(
                                             context -> execute(
                                                 context.getSource(),
                                                 EntityArgumentType.getPlayers(context, "targets"),
                                                 BlockPosArgumentType.getValidBlockPos(context, "pos"),
-                                                AngleArgumentType.getAngle(context, "angle")
+                                                RotationArgumentType.getRotation(context, "rotation")
                                             )
                                         )
                                 )
@@ -61,24 +65,27 @@ public class SpawnPointCommand {
         );
     }
 
-    private static int execute(ServerCommandSource source, Collection<ServerPlayerEntity> targets, BlockPos pos, float angle) {
+    private static int execute(ServerCommandSource source, Collection<ServerPlayerEntity> targets, BlockPos pos, PosArgument rotation) {
         RegistryKey<World> registryKey = source.getWorld().getRegistryKey();
+        Vec2f vec2f = rotation.getRotation(source);
+        float f = vec2f.y;
+        float g = vec2f.x;
 
         for (ServerPlayerEntity serverPlayerEntity : targets) {
-            serverPlayerEntity.setSpawnPoint(new ServerPlayerEntity.Respawn(registryKey, pos, angle, true), false);
+            serverPlayerEntity.setSpawnPoint(new ServerPlayerEntity.Respawn(WorldProperties.SpawnPoint.create(registryKey, pos, f, g), true), false);
         }
 
         String string = registryKey.getValue().toString();
         if (targets.size() == 1) {
             source.sendFeedback(
                 () -> Text.translatable(
-                    "commands.spawnpoint.success.single", pos.getX(), pos.getY(), pos.getZ(), angle, string, targets.iterator().next().getDisplayName()
+                    "commands.spawnpoint.success.single", pos.getX(), pos.getY(), pos.getZ(), f, g, string, targets.iterator().next().getDisplayName()
                 ),
                 true
             );
         } else {
             source.sendFeedback(
-                () -> Text.translatable("commands.spawnpoint.success.multiple", pos.getX(), pos.getY(), pos.getZ(), angle, string, targets.size()), true
+                () -> Text.translatable("commands.spawnpoint.success.multiple", pos.getX(), pos.getY(), pos.getZ(), f, g, string, targets.size()), true
             );
         }
 

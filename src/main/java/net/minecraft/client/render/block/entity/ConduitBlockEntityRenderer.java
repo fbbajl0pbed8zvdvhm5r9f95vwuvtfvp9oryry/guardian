@@ -11,13 +11,13 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.state.ConduitBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.SpriteHolder;
@@ -43,11 +43,9 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
     private final ModelPart conduitWind;
     private final ModelPart conduitShell;
     private final ModelPart conduit;
-    private final BlockEntityRenderManager dispatcher;
 
     public ConduitBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {
         this.materials = ctx.spriteHolder();
-        this.dispatcher = ctx.renderDispatcher();
         this.conduitEye = ctx.getLayerModelPart(EntityModelLayers.CONDUIT_EYE);
         this.conduitWind = ctx.getLayerModelPart(EntityModelLayers.CONDUIT_WIND);
         this.conduitShell = ctx.getLayerModelPart(EntityModelLayers.CONDUIT_SHELL);
@@ -102,7 +100,10 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
     }
 
     public void render(
-        ConduitBlockEntityRenderState conduitBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        ConduitBlockEntityRenderState conduitBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         if (!conduitBlockEntityRenderState.active) {
             matrixStack.push();
@@ -157,13 +158,11 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
                 this.conduitWind, matrixStack, renderLayer, conduitBlockEntityRenderState.lightmapCoordinates, OverlayTexture.DEFAULT_UV, sprite
             );
             matrixStack.pop();
-            Camera camera = this.dispatcher.camera;
             matrixStack.push();
             matrixStack.translate(0.5F, 0.3F + g * 0.2F, 0.5F);
             matrixStack.scale(0.5F, 0.5F, 0.5F);
-            float h = -camera.getYaw();
-            matrixStack.multiply(new Quaternionf().rotationYXZ(h * (float) (Math.PI / 180.0), camera.getPitch() * (float) (Math.PI / 180.0), (float) Math.PI));
-            float i = 1.3333334F;
+            matrixStack.multiply(cameraRenderState.orientation);
+            float h = 1.3333334F;
             matrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
             SpriteIdentifier spriteIdentifier2 = conduitBlockEntityRenderState.eyeOpen ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
             orderedRenderCommandQueue.submitModelPart(

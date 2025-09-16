@@ -11,6 +11,7 @@ import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.ItemEntityRenderer;
 import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
@@ -61,7 +62,12 @@ public class VaultBlockEntityRenderer implements BlockEntityRenderer<VaultBlockE
         }
     }
 
-    public void render(VaultBlockEntityRenderState vaultBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        VaultBlockEntityRenderState vaultBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         if (vaultBlockEntityRenderState.displayItemStackState != null) {
             matrixStack.push();
             matrixStack.translate(0.5F, 0.4F, 0.5F);

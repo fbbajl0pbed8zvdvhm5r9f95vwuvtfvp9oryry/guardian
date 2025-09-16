@@ -114,7 +114,7 @@ public class ClientDebugSubscriptionManager {
         return trackableValue != null ? trackableValue.get(object) : null;
     }
 
-    public DebugDataStore createWorldAccess(final World world) {
+    public DebugDataStore createDebugDataStore(final World world) {
         return new DebugDataStore() {
             @Override
             public <T> void forEachChunkData(DebugSubscriptionType<T> type, BiConsumer<ChunkPos, T> action) {

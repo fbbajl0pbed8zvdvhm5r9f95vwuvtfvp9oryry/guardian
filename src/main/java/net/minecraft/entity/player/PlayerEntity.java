@@ -2,14 +2,12 @@ package net.minecraft.entity.player;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.math.IntMath;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
@@ -33,8 +31,6 @@ import net.minecraft.dialog.type.Dialog;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityAttachmentType;
-import net.minecraft.entity.EntityAttachments;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityEquipment;
 import net.minecraft.entity.EntityPose;
@@ -131,27 +127,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     public static final int CRAFTING_SLOT_OFFSET = 500;
     public static final float BLOCK_INTERACTION_RANGE = 4.5F;
     public static final float ENTITY_INTERACTION_RANGE = 3.0F;
-    public static final float CROUCH_BOX_HEIGHT = 1.5F;
-    public static final float SWIMMING_BOX_WIDTH = 0.6F;
-    public static final float SWIMMING_BOX_HEIGHT = 0.6F;
     private static final int field_52222 = 40;
-    public static final EntityDimensions STANDING_DIMENSIONS = EntityDimensions.changing(0.6F, 1.8F)
-        .withEyeHeight(1.62F)
-        .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.VEHICLE, VEHICLE_ATTACHMENT));
-    private static final Map<EntityPose, EntityDimensions> POSE_DIMENSIONS = ImmutableMap.<EntityPose, EntityDimensions>builder()
-        .put(EntityPose.STANDING, STANDING_DIMENSIONS)
-        .put(EntityPose.SLEEPING, SLEEPING_DIMENSIONS)
-        .put(EntityPose.GLIDING, EntityDimensions.changing(0.6F, 0.6F).withEyeHeight(0.4F))
-        .put(EntityPose.SWIMMING, EntityDimensions.changing(0.6F, 0.6F).withEyeHeight(0.4F))
-        .put(EntityPose.SPIN_ATTACK, EntityDimensions.changing(0.6F, 0.6F).withEyeHeight(0.4F))
-        .put(
-            EntityPose.CROUCHING,
-            EntityDimensions.changing(0.6F, 1.5F)
-                .withEyeHeight(1.27F)
-                .withAttachments(EntityAttachments.builder().add(EntityAttachmentType.VEHICLE, VEHICLE_ATTACHMENT))
-        )
-        .put(EntityPose.DYING, EntityDimensions.fixed(0.2F, 0.2F).withEyeHeight(1.62F))
-        .build();
     private static final TrackedData<Float> ABSORPTION_AMOUNT = DataTracker.registerData(PlayerEntity.class, TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Integer> SCORE = DataTracker.registerData(PlayerEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<OptionalInt> LEFT_SHOULDER_PARROT_VARIANT_ID = DataTracker.registerData(
@@ -1726,6 +1702,11 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         return Text.literal(this.gameProfile.name());
     }
 
+    @Override
+    public String getStringifiedName() {
+        return this.gameProfile.name();
+    }
+
     public EnderChestInventory getEnderChestInventory() {
         return this.enderChestInventory;
     }
@@ -2151,7 +2132,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
 
     public String asString() {
         return MoreObjects.toStringHelper(this)
-            .add("name", this.getName().getString())
+            .add("name", this.getStringifiedName())
             .add("id", this.getId())
             .add("pos", this.getPos())
             .add("mode", this.getGameMode())

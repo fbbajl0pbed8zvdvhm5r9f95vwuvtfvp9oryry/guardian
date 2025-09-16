@@ -11,6 +11,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.Submittable;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Unit;
 import net.minecraft.util.math.ColorHelper;
@@ -36,7 +37,7 @@ public class ElderGuardianParticleRenderer extends ParticleRenderer<ElderGuardia
     @Environment(EnvType.CLIENT)
     record Result(List<ElderGuardianParticleRenderer.State> states) implements Submittable {
         @Override
-        public void submit(OrderedRenderCommandQueue queue) {
+        public void submit(OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
             for (ElderGuardianParticleRenderer.State state : this.states) {
                 queue.submitModel(
                     state.model,

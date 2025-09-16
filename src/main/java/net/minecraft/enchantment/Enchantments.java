@@ -416,11 +416,11 @@ public class Enchantments {
                     ),
                     AllOfLootCondition.builder(
                         EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().onGround(true))
+                            LootContext.EntityReference.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().onGround(true))
                         ),
                         InvertedLootCondition.builder(
                             EntityPropertiesLootCondition.builder(
-                                LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().vehicle(EntityPredicate.Builder.create())
+                                LootContext.EntityReference.THIS, EntityPredicate.Builder.create().vehicle(EntityPredicate.Builder.create())
                             )
                         )
                     )
@@ -452,17 +452,19 @@ public class Enchantments {
             );
         AllOfLootCondition.Builder builder2 = AllOfLootCondition.builder(
             InvertedLootCondition.builder(
-                EntityPropertiesLootCondition.builder(LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().vehicle(EntityPredicate.Builder.create()))
+                EntityPropertiesLootCondition.builder(
+                    LootContext.EntityReference.THIS, EntityPredicate.Builder.create().vehicle(EntityPredicate.Builder.create())
+                )
             ),
             AnyOfLootCondition.builder(
                 AllOfLootCondition.builder(
                     EnchantmentActiveCheckLootCondition.requireActive(),
                     EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().flying(false))
+                        LootContext.EntityReference.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().flying(false))
                     ),
                     AnyOfLootCondition.builder(
                         EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.THIS,
+                            LootContext.EntityReference.THIS,
                             EntityPredicate.Builder.create()
                                 .movementAffectedBy(
                                     LocationPredicate.Builder.create()
@@ -470,7 +472,7 @@ public class Enchantments {
                                 )
                         ),
                         EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.THIS,
+                            LootContext.EntityReference.THIS,
                             EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().onGround(false)).build()
                         )
                     )
@@ -478,7 +480,7 @@ public class Enchantments {
                 AllOfLootCondition.builder(
                     EnchantmentActiveCheckLootCondition.requireInactive(),
                     EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.THIS,
+                        LootContext.EntityReference.THIS,
                         EntityPredicate.Builder.create()
                             .movementAffectedBy(
                                 LocationPredicate.Builder.create()
@@ -527,7 +529,7 @@ public class Enchantments {
                     AllOfLootCondition.builder(
                         RandomChanceLootCondition.builder(EnchantmentLevelLootNumberProvider.create(EnchantmentLevelBasedValue.constant(0.04F))),
                         EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.THIS,
+                            LootContext.EntityReference.THIS,
                             EntityPredicate.Builder.create()
                                 .flags(EntityFlagsPredicate.Builder.create().onGround(true))
                                 .movementAffectedBy(
@@ -547,7 +549,7 @@ public class Enchantments {
                         SpawnParticlesEnchantmentEffect.fixedVelocity(ConstantFloatProvider.create(0.1F)),
                         ConstantFloatProvider.create(1.0F)
                     ),
-                    EntityPropertiesLootCondition.builder(LootContext.EntityTarget.THIS, builder)
+                    EntityPropertiesLootCondition.builder(LootContext.EntityReference.THIS, builder)
                 )
                 .addEffect(
                     EnchantmentEffectComponentTypes.TICK,
@@ -555,7 +557,7 @@ public class Enchantments {
                         SoundEvents.PARTICLE_SOUL_ESCAPE, ConstantFloatProvider.create(0.6F), UniformFloatProvider.create(0.6F, 1.0F)
                     ),
                     AllOfLootCondition.builder(
-                        RandomChanceLootCondition.builder(0.35F), EntityPropertiesLootCondition.builder(LootContext.EntityTarget.THIS, builder)
+                        RandomChanceLootCondition.builder(0.35F), EntityPropertiesLootCondition.builder(LootContext.EntityReference.THIS, builder)
                     )
                 )
         );
@@ -621,7 +623,7 @@ public class Enchantments {
                     EnchantmentEffectComponentTypes.DAMAGE,
                     new AddEnchantmentEffect(EnchantmentLevelBasedValue.linear(2.5F)),
                     EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.THIS,
+                        LootContext.EntityReference.THIS,
                         EntityPredicate.Builder.create().type(EntityTypePredicate.create(registryEntryLookup5, EntityTypeTags.SENSITIVE_TO_SMITE))
                     )
                 )
@@ -646,7 +648,7 @@ public class Enchantments {
                     EnchantmentEffectComponentTypes.DAMAGE,
                     new AddEnchantmentEffect(EnchantmentLevelBasedValue.linear(2.5F)),
                     EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.THIS,
+                        LootContext.EntityReference.THIS,
                         EntityPredicate.Builder.create().type(EntityTypePredicate.create(registryEntryLookup5, EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS))
                     )
                 )
@@ -662,7 +664,7 @@ public class Enchantments {
                         EnchantmentLevelBasedValue.constant(3.0F)
                     ),
                     EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.THIS,
+                            LootContext.EntityReference.THIS,
                             EntityPredicate.Builder.create()
                                 .type(EntityTypePredicate.create(registryEntryLookup5, EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS))
                         )
@@ -728,7 +730,7 @@ public class Enchantments {
                     EnchantmentEffectTarget.VICTIM,
                     new AddEnchantmentEffect(EnchantmentLevelBasedValue.linear(0.01F)),
                     EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.ATTACKER,
+                        LootContext.EntityReference.ATTACKER,
                         EntityPredicate.Builder.create().type(EntityTypePredicate.create(registryEntryLookup5, EntityType.PLAYER))
                     )
                 )
@@ -863,7 +865,7 @@ public class Enchantments {
                     EnchantmentEffectComponentTypes.DAMAGE,
                     new AddEnchantmentEffect(EnchantmentLevelBasedValue.linear(1.0F, 0.5F)),
                     EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.create().type(registryEntryLookup5, EntityTypeTags.ARROWS).build()
+                        LootContext.EntityReference.DIRECT_ATTACKER, EntityPredicate.Builder.create().type(registryEntryLookup5, EntityTypeTags.ARROWS).build()
                     )
                 )
         );
@@ -885,7 +887,7 @@ public class Enchantments {
                     EnchantmentEffectComponentTypes.KNOCKBACK,
                     new AddEnchantmentEffect(EnchantmentLevelBasedValue.linear(1.0F)),
                     EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.create().type(registryEntryLookup5, EntityTypeTags.ARROWS).build()
+                        LootContext.EntityReference.DIRECT_ATTACKER, EntityPredicate.Builder.create().type(registryEntryLookup5, EntityTypeTags.ARROWS).build()
                     )
                 )
         );
@@ -993,7 +995,7 @@ public class Enchantments {
                     EnchantmentEffectComponentTypes.DAMAGE,
                     new AddEnchantmentEffect(EnchantmentLevelBasedValue.linear(2.5F)),
                     EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.THIS,
+                        LootContext.EntityReference.THIS,
                         EntityPredicate.Builder.create().type(EntityTypePredicate.create(registryEntryLookup5, EntityTypeTags.SENSITIVE_TO_IMPALING)).build()
                     )
                 )
@@ -1046,10 +1048,10 @@ public class Enchantments {
                     AllOfLootCondition.builder(
                         WeatherCheckLootCondition.create().thundering(true),
                         EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().location(LocationPredicate.Builder.create().canSeeSky(true))
+                            LootContext.EntityReference.THIS, EntityPredicate.Builder.create().location(LocationPredicate.Builder.create().canSeeSky(true))
                         ),
                         EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.create().type(registryEntryLookup5, EntityType.TRIDENT)
+                            LootContext.EntityReference.DIRECT_ATTACKER, EntityPredicate.Builder.create().type(registryEntryLookup5, EntityType.TRIDENT)
                         )
                     )
                 )
@@ -1062,7 +1064,7 @@ public class Enchantments {
                     AllOfLootCondition.builder(
                         WeatherCheckLootCondition.create().thundering(true),
                         EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().type(registryEntryLookup5, EntityType.TRIDENT)
+                            LootContext.EntityReference.THIS, EntityPredicate.Builder.create().type(registryEntryLookup5, EntityType.TRIDENT)
                         ),
                         LocationCheckLootCondition.builder(
                             LocationPredicate.Builder.create()
@@ -1205,7 +1207,7 @@ public class Enchantments {
                         SoundEvents.ENTITY_WIND_CHARGE_WIND_BURST
                     ),
                     EntityPropertiesLootCondition.builder(
-                        LootContext.EntityTarget.DIRECT_ATTACKER,
+                        LootContext.EntityReference.DIRECT_ATTACKER,
                         EntityPredicate.Builder.create()
                             .flags(EntityFlagsPredicate.Builder.create().flying(false))
                             .movement(MovementPredicate.fallDistance(NumberRange.DoubleRange.atLeast(1.5)))

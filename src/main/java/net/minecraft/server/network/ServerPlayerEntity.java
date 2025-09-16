@@ -1007,12 +1007,12 @@ public class ServerPlayerEntity extends PlayerEntity {
             Optional<ServerPlayerEntity.RespawnPos> optional = findRespawnPosition(serverWorld, respawn, alive);
             if (optional.isPresent()) {
                 ServerPlayerEntity.RespawnPos respawnPos = optional.get();
-                return new TeleportTarget(serverWorld, respawnPos.pos(), Vec3d.ZERO, respawnPos.yaw(), 0.0F, postDimensionTransition);
+                return new TeleportTarget(serverWorld, respawnPos.pos(), Vec3d.ZERO, respawnPos.yaw(), respawnPos.pitch(), postDimensionTransition);
             } else {
-                return TeleportTarget.missingSpawnBlock(this.server.getOverworld(), this, postDimensionTransition);
+                return TeleportTarget.missingSpawnBlock(this, postDimensionTransition);
             }
         } else {
-            return new TeleportTarget(this.server.getOverworld(), this, postDimensionTransition);
+            return TeleportTarget.noRespawnPointSet(this, postDimensionTransition);
         }
     }
 
@@ -1035,8 +1035,10 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     private static Optional<ServerPlayerEntity.RespawnPos> findRespawnPosition(ServerWorld world, ServerPlayerEntity.Respawn respawn, boolean bl) {
-        BlockPos blockPos = respawn.pos;
-        float f = respawn.angle;
+        WorldProperties.SpawnPoint spawnPoint = respawn.respawnData;
+        BlockPos blockPos = spawnPoint.getPos();
+        float f = spawnPoint.yaw();
+        float g = spawnPoint.pitch();
         boolean bl2 = respawn.forced;
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
@@ -1046,11 +1048,11 @@ public class ServerPlayerEntity extends PlayerEntity {
                 world.setBlockState(blockPos, blockState.with(RespawnAnchorBlock.CHARGES, blockState.get(RespawnAnchorBlock.CHARGES) - 1), Block.NOTIFY_ALL);
             }
 
-            return optional.map(respawnPos -> ServerPlayerEntity.RespawnPos.fromCurrentPos(respawnPos, blockPos));
+            return optional.map(respawnPos -> ServerPlayerEntity.RespawnPos.fromCurrentPos(respawnPos, blockPos, 0.0F));
         } else {
             if (block instanceof BedBlock && BedBlock.isBedWorking(world)) {
                 return BedBlock.findWakeUpPosition(EntityType.PLAYER, world, blockPos, blockState.get(BedBlock.FACING), f)
-                    .map(respawnPos -> ServerPlayerEntity.RespawnPos.fromCurrentPos(respawnPos, blockPos));
+                    .map(respawnPos -> ServerPlayerEntity.RespawnPos.fromCurrentPos(respawnPos, blockPos, 0.0F));
             }
 
             if (!bl2) {
@@ -1061,7 +1063,7 @@ public class ServerPlayerEntity extends PlayerEntity {
             BlockState blockState2 = world.getBlockState(blockPos.up());
             boolean bl4 = blockState2.getBlock().canMobSpawnInside(blockState2);
             return bl3 && bl4
-                ? Optional.of(new ServerPlayerEntity.RespawnPos(new Vec3d(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5), f))
+                ? Optional.of(new ServerPlayerEntity.RespawnPos(new Vec3d(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5), f, g))
                 : Optional.empty();
         }
     }
@@ -1188,7 +1190,12 @@ public class ServerPlayerEntity extends PlayerEntity {
             return Either.left(PlayerEntity.SleepFailureReason.OBSTRUCTED);
         }
 
-        this.setSpawnPoint(new ServerPlayerEntity.Respawn(this.getEntityWorld().getRegistryKey(), pos, this.getYaw(), false), true);
+        this.setSpawnPoint(
+            new ServerPlayerEntity.Respawn(
+                WorldProperties.SpawnPoint.create(this.getEntityWorld().getRegistryKey(), pos, this.getYaw(), this.getPitch()), false
+            ),
+            true
+        );
         if (this.getEntityWorld().isDay()) {
             return Either.left(PlayerEntity.SleepFailureReason.NOT_POSSIBLE_NOW);
         }
@@ -1737,7 +1744,7 @@ public class ServerPlayerEntity extends PlayerEntity {
             this.getRotationClient(),
             this.getEntityWorld(),
             this.getPermissionLevel(),
-            this.getName().getString(),
+            this.getStringifiedName(),
             this.getDisplayName(),
             this.server,
             this
@@ -2273,29 +2280,27 @@ public class ServerPlayerEntity extends PlayerEntity {
         return !this.server.getSubscriberTracker().canSubscribe(this) ? Set.of() : this.subscribedTypes;
     }
 
-    public record Respawn(RegistryKey<World> dimension, BlockPos pos, float angle, boolean forced) {
+    public record Respawn(WorldProperties.SpawnPoint respawnData, boolean forced) {
         public static final Codec<ServerPlayerEntity.Respawn> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    World.CODEC.optionalFieldOf("dimension", World.OVERWORLD).forGetter(ServerPlayerEntity.Respawn::dimension),
-                    BlockPos.CODEC.fieldOf("pos").forGetter(ServerPlayerEntity.Respawn::pos),
-                    Codec.FLOAT.optionalFieldOf("angle", 0.0F).forGetter(ServerPlayerEntity.Respawn::angle),
+                    WorldProperties.SpawnPoint.MAP_CODEC.forGetter(ServerPlayerEntity.Respawn::respawnData),
                     Codec.BOOL.optionalFieldOf("forced", false).forGetter(ServerPlayerEntity.Respawn::forced)
                 )
                 .apply(instance, ServerPlayerEntity.Respawn::new)
         );
 
         static RegistryKey<World> getDimension(@Nullable ServerPlayerEntity.Respawn respawn) {
-            return respawn != null ? respawn.dimension() : World.OVERWORLD;
+            return respawn != null ? respawn.respawnData().getDimension() : World.OVERWORLD;
         }
 
         public boolean posEquals(@Nullable ServerPlayerEntity.Respawn respawn) {
-            return respawn != null && this.dimension == respawn.dimension && this.pos.equals(respawn.pos);
+            return respawn != null && this.respawnData.globalPos().equals(respawn.respawnData.globalPos());
         }
     }
 
-    record RespawnPos(Vec3d pos, float yaw) {
-        public static ServerPlayerEntity.RespawnPos fromCurrentPos(Vec3d respawnPos, BlockPos currentPos) {
-            return new ServerPlayerEntity.RespawnPos(respawnPos, getYaw(respawnPos, currentPos));
+    record RespawnPos(Vec3d pos, float yaw, float pitch) {
+        public static ServerPlayerEntity.RespawnPos fromCurrentPos(Vec3d respawnPos, BlockPos currentPos, float f) {
+            return new ServerPlayerEntity.RespawnPos(respawnPos, getYaw(respawnPos, currentPos), f);
         }
 
         private static float getYaw(Vec3d respawnPos, BlockPos currentPos) {

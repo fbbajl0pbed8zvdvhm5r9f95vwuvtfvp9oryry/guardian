@@ -13,8 +13,8 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.sound.SoundManager;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.entity.player.PlayerSkinType;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.util.math.MathHelper;
 
@@ -46,7 +46,16 @@ public class PlayerSkinWidget extends ClickableWidget {
         SkinTextures skinTextures = this.skinSupplier.get();
         PlayerEntityModel playerEntityModel = skinTextures.model() == PlayerSkinType.SLIM ? this.slimModel : this.wideModel;
         context.addPlayerSkin(
-            playerEntityModel, skinTextures.texture(), f, this.xRotation, this.yRotation, -1.0625F, this.getX(), this.getY(), this.getRight(), this.getBottom()
+            playerEntityModel,
+            skinTextures.body().texturePath(),
+            f,
+            this.xRotation,
+            this.yRotation,
+            -1.0625F,
+            this.getX(),
+            this.getY(),
+            this.getRight(),
+            this.getBottom()
         );
     }
 
@@ -62,11 +71,6 @@ public class PlayerSkinWidget extends ClickableWidget {
 
     @Override
     protected void appendClickableNarrations(NarrationMessageBuilder builder) {
-    }
-
-    @Override
-    public boolean isInteractable() {
-        return false;
     }
 
     @Nullable

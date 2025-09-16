@@ -8,6 +8,7 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class GpuDeviceInfo {
@@ -39,10 +40,12 @@ public class GpuDeviceInfo {
     private static GpuDeviceInfo instance;
     private final WeakReference<GpuDevice> device;
     private final boolean requiresRecreateOnUploadToBuffer;
+    private final boolean shouldDisableArbDirectAccess;
 
     private GpuDeviceInfo(GpuDevice device) {
         this.device = new WeakReference<>(device);
         this.requiresRecreateOnUploadToBuffer = requiresRecreateOnUploadToBuffer(device);
+        this.shouldDisableArbDirectAccess = shouldDisableArbDirectAccess(device);
     }
 
     public static GpuDeviceInfo get(GpuDevice device) {
@@ -56,6 +59,10 @@ public class GpuDeviceInfo {
 
     public boolean requiresRecreateOnUploadToBuffer() {
         return this.requiresRecreateOnUploadToBuffer;
+    }
+
+    public boolean shouldDisableArbDirectAccess() {
+        return this.shouldDisableArbDirectAccess;
     }
 
     private static boolean requiresRecreateOnUploadToBuffer(GpuDevice device) {
@@ -73,6 +80,11 @@ public class GpuDeviceInfo {
                     || string.contains("pentium") && PENTIUM_DEVICES.stream().anyMatch(string::contains)
                     || OTHER_INTEL_DEVICES.stream().anyMatch(string::contains);
         }
+    }
+
+    private static boolean shouldDisableArbDirectAccess(GpuDevice device) {
+        boolean bl = Util.getOperatingSystem() == Util.OperatingSystem.WINDOWS && Util.isOnAarch64();
+        return bl || device.getRenderer().startsWith("D3D12");
     }
 }
 

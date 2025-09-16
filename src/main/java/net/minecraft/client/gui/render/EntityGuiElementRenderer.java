@@ -8,6 +8,7 @@ import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.command.RenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderManager;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -32,12 +33,14 @@ public class EntityGuiElementRenderer extends SpecialGuiElementRenderer<EntityGu
         matrixStack.translate(vector3f.x, vector3f.y, vector3f.z);
         matrixStack.multiply(entityGuiElementRenderState.rotation());
         Quaternionf quaternionf = entityGuiElementRenderState.overrideCameraAngle();
+        RenderDispatcher renderDispatcher = MinecraftClient.getInstance().gameRenderer.getEntityRenderDispatcher();
+        CameraRenderState cameraRenderState = new CameraRenderState();
         if (quaternionf != null) {
-            this.entityRenderDispatcher.setRotation(quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI));
+            cameraRenderState.orientation = quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI);
         }
 
-        RenderDispatcher renderDispatcher = MinecraftClient.getInstance().gameRenderer.getEntityRenderDispatcher();
-        this.entityRenderDispatcher.render(entityGuiElementRenderState.renderState(), 0.0, 0.0, 0.0, matrixStack, renderDispatcher.getQueue());
+        this.entityRenderDispatcher
+            .render(entityGuiElementRenderState.renderState(), cameraRenderState, 0.0, 0.0, 0.0, matrixStack, renderDispatcher.getQueue());
         renderDispatcher.render();
     }
 

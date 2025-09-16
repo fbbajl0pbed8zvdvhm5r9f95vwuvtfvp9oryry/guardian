@@ -8,18 +8,18 @@ import net.minecraft.client.util.BufferAllocator;
 @Environment(EnvType.CLIENT)
 public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
     private final VertexConsumerProvider.Immediate plainDrawer = VertexConsumerProvider.immediate(new BufferAllocator(1536));
-    private int field_61740 = -1;
+    private int OUTLINE_COLOR = -1;
 
     @Override
     public VertexConsumer getBuffer(RenderLayer layer) {
         if (layer.isOutline()) {
             VertexConsumer vertexConsumer = this.plainDrawer.getBuffer(layer);
-            return new OutlineVertexConsumerProvider.OutlineVertexConsumer(vertexConsumer, this.field_61740);
+            return new OutlineVertexConsumerProvider.OutlineVertexConsumer(vertexConsumer, this.OUTLINE_COLOR);
         } else {
             Optional<RenderLayer> optional = layer.getAffectedOutline();
             if (optional.isPresent()) {
                 VertexConsumer vertexConsumer2 = this.plainDrawer.getBuffer(optional.get());
-                return new OutlineVertexConsumerProvider.OutlineVertexConsumer(vertexConsumer2, this.field_61740);
+                return new OutlineVertexConsumerProvider.OutlineVertexConsumer(vertexConsumer2, this.OUTLINE_COLOR);
             } else {
                 throw new IllegalStateException("Can't render an outline for this rendertype!");
             }
@@ -27,7 +27,7 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
     }
 
     public void setColor(int red) {
-        this.field_61740 = red;
+        this.OUTLINE_COLOR = red;
     }
 
     public void draw() {

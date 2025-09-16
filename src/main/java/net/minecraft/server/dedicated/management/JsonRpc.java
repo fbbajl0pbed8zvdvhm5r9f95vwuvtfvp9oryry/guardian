@@ -5,34 +5,29 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 
 public class JsonRpc {
     public static final String JSON_RPC_VERSION = "2.0";
     public static final String field_62309 = "1.3.2";
 
-    public static JsonObject encodeResult(@Nullable JsonElement id, @Nullable JsonElement result) {
+    public static JsonObject encodeResult(JsonElement id, JsonElement result) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("jsonrpc", "2.0");
-        if (id != null) {
-            jsonObject.add("id", id);
-        }
-
-        if (result != null) {
-            jsonObject.add("result", result);
-        }
-
+        jsonObject.add("id", id);
+        jsonObject.add("result", result);
         return jsonObject;
     }
 
-    public static JsonObject encodeRequest(@Nullable Integer id, String method, List<JsonElement> parameters) {
+    public static JsonObject encodeRequest(@Nullable Integer id, Identifier method, List<JsonElement> parameters) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("jsonrpc", "2.0");
         if (id != null) {
             jsonObject.addProperty("id", id);
         }
 
-        jsonObject.addProperty("method", method);
+        jsonObject.addProperty("method", method.toString());
         if (!parameters.isEmpty()) {
             JsonArray jsonArray = new JsonArray(parameters.size());
 
@@ -46,13 +41,10 @@ public class JsonRpc {
         return jsonObject;
     }
 
-    public static JsonObject encodeError(@Nullable JsonElement id, String message, int code, @Nullable String data) {
+    public static JsonObject encodeError(JsonElement id, String message, int code, @Nullable String data) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("jsonrpc", "2.0");
-        if (id != null) {
-            jsonObject.add("id", id);
-        }
-
+        jsonObject.add("id", id);
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.addProperty("code", code);
         jsonObject2.addProperty("message", message);
@@ -66,8 +58,7 @@ public class JsonRpc {
 
     @Nullable
     public static JsonElement getId(JsonObject request) {
-        JsonElement jsonElement = request.get("id");
-        return jsonElement == null || !JsonHelper.isNumber(jsonElement) && !JsonHelper.isString(jsonElement) && !jsonElement.isJsonNull() ? null : jsonElement;
+        return request.get("id");
     }
 
     @Nullable

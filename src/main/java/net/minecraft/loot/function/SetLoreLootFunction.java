@@ -25,16 +25,16 @@ public class SetLoreLootFunction extends ConditionalLootFunction {
                 instance.group(
                     TextCodecs.CODEC.sizeLimitedListOf(256).fieldOf("lore").forGetter(function -> function.lore),
                     ListOperation.createCodec(256).forGetter(function -> function.operation),
-                    LootContext.EntityTarget.CODEC.optionalFieldOf("entity").forGetter(function -> function.entity)
+                    LootContext.EntityReference.CODEC.optionalFieldOf("entity").forGetter(function -> function.entity)
                 )
             )
             .apply(instance, SetLoreLootFunction::new)
     );
     private final List<Text> lore;
     private final ListOperation operation;
-    private final Optional<LootContext.EntityTarget> entity;
+    private final Optional<LootContext.EntityReference> entity;
 
-    public SetLoreLootFunction(List<LootCondition> conditions, List<Text> lore, ListOperation operation, Optional<LootContext.EntityTarget> entity) {
+    public SetLoreLootFunction(List<LootCondition> conditions, List<Text> lore, ListOperation operation, Optional<LootContext.EntityReference> entity) {
         super(conditions);
         this.lore = List.copyOf(lore);
         this.operation = operation;
@@ -72,7 +72,7 @@ public class SetLoreLootFunction extends ConditionalLootFunction {
     }
 
     public static class Builder extends ConditionalLootFunction.Builder<SetLoreLootFunction.Builder> {
-        private Optional<LootContext.EntityTarget> target = Optional.empty();
+        private Optional<LootContext.EntityReference> target = Optional.empty();
         private final ImmutableList.Builder<Text> lore = ImmutableList.builder();
         private ListOperation operation = ListOperation.Append.INSTANCE;
 
@@ -81,7 +81,7 @@ public class SetLoreLootFunction extends ConditionalLootFunction {
             return this;
         }
 
-        public SetLoreLootFunction.Builder target(LootContext.EntityTarget target) {
+        public SetLoreLootFunction.Builder target(LootContext.EntityReference target) {
             this.target = Optional.of(target);
             return this;
         }

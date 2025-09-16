@@ -51,7 +51,7 @@ public class Mouse {
     @Nullable
     private MouseInput activeButton = null;
     private boolean hasResolutionChanged = true;
-    private int field_1796;
+    private int touchHoldTime;
     private double glfwTime;
     private final Smoother cursorXSmoother = new Smoother();
     private final Smoother cursorYSmoother = new Smoother();
@@ -77,14 +77,14 @@ public class Mouse {
             boolean bl = action == InputUtil.GLFW_RELEASE;
             MouseInput mouseInput = this.modifyMouseInput(input, bl);
             if (bl) {
-                if (this.client.options.getTouchscreen().getValue() && this.field_1796++ > 0) {
+                if (this.client.options.getTouchscreen().getValue() && this.touchHoldTime++ > 0) {
                     return;
                 }
 
                 this.activeButton = mouseInput;
                 this.glfwTime = GlfwUtil.getTime();
             } else if (this.activeButton != null) {
-                if (this.client.options.getTouchscreen().getValue() && --this.field_1796 > 0) {
+                if (this.client.options.getTouchscreen().getValue() && --this.touchHoldTime > 0) {
                     return;
                 }
 

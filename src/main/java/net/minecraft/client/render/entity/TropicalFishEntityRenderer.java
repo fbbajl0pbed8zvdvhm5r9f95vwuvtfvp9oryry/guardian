@@ -9,6 +9,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LargeTropicalFishEntityModel;
 import net.minecraft.client.render.entity.model.SmallTropicalFishEntityModel;
 import net.minecraft.client.render.entity.state.TropicalFishEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.TropicalFishEntity;
 import net.minecraft.util.Identifier;
@@ -48,13 +49,16 @@ public class TropicalFishEntityRenderer
     }
 
     public void render(
-        TropicalFishEntityRenderState tropicalFishEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        TropicalFishEntityRenderState tropicalFishEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         this.model = switch (tropicalFishEntityRenderState.variety.getSize()) {
             case SMALL -> this.smallModel;
             case LARGE -> this.largeModel;
         };
-        super.render(tropicalFishEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(tropicalFishEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     protected int getMixColor(TropicalFishEntityRenderState tropicalFishEntityRenderState) {

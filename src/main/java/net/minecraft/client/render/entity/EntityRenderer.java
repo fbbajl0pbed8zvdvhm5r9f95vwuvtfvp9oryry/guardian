@@ -18,6 +18,7 @@ import net.minecraft.client.render.entity.state.EntityDebugInfo;
 import net.minecraft.client.render.entity.state.EntityHitbox;
 import net.minecraft.client.render.entity.state.EntityHitboxAndView;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAttachmentType;
@@ -106,14 +107,14 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return state.positionOffset != null ? state.positionOffset : Vec3d.ZERO;
     }
 
-    public void render(S renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+    public void render(S renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
         if (renderState.leashDatas != null) {
             for (EntityRenderState.LeashData leashData : renderState.leashDatas) {
                 queue.submitLeash(matrices, leashData);
             }
         }
 
-        this.renderLabelIfPresent(renderState, matrices, queue);
+        this.renderLabelIfPresent(renderState, matrices, queue, cameraRenderState);
     }
 
     /**
@@ -129,9 +130,9 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return this.textRenderer;
     }
 
-    protected void renderLabelIfPresent(S state, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+    protected void renderLabelIfPresent(S state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
         if (state.displayName != null) {
-            queue.submitLabel(matrices, state.nameLabelPos, state.displayName, !state.sneaking, state.light, state.squaredDistanceToCamera);
+            queue.submitLabel(matrices, state.nameLabelPos, state.displayName, !state.sneaking, state.light, state.squaredDistanceToCamera, cameraRenderState);
         }
     }
 
@@ -226,7 +227,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
                     leashData.leashHolderBlockLight = j;
                     leashData.leashedEntitySkyLight = k;
                     leashData.leashHolderSkyLight = l;
-                    leashData.field_60161 = false;
+                    leashData.slack = false;
                 }
             } else {
                 Vec3d vec3d3 = vec3d.rotateY(-g);

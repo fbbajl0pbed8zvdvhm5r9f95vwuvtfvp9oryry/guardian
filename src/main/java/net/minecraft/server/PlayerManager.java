@@ -3,6 +3,7 @@ package net.minecraft.server;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.net.SocketAddress;
@@ -148,7 +149,7 @@ public abstract class PlayerManager {
         String string2 = connection.getAddressAsString(this.server.shouldLogIps());
         LOGGER.info(
             "{}[{}] logged in with entity id {} at ({}, {}, {})",
-            player.getName().getString(),
+            player.getStringifiedName(),
             string2,
             player.getId(),
             player.getX(),
@@ -416,7 +417,7 @@ public abstract class PlayerManager {
             .requestTeleport(
                 serverPlayerEntity.getX(), serverPlayerEntity.getY(), serverPlayerEntity.getZ(), serverPlayerEntity.getYaw(), serverPlayerEntity.getPitch()
             );
-        serverPlayerEntity.networkHandler.sendPacket(new PlayerSpawnPositionS2CPacket(serverWorld.getSpawnPos(), serverWorld.getSpawnAngle()));
+        serverPlayerEntity.networkHandler.sendPacket(new PlayerSpawnPositionS2CPacket(serverWorld.getSpawnPoint()));
         serverPlayerEntity.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
         serverPlayerEntity.networkHandler
             .sendPacket(
@@ -432,9 +433,10 @@ public abstract class PlayerManager {
         serverPlayerEntity.setHealth(serverPlayerEntity.getHealth());
         ServerPlayerEntity.Respawn respawn = serverPlayerEntity.getRespawn();
         if (!alive && respawn != null) {
-            ServerWorld serverWorld3 = this.server.getWorld(respawn.dimension());
+            WorldProperties.SpawnPoint spawnPoint = respawn.respawnData();
+            ServerWorld serverWorld3 = this.server.getWorld(spawnPoint.getDimension());
             if (serverWorld3 != null) {
-                BlockPos blockPos = respawn.pos();
+                BlockPos blockPos = spawnPoint.getPos();
                 BlockState blockState = serverWorld3.getBlockState(blockPos);
                 if (blockState.isOf(Blocks.RESPAWN_ANCHOR)) {
                     serverPlayerEntity.networkHandler
@@ -646,7 +648,7 @@ public abstract class PlayerManager {
         player.networkHandler.sendPacket(new WorldBorderInitializeS2CPacket(worldBorder));
         player.networkHandler
             .sendPacket(new WorldTimeUpdateS2CPacket(world.getTime(), world.getTimeOfDay(), world.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)));
-        player.networkHandler.sendPacket(new PlayerSpawnPositionS2CPacket(world.getSpawnPos(), world.getSpawnAngle()));
+        player.networkHandler.sendPacket(new PlayerSpawnPositionS2CPacket(world.getSpawnPoint()));
         if (world.isRaining()) {
             player.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.RAIN_STARTED, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));
             player.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.RAIN_GRADIENT_CHANGED, world.getRainGradient(1.0F)));
@@ -840,13 +842,14 @@ public abstract class PlayerManager {
     }
 
     public ServerStatHandler createStatHandler(PlayerEntity player) {
-        UUID uUID = player.getUuid();
+        GameProfile gameProfile = player.getGameProfile();
+        UUID uUID = gameProfile.id();
         ServerStatHandler serverStatHandler = this.statisticsMap.get(uUID);
         if (serverStatHandler == null) {
             File file = this.server.getSavePath(WorldSavePath.STATS).toFile();
             File file2 = new File(file, uUID + ".json");
             if (!file2.exists()) {
-                File file3 = new File(file, player.getName().getString() + ".json");
+                File file3 = new File(file, gameProfile.name() + ".json");
                 Path path = file3.toPath();
                 if (PathUtil.isNormal(path) && PathUtil.isAllowedName(path) && path.startsWith(file.getPath()) && file3.isFile()) {
                     file3.renameTo(file2);

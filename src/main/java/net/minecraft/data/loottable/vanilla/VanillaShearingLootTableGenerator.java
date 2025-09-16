@@ -57,7 +57,7 @@ public record VanillaShearingLootTableGenerator(RegistryWrapper.WrapperLookup re
                                 LootTableEntry.builder(LootTables.MOOSHROOM_RED_SHEARING)
                                     .conditionally(
                                         EntityPropertiesLootCondition.builder(
-                                            LootContext.EntityTarget.THIS,
+                                            LootContext.EntityReference.THIS,
                                             EntityPredicate.Builder.create()
                                                 .components(
                                                     ComponentsPredicate.Builder.create()
@@ -69,7 +69,7 @@ public record VanillaShearingLootTableGenerator(RegistryWrapper.WrapperLookup re
                                 LootTableEntry.builder(LootTables.MOOSHROOM_BROWN_SHEARING)
                                     .conditionally(
                                         EntityPropertiesLootCondition.builder(
-                                            LootContext.EntityTarget.THIS,
+                                            LootContext.EntityReference.THIS,
                                             EntityPredicate.Builder.create()
                                                 .components(
                                                     ComponentsPredicate.Builder.create()

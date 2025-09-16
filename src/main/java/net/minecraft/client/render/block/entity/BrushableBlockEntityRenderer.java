@@ -10,6 +10,7 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.entity.state.BrushableBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.state.property.Properties;
@@ -60,7 +61,10 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
     }
 
     public void render(
-        BrushableBlockEntityRenderState brushableBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        BrushableBlockEntityRenderState brushableBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         if (brushableBlockEntityRenderState.dusted > 0
             && brushableBlockEntityRenderState.face != null

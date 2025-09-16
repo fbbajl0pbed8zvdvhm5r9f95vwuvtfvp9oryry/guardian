@@ -23,6 +23,7 @@ import net.minecraft.util.math.BlockPos;
 public class BannerBlockEntity extends BlockEntity implements Nameable {
     public static final int MAX_PATTERN_COUNT = 6;
     private static final String PATTERNS_KEY = "patterns";
+    private static final Text BLOCK_NAME = Text.translatable("block.minecraft.banner");
     @Nullable
     private Text customName;
     private final DyeColor baseColor;
@@ -39,7 +40,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
 
     @Override
     public Text getName() {
-        return this.customName != null ? this.customName : Text.translatable("block.minecraft.banner");
+        return this.customName != null ? this.customName : BLOCK_NAME;
     }
 
     @Nullable

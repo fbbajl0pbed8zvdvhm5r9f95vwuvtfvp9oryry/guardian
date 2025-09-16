@@ -24,6 +24,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.Spawner;
 import net.minecraft.block.pattern.CachedBlockPosition;
+import net.minecraft.component.Component;
 import net.minecraft.component.ComponentChanges;
 import net.minecraft.component.ComponentHolder;
 import net.minecraft.component.ComponentMap;
@@ -986,6 +987,11 @@ public final class ItemStack implements ComponentHolder {
     @Nullable
     public <T> T set(ComponentType<T> type, @Nullable T value) {
         return this.components.set(type, value);
+    }
+
+    @Nullable
+    public <T> T set(Component<T> component) {
+        return this.components.set(component);
     }
 
     public <T> void copy(ComponentType<T> type, ComponentsAccess from) {

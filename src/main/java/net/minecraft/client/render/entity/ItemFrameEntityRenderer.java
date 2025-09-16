@@ -14,6 +14,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ItemFrameEntityRenderState;
 import net.minecraft.client.render.model.BlockStateManagers;
 import net.minecraft.client.render.model.BlockStateModel;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.type.MapIdComponent;
@@ -49,8 +50,13 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
             : super.getBlockLight(itemFrameEntity, blockPos);
     }
 
-    public void render(ItemFrameEntityRenderState itemFrameEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        super.render(itemFrameEntityRenderState, matrixStack, orderedRenderCommandQueue);
+    public void render(
+        ItemFrameEntityRenderState itemFrameEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
+        super.render(itemFrameEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         matrixStack.push();
         Direction direction = itemFrameEntityRenderState.facing;
         Vec3d vec3d = this.getPositionOffset(itemFrameEntityRenderState);

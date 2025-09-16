@@ -18,6 +18,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.WorldProperties;
 import net.minecraft.world.chunk.ChunkLoadProgress;
 import net.minecraft.world.chunk.ChunkLoadingCounter;
 import org.slf4j.Logger;
@@ -47,11 +48,15 @@ public class PrepareSpawnTask implements ServerPlayerConfigurationTask {
                 .map(nbt -> NbtReadView.create(logging, this.server.getRegistryManager(), nbt));
             ServerPlayerEntity.SavePos savePos = optional.<ServerPlayerEntity.SavePos>flatMap(view -> view.read(ServerPlayerEntity.SavePos.CODEC))
                 .orElse(ServerPlayerEntity.SavePos.EMPTY);
-            ServerWorld serverWorld = savePos.dimension().map(this.server::getWorld).orElse(this.server.getOverworld());
+            WorldProperties.SpawnPoint spawnPoint = this.server.getSaveProperties().getMainWorldProperties().getSpawnPoint();
+            ServerWorld serverWorld = savePos.dimension().map(this.server::getWorld).orElseGet(() -> {
+                ServerWorld serverWorldx = this.server.getWorld(spawnPoint.getDimension());
+                return serverWorldx != null ? serverWorldx : this.server.getOverworld();
+            });
             CompletableFuture<Vec3d> completableFuture = savePos.position()
                 .map(CompletableFuture::completedFuture)
-                .orElseGet(() -> SpawnLocating.locateSpawnPos(serverWorld, serverWorld.getSpawnPos()));
-            Vec2f vec2f = savePos.rotation().orElse(new Vec2f(serverWorld.getSpawnAngle(), 0.0F));
+                .orElseGet(() -> SpawnLocating.locateSpawnPos(serverWorld, spawnPoint.getPos()));
+            Vec2f vec2f = savePos.rotation().orElse(new Vec2f(spawnPoint.yaw(), spawnPoint.pitch()));
             this.stage = new PrepareSpawnTask.LoadPlayerChunks(serverWorld, completableFuture, vec2f);
         }
     }

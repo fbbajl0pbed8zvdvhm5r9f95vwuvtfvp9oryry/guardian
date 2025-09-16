@@ -375,7 +375,9 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     }
 
     protected Screen createDisconnectedScreen(DisconnectionInfo info) {
-        Screen screen = Objects.requireNonNullElseGet(this.postDisconnectScreen, () -> new MultiplayerScreen(new TitleScreen()));
+        Screen screen = Objects.requireNonNullElseGet(
+            this.postDisconnectScreen, () -> this.serverInfo != null ? new MultiplayerScreen(new TitleScreen()) : new TitleScreen()
+        );
         return this.serverInfo != null && this.serverInfo.isRealm()
             ? new DisconnectedScreen(screen, LOST_CONNECTION_TEXT, info, ScreenTexts.BACK)
             : new DisconnectedScreen(screen, LOST_CONNECTION_TEXT, info);
@@ -405,6 +407,12 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     @Environment(EnvType.CLIENT)
     protected abstract class CommonDialogNetworkAccess implements DialogNetworkAccess {
+        @Override
+        public void disconnect(Text reason) {
+            ClientCommonNetworkHandler.this.connection.disconnect(reason);
+            ClientCommonNetworkHandler.this.connection.handleDisconnection();
+        }
+
         @Override
         public void showDialog(RegistryEntry<Dialog> dialog, @Nullable Screen afterActionScreen) {
             ClientCommonNetworkHandler.this.showDialog(dialog, this, afterActionScreen);

@@ -14,7 +14,7 @@ import net.minecraft.util.shape.VoxelShape;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderState {
-    public static final int field_61824 = 0;
+    public static final int NO_OUTLINE = 0;
     public EntityType<?> entityType;
     public double x;
     public double y;
@@ -62,7 +62,7 @@ public class EntityRenderState {
         public int leashHolderBlockLight = 0;
         public int leashedEntitySkyLight = 15;
         public int leashHolderSkyLight = 15;
-        public boolean field_60161 = true;
+        public boolean slack = true;
     }
 
     @Environment(EnvType.CLIENT)

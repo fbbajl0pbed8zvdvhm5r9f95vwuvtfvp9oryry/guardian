@@ -30,7 +30,9 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
+    public void render(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
+    ) {
         WorldRenderer worldRenderer = this.client.worldRenderer;
         boolean bl = this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_PATHS);
         boolean bl2 = this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.CHUNK_SECTION_VISIBILITY);
@@ -125,12 +127,12 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
             }
         }
 
-        Frustum frustum = worldRenderer.getCapturedFrustum();
-        if (frustum != null) {
+        Frustum frustum2 = worldRenderer.getCapturedFrustum();
+        if (frustum2 != null) {
             matrices.push();
-            matrices.translate((float)(frustum.getX() - cameraX), (float)(frustum.getY() - cameraY), (float)(frustum.getZ() - cameraZ));
+            matrices.translate((float)(frustum2.getX() - cameraX), (float)(frustum2.getY() - cameraY), (float)(frustum2.getZ() - cameraZ));
             Matrix4f matrix4f2 = matrices.peek().getPositionMatrix();
-            Vector4f[] vector4fs = frustum.getBoundaryPoints();
+            Vector4f[] vector4fs = frustum2.getBoundaryPoints();
             VertexConsumer vertexConsumer4 = vertexConsumers.getBuffer(RenderLayer.getDebugQuads());
             this.addFace(vertexConsumer4, matrix4f2, vector4fs, 0, 1, 2, 3, 0, 1, 1);
             this.addFace(vertexConsumer4, matrix4f2, vector4fs, 4, 5, 6, 7, 1, 0, 0);

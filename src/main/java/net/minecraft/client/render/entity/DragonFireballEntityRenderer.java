@@ -7,6 +7,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.util.Colors;
@@ -27,10 +28,10 @@ public class DragonFireballEntityRenderer extends EntityRenderer<DragonFireballE
     }
 
     @Override
-    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
         matrices.push();
         matrices.scale(2.0F, 2.0F, 2.0F);
-        matrices.multiply(this.dispatcher.getRotation());
+        matrices.multiply(cameraRenderState.orientation);
         queue.submitCustom(matrices, LAYER, (entry, vertexConsumer) -> {
             produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 0, 0, 1);
             produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 0, 1, 1);
@@ -38,7 +39,7 @@ public class DragonFireballEntityRenderer extends EntityRenderer<DragonFireballE
             produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 1, 0, 0);
         });
         matrices.pop();
-        super.render(renderState, matrices, queue);
+        super.render(renderState, matrices, queue, cameraRenderState);
     }
 
     private static void produceVertex(VertexConsumer vertexConsumer, MatrixStack.Entry matrix, int light, float x, int z, int textureU, int textureV) {

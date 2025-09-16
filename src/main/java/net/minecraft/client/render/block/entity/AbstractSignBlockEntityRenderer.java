@@ -18,6 +18,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.state.SignBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -55,7 +56,12 @@ public abstract class AbstractSignBlockEntityRenderer implements BlockEntityRend
 
     protected abstract void applyTransforms(MatrixStack matrices, float blockRotationDegrees, BlockState state);
 
-    public void render(SignBlockEntityRenderState signBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        SignBlockEntityRenderState signBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         BlockState blockState = signBlockEntityRenderState.blockState;
         AbstractSignBlock abstractSignBlock = (AbstractSignBlock)blockState.getBlock();
         Model.SinglePartModel singlePartModel = this.getModel(blockState, abstractSignBlock.getWoodType());

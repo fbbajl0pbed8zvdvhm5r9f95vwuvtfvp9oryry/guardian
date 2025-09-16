@@ -6,6 +6,7 @@ import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.FlyingItemEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FlyingItemEntity;
@@ -34,16 +35,21 @@ public class FlyingItemEntityRenderer<T extends Entity & FlyingItemEntity> exten
         return this.lit ? 15 : super.getBlockLight(entity, pos);
     }
 
-    public void render(FlyingItemEntityRenderState flyingItemEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        FlyingItemEntityRenderState flyingItemEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         matrixStack.scale(this.scale, this.scale, this.scale);
-        matrixStack.multiply(this.dispatcher.getRotation());
+        matrixStack.multiply(cameraRenderState.orientation);
         flyingItemEntityRenderState.itemRenderState
             .render(
                 matrixStack, orderedRenderCommandQueue, flyingItemEntityRenderState.light, OverlayTexture.DEFAULT_UV, flyingItemEntityRenderState.outlineColor
             );
         matrixStack.pop();
-        super.render(flyingItemEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(flyingItemEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     public FlyingItemEntityRenderState createRenderState() {

@@ -24,6 +24,7 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public class BarrelBlockEntity extends LootableContainerBlockEntity {
+    private static final Text CONTAINER_NAME_TEXT = Text.translatable("container.barrel");
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(27, ItemStack.EMPTY);
     private final ViewerCountManager stateManager = new ViewerCountManager() {
         @Override
@@ -91,7 +92,7 @@ public class BarrelBlockEntity extends LootableContainerBlockEntity {
 
     @Override
     protected Text getContainerName() {
-        return Text.translatable("container.barrel");
+        return CONTAINER_NAME_TEXT;
     }
 
     @Override

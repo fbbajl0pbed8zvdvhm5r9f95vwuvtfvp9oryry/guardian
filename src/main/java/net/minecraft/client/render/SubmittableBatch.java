@@ -5,6 +5,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
+import net.minecraft.client.render.state.CameraRenderState;
 
 @Environment(EnvType.CLIENT)
 public class SubmittableBatch {
@@ -19,9 +20,9 @@ public class SubmittableBatch {
         this.batch.add(submittable);
     }
 
-    public void submit(OrderedRenderCommandQueueImpl queue) {
+    public void submit(OrderedRenderCommandQueueImpl queue, CameraRenderState cameraRenderState) {
         for (Submittable submittable : this.batch) {
-            submittable.submit(queue);
+            submittable.submit(queue, cameraRenderState);
         }
     }
 }

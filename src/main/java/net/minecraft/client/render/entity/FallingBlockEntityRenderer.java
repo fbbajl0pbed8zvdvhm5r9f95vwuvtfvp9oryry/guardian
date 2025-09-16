@@ -7,6 +7,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.FallingBlockEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.util.math.BlockPos;
@@ -25,7 +26,10 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
     }
 
     public void render(
-        FallingBlockEntityRenderState fallingBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        FallingBlockEntityRenderState fallingBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         BlockState blockState = fallingBlockEntityRenderState.movingBlockRenderState.blockState;
         if (blockState.getRenderType() == BlockRenderType.MODEL) {
@@ -33,7 +37,7 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
             matrixStack.translate(-0.5, 0.0, -0.5);
             orderedRenderCommandQueue.submitMovingBlock(matrixStack, fallingBlockEntityRenderState.movingBlockRenderState);
             matrixStack.pop();
-            super.render(fallingBlockEntityRenderState, matrixStack, orderedRenderCommandQueue);
+            super.render(fallingBlockEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         }
     }
 

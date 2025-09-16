@@ -14,11 +14,11 @@ import net.minecraft.util.math.Box;
 
 public class IronGolemLookGoal extends Goal {
     private static final TargetPredicate CLOSE_VILLAGER_PREDICATE = TargetPredicate.createNonAttackable().setBaseMaxDistance(6.0);
-    private static final Item field_61986 = Items.POPPY;
+    private static final Item GIFT = Items.POPPY;
     public static final int MAX_LOOK_COOLDOWN = 400;
     private final IronGolemEntity golem;
     @Nullable
-    private LivingEntity field_61987;
+    private LivingEntity recipient;
     private int lookCountdown;
 
     public IronGolemLookGoal(IronGolemEntity golem) {
@@ -36,17 +36,17 @@ public class IronGolemLookGoal extends Goal {
             return false;
         }
 
-        this.field_61987 = getServerWorld(this.golem)
-            .method_73182(
+        this.recipient = getServerWorld(this.golem)
+            .getClosestEntity(
                 EntityTypeTags.CANDIDATE_FOR_IRON_GOLEM_GIFT,
                 CLOSE_VILLAGER_PREDICATE,
                 this.golem,
                 this.golem.getX(),
                 this.golem.getY(),
                 this.golem.getZ(),
-                this.method_73191()
+                this.getRange()
             );
-        return this.field_61987 != null;
+        return this.recipient != null;
     }
 
     @Override
@@ -64,27 +64,27 @@ public class IronGolemLookGoal extends Goal {
     public void stop() {
         this.golem.setLookingAtVillager(false);
         if (this.lookCountdown == 0
-            && this.field_61987 instanceof MobEntity mobEntity
+            && this.recipient instanceof MobEntity mobEntity
             && mobEntity.getType().isIn(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT)
-            && mobEntity.getEquippedStack(CopperGolemEntity.field_62430).isEmpty()
-            && this.method_73191().intersects(mobEntity.getBoundingBox())) {
-            mobEntity.equipStack(CopperGolemEntity.field_62430, field_61986.getDefaultStack());
-            mobEntity.setDropGuaranteed(CopperGolemEntity.field_62430);
+            && mobEntity.getEquippedStack(CopperGolemEntity.POPPY_SLOT).isEmpty()
+            && this.getRange().intersects(mobEntity.getBoundingBox())) {
+            mobEntity.equipStack(CopperGolemEntity.POPPY_SLOT, GIFT.getDefaultStack());
+            mobEntity.setDropGuaranteed(CopperGolemEntity.POPPY_SLOT);
         }
 
-        this.field_61987 = null;
+        this.recipient = null;
     }
 
     @Override
     public void tick() {
-        if (this.field_61987 != null) {
-            this.golem.getLookControl().lookAt(this.field_61987, 30.0F, 30.0F);
+        if (this.recipient != null) {
+            this.golem.getLookControl().lookAt(this.recipient, 30.0F, 30.0F);
         }
 
         this.lookCountdown--;
     }
 
-    private Box method_73191() {
+    private Box getRange() {
         return this.golem.getBoundingBox().expand(6.0, 2.0, 6.0);
     }
 }

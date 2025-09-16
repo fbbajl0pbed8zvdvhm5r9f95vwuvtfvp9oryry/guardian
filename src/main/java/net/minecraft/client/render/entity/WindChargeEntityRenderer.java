@@ -8,6 +8,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.WindChargeEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.AbstractWindChargeEntity;
 import net.minecraft.util.Identifier;
@@ -23,7 +24,7 @@ public class WindChargeEntityRenderer extends EntityRenderer<AbstractWindChargeE
     }
 
     @Override
-    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
         queue.submitModel(
             this.model,
             renderState,
@@ -34,7 +35,7 @@ public class WindChargeEntityRenderer extends EntityRenderer<AbstractWindChargeE
             renderState.outlineColor,
             null
         );
-        super.render(renderState, matrices, queue);
+        super.render(renderState, matrices, queue, cameraRenderState);
     }
 
     protected float getXOffset(float tickProgress) {

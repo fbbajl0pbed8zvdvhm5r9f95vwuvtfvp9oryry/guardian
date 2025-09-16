@@ -13,6 +13,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
 import net.minecraft.client.render.entity.state.WitherSkullEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.util.Identifier;
@@ -42,7 +43,12 @@ public class WitherSkullEntityRenderer extends EntityRenderer<WitherSkullEntity,
         return 15;
     }
 
-    public void render(WitherSkullEntityRenderState witherSkullEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        WitherSkullEntityRenderState witherSkullEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
         orderedRenderCommandQueue.submitModel(
@@ -56,7 +62,7 @@ public class WitherSkullEntityRenderer extends EntityRenderer<WitherSkullEntity,
             null
         );
         matrixStack.pop();
-        super.render(witherSkullEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(witherSkullEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     private Identifier getTexture(WitherSkullEntityRenderState state) {

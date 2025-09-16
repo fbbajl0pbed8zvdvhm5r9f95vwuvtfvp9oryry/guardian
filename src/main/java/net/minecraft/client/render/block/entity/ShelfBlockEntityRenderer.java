@@ -12,6 +12,7 @@ import net.minecraft.client.render.block.entity.state.ShelfBlockEntityRenderStat
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
@@ -58,7 +59,12 @@ public class ShelfBlockEntityRenderer implements BlockEntityRenderer<ShelfBlockE
         }
     }
 
-    public void render(ShelfBlockEntityRenderState shelfBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        ShelfBlockEntityRenderState shelfBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         Direction direction = shelfBlockEntityRenderState.blockState.get(ShelfBlock.FACING);
         float f = direction.getAxis().isHorizontal() ? -direction.getPositiveHorizontalDegrees() : 180.0F;
 

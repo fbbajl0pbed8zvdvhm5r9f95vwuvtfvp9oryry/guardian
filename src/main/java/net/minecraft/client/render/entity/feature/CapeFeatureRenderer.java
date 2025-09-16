@@ -13,10 +13,10 @@ import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.PlayerCapeModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -47,7 +47,7 @@ public class CapeFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState
     ) {
         if (!playerEntityRenderState.invisible && playerEntityRenderState.capeVisible) {
             SkinTextures skinTextures = playerEntityRenderState.skinTextures;
-            if (skinTextures.capeTexture() != null) {
+            if (skinTextures.cape() != null) {
                 if (!this.hasCustomModelForLayer(playerEntityRenderState.equippedChestStack, EquipmentModel.LayerType.WINGS)) {
                     matrixStack.push();
                     if (this.hasCustomModelForLayer(playerEntityRenderState.equippedChestStack, EquipmentModel.LayerType.HUMANOID)) {
@@ -58,7 +58,7 @@ public class CapeFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState
                         this.model,
                         playerEntityRenderState,
                         matrixStack,
-                        RenderLayer.getEntitySolid(skinTextures.capeTexture()),
+                        RenderLayer.getEntitySolid(skinTextures.cape().texturePath()),
                         i,
                         OverlayTexture.DEFAULT_UV,
                         playerEntityRenderState.outlineColor,

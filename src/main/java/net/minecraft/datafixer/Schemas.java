@@ -195,6 +195,7 @@ import net.minecraft.datafixer.fix.ParticleUnflatteningFix;
 import net.minecraft.datafixer.fix.PersistentStateUuidFix;
 import net.minecraft.datafixer.fix.PlayerEquipmentFix;
 import net.minecraft.datafixer.fix.PlayerHeadBlockProfileFix;
+import net.minecraft.datafixer.fix.PlayerRespawnDataFix;
 import net.minecraft.datafixer.fix.PlayerUuidFix;
 import net.minecraft.datafixer.fix.PointOfInterestRemoveFix;
 import net.minecraft.datafixer.fix.PointOfInterestRenameFix;
@@ -255,6 +256,7 @@ import net.minecraft.datafixer.fix.WeaponsmithChestLootTableFix;
 import net.minecraft.datafixer.fix.WolfHealthFix;
 import net.minecraft.datafixer.fix.WorldGenSettingsDisallowOldCustomWorldsFix;
 import net.minecraft.datafixer.fix.WorldGenSettingsHeightAndBiomeFix;
+import net.minecraft.datafixer.fix.WorldSpawnDataFix;
 import net.minecraft.datafixer.fix.WorldUuidFix;
 import net.minecraft.datafixer.fix.WriteAndReadFix;
 import net.minecraft.datafixer.fix.WrittenBookPagesStrictJsonFix;
@@ -1571,6 +1573,9 @@ public class Schemas {
         builder.addFixer(new ChoiceTypesFix(schema276, "Added Mannequin", TypeReferences.ENTITY));
         Schema schema277 = builder.addSchema(4544, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new LegacyWorldBorderFix(schema277));
+        Schema schema278 = builder.addSchema(4548, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new WorldSpawnDataFix(schema278));
+        builder.addFixer(new PlayerRespawnDataFix(schema278));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

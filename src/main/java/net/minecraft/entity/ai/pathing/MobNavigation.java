@@ -14,6 +14,7 @@ import net.minecraft.world.chunk.WorldChunk;
 
 public class MobNavigation extends EntityNavigation {
     private boolean avoidSunlight;
+    private boolean skipRetarget;
 
     public MobNavigation(MobEntity mobEntity, World world) {
         super(mobEntity, world);
@@ -44,37 +45,45 @@ public class MobNavigation extends EntityNavigation {
             return null;
         }
 
-        if (worldChunk.getBlockState(target).isAir()) {
-            BlockPos.Mutable mutable = target.mutableCopy().move(Direction.DOWN);
+        if (!this.skipRetarget) {
+            target = this.retargetToSolidBlock(worldChunk, target, distance);
+        }
 
-            while (mutable.getY() >= this.world.getBottomY() && worldChunk.getBlockState(mutable).isAir()) {
+        return super.findPathTo(target, distance);
+    }
+
+    final BlockPos retargetToSolidBlock(WorldChunk chunk, BlockPos pos, int distance) {
+        if (chunk.getBlockState(pos).isAir()) {
+            BlockPos.Mutable mutable = pos.mutableCopy().move(Direction.DOWN);
+
+            while (mutable.getY() >= this.world.getBottomY() && chunk.getBlockState(mutable).isAir()) {
                 mutable.move(Direction.DOWN);
             }
 
             if (mutable.getY() >= this.world.getBottomY()) {
-                return super.findPathTo(mutable.up(), distance);
+                return mutable.up();
             }
 
-            mutable.setY(target.getY() + 1);
+            mutable.setY(pos.getY() + 1);
 
-            while (mutable.getY() <= this.world.getTopYInclusive() && worldChunk.getBlockState(mutable).isAir()) {
+            while (mutable.getY() <= this.world.getTopYInclusive() && chunk.getBlockState(mutable).isAir()) {
                 mutable.move(Direction.UP);
             }
 
-            target = mutable;
+            pos = mutable;
         }
 
-        if (!worldChunk.getBlockState(target).isSolid()) {
-            return super.findPathTo(target, distance);
+        if (!chunk.getBlockState(pos).isSolid()) {
+            return pos;
         }
 
-        BlockPos.Mutable mutable2 = target.mutableCopy().move(Direction.UP);
+        BlockPos.Mutable mutable2 = pos.mutableCopy().move(Direction.UP);
 
-        while (mutable2.getY() <= this.world.getTopYInclusive() && worldChunk.getBlockState(mutable2).isSolid()) {
+        while (mutable2.getY() <= this.world.getTopYInclusive() && chunk.getBlockState(mutable2).isSolid()) {
             mutable2.move(Direction.UP);
         }
 
-        return super.findPathTo(mutable2.toImmutable(), distance);
+        return mutable2.toImmutable();
     }
 
     @Override
@@ -141,6 +150,10 @@ public class MobNavigation extends EntityNavigation {
 
     public void setCanWalkOverFences(boolean canWalkOverFences) {
         this.nodeMaker.setCanWalkOverFences(canWalkOverFences);
+    }
+
+    public void setSkipRetarget(boolean skipRetarget) {
+        this.skipRetarget = skipRetarget;
     }
 }
 

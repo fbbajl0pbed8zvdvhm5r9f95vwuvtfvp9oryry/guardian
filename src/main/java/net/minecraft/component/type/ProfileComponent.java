@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import net.minecraft.component.ComponentsAccess;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.item.Item;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipType;
@@ -24,36 +26,52 @@ import net.minecraft.util.Uuids;
 import net.minecraft.util.dynamic.Codecs;
 
 public abstract sealed class ProfileComponent implements TooltipAppender permits ProfileComponent.Static, ProfileComponent.Dynamic {
-    private static final GameProfile EMPTY = new GameProfile(Util.NIL_UUID, "");
-    public static final Codec<ProfileComponent> CODEC = Codec.either(Codecs.INT_STREAM_UUID_GAME_PROFILE_CODEC, ProfileComponent.Data.CODEC)
-        .xmap(ProfileComponent::ofDispatched, ProfileComponent::get);
-    public static final PacketCodec<ByteBuf, ProfileComponent> PACKET_CODEC = PacketCodecs.either(PacketCodecs.GAME_PROFILE, ProfileComponent.Data.PACKET_CODEC)
-        .xmap(ProfileComponent::ofDispatched, ProfileComponent::get);
+    private static final Codec<ProfileComponent> COMPONENT_CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                Codec.mapEither(Codecs.INT_STREAM_UUID_GAME_PROFILE_CODEC, ProfileComponent.Data.CODEC).forGetter(ProfileComponent::get),
+                SkinTextures.SkinOverride.CODEC.forGetter(ProfileComponent::getOverride)
+            )
+            .apply(instance, ProfileComponent::ofDispatched)
+    );
+    public static final Codec<ProfileComponent> CODEC = Codec.withAlternative(COMPONENT_CODEC, Codecs.PLAYER_NAME, ProfileComponent::ofDynamic);
+    public static final PacketCodec<ByteBuf, ProfileComponent> PACKET_CODEC = PacketCodec.tuple(
+        PacketCodecs.either(PacketCodecs.GAME_PROFILE, ProfileComponent.Data.PACKET_CODEC),
+        ProfileComponent::get,
+        SkinTextures.SkinOverride.PACKET_CODEC,
+        ProfileComponent::getOverride,
+        ProfileComponent::ofDispatched
+    );
     protected final GameProfile profile;
+    protected final SkinTextures.SkinOverride override;
 
-    private static ProfileComponent ofDispatched(Either<GameProfile, ProfileComponent.Data> profileOrData) {
+    private static ProfileComponent ofDispatched(Either<GameProfile, ProfileComponent.Data> profileOrData, SkinTextures.SkinOverride override) {
         return profileOrData.map(
-            profile -> new ProfileComponent.Static(Either.left(profile)),
+            profile -> new ProfileComponent.Static(Either.left(profile), override),
             data -> data.properties.isEmpty() && data.id.isPresent() != data.name.isPresent()
                 ? data.name
-                    .<ProfileComponent>map(name -> new ProfileComponent.Dynamic(Either.left(name)))
-                    .orElseGet(() -> new ProfileComponent.Dynamic(Either.right(data.id.get())))
-                : new ProfileComponent.Static(Either.right(data))
+                    .<ProfileComponent>map(name -> new ProfileComponent.Dynamic(Either.left(name), override))
+                    .orElseGet(() -> new ProfileComponent.Dynamic(Either.right(data.id.get()), override))
+                : new ProfileComponent.Static(Either.right(data), override)
         );
     }
 
     public static ProfileComponent ofStatic(GameProfile profile) {
-        return new ProfileComponent.Static(Either.left(profile));
+        return new ProfileComponent.Static(Either.left(profile), SkinTextures.SkinOverride.EMPTY);
+    }
+
+    public static ProfileComponent ofDynamic(String name) {
+        return new ProfileComponent.Dynamic(Either.left(name), SkinTextures.SkinOverride.EMPTY);
     }
 
     public static ProfileComponent ofDynamic(UUID id) {
-        return new ProfileComponent.Dynamic(Either.right(id));
+        return new ProfileComponent.Dynamic(Either.right(id), SkinTextures.SkinOverride.EMPTY);
     }
 
     protected abstract Either<GameProfile, ProfileComponent.Data> get();
 
-    protected ProfileComponent(GameProfile profile) {
+    protected ProfileComponent(GameProfile profile, SkinTextures.SkinOverride override) {
         this.profile = profile;
+        this.override = override;
     }
 
     public abstract CompletableFuture<GameProfile> resolve(GameProfileResolver resolver);
@@ -62,29 +80,27 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
         return this.profile;
     }
 
-    static GameProfile createGameProfile(Optional<String> name, Optional<UUID> id, PropertyMap properties) {
-        if (name.isEmpty() && id.isEmpty()) {
-            return EMPTY;
-        }
+    public SkinTextures.SkinOverride getOverride() {
+        return this.override;
+    }
 
+    static GameProfile createGameProfile(Optional<String> name, Optional<UUID> id, PropertyMap properties) {
         String string = name.orElse("");
-        UUID uUID = id.orElseGet(() -> Uuids.getOfflinePlayerUuid(string));
+        UUID uUID = id.orElseGet(() -> name.map(Uuids::getOfflinePlayerUuid).orElse(Util.NIL_UUID));
         return new GameProfile(uUID, string, properties);
     }
 
     public abstract Optional<String> getName();
 
     protected record Data(Optional<String> name, Optional<UUID> id, PropertyMap properties) {
-        private static final Codec<ProfileComponent.Data> RECORD_CODEC = RecordCodecBuilder.create(
+        public static final ProfileComponent.Data EMPTY = new ProfileComponent.Data(Optional.empty(), Optional.empty(), PropertyMap.EMPTY);
+        static final MapCodec<ProfileComponent.Data> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Codecs.PLAYER_NAME.optionalFieldOf("name").forGetter(ProfileComponent.Data::name),
                     Uuids.INT_STREAM_CODEC.optionalFieldOf("id").forGetter(ProfileComponent.Data::id),
                     Codecs.GAME_PROFILE_PROPERTY_MAP.optionalFieldOf("properties", PropertyMap.EMPTY).forGetter(ProfileComponent.Data::properties)
                 )
                 .apply(instance, ProfileComponent.Data::new)
-        );
-        public static final Codec<ProfileComponent.Data> CODEC = Codec.withAlternative(
-            RECORD_CODEC, Codecs.PLAYER_NAME, name -> new ProfileComponent.Data(Optional.of(name), Optional.empty(), PropertyMap.EMPTY)
         );
         public static final PacketCodec<ByteBuf, ProfileComponent.Data> PACKET_CODEC = PacketCodec.tuple(
             PacketCodecs.PLAYER_NAME.collect(PacketCodecs::optional),
@@ -105,8 +121,8 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
         private static final Text TEXT = Text.translatable("component.profile.dynamic").formatted(Formatting.GRAY);
         private final Either<String, UUID> nameOrId;
 
-        Dynamic(Either<String, UUID> nameOrId) {
-            super(ProfileComponent.createGameProfile(nameOrId.left(), nameOrId.right(), PropertyMap.EMPTY));
+        Dynamic(Either<String, UUID> nameOrId, SkinTextures.SkinOverride override) {
+            super(ProfileComponent.createGameProfile(nameOrId.left(), nameOrId.right(), PropertyMap.EMPTY), override);
             this.nameOrId = nameOrId;
         }
 
@@ -117,12 +133,14 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
 
         @Override
         public boolean equals(Object o) {
-            return this == o || o instanceof ProfileComponent.Dynamic dynamic && this.nameOrId.equals(dynamic.nameOrId);
+            return this == o
+                || o instanceof ProfileComponent.Dynamic dynamic && this.nameOrId.equals(dynamic.nameOrId) && this.override.equals(dynamic.override);
         }
 
         @Override
         public int hashCode() {
-            return this.nameOrId.hashCode();
+            int i = 31 + this.nameOrId.hashCode();
+            return 31 * i + this.override.hashCode();
         }
 
         @Override
@@ -142,10 +160,13 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
     }
 
     public static final class Static extends ProfileComponent {
+        public static final ProfileComponent.Static EMPTY = new ProfileComponent.Static(
+            Either.right(ProfileComponent.Data.EMPTY), SkinTextures.SkinOverride.EMPTY
+        );
         private final Either<GameProfile, ProfileComponent.Data> profileOrData;
 
-        Static(Either<GameProfile, ProfileComponent.Data> profileOrData) {
-            super(profileOrData.map(profile -> (GameProfile)profile, ProfileComponent.Data::createGameProfile));
+        Static(Either<GameProfile, ProfileComponent.Data> profileOrData, SkinTextures.SkinOverride override) {
+            super(profileOrData.map(profile -> (GameProfile)profile, ProfileComponent.Data::createGameProfile), override);
             this.profileOrData = profileOrData;
         }
 
@@ -166,12 +187,14 @@ public abstract sealed class ProfileComponent implements TooltipAppender permits
 
         @Override
         public boolean equals(Object o) {
-            return this == o || o instanceof ProfileComponent.Static static_ && this.profileOrData.equals(static_.profileOrData);
+            return this == o
+                || o instanceof ProfileComponent.Static static_ && this.profileOrData.equals(static_.profileOrData) && this.override.equals(static_.override);
         }
 
         @Override
         public int hashCode() {
-            return this.profileOrData.hashCode();
+            int i = 31 + this.profileOrData.hashCode();
+            return 31 * i + this.override.hashCode();
         }
 
         @Override

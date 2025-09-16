@@ -12,32 +12,41 @@ import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.util.Identifier;
 
 public interface IncomingRpcMethod {
-    RpcMethodInfo methodInfo();
+    RpcMethodInfo info();
+
+    IncomingRpcMethod.Attributes attributes();
 
     JsonElement handle(ManagementHandlerDispatcher dispatcher, @Nullable JsonElement parameters, ManagementConnectionId remote);
 
     static <Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterless<Result>> createParameterlessBuilder(
         IncomingRpcMethod.ParameterlessHandler<Result> handler, Codec<Result> resultCodec
     ) {
-        return new IncomingRpcMethod.Builder<>(methodInfo -> new IncomingRpcMethod.Parameterless<>(methodInfo, resultCodec, handler));
+        return new IncomingRpcMethod.Builder<>((methodInfo, attributes) -> new IncomingRpcMethod.Parameterless<>(methodInfo, attributes, resultCodec, handler));
     }
 
     static <Params, Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterized<Params, Result>> createParameterizedBuilder(
         IncomingRpcMethod.ParameterizedHandler<Params, Result> handler, Codec<Params> paramsCodec, Codec<Result> resultCodec
     ) {
-        return new IncomingRpcMethod.Builder<>(methodInfo -> new IncomingRpcMethod.Parameterized<>(methodInfo, paramsCodec, resultCodec, handler));
+        return new IncomingRpcMethod.Builder<>(
+            (methodInfo, attributes) -> new IncomingRpcMethod.Parameterized<>(methodInfo, attributes, paramsCodec, resultCodec, handler)
+        );
     }
 
     static <Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterless<Result>> createParameterlessBuilder(
         Function<ManagementHandlerDispatcher, Result> handler, Codec<Result> resultCodec
     ) {
         return new IncomingRpcMethod.Builder<>(
-            methodInfo -> new IncomingRpcMethod.Parameterless<>(methodInfo, resultCodec, (dispatcher, remote) -> handler.apply(dispatcher))
+            (methodInfo, attributes) -> new IncomingRpcMethod.Parameterless<>(
+                methodInfo, attributes, resultCodec, (dispatcher, remote) -> handler.apply(dispatcher)
+            )
         );
     }
 
+    record Attributes(boolean runOnMainThread, boolean discoverable) {
+    }
+
     class Builder<T extends IncomingRpcMethod> {
-        private final Function<RpcMethodInfo, T> build;
+        private final IncomingRpcMethod.Factory<T> factory;
         private String description = "";
         @Nullable
         private RpcRequestParameter params;
@@ -46,8 +55,8 @@ public interface IncomingRpcMethod {
         private boolean runOnMainThread = true;
         private boolean discoverable = true;
 
-        public Builder(Function<RpcMethodInfo, T> build) {
-            this.build = build;
+        public Builder(IncomingRpcMethod.Factory<T> factory) {
+            this.factory = factory;
         }
 
         public IncomingRpcMethod.Builder<T> description(String description) {
@@ -75,31 +84,35 @@ public interface IncomingRpcMethod {
             return this;
         }
 
-        public T build(String namespace, String path) {
-            RpcMethodInfo rpcMethodInfo = new RpcMethodInfo(Identifier.of(namespace, path), this.description, this.discoverable, this.runOnMainThread);
-            if (this.params != null) {
-                rpcMethodInfo = rpcMethodInfo.withParams(this.params);
-            }
-
-            if (this.result != null) {
-                rpcMethodInfo = rpcMethodInfo.withResult(this.result);
-            }
-
-            return this.build.apply(rpcMethodInfo);
+        public T build() {
+            RpcMethodInfo rpcMethodInfo = new RpcMethodInfo(this.description, this.params, this.result);
+            return this.factory.create(rpcMethodInfo, new IncomingRpcMethod.Attributes(this.discoverable, this.runOnMainThread));
         }
 
         /**
          * Builds and registers this RPC method under a vanilla identifier.
          * This should only be used by Minecraft to set up vanilla RPC methods.
          */
-        public IncomingRpcMethod buildAndRegisterVanilla(Registry<IncomingRpcMethod> registry, String namespace, String method) {
-            Identifier identifier = Identifier.ofVanilla(method);
-            return Registry.register(registry, identifier, this.build(namespace, method));
+        public T buildAndRegisterVanilla(Registry<IncomingRpcMethod> registry, String path) {
+            return this.buildAndRegister(registry, Identifier.ofVanilla(path));
+        }
+
+        private T buildAndRegister(Registry<IncomingRpcMethod> registry, Identifier id) {
+            return Registry.register(registry, id, this.build());
         }
     }
 
+    @FunctionalInterface
+    interface Factory<T extends IncomingRpcMethod> {
+        T create(RpcMethodInfo methodInfo, IncomingRpcMethod.Attributes attributes);
+    }
+
     record Parameterized<Params, Result>(
-        RpcMethodInfo methodInfo, Codec<Params> paramsCodec, Codec<Result> resultCodec, IncomingRpcMethod.ParameterizedHandler<Params, Result> handler
+        RpcMethodInfo info,
+        IncomingRpcMethod.Attributes attributes,
+        Codec<Params> paramsCodec,
+        Codec<Result> resultCodec,
+        IncomingRpcMethod.ParameterizedHandler<Params, Result> handler
     ) implements IncomingRpcMethod {
         @Override
         public JsonElement handle(ManagementHandlerDispatcher dispatcher, @Nullable JsonElement parameters, ManagementConnectionId remote) {
@@ -123,8 +136,9 @@ public interface IncomingRpcMethod {
         Result apply(ManagementHandlerDispatcher dispatcher, Params params, ManagementConnectionId remote);
     }
 
-    record Parameterless<Result>(RpcMethodInfo methodInfo, Codec<Result> resultCodec, IncomingRpcMethod.ParameterlessHandler<Result> handler)
-        implements IncomingRpcMethod {
+    record Parameterless<Result>(
+        RpcMethodInfo info, IncomingRpcMethod.Attributes attributes, Codec<Result> resultCodec, IncomingRpcMethod.ParameterlessHandler<Result> handler
+    ) implements IncomingRpcMethod {
         @Override
         public JsonElement handle(ManagementHandlerDispatcher dispatcher, @Nullable JsonElement parameters, ManagementConnectionId remote) {
             if (parameters == null || parameters.isJsonArray() && parameters.getAsJsonArray().isEmpty()) {

@@ -31,7 +31,7 @@ public class Deadmau5FeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                 this.model,
                 playerEntityRenderState,
                 matrixStack,
-                RenderLayer.getEntitySolid(playerEntityRenderState.skinTextures.texture()),
+                RenderLayer.getEntitySolid(playerEntityRenderState.skinTextures.body().texturePath()),
                 i,
                 j,
                 playerEntityRenderState.outlineColor,

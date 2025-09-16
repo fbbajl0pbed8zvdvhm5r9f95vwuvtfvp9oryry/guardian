@@ -1,0 +1,35 @@
+package net.minecraft.client.render.state;
+
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
+import net.minecraft.client.render.entity.state.EntityRenderState;
+
+@Environment(EnvType.CLIENT)
+public class WorldRenderState {
+    public CameraRenderState cameraRenderState = new CameraRenderState();
+    public final List<EntityRenderState> entityStates = new ArrayList<>();
+    public final List<BlockEntityRenderState> blockEntityRenderStates = new ArrayList<>();
+    public boolean hasOutline;
+    @Nullable
+    public OutlineRenderState outlineRenderState;
+    public final List<BreakingBlockRenderState> breakingBlockRenderStates = new ArrayList<>();
+    public final WeatherRenderState weatherRenderState = new WeatherRenderState();
+    public final WorldBorderRenderState worldBorderRenderState = new WorldBorderRenderState();
+    public final SkyRenderState skyRenderState = new SkyRenderState();
+
+    public void clear() {
+        this.entityStates.clear();
+        this.blockEntityRenderStates.clear();
+        this.breakingBlockRenderStates.clear();
+        this.hasOutline = false;
+        this.outlineRenderState = null;
+        this.weatherRenderState.clear();
+        this.worldBorderRenderState.clear();
+        this.skyRenderState.clear();
+    }
+}
+

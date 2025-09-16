@@ -133,7 +133,7 @@ public class SignBlockEntity extends BlockEntity {
             this.setEditor(null);
             this.world.updateListeners(this.getPos(), this.getCachedState(), this.getCachedState(), Block.NOTIFY_ALL);
         } else {
-            LOGGER.warn("Player {} just tried to change non-editable sign", player.getName().getString());
+            LOGGER.warn("Player {} just tried to change non-editable sign", player.getStringifiedName());
         }
     }
 
@@ -212,7 +212,7 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     private static ServerCommandSource createCommandSource(@Nullable PlayerEntity player, ServerWorld world, BlockPos pos) {
-        String string = player == null ? "Sign" : player.getName().getString();
+        String string = player == null ? "Sign" : player.getStringifiedName();
         Text text = player == null ? Text.literal("Sign") : player.getDisplayName();
         return new ServerCommandSource(CommandOutput.DUMMY, Vec3d.ofCenter(pos), Vec2f.ZERO, world, 2, string, text, world.getServer(), player);
     }

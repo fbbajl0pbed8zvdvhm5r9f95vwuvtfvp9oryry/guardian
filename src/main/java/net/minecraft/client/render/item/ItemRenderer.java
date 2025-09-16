@@ -57,7 +57,7 @@ public class ItemRenderer {
     private static VertexConsumer getSpecialItemGlintConsumer(VertexConsumerProvider consumers, RenderLayer layer, MatrixStack.Entry matrix) {
         return VertexConsumers.union(
             new OverlayVertexConsumer(
-                consumers.getBuffer(useTranslucentGlint(layer) ? RenderLayer.getGlintTranslucent() : RenderLayer.getGlint()), matrix, 0.0078125F
+                consumers.getBuffer(useTransparentGlint(layer) ? RenderLayer.getGlintTranslucent() : RenderLayer.getGlint()), matrix, 0.0078125F
             ),
             consumers.getBuffer(layer)
         );
@@ -65,7 +65,7 @@ public class ItemRenderer {
 
     public static VertexConsumer getItemGlintConsumer(VertexConsumerProvider vertexConsumers, RenderLayer layer, boolean solid, boolean glint) {
         if (glint) {
-            return useTranslucentGlint(layer)
+            return useTransparentGlint(layer)
                 ? VertexConsumers.union(vertexConsumers.getBuffer(RenderLayer.getGlintTranslucent()), vertexConsumers.getBuffer(layer))
                 : VertexConsumers.union(
                     vertexConsumers.getBuffer(solid ? RenderLayer.getGlint() : RenderLayer.getEntityGlint()), vertexConsumers.getBuffer(layer)
@@ -75,17 +75,17 @@ public class ItemRenderer {
         }
     }
 
-    public static List<RenderLayer> method_72988(RenderLayer renderLayer, boolean bl, boolean bl2) {
-        if (bl2) {
-            return useTranslucentGlint(renderLayer)
+    public static List<RenderLayer> getGlintRenderLayers(RenderLayer renderLayer, boolean solid, boolean transparent) {
+        if (transparent) {
+            return useTransparentGlint(renderLayer)
                 ? List.of(renderLayer, RenderLayer.getGlintTranslucent())
-                : List.of(renderLayer, bl ? RenderLayer.getGlint() : RenderLayer.getEntityGlint());
+                : List.of(renderLayer, solid ? RenderLayer.getGlint() : RenderLayer.getEntityGlint());
         } else {
             return List.of(renderLayer);
         }
     }
 
-    private static boolean useTranslucentGlint(RenderLayer renderLayer) {
+    private static boolean useTransparentGlint(RenderLayer renderLayer) {
         return MinecraftClient.isFabulousGraphicsOrBetter() && renderLayer == TexturedRenderLayers.getItemEntityTranslucentCull();
     }
 

@@ -58,7 +58,7 @@ public class EndLightFlashManager {
         return MathHelper.lerp(tickProgress, this.lastSkyFactor, this.nextSkyFactor);
     }
 
-    public boolean method_73475() {
+    public boolean shouldFlash() {
         return this.nextSkyFactor > 0.0F && this.lastSkyFactor <= 0.0F;
     }
 }

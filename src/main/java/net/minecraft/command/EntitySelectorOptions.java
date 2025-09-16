@@ -97,7 +97,7 @@ public class EntitySelectorOptions {
                     reader.setSelectsName(true);
                 }
 
-                reader.addPredicate(entity -> entity.getName().getString().equals(string) != bl);
+                reader.addPredicate(entity -> entity.getStringifiedName().equals(string) != bl);
             }, reader -> !reader.selectsName(), Text.translatable("argument.entity.options.name.description"));
             putOption(
                 "distance",

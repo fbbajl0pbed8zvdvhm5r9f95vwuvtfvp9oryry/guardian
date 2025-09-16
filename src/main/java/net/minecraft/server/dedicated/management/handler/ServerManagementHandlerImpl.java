@@ -2,6 +2,7 @@ package net.minecraft.server.dedicated.management.handler;
 
 import java.util.Collection;
 import java.util.List;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.server.dedicated.management.ManagementLogger;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
@@ -42,7 +43,7 @@ public class ServerManagementHandlerImpl implements ServerManagementHandler {
 
     @Override
     public void sendMessageTo(Text message, boolean overlay, Collection<ServerPlayerEntity> players, ManagementConnectionId remote) {
-        List<String> list = players.stream().map(player -> player.getName().getString()).toList();
+        List<String> list = players.stream().map(PlayerEntity::getStringifiedName).toList();
         this.logger.logAction(remote, "Send system message to '{}' players (overlay: {}): '{}'", list.size(), overlay, message.getString());
 
         for (ServerPlayerEntity serverPlayerEntity : players) {

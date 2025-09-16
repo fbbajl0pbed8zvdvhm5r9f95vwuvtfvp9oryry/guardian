@@ -8,6 +8,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.PaintingEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
@@ -32,7 +33,12 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
         this.field_61801 = context.getSpriteAtlasTexture(Atlases.PAINTINGS);
     }
 
-    public void render(PaintingEntityRenderState paintingEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        PaintingEntityRenderState paintingEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         PaintingVariant paintingVariant = paintingEntityRenderState.variant;
         if (paintingVariant != null) {
             matrixStack.push();
@@ -50,7 +56,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity, Paint
                 sprite2
             );
             matrixStack.pop();
-            super.render(paintingEntityRenderState, matrixStack, orderedRenderCommandQueue);
+            super.render(paintingEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         }
     }
 

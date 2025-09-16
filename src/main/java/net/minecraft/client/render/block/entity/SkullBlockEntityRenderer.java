@@ -21,6 +21,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.model.PiglinHeadEntityModel;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.client.util.math.MatrixStack;
@@ -90,7 +91,12 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
         skullBlockEntityRenderState.renderLayer = this.renderSkull(skullBlockEntityRenderState.skullType, skullBlockEntity);
     }
 
-    public void render(SkullBlockEntityRenderState skullBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        SkullBlockEntityRenderState skullBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         SkullBlockEntityModel skullBlockEntityModel = this.models.apply(skullBlockEntityRenderState.skullType);
         render(
             skullBlockEntityRenderState.facing,

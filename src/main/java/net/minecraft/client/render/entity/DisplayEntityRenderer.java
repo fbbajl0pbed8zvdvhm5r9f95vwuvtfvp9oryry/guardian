@@ -11,13 +11,13 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.command.RenderCommandQueue;
 import net.minecraft.client.render.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.ItemDisplayEntityRenderState;
 import net.minecraft.client.render.entity.state.TextDisplayEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.decoration.DisplayEntity;
 import net.minecraft.text.OrderedText;
@@ -71,11 +71,13 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         return renderState == null ? 0.0F : renderState.shadowStrength().lerp(displayEntityRenderState.lerpProgress);
     }
 
-    public void render(ST displayEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        ST displayEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState
+    ) {
         DisplayEntity.RenderState renderState = displayEntityRenderState.displayRenderState;
         if (renderState != null && displayEntityRenderState.canRender()) {
             float f = displayEntityRenderState.lerpProgress;
-            super.render(displayEntityRenderState, matrixStack, orderedRenderCommandQueue);
+            super.render(displayEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
             matrixStack.push();
             matrixStack.multiply(this.getBillboardRotation(renderState, displayEntityRenderState, new Quaternionf()));
             AffineTransformation affineTransformation = renderState.transformation().interpolate(f);
@@ -86,22 +88,26 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
     }
 
     private Quaternionf getBillboardRotation(DisplayEntity.RenderState renderState, ST state, Quaternionf rotation) {
-        Camera camera = this.renderDispatcher.camera;
-
         return switch (renderState.billboardConstraints()) {
             case FIXED -> rotation.rotationYXZ((float) (-Math.PI / 180.0) * state.yaw, (float) (Math.PI / 180.0) * state.pitch, 0.0F);
-            case HORIZONTAL -> rotation.rotationYXZ((float) (-Math.PI / 180.0) * state.yaw, (float) (Math.PI / 180.0) * getNegatedPitch(camera), 0.0F);
-            case VERTICAL -> rotation.rotationYXZ((float) (-Math.PI / 180.0) * getBackwardsYaw(camera), (float) (Math.PI / 180.0) * state.pitch, 0.0F);
-            case CENTER -> rotation.rotationYXZ((float) (-Math.PI / 180.0) * getBackwardsYaw(camera), (float) (Math.PI / 180.0) * getNegatedPitch(camera), 0.0F);
+            case HORIZONTAL -> rotation.rotationYXZ(
+                (float) (-Math.PI / 180.0) * state.yaw, (float) (Math.PI / 180.0) * getNegatedPitch(state.field_63074), 0.0F
+            );
+            case VERTICAL -> rotation.rotationYXZ(
+                (float) (-Math.PI / 180.0) * getBackwardsYaw(state.field_63073), (float) (Math.PI / 180.0) * state.pitch, 0.0F
+            );
+            case CENTER -> rotation.rotationYXZ(
+                (float) (-Math.PI / 180.0) * getBackwardsYaw(state.field_63073), (float) (Math.PI / 180.0) * getNegatedPitch(state.field_63074), 0.0F
+            );
         };
     }
 
-    private static float getBackwardsYaw(Camera camera) {
-        return camera.getYaw() - 180.0F;
+    private static float getBackwardsYaw(float f) {
+        return f - 180.0F;
     }
 
-    private static float getNegatedPitch(Camera camera) {
-        return -camera.getPitch();
+    private static float getNegatedPitch(float f) {
+        return -f;
     }
 
     private static <T extends DisplayEntity> float lerpYaw(T entity, float deltaTicks) {
@@ -120,16 +126,16 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         displayEntityRenderState.lerpProgress = displayEntity.getLerpProgress(f);
         displayEntityRenderState.yaw = lerpYaw(displayEntity, f);
         displayEntityRenderState.pitch = lerpPitch(displayEntity, f);
+        Camera camera = this.renderDispatcher.camera;
+        displayEntityRenderState.field_63074 = camera.getPitch();
+        displayEntityRenderState.field_63074 = camera.getYaw();
     }
 
     @Environment(EnvType.CLIENT)
     public static class BlockDisplayEntityRenderer
         extends DisplayEntityRenderer<DisplayEntity.BlockDisplayEntity, DisplayEntity.BlockDisplayEntity.Data, BlockDisplayEntityRenderState> {
-        private final BlockRenderManager blockRenderManager;
-
         protected BlockDisplayEntityRenderer(EntityRendererFactory.Context context) {
             super(context);
-            this.blockRenderManager = context.getBlockRenderManager();
         }
 
         public BlockDisplayEntityRenderState createRenderState() {

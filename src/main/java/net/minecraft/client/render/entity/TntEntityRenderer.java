@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.TntEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.util.math.MathHelper;
@@ -16,7 +17,12 @@ public class TntEntityRenderer extends EntityRenderer<TntEntity, TntEntityRender
         this.shadowRadius = 0.5F;
     }
 
-    public void render(TntEntityRenderState tntEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        TntEntityRenderState tntEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         matrixStack.translate(0.0F, 0.5F, 0.0F);
         float f = tntEntityRenderState.fuse;
@@ -44,7 +50,7 @@ public class TntEntityRenderer extends EntityRenderer<TntEntity, TntEntityRender
         }
 
         matrixStack.pop();
-        super.render(tntEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(tntEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     public TntEntityRenderState createRenderState() {

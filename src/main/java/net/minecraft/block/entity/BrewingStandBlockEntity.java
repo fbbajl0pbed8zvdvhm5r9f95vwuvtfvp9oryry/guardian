@@ -38,6 +38,7 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
     public static final int PROPERTY_COUNT = 2;
     private static final short DEFAULT_BREW_TIME = 0;
     private static final byte DEFAULT_FUEL = 0;
+    private static final Text CONTAINER_NAME_TEXT = Text.translatable("container.brewing");
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(5, ItemStack.EMPTY);
     int brewTime;
     private boolean[] slotsEmptyLastTick;
@@ -76,7 +77,7 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
 
     @Override
     protected Text getContainerName() {
-        return Text.translatable("container.brewing");
+        return CONTAINER_NAME_TEXT;
     }
 
     @Override

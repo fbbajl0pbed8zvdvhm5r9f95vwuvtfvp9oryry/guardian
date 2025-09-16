@@ -196,7 +196,7 @@ public class Main {
                                     );
                                 } else {
                                     LOGGER.info("No existing world data, creating new world");
-                                    return method_74054(
+                                    return createWorld(
                                         serverPropertiesLoader, loadContextSupplierContext, registry, optionSet.has(optionSpec3), optionSet.has(optionSpec4)
                                     );
                                 }
@@ -252,7 +252,7 @@ public class Main {
         }
     }
 
-    private static SaveLoading.LoadContext<SaveProperties> method_74054(
+    private static SaveLoading.LoadContext<SaveProperties> createWorld(
         ServerPropertiesLoader serverPropertiesLoader,
         SaveLoading.LoadContextSupplierContext loadContextSupplierContext,
         Registry<DimensionOptions> registry,

@@ -16,8 +16,8 @@ import net.minecraft.client.font.TextRenderLayerSet;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
 import net.minecraft.client.util.DefaultSkinHelper;
-import net.minecraft.client.util.SkinTextures;
 import net.minecraft.component.type.ProfileComponent;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.server.GameProfileResolver;
 
 @Environment(EnvType.CLIENT)
@@ -31,9 +31,13 @@ public class PlayerSkinCache {
                 public CompletableFuture<Optional<PlayerSkinCache.Entry>> load(ProfileComponent profileComponent) {
                     return profileComponent.resolve(PlayerSkinCache.this.gameProfileResolver)
                         .thenCompose(
-                            profile -> PlayerSkinCache.this.playerSkinProvider
-                                .fetchSkinTextures(profile)
-                                .thenApply(textures -> textures.map(skinTextures -> PlayerSkinCache.this.new Entry(profile, skinTextures)))
+                            gameProfile -> PlayerSkinCache.this.playerSkinProvider
+                                .fetchSkinTextures(gameProfile)
+                                .thenApply(
+                                    optional -> optional.map(
+                                        skinTextures -> PlayerSkinCache.this.new Entry(gameProfile, skinTextures, profileComponent.getOverride())
+                                    )
+                                )
                         );
                 }
             }
@@ -43,7 +47,7 @@ public class PlayerSkinCache {
         .build(new CacheLoader<ProfileComponent, PlayerSkinCache.Entry>() {
             public PlayerSkinCache.Entry load(ProfileComponent profileComponent) {
                 GameProfile gameProfile = profileComponent.getGameProfile();
-                return PlayerSkinCache.this.new Entry(gameProfile, DefaultSkinHelper.getSkinTextures(gameProfile));
+                return PlayerSkinCache.this.new Entry(gameProfile, DefaultSkinHelper.getSkinTextures(gameProfile), profileComponent.getOverride());
             }
         });
     final TextureManager textureManager;
@@ -78,7 +82,7 @@ public class PlayerSkinCache {
     }
 
     static RenderLayer getRenderLayer(SkinTextures skinTextures) {
-        return SkullBlockEntityRenderer.getTranslucentRenderLayer(skinTextures.texture());
+        return SkullBlockEntityRenderer.getTranslucentRenderLayer(skinTextures.body().texturePath());
     }
 
     @Environment(EnvType.CLIENT)
@@ -92,9 +96,9 @@ public class PlayerSkinCache {
         @Nullable
         private TextRenderLayerSet textRenderLayers;
 
-        public Entry(final GameProfile profile, final SkinTextures textures) {
+        public Entry(final GameProfile profile, final SkinTextures textures, final SkinTextures.SkinOverride skinOverride) {
             this.profile = profile;
-            this.textures = textures;
+            this.textures = textures.withOverride(skinOverride);
         }
 
         public GameProfile getProfile() {
@@ -115,7 +119,7 @@ public class PlayerSkinCache {
 
         public GpuTextureView getTextureView() {
             if (this.textureView == null) {
-                this.textureView = PlayerSkinCache.this.textureManager.getTexture(this.textures.texture()).getGlTextureView();
+                this.textureView = PlayerSkinCache.this.textureManager.getTexture(this.textures.body().texturePath()).getGlTextureView();
             }
 
             return this.textureView;
@@ -123,7 +127,7 @@ public class PlayerSkinCache {
 
         public TextRenderLayerSet getTextRenderLayers() {
             if (this.textRenderLayers == null) {
-                this.textRenderLayers = TextRenderLayerSet.of(this.textures.texture());
+                this.textRenderLayers = TextRenderLayerSet.of(this.textures.body().texturePath());
             }
 
             return this.textRenderLayers;

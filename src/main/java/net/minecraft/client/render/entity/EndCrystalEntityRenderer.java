@@ -9,6 +9,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EndCrystalEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.util.Identifier;
@@ -28,7 +29,12 @@ public class EndCrystalEntityRenderer extends EntityRenderer<EndCrystalEntity, E
         this.model = new EndCrystalEntityModel(context.getPart(EntityModelLayers.END_CRYSTAL));
     }
 
-    public void render(EndCrystalEntityRenderState endCrystalEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        EndCrystalEntityRenderState endCrystalEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         matrixStack.scale(2.0F, 2.0F, 2.0F);
         matrixStack.translate(0.0F, -0.5F, 0.0F);
@@ -55,7 +61,7 @@ public class EndCrystalEntityRenderer extends EntityRenderer<EndCrystalEntity, E
             );
         }
 
-        super.render(endCrystalEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(endCrystalEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     public static float getYOffset(float f) {

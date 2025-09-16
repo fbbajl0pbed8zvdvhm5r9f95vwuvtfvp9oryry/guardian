@@ -4,7 +4,9 @@ import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
-import net.minecraft.registry.BuiltinRegistries;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryBuilder;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -17,6 +19,7 @@ import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.minecraft.world.gen.densityfunction.DensityFunctionTypes;
 import net.minecraft.world.gen.densityfunction.DensityFunctions;
+import net.minecraft.world.gen.noise.BuiltinNoiseParameters;
 
 public final class VanillaBiomeParameters {
     private static final float MAX_VALLEY_WEIRDNESS = 0.05F;
@@ -160,7 +163,10 @@ public final class VanillaBiomeParameters {
     }
 
     private void writeDebug(Consumer<Pair<MultiNoiseUtil.NoiseHypercube, RegistryKey<Biome>>> parameters) {
-        RegistryWrapper.WrapperLookup wrapperLookup = BuiltinRegistries.createWrapperLookup();
+        RegistryWrapper.WrapperLookup wrapperLookup = new RegistryBuilder()
+            .addRegistry(RegistryKeys.DENSITY_FUNCTION, DensityFunctions::bootstrap)
+            .addRegistry(RegistryKeys.NOISE_PARAMETERS, BuiltinNoiseParameters::bootstrap)
+            .createWrapperLookup(DynamicRegistryManager.of(Registries.REGISTRIES));
         RegistryEntryLookup<DensityFunction> registryEntryLookup = wrapperLookup.getOrThrow(RegistryKeys.DENSITY_FUNCTION);
         DensityFunctionTypes.Spline.DensityFunctionWrapper densityFunctionWrapper = new DensityFunctionTypes.Spline.DensityFunctionWrapper(
             registryEntryLookup.getOrThrow(DensityFunctions.CONTINENTS_OVERWORLD)

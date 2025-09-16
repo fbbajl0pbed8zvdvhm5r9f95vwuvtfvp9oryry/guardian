@@ -55,10 +55,10 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
         RegistryWrapper.Impl<Enchantment> impl = this.registries.getOrThrow(RegistryKeys.ENCHANTMENT);
         return AnyOfLootCondition.builder(
             EntityPropertiesLootCondition.builder(
-                LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().onFire(true))
+                LootContext.EntityReference.THIS, EntityPredicate.Builder.create().flags(EntityFlagsPredicate.Builder.create().onFire(true))
             ),
             EntityPropertiesLootCondition.builder(
-                LootContext.EntityTarget.DIRECT_ATTACKER,
+                LootContext.EntityReference.DIRECT_ATTACKER,
                 EntityPredicate.Builder.create()
                     .equipment(
                         EntityEquipmentPredicate.Builder.create()
@@ -98,7 +98,7 @@ public abstract class EntityLootTableGenerator implements LootTableGenerator {
                 LootTableEntry.builder(entry.getValue())
                     .conditionally(
                         EntityPropertiesLootCondition.builder(
-                            LootContext.EntityTarget.THIS,
+                            LootContext.EntityReference.THIS,
                             EntityPredicate.Builder.create()
                                 .components(
                                     ComponentsPredicate.Builder.create()

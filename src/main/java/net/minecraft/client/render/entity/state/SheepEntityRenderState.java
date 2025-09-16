@@ -11,14 +11,10 @@ public class SheepEntityRenderState extends LivingEntityRenderState {
     public float headAngle;
     public boolean sheared;
     public DyeColor color = DyeColor.WHITE;
-    public int id;
+    public boolean rainbow;
 
     public int getRgbColor() {
-        return this.isJeb() ? ColorLerper.lerpColor(ColorLerper.Type.SHEEP, this.age) : ColorLerper.Type.SHEEP.getArgb(this.color);
-    }
-
-    public boolean isJeb() {
-        return this.customName != null && "jeb_".equals(this.customName.getString());
+        return this.rainbow ? ColorLerper.lerpColor(ColorLerper.Type.SHEEP, this.age) : ColorLerper.Type.SHEEP.getArgb(this.color);
     }
 }
 

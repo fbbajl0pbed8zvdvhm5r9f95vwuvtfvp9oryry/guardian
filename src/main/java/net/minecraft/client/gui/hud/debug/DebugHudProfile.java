@@ -35,6 +35,7 @@ public class DebugHudProfile {
     @Nullable
     private DebugProfileType type;
     private final File file;
+    private long version;
 
     public DebugHudProfile(File file) {
         this.file = new File(file, "debug-profile.json");
@@ -162,6 +163,11 @@ public class DebugHudProfile {
         }
 
         this.visibleEntries.sort(Identifier::compareTo);
+        this.version++;
+    }
+
+    public long getVersion() {
+        return this.version;
     }
 
     public boolean profileTypeMatches(DebugProfileType type) {

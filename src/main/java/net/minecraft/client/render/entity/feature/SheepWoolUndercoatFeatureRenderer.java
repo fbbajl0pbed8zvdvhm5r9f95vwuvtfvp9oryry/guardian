@@ -28,7 +28,7 @@ public class SheepWoolUndercoatFeatureRenderer extends FeatureRenderer<SheepEnti
     public void render(
         MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, SheepEntityRenderState sheepEntityRenderState, float f, float g
     ) {
-        if (!sheepEntityRenderState.invisible && (sheepEntityRenderState.isJeb() || sheepEntityRenderState.color != DyeColor.WHITE)) {
+        if (!sheepEntityRenderState.invisible && (sheepEntityRenderState.rainbow || sheepEntityRenderState.color != DyeColor.WHITE)) {
             EntityModel<SheepEntityRenderState> entityModel = sheepEntityRenderState.baby ? this.babyModel : this.model;
             render(entityModel, TEXTURE, matrixStack, orderedRenderCommandQueue, i, sheepEntityRenderState, sheepEntityRenderState.getRgbColor(), 1);
         }

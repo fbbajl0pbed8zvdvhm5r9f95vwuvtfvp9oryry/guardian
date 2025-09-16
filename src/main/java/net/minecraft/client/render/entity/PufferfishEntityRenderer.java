@@ -10,6 +10,7 @@ import net.minecraft.client.render.entity.model.MediumPufferfishEntityModel;
 import net.minecraft.client.render.entity.model.SmallPufferfishEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.entity.state.PufferfishEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.PufferfishEntity;
 import net.minecraft.util.Identifier;
@@ -40,13 +41,18 @@ public class PufferfishEntityRenderer extends MobEntityRenderer<PufferfishEntity
         return 0.1F + 0.1F * pufferfishEntityRenderState.puffState;
     }
 
-    public void render(PufferfishEntityRenderState pufferfishEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        PufferfishEntityRenderState pufferfishEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         this.model = switch (pufferfishEntityRenderState.puffState) {
             case 0 -> this.smallModel;
             case 1 -> this.mediumModel;
             default -> this.largeModel;
         };
-        super.render(pufferfishEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(pufferfishEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     public void updateRenderState(PufferfishEntity pufferfishEntity, PufferfishEntityRenderState pufferfishEntityRenderState, float f) {

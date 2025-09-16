@@ -10,6 +10,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.TridentEntityModel;
 import net.minecraft.client.render.entity.state.TridentEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.util.Identifier;
@@ -26,11 +27,16 @@ public class TridentEntityRenderer extends EntityRenderer<TridentEntity, Trident
         this.model = new TridentEntityModel(context.getPart(EntityModelLayers.TRIDENT));
     }
 
-    public void render(TridentEntityRenderState tridentEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        TridentEntityRenderState tridentEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(tridentEntityRenderState.yaw - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(tridentEntityRenderState.pitch + 90.0F));
-        List<RenderLayer> list = ItemRenderer.method_72988(this.model.getLayer(TEXTURE), false, tridentEntityRenderState.enchanted);
+        List<RenderLayer> list = ItemRenderer.getGlintRenderLayers(this.model.getLayer(TEXTURE), false, tridentEntityRenderState.enchanted);
 
         for (int i = 0; i < list.size(); i++) {
             orderedRenderCommandQueue.getBatchingQueue(i)
@@ -49,7 +55,7 @@ public class TridentEntityRenderer extends EntityRenderer<TridentEntity, Trident
         }
 
         matrixStack.pop();
-        super.render(tridentEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(tridentEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     public TridentEntityRenderState createRenderState() {

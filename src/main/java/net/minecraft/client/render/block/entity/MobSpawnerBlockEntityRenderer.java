@@ -10,6 +10,7 @@ import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.RotationAxis;
@@ -45,7 +46,10 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
     }
 
     public void render(
-        MobSpawnerBlockEntityRenderState mobSpawnerBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        MobSpawnerBlockEntityRenderState mobSpawnerBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         if (mobSpawnerBlockEntityRenderState.displayEntityRenderState != null) {
             renderDisplayEntity(
@@ -54,13 +58,20 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
                 mobSpawnerBlockEntityRenderState.displayEntityRenderState,
                 this.entityRenderDispatcher,
                 mobSpawnerBlockEntityRenderState.displayEntityRotation,
-                mobSpawnerBlockEntityRenderState.displayEntityScale
+                mobSpawnerBlockEntityRenderState.displayEntityScale,
+                cameraRenderState
             );
         }
     }
 
     public static void renderDisplayEntity(
-        MatrixStack matrices, OrderedRenderCommandQueue queue, EntityRenderState state, EntityRenderManager entityRenderDispatcher, float rotation, float scale
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        EntityRenderState state,
+        EntityRenderManager entityRenderDispatcher,
+        float rotation,
+        float scale,
+        CameraRenderState cameraRenderState
     ) {
         matrices.push();
         matrices.translate(0.5F, 0.4F, 0.5F);
@@ -68,7 +79,7 @@ public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpa
         matrices.translate(0.0F, -0.2F, 0.0F);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-30.0F));
         matrices.scale(scale, scale, scale);
-        entityRenderDispatcher.render(state, 0.0, 0.0, 0.0, matrices, queue);
+        entityRenderDispatcher.render(state, cameraRenderState, 0.0, 0.0, 0.0, matrices, queue);
         matrices.pop();
     }
 }

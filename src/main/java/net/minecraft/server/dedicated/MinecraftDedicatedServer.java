@@ -65,7 +65,7 @@ import net.minecraft.util.profiler.log.SubscribableDebugSampleLog;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldProperties;
 import net.minecraft.world.chunk.LoggingChunkLoadProgress;
 import net.minecraft.world.debug.DebugSubscriptionTypes;
 import net.minecraft.world.level.storage.LevelStorage;
@@ -528,7 +528,8 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
 
     @Override
     public boolean isSpawnProtected(ServerWorld world, BlockPos pos, PlayerEntity player) {
-        if (world.getRegistryKey() != World.OVERWORLD) {
+        WorldProperties.SpawnPoint spawnPoint = world.getSpawnPoint();
+        if (world.getRegistryKey() != spawnPoint.getDimension()) {
             return false;
         }
 
@@ -544,7 +545,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             return false;
         }
 
-        BlockPos blockPos = world.getSpawnPos();
+        BlockPos blockPos = spawnPoint.getPos();
         int i = MathHelper.abs(pos.getX() - blockPos.getX());
         int j = MathHelper.abs(pos.getZ() - blockPos.getZ());
         int k = Math.max(i, j);

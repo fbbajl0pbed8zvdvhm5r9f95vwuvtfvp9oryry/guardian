@@ -47,9 +47,10 @@ import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
 import net.minecraft.client.render.command.RenderDispatcher;
-import net.minecraft.client.render.entity.EntityRenderStates;
 import net.minecraft.client.render.fog.FogRenderer;
 import net.minecraft.client.render.item.HeldItemRenderer;
+import net.minecraft.client.render.state.CameraRenderState;
+import net.minecraft.client.render.state.WorldRenderState;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.Pool;
@@ -139,7 +140,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private final FogRenderer fogRenderer = new FogRenderer();
     private final GuiRenderer guiRenderer;
     private final GuiRenderState guiState;
-    private final EntityRenderStates entityRenderStates = new EntityRenderStates();
+    private final WorldRenderState entityRenderStates = new WorldRenderState();
     private final OrderedRenderCommandQueueImpl orderedRenderCommandQueue;
     private final RenderDispatcher entityRenderDispatcher;
     @Nullable
@@ -211,7 +212,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         return this.entityRenderDispatcher;
     }
 
-    public EntityRenderStates getEntityRenderStates() {
+    public WorldRenderState getEntityRenderStates() {
         return this.entityRenderStates;
     }
 
@@ -304,7 +305,6 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         }
 
         if (this.client.world.getTickManager().shouldTick()) {
-            this.client.worldRenderer.addWeatherParticlesAndSound(this.camera);
             this.lastSkyDarkness = this.skyDarkness;
             if (this.client.inGameHud.getBossBarHud().shouldDarkenSky()) {
                 this.skyDarkness += 0.05F;
@@ -316,6 +316,10 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             }
 
             this.overlayRenderer.tickFloatingItemTimer();
+            Profiler profiler = Profilers.get();
+            profiler.push("levelRenderer");
+            this.client.worldRenderer.tick(this.camera);
+            profiler.pop();
         }
     }
 
@@ -617,7 +621,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             profiler.pop();
             drawContext.applyCursorTo(this.client.getWindow());
             this.orderedRenderCommandQueue.onNextFrame();
-            this.entityRenderDispatcher.method_74817();
+            this.entityRenderDispatcher.endLayeredCustoms();
             this.pool.decrementLifespan();
         }
     }
@@ -707,17 +711,18 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         profiler.push("center");
         boolean bl = this.shouldRenderBlockOutline();
         profiler.swap("camera");
-        Camera camera = this.camera;
         Entity entity = this.client.getCameraEntity() == null ? clientPlayerEntity : this.client.getCameraEntity();
         float g = this.client.world.getTickManager().shouldSkipTick(entity) ? 1.0F : f;
-        camera.update(this.client.world, entity, !this.client.options.getPerspective().isFirstPerson(), this.client.options.getPerspective().isFrontView(), g);
+        this.camera
+            .update(this.client.world, entity, !this.client.options.getPerspective().isFirstPerson(), this.client.options.getPerspective().isFrontView(), g);
+        this.updateCameraState(f);
         this.viewDistanceBlocks = this.client.options.getClampedViewDistance() * 16;
-        float h = this.getFov(camera, f, true);
+        float h = this.getFov(this.camera, f, true);
         Matrix4f matrix4f = this.getBasicProjectionMatrix(h);
         MatrixStack matrixStack = new MatrixStack();
-        this.tiltViewWhenHurt(matrixStack, camera.getLastTickProgress());
+        this.tiltViewWhenHurt(matrixStack, this.camera.getLastTickProgress());
         if (this.client.options.getBobView().getValue()) {
-            this.bobView(matrixStack, camera.getLastTickProgress());
+            this.bobView(matrixStack, this.camera.getLastTickProgress());
         }
 
         matrix4f.mul(matrixStack.peek().getPositionMatrix());
@@ -736,21 +741,23 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         }
 
         RenderSystem.setProjectionMatrix(this.worldProjectionMatrix.set(matrix4f), ProjectionType.PERSPECTIVE);
-        Quaternionf quaternionf = camera.getRotation().conjugate(new Quaternionf());
+        Quaternionf quaternionf = this.camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         profiler.swap("fog");
-        boolean bl2 = this.client.world.getDimensionEffects().useThickFog(camera.getBlockPos().getX(), camera.getBlockPos().getZ())
+        boolean bl2 = this.client.world.getDimensionEffects().useThickFog(this.camera.getBlockPos().getX(), this.camera.getBlockPos().getZ())
             || this.client.inGameHud.getBossBarHud().shouldThickenFog();
         Vector4f vector4f = this.fogRenderer
-            .applyFog(camera, this.client.options.getClampedViewDistance(), bl2, renderTickCounter, this.getSkyDarkness(f), this.client.world);
+            .applyFog(this.camera, this.client.options.getClampedViewDistance(), bl2, renderTickCounter, this.getSkyDarkness(f), this.client.world);
         GpuBufferSlice gpuBufferSlice = this.fogRenderer.getFogBuffer(FogRenderer.FogType.WORLD);
         profiler.swap("level");
-        this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, matrix4f2, matrix4f, this.method_74751(h), gpuBufferSlice, vector4f, !bl2);
+        this.client
+            .worldRenderer
+            .render(this.pool, renderTickCounter, bl, this.camera, matrix4f2, matrix4f, this.getProjectionMatrix(h), gpuBufferSlice, vector4f, !bl2);
         profiler.swap("hand");
         boolean bl3 = this.client.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.client.getCameraEntity()).isSleeping();
         RenderSystem.setProjectionMatrix(
             this.hudProjectionMatrix
-                .set(this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight(), this.getFov(camera, f, false)),
+                .set(this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight(), this.getFov(this.camera, f, false)),
             ProjectionType.PERSPECTIVE
         );
         RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.client.getFramebuffer().getDepthAttachment(), 1.0);
@@ -765,11 +772,20 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         if (this.client.debugHudEntryList.isEntryVisible(DebugHudEntries.THREE_DIMENSIONAL_CROSSHAIR)
             && this.client.options.getPerspective().isFirstPerson()
             && !this.client.options.hudHidden) {
-            this.client.getDebugHud().renderDebugCrosshair(camera);
+            this.client.getDebugHud().renderDebugCrosshair(this.camera);
         }
     }
 
-    private Matrix4f method_74751(float f) {
+    private void updateCameraState(float f) {
+        CameraRenderState cameraRenderState = this.entityRenderStates.cameraRenderState;
+        cameraRenderState.initialized = this.camera.isReady();
+        cameraRenderState.pos = this.camera.getPos();
+        cameraRenderState.blockPos = this.camera.getBlockPos();
+        cameraRenderState.entityPos = this.camera.getFocusedEntity().getLerpedPos(f);
+        cameraRenderState.orientation = new Quaternionf(this.camera.getRotation());
+    }
+
+    private Matrix4f getProjectionMatrix(float f) {
         float g = Math.max(f, this.client.options.getFov().getValue().intValue());
         return this.getBasicProjectionMatrix(g);
     }

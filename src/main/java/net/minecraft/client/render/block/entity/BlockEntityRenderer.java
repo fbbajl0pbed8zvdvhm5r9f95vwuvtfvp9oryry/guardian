@@ -7,6 +7,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Vec3d;
 
@@ -20,7 +21,7 @@ public interface BlockEntityRenderer<T extends BlockEntity, S extends BlockEntit
         BlockEntityRenderState.updateBlockEntityRenderState(blockEntity, state, crumblingOverlay);
     }
 
-    void render(S state, MatrixStack matrices, OrderedRenderCommandQueue queue);
+    void render(S state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState);
 
     default boolean rendersOutsideBoundingBox() {
         return false;

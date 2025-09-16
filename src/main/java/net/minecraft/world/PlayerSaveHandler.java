@@ -48,7 +48,7 @@ public class PlayerSaveHandler {
             Path path4 = path.resolve(player.getUuidAsString() + ".dat_old");
             Util.backupAndReplace(path3, path2, path4);
         } catch (Exception exception) {
-            LOGGER.warn("Failed to save player data for {}", player.getName().getString());
+            LOGGER.warn("Failed to save player data for {}", player.getStringifiedName());
         }
     }
 

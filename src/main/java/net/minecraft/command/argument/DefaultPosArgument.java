@@ -6,16 +6,8 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
-public class DefaultPosArgument implements PosArgument {
-    private final CoordinateArgument x;
-    private final CoordinateArgument y;
-    private final CoordinateArgument z;
-
-    public DefaultPosArgument(CoordinateArgument x, CoordinateArgument y, CoordinateArgument z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-    }
+public record DefaultPosArgument(CoordinateArgument x, CoordinateArgument y, CoordinateArgument z) implements PosArgument {
+    public static final DefaultPosArgument DEFAULT_ROTATION = absolute(new Vec2f(0.0F, 0.0F));
 
     @Override
     public Vec3d getPos(ServerCommandSource source) {
@@ -42,19 +34,6 @@ public class DefaultPosArgument implements PosArgument {
     @Override
     public boolean isZRelative() {
         return this.z.isRelative();
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        } else if (!(o instanceof DefaultPosArgument defaultPosArgument)) {
-            return false;
-        } else if (!this.x.equals(defaultPosArgument.x)) {
-            return false;
-        } else {
-            return !this.y.equals(defaultPosArgument.y) ? false : this.z.equals(defaultPosArgument.z);
-        }
     }
 
     public static DefaultPosArgument parse(StringReader reader) throws CommandSyntaxException {
@@ -103,13 +82,6 @@ public class DefaultPosArgument implements PosArgument {
 
     public static DefaultPosArgument absolute(Vec2f vec) {
         return new DefaultPosArgument(new CoordinateArgument(false, vec.x), new CoordinateArgument(false, vec.y), new CoordinateArgument(true, 0.0));
-    }
-
-    @Override
-    public int hashCode() {
-        int i = this.x.hashCode();
-        i = 31 * i + this.y.hashCode();
-        return 31 * i + this.z.hashCode();
     }
 }
 

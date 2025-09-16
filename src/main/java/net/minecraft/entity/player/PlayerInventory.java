@@ -79,6 +79,7 @@ public class PlayerInventory implements Inventory, Nameable {
             EquipmentSlot.SADDLE
         )
     );
+    private static final Text NAME = Text.translatable("container.inventory");
     private final DefaultedList<ItemStack> main = DefaultedList.ofSize(36, ItemStack.EMPTY);
     private int selectedSlot;
     public final PlayerEntity player;
@@ -465,7 +466,7 @@ public class PlayerInventory implements Inventory, Nameable {
 
     @Override
     public Text getName() {
-        return Text.translatable("container.inventory");
+        return NAME;
     }
 
     public void dropAll() {

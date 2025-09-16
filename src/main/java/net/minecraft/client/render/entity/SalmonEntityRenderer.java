@@ -6,6 +6,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SalmonEntityModel;
 import net.minecraft.client.render.entity.state.SalmonEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.SalmonEntity;
 import net.minecraft.util.Identifier;
@@ -56,13 +57,18 @@ public class SalmonEntityRenderer extends MobEntityRenderer<SalmonEntity, Salmon
         }
     }
 
-    public void render(SalmonEntityRenderState salmonEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        SalmonEntityRenderState salmonEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         this.model = switch (salmonEntityRenderState.variant) {
             case SMALL -> this.smallModel;
             case MEDIUM -> this.mediumModel;
             case LARGE -> this.largeModel;
         };
-        super.render(salmonEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(salmonEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 }
 

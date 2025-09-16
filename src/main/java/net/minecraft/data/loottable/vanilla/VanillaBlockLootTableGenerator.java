@@ -40,6 +40,7 @@ import net.minecraft.loot.condition.MatchToolLootCondition;
 import net.minecraft.loot.condition.RandomChanceLootCondition;
 import net.minecraft.loot.condition.TableBonusLootCondition;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.entry.AlternativeEntry;
 import net.minecraft.loot.entry.DynamicEntry;
 import net.minecraft.loot.entry.ItemEntry;
@@ -1057,7 +1058,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                             .with(
                                 ItemEntry.builder(block)
                                     .apply(
-                                        CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY)
+                                        CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY)
                                             .include(DataComponentTypes.PROFILE)
                                             .include(DataComponentTypes.NOTE_BLOCK_SOUND)
                                             .include(DataComponentTypes.CUSTOM_NAME)
@@ -1262,7 +1263,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                         .rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(
                             ((LeafEntry.Builder)this.addSurvivesExplosionCondition(block, ItemEntry.builder(block)))
-                                .conditionally(EntityPropertiesLootCondition.create(LootContext.EntityTarget.THIS))
+                                .conditionally(EntityPropertiesLootCondition.create(LootContext.EntityReference.THIS))
                         )
                 )
         );
@@ -1355,7 +1356,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
             block -> LootTable.builder()
                 .pool(
                     LootPool.builder()
-                        .conditionally(EntityPropertiesLootCondition.create(LootContext.EntityTarget.THIS))
+                        .conditionally(EntityPropertiesLootCondition.create(LootContext.EntityReference.THIS))
                         .with(
                             AlternativeEntry.builder(
                                 AlternativeEntry.builder(
@@ -1559,8 +1560,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                             .alternatively(
                                 ItemEntry.builder(block)
                                     .apply(
-                                        CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY)
-                                            .include(DataComponentTypes.POT_DECORATIONS)
+                                        CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY).include(DataComponentTypes.POT_DECORATIONS)
                                     )
                             )
                     )
@@ -1606,9 +1606,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                         .rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(
                             ItemEntry.builder(block)
-                                .apply(
-                                    CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME)
-                                )
+                                .apply(CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME))
                         )
                 )
             );

@@ -7,6 +7,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EvokerFangsEntityModel;
 import net.minecraft.client.render.entity.state.EvokerFangsEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.mob.EvokerFangsEntity;
 import net.minecraft.util.Identifier;
@@ -22,7 +23,12 @@ public class EvokerFangsEntityRenderer extends EntityRenderer<EvokerFangsEntity,
         this.model = new EvokerFangsEntityModel(context.getPart(EntityModelLayers.EVOKER_FANGS));
     }
 
-    public void render(EvokerFangsEntityRenderState evokerFangsEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        EvokerFangsEntityRenderState evokerFangsEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         float f = evokerFangsEntityRenderState.animationProgress;
         if (f != 0.0F) {
             matrixStack.push();
@@ -40,7 +46,7 @@ public class EvokerFangsEntityRenderer extends EntityRenderer<EvokerFangsEntity,
                 null
             );
             matrixStack.pop();
-            super.render(evokerFangsEntityRenderState, matrixStack, orderedRenderCommandQueue);
+            super.render(evokerFangsEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         }
     }
 

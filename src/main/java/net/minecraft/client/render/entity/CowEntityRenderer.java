@@ -9,6 +9,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.CowEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.CowEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.CowEntity;
@@ -54,10 +55,15 @@ public class CowEntityRenderer extends MobEntityRenderer<CowEntity, CowEntityRen
         cowEntityRenderState.variant = cowEntity.getVariant().value();
     }
 
-    public void render(CowEntityRenderState cowEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        CowEntityRenderState cowEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         if (cowEntityRenderState.variant != null) {
             this.model = this.babyModelPairMap.get(cowEntityRenderState.variant.modelAndTexture().model()).get(cowEntityRenderState.baby);
-            super.render(cowEntityRenderState, matrixStack, orderedRenderCommandQueue);
+            super.render(cowEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         }
     }
 }

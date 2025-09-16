@@ -15,6 +15,7 @@ import net.minecraft.client.render.VertexRendering;
 import net.minecraft.client.render.block.entity.state.StructureBlockBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -81,7 +82,10 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
     }
 
     public void render(
-        StructureBlockBlockEntityRenderState structureBlockBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        StructureBlockBlockEntityRenderState structureBlockBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         if (structureBlockBlockEntityRenderState.visible) {
             StructureBoxRendering.RenderMode renderMode = structureBlockBlockEntityRenderState.renderMode;

@@ -8,6 +8,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.state.EndGatewayBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
@@ -51,7 +52,10 @@ public class EndGatewayBlockEntityRenderer extends AbstractEndPortalBlockEntityR
     }
 
     public void render(
-        EndGatewayBlockEntityRenderState endGatewayBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        EndGatewayBlockEntityRenderState endGatewayBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         if (endGatewayBlockEntityRenderState.beamSpan > 0) {
             BeaconBlockEntityRenderer.renderBeam(
@@ -68,7 +72,7 @@ public class EndGatewayBlockEntityRenderer extends AbstractEndPortalBlockEntityR
             );
         }
 
-        super.render(endGatewayBlockEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(endGatewayBlockEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     @Override

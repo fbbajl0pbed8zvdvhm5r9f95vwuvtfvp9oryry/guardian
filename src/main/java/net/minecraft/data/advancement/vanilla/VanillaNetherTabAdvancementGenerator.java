@@ -502,7 +502,7 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
             .build(exporter, "nether/loot_bastion");
         LootContextPredicate lootContextPredicate = LootContextPredicate.create(
             EntityPropertiesLootCondition.builder(
-                    LootContext.EntityTarget.THIS,
+                    LootContext.EntityReference.THIS,
                     EntityPredicate.Builder.create()
                         .equipment(
                             EntityEquipmentPredicate.Builder.create()
@@ -512,7 +512,7 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
                 .invert()
                 .build(),
             EntityPropertiesLootCondition.builder(
-                    LootContext.EntityTarget.THIS,
+                    LootContext.EntityReference.THIS,
                     EntityPredicate.Builder.create()
                         .equipment(
                             EntityEquipmentPredicate.Builder.create()
@@ -522,7 +522,7 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
                 .invert()
                 .build(),
             EntityPropertiesLootCondition.builder(
-                    LootContext.EntityTarget.THIS,
+                    LootContext.EntityReference.THIS,
                     EntityPredicate.Builder.create()
                         .equipment(
                             EntityEquipmentPredicate.Builder.create()
@@ -532,7 +532,7 @@ public class VanillaNetherTabAdvancementGenerator implements AdvancementTabGener
                 .invert()
                 .build(),
             EntityPropertiesLootCondition.builder(
-                    LootContext.EntityTarget.THIS,
+                    LootContext.EntityReference.THIS,
                     EntityPredicate.Builder.create()
                         .equipment(
                             EntityEquipmentPredicate.Builder.create()

@@ -9,6 +9,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.FishingBobberEntityState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
@@ -33,11 +34,16 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
         return super.shouldRender(fishingBobberEntity, frustum, d, e, f) && fishingBobberEntity.getPlayerOwner() != null;
     }
 
-    public void render(FishingBobberEntityState fishingBobberEntityState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        FishingBobberEntityState fishingBobberEntityState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         matrixStack.push();
         matrixStack.scale(0.5F, 0.5F, 0.5F);
-        matrixStack.multiply(this.dispatcher.getRotation());
+        matrixStack.multiply(cameraRenderState.orientation);
         orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
             vertex(vertexConsumer, entry, fishingBobberEntityState.light, 0.0F, 0, 0, 1);
             vertex(vertexConsumer, entry, fishingBobberEntityState.light, 1.0F, 0, 1, 1);
@@ -59,7 +65,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
             }
         });
         matrixStack.pop();
-        super.render(fishingBobberEntityState, matrixStack, orderedRenderCommandQueue);
+        super.render(fishingBobberEntityState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     public static Arm getArmHoldingRod(PlayerEntity player) {

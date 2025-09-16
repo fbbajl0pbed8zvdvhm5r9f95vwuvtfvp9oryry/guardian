@@ -93,7 +93,7 @@ public class AdvancementTab {
         context.enableScissor(x, y, x + 234, y + 113);
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(x, y);
-        Identifier identifier = this.display.getBackground().map(AssetInfo::texturePath).orElse(TextureManager.MISSING_IDENTIFIER);
+        Identifier identifier = this.display.getBackground().map(AssetInfo.TextureAssetInfo::texturePath).orElse(TextureManager.MISSING_IDENTIFIER);
         int i = MathHelper.floor(this.originX);
         int j = MathHelper.floor(this.originY);
         int k = i % 16;

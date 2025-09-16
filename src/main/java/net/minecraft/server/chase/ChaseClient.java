@@ -154,7 +154,7 @@ public class ChaseClient {
                         ServerWorld serverWorld = this.minecraftServer.getOverworld();
                         ServerCommandSource serverCommandSource = new ServerCommandSource(
                             serverPlayerEntity.getCommandOutput(),
-                            Vec3d.of(serverWorld.getSpawnPos()),
+                            Vec3d.of(serverWorld.getSpawnPoint().getPos()),
                             Vec2f.ZERO,
                             serverWorld,
                             4,

@@ -33,6 +33,7 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
     public static final int INVENTORY_SIZE = 5;
     private static final int[][] AVAILABLE_SLOTS_CACHE = new int[54][];
     private static final int DEFAULT_TRANSFER_COOLDOWN = -1;
+    private static final Text CONTAINER_NAME_TEXT = Text.translatable("container.hopper");
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(5, ItemStack.EMPTY);
     private int transferCooldown = -1;
     private long lastTickTime;
@@ -90,7 +91,7 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
 
     @Override
     protected Text getContainerName() {
-        return Text.translatable("container.hopper");
+        return CONTAINER_NAME_TEXT;
     }
 
     public static void serverTick(World world, BlockPos pos, BlockState state, HopperBlockEntity blockEntity) {

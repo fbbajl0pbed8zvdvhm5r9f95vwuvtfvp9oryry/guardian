@@ -16,6 +16,7 @@ import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BlockStateModel;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -45,8 +46,16 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
     }
 
     @Override
-    public void submitLabel(MatrixStack matrices, @Nullable Vec3d nameLabelPos, Text label, boolean notSneaking, int light, double squaredDistanceToCamera) {
-        this.getBatchingQueue(0).submitLabel(matrices, nameLabelPos, label, notSneaking, light, squaredDistanceToCamera);
+    public void submitLabel(
+        MatrixStack matrices,
+        @Nullable Vec3d nameLabelPos,
+        Text label,
+        boolean notSneaking,
+        int light,
+        double squaredDistanceToCamera,
+        CameraRenderState cameraRenderState
+    ) {
+        this.getBatchingQueue(0).submitLabel(matrices, nameLabelPos, label, notSneaking, light, squaredDistanceToCamera, cameraRenderState);
     }
 
     @Override
@@ -102,9 +111,9 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
         boolean sheeted,
         boolean hasGlint,
         int tintedColor,
-        ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
-        this.getBatchingQueue(0).submitModelPart(part, matrices, renderLayer, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlayCommand);
+        this.getBatchingQueue(0).submitModelPart(part, matrices, renderLayer, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlay);
     }
 
     @Override

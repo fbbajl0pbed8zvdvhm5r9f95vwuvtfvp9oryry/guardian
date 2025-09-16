@@ -26,12 +26,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.SaveProperties;
+import net.minecraft.world.WorldProperties;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.level.storage.SaveVersionInfo;
@@ -48,8 +48,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
     private final GeneratorOptions generatorOptions;
     private final LevelProperties.SpecialProperty specialProperty;
     private final Lifecycle lifecycle;
-    private BlockPos spawnPos;
-    private float spawnAngle;
+    private WorldProperties.SpawnPoint spawnPoint;
     private long time;
     private long timeOfDay;
     @Nullable
@@ -79,8 +78,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
     private LevelProperties(
         @Nullable NbtCompound playerData,
         boolean modded,
-        BlockPos spawnPos,
-        float spawnAngle,
+        WorldProperties.SpawnPoint spawnPoint,
         long time,
         long timeOfDay,
         int version,
@@ -106,8 +104,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         Lifecycle lifecycle
     ) {
         this.modded = modded;
-        this.spawnPos = spawnPos;
-        this.spawnAngle = spawnAngle;
+        this.spawnPoint = spawnPoint;
         this.time = time;
         this.timeOfDay = timeOfDay;
         this.version = version;
@@ -138,8 +135,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         this(
             null,
             false,
-            BlockPos.ORIGIN,
-            0.0F,
+            WorldProperties.SpawnPoint.DEFAULT,
             0L,
             0L,
             19133,
@@ -173,8 +169,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         return new LevelProperties(
             dynamic.get("Player").flatMap(NbtCompound.CODEC::parse).result().orElse(null),
             dynamic.get("WasModded").asBoolean(false),
-            new BlockPos(dynamic.get("SpawnX").asInt(0), dynamic.get("SpawnY").asInt(0), dynamic.get("SpawnZ").asInt(0)),
-            dynamic.get("SpawnAngle").asFloat(0.0F),
+            dynamic.get("spawn").read(WorldProperties.SpawnPoint.CODEC).result().orElse(WorldProperties.SpawnPoint.DEFAULT),
             l,
             dynamic.get("DayTime").asLong(l),
             SaveVersionInfo.fromDynamic(dynamic).getLevelFormatVersion(),
@@ -191,9 +186,9 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
             dynamic.get("WanderingTraderId").read(Uuids.INT_STREAM_CODEC).result().orElse(null),
             dynamic.get("ServerBrands")
                 .asStream()
-                .flatMap(dynamicx -> dynamicx.asString().result().stream())
+                .flatMap(serverBrands -> serverBrands.asString().result().stream())
                 .collect(Collectors.toCollection(Sets::newLinkedHashSet)),
-            dynamic.get("removed_features").asStream().flatMap(dynamicx -> dynamicx.asString().result().stream()).collect(Collectors.toSet()),
+            dynamic.get("removed_features").asStream().flatMap(removedFeatures -> removedFeatures.asString().result().stream()).collect(Collectors.toSet()),
             new Timer<>(TimerCallbackSerializer.INSTANCE, dynamic.get("ScheduledEvents").asStream()),
             (NbtCompound)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(),
             dynamic.get("DragonFight").read(EnderDragonFight.Data.CODEC).resultOrPartial(LOGGER::error).orElse(EnderDragonFight.Data.DEFAULT),
@@ -234,10 +229,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
             .resultOrPartial(Util.addPrefix("WorldGenSettings: ", LOGGER::error))
             .ifPresent(worldGenSettings -> levelNbt.put("WorldGenSettings", worldGenSettings));
         levelNbt.putInt("GameType", this.levelInfo.getGameMode().getIndex());
-        levelNbt.putInt("SpawnX", this.spawnPos.getX());
-        levelNbt.putInt("SpawnY", this.spawnPos.getY());
-        levelNbt.putInt("SpawnZ", this.spawnPos.getZ());
-        levelNbt.putFloat("SpawnAngle", this.spawnAngle);
+        levelNbt.put("spawn", WorldProperties.SpawnPoint.CODEC, this.spawnPoint);
         levelNbt.putLong("Time", this.time);
         levelNbt.putLong("DayTime", this.timeOfDay);
         levelNbt.putLong("LastPlayed", Util.getEpochTimeMs());
@@ -278,13 +270,8 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
     }
 
     @Override
-    public BlockPos getSpawnPos() {
-        return this.spawnPos;
-    }
-
-    @Override
-    public float getSpawnAngle() {
-        return this.spawnAngle;
+    public WorldProperties.SpawnPoint getSpawnPoint() {
+        return this.spawnPoint;
     }
 
     @Override
@@ -314,9 +301,8 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
     }
 
     @Override
-    public void setSpawnPos(BlockPos pos, float angle) {
-        this.spawnPos = pos.toImmutable();
-        this.spawnAngle = angle;
+    public void setSpawnPoint(WorldProperties.SpawnPoint spawnPoint) {
+        this.spawnPoint = spawnPoint;
     }
 
     @Override

@@ -22,6 +22,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProperties;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.feature.EndPlatformFeature;
 
@@ -70,26 +71,31 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
     @Nullable
     @Override
     public TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
-        RegistryKey<World> registryKey = world.getRegistryKey() == World.END ? World.OVERWORLD : World.END;
-        ServerWorld serverWorld = world.getServer().getWorld(registryKey);
+        WorldProperties.SpawnPoint spawnPoint = world.getSpawnPoint();
+        RegistryKey<World> registryKey = world.getRegistryKey();
+        boolean bl = registryKey == World.END;
+        RegistryKey<World> registryKey2 = bl ? spawnPoint.getDimension() : World.END;
+        BlockPos blockPos = bl ? spawnPoint.getPos() : ServerWorld.END_SPAWN_POS;
+        ServerWorld serverWorld = world.getServer().getWorld(registryKey2);
         if (serverWorld == null) {
             return null;
         }
 
-        boolean bl = registryKey == World.END;
-        BlockPos blockPos = bl ? ServerWorld.END_SPAWN_POS : serverWorld.getSpawnPos();
         Vec3d vec3d = blockPos.toBottomCenterPos();
         float f;
+        float g;
         Set<PositionFlag> set;
-        if (bl) {
+        if (!bl) {
             EndPlatformFeature.generate(serverWorld, BlockPos.ofFloored(vec3d).down(), true);
             f = Direction.WEST.getPositiveHorizontalDegrees();
+            g = 0.0F;
             set = PositionFlag.combine(PositionFlag.DELTA, Set.of(PositionFlag.X_ROT));
             if (entity instanceof ServerPlayerEntity) {
                 vec3d = vec3d.subtract(0.0, 1.0, 0.0);
             }
         } else {
-            f = serverWorld.getSpawnAngle();
+            f = spawnPoint.yaw();
+            g = spawnPoint.pitch();
             set = PositionFlag.combine(PositionFlag.DELTA, PositionFlag.ROT);
             if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
                 return serverPlayerEntity.getRespawnTarget(false, TeleportTarget.NO_OP);
@@ -99,7 +105,7 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
         }
 
         return new TeleportTarget(
-            serverWorld, vec3d, Vec3d.ZERO, f, 0.0F, set, TeleportTarget.SEND_TRAVEL_THROUGH_PORTAL_PACKET.then(TeleportTarget.ADD_PORTAL_CHUNK_TICKET)
+            serverWorld, vec3d, Vec3d.ZERO, f, g, set, TeleportTarget.SEND_TRAVEL_THROUGH_PORTAL_PACKET.then(TeleportTarget.ADD_PORTAL_CHUNK_TICKET)
         );
     }
 

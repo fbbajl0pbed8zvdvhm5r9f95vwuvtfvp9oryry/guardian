@@ -17,7 +17,7 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.scoreboard.ReadableScoreboardScore;
 import net.minecraft.scoreboard.ScoreHolder;
@@ -219,8 +219,10 @@ public class PlayerListHud {
                 GameProfile gameProfile = playerListEntry2.getProfile();
                 if (bl) {
                     PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.id());
-                    boolean bl2 = playerEntity != null && LivingEntityRenderer.shouldFlipUpsideDown(playerEntity);
-                    PlayerSkinDrawer.draw(context, playerListEntry2.getSkinTextures().texture(), cb, db, 8, playerListEntry2.shouldShowHat(), bl2, -1);
+                    boolean bl2 = playerEntity != null && PlayerEntityRenderer.method_74936(playerEntity);
+                    PlayerSkinDrawer.draw(
+                        context, playerListEntry2.getSkinTextures().body().texturePath(), cb, db, 8, playerListEntry2.shouldShowHat(), bl2, -1
+                    );
                     cb += 9;
                 }
 

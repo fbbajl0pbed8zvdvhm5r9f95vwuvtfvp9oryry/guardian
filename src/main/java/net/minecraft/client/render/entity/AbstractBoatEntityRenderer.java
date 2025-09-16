@@ -7,6 +7,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.state.BoatEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.util.math.MathHelper;
@@ -20,7 +21,12 @@ public abstract class AbstractBoatEntityRenderer extends EntityRenderer<Abstract
         this.shadowRadius = 0.8F;
     }
 
-    public void render(BoatEntityRenderState boatEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        BoatEntityRenderState boatEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         matrixStack.translate(0.0F, 0.375F, 0.0F);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - boatEntityRenderState.yaw));
@@ -50,7 +56,7 @@ public abstract class AbstractBoatEntityRenderer extends EntityRenderer<Abstract
         );
         this.renderWaterMask(boatEntityRenderState, matrixStack, orderedRenderCommandQueue, boatEntityRenderState.light);
         matrixStack.pop();
-        super.render(boatEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(boatEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light) {

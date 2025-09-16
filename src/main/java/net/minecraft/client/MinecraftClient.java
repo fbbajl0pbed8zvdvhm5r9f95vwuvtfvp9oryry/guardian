@@ -117,7 +117,6 @@ import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockModels;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderManager;
-import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.EntityRendererFactories;
 import net.minecraft.client.render.entity.equipment.EquipmentModelLoader;
@@ -343,7 +342,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     public final TextRenderer textRenderer;
     public final TextRenderer advanceValidatingTextRenderer;
     public final GameRenderer gameRenderer;
-    public final DebugRenderer debugRenderer;
     public final InGameHud inGameHud;
     public final GameOptions options;
     public final DebugHudProfile debugHudEntryList;
@@ -618,7 +616,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.atlasManager);
         GameProfileResolver gameProfileResolver = new ClientPlayerProfileResolver(this, this.apiServices.profileResolver());
         this.playerSkinCache = new PlayerSkinCache(this.textureManager, this.skinProvider, gameProfileResolver);
-        ClientMannequinEntity.method_74702(this.playerSkinCache);
+        ClientMannequinEntity.setFactory(this.playerSkinCache);
         this.fontManager = new FontManager(this.textureManager, this.atlasManager, this.playerSkinCache);
         this.textRenderer = this.fontManager.createTextRenderer();
         this.advanceValidatingTextRenderer = this.fontManager.createAdvanceValidatingTextRenderer();
@@ -708,7 +706,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.videoWarningManager);
         this.resourceManager.registerReloader(this.regionalComplianciesManager);
         this.inGameHud = new InGameHud(this);
-        this.debugRenderer = new DebugRenderer(this);
         RealmsClient realmsClient = RealmsClient.createRealmsClient(this);
         this.realmsPeriodicCheckers = new RealmsPeriodicCheckers(realmsClient);
         RenderSystem.setErrorCallback(this::handleGlErrorByDisableVsync);
@@ -1376,6 +1373,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.soundManager.updateListenerPosition(this.gameRenderer.getCamera());
         profiler.swap("toasts");
         this.toastManager.update();
+        profiler.swap("mouse");
+        this.mouse.tick();
         profiler.swap("render");
         long l = Util.getMeasuringTimeNano();
         boolean bl2;
@@ -1391,10 +1390,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         Framebuffer framebuffer = this.getFramebuffer();
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
-        profiler.swap("mouse");
-        this.mouse.tick();
+        profiler.push("gameRenderer");
         if (!this.skipGameRender) {
-            profiler.swap("gameRenderer");
             this.gameRenderer.render(this.renderTickCounter, tick);
         }
 
@@ -1420,6 +1417,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             RenderSystem.limitDisplayFPS(k);
         }
 
+        profiler.pop();
         profiler.swap("yield");
         Thread.yield();
         profiler.pop();
@@ -1888,19 +1886,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         if (this.world != null) {
-            profiler.swap("gameRenderer");
             if (!this.paused) {
+                profiler.swap("gameRenderer");
                 this.gameRenderer.tick();
-            }
-
-            profiler.swap("levelRenderer");
-            if (!this.paused) {
-                this.worldRenderer.tick();
-            }
-
-            profiler.swap("level");
-            if (!this.paused) {
+                profiler.swap("entities");
                 this.world.tickEntities();
+                profiler.swap("blockEntities");
+                this.world.tickBlockEntities();
             }
         } else if (this.gameRenderer.getPostProcessorId() != null) {
             this.gameRenderer.clearPostProcessor();
@@ -1910,6 +1902,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.soundManager.tick(this.paused);
         if (this.world != null) {
             if (!this.paused) {
+                profiler.swap("level");
                 if (!this.options.joinedFirstServer && this.isConnectedToServer()) {
                     Text text = Text.translatable("tutorial.socialInteractions.title");
                     Text text2 = Text.translatable("tutorial.socialInteractions.description", TutorialManager.keyToText("socialInteractions"));
@@ -2232,23 +2225,24 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.disconnecting = true;
 
         try {
-            this.setScreenAndRender(disconnectionScreen);
             if (this.world != null) {
-                if (integratedServer != null) {
-                    Profiler profiler = Profilers.get();
-                    profiler.push("waitForServer");
-
-                    while (!integratedServer.isStopping()) {
-                        this.render(false);
-                    }
-
-                    profiler.pop();
-                }
-
                 this.inGameHud.clear();
-                this.integratedServerRunning = false;
             }
 
+            if (integratedServer != null) {
+                this.setScreen(new MessageScreen(SAVING_LEVEL_TEXT));
+                Profiler profiler = Profilers.get();
+                profiler.push("waitForServer");
+
+                while (!integratedServer.isStopping()) {
+                    this.render(false);
+                }
+
+                profiler.pop();
+            }
+
+            this.setScreenAndRender(disconnectionScreen);
+            this.integratedServerRunning = false;
             this.world = null;
             this.setWorld(null);
             this.player = null;
@@ -2301,7 +2295,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.integratedServerConnection = null;
         this.worldRenderer.setWorld(world);
         this.particleManager.setWorld(world);
-        this.blockEntityRenderManager.setWorld(world);
         this.gameRenderer.setWorld(world);
         this.updateWindowTitle();
     }

@@ -122,10 +122,9 @@ public class CompassState extends NeedleAngleState {
             }
         },
         SPAWN("spawn") {
-            @Nullable
             @Override
             public GlobalPos getPosition(ClientWorld world, ItemStack stack, @Nullable HeldItemContext context) {
-                return GlobalPos.create(world.getRegistryKey(), world.getSpawnPos());
+                return world.getSpawnPoint().globalPos();
             }
         },
         RECOVERY("recovery") {

@@ -157,7 +157,7 @@ public class HeldItemRenderer {
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(45.0F));
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f * -41.0F));
         matrices.translate(f * 0.3F, -1.1F, 0.45F);
-        Identifier identifier = this.client.player.getSkinTextures().texture();
+        Identifier identifier = this.client.player.getSkin().body().texturePath();
         if (arm == Arm.RIGHT) {
             playerEntityRenderer.renderRightArm(
                 matrices, orderedRenderCommandQueue, light, identifier, this.client.player.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE)
@@ -269,7 +269,7 @@ public class HeldItemRenderer {
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f * -135.0F));
         matrices.translate(f * 5.6F, 0.0F, 0.0F);
         PlayerEntityRenderer<AbstractClientPlayerEntity> playerEntityRenderer = this.entityRenderDispatcher.getPlayerRenderer(abstractClientPlayerEntity);
-        Identifier identifier = abstractClientPlayerEntity.getSkinTextures().texture();
+        Identifier identifier = abstractClientPlayerEntity.getSkin().body().texturePath();
         if (bl) {
             playerEntityRenderer.renderRightArm(matrices, queue, light, identifier, abstractClientPlayerEntity.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE));
         } else {

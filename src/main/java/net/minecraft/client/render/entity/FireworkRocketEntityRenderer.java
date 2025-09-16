@@ -6,6 +6,7 @@ import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.FireworkRocketEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.FireworkRocketEntity;
 import net.minecraft.item.ItemDisplayContext;
@@ -21,10 +22,13 @@ public class FireworkRocketEntityRenderer extends EntityRenderer<FireworkRocketE
     }
 
     public void render(
-        FireworkRocketEntityRenderState fireworkRocketEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        FireworkRocketEntityRenderState fireworkRocketEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         matrixStack.push();
-        matrixStack.multiply(this.dispatcher.getRotation());
+        matrixStack.multiply(cameraRenderState.orientation);
         if (fireworkRocketEntityRenderState.shotAtAngle) {
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
@@ -40,7 +44,7 @@ public class FireworkRocketEntityRenderer extends EntityRenderer<FireworkRocketE
                 fireworkRocketEntityRenderState.outlineColor
             );
         matrixStack.pop();
-        super.render(fireworkRocketEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(fireworkRocketEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     public FireworkRocketEntityRenderState createRenderState() {

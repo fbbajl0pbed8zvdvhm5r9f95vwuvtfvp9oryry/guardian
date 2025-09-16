@@ -8,6 +8,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.ArrowEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.ProjectileEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.util.Identifier;
@@ -22,7 +23,9 @@ public abstract class ProjectileEntityRenderer<T extends PersistentProjectileEnt
         this.model = new ArrowEntityModel(context.getPart(EntityModelLayers.ARROW));
     }
 
-    public void render(S projectileEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        S projectileEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(projectileEntityRenderState.yaw - 90.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(projectileEntityRenderState.pitch));
@@ -37,7 +40,7 @@ public abstract class ProjectileEntityRenderer<T extends PersistentProjectileEnt
             null
         );
         matrixStack.pop();
-        super.render(projectileEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(projectileEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     protected abstract Identifier getTexture(S state);

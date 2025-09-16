@@ -14,6 +14,7 @@ import net.minecraft.client.render.entity.model.ArmorStandEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.state.ArmorStandEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.util.Identifier;
@@ -67,9 +68,14 @@ public class ArmorStandEntityRenderer extends LivingEntityRenderer<ArmorStandEnt
         armorStandEntityRenderState.timeSinceLastHit = (float)(armorStandEntity.getEntityWorld().getTime() - armorStandEntity.lastHitTime) + f;
     }
 
-    public void render(ArmorStandEntityRenderState armorStandEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        ArmorStandEntityRenderState armorStandEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         this.model = armorStandEntityRenderState.small ? this.smallModel : this.mainModel;
-        super.render(armorStandEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(armorStandEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     protected void setupTransforms(ArmorStandEntityRenderState armorStandEntityRenderState, MatrixStack matrixStack, float f, float g) {

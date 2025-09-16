@@ -15,6 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -56,57 +57,54 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void clear() {
-        this.targetedEntity = null;
-    }
-
-    @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
+    public void render(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
+    ) {
         this.render(matrices, vertexConsumers, store);
         if (!this.client.player.isSpectator()) {
             this.updateTargetedEntity();
         }
     }
 
-    private void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, DebugDataStore debugDataStore) {
+    private void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, DebugDataStore dataStore) {
         BlockPos blockPos = this.getCameraPos().getBlockPos();
-        debugDataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, beeDebugData) -> {
+        dataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, data) -> {
             if (this.client.player.isInRange(entity, 30.0)) {
-                GoalSelectorDebugData goalSelectorDebugData = debugDataStore.getEntityData(DebugSubscriptionTypes.GOAL_SELECTORS, entity);
-                this.drawBee(matrices, vertexConsumers, entity, beeDebugData, goalSelectorDebugData);
+                GoalSelectorDebugData goalSelectorDebugData = dataStore.getEntityData(DebugSubscriptionTypes.GOAL_SELECTORS, entity);
+                this.drawBee(matrices, vertexConsumers, entity, data, goalSelectorDebugData);
             }
         });
-        this.drawFlowers(matrices, vertexConsumers, debugDataStore);
-        Map<BlockPos, Set<UUID>> map = this.getBlacklistingBees(debugDataStore);
-        debugDataStore.forEachBlockData(DebugSubscriptionTypes.BEE_HIVES, (blockPos2, beeHiveDebugData) -> {
-            if (blockPos.isWithinDistance(blockPos2, 30.0)) {
-                drawHive(matrices, vertexConsumers, blockPos2);
-                Set<UUID> set = map.getOrDefault(blockPos2, Set.of());
-                this.drawHiveInfo(matrices, vertexConsumers, blockPos2, beeHiveDebugData, set, debugDataStore);
+        this.drawFlowers(matrices, vertexConsumers, dataStore);
+        Map<BlockPos, Set<UUID>> map = this.getBlacklistingBees(dataStore);
+        dataStore.forEachBlockData(DebugSubscriptionTypes.BEE_HIVES, (pos, data) -> {
+            if (blockPos.isWithinDistance(pos, 30.0)) {
+                drawHive(matrices, vertexConsumers, pos);
+                Set<UUID> set = map.getOrDefault(pos, Set.of());
+                this.drawHiveInfo(matrices, vertexConsumers, pos, data, set, dataStore);
             }
         });
-        this.getBeesByHive(debugDataStore).forEach((hive, bees) -> {
+        this.getBeesByHive(dataStore).forEach((hive, bees) -> {
             if (blockPos.isWithinDistance(hive, 30.0)) {
                 this.drawHiveBees(matrices, vertexConsumers, hive, (List<String>)bees);
             }
         });
     }
 
-    private Map<BlockPos, Set<UUID>> getBlacklistingBees(DebugDataStore debugDataStore) {
+    private Map<BlockPos, Set<UUID>> getBlacklistingBees(DebugDataStore dataStore) {
         Map<BlockPos, Set<UUID>> map = new HashMap<>();
-        debugDataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, beeDebugData) -> {
-            for (BlockPos blockPos : beeDebugData.blacklistedHives()) {
-                map.computeIfAbsent(blockPos, blockPosx -> new HashSet<>()).add(entity.getUuid());
+        dataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, data) -> {
+            for (BlockPos blockPos : data.blacklistedHives()) {
+                map.computeIfAbsent(blockPos, pos -> new HashSet<>()).add(entity.getUuid());
             }
         });
         return map;
     }
 
-    private void drawFlowers(MatrixStack matrices, VertexConsumerProvider vertexConsumers, DebugDataStore debugDataStore) {
+    private void drawFlowers(MatrixStack matrices, VertexConsumerProvider vertexConsumers, DebugDataStore dataStore) {
         Map<BlockPos, Set<UUID>> map = new HashMap<>();
-        debugDataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, beeDebugData) -> {
-            if (beeDebugData.flowerPos().isPresent()) {
-                map.computeIfAbsent(beeDebugData.flowerPos().get(), flower -> new HashSet<>()).add(entity.getUuid());
+        dataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, data) -> {
+            if (data.flowerPos().isPresent()) {
+                map.computeIfAbsent(data.flowerPos().get(), flower -> new HashSet<>()).add(entity.getUuid());
             }
         });
         map.forEach((flowerPos, bees) -> {
@@ -142,112 +140,96 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
     private void drawHiveInfo(
         MatrixStack matrices,
         VertexConsumerProvider vertexConsumers,
-        BlockPos blockPos,
-        BeeHiveDebugData beeHiveDebugData,
-        Collection<UUID> collection,
-        DebugDataStore debugDataStore
+        BlockPos pos,
+        BeeHiveDebugData data,
+        Collection<UUID> blacklistingBees,
+        DebugDataStore dataStore
     ) {
         int i = 0;
-        if (!collection.isEmpty()) {
-            drawString(matrices, vertexConsumers, "Blacklisted by " + toString(collection), blockPos, beeHiveDebugData, i++, -65536);
+        if (!blacklistingBees.isEmpty()) {
+            drawString(matrices, vertexConsumers, "Blacklisted by " + toString(blacklistingBees), pos, data, i++, -65536);
         }
 
-        drawString(matrices, vertexConsumers, "Out: " + toString(this.getBeesForHive(blockPos, debugDataStore)), blockPos, beeHiveDebugData, i++, -3355444);
-        if (beeHiveDebugData.occupantCount() == 0) {
-            drawString(matrices, vertexConsumers, "In: -", blockPos, beeHiveDebugData, i++, -256);
-        } else if (beeHiveDebugData.occupantCount() == 1) {
-            drawString(matrices, vertexConsumers, "In: 1 bee", blockPos, beeHiveDebugData, i++, -256);
+        drawString(matrices, vertexConsumers, "Out: " + toString(this.getBeesForHive(pos, dataStore)), pos, data, i++, -3355444);
+        if (data.occupantCount() == 0) {
+            drawString(matrices, vertexConsumers, "In: -", pos, data, i++, -256);
+        } else if (data.occupantCount() == 1) {
+            drawString(matrices, vertexConsumers, "In: 1 bee", pos, data, i++, -256);
         } else {
-            drawString(matrices, vertexConsumers, "In: " + beeHiveDebugData.occupantCount() + " bees", blockPos, beeHiveDebugData, i++, -256);
+            drawString(matrices, vertexConsumers, "In: " + data.occupantCount() + " bees", pos, data, i++, -256);
         }
 
-        drawString(matrices, vertexConsumers, "Honey: " + beeHiveDebugData.honeyLevel(), blockPos, beeHiveDebugData, i++, -23296);
-        drawString(
-            matrices,
-            vertexConsumers,
-            beeHiveDebugData.type().getName().getString() + (beeHiveDebugData.sedated() ? " (sedated)" : ""),
-            blockPos,
-            beeHiveDebugData,
-            i++,
-            -1
-        );
+        drawString(matrices, vertexConsumers, "Honey: " + data.honeyLevel(), pos, data, i++, -23296);
+        drawString(matrices, vertexConsumers, data.type().getName().getString() + (data.sedated() ? " (sedated)" : ""), pos, data, i++, -1);
     }
 
-    private void drawBee(
-        MatrixStack matrices,
-        VertexConsumerProvider vertexConsumers,
-        Entity entity,
-        BeeDebugData beeDebugData,
-        @Nullable GoalSelectorDebugData goalSelectorDebugData
-    ) {
-        boolean bl = this.isTargeted(entity);
+    private void drawBee(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Entity bee, BeeDebugData data, @Nullable GoalSelectorDebugData goalData) {
+        boolean bl = this.isTargeted(bee);
         int i = 0;
-        DebugRenderer.method_74784(matrices, vertexConsumers, entity, i++, beeDebugData.toString(), -1, 0.03F);
-        if (beeDebugData.hivePos().isEmpty()) {
-            DebugRenderer.method_74784(matrices, vertexConsumers, entity, i++, "No hive", -98404, 0.02F);
+        DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, bee, i++, data.toString(), -1, 0.03F);
+        if (data.hivePos().isEmpty()) {
+            DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, bee, i++, "No hive", -98404, 0.02F);
         } else {
-            DebugRenderer.method_74784(
-                matrices, vertexConsumers, entity, i++, "Hive: " + this.getPositionString(entity, beeDebugData.hivePos().get()), -256, 0.02F
+            DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, bee, i++, "Hive: " + this.getPositionString(bee, data.hivePos().get()), -256, 0.02F);
+        }
+
+        if (data.flowerPos().isEmpty()) {
+            DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, bee, i++, "No flower", -98404, 0.02F);
+        } else {
+            DebugRenderer.drawLargeFloatingText(
+                matrices, vertexConsumers, bee, i++, "Flower: " + this.getPositionString(bee, data.flowerPos().get()), -256, 0.02F
             );
         }
 
-        if (beeDebugData.flowerPos().isEmpty()) {
-            DebugRenderer.method_74784(matrices, vertexConsumers, entity, i++, "No flower", -98404, 0.02F);
-        } else {
-            DebugRenderer.method_74784(
-                matrices, vertexConsumers, entity, i++, "Flower: " + this.getPositionString(entity, beeDebugData.flowerPos().get()), -256, 0.02F
-            );
-        }
-
-        if (goalSelectorDebugData != null) {
-            for (GoalSelectorDebugData.Goal goal : goalSelectorDebugData.goals()) {
+        if (goalData != null) {
+            for (GoalSelectorDebugData.Goal goal : goalData.goals()) {
                 if (goal.isRunning()) {
-                    DebugRenderer.method_74784(matrices, vertexConsumers, entity, i++, goal.name(), -16711936, 0.02F);
+                    DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, bee, i++, goal.name(), -16711936, 0.02F);
                 }
             }
         }
 
-        if (beeDebugData.travelTicks() > 0) {
-            int j = beeDebugData.travelTicks() < 2400 ? -3355444 : -23296;
-            DebugRenderer.method_74784(matrices, vertexConsumers, entity, i++, "Travelling: " + beeDebugData.travelTicks() + " ticks", j, 0.02F);
+        if (data.travelTicks() > 0) {
+            int j = data.travelTicks() < 2400 ? -3355444 : -23296;
+            DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, bee, i++, "Travelling: " + data.travelTicks() + " ticks", j, 0.02F);
         }
     }
 
     private static void drawString(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, String string, BlockPos blockPos, BeeHiveDebugData beeHiveDebugData, int color, int i
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, String string, BlockPos pos, BeeHiveDebugData beeHiveDebugData, int lineNumber, int color
     ) {
-        DebugRenderer.drawFloatingText(matrices, vertexConsumers, string, blockPos, color, i, 0.02F);
+        DebugRenderer.drawFloatingText(matrices, vertexConsumers, string, pos, lineNumber, color, 0.02F);
     }
 
     private Camera getCameraPos() {
         return this.client.gameRenderer.getCamera();
     }
 
-    private String getPositionString(Entity entity, BlockPos pos) {
-        double d = pos.getSquaredDistance(entity.getPos());
+    private String getPositionString(Entity bee, BlockPos pos) {
+        double d = pos.getSquaredDistance(bee.getPos());
         double e = Math.round(d * 10.0) / 10.0;
         return pos.toShortString() + " (dist " + e + ")";
     }
 
-    private boolean isTargeted(Entity entity) {
-        return Objects.equals(this.targetedEntity, entity.getUuid());
+    private boolean isTargeted(Entity bee) {
+        return Objects.equals(this.targetedEntity, bee.getUuid());
     }
 
-    private Collection<UUID> getBeesForHive(BlockPos blockPos, DebugDataStore debugDataStore) {
+    private Collection<UUID> getBeesForHive(BlockPos pos, DebugDataStore dataStore) {
         Set<UUID> set = new HashSet<>();
-        debugDataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, beeDebugData) -> {
-            if (beeDebugData.hivePosEquals(blockPos)) {
+        dataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, data) -> {
+            if (data.hivePosEquals(pos)) {
                 set.add(entity.getUuid());
             }
         });
         return set;
     }
 
-    private Map<BlockPos, List<String>> getBeesByHive(DebugDataStore debugDataStore) {
+    private Map<BlockPos, List<String>> getBeesByHive(DebugDataStore dataStore) {
         Map<BlockPos, List<String>> map = new HashMap<>();
-        debugDataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, beeDebugData) -> {
-            if (beeDebugData.hivePos().isPresent() && debugDataStore.getBlockData(DebugSubscriptionTypes.BEE_HIVES, beeDebugData.hivePos().get()) == null) {
-                map.computeIfAbsent(beeDebugData.hivePos().get(), hive -> Lists.newArrayList()).add(NameGenerator.name(entity));
+        dataStore.forEachEntityData(DebugSubscriptionTypes.BEES, (entity, data) -> {
+            if (data.hivePos().isPresent() && dataStore.getBlockData(DebugSubscriptionTypes.BEE_HIVES, data.hivePos().get()) == null) {
+                map.computeIfAbsent(data.hivePos().get(), hive -> Lists.newArrayList()).add(NameGenerator.name(entity));
             }
         });
         return map;

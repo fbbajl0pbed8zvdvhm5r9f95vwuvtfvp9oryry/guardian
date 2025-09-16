@@ -253,7 +253,7 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
 
     @Override
     public boolean canChainWith(BlockState state) {
-        return state.isIn(BlockTags.WOODEN_SHELVES) && state.get(POWERED);
+        return state.isIn(BlockTags.WOODEN_SHELVES) && state.contains(POWERED) && state.get(POWERED);
     }
 
     @Override

@@ -3,13 +3,15 @@ package net.minecraft.server.dedicated.management.schema;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.net.URI;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.server.dedicated.management.UriUtil;
 
-public record RpcItemSchema(Optional<String> reference, Optional<String> type, Optional<RpcSchemaTypeReference> items, Optional<List<String>> enumValues) {
+public record RpcItemSchema(Optional<URI> reference, Optional<String> type, Optional<RpcSchemaTypeReference> items, Optional<List<String>> enumValues) {
     public static final MapCodec<RpcItemSchema> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.STRING.optionalFieldOf("$ref").forGetter(RpcItemSchema::reference),
+                UriUtil.URI_CODEC.optionalFieldOf("$ref").forGetter(RpcItemSchema::reference),
                 Codec.STRING.optionalFieldOf("type").forGetter(RpcItemSchema::type),
                 RpcSchemaTypeReference.CODEC.codec().optionalFieldOf("items").forGetter(RpcItemSchema::items),
                 Codec.STRING.listOf().optionalFieldOf("enum").forGetter(RpcItemSchema::enumValues)
@@ -17,7 +19,7 @@ public record RpcItemSchema(Optional<String> reference, Optional<String> type, O
             .apply(instance, RpcItemSchema::new)
     );
 
-    public static RpcItemSchema ofReference(String reference) {
+    public static RpcItemSchema ofReference(URI reference) {
         return new RpcItemSchema(Optional.of(reference), Optional.empty(), Optional.empty(), Optional.empty());
     }
 

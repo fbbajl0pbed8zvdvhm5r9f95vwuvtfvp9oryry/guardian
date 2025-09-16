@@ -10,6 +10,7 @@ import net.minecraft.client.render.Submittable;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -46,12 +47,14 @@ public class ItemPickupParticleRenderer extends ParticleRenderer<ItemPickupParti
     @Environment(EnvType.CLIENT)
     record Result(List<ItemPickupParticleRenderer.Instance> instances) implements Submittable {
         @Override
-        public void submit(OrderedRenderCommandQueue queue) {
+        public void submit(OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
             MatrixStack matrixStack = new MatrixStack();
             EntityRenderManager entityRenderManager = MinecraftClient.getInstance().getEntityRenderDispatcher();
 
             for (ItemPickupParticleRenderer.Instance instance : this.instances) {
-                entityRenderManager.render(instance.itemRenderState, instance.xOffset, instance.yOffset, instance.zOffset, matrixStack, queue);
+                entityRenderManager.render(
+                    instance.itemRenderState, cameraRenderState, instance.xOffset, instance.yOffset, instance.zOffset, matrixStack, queue
+                );
             }
         }
     }

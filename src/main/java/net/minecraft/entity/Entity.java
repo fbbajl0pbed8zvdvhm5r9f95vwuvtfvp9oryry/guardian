@@ -1593,7 +1593,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     public BlockPos getWorldSpawnPos(ServerWorld world, BlockPos basePos) {
-        BlockPos blockPos = world.getSpawnPos();
+        BlockPos blockPos = world.getSpawnPoint().getPos();
         Vec3d vec3d = blockPos.toCenterPos();
         int i = world.getWorldChunk(blockPos).sampleHeightmap(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos.getX(), blockPos.getZ()) + 1;
         return BlockPos.ofFloored(vec3d.x, i, vec3d.z);
@@ -4067,7 +4067,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
                 Locale.ROOT,
                 "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f, removed=%s]",
                 this.getClass().getSimpleName(),
-                this.getName().getString(),
+                this.getStringifiedName(),
                 this.id,
                 string,
                 this.getX(),
@@ -4079,7 +4079,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
                 Locale.ROOT,
                 "%s['%s'/%d, l='%s', x=%.2f, y=%.2f, z=%.2f]",
                 this.getClass().getSimpleName(),
-                this.getName().getString(),
+                this.getStringifiedName(),
                 this.id,
                 string,
                 this.getX(),
@@ -4215,7 +4215,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
 
         entity3.copyFrom(this);
         this.removeFromDimension();
-        entity3.setPosition(EntityPosition.fromTeleportTarget(teleportTarget), teleportTarget.relatives());
+        entity3.setPosition(EntityPosition.fromEntity(this), EntityPosition.fromTeleportTarget(teleportTarget), teleportTarget.relatives());
         to.onDimensionChanged(entity3);
 
         for (Entity entity4 : list2) {
@@ -4272,15 +4272,18 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     public void setPosition(EntityPosition pos, Set<PositionFlag> flags) {
-        EntityPosition entityPosition = EntityPosition.fromEntity(this);
-        EntityPosition entityPosition2 = EntityPosition.apply(entityPosition, pos, flags);
-        this.setPos(entityPosition2.position().x, entityPosition2.position().y, entityPosition2.position().z);
-        this.setYaw(entityPosition2.yaw());
-        this.setHeadYaw(entityPosition2.yaw());
-        this.setPitch(entityPosition2.pitch());
+        this.setPosition(EntityPosition.fromEntity(this), pos, flags);
+    }
+
+    public void setPosition(EntityPosition currentPos, EntityPosition newPos, Set<PositionFlag> flags) {
+        EntityPosition entityPosition = EntityPosition.apply(currentPos, newPos, flags);
+        this.setPos(entityPosition.position().x, entityPosition.position().y, entityPosition.position().z);
+        this.setYaw(entityPosition.yaw());
+        this.setHeadYaw(entityPosition.yaw());
+        this.setPitch(entityPosition.pitch());
         this.refreshPosition();
         this.resetPosition();
-        this.setVelocity(entityPosition2.deltaMovement());
+        this.setVelocity(entityPosition.deltaMovement());
         this.clearQueuedCollisionChecks();
     }
 
@@ -4402,7 +4405,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     public void populateCrashReport(CrashReportSection section) {
         section.add("Entity Type", () -> EntityType.getId(this.getType()) + " (" + this.getClass().getCanonicalName() + ")");
         section.add("Entity ID", this.id);
-        section.add("Entity Name", () -> this.getName().getString());
+        section.add("Entity Name", () -> this.getStringifiedName());
         section.add("Entity's Exact location", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.getX(), this.getY(), this.getZ()));
         section.add(
             "Entity's Block location",
@@ -5124,7 +5127,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      */
     public ServerCommandSource getCommandSource(ServerWorld world) {
         return new ServerCommandSource(
-            CommandOutput.DUMMY, this.getPos(), this.getRotationClient(), world, 0, this.getName().getString(), this.getDisplayName(), world.getServer(), this
+            CommandOutput.DUMMY, this.getPos(), this.getRotationClient(), world, 0, this.getStringifiedName(), this.getDisplayName(), world.getServer(), this
         );
     }
 

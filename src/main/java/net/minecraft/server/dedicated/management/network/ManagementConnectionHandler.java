@@ -3,6 +3,7 @@ package net.minecraft.server.dedicated.management.network;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
@@ -22,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.dedicated.management.IncomingRpcMethod;
 import net.minecraft.server.dedicated.management.InvalidRpcRequestException;
 import net.minecraft.server.dedicated.management.JsonRpc;
@@ -36,6 +38,7 @@ import net.minecraft.server.dedicated.management.RpcMethodNotFoundException;
 import net.minecraft.server.dedicated.management.RpcRemoteErrorException;
 import net.minecraft.server.dedicated.management.dispatch.ManagementHandlerDispatcher;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.JsonHelper;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
@@ -73,7 +76,7 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
                             .resultFuture()
                             .completeExceptionally(
                                 new ReadTimeoutException(
-                                    "RPC method " + responseEntry.getValue().method().methodInfo().name() + " timed out waiting for response"
+                                    "RPC method " + responseEntry.getValue().method().registryKey().getValue() + " timed out waiting for response"
                                 )
                             );
                     }
@@ -100,7 +103,7 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
     @Override
     public void exceptionCaught(ChannelHandlerContext context, Throwable throwable) throws Exception {
         if (throwable.getCause() instanceof JsonParseException) {
-            this.channel.writeAndFlush(ManagementError.PARSE_ERROR.encode(null, throwable.getMessage()));
+            this.channel.writeAndFlush(ManagementError.PARSE_ERROR.encode(throwable.getMessage()));
         } else {
             super.exceptionCaught(context, throwable);
             this.channel.close().awaitUninterruptibly();
@@ -116,7 +119,7 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
         } else if (jsonElement.isJsonArray()) {
             this.channel.writeAndFlush(this.handleEach(jsonElement.getAsJsonArray().asList()));
         } else {
-            this.channel.writeAndFlush(ManagementError.INVALID_REQUEST.encode((JsonElement)null));
+            this.channel.writeAndFlush(ManagementError.INVALID_REQUEST.encode((String)null));
         }
     }
 
@@ -126,36 +129,37 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
         return jsonArray;
     }
 
-    public void sendNotification(OutgoingRpcMethod<Void, ?> method) {
+    public void sendNotification(RegistryEntry.Reference<? extends OutgoingRpcMethod<Void, ?>> method) {
         this.sendRequest(method, null, false);
     }
 
-    public <Params> void sendNotification(OutgoingRpcMethod<Params, ?> method, Params params) {
+    public <Params> void sendNotification(RegistryEntry.Reference<? extends OutgoingRpcMethod<Params, ?>> method, Params params) {
         this.sendRequest(method, params, false);
     }
 
-    public <Result> CompletableFuture<Result> sendRequest(OutgoingRpcMethod<Void, Result> method) {
+    public <Result> CompletableFuture<Result> sendRequest(RegistryEntry.Reference<? extends OutgoingRpcMethod<Void, Result>> method) {
         return this.sendRequest(method, null, true);
     }
 
-    public <Params, Result> CompletableFuture<Result> sendRequest(OutgoingRpcMethod<Params, Result> method, Params params) {
+    public <Params, Result> CompletableFuture<Result> sendRequest(RegistryEntry.Reference<? extends OutgoingRpcMethod<Params, Result>> method, Params params) {
         return this.sendRequest(method, params, true);
     }
 
     @Nullable
     @Contract("_,_,false->null;_,_,true->!null")
-    private <Params, Result> CompletableFuture<Result> sendRequest(OutgoingRpcMethod<Params, Result> method, @Nullable Params params, boolean expectResponse) {
-        List<JsonElement> list = params != null ? List.of(Objects.requireNonNull(method.encodeParams(params))) : List.of();
-        String string = method.methodInfo().name().toString();
+    private <Params, Result> CompletableFuture<Result> sendRequest(
+        RegistryEntry.Reference<? extends OutgoingRpcMethod<Params, ? extends Result>> method, @Nullable Params params, boolean expectResponse
+    ) {
+        List<JsonElement> list = params != null ? List.of(Objects.requireNonNull(method.value().encodeParams(params))) : List.of();
         if (expectResponse) {
             CompletableFuture<Result> completableFuture = new CompletableFuture<>();
             int i = this.OUTGOING_REQUEST_ID.incrementAndGet();
             long l = Util.nanoTimeSupplier.get(TimeUnit.MILLISECONDS);
             this.pendingResponses.put(i, new PendingResponse<>(method, completableFuture, l + 5000L));
-            this.channel.writeAndFlush(JsonRpc.encodeRequest(i, string, list));
+            this.channel.writeAndFlush(JsonRpc.encodeRequest(i, method.registryKey().getValue(), list));
             return completableFuture;
         } else {
-            this.channel.writeAndFlush(JsonRpc.encodeRequest(null, string, list));
+            this.channel.writeAndFlush(JsonRpc.encodeRequest(null, method.registryKey().getValue(), list));
             return null;
         }
     }
@@ -165,24 +169,28 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
     JsonObject handleMessage(JsonObject request) {
         try {
             JsonElement jsonElement = JsonRpc.getId(request);
-            if (request.has("id") && jsonElement == null) {
-                return ManagementError.INVALID_REQUEST.encode(null, "invalid request id - only String, Number and NULL supported");
-            } else {
-                String string = JsonRpc.getMethod(request);
-                JsonElement jsonElement2 = JsonRpc.getResult(request);
-                JsonElement jsonElement3 = JsonRpc.getParameters(request);
-                JsonObject jsonObject = JsonRpc.getError(request);
-                if (string != null && jsonElement2 == null && jsonObject == null) {
-                    JsonObject jsonObject2 = this.handleRequest(jsonElement, string, jsonElement3);
-                    return jsonElement == null ? null : jsonObject2;
-                } else if (string == null && jsonElement2 != null && jsonObject == null && jsonElement != null) {
-                    this.handleResponse(jsonElement, jsonElement2);
-                    return null;
+            String string = JsonRpc.getMethod(request);
+            JsonElement jsonElement2 = JsonRpc.getResult(request);
+            JsonElement jsonElement3 = JsonRpc.getParameters(request);
+            JsonObject jsonObject = JsonRpc.getError(request);
+            if (string != null && jsonElement2 == null && jsonObject == null) {
+                return jsonElement != null && !isValidRequestId(jsonElement)
+                    ? ManagementError.INVALID_REQUEST.encode("Invalid request id - only String, Number and NULL supported")
+                    : this.handleRequest(jsonElement, string, jsonElement3);
+            }
+
+            if (string == null && jsonElement2 != null && jsonObject == null && jsonElement != null) {
+                if (isValidResponseId(jsonElement)) {
+                    this.handleResponse(jsonElement.getAsInt(), jsonElement2);
                 } else {
-                    return string == null && jsonElement2 == null && jsonObject != null
-                        ? this.handleError(jsonElement, jsonObject)
-                        : ManagementError.INVALID_REQUEST.encode(jsonElement);
+                    LOGGER.warn("Received respose {} with id {} we did not request", jsonElement2, jsonElement);
                 }
+
+                return null;
+            } else {
+                return string == null && jsonElement2 == null && jsonObject != null
+                    ? this.handleError(jsonElement, jsonObject)
+                    : ManagementError.INVALID_REQUEST.encode(Objects.requireNonNullElse(jsonElement, JsonNull.INSTANCE));
             }
         } catch (Exception exception) {
             LOGGER.error("Error while handling rpc request", exception);
@@ -190,12 +198,20 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
         }
     }
 
+    private static boolean isValidRequestId(JsonElement json) {
+        return json.isJsonNull() || JsonHelper.isNumber(json) || JsonHelper.isString(json);
+    }
+
+    private static boolean isValidResponseId(JsonElement json) {
+        return JsonHelper.isNumber(json);
+    }
+
     @Nullable
     private JsonObject handleRequest(@Nullable JsonElement json, String method, @Nullable JsonElement parameters) {
-        boolean bl = Objects.nonNull(json);
+        boolean bl = json != null;
 
         try {
-            JsonElement jsonElement = this.processRequest(json, method, parameters);
+            JsonElement jsonElement = this.processRequest(method, parameters);
             return jsonElement != null && bl ? JsonRpc.encodeResult(json, jsonElement) : null;
         } catch (RpcException rpcException) {
             LOGGER.debug("Invalid parameter invocation {}: {}, {}", method, parameters, rpcException.getMessage());
@@ -214,7 +230,7 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
     }
 
     @Nullable
-    public JsonElement processRequest(@Nullable JsonElement json, String method, @Nullable JsonElement parameters) {
+    public JsonElement processRequest(String method, @Nullable JsonElement json) {
         Identifier identifier = Identifier.tryParse(method);
         if (identifier == null) {
             throw new InvalidRpcRequestException("Failed to parse method value: " + method);
@@ -225,9 +241,9 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
             throw new RpcMethodNotFoundException("Method not found: " + method);
         }
 
-        if (optional.get().methodInfo().runOnMainThread()) {
+        if (optional.get().attributes().runOnMainThread()) {
             try {
-                return this.handlerDispatcher.<JsonElement>submit(() -> optional.get().handle(this.handlerDispatcher, parameters, this.remote)).join();
+                return this.handlerDispatcher.<JsonElement>submit(() -> optional.get().handle(this.handlerDispatcher, json, this.remote)).join();
             } catch (CompletionException completionException) {
                 if (completionException.getCause() instanceof RuntimeException runtimeException) {
                     throw runtimeException;
@@ -236,14 +252,14 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
                 }
             }
         } else {
-            return optional.get().handle(this.handlerDispatcher, parameters, this.remote);
+            return optional.get().handle(this.handlerDispatcher, json, this.remote);
         }
     }
 
-    private void handleResponse(JsonElement json, JsonElement result) {
-        PendingResponse<?> pendingResponse = this.pendingResponses.remove(json.hashCode());
+    private void handleResponse(int id, JsonElement result) {
+        PendingResponse<?> pendingResponse = this.pendingResponses.remove(id);
         if (pendingResponse == null) {
-            LOGGER.warn("Received unknown response (id: {}): {}", json, result);
+            LOGGER.warn("Received unknown response (id: {}): {}", id, result);
         } else {
             pendingResponse.handleResponse(result);
         }
@@ -251,8 +267,8 @@ public class ManagementConnectionHandler extends SimpleChannelInboundHandler<Jso
 
     @Nullable
     private JsonObject handleError(@Nullable JsonElement json, JsonObject error) {
-        if (json != null) {
-            PendingResponse<?> pendingResponse = this.pendingResponses.remove(json.hashCode());
+        if (json != null && isValidResponseId(json)) {
+            PendingResponse<?> pendingResponse = this.pendingResponses.remove(json.getAsInt());
             if (pendingResponse != null) {
                 pendingResponse.resultFuture().completeExceptionally(new RpcRemoteErrorException(json, error));
             }

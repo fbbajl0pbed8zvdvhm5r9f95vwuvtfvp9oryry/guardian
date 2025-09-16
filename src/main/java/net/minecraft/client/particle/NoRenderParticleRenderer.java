@@ -8,7 +8,7 @@ import net.minecraft.client.render.Submittable;
 
 @Environment(EnvType.CLIENT)
 public class NoRenderParticleRenderer extends ParticleRenderer<NoRenderParticle> {
-    private static final Submittable EMPTY = queue -> {};
+    private static final Submittable EMPTY = (queue, cameraRenderState) -> {};
 
     public NoRenderParticleRenderer(ParticleManager particleManager) {
         super(particleManager);

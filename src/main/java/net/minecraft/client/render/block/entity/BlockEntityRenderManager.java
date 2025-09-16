@@ -18,6 +18,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderManager;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
@@ -26,18 +27,14 @@ import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderManager implements SynchronousResourceReloader {
     private Map<BlockEntityType<?>, BlockEntityRenderer<?, ?>> renderers = ImmutableMap.of();
     private final TextRenderer textRenderer;
     private final Supplier<LoadedEntityModels> entityModelsGetter;
-    public World world;
-    public Camera camera;
-    public HitResult crosshairTarget;
+    private Vec3d cameraPos;
     private final BlockRenderManager blockRenderManager;
     private final ItemModelManager itemModelManager;
     private final ItemRenderer itemRenderer;
@@ -75,13 +72,8 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
         return (BlockEntityRenderer<E, S>)this.renderers.get(renderState.type);
     }
 
-    public void configure(World world, Camera camera, HitResult crosshairTarget) {
-        if (this.world != world) {
-            this.setWorld(world);
-        }
-
-        this.camera = camera;
-        this.crosshairTarget = crosshairTarget;
+    public void configure(Camera camera) {
+        this.cameraPos = camera.getPos();
     }
 
     @Nullable
@@ -97,34 +89,29 @@ public class BlockEntityRenderManager implements SynchronousResourceReloader {
             return null;
         }
 
-        if (!blockEntityRenderer.isInRenderDistance(blockEntity, this.camera.getPos())) {
+        if (!blockEntityRenderer.isInRenderDistance(blockEntity, this.cameraPos)) {
             return null;
         }
 
-        Vec3d vec3d = this.camera.getPos();
+        Vec3d vec3d = this.cameraPos;
         S blockEntityRenderState = blockEntityRenderer.createRenderState();
         blockEntityRenderer.updateRenderState(blockEntity, blockEntityRenderState, tickProgress, vec3d, crumblingOverlay);
         return blockEntityRenderState;
     }
 
-    public <S extends BlockEntityRenderState> void render(S renderState, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+    public <S extends BlockEntityRenderState> void render(
+        S renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState
+    ) {
         BlockEntityRenderer<?, S> blockEntityRenderer = this.getByRenderState(renderState);
         if (blockEntityRenderer != null) {
             try {
-                blockEntityRenderer.render(renderState, matrices, queue);
+                blockEntityRenderer.render(renderState, matrices, queue, cameraRenderState);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.create(throwable, "Rendering Block Entity");
                 CrashReportSection crashReportSection = crashReport.addElement("Block Entity Details");
                 renderState.populateCrashReport(crashReportSection);
                 throw new CrashException(crashReport);
             }
-        }
-    }
-
-    public void setWorld(@Nullable World world) {
-        this.world = world;
-        if (world == null) {
-            this.camera = null;
         }
     }
 

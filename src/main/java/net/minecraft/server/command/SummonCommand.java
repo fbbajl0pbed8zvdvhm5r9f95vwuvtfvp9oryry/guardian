@@ -24,7 +24,9 @@ import net.minecraft.world.World;
 
 public class SummonCommand {
     private static final SimpleCommandExceptionType FAILED_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("commands.summon.failed"));
-    private static final SimpleCommandExceptionType field_61081 = new SimpleCommandExceptionType(Text.translatable("commands.summon.failed.peaceful"));
+    private static final SimpleCommandExceptionType FAILED_PEACEFUL_EXCEPTION = new SimpleCommandExceptionType(
+        Text.translatable("commands.summon.failed.peaceful")
+    );
     private static final SimpleCommandExceptionType FAILED_UUID_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("commands.summon.failed.uuid"));
     private static final SimpleCommandExceptionType INVALID_POSITION_EXCEPTION = new SimpleCommandExceptionType(
         Text.translatable("commands.summon.invalidPosition")
@@ -81,7 +83,7 @@ public class SummonCommand {
         }
 
         if (source.getWorld().getDifficulty() == Difficulty.PEACEFUL && !entityType.value().isAllowedInPeaceful()) {
-            throw field_61081.create();
+            throw FAILED_PEACEFUL_EXCEPTION.create();
         }
 
         NbtCompound nbtCompound = nbt.copy();

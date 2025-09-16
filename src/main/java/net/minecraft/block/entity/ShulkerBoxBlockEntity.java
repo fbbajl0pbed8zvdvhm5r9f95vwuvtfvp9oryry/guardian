@@ -41,6 +41,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     public static final float field_31359 = 0.5F;
     public static final float field_31360 = 270.0F;
     private static final int[] AVAILABLE_SLOTS = IntStream.range(0, 27).toArray();
+    private static final Text CONTAINER_NAME_TEXT = Text.translatable("container.shulkerBox");
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(27, ItemStack.EMPTY);
     private int viewerCount;
     private ShulkerBoxBlockEntity.AnimationStage animationStage = ShulkerBoxBlockEntity.AnimationStage.CLOSED;
@@ -195,7 +196,7 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
 
     @Override
     protected Text getContainerName() {
-        return Text.translatable("container.shulkerBox");
+        return CONTAINER_NAME_TEXT;
     }
 
     @Override

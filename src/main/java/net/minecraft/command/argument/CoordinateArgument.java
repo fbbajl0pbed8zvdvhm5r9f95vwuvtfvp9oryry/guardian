@@ -5,17 +5,10 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.text.Text;
 
-public class CoordinateArgument {
+public record CoordinateArgument(boolean relative, double value) {
     private static final char TILDE = '~';
     public static final SimpleCommandExceptionType MISSING_COORDINATE = new SimpleCommandExceptionType(Text.translatable("argument.pos.missing.double"));
     public static final SimpleCommandExceptionType MISSING_BLOCK_POSITION = new SimpleCommandExceptionType(Text.translatable("argument.pos.missing.int"));
-    private final boolean relative;
-    private final double value;
-
-    public CoordinateArgument(boolean relative, double value) {
-        this.relative = relative;
-        this.value = value;
-    }
 
     public double toAbsoluteCoordinate(double offset) {
         return this.relative ? this.value + offset : this.value;
@@ -75,24 +68,6 @@ public class CoordinateArgument {
         }
 
         return bl;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        } else if (!(o instanceof CoordinateArgument coordinateArgument)) {
-            return false;
-        } else {
-            return this.relative != coordinateArgument.relative ? false : Double.compare(coordinateArgument.value, this.value) == 0;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        int i = this.relative ? 1 : 0;
-        long l = Double.doubleToLongBits(this.value);
-        return 31 * i + (int)(l ^ l >>> 32);
     }
 
     public boolean isRelative() {

@@ -1,6 +1,7 @@
 package net.minecraft.test;
 
 import com.google.common.base.MoreObjects;
+import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.TestInstanceBlockEntity;
@@ -25,14 +26,14 @@ class StructureTestListener implements TestListener {
 
     private void retry(GameTestState state, TestRunContext context, boolean lastPassed) {
         TestAttemptConfig testAttemptConfig = state.getTestAttemptConfig();
-        String string = String.format("[Run: %4d, Ok: %4d, Fail: %4d", this.attempt, this.successes, this.attempt - this.successes);
+        String string = String.format(Locale.ROOT, "[Run: %4d, Ok: %4d, Fail: %4d", this.attempt, this.successes, this.attempt - this.successes);
         if (!testAttemptConfig.isDisabled()) {
-            string = string + String.format(", Left: %4d", testAttemptConfig.numberOfTries() - this.attempt);
+            string = string + String.format(Locale.ROOT, ", Left: %4d", testAttemptConfig.numberOfTries() - this.attempt);
         }
 
         string = string + "]";
         String string2 = state.getId() + " " + (lastPassed ? "passed" : "failed") + "! " + state.getElapsedMilliseconds() + "ms";
-        String string3 = String.format("%-53s%s", string, string2);
+        String string3 = String.format(Locale.ROOT, "%-53s%s", string, string2);
         if (lastPassed) {
             passTest(state, string3);
         } else {

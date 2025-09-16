@@ -5,6 +5,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.NameGenerator;
@@ -25,7 +26,9 @@ public class PoiDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
+    public void render(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
+    ) {
         BlockPos blockPos = BlockPos.ofFloored(cameraX, cameraY, cameraZ);
         store.forEachBlockData(DebugSubscriptionTypes.POIS, (pos, poiInfo) -> {
             if (blockPos.isWithinDistance(pos, 30.0)) {
@@ -33,10 +36,10 @@ public class PoiDebugRenderer implements DebugRenderer.Renderer {
                 this.drawPoiInfo(matrices, vertexConsumers, poiInfo, store);
             }
         });
-        this.brainDebugRenderer.getGhostPointsOfInterest(store).forEach((blockPos2, list) -> {
-            if (store.getBlockData(DebugSubscriptionTypes.POIS, blockPos2) == null) {
-                if (blockPos.isWithinDistance(blockPos2, 30.0)) {
-                    this.drawGhostPoi(matrices, vertexConsumers, blockPos2, (List<String>)list);
+        this.brainDebugRenderer.getGhostPointsOfInterest(store).forEach((pos, pois) -> {
+            if (store.getBlockData(DebugSubscriptionTypes.POIS, pos) == null) {
+                if (blockPos.isWithinDistance(pos, 30.0)) {
+                    this.drawGhostPoi(matrices, vertexConsumers, pos, (List<String>)pois);
                 }
             }
         });
@@ -80,9 +83,9 @@ public class PoiDebugRenderer implements DebugRenderer.Renderer {
     }
 
     private static void drawTextOverPoi(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, String ticketHolder, PoiDebugData poiData, int color, int outlineColor
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, String ticketHolder, PoiDebugData poiData, int lineNumber, int color
     ) {
-        DebugRenderer.drawFloatingText(matrices, vertexConsumers, ticketHolder, poiData.pos(), color, outlineColor, 0.02F);
+        DebugRenderer.drawFloatingText(matrices, vertexConsumers, ticketHolder, poiData.pos(), lineNumber, color, 0.02F);
     }
 
     private List<String> getTicketHolders(PoiDebugData poiData, boolean potential, DebugDataStore store) {

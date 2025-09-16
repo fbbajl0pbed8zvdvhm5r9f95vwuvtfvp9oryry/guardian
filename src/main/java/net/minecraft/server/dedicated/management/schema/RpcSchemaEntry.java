@@ -1,6 +1,8 @@
 package net.minecraft.server.dedicated.management.schema;
 
-public record RpcSchemaEntry(String reference, RpcSchema schema) {
+import java.net.URI;
+
+public record RpcSchemaEntry(String name, URI reference, RpcSchema schema) {
     public RpcSchema ref() {
         return RpcSchema.ofReference(this.reference);
     }

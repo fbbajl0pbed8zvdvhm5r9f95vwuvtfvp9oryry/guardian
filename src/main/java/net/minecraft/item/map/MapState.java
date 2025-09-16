@@ -212,13 +212,13 @@ public class MapState extends PersistentState {
 
         Predicate<ItemStack> predicate = getEqualPredicate(stack);
         if (!player.getInventory().contains(predicate)) {
-            this.removeDecoration(player.getName().getString());
+            this.removeDecoration(player.getStringifiedName());
         }
 
         for (int i = 0; i < this.updateTrackers.size(); i++) {
             MapState.PlayerUpdateTracker playerUpdateTracker2 = this.updateTrackers.get(i);
             PlayerEntity playerEntity = playerUpdateTracker2.player;
-            String string = playerEntity.getName().getString();
+            String string = playerEntity.getStringifiedName();
             if (!playerEntity.isRemoved() && (playerEntity.getInventory().contains(predicate) || stack.isInFrame())) {
                 if (!stack.isInFrame() && playerEntity.getEntityWorld().getRegistryKey() == this.dimension && this.showDecorations) {
                     this.addDecoration(

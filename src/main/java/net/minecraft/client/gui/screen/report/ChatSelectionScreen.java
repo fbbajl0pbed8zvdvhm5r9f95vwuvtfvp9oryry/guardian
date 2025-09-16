@@ -26,7 +26,7 @@ import net.minecraft.client.session.report.AbuseReportContext;
 import net.minecraft.client.session.report.ChatAbuseReport;
 import net.minecraft.client.session.report.MessagesListAdder;
 import net.minecraft.client.session.report.log.ReceivedMessage;
-import net.minecraft.client.util.SkinTextures;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;

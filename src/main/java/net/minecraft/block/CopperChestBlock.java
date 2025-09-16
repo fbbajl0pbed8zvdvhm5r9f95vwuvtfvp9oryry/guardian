@@ -61,7 +61,7 @@ public class CopperChestBlock extends ChestBlock {
 
     @Override
     public boolean canMergeWith(BlockState state) {
-        return state.isIn(BlockTags.COPPER_CHESTS);
+        return state.isIn(BlockTags.COPPER_CHESTS) && state.contains(ChestBlock.CHEST_TYPE);
     }
 
     @Override

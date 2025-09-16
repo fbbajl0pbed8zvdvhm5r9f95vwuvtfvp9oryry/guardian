@@ -12,8 +12,8 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class LeashCommandRenderer {
-    private static final int field_61845 = 24;
-    private static final float field_61846 = 0.05F;
+    private static final int LEASH_SEGMENTS = 24;
+    private static final float LEASH_WIDTH = 0.05F;
 
     public void render(BatchingRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers) {
         for (OrderedRenderCommandQueueImpl.LeashCommand leashCommand : queue.getLeashCommands()) {
@@ -46,32 +46,32 @@ public class LeashCommandRenderer {
         float offsetX,
         float offsetY,
         float offsetZ,
-        float f,
-        float g,
-        float h,
-        int i,
-        boolean bl,
+        float yOffset,
+        float sideOffset,
+        float perpendicularOffset,
+        int segmentIndex,
+        boolean backside,
         EntityRenderState.LeashData data
     ) {
-        float j = i / 24.0F;
-        int k = (int)MathHelper.lerp(j, (float)data.leashedEntityBlockLight, (float)data.leashHolderBlockLight);
-        int l = (int)MathHelper.lerp(j, (float)data.leashedEntitySkyLight, (float)data.leashHolderSkyLight);
-        int m = LightmapTextureManager.pack(k, l);
-        float n = i % 2 == (bl ? 1 : 0) ? 0.7F : 1.0F;
-        float o = 0.5F * n;
-        float p = 0.4F * n;
-        float q = 0.3F * n;
-        float r = offsetX * j;
-        float s;
-        if (data.field_60161) {
-            s = offsetY > 0.0F ? offsetY * j * j : offsetY - offsetY * (1.0F - j) * (1.0F - j);
+        float f = segmentIndex / 24.0F;
+        int i = (int)MathHelper.lerp(f, (float)data.leashedEntityBlockLight, (float)data.leashHolderBlockLight);
+        int j = (int)MathHelper.lerp(f, (float)data.leashedEntitySkyLight, (float)data.leashHolderSkyLight);
+        int k = LightmapTextureManager.pack(i, j);
+        float g = segmentIndex % 2 == (backside ? 1 : 0) ? 0.7F : 1.0F;
+        float h = 0.5F * g;
+        float l = 0.4F * g;
+        float m = 0.3F * g;
+        float n = offsetX * f;
+        float o;
+        if (data.slack) {
+            o = offsetY > 0.0F ? offsetY * f * f : offsetY - offsetY * (1.0F - f) * (1.0F - f);
         } else {
-            s = offsetY * j;
+            o = offsetY * f;
         }
 
-        float u = offsetZ * j;
-        vertexConsumer.vertex(matrix, r - g, s + f, u + h).color(o, p, q, 1.0F).light(m);
-        vertexConsumer.vertex(matrix, r + g, s + 0.05F - f, u - h).color(o, p, q, 1.0F).light(m);
+        float q = offsetZ * f;
+        vertexConsumer.vertex(matrix, n - sideOffset, o + yOffset, q + perpendicularOffset).color(h, l, m, 1.0F).light(k);
+        vertexConsumer.vertex(matrix, n + sideOffset, o + 0.05F - yOffset, q - perpendicularOffset).color(h, l, m, 1.0F).light(k);
     }
 }
 

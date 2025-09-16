@@ -132,10 +132,7 @@ public class ItemModelGenerator {
                 ItemModels.condition(
                     ItemModels.hasComponentProperty(DataComponentTypes.LODESTONE_TRACKER),
                     ItemModels.rangeDispatch(new CompassProperty(true, CompassState.Target.LODESTONE), 32.0F, list),
-                    ItemModels.overworldSelect(
-                        ItemModels.rangeDispatch(new CompassProperty(true, CompassState.Target.SPAWN), 32.0F, list),
-                        ItemModels.rangeDispatch(new CompassProperty(true, CompassState.Target.NONE), 32.0F, list)
-                    )
+                    ItemModels.rangeDispatch(new CompassProperty(true, CompassState.Target.SPAWN), 32.0F, list)
                 )
             );
     }

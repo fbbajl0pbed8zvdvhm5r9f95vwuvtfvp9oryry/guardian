@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -57,12 +58,9 @@ public class BrainDebugRenderer implements DebugRenderer.Renderer {
     }
 
     @Override
-    public void clear() {
-        this.targetedEntity = null;
-    }
-
-    @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store) {
+    public void render(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
+    ) {
         this.draw(matrices, vertexConsumers, cameraX, cameraY, cameraZ, store);
         if (!this.client.player.isSpectator()) {
             this.updateTargetedEntity();
@@ -80,16 +78,16 @@ public class BrainDebugRenderer implements DebugRenderer.Renderer {
     private void drawBrain(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Entity entity, BrainDebugData brainData, double d, double e, double f) {
         boolean bl = this.isTargeted(entity);
         int i = 0;
-        DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, brainData.name(), -1, 0.03F);
+        DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, brainData.name(), -1, 0.03F);
         i++;
         if (bl) {
-            DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, brainData.profession() + " " + brainData.xp() + " xp", -1, 0.02F);
+            DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, brainData.profession() + " " + brainData.xp() + " xp", -1, 0.02F);
             i++;
         }
 
         if (bl) {
             int j = brainData.health() < brainData.maxHealth() ? -23296 : -1;
-            DebugRenderer.method_74784(
+            DebugRenderer.drawLargeFloatingText(
                 matrices,
                 vertexConsumers,
                 entity,
@@ -102,40 +100,40 @@ public class BrainDebugRenderer implements DebugRenderer.Renderer {
         }
 
         if (bl && !brainData.inventory().equals("")) {
-            DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, brainData.inventory(), -98404, 0.02F);
+            DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, brainData.inventory(), -98404, 0.02F);
             i++;
         }
 
         if (bl) {
             for (String string : brainData.behaviors()) {
-                DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, string, -16711681, 0.02F);
+                DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, string, -16711681, 0.02F);
                 i++;
             }
         }
 
         if (bl) {
             for (String string2 : brainData.activities()) {
-                DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, string2, -16711936, 0.02F);
+                DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, string2, -16711936, 0.02F);
                 i++;
             }
         }
 
         if (brainData.wantsGolem()) {
-            DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, "Wants Golem", -23296, 0.02F);
+            DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, "Wants Golem", -23296, 0.02F);
             i++;
         }
 
         if (bl && brainData.angerLevel() != -1) {
-            DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, "Anger Level: " + brainData.angerLevel(), -98404, 0.02F);
+            DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, "Anger Level: " + brainData.angerLevel(), -98404, 0.02F);
             i++;
         }
 
         if (bl) {
             for (String string3 : brainData.gossips()) {
                 if (string3.startsWith(brainData.name())) {
-                    DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, string3, -1, 0.02F);
+                    DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, string3, -1, 0.02F);
                 } else {
-                    DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, string3, -23296, 0.02F);
+                    DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, string3, -23296, 0.02F);
                 }
 
                 i++;
@@ -144,7 +142,7 @@ public class BrainDebugRenderer implements DebugRenderer.Renderer {
 
         if (bl) {
             for (String string4 : Lists.reverse(brainData.memories())) {
-                DebugRenderer.method_74784(matrices, vertexConsumers, entity, i, string4, -3355444, 0.02F);
+                DebugRenderer.drawLargeFloatingText(matrices, vertexConsumers, entity, i, string4, -3355444, 0.02F);
                 i++;
             }
         }
@@ -156,9 +154,9 @@ public class BrainDebugRenderer implements DebugRenderer.Renderer {
 
     public Map<BlockPos, List<String>> getGhostPointsOfInterest(DebugDataStore store) {
         Map<BlockPos, List<String>> map = Maps.newHashMap();
-        store.forEachEntityData(DebugSubscriptionTypes.BRAINS, (entity, brainDebugData) -> {
-            for (BlockPos blockPos : Iterables.concat(brainDebugData.pois(), brainDebugData.potentialPois())) {
-                map.computeIfAbsent(blockPos, pos -> Lists.newArrayList()).add(brainDebugData.name());
+        store.forEachEntityData(DebugSubscriptionTypes.BRAINS, (entity, data) -> {
+            for (BlockPos blockPos : Iterables.concat(data.pois(), data.potentialPois())) {
+                map.computeIfAbsent(blockPos, pos -> Lists.newArrayList()).add(data.name());
             }
         });
         return map;

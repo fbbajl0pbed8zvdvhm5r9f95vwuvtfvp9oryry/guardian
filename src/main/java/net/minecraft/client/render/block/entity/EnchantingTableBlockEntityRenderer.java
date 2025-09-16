@@ -12,6 +12,7 @@ import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -63,7 +64,8 @@ public class EnchantingTableBlockEntityRenderer implements BlockEntityRenderer<E
     public void render(
         EnchantingTableBlockEntityRenderState enchantingTableBlockEntityRenderState,
         MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         matrixStack.push();
         matrixStack.translate(0.5F, 0.75F, 0.5F);

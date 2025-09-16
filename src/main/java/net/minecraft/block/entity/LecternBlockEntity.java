@@ -187,7 +187,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, NamedS
             string = "Lectern";
             text = Text.literal("Lectern");
         } else {
-            string = player.getName().getString();
+            string = player.getStringifiedName();
             text = player.getDisplayName();
         }
 

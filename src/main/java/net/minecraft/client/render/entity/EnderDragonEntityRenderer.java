@@ -9,6 +9,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.state.EnderDragonEntityRenderState;
 import net.minecraft.client.render.entity.state.EntityHitbox;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
@@ -48,7 +49,12 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         this.model = new DragonEntityModel(context.getPart(EntityModelLayers.ENDER_DRAGON));
     }
 
-    public void render(EnderDragonEntityRenderState enderDragonEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        EnderDragonEntityRenderState enderDragonEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         matrixStack.push();
         float f = enderDragonEntityRenderState.getLerpedFrame(7).yRot();
         float g = (float)(enderDragonEntityRenderState.getLerpedFrame(5).y() - enderDragonEntityRenderState.getLerpedFrame(10).y());
@@ -134,7 +140,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
             );
         }
 
-        super.render(enderDragonEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(enderDragonEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     private static void renderDeathAnimation(

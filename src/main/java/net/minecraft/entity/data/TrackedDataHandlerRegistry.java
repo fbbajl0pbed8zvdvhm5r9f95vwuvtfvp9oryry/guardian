@@ -1,6 +1,5 @@
 package net.minecraft.entity.data;
 
-import com.mojang.datafixers.util.Either;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
@@ -13,7 +12,6 @@ import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.decoration.MannequinInfo;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.passive.ArmadilloEntity;
 import net.minecraft.entity.passive.CatVariant;
@@ -125,9 +123,7 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<CopperGolemState> COPPER_GOLEM_STATE = TrackedDataHandler.create(CopperGolemState.PACKET_CODEC);
     public static final TrackedDataHandler<Vector3f> VECTOR_3F = TrackedDataHandler.create(PacketCodecs.VECTOR_3F);
     public static final TrackedDataHandler<Quaternionf> QUATERNION_F = TrackedDataHandler.create(PacketCodecs.QUATERNION_F);
-    public static final TrackedDataHandler<Either<MannequinInfo, ProfileComponent>> MANNEQUIN_PROFILE = TrackedDataHandler.create(
-        MannequinInfo.OR_PROFILE_PACKET_CODEC
-    );
+    public static final TrackedDataHandler<ProfileComponent> PROFILE = TrackedDataHandler.create(ProfileComponent.PACKET_CODEC);
 
     public static void register(TrackedDataHandler<?> handler) {
         DATA_HANDLERS.add(handler);
@@ -182,7 +178,7 @@ public class TrackedDataHandlerRegistry {
         register(OXIDATION_LEVEL);
         register(VECTOR_3F);
         register(QUATERNION_F);
-        register(MANNEQUIN_PROFILE);
+        register(PROFILE);
     }
 }
 

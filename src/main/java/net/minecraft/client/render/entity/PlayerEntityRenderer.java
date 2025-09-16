@@ -23,8 +23,10 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EquipmentModelData;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.PlayerLikeEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemDisplayContext;
@@ -130,7 +132,7 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
     }
 
     public Identifier getTexture(PlayerEntityRenderState playerEntityRenderState) {
-        return playerEntityRenderState.skinTextures.texture();
+        return playerEntityRenderState.skinTextures.body().texturePath();
     }
 
     protected void scale(PlayerEntityRenderState playerEntityRenderState, MatrixStack matrixStack) {
@@ -139,7 +141,10 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
     }
 
     protected void renderLabelIfPresent(
-        PlayerEntityRenderState playerEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        PlayerEntityRenderState playerEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         matrixStack.push();
         if (playerEntityRenderState.playerName != null) {
@@ -149,7 +154,8 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
                 playerEntityRenderState.playerName,
                 !playerEntityRenderState.sneaking,
                 playerEntityRenderState.light,
-                playerEntityRenderState.squaredDistanceToCamera
+                playerEntityRenderState.squaredDistanceToCamera,
+                cameraRenderState
             );
             matrixStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
         }
@@ -161,7 +167,8 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
                 playerEntityRenderState.displayName,
                 !playerEntityRenderState.sneaking,
                 playerEntityRenderState.light,
-                playerEntityRenderState.squaredDistanceToCamera
+                playerEntityRenderState.squaredDistanceToCamera,
+                cameraRenderState
             );
         }
 
@@ -177,7 +184,7 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
         BipedEntityRenderer.updateBipedRenderState(playerLikeEntity, playerEntityRenderState, f, this.itemModelResolver);
         playerEntityRenderState.leftArmPose = getArmPose(playerLikeEntity, Arm.LEFT);
         playerEntityRenderState.rightArmPose = getArmPose(playerLikeEntity, Arm.RIGHT);
-        playerEntityRenderState.skinTextures = playerLikeEntity.getSkinTextures();
+        playerEntityRenderState.skinTextures = playerLikeEntity.getSkin();
         playerEntityRenderState.stuckArrowCount = playerLikeEntity.getStuckArrowCount();
         playerEntityRenderState.stingerCount = playerLikeEntity.getStingerCount();
         playerEntityRenderState.spectator = playerLikeEntity.isSpectator();
@@ -207,6 +214,11 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
                 this.itemModelResolver.updateForLivingEntity(playerEntityRenderState.spyglassState, itemStack, ItemDisplayContext.HEAD, playerLikeEntity);
             }
         }
+    }
+
+    protected boolean hasLabel(AvatarlikeEntity playerLikeEntity, double d) {
+        return super.hasLabel(playerLikeEntity, d)
+            && (playerLikeEntity.shouldRenderName() || playerLikeEntity.hasCustomName() && playerLikeEntity == this.dispatcher.targetedEntity);
     }
 
     private void updateGliding(AvatarlikeEntity player, PlayerEntityRenderState state, float tickProgress) {
@@ -287,6 +299,18 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
         } else {
             super.setupTransforms(playerEntityRenderState, matrixStack, f, g);
         }
+    }
+
+    public boolean shouldFlipUpsideDown(AvatarlikeEntity playerLikeEntity) {
+        if (playerLikeEntity.isModelPartVisible(PlayerModelPart.CAPE)) {
+            return playerLikeEntity instanceof PlayerEntity playerEntity ? method_74936(playerEntity) : super.shouldFlipUpsideDown(playerLikeEntity);
+        } else {
+            return false;
+        }
+    }
+
+    public static boolean method_74936(PlayerEntity playerEntity) {
+        return method_74932(playerEntity.getGameProfile().name());
     }
 }
 

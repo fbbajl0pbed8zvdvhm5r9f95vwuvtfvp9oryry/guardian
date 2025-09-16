@@ -44,6 +44,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandler implements ClientConfigurationPacketListener, TickablePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
+    public static final Text CODE_OF_CONDUCT_DISCONNECT_REASON = Text.translatable("multiplayer.disconnect.code_of_conduct");
     private final ClientChunkLoadProgress chunkLoadProgress;
     private final GameProfile profile;
     private FeatureSet enabledFeatures;
@@ -139,7 +140,7 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
                     this.sendPacket(AcceptCodeOfConductC2SPacket.INSTANCE);
                     this.client.setScreen(screen);
                 } else {
-                    this.client.disconnect(Text.translatable("multiplayer.disconnect.code_of_conduct"));
+                    this.createDialogNetworkAccess().disconnect(CODE_OF_CONDUCT_DISCONNECT_REASON);
                 }
             }));
         }

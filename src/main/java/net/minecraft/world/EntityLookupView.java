@@ -37,23 +37,23 @@ public interface EntityLookupView extends EntityView {
     }
 
     @Nullable
-    default LivingEntity method_73182(
-        TagKey<EntityType<?>> tagKey, TargetPredicate targetPredicate, @Nullable LivingEntity livingEntity, double d, double e, double f, Box box
+    default LivingEntity getClosestEntity(
+        TagKey<EntityType<?>> type, TargetPredicate predicate, @Nullable LivingEntity target, double x, double y, double z, Box box
     ) {
-        double g = Double.MAX_VALUE;
-        LivingEntity livingEntity2 = null;
+        double d = Double.MAX_VALUE;
+        LivingEntity livingEntity = null;
 
-        for (LivingEntity livingEntity3 : this.getEntitiesByClass(LivingEntity.class, box, livingEntityx -> livingEntityx.getType().isIn(tagKey))) {
-            if (targetPredicate.test(this.toServerWorld(), livingEntity, livingEntity3)) {
-                double h = livingEntity3.squaredDistanceTo(d, e, f);
-                if (h < g) {
-                    g = h;
-                    livingEntity2 = livingEntity3;
+        for (LivingEntity livingEntity2 : this.getEntitiesByClass(LivingEntity.class, box, predicatex -> predicatex.getType().isIn(type))) {
+            if (predicate.test(this.toServerWorld(), target, livingEntity2)) {
+                double e = livingEntity2.squaredDistanceTo(x, y, z);
+                if (e < d) {
+                    d = e;
+                    livingEntity = livingEntity2;
                 }
             }
         }
 
-        return livingEntity2;
+        return livingEntity;
     }
 
     @Nullable

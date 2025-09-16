@@ -44,10 +44,6 @@ public record TeleportTarget(
         this(world, pos, velocity, yaw, pitch, false, false, flags, postDimensionTransition);
     }
 
-    public TeleportTarget(ServerWorld world, Entity entity, TeleportTarget.PostDimensionTransition postDimensionTransition) {
-        this(world, getWorldSpawnPos(world, entity), Vec3d.ZERO, world.getSpawnAngle(), 0.0F, false, false, Set.of(), postDimensionTransition);
-    }
-
     private static void sendTravelThroughPortalPacket(Entity entity) {
         if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
             serverPlayerEntity.networkHandler.sendPacket(new WorldEventS2CPacket(WorldEvents.TRAVEL_THROUGH_PORTAL, BlockPos.ORIGIN, 0, false));
@@ -58,14 +54,40 @@ public record TeleportTarget(
         entity.addPortalChunkTicketAt(BlockPos.ofFloored(entity.getPos()));
     }
 
-    public static TeleportTarget missingSpawnBlock(ServerWorld world, Entity entity, TeleportTarget.PostDimensionTransition postDimensionTransition) {
+    public static TeleportTarget noRespawnPointSet(ServerPlayerEntity player, TeleportTarget.PostDimensionTransition postDimensionTransition) {
+        ServerWorld serverWorld = player.getEntityWorld().getServer().getSpawnWorld();
+        WorldProperties.SpawnPoint spawnPoint = serverWorld.getSpawnPoint();
         return new TeleportTarget(
-            world, getWorldSpawnPos(world, entity), Vec3d.ZERO, world.getSpawnAngle(), 0.0F, true, false, Set.of(), postDimensionTransition
+            serverWorld,
+            getWorldSpawnPos(serverWorld, player),
+            Vec3d.ZERO,
+            spawnPoint.yaw(),
+            spawnPoint.pitch(),
+            false,
+            false,
+            Set.of(),
+            postDimensionTransition
+        );
+    }
+
+    public static TeleportTarget missingSpawnBlock(ServerPlayerEntity player, TeleportTarget.PostDimensionTransition postDimensionTransition) {
+        ServerWorld serverWorld = player.getEntityWorld().getServer().getSpawnWorld();
+        WorldProperties.SpawnPoint spawnPoint = serverWorld.getSpawnPoint();
+        return new TeleportTarget(
+            serverWorld,
+            getWorldSpawnPos(serverWorld, player),
+            Vec3d.ZERO,
+            spawnPoint.yaw(),
+            spawnPoint.pitch(),
+            true,
+            false,
+            Set.of(),
+            postDimensionTransition
         );
     }
 
     private static Vec3d getWorldSpawnPos(ServerWorld world, Entity entity) {
-        return entity.getWorldSpawnPos(world, world.getSpawnPos()).toBottomCenterPos();
+        return entity.getWorldSpawnPos(world, world.getSpawnPoint().getPos()).toBottomCenterPos();
     }
 
     public TeleportTarget withRotation(float yaw, float pitch) {

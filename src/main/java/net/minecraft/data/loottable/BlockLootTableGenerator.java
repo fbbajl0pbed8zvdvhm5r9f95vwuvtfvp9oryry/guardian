@@ -41,6 +41,7 @@ import net.minecraft.loot.condition.MatchToolLootCondition;
 import net.minecraft.loot.condition.RandomChanceLootCondition;
 import net.minecraft.loot.condition.SurvivesExplosionLootCondition;
 import net.minecraft.loot.condition.TableBonusLootCondition;
+import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.entry.LeafEntry;
 import net.minecraft.loot.entry.LootPoolEntry;
@@ -259,9 +260,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                         .rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(
                             ItemEntry.builder(drop)
-                                .apply(
-                                    CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME)
-                                )
+                                .apply(CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME))
                         )
                 )
             );
@@ -277,7 +276,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                         .with(
                             ItemEntry.builder(drop)
                                 .apply(
-                                    CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY)
+                                    CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY)
                                         .include(DataComponentTypes.CUSTOM_NAME)
                                         .include(DataComponentTypes.CONTAINER)
                                         .include(DataComponentTypes.LOCK)
@@ -337,7 +336,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                         .with(
                             ItemEntry.builder(drop)
                                 .apply(
-                                    CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY)
+                                    CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY)
                                         .include(DataComponentTypes.CUSTOM_NAME)
                                         .include(DataComponentTypes.ITEM_NAME)
                                         .include(DataComponentTypes.TOOLTIP_DISPLAY)
@@ -357,7 +356,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                     .rolls(ConstantLootNumberProvider.create(1.0F))
                     .with(
                         ItemEntry.builder(drop)
-                            .apply(CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY).include(DataComponentTypes.BEES))
+                            .apply(CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY).include(DataComponentTypes.BEES))
                             .apply(CopyStateLootFunction.builder(drop).addProperty(BeehiveBlock.HONEY_LEVEL))
                     )
             );
@@ -371,7 +370,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                     .with(
                         ItemEntry.builder(drop)
                             .conditionally(this.createSilkTouchCondition())
-                            .apply(CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY).include(DataComponentTypes.BEES))
+                            .apply(CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY).include(DataComponentTypes.BEES))
                             .apply(CopyStateLootFunction.builder(drop).addProperty(BeehiveBlock.HONEY_LEVEL))
                             .alternatively(ItemEntry.builder(drop))
                     )
@@ -398,9 +397,7 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                         .rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(
                             ItemEntry.builder(drop)
-                                .apply(
-                                    CopyComponentsLootFunction.builder(CopyComponentsLootFunction.Source.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME)
-                                )
+                                .apply(CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME))
                                 .apply(CopyStateLootFunction.builder(drop).addProperty(CopperGolemStatueBlock.POSE))
                         )
                 )

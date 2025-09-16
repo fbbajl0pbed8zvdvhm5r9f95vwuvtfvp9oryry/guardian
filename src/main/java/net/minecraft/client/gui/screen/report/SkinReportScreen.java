@@ -15,7 +15,7 @@ import net.minecraft.client.session.report.AbuseReportContext;
 import net.minecraft.client.session.report.AbuseReportReason;
 import net.minecraft.client.session.report.AbuseReportType;
 import net.minecraft.client.session.report.SkinAbuseReport;
-import net.minecraft.client.util.SkinTextures;
+import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)

@@ -3,6 +3,7 @@ package net.minecraft.client.render.debug;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -16,7 +17,7 @@ import net.minecraft.world.debug.DebugSubscriptionTypes;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class BreezeDebugRenderer {
+public class BreezeDebugRenderer implements DebugRenderer.Renderer {
     private static final int PINK = ColorHelper.getArgb(255, 255, 100, 255);
     private static final int LIGHT_BLUE = ColorHelper.getArgb(255, 100, 255, 255);
     private static final int GREEN = ColorHelper.getArgb(255, 0, 255, 0);
@@ -30,14 +31,15 @@ public class BreezeDebugRenderer {
         this.client = client;
     }
 
+    @Override
     public void render(
-        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore debugDataStore
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
     ) {
         ClientWorld clientWorld = this.client.world;
-        debugDataStore.forEachEntityData(
+        store.forEachEntityData(
             DebugSubscriptionTypes.BREEZES,
-            (entity, breezeDebugData) -> {
-                breezeDebugData.attackTarget()
+            (entity, data) -> {
+                data.attackTarget()
                     .map(clientWorld::getEntityById)
                     .map(attackTarget -> attackTarget.getLerpedPos(this.client.getRenderTickCounter().getTickProgress(true)))
                     .ifPresent(
@@ -76,7 +78,7 @@ public class BreezeDebugRenderer {
                             );
                         }
                     );
-                breezeDebugData.jumpTarget().ifPresent(jumpTarget -> {
+                data.jumpTarget().ifPresent(jumpTarget -> {
                     drawLine(matrices, vertexConsumers, cameraX, cameraY, cameraZ, entity.getPos(), jumpTarget.toCenterPos(), PINK);
                     DebugRenderer.drawBox(
                         matrices, vertexConsumers, Box.from(Vec3d.of(jumpTarget)).offset(-cameraX, -cameraY, -cameraZ), 1.0F, 0.0F, 0.0F, 1.0F

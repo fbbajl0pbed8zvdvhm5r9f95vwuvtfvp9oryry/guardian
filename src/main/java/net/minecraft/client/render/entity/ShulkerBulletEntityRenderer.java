@@ -8,6 +8,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.ShulkerBulletEntityModel;
 import net.minecraft.client.render.entity.state.ShulkerBulletEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.util.Identifier;
@@ -31,7 +32,10 @@ public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEnt
     }
 
     public void render(
-        ShulkerBulletEntityRenderState shulkerBulletEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        ShulkerBulletEntityRenderState shulkerBulletEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         matrixStack.push();
         float f = shulkerBulletEntityRenderState.age;
@@ -65,7 +69,7 @@ public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEnt
                 null
             );
         matrixStack.pop();
-        super.render(shulkerBulletEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(shulkerBulletEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     public ShulkerBulletEntityRenderState createRenderState() {

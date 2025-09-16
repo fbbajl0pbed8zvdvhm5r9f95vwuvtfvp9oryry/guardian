@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nullable;
 import net.minecraft.server.PlayerConfigEntry;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -12,6 +13,7 @@ import net.minecraft.util.Util;
 public interface PlayerListManagementHandler {
     List<ServerPlayerEntity> getPlayerList();
 
+    @Nullable
     ServerPlayerEntity getPlayer(UUID uuid);
 
     default CompletableFuture<Optional<PlayerConfigEntry>> getPlayerAsync(Optional<UUID> uuid, Optional<String> name) {
@@ -37,6 +39,7 @@ public interface PlayerListManagementHandler {
 
     List<ServerPlayerEntity> getPlayersByIpAddress(String ipAddress);
 
+    @Nullable
     ServerPlayerEntity getPlayer(String name);
 
     void removePlayer(ServerPlayerEntity player, ManagementConnectionId remote);

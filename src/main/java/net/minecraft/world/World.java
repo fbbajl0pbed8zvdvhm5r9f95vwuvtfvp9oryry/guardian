@@ -63,12 +63,12 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.block.ChainRestrictedNeighborUpdater;
 import net.minecraft.world.block.WireOrientation;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.BlockEntityTickInvoker;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
@@ -544,9 +544,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         (this.iteratingTickingBlockEntities ? this.pendingBlockEntityTickers : this.blockEntityTickers).add(ticker);
     }
 
-    protected void tickBlockEntities() {
-        Profiler profiler = Profilers.get();
-        profiler.push("blockEntities");
+    public void tickBlockEntities() {
         this.iteratingTickingBlockEntities = true;
         if (!this.pendingBlockEntityTickers.isEmpty()) {
             this.blockEntityTickers.addAll(this.pendingBlockEntityTickers);
@@ -566,7 +564,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
         }
 
         this.iteratingTickingBlockEntities = false;
-        profiler.pop();
     }
 
     public <T extends Entity> void tickEntity(Consumer<T> tickConsumer, T entity) {
@@ -787,19 +784,18 @@ public abstract class World implements WorldAccess, AutoCloseable {
         this.getChunkManager().setMobSpawnOptions(spawnMonsters);
     }
 
-    public BlockPos getSpawnPos() {
-        BlockPos blockPos = this.properties.getSpawnPos();
-        if (!this.getWorldBorder().contains(blockPos)) {
-            blockPos = this.getTopPosition(
-                Heightmap.Type.MOTION_BLOCKING, BlockPos.ofFloored(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())
-            );
+    public abstract void setSpawnPoint(WorldProperties.SpawnPoint spawnPoint);
+
+    public abstract WorldProperties.SpawnPoint getSpawnPoint();
+
+    public WorldProperties.SpawnPoint ensureWithinBorder(WorldProperties.SpawnPoint spawnPoint) {
+        WorldBorder worldBorder = this.getWorldBorder();
+        if (!worldBorder.contains(spawnPoint.getPos())) {
+            BlockPos blockPos = this.getTopPosition(Heightmap.Type.MOTION_BLOCKING, BlockPos.ofFloored(worldBorder.getCenterX(), 0.0, worldBorder.getCenterZ()));
+            return WorldProperties.SpawnPoint.create(spawnPoint.getDimension(), blockPos, spawnPoint.yaw(), spawnPoint.pitch());
+        } else {
+            return spawnPoint;
         }
-
-        return blockPos;
-    }
-
-    public float getSpawnAngle() {
-        return this.properties.getSpawnAngle();
     }
 
     protected void initWeatherGradients() {

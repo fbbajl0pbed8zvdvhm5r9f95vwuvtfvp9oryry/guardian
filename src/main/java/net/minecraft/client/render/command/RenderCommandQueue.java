@@ -15,6 +15,7 @@ import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BlockStateModel;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -29,7 +30,15 @@ public interface RenderCommandQueue {
 
     void submitShadowPieces(MatrixStack matrices, float shadowRadius, List<EntityRenderState.ShadowPiece> shadowPieces);
 
-    void submitLabel(MatrixStack matrices, @Nullable Vec3d nameLabelPos, Text label, boolean notSneaking, int light, double squaredDistanceToCamera);
+    void submitLabel(
+        MatrixStack matrices,
+        @Nullable Vec3d nameLabelPos,
+        Text label,
+        boolean notSneaking,
+        int light,
+        double squaredDistanceToCamera,
+        CameraRenderState cameraRenderState
+    );
 
     void submitText(
         MatrixStack matrices,
@@ -86,9 +95,9 @@ public interface RenderCommandQueue {
         int overlay,
         @Nullable Sprite sprite,
         int tintedColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
-        this.submitModelPart(part, matrices, renderLayer, light, overlay, sprite, false, false, tintedColor, crumblingOverlayCommand);
+        this.submitModelPart(part, matrices, renderLayer, light, overlay, sprite, false, false, tintedColor, crumblingOverlay);
     }
 
     default void submitModelPart(
@@ -107,7 +116,7 @@ public interface RenderCommandQueue {
         boolean sheeted,
         boolean hasGlint,
         int tintedColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     );
 
     void submitBlock(MatrixStack matrices, BlockState state, int light, int overlay, int outlineColor);

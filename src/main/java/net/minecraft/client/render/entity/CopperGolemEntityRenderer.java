@@ -61,7 +61,7 @@ public class CopperGolemEntityRenderer extends MobEntityRenderer<CopperGolemEnti
         copperGolemEntityRenderState.gettingNoItemAnimationState.copyFrom(copperGolemEntity.getGettingNoItemAnimationState());
         copperGolemEntityRenderState.droppingItemAnimationState.copyFrom(copperGolemEntity.getDroppingItemAnimationState());
         copperGolemEntityRenderState.droppingNoItemAnimationState.copyFrom(copperGolemEntity.getDroppingNoItemAnimationState());
-        copperGolemEntityRenderState.headBlockItemStack = Optional.of(copperGolemEntity.getEquippedStack(CopperGolemEntity.field_62430)).flatMap(stack -> {
+        copperGolemEntityRenderState.headBlockItemStack = Optional.of(copperGolemEntity.getEquippedStack(CopperGolemEntity.POPPY_SLOT)).flatMap(stack -> {
             if (stack.getItem() instanceof BlockItem blockItem) {
                 BlockStateComponent blockStateComponent = stack.getOrDefault(DataComponentTypes.BLOCK_STATE, BlockStateComponent.DEFAULT);
                 return Optional.of(blockStateComponent.applyToState(blockItem.getBlock().getDefaultState()));

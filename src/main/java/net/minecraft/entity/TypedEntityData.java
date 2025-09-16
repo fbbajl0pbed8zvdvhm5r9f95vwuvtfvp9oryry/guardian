@@ -105,20 +105,18 @@ public final class TypedEntityData<IdType> implements TooltipAppender {
         if (other == this) {
             return true;
         } else {
-            return !(other instanceof TypedEntityData<?> typedEntityData)
-                ? false
-                : this.type == typedEntityData.type && this.getNbtWithoutId().equals(typedEntityData.getNbtWithoutId());
+            return !(other instanceof TypedEntityData<?> typedEntityData) ? false : this.type == typedEntityData.type && this.nbt.equals(typedEntityData.nbt);
         }
     }
 
     @Override
     public int hashCode() {
-        return 31 * this.type.hashCode() + super.hashCode();
+        return 31 * this.type.hashCode() + this.nbt.hashCode();
     }
 
     @Override
     public String toString() {
-        return this.type + " " + super.toString();
+        return this.type + " " + this.nbt;
     }
 
     public void applyToEntity(Entity entity) {

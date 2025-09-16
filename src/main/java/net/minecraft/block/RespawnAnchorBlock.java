@@ -33,6 +33,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.CollisionView;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldProperties;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
@@ -97,7 +98,9 @@ public class RespawnAnchorBlock extends Block {
         } else {
             if (player instanceof ServerPlayerEntity serverPlayerEntity) {
                 ServerPlayerEntity.Respawn respawn = serverPlayerEntity.getRespawn();
-                ServerPlayerEntity.Respawn respawn2 = new ServerPlayerEntity.Respawn(world.getRegistryKey(), pos, 0.0F, false);
+                ServerPlayerEntity.Respawn respawn2 = new ServerPlayerEntity.Respawn(
+                    WorldProperties.SpawnPoint.create(world.getRegistryKey(), pos, 0.0F, 0.0F), false
+                );
                 if (respawn == null || !respawn.posEquals(respawn2)) {
                     serverPlayerEntity.setSpawnPoint(respawn2, true);
                     world.playSound(

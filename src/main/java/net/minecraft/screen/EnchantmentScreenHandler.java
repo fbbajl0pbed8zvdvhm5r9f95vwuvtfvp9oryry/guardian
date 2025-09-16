@@ -187,7 +187,7 @@ public class EnchantmentScreenHandler extends ScreenHandler {
             });
             return true;
         } else {
-            Util.logErrorOrPause(player.getName() + " pressed invalid button id: " + id);
+            Util.logErrorOrPause(player.getStringifiedName() + " pressed invalid button id: " + id);
             return false;
         }
     }

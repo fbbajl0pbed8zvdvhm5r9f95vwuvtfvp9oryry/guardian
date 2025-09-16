@@ -10,6 +10,6 @@ import net.minecraft.block.entity.TestInstanceBlockEntity;
 public class TestInstanceBlockEntityRenderState extends BlockEntityRenderState {
     public BeaconBlockEntityRenderState beaconState;
     public StructureBlockBlockEntityRenderState structureState;
-    public final List<TestInstanceBlockEntity.Error> field_62968 = new ArrayList<>();
+    public final List<TestInstanceBlockEntity.Error> errors = new ArrayList<>();
 }
 

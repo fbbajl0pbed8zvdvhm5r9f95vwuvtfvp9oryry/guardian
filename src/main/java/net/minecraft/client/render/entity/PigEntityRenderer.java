@@ -12,6 +12,7 @@ import net.minecraft.client.render.entity.model.ColdPigEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PigEntityModel;
 import net.minecraft.client.render.entity.state.PigEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
@@ -52,10 +53,15 @@ public class PigEntityRenderer extends MobEntityRenderer<PigEntity, PigEntityRen
         );
     }
 
-    public void render(PigEntityRenderState pigEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        PigEntityRenderState pigEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         if (pigEntityRenderState.variant != null) {
             this.model = this.modelPairs.get(pigEntityRenderState.variant.modelAndTexture().model()).get(pigEntityRenderState.baby);
-            super.render(pigEntityRenderState, matrixStack, orderedRenderCommandQueue);
+            super.render(pigEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         }
     }
 

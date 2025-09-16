@@ -21,6 +21,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.model.ModelBaker;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -87,7 +88,12 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         bannerBlockEntityRenderState.pitch = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
     }
 
-    public void render(BannerBlockEntityRenderState bannerBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        BannerBlockEntityRenderState bannerBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         BannerBlockModel bannerBlockModel;
         BannerFlagBlockModel bannerFlagBlockModel;
         if (bannerBlockEntityRenderState.standing) {
@@ -157,76 +163,76 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
 
     public static <S> void renderCanvas(
         SpriteHolder materials,
-        MatrixStack matrixStack,
+        MatrixStack matrices,
         OrderedRenderCommandQueue queue,
         int light,
         int overlay,
         Model<S> model,
-        S object,
-        SpriteIdentifier spriteIdentifier,
-        boolean bl,
-        DyeColor dyeColor,
-        BannerPatternsComponent bannerPatternsComponent,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        S state,
+        SpriteIdentifier spriteId,
+        boolean useBannerLayer,
+        DyeColor color,
+        BannerPatternsComponent patterns,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
         queue.submitModel(
             model,
-            object,
-            matrixStack,
-            spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid),
+            state,
+            matrices,
+            spriteId.getRenderLayer(RenderLayer::getEntitySolid),
             light,
             overlay,
             -1,
-            materials.getSprite(spriteIdentifier),
+            materials.getSprite(spriteId),
             0,
-            crumblingOverlayCommand
+            crumblingOverlay
         );
         renderLayer(
             materials,
-            matrixStack,
+            matrices,
             queue,
             light,
             overlay,
             model,
-            object,
-            bl ? TexturedRenderLayers.BANNER_BASE : TexturedRenderLayers.SHIELD_BASE,
-            dyeColor,
-            crumblingOverlayCommand
+            state,
+            useBannerLayer ? TexturedRenderLayers.BANNER_BASE : TexturedRenderLayers.SHIELD_BASE,
+            color,
+            crumblingOverlay
         );
 
-        for (int i = 0; i < 16 && i < bannerPatternsComponent.layers().size(); i++) {
-            BannerPatternsComponent.Layer layer = bannerPatternsComponent.layers().get(i);
-            SpriteIdentifier spriteIdentifier2 = bl
+        for (int i = 0; i < 16 && i < patterns.layers().size(); i++) {
+            BannerPatternsComponent.Layer layer = patterns.layers().get(i);
+            SpriteIdentifier spriteIdentifier = useBannerLayer
                 ? TexturedRenderLayers.getBannerPatternTextureId(layer.pattern())
                 : TexturedRenderLayers.getShieldPatternTextureId(layer.pattern());
-            renderLayer(materials, matrixStack, queue, light, overlay, model, object, spriteIdentifier2, layer.color(), null);
+            renderLayer(materials, matrices, queue, light, overlay, model, state, spriteIdentifier, layer.color(), null);
         }
     }
 
     private static <S> void renderLayer(
         SpriteHolder materials,
-        MatrixStack matrixStack,
+        MatrixStack matrices,
         OrderedRenderCommandQueue queue,
         int light,
         int overlay,
         Model<S> model,
-        S object,
-        SpriteIdentifier spriteIdentifier,
-        DyeColor dyeColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        S state,
+        SpriteIdentifier spriteId,
+        DyeColor color,
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
-        int i = dyeColor.getEntityColor();
+        int i = color.getEntityColor();
         queue.submitModel(
             model,
-            object,
-            matrixStack,
-            spriteIdentifier.getRenderLayer(RenderLayer::getEntityNoOutline),
+            state,
+            matrices,
+            spriteId.getRenderLayer(RenderLayer::getEntityNoOutline),
             light,
             overlay,
             i,
-            materials.getSprite(spriteIdentifier),
+            materials.getSprite(spriteId),
             0,
-            crumblingOverlayCommand
+            crumblingOverlay
         );
     }
 

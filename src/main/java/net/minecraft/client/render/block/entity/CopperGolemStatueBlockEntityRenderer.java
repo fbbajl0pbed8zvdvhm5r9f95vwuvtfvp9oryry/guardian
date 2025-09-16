@@ -15,6 +15,7 @@ import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.passive.CopperGolemOxidationLevels;
 import net.minecraft.state.property.Properties;
@@ -54,7 +55,8 @@ public class CopperGolemStatueBlockEntityRenderer implements BlockEntityRenderer
     public void render(
         CopperGolemStatueBlockEntityRenderState copperGolemStatueBlockEntityRenderState,
         MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         if (copperGolemStatueBlockEntityRenderState.blockState.getBlock() instanceof CopperGolemStatueBlock copperGolemStatueBlock) {
             matrixStack.push();

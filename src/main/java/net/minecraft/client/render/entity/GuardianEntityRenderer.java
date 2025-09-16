@@ -14,6 +14,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.GuardianEntityModel;
 import net.minecraft.client.render.entity.state.GuardianEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -62,8 +63,13 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         return new Vec3d(d, e, f);
     }
 
-    public void render(GuardianEntityRenderState guardianEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
-        super.render(guardianEntityRenderState, matrixStack, orderedRenderCommandQueue);
+    public void render(
+        GuardianEntityRenderState guardianEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
+        super.render(guardianEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         Vec3d vec3d = guardianEntityRenderState.beamTargetPos;
         if (vec3d != null) {
             float f = guardianEntityRenderState.beamTicks * 0.5F % 1.0F;

@@ -46,7 +46,7 @@ public record VanillaFishingLootTableGenerator(RegistryWrapper.WrapperLookup reg
                                 .quality(2)
                                 .conditionally(
                                     EntityPropertiesLootCondition.builder(
-                                        LootContext.EntityTarget.THIS, EntityPredicate.Builder.create().typeSpecific(FishingHookPredicate.of(true))
+                                        LootContext.EntityReference.THIS, EntityPredicate.Builder.create().typeSpecific(FishingHookPredicate.of(true))
                                     )
                                 )
                         )

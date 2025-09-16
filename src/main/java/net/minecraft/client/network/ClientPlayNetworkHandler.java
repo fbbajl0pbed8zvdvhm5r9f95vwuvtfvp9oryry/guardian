@@ -512,7 +512,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         }
 
         this.debugSubscriptionManager.clearAllSubscriptions();
-        this.client.debugRenderer.reset();
+        this.client.worldRenderer.debugRenderer.initRenderers();
         this.client.player.init();
         this.client.player.setId(packet.playerEntityId());
         this.world.addEntity(this.client.player);
@@ -1122,7 +1122,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onPlayerSpawnPosition(PlayerSpawnPositionS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
-        this.client.world.setSpawnPos(packet.getPos(), packet.getAngle());
+        this.client.world.setSpawnPoint(packet.respawnData());
     }
 
     @Override
@@ -2499,7 +2499,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onGameTestHighlightPos(GameTestHighlightPosS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
-        this.client.debugRenderer.gameTestDebugRenderer.method_74792(packet.absolutePos(), packet.relativePos());
+        this.client.worldRenderer.gameTestDebugRenderer.addMarker(packet.absolutePos(), packet.relativePos());
     }
 
     private void updateLighting(
@@ -2838,8 +2838,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         return this.waypointHandler;
     }
 
-    public DebugDataStore method_74750() {
-        return this.debugSubscriptionManager.createWorldAccess(this.world);
+    public DebugDataStore getDebugDataStore() {
+        return this.debugSubscriptionManager.createDebugDataStore(this.world);
     }
 
     @Environment(EnvType.CLIENT)

@@ -7,6 +7,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ExperienceOrbEntityRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.util.Identifier;
@@ -29,7 +30,10 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
     }
 
     public void render(
-        ExperienceOrbEntityRenderState experienceOrbEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue
+        ExperienceOrbEntityRenderState experienceOrbEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
     ) {
         matrixStack.push();
         int i = experienceOrbEntityRenderState.size;
@@ -46,7 +50,7 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
         int q = 255;
         int r = (int)((MathHelper.sin(o + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
         matrixStack.translate(0.0F, 0.1F, 0.0F);
-        matrixStack.multiply(this.dispatcher.getRotation());
+        matrixStack.multiply(cameraRenderState.orientation);
         float s = 0.3F;
         matrixStack.scale(0.3F, 0.3F, 0.3F);
         orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
@@ -56,7 +60,7 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
             vertex(vertexConsumer, entry, -0.5F, 0.75F, p, 255, r, f, h, experienceOrbEntityRenderState.light);
         });
         matrixStack.pop();
-        super.render(experienceOrbEntityRenderState, matrixStack, orderedRenderCommandQueue);
+        super.render(experienceOrbEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
     private static void vertex(

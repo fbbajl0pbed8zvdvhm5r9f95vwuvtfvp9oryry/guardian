@@ -36,7 +36,7 @@ public class SheepEntityRenderer extends AgeableMobEntityRenderer<SheepEntity, S
         sheepEntityRenderState.neckAngle = sheepEntity.getNeckAngle(f);
         sheepEntityRenderState.sheared = sheepEntity.isSheared();
         sheepEntityRenderState.color = sheepEntity.getColor();
-        sheepEntityRenderState.id = sheepEntity.getId();
+        sheepEntityRenderState.rainbow = method_74933(sheepEntity, "jeb_");
     }
 }
 

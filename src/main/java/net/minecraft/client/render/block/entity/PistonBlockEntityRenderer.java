@@ -13,6 +13,7 @@ import net.minecraft.client.render.block.MovingBlockRenderState;
 import net.minecraft.client.render.block.entity.state.PistonBlockEntityRenderState;
 import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.math.BlockPos;
@@ -64,7 +65,12 @@ public class PistonBlockEntityRenderer implements BlockEntityRenderer<PistonBloc
         }
     }
 
-    public void render(PistonBlockEntityRenderState pistonBlockEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        PistonBlockEntityRenderState pistonBlockEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         if (pistonBlockEntityRenderState.pushedState != null) {
             matrixStack.push();
             matrixStack.translate(pistonBlockEntityRenderState.offsetX, pistonBlockEntityRenderState.offsetY, pistonBlockEntityRenderState.offsetZ);

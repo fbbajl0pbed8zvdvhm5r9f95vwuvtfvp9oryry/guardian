@@ -13,22 +13,26 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Colors;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.debug.DebugDataStore;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 @Environment(EnvType.CLIENT)
-public class OctreeDebugRenderer {
+public class OctreeDebugRenderer implements DebugRenderer.Renderer {
     private final MinecraftClient client;
 
     public OctreeDebugRenderer(MinecraftClient client) {
         this.client = client;
     }
 
-    public void render(MatrixStack matrices, Frustum frustum, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ) {
+    @Override
+    public void render(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum
+    ) {
         Octree octree = this.client.worldRenderer.getChunkRenderingDataPreparer().getOctree();
         MutableInt mutableInt = new MutableInt(0);
         octree.visit(
-            (node, skipVisibilityCheck, depth, bl) -> this.renderNode(
-                node, matrices, vertexConsumers, cameraX, cameraY, cameraZ, depth, skipVisibilityCheck, mutableInt, bl
+            (node, skipVisibilityCheck, depth, nearCenter) -> this.renderNode(
+                node, matrices, vertexConsumers, cameraX, cameraY, cameraZ, depth, skipVisibilityCheck, mutableInt, nearCenter
             ),
             frustum,
             32
@@ -45,7 +49,7 @@ public class OctreeDebugRenderer {
         int depth,
         boolean skipVisibilityCheck,
         MutableInt id,
-        boolean bl
+        boolean nearCenter
     ) {
         Box box = node.getBoundingBox();
         double d = box.getLengthX();
@@ -55,7 +59,7 @@ public class OctreeDebugRenderer {
             double e = box.getCenter().x;
             double f = box.getCenter().y;
             double g = box.getCenter().z;
-            int i = bl ? Colors.GREEN : Colors.WHITE;
+            int i = nearCenter ? Colors.GREEN : Colors.WHITE;
             DebugRenderer.drawString(matrices, vertexConsumers, String.valueOf(id.getValue()), e, f, g, i, 0.3F);
         }
 

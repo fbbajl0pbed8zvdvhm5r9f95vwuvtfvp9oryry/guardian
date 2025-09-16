@@ -39,12 +39,12 @@ public record WolfVariant(WolfVariant.WolfAssetInfo assetInfo, SpawnConditionSel
         return this.spawnConditions.selectors();
     }
 
-    public record WolfAssetInfo(AssetInfo wild, AssetInfo tame, AssetInfo angry) {
+    public record WolfAssetInfo(AssetInfo.TextureAssetInfo wild, AssetInfo.TextureAssetInfo tame, AssetInfo.TextureAssetInfo angry) {
         public static final Codec<WolfVariant.WolfAssetInfo> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    AssetInfo.CODEC.fieldOf("wild").forGetter(WolfVariant.WolfAssetInfo::wild),
-                    AssetInfo.CODEC.fieldOf("tame").forGetter(WolfVariant.WolfAssetInfo::tame),
-                    AssetInfo.CODEC.fieldOf("angry").forGetter(WolfVariant.WolfAssetInfo::angry)
+                    AssetInfo.TextureAssetInfo.CODEC.fieldOf("wild").forGetter(WolfVariant.WolfAssetInfo::wild),
+                    AssetInfo.TextureAssetInfo.CODEC.fieldOf("tame").forGetter(WolfVariant.WolfAssetInfo::tame),
+                    AssetInfo.TextureAssetInfo.CODEC.fieldOf("angry").forGetter(WolfVariant.WolfAssetInfo::angry)
                 )
                 .apply(instance, WolfVariant.WolfAssetInfo::new)
         );

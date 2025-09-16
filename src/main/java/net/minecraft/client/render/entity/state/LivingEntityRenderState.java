@@ -7,7 +7,6 @@ import net.minecraft.block.SkullBlock;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.entity.EntityPose;
-import net.minecraft.text.Text;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
@@ -32,8 +31,6 @@ public class LivingEntityRenderState extends EntityRenderState {
     public boolean invisibleToPlayer;
     @Nullable
     public Direction sleepingDirection;
-    @Nullable
-    public Text customName;
     public EntityPose pose = EntityPose.STANDING;
     public final ItemRenderState headItemRenderState = new ItemRenderState();
     public float headItemAnimationProgress;

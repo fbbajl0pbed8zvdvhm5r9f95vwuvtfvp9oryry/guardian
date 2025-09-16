@@ -12,7 +12,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.report.SkinReportScreen;
-import net.minecraft.client.util.SkinTextures;
+import net.minecraft.entity.player.SkinTextures;
+import net.minecraft.util.AssetInfo;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
@@ -78,7 +79,7 @@ public class SkinAbuseReport extends AbuseReport {
             String string = Objects.requireNonNull(this.report.reason).getId();
             ReportedEntity reportedEntity = new ReportedEntity(this.report.reportedPlayerUuid);
             SkinTextures skinTextures = this.report.skinSupplier.get();
-            String string2 = skinTextures.textureUrl();
+            String string2 = skinTextures.body() instanceof AssetInfo.SkinAssetInfo skinAssetInfo ? skinAssetInfo.url() : null;
             com.mojang.authlib.minecraft.report.AbuseReport abuseReport = com.mojang.authlib.minecraft.report.AbuseReport.skin(
                 this.report.opinionComments, string, string2, reportedEntity, this.report.currentTime
             );

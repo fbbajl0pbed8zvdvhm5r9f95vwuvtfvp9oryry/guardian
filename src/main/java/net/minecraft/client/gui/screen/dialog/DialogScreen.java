@@ -128,7 +128,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             20,
             20,
             WARNING_BUTTON_TEXTURES,
-            button -> this.client.setScreen(DialogScreen.WarningScreen.create(this.client, this)),
+            button -> this.client.setScreen(DialogScreen.WarningScreen.create(this.client, this.networkAccess, this)),
             Text.translatable("menu.custom_screen_info.button_narration")
         );
         texturedButtonWidget.setTooltip(Tooltip.of(Text.translatable("menu.custom_screen_info.tooltip")));
@@ -219,15 +219,15 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     public static class WarningScreen extends ConfirmScreen {
         private final MutableObject<Screen> dialogScreen;
 
-        public static Screen create(MinecraftClient client, Screen dialogScreen) {
-            return new DialogScreen.WarningScreen(client, new MutableObject<>(dialogScreen));
+        public static Screen create(MinecraftClient client, DialogNetworkAccess dialogNetworkAccess, Screen dialogScreen) {
+            return new DialogScreen.WarningScreen(client, dialogNetworkAccess, new MutableObject<>(dialogScreen));
         }
 
-        private WarningScreen(MinecraftClient client, MutableObject<Screen> dialogScreen) {
+        private WarningScreen(MinecraftClient client, DialogNetworkAccess dialogNetworkAccess, MutableObject<Screen> dialogScreen) {
             super(
-                accepted -> {
-                    if (accepted) {
-                        client.disconnect(DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
+                disconnect -> {
+                    if (disconnect) {
+                        dialogNetworkAccess.disconnect(DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
                     } else {
                         client.setScreen(dialogScreen.getValue());
                     }

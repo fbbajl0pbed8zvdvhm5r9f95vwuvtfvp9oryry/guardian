@@ -3,17 +3,14 @@ package net.minecraft.server.dedicated.management;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
 
-public record RpcMethodInfo(
-    Identifier name, String description, boolean runOnMainThread, boolean discoverable, List<RpcRequestParameter> params, Optional<RpcResponseResult> result
-) {
+public record RpcMethodInfo(String description, List<RpcRequestParameter> params, Optional<RpcResponseResult> result) {
     public static final MapCodec<RpcMethodInfo> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Identifier.CODEC.fieldOf("name").forGetter(RpcMethodInfo::name),
                 Codec.STRING.fieldOf("description").forGetter(RpcMethodInfo::description),
                 Codec.list(RpcRequestParameter.CODEC.codec()).fieldOf("params").forGetter(RpcMethodInfo::params),
                 RpcResponseResult.CODEC.codec().optionalFieldOf("result").forGetter(RpcMethodInfo::result)
@@ -21,22 +18,21 @@ public record RpcMethodInfo(
             .apply(instance, RpcMethodInfo::new)
     );
 
-    public RpcMethodInfo(Identifier name, String description, boolean discoverable, boolean runOnMainThread) {
-        this(name, description, runOnMainThread, discoverable, List.of(), Optional.empty());
+    public RpcMethodInfo(String description, @Nullable RpcRequestParameter param, @Nullable RpcResponseResult result) {
+        this(description, param != null ? List.of(param) : List.of(), Optional.ofNullable(result));
     }
 
-    public RpcMethodInfo(Identifier name, String description, List<RpcRequestParameter> params, Optional<RpcResponseResult> result) {
-        this(name, description, true, true, params, result);
+    public RpcMethodInfo.Entry toEntry(Identifier name) {
+        return new RpcMethodInfo.Entry(name, this);
     }
 
-    public RpcMethodInfo withParams(RpcRequestParameter... params) {
-        ArrayList<RpcRequestParameter> arrayList = new ArrayList<>(this.params());
-        arrayList.addAll(List.of(params));
-        return new RpcMethodInfo(this.name, this.description, this.runOnMainThread, this.discoverable, arrayList, this.result);
-    }
-
-    public RpcMethodInfo withResult(RpcResponseResult result) {
-        return new RpcMethodInfo(this.name, this.description, this.runOnMainThread, this.discoverable, this.params, Optional.of(result));
+    public record Entry(Identifier name, RpcMethodInfo contents) {
+        public static final Codec<RpcMethodInfo.Entry> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Identifier.CODEC.fieldOf("name").forGetter(RpcMethodInfo.Entry::name), RpcMethodInfo.CODEC.forGetter(RpcMethodInfo.Entry::contents)
+                )
+                .apply(instance, RpcMethodInfo.Entry::new)
+        );
     }
 }
 

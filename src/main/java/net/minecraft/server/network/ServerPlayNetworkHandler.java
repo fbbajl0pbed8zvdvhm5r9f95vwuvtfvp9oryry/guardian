@@ -307,7 +307,7 @@ public class ServerPlayNetworkHandler
         this.lastTickMovePacketsCount = this.movePacketsCount;
         if (this.floating && !this.player.isSleeping() && !this.player.hasVehicle() && !this.player.isDead()) {
             if (++this.floatingTicks > this.getMaxAllowedFloatingTicks(this.player)) {
-                LOGGER.warn("{} was kicked for floating too long!", this.player.getName().getString());
+                LOGGER.warn("{} was kicked for floating too long!", this.player.getStringifiedName());
                 this.disconnect(Text.translatable("multiplayer.disconnect.flying"));
                 return true;
             }
@@ -326,7 +326,7 @@ public class ServerPlayNetworkHandler
             this.updatedRiddenZ = this.topmostRiddenEntity.getZ();
             if (this.vehicleFloating && this.topmostRiddenEntity.getControllingPassenger() == this.player) {
                 if (++this.vehicleFloatingTicks > this.getMaxAllowedFloatingTicks(this.topmostRiddenEntity)) {
-                    LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getName().getString());
+                    LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getStringifiedName());
                     this.disconnect(Text.translatable("multiplayer.disconnect.flying"));
                     return true;
                 }
@@ -451,7 +451,7 @@ public class ServerPlayNetworkHandler
                 double o = entity.getVelocity().lengthSquared();
                 double p = l * l + m * m + n * n;
                 if (p - o > 100.0 && !this.isHost()) {
-                    LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getName().getString(), this.player.getName().getString(), l, m, n);
+                    LOGGER.warn("{} (vehicle of {}) moved too quickly! {},{},{}", entity.getStringifiedName(), this.player.getStringifiedName(), l, m, n);
                     this.sendPacket(VehicleMoveS2CPacket.fromVehicle(entity));
                     return;
                 }
@@ -478,7 +478,7 @@ public class ServerPlayNetworkHandler
                 boolean bl2 = false;
                 if (p > 0.0625) {
                     bl2 = true;
-                    LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getName().getString(), this.player.getName().getString(), Math.sqrt(p));
+                    LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getStringifiedName(), this.player.getStringifiedName(), Math.sqrt(p));
                 }
 
                 if (bl2 && serverWorld.isSpaceEmpty(entity, box) || this.isEntityNotCollidingWithBlocks(serverWorld, entity, box, g, h, i)) {
@@ -955,7 +955,7 @@ public class ServerPlayNetworkHandler
             List<RawFilteredPair<Text>> list = pages.stream().map(page -> this.toRawFilteredPair(page).map(Text::literal)).toList();
             itemStack2.set(
                 DataComponentTypes.WRITTEN_BOOK_CONTENT,
-                new WrittenBookContentComponent(this.toRawFilteredPair(title), this.player.getName().getString(), 0, list, true)
+                new WrittenBookContentComponent(this.toRawFilteredPair(title), this.player.getStringifiedName(), 0, list, true)
             );
             this.player.getInventory().setStack(slotId, itemStack2);
         }
@@ -1046,7 +1046,7 @@ public class ServerPlayNetworkHandler
                                     int q = this.movePacketsCount - this.lastTickMovePacketsCount;
                                     if (q > 5) {
                                         LOGGER.debug(
-                                            "{} is sending move packets too frequently ({} packets since last tick)", this.player.getName().getString(), q
+                                            "{} is sending move packets too frequently ({} packets since last tick)", this.player.getStringifiedName(), q
                                         );
                                         q = 1;
                                     }
@@ -1054,7 +1054,7 @@ public class ServerPlayNetworkHandler
                                     if (this.shouldCheckMovement(bl)) {
                                         float r = bl ? 300.0F : 100.0F;
                                         if (p - o > r * q) {
-                                            LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getName().getString(), l, m, n);
+                                            LOGGER.warn("{} moved too quickly! {},{},{}", this.player.getStringifiedName(), l, m, n);
                                             this.requestTeleport(
                                                 this.player.getX(), this.player.getY(), this.player.getZ(), this.player.getYaw(), this.player.getPitch()
                                             );
@@ -1090,7 +1090,7 @@ public class ServerPlayNetworkHandler
                                     && !this.player.isCreative()
                                     && !this.player.isSpectator()) {
                                     bl4 = true;
-                                    LOGGER.warn("{} moved wrongly!", this.player.getName().getString());
+                                    LOGGER.warn("{} moved wrongly!", this.player.getStringifiedName());
                                 }
 
                                 if (this.player.noClip
@@ -1369,7 +1369,7 @@ public class ServerPlayNetworkHandler
 
     @Override
     public void onDisconnected(DisconnectionInfo info) {
-        LOGGER.info("{} lost connection: {}", this.player.getName().getString(), info.reason().getString());
+        LOGGER.info("{} lost connection: {}", this.player.getStringifiedName(), info.reason().getString());
         this.cleanUp();
         super.onDisconnected(info);
     }
@@ -1404,7 +1404,7 @@ public class ServerPlayNetworkHandler
             this.player.getInventory().setSelectedSlot(packet.getSelectedSlot());
             this.player.updateLastActionTime();
         } else {
-            LOGGER.warn("{} tried to set an invalid carried item", this.player.getName().getString());
+            LOGGER.warn("{} tried to set an invalid carried item", this.player.getStringifiedName());
         }
     }
 
@@ -1572,7 +1572,7 @@ public class ServerPlayNetworkHandler
                 LastSeenMessageList lastSeenMessageList = this.acknowledgmentValidator.validate(acknowledgment);
                 var10000 = Optional.of(lastSeenMessageList);
             } catch (AcknowledgmentValidator.ValidationException validationException) {
-                LOGGER.error("Failed to validate message acknowledgements from {}: {}", this.player.getName().getString(), validationException.getMessage());
+                LOGGER.error("Failed to validate message acknowledgements from {}: {}", this.player.getStringifiedName(), validationException.getMessage());
                 this.disconnect(CHAT_VALIDATION_FAILED_TEXT);
                 return Optional.empty();
             }
@@ -1622,7 +1622,7 @@ public class ServerPlayNetworkHandler
                 this.acknowledgmentValidator.removeUntil(packet.offset());
             } catch (AcknowledgmentValidator.ValidationException validationException) {
                 LOGGER.error(
-                    "Failed to validate message acknowledgement offset from {}: {}", this.player.getName().getString(), validationException.getMessage()
+                    "Failed to validate message acknowledgement offset from {}: {}", this.player.getStringifiedName(), validationException.getMessage()
                 );
                 this.disconnect(CHAT_VALIDATION_FAILED_TEXT);
             }
@@ -1787,7 +1787,7 @@ public class ServerPlayNetworkHandler
                                 } else {
                                     ServerPlayNetworkHandler.this.disconnect(Text.translatable("multiplayer.disconnect.invalid_entity_attacked"));
                                     ServerPlayNetworkHandler.LOGGER
-                                        .warn("Player {} tried to attack an invalid entity", ServerPlayNetworkHandler.this.player.getName().getString());
+                                        .warn("Player {} tried to attack an invalid entity", ServerPlayNetworkHandler.this.player.getStringifiedName());
                                 }
                             }
                         }
@@ -1847,7 +1847,7 @@ public class ServerPlayNetworkHandler
                 if (!this.player.currentScreenHandler.isValid(i)) {
                     LOGGER.debug(
                         "Player {} clicked invalid slot index: {}, available slots: {}",
-                        this.player.getName(),
+                        this.player.getStringifiedName(),
                         i,
                         this.player.currentScreenHandler.slots.size()
                     );
@@ -1940,7 +1940,7 @@ public class ServerPlayNetworkHandler
                     this.creativeItemDropCooldown.increment();
                     this.player.dropItem(itemStack, true);
                 } else {
-                    LOGGER.warn("Player {} was dropping items too fast in creative mode, ignoring.", this.player.getName().getString());
+                    LOGGER.warn("Player {} was dropping items too fast in creative mode, ignoring.", this.player.getStringifiedName());
                 }
             }
         }

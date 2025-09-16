@@ -43,25 +43,23 @@ public class FetchProfileCommand {
         );
     }
 
-    private static void method_73264(ServerCommandSource source, GameProfile profile, String successText, Text inputText) {
+    private static void sendResult(ServerCommandSource source, GameProfile profile, String successText, Text inputText) {
         ProfileComponent profileComponent = ProfileComponent.ofStatic(profile);
         ProfileComponent.CODEC
             .encodeStart(NbtOps.INSTANCE, profileComponent)
             .ifSuccess(
-                nbtElement -> {
-                    String string2 = nbtElement.toString();
-                    MutableText mutableText = Text.method_74062(new PlayerTextObjectContents(profileComponent, true));
+                profileComponentx -> {
+                    String string2 = profileComponentx.toString();
+                    MutableText mutableText = Text.object(new PlayerTextObjectContents(profileComponent, true));
                     TextCodecs.CODEC
                         .encodeStart(NbtOps.INSTANCE, mutableText)
                         .ifSuccess(
-                            nbtElementx -> {
-                                String string3 = nbtElementx.toString();
+                            headText -> {
+                                String string3 = headText.toString();
                                 source.sendFeedback(
                                     () -> {
                                         Text text2 = Texts.join(
                                             List.of(
-                                                Text.translatable("commands.fetchprofile.copy_text", mutableText.formatted(Formatting.WHITE))
-                                                    .styled(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(string3))),
                                                 Text.translatable("commands.fetchprofile.copy_component")
                                                     .styled(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(string2))),
                                                 Text.translatable("commands.fetchprofile.give_item")
@@ -69,10 +67,18 @@ public class FetchProfileCommand {
                                                         style -> style.withClickEvent(
                                                             new ClickEvent.RunCommand("give @s minecraft:player_head[profile=" + string2 + "]")
                                                         )
-                                                    )
+                                                    ),
+                                                Text.translatable("commands.fetchprofile.summon_mannequin")
+                                                    .styled(
+                                                        style -> style.withClickEvent(
+                                                            new ClickEvent.RunCommand("summon minecraft:mannequin ~ ~ ~ {profile:" + string2 + "}")
+                                                        )
+                                                    ),
+                                                Text.translatable("commands.fetchprofile.copy_text", mutableText.formatted(Formatting.WHITE))
+                                                    .styled(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(string3)))
                                             ),
                                             ScreenTexts.SPACE,
-                                            mutableTextxxx -> Texts.bracketed(mutableTextxxx.formatted(Formatting.GREEN))
+                                            style -> Texts.bracketed(style.formatted(Formatting.GREEN))
                                         );
                                         return Text.translatable(successText, inputText, text2);
                                     },
@@ -96,7 +102,7 @@ public class FetchProfileCommand {
                     Optional<GameProfile> optional = gameProfileResolver.getProfileByName(name);
                     minecraftServer.execute(
                         () -> optional.ifPresentOrElse(
-                            gameProfile -> method_73264(source, gameProfile, "commands.fetchprofile.name.success", text),
+                            profile -> sendResult(source, profile, "commands.fetchprofile.name.success", text),
                             () -> source.sendError(Text.translatable("commands.fetchprofile.name.failure", text))
                         )
                     );
@@ -115,7 +121,7 @@ public class FetchProfileCommand {
                     Optional<GameProfile> optional = gameProfileResolver.getProfileById(id);
                     minecraftServer.execute(
                         () -> optional.ifPresentOrElse(
-                            gameProfile -> method_73264(source, gameProfile, "commands.fetchprofile.id.success", text),
+                            profile -> sendResult(source, profile, "commands.fetchprofile.id.success", text),
                             () -> source.sendError(Text.translatable("commands.fetchprofile.id.failure", text))
                         )
                     );

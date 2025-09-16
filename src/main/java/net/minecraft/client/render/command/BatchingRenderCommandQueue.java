@@ -5,10 +5,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11682$class_12047;
-import net.minecraft.class_11683$class_12048;
-import net.minecraft.class_11689$class_12050;
-import net.minecraft.class_11793$class_12049;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -21,6 +17,7 @@ import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.BlockStateModel;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
@@ -34,7 +31,7 @@ import org.joml.Quaternionf;
 public class BatchingRenderCommandQueue implements RenderCommandQueue {
     private final List<OrderedRenderCommandQueueImpl.ShadowPiecesCommand> shadowPiecesCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.FireCommand> fireCommands = new ArrayList<>();
-    private final class_11689$class_12050 field_62963 = new class_11689$class_12050();
+    private final LabelCommandRenderer.Commands labelCommands = new LabelCommandRenderer.Commands();
     private final List<OrderedRenderCommandQueueImpl.TextCommand> textCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.DebugHitboxCommand> debugHitboxCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.LeashCommand> leashCommands = new ArrayList<>();
@@ -43,9 +40,9 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
     private final List<OrderedRenderCommandQueueImpl.BlockStateModelCommand> blockStateModelCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueueImpl.ItemCommand> itemCommands = new ArrayList<>();
     private final List<OrderedRenderCommandQueue.LayeredCustom> layeredCustomCommands = new ArrayList<>();
-    private final class_11683$class_12048 field_62964 = new class_11683$class_12048();
-    private final class_11793$class_12049 modelPartCommands = new class_11793$class_12049();
-    private final class_11682$class_12047 customCommands = new class_11682$class_12047();
+    private final ModelCommandRenderer.Commands modelCommands = new ModelCommandRenderer.Commands();
+    private final ModelPartCommandRenderer.Commands modelPartCommands = new ModelPartCommandRenderer.Commands();
+    private final CustomCommandRenderer.Commands customCommands = new CustomCommandRenderer.Commands();
     private final OrderedRenderCommandQueueImpl orderedQueueImpl;
     private boolean hasCommands = false;
 
@@ -69,9 +66,17 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
     }
 
     @Override
-    public void submitLabel(MatrixStack matrices, @Nullable Vec3d nameLabelPos, Text label, boolean notSneaking, int light, double squaredDistanceToCamera) {
+    public void submitLabel(
+        MatrixStack matrices,
+        @Nullable Vec3d nameLabelPos,
+        Text label,
+        boolean notSneaking,
+        int light,
+        double squaredDistanceToCamera,
+        CameraRenderState cameraRenderState
+    ) {
         this.hasCommands = true;
-        this.field_62963.method_74829(matrices, nameLabelPos, label, notSneaking, light, squaredDistanceToCamera);
+        this.labelCommands.add(matrices, nameLabelPos, label, notSneaking, light, squaredDistanceToCamera, cameraRenderState);
     }
 
     @Override
@@ -125,7 +130,7 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         OrderedRenderCommandQueueImpl.ModelCommand<S> modelCommand = new OrderedRenderCommandQueueImpl.ModelCommand<>(
             matrices.peek().copy(), model, state, light, overlay, tintedColor, sprite, outlineColor, crumblingOverlay
         );
-        this.field_62964.method_74820(renderLayer, modelCommand);
+        this.modelCommands.add(renderLayer, modelCommand);
     }
 
     @Override
@@ -139,14 +144,14 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         boolean sheeted,
         boolean hasGlint,
         int tintedColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlayCommand
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
     ) {
         this.hasCommands = true;
         this.modelPartCommands
-            .method_74825(
+            .add(
                 renderLayer,
                 new OrderedRenderCommandQueueImpl.ModelPartCommand(
-                    matrices.peek().copy(), part, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlayCommand
+                    matrices.peek().copy(), part, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlay
                 )
             );
     }
@@ -201,7 +206,7 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
     @Override
     public void submitCustom(MatrixStack matrices, RenderLayer renderLayer, OrderedRenderCommandQueue.Custom customRenderer) {
         this.hasCommands = true;
-        this.customCommands.method_74813(matrices, renderLayer, customRenderer);
+        this.customCommands.add(matrices, renderLayer, customRenderer);
     }
 
     @Override
@@ -218,8 +223,8 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         return this.fireCommands;
     }
 
-    public class_11689$class_12050 method_74770() {
-        return this.field_62963;
+    public LabelCommandRenderer.Commands getLabelCommands() {
+        return this.labelCommands;
     }
 
     public List<OrderedRenderCommandQueueImpl.TextCommand> getTextCommands() {
@@ -246,7 +251,7 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         return this.blockStateModelCommands;
     }
 
-    public class_11793$class_12049 getModelPartCommands() {
+    public ModelPartCommandRenderer.Commands getModelPartCommands() {
         return this.modelPartCommands;
     }
 
@@ -258,11 +263,11 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         return this.layeredCustomCommands;
     }
 
-    public class_11683$class_12048 method_74771() {
-        return this.field_62964;
+    public ModelCommandRenderer.Commands getModelCommands() {
+        return this.modelCommands;
     }
 
-    public class_11682$class_12047 getCustomCommands() {
+    public CustomCommandRenderer.Commands getCustomCommands() {
         return this.customCommands;
     }
 
@@ -273,7 +278,7 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
     public void clear() {
         this.shadowPiecesCommands.clear();
         this.fireCommands.clear();
-        this.field_62963.method_74828();
+        this.labelCommands.clear();
         this.textCommands.clear();
         this.debugHitboxCommands.clear();
         this.leashCommands.clear();
@@ -282,15 +287,15 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         this.blockStateModelCommands.clear();
         this.itemCommands.clear();
         this.layeredCustomCommands.clear();
-        this.field_62964.method_74818();
-        this.customCommands.method_74812();
-        this.modelPartCommands.method_74823();
+        this.modelCommands.clear();
+        this.customCommands.clear();
+        this.modelPartCommands.clear();
     }
 
     public void onNextFrame() {
-        this.field_62964.method_74821();
-        this.modelPartCommands.method_74826();
-        this.customCommands.method_74815();
+        this.modelCommands.nextFrame();
+        this.modelPartCommands.nextFrame();
+        this.customCommands.nextFrame();
         this.hasCommands = false;
     }
 }

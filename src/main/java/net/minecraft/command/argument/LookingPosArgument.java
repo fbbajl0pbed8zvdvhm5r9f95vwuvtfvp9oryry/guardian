@@ -2,23 +2,13 @@ package net.minecraft.command.argument;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.Objects;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
-public class LookingPosArgument implements PosArgument {
+public record LookingPosArgument(double x, double y, double z) implements PosArgument {
     public static final char CARET = '^';
-    private final double x;
-    private final double y;
-    private final double z;
-
-    public LookingPosArgument(double x, double y, double z) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
-    }
 
     @Override
     public Vec3d getPos(ServerCommandSource source) {
@@ -89,22 +79,6 @@ public class LookingPosArgument implements PosArgument {
             reader.skip();
             return reader.canRead() && reader.peek() != ' ' ? reader.readDouble() : 0.0;
         }
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        } else {
-            return !(o instanceof LookingPosArgument lookingPosArgument)
-                ? false
-                : this.x == lookingPosArgument.x && this.y == lookingPosArgument.y && this.z == lookingPosArgument.z;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.x, this.y, this.z);
     }
 }
 

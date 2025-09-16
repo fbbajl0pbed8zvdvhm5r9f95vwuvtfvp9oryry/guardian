@@ -17,11 +17,11 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.util.context.ContextParameter;
 
-public record EntityScoresLootCondition(Map<String, BoundedIntUnaryOperator> scores, LootContext.EntityTarget entity) implements LootCondition {
+public record EntityScoresLootCondition(Map<String, BoundedIntUnaryOperator> scores, LootContext.EntityReference entity) implements LootCondition {
     public static final MapCodec<EntityScoresLootCondition> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.unboundedMap(Codec.STRING, BoundedIntUnaryOperator.CODEC).fieldOf("scores").forGetter(EntityScoresLootCondition::scores),
-                LootContext.EntityTarget.CODEC.fieldOf("entity").forGetter(EntityScoresLootCondition::entity)
+                LootContext.EntityReference.CODEC.fieldOf("entity").forGetter(EntityScoresLootCondition::entity)
             )
             .apply(instance, EntityScoresLootCondition::new)
     );
@@ -66,15 +66,15 @@ public record EntityScoresLootCondition(Map<String, BoundedIntUnaryOperator> sco
         return readableScoreboardScore == null ? false : range.test(context, readableScoreboardScore.getScore());
     }
 
-    public static EntityScoresLootCondition.Builder create(LootContext.EntityTarget target) {
+    public static EntityScoresLootCondition.Builder create(LootContext.EntityReference target) {
         return new EntityScoresLootCondition.Builder(target);
     }
 
     public static class Builder implements LootCondition.Builder {
         private final ImmutableMap.Builder<String, BoundedIntUnaryOperator> scores = ImmutableMap.builder();
-        private final LootContext.EntityTarget target;
+        private final LootContext.EntityReference target;
 
-        public Builder(LootContext.EntityTarget target) {
+        public Builder(LootContext.EntityReference target) {
             this.target = target;
         }
 

@@ -9,15 +9,15 @@ import net.minecraft.loot.context.LootContext;
 import net.minecraft.scoreboard.ScoreHolder;
 import net.minecraft.util.context.ContextParameter;
 
-public record ContextLootScoreProvider(LootContext.EntityTarget target) implements LootScoreProvider {
+public record ContextLootScoreProvider(LootContext.EntityReference target) implements LootScoreProvider {
     public static final MapCodec<ContextLootScoreProvider> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LootContext.EntityTarget.CODEC.fieldOf("target").forGetter(ContextLootScoreProvider::target))
+        instance -> instance.group(LootContext.EntityReference.CODEC.fieldOf("target").forGetter(ContextLootScoreProvider::target))
             .apply(instance, ContextLootScoreProvider::new)
     );
-    public static final Codec<ContextLootScoreProvider> INLINE_CODEC = LootContext.EntityTarget.CODEC
+    public static final Codec<ContextLootScoreProvider> INLINE_CODEC = LootContext.EntityReference.CODEC
         .xmap(ContextLootScoreProvider::new, ContextLootScoreProvider::target);
 
-    public static LootScoreProvider create(LootContext.EntityTarget target) {
+    public static LootScoreProvider create(LootContext.EntityReference target) {
         return new ContextLootScoreProvider(target);
     }
 

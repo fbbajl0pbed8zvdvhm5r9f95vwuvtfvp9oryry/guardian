@@ -28,7 +28,9 @@ public class RconCommandOutput implements CommandOutput {
 
     public ServerCommandSource createRconCommandSource() {
         ServerWorld serverWorld = this.server.getOverworld();
-        return new ServerCommandSource(this, Vec3d.of(serverWorld.getSpawnPos()), Vec2f.ZERO, serverWorld, 4, "Rcon", RCON_NAME_TEXT, this.server, null);
+        return new ServerCommandSource(
+            this, Vec3d.of(serverWorld.getSpawnPoint().getPos()), Vec2f.ZERO, serverWorld, 4, "Rcon", RCON_NAME_TEXT, this.server, null
+        );
     }
 
     @Override

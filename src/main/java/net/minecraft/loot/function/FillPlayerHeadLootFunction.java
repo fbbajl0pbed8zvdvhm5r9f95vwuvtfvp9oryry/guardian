@@ -16,12 +16,12 @@ import net.minecraft.util.context.ContextParameter;
 public class FillPlayerHeadLootFunction extends ConditionalLootFunction {
     public static final MapCodec<FillPlayerHeadLootFunction> CODEC = RecordCodecBuilder.mapCodec(
         instance -> addConditionsField(instance)
-            .and(LootContext.EntityTarget.CODEC.fieldOf("entity").forGetter(function -> function.entity))
+            .and(LootContext.EntityReference.CODEC.fieldOf("entity").forGetter(function -> function.entity))
             .apply(instance, FillPlayerHeadLootFunction::new)
     );
-    private final LootContext.EntityTarget entity;
+    private final LootContext.EntityReference entity;
 
-    public FillPlayerHeadLootFunction(List<LootCondition> conditions, LootContext.EntityTarget entity) {
+    public FillPlayerHeadLootFunction(List<LootCondition> conditions, LootContext.EntityReference entity) {
         super(conditions);
         this.entity = entity;
     }
@@ -45,7 +45,7 @@ public class FillPlayerHeadLootFunction extends ConditionalLootFunction {
         return stack;
     }
 
-    public static ConditionalLootFunction.Builder<?> builder(LootContext.EntityTarget target) {
+    public static ConditionalLootFunction.Builder<?> builder(LootContext.EntityReference target) {
         return builder(conditions -> new FillPlayerHeadLootFunction(conditions, target));
     }
 }

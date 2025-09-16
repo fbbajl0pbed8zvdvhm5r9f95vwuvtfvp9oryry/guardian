@@ -47,7 +47,12 @@ public class WolfVariants {
         Identifier identifier3 = Identifier.ofVanilla("entity/wolf/" + textureName + "_angry");
         registry.register(
             key,
-            new WolfVariant(new WolfVariant.WolfAssetInfo(new AssetInfo(identifier), new AssetInfo(identifier2), new AssetInfo(identifier3)), spawnConditions)
+            new WolfVariant(
+                new WolfVariant.WolfAssetInfo(
+                    new AssetInfo.TextureAssetInfo(identifier), new AssetInfo.TextureAssetInfo(identifier2), new AssetInfo.TextureAssetInfo(identifier3)
+                ),
+                spawnConditions
+            )
         );
     }
 

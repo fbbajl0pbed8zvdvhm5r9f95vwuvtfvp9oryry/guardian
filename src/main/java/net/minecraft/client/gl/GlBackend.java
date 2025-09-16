@@ -66,11 +66,12 @@ public class GlBackend implements GpuDevice {
         GLCapabilities gLCapabilities = GL.createCapabilities();
         int i = determineMaxTextureSize();
         GLFW.glfwSetWindowSizeLimits(contextId, -1, -1, i, i);
+        GpuDeviceInfo gpuDeviceInfo = GpuDeviceInfo.get(this);
         this.glDebug = GlDebug.enableDebug(debugVerbosity, sync, this.usedGlCapabilities);
         this.debugLabelManager = DebugLabelManager.create(gLCapabilities, renderDebugLabels, this.usedGlCapabilities);
         this.vertexBufferManager = VertexBufferManager.create(gLCapabilities, this.debugLabelManager, this.usedGlCapabilities);
         this.gpuBufferManager = GpuBufferManager.create(gLCapabilities, this.usedGlCapabilities);
-        this.bufferManager = BufferManager.create(gLCapabilities, this.usedGlCapabilities);
+        this.bufferManager = BufferManager.create(gLCapabilities, this.usedGlCapabilities, gpuDeviceInfo);
         this.maxTextureSize = i;
         this.defaultShaderSourceGetter = shaderSourceGetter;
         this.commandEncoder = new GlCommandEncoder(this);

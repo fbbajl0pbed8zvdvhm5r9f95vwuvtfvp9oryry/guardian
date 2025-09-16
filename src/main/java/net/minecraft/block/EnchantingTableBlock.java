@@ -17,7 +17,6 @@ import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Nameable;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
@@ -100,9 +99,8 @@ public class EnchantingTableBlock extends BlockWithEntity {
     @Nullable
     @Override
     protected NamedScreenHandlerFactory createScreenHandlerFactory(BlockState state, World world, BlockPos pos) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        if (blockEntity instanceof EnchantingTableBlockEntity) {
-            Text text = ((Nameable)blockEntity).getDisplayName();
+        if (world.getBlockEntity(pos) instanceof EnchantingTableBlockEntity enchantingTableBlockEntity) {
+            Text text = enchantingTableBlockEntity.getDisplayName();
             return new SimpleNamedScreenHandlerFactory(
                 (syncId, inventory, player) -> new EnchantmentScreenHandler(syncId, inventory, ScreenHandlerContext.create(world, pos)), text
             );

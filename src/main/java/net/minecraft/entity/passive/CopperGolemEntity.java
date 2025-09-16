@@ -1,6 +1,7 @@
 package net.minecraft.entity.passive;
 
 import com.mojang.serialization.Dynamic;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -16,6 +17,7 @@ import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.Shearable;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.brain.Brain;
@@ -47,6 +49,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -69,6 +72,8 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     );
     @Nullable
     private BlockPos targetContainer;
+    @Nullable
+    private UUID lastStruckLightning;
     private long nextOxidationAge = -1L;
     private int spinHeadTimer = 0;
     private final AnimationState spinHeadAnimationState = new AnimationState();
@@ -76,7 +81,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     private final AnimationState gettingNoItemAnimationState = new AnimationState();
     private final AnimationState droppingItemAnimationState = new AnimationState();
     private final AnimationState droppingNoItemAnimationState = new AnimationState();
-    public static final EquipmentSlot field_62430 = EquipmentSlot.SADDLE;
+    public static final EquipmentSlot POPPY_SLOT = EquipmentSlot.SADDLE;
 
     public CopperGolemEntity(EntityType<? extends GolemEntity> entityType, World world) {
         super(entityType, world);
@@ -300,6 +305,13 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
             this.dropAllForeignEquipment(serverWorld);
             this.discard();
             this.playSoundIfNotSilent(SoundEvents.ENTITY_COPPER_GOLEM_BECOME_STATUE);
+            if (this.isLeashed()) {
+                if (serverWorld.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                    this.detachLeash();
+                } else {
+                    this.detachLeashWithoutDrop();
+                }
+            }
         }
     }
 
@@ -423,14 +435,14 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     @Override
     public void sheared(ServerWorld world, SoundCategory shearedSoundCategory, ItemStack shears) {
         world.playSoundFromEntity(null, this, SoundEvents.ENTITY_COPPER_GOLEM_SHEAR, shearedSoundCategory, 1.0F, 1.0F);
-        ItemStack itemStack = this.getEquippedStack(field_62430);
-        this.equipStack(field_62430, ItemStack.EMPTY);
+        ItemStack itemStack = this.getEquippedStack(POPPY_SLOT);
+        this.equipStack(POPPY_SLOT, ItemStack.EMPTY);
         this.dropStack(world, itemStack, 1.5F);
     }
 
     @Override
     public boolean isShearable() {
-        return this.isAlive() && this.getEquippedStack(field_62430).isIn(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
+        return this.isAlive() && this.getEquippedStack(POPPY_SLOT).isIn(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
     }
 
     @Override
@@ -443,6 +455,20 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     protected void applyDamage(ServerWorld world, DamageSource source, float amount) {
         super.applyDamage(world, source, amount);
         this.setState(CopperGolemState.IDLE);
+    }
+
+    @Override
+    public void onStruckByLightning(ServerWorld world, LightningEntity lightning) {
+        super.onStruckByLightning(world, lightning);
+        UUID uUID = lightning.getUuid();
+        if (!uUID.equals(this.lastStruckLightning)) {
+            this.lastStruckLightning = uUID;
+            Oxidizable.OxidationLevel oxidationLevel = this.getOxidationLevel();
+            if (oxidationLevel != Oxidizable.OxidationLevel.UNAFFECTED) {
+                this.nextOxidationAge = -1L;
+                this.dataTracker.set(OXIDATION_LEVEL, oxidationLevel.getDecreased(), true);
+            }
+        }
     }
 }
 

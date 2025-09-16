@@ -6,7 +6,7 @@ public record BearerToken(String secretKey) {
     private static final String ALLOWED_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
     public static boolean isValid(String token) {
-        return token != null && !token.isEmpty() ? token.matches("^[a-zA-Z0-9]{40}$") : false;
+        return token.isEmpty() ? false : token.matches("^[a-zA-Z0-9]{40}$");
     }
 
     public static String generate() {

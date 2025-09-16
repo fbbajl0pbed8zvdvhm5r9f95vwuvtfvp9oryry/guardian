@@ -8,6 +8,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.state.ItemEntityRenderState;
 import net.minecraft.client.render.entity.state.ItemStackEntityRenderState;
 import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.util.math.Box;
@@ -40,7 +41,12 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         itemEntityRenderState.update(itemEntity, itemEntity.getStack(), this.itemModelManager);
     }
 
-    public void render(ItemEntityRenderState itemEntityRenderState, MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue) {
+    public void render(
+        ItemEntityRenderState itemEntityRenderState,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        CameraRenderState cameraRenderState
+    ) {
         if (!itemEntityRenderState.itemRenderState.isEmpty()) {
             matrixStack.push();
             Box box = itemEntityRenderState.itemRenderState.getModelBoundingBox();
@@ -51,7 +57,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation(h));
             method_72986(matrixStack, orderedRenderCommandQueue, itemEntityRenderState.light, itemEntityRenderState, this.random, box);
             matrixStack.pop();
-            super.render(itemEntityRenderState, matrixStack, orderedRenderCommandQueue);
+            super.render(itemEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
         }
     }
 

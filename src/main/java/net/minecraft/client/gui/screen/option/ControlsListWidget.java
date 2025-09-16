@@ -71,7 +71,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         public CategoryEntry(final KeyBinding.Category category) {
             this.field_62179 = new NarratedMultilineTextWidget(
                 ControlsListWidget.this.getRowWidth(),
-                category.method_74697(),
+                category.getLabel(),
                 ControlsListWidget.this.client.textRenderer,
                 false,
                 NarratedMultilineTextWidget.BackgroundRendering.ON_FOCUS,

@@ -3,6 +3,7 @@ package net.minecraft.client.option;
 import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -168,7 +169,7 @@ public class KeyBinding implements Comparable<KeyBinding> {
     public int compareTo(KeyBinding keyBinding) {
         return this.category == keyBinding.category
             ? I18n.translate(this.id).compareTo(I18n.translate(keyBinding.id))
-            : Integer.compare(KeyBinding.Category.field_62925.indexOf(this.category), KeyBinding.Category.field_62925.indexOf(keyBinding.category));
+            : Integer.compare(KeyBinding.Category.CATEGORIES.indexOf(this.category), KeyBinding.Category.CATEGORIES.indexOf(keyBinding.category));
     }
 
     public static Supplier<Text> getLocalizedName(String id) {
@@ -221,30 +222,30 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
     @Environment(EnvType.CLIENT)
     public record Category(Identifier id) {
-        static final List<KeyBinding.Category> field_62925 = new ArrayList<>();
-        public static final KeyBinding.Category MOVEMENT = method_74699("movement");
-        public static final KeyBinding.Category MISC = method_74699("misc");
-        public static final KeyBinding.Category MULTIPLAYER = method_74699("multiplayer");
-        public static final KeyBinding.Category GAMEPLAY = method_74699("gameplay");
-        public static final KeyBinding.Category INVENTORY = method_74699("inventory");
-        public static final KeyBinding.Category CREATIVE = method_74699("creative");
-        public static final KeyBinding.Category SPECTATOR = method_74699("spectator");
+        static final List<KeyBinding.Category> CATEGORIES = new ArrayList<>();
+        public static final KeyBinding.Category MOVEMENT = create("movement");
+        public static final KeyBinding.Category MISC = create("misc");
+        public static final KeyBinding.Category MULTIPLAYER = create("multiplayer");
+        public static final KeyBinding.Category GAMEPLAY = create("gameplay");
+        public static final KeyBinding.Category INVENTORY = create("inventory");
+        public static final KeyBinding.Category CREATIVE = create("creative");
+        public static final KeyBinding.Category SPECTATOR = create("spectator");
 
-        public static KeyBinding.Category method_74699(String string) {
-            return method_74698(Identifier.ofVanilla(string));
+        private static KeyBinding.Category create(String name) {
+            return create(Identifier.ofVanilla(name));
         }
 
-        public static KeyBinding.Category method_74698(Identifier identifier) {
-            KeyBinding.Category category = new KeyBinding.Category(identifier);
-            if (field_62925.contains(category)) {
-                throw new IllegalArgumentException(String.format("Category '%s' is already registered.", identifier));
+        public static KeyBinding.Category create(Identifier id) {
+            KeyBinding.Category category = new KeyBinding.Category(id);
+            if (CATEGORIES.contains(category)) {
+                throw new IllegalArgumentException(String.format(Locale.ROOT, "Category '%s' is already registered.", id));
             }
 
-            field_62925.add(category);
+            CATEGORIES.add(category);
             return category;
         }
 
-        public Text method_74697() {
+        public Text getLabel() {
             return Text.translatable(this.id.toTranslationKey("key.category"));
         }
     }

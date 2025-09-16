@@ -24,6 +24,7 @@ import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.PlayerSkinCache;
 import net.minecraft.client.texture.TextureManager;
@@ -49,7 +50,6 @@ public class EntityRenderManager implements SynchronousResourceReloader {
     public final TextureManager textureManager;
     @Nullable
     public Camera camera;
-    private Quaternionf rotation;
     public Entity targetedEntity;
     private final ItemModelManager itemModelManager;
     private final MapRenderer mapRenderer;
@@ -112,7 +112,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
     private <T extends PlayerLikeEntity & ClientPlayerLikeEntity> PlayerEntityRenderer<T> getPlayerRenderer(
         Map<PlayerSkinType, PlayerEntityRenderer<T>> skinTypeToRenderer, T player
     ) {
-        PlayerSkinType playerSkinType = player.getSkinTextures().model();
+        PlayerSkinType playerSkinType = player.getSkin().model();
         PlayerEntityRenderer<T> playerEntityRenderer = skinTypeToRenderer.get(playerSkinType);
         return playerEntityRenderer != null ? playerEntityRenderer : skinTypeToRenderer.get(PlayerSkinType.WIDE);
     }
@@ -130,12 +130,7 @@ public class EntityRenderManager implements SynchronousResourceReloader {
 
     public void configure(Camera camera, Entity targetedEntity) {
         this.camera = camera;
-        this.rotation = camera.getRotation();
         this.targetedEntity = targetedEntity;
-    }
-
-    public void setRotation(Quaternionf rotation) {
-        this.rotation = rotation;
     }
 
     public <E extends Entity> boolean shouldRender(E entity, Frustum frustum, double x, double y, double z) {
@@ -158,38 +153,48 @@ public class EntityRenderManager implements SynchronousResourceReloader {
         }
     }
 
-    public <S extends EntityRenderState> void render(S renderState, double x, double y, double z, MatrixStack matrices, OrderedRenderCommandQueue queue) {
+    public <S extends EntityRenderState> void render(
+        S renderState,
+        CameraRenderState cameraRenderState,
+        double d,
+        double e,
+        double f,
+        MatrixStack matrixStack,
+        OrderedRenderCommandQueue orderedRenderCommandQueue
+    ) {
         EntityRenderer<?, ? super S> entityRenderer = this.getRenderer(renderState);
 
         try {
             Vec3d vec3d = entityRenderer.getPositionOffset(renderState);
-            double d = x + vec3d.getX();
-            double e = y + vec3d.getY();
-            double f = z + vec3d.getZ();
-            matrices.push();
-            matrices.translate(d, e, f);
-            entityRenderer.render(renderState, matrices, queue);
+            double g = d + vec3d.getX();
+            double h = e + vec3d.getY();
+            double i = f + vec3d.getZ();
+            matrixStack.push();
+            matrixStack.translate(g, h, i);
+            entityRenderer.render(renderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
             if (renderState.onFire) {
-                queue.submitFire(matrices, renderState, MathHelper.rotateAround(MathHelper.Y_AXIS, this.rotation, new Quaternionf()));
+                orderedRenderCommandQueue.submitFire(
+                    matrixStack, renderState, MathHelper.rotateAround(MathHelper.Y_AXIS, cameraRenderState.orientation, new Quaternionf())
+                );
             }
 
             if (renderState instanceof PlayerEntityRenderState) {
-                matrices.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
+                matrixStack.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
             }
 
-            if (this.gameOptions.getEntityShadows().getValue() && !renderState.invisible && !renderState.shadowPieces.isEmpty()) {
-                queue.submitShadowPieces(matrices, renderState.shadowRadius, renderState.shadowPieces);
+            if (!renderState.shadowPieces.isEmpty()) {
+                orderedRenderCommandQueue.submitShadowPieces(matrixStack, renderState.shadowRadius, renderState.shadowPieces);
             }
 
             if (!(renderState instanceof PlayerEntityRenderState)) {
-                matrices.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
+                matrixStack.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
             }
 
             if (renderState.hitbox != null) {
-                queue.submitDebugHitbox(matrices, renderState, renderState.hitbox);
+                orderedRenderCommandQueue.submitDebugHitbox(matrixStack, renderState, renderState.hitbox);
             }
 
-            matrices.pop();
+            matrixStack.pop();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Rendering entity in world");
             CrashReportSection crashReportSection = crashReport.addElement("EntityRenderState being rendered");
@@ -211,14 +216,6 @@ public class EntityRenderManager implements SynchronousResourceReloader {
 
     public double getSquaredDistanceToCamera(Entity entity) {
         return this.camera.getPos().squaredDistanceTo(entity.getPos());
-    }
-
-    public double getSquaredDistanceToCamera(double x, double y, double z) {
-        return this.camera.getPos().squaredDistanceTo(x, y, z);
-    }
-
-    public Quaternionf getRotation() {
-        return this.rotation;
     }
 
     public HeldItemRenderer getHeldItemRenderer() {

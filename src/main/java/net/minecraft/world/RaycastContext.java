@@ -3,11 +3,15 @@ package net.minecraft.world;
 import java.util.function.Predicate;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.EntityShapeContext;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
@@ -73,7 +77,29 @@ public class RaycastContext {
         COLLIDER(AbstractBlock.AbstractBlockState::getCollisionShape),
         OUTLINE(AbstractBlock.AbstractBlockState::getOutlineShape),
         VISUAL(AbstractBlock.AbstractBlockState::getCameraCollisionShape),
-        FALLDAMAGE_RESETTING((state, world, pos, context) -> state.isIn(BlockTags.FALL_DAMAGE_RESETTING) ? VoxelShapes.fullCube() : VoxelShapes.empty());
+        FALLDAMAGE_RESETTING(
+            (state, world, pos, context) -> {
+                if (state.isIn(BlockTags.FALL_DAMAGE_RESETTING)) {
+                    return VoxelShapes.fullCube();
+                }
+
+                if (context instanceof EntityShapeContext entityShapeContext
+                    && entityShapeContext.getEntity() != null
+                    && entityShapeContext.getEntity().getType() == EntityType.PLAYER) {
+                    if (state.isOf(Blocks.END_GATEWAY) || state.isOf(Blocks.END_PORTAL)) {
+                        return VoxelShapes.fullCube();
+                    }
+
+                    if (world instanceof ServerWorld serverWorld
+                        && state.isOf(Blocks.NETHER_PORTAL)
+                        && serverWorld.getGameRules().getInt(GameRules.PLAYERS_NETHER_PORTAL_DEFAULT_DELAY) == 0) {
+                        return VoxelShapes.fullCube();
+                    }
+                }
+
+                return VoxelShapes.empty();
+            }
+        );
 
         private final RaycastContext.ShapeProvider provider;
 

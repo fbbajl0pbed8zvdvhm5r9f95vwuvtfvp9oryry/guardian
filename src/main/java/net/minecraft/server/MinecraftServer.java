@@ -63,6 +63,7 @@ import net.minecraft.network.message.MessageDecorator;
 import net.minecraft.network.message.MessageType;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerSpawnPositionS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.recipe.BrewingRecipeRegistry;
@@ -286,6 +287,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private final ServerTickManager tickManager;
     private final SubscriberTracker subscriberTracker = new SubscriberTracker(this);
     protected final SaveProperties saveProperties;
+    private WorldProperties.SpawnPoint spawnPoint = WorldProperties.SpawnPoint.DEFAULT;
     private final BrewingRecipeRegistry brewingRecipeRegistry;
     private FuelRegistry fuelRegistry;
     private int idleTickCount;
@@ -530,9 +532,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         ServerWorld world, ServerWorldProperties worldProperties, boolean bonusChest, boolean debugWorld, ChunkLoadProgress loadProgress
     ) {
         if (SharedConstants.ONLY_GENERATE_HALF_THE_WORLD && SharedConstants.WORLD_RECREATE) {
-            worldProperties.setSpawnPos(new BlockPos(0, 64, -100), 0.0F);
+            worldProperties.setSpawnPoint(WorldProperties.SpawnPoint.create(world.getRegistryKey(), new BlockPos(0, 64, -100), 0.0F, 0.0F));
         } else if (debugWorld) {
-            worldProperties.setSpawnPos(BlockPos.ORIGIN.up(80), 0.0F);
+            worldProperties.setSpawnPoint(WorldProperties.SpawnPoint.create(world.getRegistryKey(), BlockPos.ORIGIN.up(80), 0.0F, 0.0F));
         } else {
             ServerChunkManager serverChunkManager = world.getChunkManager();
             ChunkPos chunkPos = new ChunkPos(serverChunkManager.getNoiseConfig().getMultiNoiseSampler().findBestSpawnPosition());
@@ -544,7 +546,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                 i = world.getTopY(Heightmap.Type.WORLD_SURFACE, blockPos.getX() + 8, blockPos.getZ() + 8);
             }
 
-            worldProperties.setSpawnPos(chunkPos.getStartPos().add(8, i, 8), 0.0F);
+            worldProperties.setSpawnPoint(WorldProperties.SpawnPoint.create(world.getRegistryKey(), chunkPos.getStartPos().add(8, i, 8), 0.0F, 0.0F));
             int j = 0;
             int k = 0;
             int l = 0;
@@ -554,7 +556,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                 if (j >= -5 && j <= 5 && k >= -5 && k <= 5) {
                     BlockPos blockPos2 = SpawnLocating.findServerSpawnPoint(world, new ChunkPos(chunkPos.x + j, chunkPos.z + k));
                     if (blockPos2 != null) {
-                        worldProperties.setSpawnPos(blockPos2, 0.0F);
+                        worldProperties.setSpawnPoint(WorldProperties.SpawnPoint.create(world.getRegistryKey(), blockPos2, 0.0F, 0.0F));
                         break;
                     }
                 }
@@ -573,7 +575,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                 world.getRegistryManager()
                     .getOptional(RegistryKeys.CONFIGURED_FEATURE)
                     .flatMap(featureRegistry -> featureRegistry.getOptional(MiscConfiguredFeatures.BONUS_CHEST))
-                    .ifPresent(feature -> feature.value().generate(world, serverChunkManager.getChunkGenerator(), world.random, worldProperties.getSpawnPos()));
+                    .ifPresent(
+                        feature -> feature.value()
+                            .generate(world, serverChunkManager.getChunkGenerator(), world.random, worldProperties.getSpawnPoint().getPos())
+                    );
             }
 
             loadProgress.finish(ChunkLoadProgress.Stage.PREPARE_GLOBAL_SPAWN);
@@ -617,7 +622,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     public GlobalPos getSpawnPos() {
-        return new GlobalPos(World.OVERWORLD, this.getOverworld().getSpawnPos());
+        return this.saveProperties.getMainWorldProperties().getSpawnPoint().globalPos();
     }
 
     public GameMode getDefaultGameMode() {
@@ -1151,6 +1156,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         profiler.push("commandFunctions");
         this.getCommandFunctionManager().tick();
         profiler.swap("levels");
+        this.refreshSpawnPoint();
 
         for (ServerWorld serverWorld : this.getWorlds()) {
             profiler.push(() -> serverWorld + " " + serverWorld.getRegistryKey().getValue());
@@ -1199,6 +1205,12 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
 
         profiler.pop();
+    }
+
+    private void refreshSpawnPoint() {
+        WorldProperties.SpawnPoint spawnPoint = this.saveProperties.getMainWorldProperties().getSpawnPoint();
+        ServerWorld serverWorld = this.getSpawnWorld();
+        this.spawnPoint = serverWorld.ensureWithinBorder(spawnPoint);
     }
 
     public void tickNetworkIo() {
@@ -1851,10 +1863,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
      * Creates a command source which represents this Minecraft server instance.
      */
     public ServerCommandSource getCommandSource() {
-        ServerWorld serverWorld = this.getOverworld();
+        ServerWorld serverWorld = this.getSpawnWorld();
         return new ServerCommandSource(
             this,
-            serverWorld == null ? Vec3d.ZERO : Vec3d.of(serverWorld.getSpawnPos()),
+            serverWorld == null ? Vec3d.ZERO : Vec3d.of(this.getSpawnPoint().getPos()),
             Vec2f.ZERO,
             serverWorld,
             4,
@@ -1863,6 +1875,27 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             this,
             null
         );
+    }
+
+    public ServerWorld getSpawnWorld() {
+        WorldProperties.SpawnPoint spawnPoint = this.getSaveProperties().getMainWorldProperties().getSpawnPoint();
+        RegistryKey<World> registryKey = spawnPoint.getDimension();
+        ServerWorld serverWorld = this.getWorld(registryKey);
+        return serverWorld != null ? serverWorld : this.getOverworld();
+    }
+
+    public void setSpawnPoint(WorldProperties.SpawnPoint spawnPoint) {
+        ServerWorldProperties serverWorldProperties = this.saveProperties.getMainWorldProperties();
+        WorldProperties.SpawnPoint spawnPoint2 = serverWorldProperties.getSpawnPoint();
+        if (!spawnPoint2.equals(spawnPoint)) {
+            serverWorldProperties.setSpawnPoint(spawnPoint);
+            this.getPlayerManager().sendToAll(new PlayerSpawnPositionS2CPacket(spawnPoint));
+            this.refreshSpawnPoint();
+        }
+    }
+
+    public WorldProperties.SpawnPoint getSpawnPoint() {
+        return this.spawnPoint;
     }
 
     @Override

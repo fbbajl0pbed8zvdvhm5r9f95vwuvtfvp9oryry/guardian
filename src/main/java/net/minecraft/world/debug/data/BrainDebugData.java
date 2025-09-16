@@ -30,7 +30,6 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.NameGenerator;
-import net.minecraft.util.Nameable;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.GlobalPos;
@@ -92,7 +91,7 @@ public record BrainDebugData(
     }
 
     public static BrainDebugData fromEntity(ServerWorld world, LivingEntity entity) {
-        String string = toString(world, entity);
+        String string = NameGenerator.name(entity);
         String string2;
         int i;
         if (entity instanceof VillagerEntity villagerEntity) {
@@ -128,7 +127,12 @@ public record BrainDebugData(
 
     @SafeVarargs
     private static Set<BlockPos> getMemorizedPositions(Brain<?> brain, MemoryModuleType<GlobalPos>... types) {
-        return Stream.of(types).map(brain::getOptionalRegisteredMemory).flatMap(Optional::stream).map(GlobalPos::pos).collect(Collectors.toSet());
+        return Stream.of(types)
+            .filter(brain::hasMemoryModule)
+            .map(brain::getOptionalRegisteredMemory)
+            .flatMap(Optional::stream)
+            .map(GlobalPos::pos)
+            .collect(Collectors.toSet());
     }
 
     private static List<String> getGossips(VillagerEntity villager) {
@@ -172,15 +176,14 @@ public record BrainDebugData(
         return switch (value) {
             case null -> "-";
             case UUID uUID -> toString(world, world.getEntity(uUID));
-            case LivingEntity livingEntity -> NameGenerator.name(livingEntity);
-            case Nameable nameable -> nameable.getName().getString();
+            case Entity entity -> NameGenerator.name(entity);
             case WalkTarget walkTarget -> toString(world, walkTarget.getLookTarget());
             case EntityLookTarget entityLookTarget -> toString(world, entityLookTarget.getEntity());
             case GlobalPos globalPos -> toString(world, globalPos.pos());
             case BlockPosLookTarget blockPosLookTarget -> toString(world, blockPosLookTarget.getBlockPos());
             case DamageSource damageSource -> {
-                Entity entity = damageSource.getAttacker();
-                yield entity == null ? value.toString() : toString(world, entity);
+                Entity entity2 = damageSource.getAttacker();
+                yield entity2 == null ? value.toString() : toString(world, entity2);
             }
             case Collection<?> collection -> "[" + (String)collection.stream().map(v -> toString(world, v)).collect(Collectors.joining(", ")) + "]";
             default -> value.toString();

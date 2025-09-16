@@ -20,16 +20,17 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.brain.BlockPosLookTarget;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.GlobalPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
@@ -42,10 +43,11 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     private static final int MAX_STACK_SIZE_AT_ONCE = 16;
     private static final int VISITS_UNTIL_COOLDOWN = 10;
     private static final int field_62427 = 50;
+    private static final int field_63014 = 1;
     private static final int COOLDOWN_EXPIRY = 140;
     private static final double QUEUING_RANGE = 3.0;
-    private static final double INTERACTION_RANGE = 0.2;
-    private static final double field_62428 = 1.0;
+    private static final double INTERACTION_RANGE = 0.5;
+    private static final double field_62428 = 0.75;
     private static final double field_62911 = 2.0;
     private final float speed;
     private final int horizontalRange;
@@ -95,6 +97,12 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
         this.navigationState = MoveItemsTask.NavigationState.TRAVELLING;
     }
 
+    protected void run(ServerWorld serverWorld, PathAwareEntity pathAwareEntity, long l) {
+        if (pathAwareEntity.getNavigation() instanceof MobNavigation mobNavigation) {
+            mobNavigation.setSkipRetarget(true);
+        }
+    }
+
     protected boolean shouldRun(ServerWorld serverWorld, PathAwareEntity pathAwareEntity) {
         return !pathAwareEntity.isLeashed();
     }
@@ -111,10 +119,10 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     }
 
     protected void keepRunning(ServerWorld serverWorld, PathAwareEntity pathAwareEntity, long l) {
-        this.tick(serverWorld, pathAwareEntity);
+        boolean bl = this.tick(serverWorld, pathAwareEntity);
         if (this.targetStorage == null) {
             this.finishRunning(serverWorld, pathAwareEntity, l);
-        } else {
+        } else if (!bl) {
             if (this.navigationState.equals(MoveItemsTask.NavigationState.QUEUING)) {
                 this.tickQueuing(this.targetStorage, serverWorld, pathAwareEntity);
             }
@@ -129,7 +137,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
         }
     }
 
-    private void tick(ServerWorld world, PathAwareEntity entity) {
+    private boolean tick(ServerWorld world, PathAwareEntity entity) {
         if (!this.hasValidTargetStorage(world, entity)) {
             this.invalidateTargetStorage(entity);
             Optional<MoveItemsTask.Storage> optional = this.findNearestStorage(world, entity);
@@ -137,9 +145,13 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
                 this.targetStorage = optional.get();
                 this.transitionToTravelling(entity);
                 this.markVisited(entity, world, this.targetStorage.pos);
+                return true;
             } else {
                 this.cooldown(entity);
+                return true;
             }
+        } else {
+            return false;
         }
     }
 
@@ -150,17 +162,21 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     }
 
     protected void tickTravelling(MoveItemsTask.Storage storage, World world, PathAwareEntity entity) {
-        if (this.isWithinRange(3.0, storage, world, entity) && this.matchesStoragePredicate(storage, world)) {
+        if (this.isWithinRange(3.0, storage, world, entity, this.atCenterY(entity)) && this.matchesStoragePredicate(storage, world)) {
             this.transitionToQueuing(entity);
-        } else if (this.isWithinRange(getSightRange(entity), storage, world, entity)) {
+        } else if (this.isWithinRange(getSightRange(entity), storage, world, entity, this.atCenterY(entity))) {
             this.transitionToInteracting(storage, entity);
         } else {
             this.walkTowardsTargetStorage(entity);
         }
     }
 
+    private Vec3d atCenterY(PathAwareEntity entity) {
+        return this.atCenterY(entity, entity.getPos());
+    }
+
     protected void tickInteracting(MoveItemsTask.Storage storage, World world, PathAwareEntity entity) {
-        if (!this.isWithinRange(2.0, storage, world, entity)) {
+        if (!this.isWithinRange(2.0, storage, world, entity, this.atCenterY(entity))) {
             this.transitionToTravelling(entity);
         } else {
             this.interactionTicks++;
@@ -260,7 +276,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
         Box box = this.getSearchBoundingBox(entity);
         Set<GlobalPos> set = getVisitedPositions(entity);
         Set<GlobalPos> set2 = getUnreachablePositions(entity);
-        return ChunkPos.stream(new ChunkPos(entity.getBlockPos()), Math.floorDiv(this.horizontalRange, 16) + 1)
+        return ChunkPos.stream(new ChunkPos(entity.getBlockPos()), Math.floorDiv(this.getHorizontalRange(entity), 16) + 1)
             .flatMap(positions -> world.getChunk(positions.x, positions.z).getBlockEntities().entrySet().stream())
             .sorted(Comparator.comparing(entry -> entry.getKey().getSquaredDistance(entity.getPos())))
             .flatMap(entry -> this.getStorageFor(entity, world, entry.getKey(), entry.getValue(), set, set2, box).stream())
@@ -292,11 +308,13 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     private boolean hasValidTargetStorage(World world, PathAwareEntity entity) {
         boolean bl = this.targetStorage != null && this.testContainer(entity, this.targetStorage.state) && this.isUnchanged(world, this.targetStorage);
         if (bl && !this.isChestBlocked(world, this.targetStorage)) {
-            Path path = entity.getNavigation().getCurrentPath();
-            BlockPos blockPos = path != null && path.getEnd() != null ? path.getEnd().getBlockPos() : entity.getBlockPos();
-            boolean bl2 = blockPos.getChebyshevDistance(this.targetStorage.pos) <= 1;
+            Path path = entity.getNavigation().getCurrentPath() == null
+                ? entity.getNavigation().findPathTo(this.targetStorage.pos, 0)
+                : entity.getNavigation().getCurrentPath();
+            Vec3d vec3d = this.getTargetPos(path, entity);
+            boolean bl2 = this.isWithinRange(getSightRange(entity), this.targetStorage, world, entity, vec3d);
             boolean bl3 = path == null && !bl2;
-            if (bl3 || this.isVisible(world, bl2, blockPos, this.targetStorage, entity)) {
+            if (bl3 || this.isVisible(world, bl2, vec3d, this.targetStorage, entity)) {
                 return true;
             }
 
@@ -304,6 +322,16 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
         }
 
         return false;
+    }
+
+    private Vec3d getTargetPos(@Nullable Path path, PathAwareEntity entity) {
+        boolean bl = path == null || path.getEnd() == null;
+        Vec3d vec3d = bl ? entity.getPos() : path.getEnd().getBlockPos().toBottomCenterPos();
+        return this.atCenterY(entity, vec3d);
+    }
+
+    private Vec3d atCenterY(PathAwareEntity entity, Vec3d pos) {
+        return pos.add(0.0, entity.getBoundingBox().getLengthY() / 2.0, 0.0);
     }
 
     private boolean isChestBlocked(World world, MoveItemsTask.Storage storage) {
@@ -324,7 +352,16 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     }
 
     private Box getSearchBoundingBox(PathAwareEntity entity) {
-        return new Box(entity.getBlockPos()).expand(this.horizontalRange, this.verticalRange, this.horizontalRange);
+        int i = this.getHorizontalRange(entity);
+        return new Box(entity.getBlockPos()).expand(i, this.getVerticalRange(entity), i);
+    }
+
+    private int getHorizontalRange(PathAwareEntity entity) {
+        return entity.hasVehicle() ? 1 : this.horizontalRange;
+    }
+
+    private int getVerticalRange(PathAwareEntity entity) {
+        return entity.hasVehicle() ? 1 : this.verticalRange;
     }
 
     private static Set<GlobalPos> getVisitedPositions(PathAwareEntity entity) {
@@ -380,30 +417,25 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     }
 
     private static double getSightRange(PathAwareEntity entity) {
-        return hasFinishedNavigation(entity) ? 1.0 : 0.2;
+        return hasFinishedNavigation(entity) ? 0.75 : 0.5;
     }
 
-    private boolean isWithinRange(double range, MoveItemsTask.Storage storage, World world, PathAwareEntity entity) {
-        return storage.state
-            .getCollisionShape(world, storage.pos)
-            .getBoundingBox()
-            .expand(range, 0.5, range)
-            .offset(storage.pos)
-            .intersects(entity.getBoundingBox());
+    private boolean isWithinRange(double range, MoveItemsTask.Storage storage, World world, PathAwareEntity entity, Vec3d pos) {
+        Box box = entity.getBoundingBox();
+        Box box2 = Box.of(pos, box.getLengthX(), box.getLengthY(), box.getLengthZ());
+        return storage.state.getCollisionShape(world, storage.pos).getBoundingBox().expand(range, 0.5, range).offset(storage.pos).intersects(box2);
     }
 
-    private boolean isVisible(World world, boolean nextToStorage, BlockPos pos, MoveItemsTask.Storage storage, PathAwareEntity entity) {
-        BlockHitResult blockHitResult = world.raycast(
-            new RaycastContext(
-                new Vec3d(pos.toCenterPos().x, pos.getY() + entity.getStandingEyeHeight(), pos.toCenterPos().z),
-                storage.pos.toCenterPos(),
-                RaycastContext.ShapeType.COLLIDER,
-                RaycastContext.FluidHandling.NONE,
-                entity
-            )
-        );
-        boolean bl = blockHitResult.getType() == HitResult.Type.BLOCK && blockHitResult.getBlockPos().equals(storage.pos);
-        return nextToStorage && bl;
+    private boolean isVisible(World world, boolean nextToStorage, Vec3d pos, MoveItemsTask.Storage storage, PathAwareEntity entity) {
+        return nextToStorage && this.isVisible(storage, world, entity, pos);
+    }
+
+    private boolean isVisible(MoveItemsTask.Storage storage, World world, PathAwareEntity entity, Vec3d pos) {
+        Vec3d vec3d = storage.pos.toCenterPos();
+        return Direction.stream()
+            .map(direction -> vec3d.add(0.5 * direction.getOffsetX(), 0.5 * direction.getOffsetY(), 0.5 * direction.getOffsetZ()))
+            .map(storagePos -> world.raycast(new RaycastContext(pos, storagePos, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, entity)))
+            .anyMatch(hitResult -> hitResult.getType() == HitResult.Type.BLOCK && hitResult.getBlockPos().equals(storage.pos));
     }
 
     private boolean matchesStoragePredicate(MoveItemsTask.Storage storage, World world) {
@@ -520,6 +552,9 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
 
     protected void finishRunning(ServerWorld serverWorld, PathAwareEntity pathAwareEntity, long l) {
         this.transitionToTravelling(pathAwareEntity);
+        if (pathAwareEntity.getNavigation() instanceof MobNavigation mobNavigation) {
+            mobNavigation.setSkipRetarget(false);
+        }
     }
 
     private void resetNavigation(PathAwareEntity entity) {

@@ -85,7 +85,7 @@ public record EntityPredicate(
     }
 
     public static LootContextPredicate asLootContextPredicate(EntityPredicate predicate) {
-        LootCondition lootCondition = EntityPropertiesLootCondition.builder(LootContext.EntityTarget.THIS, predicate).build();
+        LootCondition lootCondition = EntityPropertiesLootCondition.builder(LootContext.EntityReference.THIS, predicate).build();
         return new LootContextPredicate(List.of(lootCondition));
     }
 

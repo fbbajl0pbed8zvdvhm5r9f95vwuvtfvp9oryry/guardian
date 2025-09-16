@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderPass;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11977$class_12051;
 import net.minecraft.client.particle.BillboardParticleSubmittable;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.TextureManager;
@@ -22,14 +21,14 @@ public interface OrderedRenderCommandQueue extends RenderCommandQueue {
     @Environment(EnvType.CLIENT)
     interface LayeredCustom {
         @Nullable
-        BillboardParticleSubmittable.class_12041 method_74755(class_11977$class_12051 autoCloseable);
+        BillboardParticleSubmittable.Buffers submit(LayeredCustomCommandRenderer.VerticesCache cache);
 
-        void draw(
-            BillboardParticleSubmittable.class_12041 record,
-            class_11977$class_12051 autoCloseable,
+        void render(
+            BillboardParticleSubmittable.Buffers buffers,
+            LayeredCustomCommandRenderer.VerticesCache cache,
             RenderPass renderPass,
-            TextureManager textureManager,
-            boolean bl
+            TextureManager manager,
+            boolean translucent
         );
     }
 }

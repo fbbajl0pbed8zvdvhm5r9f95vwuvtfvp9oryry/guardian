@@ -11,11 +11,11 @@ import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.util.context.ContextParameter;
 import net.minecraft.util.math.Vec3d;
 
-public record EntityPropertiesLootCondition(Optional<EntityPredicate> predicate, LootContext.EntityTarget entity) implements LootCondition {
+public record EntityPropertiesLootCondition(Optional<EntityPredicate> predicate, LootContext.EntityReference entity) implements LootCondition {
     public static final MapCodec<EntityPropertiesLootCondition> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 EntityPredicate.CODEC.optionalFieldOf("predicate").forGetter(EntityPropertiesLootCondition::predicate),
-                LootContext.EntityTarget.CODEC.fieldOf("entity").forGetter(EntityPropertiesLootCondition::entity)
+                LootContext.EntityReference.CODEC.fieldOf("entity").forGetter(EntityPropertiesLootCondition::entity)
             )
             .apply(instance, EntityPropertiesLootCondition::new)
     );
@@ -36,15 +36,15 @@ public record EntityPropertiesLootCondition(Optional<EntityPredicate> predicate,
         return this.predicate.isEmpty() || this.predicate.get().test(lootContext.getWorld(), vec3d, entity);
     }
 
-    public static LootCondition.Builder create(LootContext.EntityTarget entity) {
+    public static LootCondition.Builder create(LootContext.EntityReference entity) {
         return builder(entity, EntityPredicate.Builder.create());
     }
 
-    public static LootCondition.Builder builder(LootContext.EntityTarget entity, EntityPredicate.Builder predicateBuilder) {
+    public static LootCondition.Builder builder(LootContext.EntityReference entity, EntityPredicate.Builder predicateBuilder) {
         return () -> new EntityPropertiesLootCondition(Optional.of(predicateBuilder.build()), entity);
     }
 
-    public static LootCondition.Builder builder(LootContext.EntityTarget entity, EntityPredicate predicate) {
+    public static LootCondition.Builder builder(LootContext.EntityReference entity, EntityPredicate predicate) {
         return () -> new EntityPropertiesLootCondition(Optional.of(predicate), entity);
     }
 }

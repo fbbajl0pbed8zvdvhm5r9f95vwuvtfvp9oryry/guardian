@@ -1,15 +1,17 @@
 package net.minecraft.client.render.command;
 
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_11683$class_12048;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.OutlineVertexConsumerProvider;
 import net.minecraft.client.render.OverlayVertexConsumer;
@@ -18,6 +20,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.util.math.MatrixStack;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ModelCommandRenderer {
@@ -25,14 +28,14 @@ public class ModelCommandRenderer {
 
     public void render(
         BatchingRenderCommandQueue queue,
-        VertexConsumerProvider.Immediate immediate,
-        OutlineVertexConsumerProvider outlineVertexConsumerProvider,
+        VertexConsumerProvider.Immediate vertexConsumers,
+        OutlineVertexConsumerProvider outlineVertexConsumers,
         VertexConsumerProvider.Immediate crumblingOverlayVertexConsumers
     ) {
-        class_11683$class_12048 lvt5 = queue.method_74771();
-        this.renderAll(immediate, outlineVertexConsumerProvider, lvt5.field_62982, crumblingOverlayVertexConsumers);
-        lvt5.field_62983.sort(Comparator.comparingDouble(modelCommand -> -modelCommand.position().lengthSquared()));
-        this.renderAllBlended(immediate, outlineVertexConsumerProvider, lvt5.field_62983, crumblingOverlayVertexConsumers);
+        ModelCommandRenderer.Commands commands = queue.getModelCommands();
+        this.renderAll(vertexConsumers, outlineVertexConsumers, commands.opaqueModelCommands, crumblingOverlayVertexConsumers);
+        commands.blendedModelCommands.sort(Comparator.comparingDouble(modelCommand -> -modelCommand.position().lengthSquared()));
+        this.renderAllBlended(vertexConsumers, outlineVertexConsumers, commands.blendedModelCommands, crumblingOverlayVertexConsumers);
     }
 
     private void renderAllBlended(
@@ -117,6 +120,39 @@ public class ModelCommandRenderer {
         }
 
         this.matrices.pop();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Commands {
+        final Map<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> opaqueModelCommands = new HashMap<>();
+        final List<OrderedRenderCommandQueueImpl.BlendedModelCommand<?>> blendedModelCommands = new ArrayList<>();
+        private final Set<RenderLayer> usedModelRenderLayers = new ObjectOpenHashSet<>();
+
+        public void add(RenderLayer renderLayer, OrderedRenderCommandQueueImpl.ModelCommand<?> modelCommand) {
+            if (renderLayer.getRenderPipeline().getBlendFunction().isEmpty()) {
+                this.opaqueModelCommands.computeIfAbsent(renderLayer, renderLayerx -> new ArrayList<>()).add(modelCommand);
+            } else {
+                Vector3f vector3f = modelCommand.matricesEntry().getPositionMatrix().transformPosition(new Vector3f());
+                this.blendedModelCommands.add(new OrderedRenderCommandQueueImpl.BlendedModelCommand<>(modelCommand, renderLayer, vector3f));
+            }
+        }
+
+        public void clear() {
+            this.blendedModelCommands.clear();
+
+            for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelCommand<?>>> entry : this.opaqueModelCommands.entrySet()) {
+                List<OrderedRenderCommandQueueImpl.ModelCommand<?>> list = entry.getValue();
+                if (!list.isEmpty()) {
+                    this.usedModelRenderLayers.add(entry.getKey());
+                    list.clear();
+                }
+            }
+        }
+
+        public void nextFrame() {
+            this.opaqueModelCommands.keySet().removeIf(renderLayer -> !this.usedModelRenderLayers.contains(renderLayer));
+            this.usedModelRenderLayers.clear();
+        }
     }
 
     @Environment(EnvType.CLIENT)

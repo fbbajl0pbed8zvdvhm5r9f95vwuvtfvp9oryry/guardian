@@ -55,6 +55,7 @@ import net.minecraft.util.profiler.log.DebugSampleLog;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
+import net.minecraft.world.WorldProperties;
 import net.minecraft.world.chunk.LoggingChunkLoadProgress;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.dimension.DimensionOptionsRegistryHolder;
@@ -266,7 +267,7 @@ public class TestServer extends MinecraftServer {
 
     private void runTestBatches(ServerWorld world) {
         BlockPos blockPos = new BlockPos(world.random.nextBetween(-14999992, 14999992), -59, world.random.nextBetween(-14999992, 14999992));
-        world.setSpawnPos(blockPos, 0.0F);
+        world.setSpawnPoint(WorldProperties.SpawnPoint.create(world.getRegistryKey(), blockPos, 0.0F, 0.0F));
         TestRunContext testRunContext = TestRunContext.Builder.of(this.batches, world).initialSpawner(new TestStructurePlacer(blockPos, 8, false)).build();
         Collection<GameTestState> collection = testRunContext.getStates();
         this.testSet = new TestSet(collection);

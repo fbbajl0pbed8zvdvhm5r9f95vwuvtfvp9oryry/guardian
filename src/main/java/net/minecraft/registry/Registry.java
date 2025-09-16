@@ -321,11 +321,11 @@ public interface Registry<T> extends Keyable, RegistryWrapper.Impl<T>, IndexedIt
         return entry;
     }
 
-    static <T> RegistryEntry.Reference<T> registerReference(Registry<T> registry, RegistryKey<T> key, T entry) {
-        return ((MutableRegistry)registry).add(key, entry, RegistryEntryInfo.DEFAULT);
+    static <R, T extends R> RegistryEntry.Reference<T> registerReference(Registry<R> registry, RegistryKey<R> key, T entry) {
+        return ((MutableRegistry)registry).add(key, (R)entry, RegistryEntryInfo.DEFAULT);
     }
 
-    static <T> RegistryEntry.Reference<T> registerReference(Registry<T> registry, Identifier id, T entry) {
+    static <R, T extends R> RegistryEntry.Reference<T> registerReference(Registry<R> registry, Identifier id, T entry) {
         return registerReference(registry, RegistryKey.of(registry.getKey(), id), entry);
     }
 
