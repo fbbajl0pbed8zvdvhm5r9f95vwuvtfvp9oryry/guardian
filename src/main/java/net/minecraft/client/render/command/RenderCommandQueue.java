@@ -30,15 +30,7 @@ public interface RenderCommandQueue {
 
     void submitShadowPieces(MatrixStack matrices, float shadowRadius, List<EntityRenderState.ShadowPiece> shadowPieces);
 
-    void submitLabel(
-        MatrixStack matrices,
-        @Nullable Vec3d nameLabelPos,
-        Text label,
-        boolean notSneaking,
-        int light,
-        double squaredDistanceToCamera,
-        CameraRenderState cameraRenderState
-    );
+    void submitLabel(MatrixStack matrices, @Nullable Vec3d nameLabelPos, int i, Text text, boolean bl, int j, double d, CameraRenderState cameraRenderState);
 
     void submitText(
         MatrixStack matrices,

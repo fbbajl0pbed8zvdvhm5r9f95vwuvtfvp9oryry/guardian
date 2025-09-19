@@ -61,5 +61,10 @@ public class PlayerLikeEntity extends LivingEntity {
     public boolean isModelPartVisible(PlayerModelPart part) {
         return (this.getDataTracker().get(PLAYER_MODE_CUSTOMIZATION_ID) & part.getBitFlag()) == part.getBitFlag();
     }
+
+    @Override
+    public EntityDimensions getBaseDimensions(EntityPose pose) {
+        return POSE_DIMENSIONS.getOrDefault(pose, STANDING_DIMENSIONS);
+    }
 }
 

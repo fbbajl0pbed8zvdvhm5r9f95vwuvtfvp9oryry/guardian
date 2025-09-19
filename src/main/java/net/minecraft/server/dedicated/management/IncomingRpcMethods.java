@@ -29,6 +29,7 @@ public class IncomingRpcMethods {
             )
             .noRequireMainThread()
             .notDiscoverable()
+            .result(new RpcResponseResult("result", RpcSchema.STRING))
             .buildAndRegisterVanilla(registry, "rpc.discover");
     }
 

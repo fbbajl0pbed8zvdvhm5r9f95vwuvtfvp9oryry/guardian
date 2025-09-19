@@ -132,7 +132,9 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
     protected void renderLabelIfPresent(S state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
         if (state.displayName != null) {
-            queue.submitLabel(matrices, state.nameLabelPos, state.displayName, !state.sneaking, state.light, state.squaredDistanceToCamera, cameraRenderState);
+            queue.submitLabel(
+                matrices, state.nameLabelPos, 0, state.displayName, !state.sneaking, state.light, state.squaredDistanceToCamera, cameraRenderState
+            );
         }
     }
 

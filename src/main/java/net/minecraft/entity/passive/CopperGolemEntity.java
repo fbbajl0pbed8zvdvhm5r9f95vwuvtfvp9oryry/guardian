@@ -64,6 +64,9 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     private static final int field_61274 = 200;
     private static final int field_61275 = 240;
     private static final float field_61260 = 10.0F;
+    private static final float field_63113 = 0.0058F;
+    private static final int field_63114 = 60;
+    private static final int field_63115 = 100;
     private static final TrackedData<Oxidizable.OxidationLevel> OXIDATION_LEVEL = DataTracker.registerData(
         CopperGolemEntity.class, TrackedDataHandlerRegistry.OXIDATION_LEVEL
     );
@@ -92,6 +95,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
         this.setPathfindingPenalty(PathNodeType.DANGER_FIRE, 16.0F);
         this.setPathfindingPenalty(PathNodeType.DANGER_OTHER, 16.0F);
         this.setPathfindingPenalty(PathNodeType.DAMAGE_FIRE, -1.0F);
+        this.getBrain().remember(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS, this.getRandom().nextBetweenExclusive(60, 100));
     }
 
     public static DefaultAttributeContainer.Builder createCopperGolemAttributes() {
@@ -201,7 +205,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
                 this.clientTick();
             }
         } else {
-            this.serverTick((ServerWorld)this.getEntityWorld(), this.getEntityWorld().getRandom(), this.getEntityWorld().getTimeOfDay());
+            this.serverTick((ServerWorld)this.getEntityWorld(), this.getEntityWorld().getRandom(), this.getEntityWorld().getTime());
         }
     }
 
@@ -267,24 +271,24 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
             if (this.nextOxidationAge == -1L) {
                 this.nextOxidationAge = timeOfDay + random.nextBetween(504000, 552000);
             } else {
-                if (timeOfDay >= this.nextOxidationAge) {
-                    Oxidizable.OxidationLevel oxidationLevel = this.dataTracker.get(OXIDATION_LEVEL);
-                    if (oxidationLevel.equals(Oxidizable.OxidationLevel.OXIDIZED)) {
-                        if (this.canTurnIntoStatue(world)) {
-                            this.turnIntoStatue(world);
-                        }
-                    } else {
-                        this.setOxidationLevel(oxidationLevel.getIncreased());
-                        this.nextOxidationAge = this.nextOxidationAge + random.nextBetween(504000, 552000);
-                    }
+                Oxidizable.OxidationLevel oxidationLevel = this.dataTracker.get(OXIDATION_LEVEL);
+                boolean bl = oxidationLevel.equals(Oxidizable.OxidationLevel.OXIDIZED);
+                if (timeOfDay >= this.nextOxidationAge && !bl) {
+                    Oxidizable.OxidationLevel oxidationLevel2 = oxidationLevel.getIncreased();
+                    boolean bl2 = oxidationLevel2.equals(Oxidizable.OxidationLevel.OXIDIZED);
+                    this.setOxidationLevel(oxidationLevel2);
+                    this.nextOxidationAge = bl2 ? 0L : this.nextOxidationAge + random.nextBetween(504000, 552000);
+                }
+
+                if (bl && this.canTurnIntoStatue(world)) {
+                    this.turnIntoStatue(world);
                 }
             }
         }
     }
 
     private boolean canTurnIntoStatue(World world) {
-        BlockPos blockPos = this.getBlockPos();
-        return world.getBlockState(blockPos).isOf(Blocks.AIR) && blockPos.toCenterPos().isWithinRangeOf(this.getPos().add(0.0, 0.5, 0.0), 0.15, 0.2);
+        return world.getBlockState(this.getBlockPos()).isOf(Blocks.AIR) && world.random.nextFloat() <= 0.0058F;
     }
 
     private void turnIntoStatue(ServerWorld serverWorld) {
@@ -370,7 +374,6 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
     public void onSpawn(Oxidizable.OxidationLevel oxidationLevel) {
         this.setOxidationLevel(oxidationLevel);
         this.playSpawnSound();
-        this.getBrain().remember(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS, 60);
     }
 
     @Nullable

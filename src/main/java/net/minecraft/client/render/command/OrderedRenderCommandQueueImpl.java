@@ -47,15 +47,9 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
 
     @Override
     public void submitLabel(
-        MatrixStack matrices,
-        @Nullable Vec3d nameLabelPos,
-        Text label,
-        boolean notSneaking,
-        int light,
-        double squaredDistanceToCamera,
-        CameraRenderState cameraRenderState
+        MatrixStack matrices, @Nullable Vec3d nameLabelPos, int i, Text text, boolean bl, int j, double d, CameraRenderState cameraRenderState
     ) {
-        this.getBatchingQueue(0).submitLabel(matrices, nameLabelPos, label, notSneaking, light, squaredDistanceToCamera, cameraRenderState);
+        this.getBatchingQueue(0).submitLabel(matrices, nameLabelPos, i, text, bl, j, d, cameraRenderState);
     }
 
     @Override

@@ -31,7 +31,6 @@ import net.minecraft.dialog.type.Dialog;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.ContainerUser;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityEquipment;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityStatuses;
@@ -1901,11 +1900,6 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
 
     public boolean hasPermissionLevel(int level) {
         return this.getPermissionLevel() >= level;
-    }
-
-    @Override
-    public EntityDimensions getBaseDimensions(EntityPose pose) {
-        return POSE_DIMENSIONS.getOrDefault(pose, STANDING_DIMENSIONS);
     }
 
     @Override

@@ -619,6 +619,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
         this.chunkLoadProgress.finish(ChunkLoadProgress.Stage.LOAD_INITIAL_CHUNKS);
         this.updateMobSpawnOptions();
+        this.refreshSpawnPoint();
     }
 
     public GlobalPos getSpawnPos() {

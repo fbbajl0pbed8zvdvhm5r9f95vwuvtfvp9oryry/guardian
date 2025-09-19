@@ -1,7 +1,6 @@
 package net.minecraft.entity.ai.brain.task;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +13,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.LockableContainerBlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.entity.EquipmentSlot;
@@ -47,7 +47,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     private static final int COOLDOWN_EXPIRY = 140;
     private static final double QUEUING_RANGE = 3.0;
     private static final double INTERACTION_RANGE = 0.5;
-    private static final double field_62428 = 0.75;
+    private static final double field_62428 = 1.0;
     private static final double field_62911 = 2.0;
     private final float speed;
     private final int horizontalRange;
@@ -140,7 +140,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     private boolean tick(ServerWorld world, PathAwareEntity entity) {
         if (!this.hasValidTargetStorage(world, entity)) {
             this.invalidateTargetStorage(entity);
-            Optional<MoveItemsTask.Storage> optional = this.findNearestStorage(world, entity);
+            Optional<MoveItemsTask.Storage> optional = this.method_74957(world, entity);
             if (optional.isPresent()) {
                 this.targetStorage = optional.get();
                 this.transitionToTravelling(entity);
@@ -272,33 +272,47 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
         }
     }
 
-    private Optional<MoveItemsTask.Storage> findNearestStorage(ServerWorld world, PathAwareEntity entity) {
-        Box box = this.getSearchBoundingBox(entity);
-        Set<GlobalPos> set = getVisitedPositions(entity);
-        Set<GlobalPos> set2 = getUnreachablePositions(entity);
-        return ChunkPos.stream(new ChunkPos(entity.getBlockPos()), Math.floorDiv(this.getHorizontalRange(entity), 16) + 1)
-            .flatMap(positions -> world.getChunk(positions.x, positions.z).getBlockEntities().entrySet().stream())
-            .sorted(Comparator.comparing(entry -> entry.getKey().getSquaredDistance(entity.getPos())))
-            .flatMap(entry -> this.getStorageFor(entity, world, entry.getKey(), entry.getValue(), set, set2, box).stream())
-            .findFirst();
+    private Optional<MoveItemsTask.Storage> method_74957(ServerWorld serverWorld, PathAwareEntity pathAwareEntity) {
+        Box box = this.getSearchBoundingBox(pathAwareEntity);
+        Set<GlobalPos> set = getVisitedPositions(pathAwareEntity);
+        Set<GlobalPos> set2 = getUnreachablePositions(pathAwareEntity);
+        List<ChunkPos> list = ChunkPos.stream(new ChunkPos(pathAwareEntity.getBlockPos()), Math.floorDiv(this.getHorizontalRange(pathAwareEntity), 16) + 1)
+            .toList();
+        MoveItemsTask.Storage storage = null;
+        double d = -1.0;
+
+        for (ChunkPos chunkPos : list) {
+            for (BlockEntity blockEntity : serverWorld.getChunk(chunkPos.x, chunkPos.z).getBlockEntities().values()) {
+                if (blockEntity instanceof ChestBlockEntity chestBlockEntity) {
+                    double e = chestBlockEntity.getPos().getSquaredDistance(pathAwareEntity.getPos());
+                    if (d == -1.0 || e < d) {
+                        MoveItemsTask.Storage storage2 = this.getStorageFor(pathAwareEntity, serverWorld, chestBlockEntity, set, set2, box);
+                        if (storage2 != null) {
+                            storage = storage2;
+                            d = e;
+                        }
+                    }
+                }
+            }
+        }
+
+        return storage == null ? Optional.empty() : Optional.of(storage);
     }
 
-    private Optional<MoveItemsTask.Storage> getStorageFor(
-        PathAwareEntity entity,
-        World world,
-        BlockPos pos,
-        BlockEntity blockEntity,
-        Set<GlobalPos> visitedPositions,
-        Set<GlobalPos> unreachablePositions,
-        Box searchBox
+    @Nullable
+    private MoveItemsTask.Storage getStorageFor(
+        PathAwareEntity pathAwareEntity, World world, BlockEntity blockEntity, Set<GlobalPos> set, Set<GlobalPos> set2, Box box
     ) {
-        return MoveItemsTask.Storage.forContainer(pos, blockEntity, world)
-            .filter(
-                storage -> this.testContainer(entity, storage.state)
-                    && !this.hasVisited(visitedPositions, unreachablePositions, storage, world)
-                    && searchBox.contains(storage.pos.getX(), storage.pos.getY(), storage.pos.getZ())
-                    && !this.isLocked(storage)
-            );
+        MoveItemsTask.Storage storage = MoveItemsTask.Storage.forContainer(blockEntity, world);
+        if (storage == null) {
+            return null;
+        }
+
+        boolean bl = this.testContainer(pathAwareEntity, storage.state)
+            && !this.hasVisited(set, set2, storage, world)
+            && box.contains(storage.pos.getX(), storage.pos.getY(), storage.pos.getZ())
+            && !this.isLocked(storage);
+        return bl ? storage : null;
     }
 
     private boolean isLocked(MoveItemsTask.Storage storage) {
@@ -308,6 +322,10 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     private boolean hasValidTargetStorage(World world, PathAwareEntity entity) {
         boolean bl = this.targetStorage != null && this.testContainer(entity, this.targetStorage.state) && this.isUnchanged(world, this.targetStorage);
         if (bl && !this.isChestBlocked(world, this.targetStorage)) {
+            if (this.navigationState.equals(MoveItemsTask.NavigationState.QUEUING)) {
+                return true;
+            }
+
             Path path = entity.getNavigation().getCurrentPath() == null
                 ? entity.getNavigation().findPathTo(this.targetStorage.pos, 0)
                 : entity.getNavigation().getCurrentPath();
@@ -344,8 +362,8 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
 
     private List<MoveItemsTask.Storage> getContainerStorages(MoveItemsTask.Storage storage, World world) {
         if (storage.state.contains(ChestBlock.CHEST_TYPE) && storage.state.get(ChestBlock.CHEST_TYPE) != ChestType.SINGLE) {
-            Optional<MoveItemsTask.Storage> optional = MoveItemsTask.Storage.forContainer(ChestBlock.getPosInFrontOf(storage.pos, storage.state), world);
-            return optional.<List<MoveItemsTask.Storage>>map(storagexx -> List.of(storage, storagexx)).orElseGet(() -> List.of(storage));
+            MoveItemsTask.Storage storage2 = MoveItemsTask.Storage.forContainer(ChestBlock.getPosInFrontOf(storage.pos, storage.state), world);
+            return storage2 != null ? List.of(storage, storage2) : List.of(storage);
         } else {
             return List.of(storage);
         }
@@ -417,7 +435,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     }
 
     private static double getSightRange(PathAwareEntity entity) {
-        return hasFinishedNavigation(entity) ? 0.75 : 0.5;
+        return hasFinishedNavigation(entity) ? 1.0 : 0.5;
     }
 
     private boolean isWithinRange(double range, MoveItemsTask.Storage storage, World world, PathAwareEntity entity, Vec3d pos) {
@@ -583,15 +601,18 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     }
 
     public record Storage(BlockPos pos, Inventory inventory, BlockEntity blockEntity, BlockState state) {
-        public static Optional<MoveItemsTask.Storage> forContainer(BlockPos pos, BlockEntity blockEntity, World world) {
-            BlockState blockState = world.getBlockState(pos);
-            Inventory inventory = getInventory(blockEntity, blockState, world, pos);
-            return inventory != null ? Optional.of(new MoveItemsTask.Storage(pos, inventory, blockEntity, blockState)) : Optional.empty();
+        @Nullable
+        public static MoveItemsTask.Storage forContainer(BlockEntity blockEntity, World world) {
+            BlockPos blockPos = blockEntity.getPos();
+            BlockState blockState = blockEntity.getCachedState();
+            Inventory inventory = getInventory(blockEntity, blockState, world, blockPos);
+            return inventory != null ? new MoveItemsTask.Storage(blockPos, inventory, blockEntity, blockState) : null;
         }
 
-        public static Optional<MoveItemsTask.Storage> forContainer(BlockPos pos, World world) {
+        @Nullable
+        public static MoveItemsTask.Storage forContainer(BlockPos pos, World world) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
-            return blockEntity == null ? Optional.empty() : forContainer(pos, blockEntity, world);
+            return blockEntity == null ? null : forContainer(blockEntity, world);
         }
 
         @Nullable

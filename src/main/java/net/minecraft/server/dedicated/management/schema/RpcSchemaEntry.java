@@ -8,7 +8,7 @@ public record RpcSchemaEntry(String name, URI reference, RpcSchema schema) {
     }
 
     public RpcSchema array() {
-        return RpcSchema.ofArray(RpcItemSchema.ofReference(this.reference));
+        return RpcSchema.ofArray(RpcSchema.ofReference(this.reference));
     }
 }
 

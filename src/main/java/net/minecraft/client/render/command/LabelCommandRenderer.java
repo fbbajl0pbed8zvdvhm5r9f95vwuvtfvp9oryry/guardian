@@ -58,29 +58,22 @@ public class LabelCommandRenderer {
         final List<OrderedRenderCommandQueueImpl.LabelCommand> seethroughLabels = new ArrayList<>();
         final List<OrderedRenderCommandQueueImpl.LabelCommand> normalLabels = new ArrayList<>();
 
-        public void add(
-            MatrixStack matrices, @Nullable Vec3d pos, Text label, boolean seethrough, int light, double distanceToCameraSq, CameraRenderState cameraState
-        ) {
+        public void add(MatrixStack matrices, @Nullable Vec3d pos, int i, Text text, boolean bl, int j, double d, CameraRenderState cameraRenderState) {
             if (pos != null) {
-                int i = "deadmau5".equals(label.getString()) ? -10 : 0;
                 MinecraftClient minecraftClient = MinecraftClient.getInstance();
                 matrices.push();
                 matrices.translate(pos.x, pos.y + 0.5, pos.z);
-                matrices.multiply(cameraState.orientation);
+                matrices.multiply(cameraRenderState.orientation);
                 matrices.scale(0.025F, -0.025F, 0.025F);
                 Matrix4f matrix4f = new Matrix4f(matrices.peek().getPositionMatrix());
-                float f = -minecraftClient.textRenderer.getWidth(label) / 2.0F;
-                int j = (int)(minecraftClient.options.getTextBackgroundOpacity(0.25F) * 255.0F) << 24;
-                if (seethrough) {
+                float f = -minecraftClient.textRenderer.getWidth(text) / 2.0F;
+                int k = (int)(minecraftClient.options.getTextBackgroundOpacity(0.25F) * 255.0F) << 24;
+                if (bl) {
                     this.normalLabels
-                        .add(
-                            new OrderedRenderCommandQueueImpl.LabelCommand(
-                                matrix4f, f, i, label, LightmapTextureManager.applyEmission(light, 2), -1, 0, distanceToCameraSq
-                            )
-                        );
-                    this.seethroughLabels.add(new OrderedRenderCommandQueueImpl.LabelCommand(matrix4f, f, i, label, light, -2130706433, j, distanceToCameraSq));
+                        .add(new OrderedRenderCommandQueueImpl.LabelCommand(matrix4f, f, i, text, LightmapTextureManager.applyEmission(j, 2), -1, 0, d));
+                    this.seethroughLabels.add(new OrderedRenderCommandQueueImpl.LabelCommand(matrix4f, f, i, text, j, -2130706433, k, d));
                 } else {
-                    this.normalLabels.add(new OrderedRenderCommandQueueImpl.LabelCommand(matrix4f, f, i, label, light, -2130706433, j, distanceToCameraSq));
+                    this.normalLabels.add(new OrderedRenderCommandQueueImpl.LabelCommand(matrix4f, f, i, text, j, -2130706433, k, d));
                 }
 
                 matrices.pop();

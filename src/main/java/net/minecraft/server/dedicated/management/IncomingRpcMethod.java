@@ -4,8 +4,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import java.util.Locale;
 import java.util.function.Function;
 import javax.annotation.Nullable;
+import net.minecraft.class_12082;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.dedicated.management.dispatch.ManagementHandlerDispatcher;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
@@ -21,25 +23,43 @@ public interface IncomingRpcMethod {
     static <Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterless<Result>> createParameterlessBuilder(
         IncomingRpcMethod.ParameterlessHandler<Result> handler, Codec<Result> resultCodec
     ) {
-        return new IncomingRpcMethod.Builder<>((methodInfo, attributes) -> new IncomingRpcMethod.Parameterless<>(methodInfo, attributes, resultCodec, handler));
+        return new IncomingRpcMethod.Builder<>((rpcMethodInfo, attributes) -> {
+            if (rpcMethodInfo.params().isPresent()) {
+                throw new class_12082("Method defined as not having parameters but is describing them");
+            } else if (rpcMethodInfo.result().isEmpty()) {
+                throw new class_12082("Method lacks result");
+            } else {
+                return new IncomingRpcMethod.Parameterless<>(rpcMethodInfo, attributes, resultCodec, handler);
+            }
+        });
     }
 
     static <Params, Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterized<Params, Result>> createParameterizedBuilder(
         IncomingRpcMethod.ParameterizedHandler<Params, Result> handler, Codec<Params> paramsCodec, Codec<Result> resultCodec
     ) {
-        return new IncomingRpcMethod.Builder<>(
-            (methodInfo, attributes) -> new IncomingRpcMethod.Parameterized<>(methodInfo, attributes, paramsCodec, resultCodec, handler)
-        );
+        return new IncomingRpcMethod.Builder<>((rpcMethodInfo, attributes) -> {
+            if (rpcMethodInfo.params().isEmpty()) {
+                throw new class_12082("Method defined as having parameters without describing them");
+            } else if (rpcMethodInfo.result().isEmpty()) {
+                throw new class_12082("Method lacks result");
+            } else {
+                return new IncomingRpcMethod.Parameterized<>(rpcMethodInfo, attributes, paramsCodec, resultCodec, handler);
+            }
+        });
     }
 
     static <Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterless<Result>> createParameterlessBuilder(
         Function<ManagementHandlerDispatcher, Result> handler, Codec<Result> resultCodec
     ) {
-        return new IncomingRpcMethod.Builder<>(
-            (methodInfo, attributes) -> new IncomingRpcMethod.Parameterless<>(
-                methodInfo, attributes, resultCodec, (dispatcher, remote) -> handler.apply(dispatcher)
-            )
-        );
+        return new IncomingRpcMethod.Builder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isPresent()) {
+                throw new class_12082("Method defined as not having parameters but is describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new class_12082("Method lacks result");
+            } else {
+                return new IncomingRpcMethod.Parameterless<>(methodInfo, attributes, resultCodec, (dispatcher, remote) -> handler.apply(dispatcher));
+            }
+        });
     }
 
     record Attributes(boolean runOnMainThread, boolean discoverable) {
@@ -116,17 +136,34 @@ public interface IncomingRpcMethod {
     ) implements IncomingRpcMethod {
         @Override
         public JsonElement handle(ManagementHandlerDispatcher dispatcher, @Nullable JsonElement parameters, ManagementConnectionId remote) {
-            if (parameters != null && parameters.isJsonArray()) {
-                JsonArray jsonArray = parameters.getAsJsonArray();
-                if (!jsonArray.isEmpty() && jsonArray.size() <= 1) {
-                    Params object = this.paramsCodec.parse(JsonOps.INSTANCE, jsonArray.get(0)).getOrThrow(RpcException::new);
-                    Result object2 = this.handler.apply(dispatcher, object, remote);
-                    return this.resultCodec.encodeStart(JsonOps.INSTANCE, object2).getOrThrow(RpcEncodingException::new);
-                } else {
-                    throw new RpcException("Expected exactly one element in the params array");
+            if (parameters != null && (parameters.isJsonArray() || parameters.isJsonObject())) {
+                if (this.info.params().isEmpty()) {
+                    throw new IllegalArgumentException("Method defined as having parameters without describing them");
                 }
+
+                JsonElement jsonElement2;
+                if (parameters.isJsonObject()) {
+                    String string = this.info.params().get().name();
+                    JsonElement jsonElement = parameters.getAsJsonObject().get(string);
+                    if (jsonElement == null) {
+                        throw new RpcException(String.format(Locale.ROOT, "Params passed by-name, but expected param [%s] does not exist", string));
+                    }
+
+                    jsonElement2 = jsonElement;
+                } else {
+                    JsonArray jsonArray = parameters.getAsJsonArray();
+                    if (jsonArray.isEmpty() || jsonArray.size() > 1) {
+                        throw new RpcException("Expected exactly one element in the params array");
+                    }
+
+                    jsonElement2 = jsonArray.get(0);
+                }
+
+                Params object = this.paramsCodec.parse(JsonOps.INSTANCE, jsonElement2).getOrThrow(RpcException::new);
+                Result object2 = this.handler.apply(dispatcher, object, remote);
+                return this.resultCodec.encodeStart(JsonOps.INSTANCE, object2).getOrThrow(RpcEncodingException::new);
             } else {
-                throw new RpcException("Expected params array with exactly one element");
+                throw new RpcException("Expected params as array or named");
             }
         }
     }
@@ -142,6 +179,10 @@ public interface IncomingRpcMethod {
         @Override
         public JsonElement handle(ManagementHandlerDispatcher dispatcher, @Nullable JsonElement parameters, ManagementConnectionId remote) {
             if (parameters == null || parameters.isJsonArray() && parameters.getAsJsonArray().isEmpty()) {
+                if (this.info.params().isPresent()) {
+                    throw new IllegalArgumentException("Method defined as not having parameters but is describing them");
+                }
+
                 Result object = this.handler.apply(dispatcher, remote);
                 return this.resultCodec.encodeStart(JsonOps.INSTANCE, object).getOrThrow(RpcException::new);
             } else {

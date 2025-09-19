@@ -215,16 +215,16 @@ public final class SpawnHelper {
     private static boolean isAcceptableSpawnPosition(ServerWorld world, Chunk chunk, BlockPos.Mutable pos, double squaredDistance) {
         if (squaredDistance <= 576.0) {
             return false;
-        } else {
-            WorldProperties.SpawnPoint spawnPoint = world.getSpawnPoint();
-            if (spawnPoint.getDimension() == world.getRegistryKey()
-                && !spawnPoint.getPos().isWithinDistance(new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), 24.0)) {
-                ChunkPos chunkPos = new ChunkPos(pos);
-                return Objects.equals(chunkPos, chunk.getPos()) || world.canSpawnEntitiesAt(chunkPos);
-            } else {
-                return false;
-            }
         }
+
+        WorldProperties.SpawnPoint spawnPoint = world.getSpawnPoint();
+        if (spawnPoint.getDimension() == world.getRegistryKey()
+            && spawnPoint.getPos().isWithinDistance(new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), 24.0)) {
+            return false;
+        }
+
+        ChunkPos chunkPos = new ChunkPos(pos);
+        return Objects.equals(chunkPos, chunk.getPos()) || world.canSpawnEntitiesAt(chunkPos);
     }
 
     private static boolean canSpawn(

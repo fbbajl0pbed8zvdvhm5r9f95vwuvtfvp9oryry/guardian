@@ -147,10 +147,12 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
         CameraRenderState cameraRenderState
     ) {
         matrixStack.push();
+        int i = playerEntityRenderState.extraEars ? -10 : 0;
         if (playerEntityRenderState.playerName != null) {
             orderedRenderCommandQueue.submitLabel(
                 matrixStack,
                 playerEntityRenderState.nameLabelPos,
+                i,
                 playerEntityRenderState.playerName,
                 !playerEntityRenderState.sneaking,
                 playerEntityRenderState.light,
@@ -164,6 +166,7 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
             orderedRenderCommandQueue.submitLabel(
                 matrixStack,
                 playerEntityRenderState.nameLabelPos,
+                i,
                 playerEntityRenderState.displayName,
                 !playerEntityRenderState.sneaking,
                 playerEntityRenderState.light,

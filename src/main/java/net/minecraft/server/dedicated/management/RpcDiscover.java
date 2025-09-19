@@ -36,7 +36,7 @@ public class RpcDiscover {
 
     public record Components(Map<String, RpcSchema> schemas) {
         public static final MapCodec<RpcDiscover.Components> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Codec.unboundedMap(Codec.STRING, RpcSchema.CODEC.codec()).fieldOf("schemas").forGetter(RpcDiscover.Components::schemas))
+            instance -> instance.group(Codec.unboundedMap(Codec.STRING, RpcSchema.CODEC).fieldOf("schemas").forGetter(RpcDiscover.Components::schemas))
                 .apply(instance, RpcDiscover.Components::new)
         );
     }

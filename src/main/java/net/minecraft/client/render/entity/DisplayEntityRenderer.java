@@ -128,7 +128,7 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         displayEntityRenderState.pitch = lerpPitch(displayEntity, f);
         Camera camera = this.renderDispatcher.camera;
         displayEntityRenderState.field_63074 = camera.getPitch();
-        displayEntityRenderState.field_63074 = camera.getYaw();
+        displayEntityRenderState.field_63073 = camera.getYaw();
     }
 
     @Environment(EnvType.CLIENT)

@@ -8,18 +8,22 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
 
-public record RpcMethodInfo(String description, List<RpcRequestParameter> params, Optional<RpcResponseResult> result) {
+public record RpcMethodInfo(String description, Optional<RpcRequestParameter> params, Optional<RpcResponseResult> result) {
+    public static final Codec<Optional<RpcRequestParameter>> field_63112 = RpcRequestParameter.CODEC
+        .codec()
+        .listOf()
+        .xmap(list -> list.stream().findAny(), optional -> optional.map(List::of).orElse(List.of()));
     public static final MapCodec<RpcMethodInfo> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.STRING.fieldOf("description").forGetter(RpcMethodInfo::description),
-                Codec.list(RpcRequestParameter.CODEC.codec()).fieldOf("params").forGetter(RpcMethodInfo::params),
+                field_63112.fieldOf("params").forGetter(RpcMethodInfo::params),
                 RpcResponseResult.CODEC.codec().optionalFieldOf("result").forGetter(RpcMethodInfo::result)
             )
             .apply(instance, RpcMethodInfo::new)
     );
 
     public RpcMethodInfo(String description, @Nullable RpcRequestParameter param, @Nullable RpcResponseResult result) {
-        this(description, param != null ? List.of(param) : List.of(), Optional.ofNullable(result));
+        this(description, Optional.ofNullable(param), Optional.ofNullable(result));
     }
 
     public RpcMethodInfo.Entry toEntry(Identifier name) {
