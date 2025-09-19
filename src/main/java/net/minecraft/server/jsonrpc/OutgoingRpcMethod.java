@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.jsonrpc.api.MethodInfo;
 import net.minecraft.server.jsonrpc.api.ParamInfo;
 import net.minecraft.server.jsonrpc.api.ResultInfo;
+import net.minecraft.server.jsonrpc.methods.IllegalMethodDefinitionException;
 
 public interface OutgoingRpcMethod<Params, Result> {
     String NOTIFICATION_PREFIX = "notification/";
@@ -30,25 +31,53 @@ public interface OutgoingRpcMethod<Params, Result> {
     }
 
     static OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.ParmeterlessNotification> notification() {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(OutgoingRpcMethod.ParmeterlessNotification::new);
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isPresent()) {
+                throw new IllegalMethodDefinitionException("Method defined as not having parameters but is describing them");
+            } else if (methodInfo.result().isPresent()) {
+                throw new IllegalMethodDefinitionException("Method defined as not having result but is describing it");
+            } else {
+                return new OutgoingRpcMethod.ParmeterlessNotification(methodInfo, attributes);
+            }
+        });
     }
 
     static <Params> OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.Notification<Params>> notification(Codec<Params> codec) {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> new OutgoingRpcMethod.Notification<>(methodInfo, attributes, codec));
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isEmpty()) {
+                throw new IllegalMethodDefinitionException("Method defined as having parameters without describing them");
+            } else if (methodInfo.result().isPresent()) {
+                throw new IllegalMethodDefinitionException("Method defined as not having result but is describing it");
+            } else {
+                return new OutgoingRpcMethod.Notification<>(methodInfo, attributes, codec);
+            }
+        });
     }
 
     static <Result> OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.ParameterlessMethod<Result>> request(Codec<Result> codec) {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(
-            (methodInfo, attributes) -> new OutgoingRpcMethod.ParameterlessMethod<>(methodInfo, attributes, codec)
-        );
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isPresent()) {
+                throw new IllegalMethodDefinitionException("Method defined as not having parameters but is describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new IllegalMethodDefinitionException("Method lacks result");
+            } else {
+                return new OutgoingRpcMethod.ParameterlessMethod<>(methodInfo, attributes, codec);
+            }
+        });
     }
 
     static <Params, Result> OutgoingRpcMethod.OutgoingRpcMethodBuilder<OutgoingRpcMethod.Method<Params, Result>> request(
         Codec<Params> codec, Codec<Result> codec2
     ) {
-        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(
-            (methodInfo, attributes) -> new OutgoingRpcMethod.Method<>(methodInfo, attributes, codec, codec2)
-        );
+        return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isEmpty()) {
+                throw new IllegalMethodDefinitionException("Method defined as having parameters without describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new IllegalMethodDefinitionException("Method lacks result");
+            } else {
+                return new OutgoingRpcMethod.Method<>(methodInfo, attributes, codec, codec2);
+            }
+        });
     }
 
     record Attributes(boolean discoverable) {

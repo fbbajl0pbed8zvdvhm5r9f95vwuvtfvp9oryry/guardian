@@ -63,6 +63,9 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     private static final int SPIN_ANIMATION_MIN_COOLDOWN = 200;
     private static final int SPIN_ANIMATION_MAX_COOLDOWN = 240;
     private static final float SPIN_SOUND_TIME_INTERVAL_OFFSET = 10.0F;
+    private static final float TURN_TO_STATUE_CHANCE = 0.0058F;
+    private static final int SPAWN_COOLDOWN_MIN = 60;
+    private static final int SPAWN_COOLDOWN_MAX = 100;
     private static final EntityDataAccessor<WeatheringCopper.WeatherState> DATA_WEATHER_STATE = SynchedEntityData.defineId(
         CopperGolem.class, EntityDataSerializers.WEATHERING_COPPER_STATE
     );
@@ -91,6 +94,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
         this.setPathfindingMalus(PathType.DANGER_FIRE, 16.0F);
         this.setPathfindingMalus(PathType.DANGER_OTHER, 16.0F);
         this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
+        this.getBrain().setMemory(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS, this.getRandom().nextInt(60, 100));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -197,7 +201,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
                 this.setupAnimationStates();
             }
         } else {
-            this.updateWeathering((ServerLevel)this.level(), this.level().getRandom(), this.level().getDayTime());
+            this.updateWeathering((ServerLevel)this.level(), this.level().getRandom(), this.level().getGameTime());
         }
     }
 
@@ -263,24 +267,24 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
             if (this.nextWeatheringTick == -1L) {
                 this.nextWeatheringTick = l + randomSource.nextIntBetweenInclusive(504000, 552000);
             } else {
-                if (l >= this.nextWeatheringTick) {
-                    WeatheringCopper.WeatherState weatherState = this.entityData.get(DATA_WEATHER_STATE);
-                    if (weatherState.equals(WeatheringCopper.WeatherState.OXIDIZED)) {
-                        if (this.canTurnToStatue(serverLevel)) {
-                            this.turnToStatue(serverLevel);
-                        }
-                    } else {
-                        this.setWeatherState(weatherState.next());
-                        this.nextWeatheringTick = this.nextWeatheringTick + randomSource.nextIntBetweenInclusive(504000, 552000);
-                    }
+                WeatheringCopper.WeatherState weatherState = this.entityData.get(DATA_WEATHER_STATE);
+                boolean bl = weatherState.equals(WeatheringCopper.WeatherState.OXIDIZED);
+                if (l >= this.nextWeatheringTick && !bl) {
+                    WeatheringCopper.WeatherState weatherState2 = weatherState.next();
+                    boolean bl2 = weatherState2.equals(WeatheringCopper.WeatherState.OXIDIZED);
+                    this.setWeatherState(weatherState2);
+                    this.nextWeatheringTick = bl2 ? 0L : this.nextWeatheringTick + randomSource.nextIntBetweenInclusive(504000, 552000);
+                }
+
+                if (bl && this.canTurnToStatue(serverLevel)) {
+                    this.turnToStatue(serverLevel);
                 }
             }
         }
     }
 
     private boolean canTurnToStatue(Level level) {
-        BlockPos blockPos = this.blockPosition();
-        return level.getBlockState(blockPos).is(Blocks.AIR) && blockPos.getCenter().closerThan(this.position().add(0.0, 0.5, 0.0), 0.15, 0.2);
+        return level.getBlockState(this.blockPosition()).is(Blocks.AIR) && level.random.nextFloat() <= 0.0058F;
     }
 
     private void turnToStatue(ServerLevel serverLevel) {
@@ -365,7 +369,6 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     public void spawn(WeatheringCopper.WeatherState weatherState) {
         this.setWeatherState(weatherState);
         this.playSpawnSound();
-        this.getBrain().setMemory(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS, 60);
     }
 
     @Nullable

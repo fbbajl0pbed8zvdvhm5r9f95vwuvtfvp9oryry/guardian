@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
+import java.util.Locale;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
@@ -14,6 +15,7 @@ import net.minecraft.server.jsonrpc.api.ResultInfo;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.server.jsonrpc.methods.EncodeJsonRpcException;
+import net.minecraft.server.jsonrpc.methods.IllegalMethodDefinitionException;
 import net.minecraft.server.jsonrpc.methods.InvalidParameterJsonRpcException;
 
 public interface IncomingRpcMethod {
@@ -26,27 +28,43 @@ public interface IncomingRpcMethod {
     static <Result> IncomingRpcMethod.IncomingRpcMethodBuilder<IncomingRpcMethod.ParameterlessMethod<Result>> method(
         IncomingRpcMethod.ParameterlessRpcMethodFunction<Result> parameterlessRpcMethodFunction, Codec<Result> codec
     ) {
-        return new IncomingRpcMethod.IncomingRpcMethodBuilder<>(
-            (methodInfo, attributes) -> new IncomingRpcMethod.ParameterlessMethod<>(methodInfo, attributes, codec, parameterlessRpcMethodFunction)
-        );
+        return new IncomingRpcMethod.IncomingRpcMethodBuilder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isPresent()) {
+                throw new IllegalMethodDefinitionException("Method defined as not having parameters but is describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new IllegalMethodDefinitionException("Method lacks result");
+            } else {
+                return new IncomingRpcMethod.ParameterlessMethod<>(methodInfo, attributes, codec, parameterlessRpcMethodFunction);
+            }
+        });
     }
 
     static <Params, Result> IncomingRpcMethod.IncomingRpcMethodBuilder<IncomingRpcMethod.Method<Params, Result>> method(
         IncomingRpcMethod.RpcMethodFunction<Params, Result> rpcMethodFunction, Codec<Params> codec, Codec<Result> codec2
     ) {
-        return new IncomingRpcMethod.IncomingRpcMethodBuilder<>(
-            (methodInfo, attributes) -> new IncomingRpcMethod.Method<>(methodInfo, attributes, codec, codec2, rpcMethodFunction)
-        );
+        return new IncomingRpcMethod.IncomingRpcMethodBuilder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isEmpty()) {
+                throw new IllegalMethodDefinitionException("Method defined as having parameters without describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new IllegalMethodDefinitionException("Method lacks result");
+            } else {
+                return new IncomingRpcMethod.Method<>(methodInfo, attributes, codec, codec2, rpcMethodFunction);
+            }
+        });
     }
 
     static <Result> IncomingRpcMethod.IncomingRpcMethodBuilder<IncomingRpcMethod.ParameterlessMethod<Result>> method(
         Function<MinecraftApi, Result> function, Codec<Result> codec
     ) {
-        return new IncomingRpcMethod.IncomingRpcMethodBuilder<>(
-            (methodInfo, attributes) -> new IncomingRpcMethod.ParameterlessMethod<>(
-                methodInfo, attributes, codec, (minecraftApi, clientInfo) -> function.apply(minecraftApi)
-            )
-        );
+        return new IncomingRpcMethod.IncomingRpcMethodBuilder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isPresent()) {
+                throw new IllegalMethodDefinitionException("Method defined as not having parameters but is describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new IllegalMethodDefinitionException("Method lacks result");
+            } else {
+                return new IncomingRpcMethod.ParameterlessMethod<>(methodInfo, attributes, codec, (minecraftApi, clientInfo) -> function.apply(minecraftApi));
+            }
+        });
     }
 
     record Attributes(boolean runOnMainThread, boolean discoverable) {
@@ -119,17 +137,36 @@ public interface IncomingRpcMethod {
     ) implements IncomingRpcMethod {
         @Override
         public JsonElement apply(MinecraftApi minecraftApi, @Nullable JsonElement jsonElement, ClientInfo clientInfo) {
-            if (jsonElement != null && jsonElement.isJsonArray()) {
-                JsonArray jsonArray = jsonElement.getAsJsonArray();
-                if (!jsonArray.isEmpty() && jsonArray.size() <= 1) {
-                    Params object = this.paramsCodec.parse(JsonOps.INSTANCE, jsonArray.get(0)).getOrThrow(InvalidParameterJsonRpcException::new);
-                    Result object2 = this.function.apply(minecraftApi, object, clientInfo);
-                    return this.resultCodec.encodeStart(JsonOps.INSTANCE, object2).getOrThrow(EncodeJsonRpcException::new);
-                } else {
-                    throw new InvalidParameterJsonRpcException("Expected exactly one element in the params array");
+            if (jsonElement != null && (jsonElement.isJsonArray() || jsonElement.isJsonObject())) {
+                if (this.info.params().isEmpty()) {
+                    throw new IllegalArgumentException("Method defined as having parameters without describing them");
                 }
+
+                JsonElement jsonElement3;
+                if (jsonElement.isJsonObject()) {
+                    String string = this.info.params().get().name();
+                    JsonElement jsonElement2 = jsonElement.getAsJsonObject().get(string);
+                    if (jsonElement2 == null) {
+                        throw new InvalidParameterJsonRpcException(
+                            String.format(Locale.ROOT, "Params passed by-name, but expected param [%s] does not exist", string)
+                        );
+                    }
+
+                    jsonElement3 = jsonElement2;
+                } else {
+                    JsonArray jsonArray = jsonElement.getAsJsonArray();
+                    if (jsonArray.isEmpty() || jsonArray.size() > 1) {
+                        throw new InvalidParameterJsonRpcException("Expected exactly one element in the params array");
+                    }
+
+                    jsonElement3 = jsonArray.get(0);
+                }
+
+                Params object = this.paramsCodec.parse(JsonOps.INSTANCE, jsonElement3).getOrThrow(InvalidParameterJsonRpcException::new);
+                Result object2 = this.function.apply(minecraftApi, object, clientInfo);
+                return this.resultCodec.encodeStart(JsonOps.INSTANCE, object2).getOrThrow(EncodeJsonRpcException::new);
             } else {
-                throw new InvalidParameterJsonRpcException("Expected params array with exactly one element");
+                throw new InvalidParameterJsonRpcException("Expected params as array or named");
             }
         }
     }
@@ -140,6 +177,10 @@ public interface IncomingRpcMethod {
         @Override
         public JsonElement apply(MinecraftApi minecraftApi, @Nullable JsonElement jsonElement, ClientInfo clientInfo) {
             if (jsonElement == null || jsonElement.isJsonArray() && jsonElement.getAsJsonArray().isEmpty()) {
+                if (this.info.params().isPresent()) {
+                    throw new IllegalArgumentException("Method defined as not having parameters but is describing them");
+                }
+
                 Result object = this.supplier.apply(minecraftApi, clientInfo);
                 return this.resultCodec.encodeStart(JsonOps.INSTANCE, object).getOrThrow(InvalidParameterJsonRpcException::new);
             } else {

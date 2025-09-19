@@ -8,18 +8,22 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 
-public record MethodInfo(String description, List<ParamInfo> params, Optional<ResultInfo> result) {
+public record MethodInfo(String description, Optional<ParamInfo> params, Optional<ResultInfo> result) {
+    public static final Codec<Optional<ParamInfo>> PARAMS_CODEC = ParamInfo.CODEC
+        .codec()
+        .listOf()
+        .xmap(list -> list.stream().findAny(), optional -> optional.map(List::of).orElse(List.of()));
     public static final MapCodec<MethodInfo> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.STRING.fieldOf("description").forGetter(MethodInfo::description),
-                Codec.list(ParamInfo.CODEC.codec()).fieldOf("params").forGetter(MethodInfo::params),
+                PARAMS_CODEC.fieldOf("params").forGetter(MethodInfo::params),
                 ResultInfo.CODEC.codec().optionalFieldOf("result").forGetter(MethodInfo::result)
             )
             .apply(instance, MethodInfo::new)
     );
 
     public MethodInfo(String string, @Nullable ParamInfo paramInfo, @Nullable ResultInfo resultInfo) {
-        this(string, paramInfo != null ? List.of(paramInfo) : List.of(), Optional.ofNullable(resultInfo));
+        this(string, Optional.ofNullable(paramInfo), Optional.ofNullable(resultInfo));
     }
 
     public MethodInfo.Named named(ResourceLocation resourceLocation) {

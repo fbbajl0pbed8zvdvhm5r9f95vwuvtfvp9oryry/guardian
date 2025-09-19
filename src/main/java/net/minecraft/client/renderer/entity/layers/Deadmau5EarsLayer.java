@@ -24,7 +24,7 @@ public class Deadmau5EarsLayer extends RenderLayer<AvatarRenderState, PlayerMode
     }
 
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
-        if (avatarRenderState.showDeadMouseEars && !avatarRenderState.isInvisible) {
+        if (avatarRenderState.showExtraEars && !avatarRenderState.isInvisible) {
             int j = LivingEntityRenderer.getOverlayCoords(avatarRenderState, 0.0F);
             submitNodeCollector.submitModel(
                 this.model,

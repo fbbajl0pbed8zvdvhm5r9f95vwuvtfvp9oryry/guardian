@@ -38,7 +38,7 @@ public class DiscoveryService {
     public record DiscoverComponents(Map<String, Schema> schemas) {
         public static final MapCodec<DiscoveryService.DiscoverComponents> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    Codec.unboundedMap(Codec.STRING, Schema.CODEC.codec()).fieldOf("schemas").forGetter(DiscoveryService.DiscoverComponents::schemas)
+                    Codec.unboundedMap(Codec.STRING, Schema.CODEC).fieldOf("schemas").forGetter(DiscoveryService.DiscoverComponents::schemas)
                 )
                 .apply(instance, DiscoveryService.DiscoverComponents::new)
         );

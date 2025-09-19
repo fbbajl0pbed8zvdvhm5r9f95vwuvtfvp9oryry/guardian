@@ -145,10 +145,12 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         AvatarRenderState avatarRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
     ) {
         poseStack.pushPose();
+        int i = avatarRenderState.showExtraEars ? -10 : 0;
         if (avatarRenderState.scoreText != null) {
             submitNodeCollector.submitNameTag(
                 poseStack,
                 avatarRenderState.nameTagAttachment,
+                i,
                 avatarRenderState.scoreText,
                 !avatarRenderState.isDiscrete,
                 avatarRenderState.lightCoords,
@@ -162,6 +164,7 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
             submitNodeCollector.submitNameTag(
                 poseStack,
                 avatarRenderState.nameTagAttachment,
+                i,
                 avatarRenderState.nameTag,
                 !avatarRenderState.isDiscrete,
                 avatarRenderState.lightCoords,
@@ -204,7 +207,7 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         avatarRenderState.parrotOnLeftShoulder = avatar.getParrotVariantOnShoulder(true);
         avatarRenderState.parrotOnRightShoulder = avatar.getParrotVariantOnShoulder(false);
         avatarRenderState.id = avatar.getId();
-        avatarRenderState.showDeadMouseEars = avatar.showExtraEars();
+        avatarRenderState.showExtraEars = avatar.showExtraEars();
         avatarRenderState.heldOnHead.clear();
         if (avatarRenderState.isUsingItem) {
             ItemStack itemStack = avatar.getItemInHand(avatarRenderState.useItemHand);

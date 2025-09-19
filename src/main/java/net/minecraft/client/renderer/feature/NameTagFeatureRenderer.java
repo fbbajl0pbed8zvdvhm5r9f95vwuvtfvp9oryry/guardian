@@ -60,9 +60,8 @@ public class NameTagFeatureRenderer {
         final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsSeethrough = new ArrayList<>();
         final List<SubmitNodeStorage.NameTagSubmit> nameTagSubmitsNormal = new ArrayList<>();
 
-        public void add(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d, CameraRenderState cameraRenderState) {
+        public void add(PoseStack poseStack, @Nullable Vec3 vec3, int i, Component component, boolean bl, int j, double d, CameraRenderState cameraRenderState) {
             if (vec3 != null) {
-                int j = "deadmau5".equals(component.getString()) ? -10 : 0;
                 Minecraft minecraft = Minecraft.getInstance();
                 poseStack.pushPose();
                 poseStack.translate(vec3.x, vec3.y + 0.5, vec3.z);
@@ -73,10 +72,10 @@ public class NameTagFeatureRenderer {
                 int k = (int)(minecraft.options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
                 if (bl) {
                     this.nameTagSubmitsNormal
-                        .add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, j, component, LightTexture.lightCoordsWithEmission(i, 2), -1, 0, d));
-                    this.nameTagSubmitsSeethrough.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, j, component, i, -2130706433, k, d));
+                        .add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, i, component, LightTexture.lightCoordsWithEmission(j, 2), -1, 0, d));
+                    this.nameTagSubmitsSeethrough.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, i, component, j, -2130706433, k, d));
                 } else {
-                    this.nameTagSubmitsNormal.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, j, component, i, -2130706433, k, d));
+                    this.nameTagSubmitsNormal.add(new SubmitNodeStorage.NameTagSubmit(matrix4f, f, i, component, j, -2130706433, k, d));
                 }
 
                 poseStack.popPose();

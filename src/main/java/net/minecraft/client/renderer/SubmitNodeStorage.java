@@ -46,8 +46,10 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitNameTag(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d, CameraRenderState cameraRenderState) {
-        this.order(0).submitNameTag(poseStack, vec3, component, bl, i, d, cameraRenderState);
+    public void submitNameTag(
+        PoseStack poseStack, @Nullable Vec3 vec3, int i, Component component, boolean bl, int j, double d, CameraRenderState cameraRenderState
+    ) {
+        this.order(0).submitNameTag(poseStack, vec3, i, component, bl, j, d, cameraRenderState);
     }
 
     @Override
