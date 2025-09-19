@@ -231,16 +231,16 @@ public final class NaturalSpawner {
     ) {
         if (d <= 576.0) {
             return false;
-        } else {
-            LevelData.RespawnData respawnData = serverLevel.getRespawnData();
-            if (respawnData.dimension() == serverLevel.dimension()
-                && !respawnData.pos().closerToCenterThan(new Vec3(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5), 24.0)) {
-                ChunkPos chunkPos = new ChunkPos(mutableBlockPos);
-                return Objects.equals(chunkPos, chunkAccess.getPos()) || serverLevel.canSpawnEntitiesInChunk(chunkPos);
-            } else {
-                return false;
-            }
         }
+
+        LevelData.RespawnData respawnData = serverLevel.getRespawnData();
+        if (respawnData.dimension() == serverLevel.dimension()
+            && respawnData.pos().closerToCenterThan(new Vec3(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5), 24.0)) {
+            return false;
+        }
+
+        ChunkPos chunkPos = new ChunkPos(mutableBlockPos);
+        return Objects.equals(chunkPos, chunkAccess.getPos()) || serverLevel.canSpawnEntitiesInChunk(chunkPos);
     }
 
     private static boolean isValidSpawnPostitionForType(

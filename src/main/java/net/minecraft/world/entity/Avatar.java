@@ -60,5 +60,10 @@ public class Avatar extends LivingEntity {
     public boolean isModelPartShown(PlayerModelPart playerModelPart) {
         return (this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
     }
+
+    @Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        return POSES.getOrDefault(pose, STANDING_DIMENSIONS);
+    }
 }
 

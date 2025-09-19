@@ -130,6 +130,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             submitNodeCollector.submitNameTag(
                 poseStack,
                 entityRenderState.nameTagAttachment,
+                0,
                 entityRenderState.nameTag,
                 !entityRenderState.isDiscrete,
                 entityRenderState.lightCoords,

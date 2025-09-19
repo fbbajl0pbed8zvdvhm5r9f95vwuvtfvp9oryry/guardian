@@ -30,7 +30,7 @@ public interface OrderedSubmitNodeCollector {
 
     void submitShadow(PoseStack poseStack, float f, List<EntityRenderState.ShadowPiece> list);
 
-    void submitNameTag(PoseStack poseStack, @Nullable Vec3 vec3, Component component, boolean bl, int i, double d, CameraRenderState cameraRenderState);
+    void submitNameTag(PoseStack poseStack, @Nullable Vec3 vec3, int i, Component component, boolean bl, int j, double d, CameraRenderState cameraRenderState);
 
     void submitText(
         PoseStack poseStack,

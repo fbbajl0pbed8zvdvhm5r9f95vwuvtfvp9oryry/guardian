@@ -33,6 +33,7 @@ public class IncomingRpcMethods {
             )
             .undiscoverable()
             .notOnMainThread()
+            .response(new ResultInfo("result", Schema.STRING_SCHEMA))
             .register(registry, "rpc.discover");
     }
 

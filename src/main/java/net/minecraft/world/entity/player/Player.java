@@ -60,7 +60,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
@@ -1757,11 +1756,6 @@ public abstract class Player extends Avatar implements ContainerUser {
 
     public boolean hasPermissions(int i) {
         return this.getPermissionLevel() >= i;
-    }
-
-    @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
-        return POSES.getOrDefault(pose, STANDING_DIMENSIONS);
     }
 
     @Override
