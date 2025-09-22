@@ -142,125 +142,47 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        // $VF: Couldn't be decompiled
-        // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-        //
-        // Bytecode:
-        // 00: aload 0
-        // 01: aload 1
-        // 02: iload 2
-        // 03: invokespecial net/minecraft/client/gui/screens/options/OptionsSubScreen.mouseClicked (Lnet/minecraft/client/input/MouseButtonEvent;Z)Z
-        // 06: ifeq fa
-        // 09: aload 0
-        // 0a: getfield net/minecraft/client/gui/screens/options/VideoSettingsScreen.gpuWarnlistManager Lnet/minecraft/client/renderer/GpuWarnlistManager;
-        // 0d: invokevirtual net/minecraft/client/renderer/GpuWarnlistManager.isShowingWarning ()Z
-        // 10: ifeq f8
-        // 13: bipush 2
-        // 14: anewarray 342
-        // 17: dup
-        // 18: bipush 0
-        // 19: getstatic net/minecraft/client/gui/screens/options/VideoSettingsScreen.WARNING_MESSAGE Lnet/minecraft/network/chat/Component;
-        // 1c: aastore
-        // 1d: dup
-        // 1e: bipush 1
-        // 1f: getstatic net/minecraft/network/chat/CommonComponents.NEW_LINE Lnet/minecraft/network/chat/Component;
-        // 22: aastore
-        // 23: invokestatic com/google/common/collect/Lists.newArrayList ([Ljava/lang/Object;)Ljava/util/ArrayList;
-        // 26: astore 3
-        // 27: aload 0
-        // 28: getfield net/minecraft/client/gui/screens/options/VideoSettingsScreen.gpuWarnlistManager Lnet/minecraft/client/renderer/GpuWarnlistManager;
-        // 2b: invokevirtual net/minecraft/client/renderer/GpuWarnlistManager.getRendererWarnings ()Ljava/lang/String;
-        // 2e: astore 4
-        // 30: aload 4
-        // 32: ifnull 5b
-        // 35: aload 3
-        // 36: getstatic net/minecraft/network/chat/CommonComponents.NEW_LINE Lnet/minecraft/network/chat/Component;
-        // 39: invokeinterface java/util/List.add (Ljava/lang/Object;)Z 2
-        // 3e: pop
-        // 3f: aload 3
-        // 40: ldc_w "options.graphics.warning.renderer"
-        // 43: bipush 1
-        // 44: anewarray 369
-        // 47: dup
-        // 48: bipush 0
-        // 49: aload 4
-        // 4b: aastore
-        // 4c: invokestatic net/minecraft/network/chat/Component.translatable (Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;
-        // 4f: getstatic net/minecraft/ChatFormatting.GRAY Lnet/minecraft/ChatFormatting;
-        // 52: invokevirtual net/minecraft/network/chat/MutableComponent.withStyle (Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
-        // 55: invokeinterface java/util/List.add (Ljava/lang/Object;)Z 2
-        // 5a: pop
-        // 5b: aload 0
-        // 5c: getfield net/minecraft/client/gui/screens/options/VideoSettingsScreen.gpuWarnlistManager Lnet/minecraft/client/renderer/GpuWarnlistManager;
-        // 5f: invokevirtual net/minecraft/client/renderer/GpuWarnlistManager.getVendorWarnings ()Ljava/lang/String;
-        // 62: astore 5
-        // 64: aload 5
-        // 66: ifnull 8f
-        // 69: aload 3
-        // 6a: getstatic net/minecraft/network/chat/CommonComponents.NEW_LINE Lnet/minecraft/network/chat/Component;
-        // 6d: invokeinterface java/util/List.add (Ljava/lang/Object;)Z 2
-        // 72: pop
-        // 73: aload 3
-        // 74: ldc_w "options.graphics.warning.vendor"
-        // 77: bipush 1
-        // 78: anewarray 369
-        // 7b: dup
-        // 7c: bipush 0
-        // 7d: aload 5
-        // 7f: aastore
-        // 80: invokestatic net/minecraft/network/chat/Component.translatable (Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;
-        // 83: getstatic net/minecraft/ChatFormatting.GRAY Lnet/minecraft/ChatFormatting;
-        // 86: invokevirtual net/minecraft/network/chat/MutableComponent.withStyle (Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
-        // 89: invokeinterface java/util/List.add (Ljava/lang/Object;)Z 2
-        // 8e: pop
-        // 8f: aload 0
-        // 90: getfield net/minecraft/client/gui/screens/options/VideoSettingsScreen.gpuWarnlistManager Lnet/minecraft/client/renderer/GpuWarnlistManager;
-        // 93: invokevirtual net/minecraft/client/renderer/GpuWarnlistManager.getVersionWarnings ()Ljava/lang/String;
-        // 96: astore 6
-        // 98: aload 6
-        // 9a: ifnull c3
-        // 9d: aload 3
-        // 9e: getstatic net/minecraft/network/chat/CommonComponents.NEW_LINE Lnet/minecraft/network/chat/Component;
-        // a1: invokeinterface java/util/List.add (Ljava/lang/Object;)Z 2
-        // a6: pop
-        // a7: aload 3
-        // a8: ldc_w "options.graphics.warning.version"
-        // ab: bipush 1
-        // ac: anewarray 369
-        // af: dup
-        // b0: bipush 0
-        // b1: aload 6
-        // b3: aastore
-        // b4: invokestatic net/minecraft/network/chat/Component.translatable (Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;
-        // b7: getstatic net/minecraft/ChatFormatting.GRAY Lnet/minecraft/ChatFormatting;
-        // ba: invokevirtual net/minecraft/network/chat/MutableComponent.withStyle (Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;
-        // bd: invokeinterface java/util/List.add (Ljava/lang/Object;)Z 2
-        // c2: pop
-        // c3: aload 0
-        // c4: getfield net/minecraft/client/gui/screens/options/VideoSettingsScreen.minecraft Lnet/minecraft/client/Minecraft;
-        // c7: new net/minecraft/client/gui/screens/options/UnsupportedGraphicsWarningScreen
-        // ca: dup
-        // cb: getstatic net/minecraft/client/gui/screens/options/VideoSettingsScreen.WARNING_TITLE Lnet/minecraft/network/chat/Component;
-        // ce: aload 3
-        // cf: new net/minecraft/client/gui/screens/options/UnsupportedGraphicsWarningScreen$ButtonOption
-        // d2: dup
-        // d3: getstatic net/minecraft/client/gui/screens/options/VideoSettingsScreen.BUTTON_ACCEPT Lnet/minecraft/network/chat/Component;
-        // d6: aload 0
-        // d7: invokedynamic onPress (Lnet/minecraft/client/gui/screens/options/VideoSettingsScreen;)Lnet/minecraft/client/gui/components/Button$OnPress; bsm=java/lang/invoke/LambdaMetafactory.metafactory (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite; args=[ (Lnet/minecraft/client/gui/components/Button;)V, net/minecraft/client/gui/screens/options/VideoSettingsScreen.lambda$mouseClicked$2 (Lnet/minecraft/client/gui/components/Button;)V, (Lnet/minecraft/client/gui/components/Button;)V ]
-        // dc: invokespecial net/minecraft/client/gui/screens/options/UnsupportedGraphicsWarningScreen$ButtonOption.<init> (Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)V
-        // df: new net/minecraft/client/gui/screens/options/UnsupportedGraphicsWarningScreen$ButtonOption
-        // e2: dup
-        // e3: getstatic net/minecraft/client/gui/screens/options/VideoSettingsScreen.BUTTON_CANCEL Lnet/minecraft/network/chat/Component;
-        // e6: aload 0
-        // e7: invokedynamic onPress (Lnet/minecraft/client/gui/screens/options/VideoSettingsScreen;)Lnet/minecraft/client/gui/components/Button$OnPress; bsm=java/lang/invoke/LambdaMetafactory.metafactory (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite; args=[ (Lnet/minecraft/client/gui/components/Button;)V, net/minecraft/client/gui/screens/options/VideoSettingsScreen.lambda$mouseClicked$3 (Lnet/minecraft/client/gui/components/Button;)V, (Lnet/minecraft/client/gui/components/Button;)V ]
-        // ec: invokespecial net/minecraft/client/gui/screens/options/UnsupportedGraphicsWarningScreen$ButtonOption.<init> (Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)V
-        // ef: invokestatic com/google/common/collect/ImmutableList.of (Ljava/lang/Object;Ljava/lang/Object;)Lcom/google/common/collect/ImmutableList;
-        // f2: invokespecial net/minecraft/client/gui/screens/options/UnsupportedGraphicsWarningScreen.<init> (Lnet/minecraft/network/chat/Component;Ljava/util/List;Lcom/google/common/collect/ImmutableList;)V
-        // f5: invokevirtual net/minecraft/client/Minecraft.setScreen (Lnet/minecraft/client/gui/screens/Screen;)V
-        // f8: bipush 1
-        // f9: ireturn
-        // fa: bipush 0
-        // fb: ireturn
+        if (super.mouseClicked(mouseButtonEvent, bl)) {
+            if (this.gpuWarnlistManager.isShowingWarning()) {
+                List<Component> list = Lists.newArrayList(WARNING_MESSAGE, CommonComponents.NEW_LINE);
+                String string = this.gpuWarnlistManager.getRendererWarnings();
+                if (string != null) {
+                    list.add(CommonComponents.NEW_LINE);
+                    list.add(Component.translatable("options.graphics.warning.renderer", string).withStyle(ChatFormatting.GRAY));
+                }
+
+                String string2 = this.gpuWarnlistManager.getVendorWarnings();
+                if (string2 != null) {
+                    list.add(CommonComponents.NEW_LINE);
+                    list.add(Component.translatable("options.graphics.warning.vendor", string2).withStyle(ChatFormatting.GRAY));
+                }
+
+                String string3 = this.gpuWarnlistManager.getVersionWarnings();
+                if (string3 != null) {
+                    list.add(CommonComponents.NEW_LINE);
+                    list.add(Component.translatable("options.graphics.warning.version", string3).withStyle(ChatFormatting.GRAY));
+                }
+
+                this.minecraft
+                    .setScreen(
+                        new UnsupportedGraphicsWarningScreen(
+                            WARNING_TITLE, list, ImmutableList.of(new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_ACCEPT, button -> {
+                                this.options.graphicsMode().set(GraphicsStatus.FABULOUS);
+                                Minecraft.getInstance().levelRenderer.allChanged();
+                                this.gpuWarnlistManager.dismissWarning();
+                                this.minecraft.setScreen(this);
+                            }), new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_CANCEL, button -> {
+                                this.gpuWarnlistManager.dismissWarningAndSkipFabulous();
+                                this.minecraft.setScreen(this);
+                            }))
+                        )
+                    );
+            }
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override
