@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +31,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -283,19 +285,22 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
             )
             .toList();
         TransportItemsBetweenContainers.TransportItemTarget transportItemTarget = null;
-        double d = -1.0;
+        double d = Float.MAX_VALUE;
 
         for (ChunkPos chunkPos : list) {
-            for (BlockEntity blockEntity : serverLevel.getChunk(chunkPos.x, chunkPos.z).getBlockEntities().values()) {
-                if (blockEntity instanceof ChestBlockEntity chestBlockEntity) {
-                    double e = chestBlockEntity.getBlockPos().distToCenterSqr(pathfinderMob.position());
-                    if (d == -1.0 || e < d) {
-                        TransportItemsBetweenContainers.TransportItemTarget transportItemTarget2 = this.isTargetValidToPick(
-                            pathfinderMob, serverLevel, chestBlockEntity, set, set2, aABB
-                        );
-                        if (transportItemTarget2 != null) {
-                            transportItemTarget = transportItemTarget2;
-                            d = e;
+            LevelChunk levelChunk = serverLevel.getChunkSource().getChunkNow(chunkPos.x, chunkPos.z);
+            if (levelChunk != null) {
+                for (BlockEntity blockEntity : levelChunk.getBlockEntities().values()) {
+                    if (blockEntity instanceof ChestBlockEntity chestBlockEntity) {
+                        double e = chestBlockEntity.getBlockPos().distToCenterSqr(pathfinderMob.position());
+                        if (e < d) {
+                            TransportItemsBetweenContainers.TransportItemTarget transportItemTarget2 = this.isTargetValidToPick(
+                                pathfinderMob, serverLevel, chestBlockEntity, set, set2, aABB
+                            );
+                            if (transportItemTarget2 != null) {
+                                transportItemTarget = transportItemTarget2;
+                                d = e;
+                            }
                         }
                     }
                 }
@@ -309,6 +314,12 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     private TransportItemsBetweenContainers.TransportItemTarget isTargetValidToPick(
         PathfinderMob pathfinderMob, Level level, BlockEntity blockEntity, Set<GlobalPos> set, Set<GlobalPos> set2, AABB aABB
     ) {
+        BlockPos blockPos = blockEntity.getBlockPos();
+        boolean bl = aABB.contains(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        if (!bl) {
+            return null;
+        }
+
         TransportItemsBetweenContainers.TransportItemTarget transportItemTarget = TransportItemsBetweenContainers.TransportItemTarget.tryCreatePossibleTarget(
             blockEntity, level
         );
@@ -316,11 +327,10 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
             return null;
         }
 
-        boolean bl = this.isWantedBlock(pathfinderMob, transportItemTarget.state)
+        boolean bl2 = this.isWantedBlock(pathfinderMob, transportItemTarget.state)
             && !this.isPositionAlreadyVisited(set, set2, transportItemTarget, level)
-            && aABB.contains(transportItemTarget.pos.getX(), transportItemTarget.pos.getY(), transportItemTarget.pos.getZ())
             && !this.isContainerLocked(transportItemTarget);
-        return bl ? transportItemTarget : null;
+        return bl2 ? transportItemTarget : null;
     }
 
     private boolean isContainerLocked(TransportItemsBetweenContainers.TransportItemTarget transportItemTarget) {
@@ -330,17 +340,11 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     private boolean hasValidTarget(Level level, PathfinderMob pathfinderMob) {
         boolean bl = this.target != null && this.isWantedBlock(pathfinderMob, this.target.state) && this.targetHasNotChanged(level, this.target);
         if (bl && !this.isTargetBlocked(level, this.target)) {
-            if (this.state.equals(TransportItemsBetweenContainers.TransportItemState.QUEUING)) {
+            if (!this.state.equals(TransportItemsBetweenContainers.TransportItemState.TRAVELLING)) {
                 return true;
             }
 
-            Path path = pathfinderMob.getNavigation().getPath() == null
-                ? pathfinderMob.getNavigation().createPath(this.target.pos, 0)
-                : pathfinderMob.getNavigation().getPath();
-            Vec3 vec3 = this.getPositionToReachTargetFrom(path, pathfinderMob);
-            boolean bl2 = this.isWithinTargetDistance(getInteractionRange(pathfinderMob), this.target, level, pathfinderMob, vec3);
-            boolean bl3 = path == null && !bl2;
-            if (bl3 || this.targetIsReachableFromPosition(level, bl2, vec3, this.target, pathfinderMob)) {
+            if (this.hasValidTravellingPath(level, this.target, pathfinderMob)) {
                 return true;
             }
 
@@ -348,6 +352,16 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         }
 
         return false;
+    }
+
+    private boolean hasValidTravellingPath(Level level, TransportItemsBetweenContainers.TransportItemTarget transportItemTarget, PathfinderMob pathfinderMob) {
+        Path path = pathfinderMob.getNavigation().getPath() == null
+            ? pathfinderMob.getNavigation().createPath(transportItemTarget.pos, 0)
+            : pathfinderMob.getNavigation().getPath();
+        Vec3 vec3 = this.getPositionToReachTargetFrom(path, pathfinderMob);
+        boolean bl = this.isWithinTargetDistance(getInteractionRange(pathfinderMob), transportItemTarget, level, pathfinderMob, vec3);
+        boolean bl2 = path == null && !bl;
+        return bl2 || this.targetIsReachableFromPosition(level, bl, vec3, transportItemTarget, pathfinderMob);
     }
 
     private Vec3 getPositionToReachTargetFrom(@Nullable Path path, PathfinderMob pathfinderMob) {
@@ -368,16 +382,16 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         return transportItemTarget.blockEntity.equals(level.getBlockEntity(transportItemTarget.pos));
     }
 
-    private List<TransportItemsBetweenContainers.TransportItemTarget> getConnectedTargets(
+    private Stream<TransportItemsBetweenContainers.TransportItemTarget> getConnectedTargets(
         TransportItemsBetweenContainers.TransportItemTarget transportItemTarget, Level level
     ) {
-        if (transportItemTarget.state.hasProperty(ChestBlock.TYPE) && transportItemTarget.state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+        if (transportItemTarget.state.getValueOrElse(ChestBlock.TYPE, ChestType.SINGLE) != ChestType.SINGLE) {
             TransportItemsBetweenContainers.TransportItemTarget transportItemTarget2 = TransportItemsBetweenContainers.TransportItemTarget.tryCreatePossibleTarget(
                 ChestBlock.getConnectedBlockPos(transportItemTarget.pos, transportItemTarget.state), level
             );
-            return transportItemTarget2 != null ? List.of(transportItemTarget, transportItemTarget2) : List.of(transportItemTarget);
+            return transportItemTarget2 != null ? Stream.of(transportItemTarget, transportItemTarget2) : Stream.of(transportItemTarget);
         } else {
-            return List.of(transportItemTarget);
+            return Stream.of(transportItemTarget);
         }
     }
 
@@ -395,21 +409,17 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     }
 
     private static Set<GlobalPos> getVisitedPositions(PathfinderMob pathfinderMob) {
-        return (Set<GlobalPos>)pathfinderMob.getBrain().getMemory(MemoryModuleType.VISITED_BLOCK_POSITIONS).map(HashSet::new).orElseGet(HashSet::new);
+        return pathfinderMob.getBrain().getMemory(MemoryModuleType.VISITED_BLOCK_POSITIONS).orElse(Set.of());
     }
 
     private static Set<GlobalPos> getUnreachablePositions(PathfinderMob pathfinderMob) {
-        return (Set<GlobalPos>)pathfinderMob.getBrain()
-            .getMemory(MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS)
-            .map(HashSet::new)
-            .orElseGet(HashSet::new);
+        return pathfinderMob.getBrain().getMemory(MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS).orElse(Set.of());
     }
 
     private boolean isPositionAlreadyVisited(
         Set<GlobalPos> set, Set<GlobalPos> set2, TransportItemsBetweenContainers.TransportItemTarget transportItemTarget, Level level
     ) {
         return this.getConnectedTargets(transportItemTarget, level)
-            .stream()
             .map(transportItemTargetx -> new GlobalPos(level.dimension(), transportItemTargetx.pos))
             .anyMatch(globalPos -> set.contains(globalPos) || set2.contains(globalPos));
     }
@@ -419,7 +429,7 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     }
 
     protected void setVisitedBlockPos(PathfinderMob pathfinderMob, Level level, BlockPos blockPos) {
-        Set<GlobalPos> set = getVisitedPositions(pathfinderMob);
+        Set<GlobalPos> set = new HashSet<>(getVisitedPositions(pathfinderMob));
         set.add(new GlobalPos(level.dimension(), blockPos));
         if (set.size() > 10) {
             this.enterCooldownAfterNoMatchingTargetFound(pathfinderMob);
@@ -429,9 +439,9 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     }
 
     protected void markVisitedBlockPosAsUnreachable(PathfinderMob pathfinderMob, Level level, BlockPos blockPos) {
-        Set<GlobalPos> set = getVisitedPositions(pathfinderMob);
+        Set<GlobalPos> set = new HashSet<>(getVisitedPositions(pathfinderMob));
         set.remove(new GlobalPos(level.dimension(), blockPos));
-        Set<GlobalPos> set2 = getUnreachablePositions(pathfinderMob);
+        Set<GlobalPos> set2 = new HashSet<>(getUnreachablePositions(pathfinderMob));
         set2.add(new GlobalPos(level.dimension(), blockPos));
         if (set2.size() > 50) {
             this.enterCooldownAfterNoMatchingTargetFound(pathfinderMob);
@@ -479,7 +489,7 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     }
 
     private boolean isAnotherMobInteractingWithTarget(TransportItemsBetweenContainers.TransportItemTarget transportItemTarget, Level level) {
-        return this.getConnectedTargets(transportItemTarget, level).stream().anyMatch(this.shouldQueueForTarget);
+        return this.getConnectedTargets(transportItemTarget, level).anyMatch(this.shouldQueueForTarget);
     }
 
     private static boolean isPickingUpItems(PathfinderMob pathfinderMob) {
