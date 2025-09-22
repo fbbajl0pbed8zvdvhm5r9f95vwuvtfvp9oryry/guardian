@@ -33,6 +33,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -89,6 +90,11 @@ public class CopperGolemStatueBlock extends BlockWithEntity implements Waterlogg
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return SHAPE;
+    }
+
+    @Override
+    protected VoxelShape getCullingShape(BlockState state) {
+        return VoxelShapes.empty();
     }
 
     public Oxidizable.OxidationLevel getOxidationLevel() {

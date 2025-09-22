@@ -140,7 +140,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private final FogRenderer fogRenderer = new FogRenderer();
     private final GuiRenderer guiRenderer;
     private final GuiRenderState guiState;
-    private final WorldRenderState entityRenderStates = new WorldRenderState();
+    private final WorldRenderState worldRenderState = new WorldRenderState();
     private final OrderedRenderCommandQueueImpl orderedRenderCommandQueue;
     private final RenderDispatcher entityRenderDispatcher;
     @Nullable
@@ -213,7 +213,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     }
 
     public WorldRenderState getEntityRenderStates() {
-        return this.entityRenderStates;
+        return this.worldRenderState;
     }
 
     public void setBlockOutlineEnabled(boolean blockOutlineEnabled) {
@@ -777,7 +777,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     }
 
     private void updateCameraState(float f) {
-        CameraRenderState cameraRenderState = this.entityRenderStates.cameraRenderState;
+        CameraRenderState cameraRenderState = this.worldRenderState.cameraRenderState;
         cameraRenderState.initialized = this.camera.isReady();
         cameraRenderState.pos = this.camera.getPos();
         cameraRenderState.blockPos = this.camera.getBlockPos();

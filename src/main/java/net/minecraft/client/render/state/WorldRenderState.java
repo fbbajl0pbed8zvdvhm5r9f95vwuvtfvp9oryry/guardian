@@ -11,7 +11,7 @@ import net.minecraft.client.render.entity.state.EntityRenderState;
 @Environment(EnvType.CLIENT)
 public class WorldRenderState {
     public CameraRenderState cameraRenderState = new CameraRenderState();
-    public final List<EntityRenderState> entityStates = new ArrayList<>();
+    public final List<EntityRenderState> entityRenderStates = new ArrayList<>();
     public final List<BlockEntityRenderState> blockEntityRenderStates = new ArrayList<>();
     public boolean hasOutline;
     @Nullable
@@ -22,7 +22,7 @@ public class WorldRenderState {
     public final SkyRenderState skyRenderState = new SkyRenderState();
 
     public void clear() {
-        this.entityStates.clear();
+        this.entityRenderStates.clear();
         this.blockEntityRenderStates.clear();
         this.breakingBlockRenderStates.clear();
         this.hasOutline = false;
