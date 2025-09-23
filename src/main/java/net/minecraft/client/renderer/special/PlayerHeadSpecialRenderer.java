@@ -35,10 +35,11 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSki
         SubmitNodeCollector submitNodeCollector,
         int i,
         int j,
-        boolean bl
+        boolean bl,
+        int k
     ) {
         RenderType renderType = renderInfo != null ? renderInfo.renderType() : PlayerSkinRenderCache.DEFAULT_PLAYER_SKIN_RENDER_TYPE;
-        SkullBlockRenderer.submitSkull(null, 180.0F, 0.0F, poseStack, submitNodeCollector, i, this.modelBase, renderType, 0, null);
+        SkullBlockRenderer.submitSkull(null, 180.0F, 0.0F, poseStack, submitNodeCollector, i, this.modelBase, renderType, k, null);
     }
 
     @Override

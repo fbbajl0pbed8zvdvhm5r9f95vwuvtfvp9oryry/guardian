@@ -126,13 +126,14 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
             bedRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
             false,
-            bedRenderState.breakProgress
+            bedRenderState.breakProgress,
+            0
         );
     }
 
-    public void submitSpecial(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, Material material) {
-        this.submitPiece(poseStack, submitNodeCollector, this.headModel, Direction.SOUTH, material, i, j, false, null);
-        this.submitPiece(poseStack, submitNodeCollector, this.footModel, Direction.SOUTH, material, i, j, true, null);
+    public void submitSpecial(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, Material material, int k) {
+        this.submitPiece(poseStack, submitNodeCollector, this.headModel, Direction.SOUTH, material, i, j, false, null, k);
+        this.submitPiece(poseStack, submitNodeCollector, this.footModel, Direction.SOUTH, material, i, j, true, null, k);
     }
 
     private void submitPiece(
@@ -144,12 +145,13 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
         int i,
         int j,
         boolean bl,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        int k
     ) {
         poseStack.pushPose();
         preparePose(poseStack, bl, direction);
         submitNodeCollector.submitModel(
-            simple, Unit.INSTANCE, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, this.materials.get(material), 0, crumblingOverlay
+            simple, Unit.INSTANCE, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, this.materials.get(material), k, crumblingOverlay
         );
         poseStack.popPose();
     }

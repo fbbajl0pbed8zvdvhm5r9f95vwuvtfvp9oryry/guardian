@@ -41,9 +41,9 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
     }
 
     @Override
-    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl) {
+    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
         this.positionModel(poseStack);
-        submitNodeCollector.submitModel(this.model, Direction.SOUTH, poseStack, RenderType.entityCutoutNoCull(this.texture), i, j, -1, null, 0, null);
+        submitNodeCollector.submitModel(this.model, Direction.SOUTH, poseStack, RenderType.entityCutoutNoCull(this.texture), i, j, -1, null, k, null);
     }
 
     @Override

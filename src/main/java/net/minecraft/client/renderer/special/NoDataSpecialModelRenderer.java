@@ -16,11 +16,18 @@ public interface NoDataSpecialModelRenderer extends SpecialModelRenderer<Void> {
     }
 
     default void submit(
-        @Nullable Void void_, ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl
+        @Nullable Void void_,
+        ItemDisplayContext itemDisplayContext,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        int j,
+        boolean bl,
+        int k
     ) {
-        this.submit(itemDisplayContext, poseStack, submitNodeCollector, i, j, bl);
+        this.submit(itemDisplayContext, poseStack, submitNodeCollector, i, j, bl, k);
     }
 
-    void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl);
+    void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k);
 }
 

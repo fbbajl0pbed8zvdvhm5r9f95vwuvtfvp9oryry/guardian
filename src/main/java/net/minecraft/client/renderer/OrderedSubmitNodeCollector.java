@@ -76,7 +76,7 @@ public interface OrderedSubmitNodeCollector {
     }
 
     default void submitModelPart(ModelPart modelPart, PoseStack poseStack, RenderType renderType, int i, int j, @Nullable TextureAtlasSprite textureAtlasSprite) {
-        this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, false, false, -1, null);
+        this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, false, false, -1, null, 0);
     }
 
     default void submitModelPart(
@@ -89,13 +89,13 @@ public interface OrderedSubmitNodeCollector {
         int k,
         @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
     ) {
-        this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, false, false, k, crumblingOverlay);
+        this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, false, false, k, crumblingOverlay, 0);
     }
 
     default void submitModelPart(
         ModelPart modelPart, PoseStack poseStack, RenderType renderType, int i, int j, @Nullable TextureAtlasSprite textureAtlasSprite, boolean bl, boolean bl2
     ) {
-        this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, bl, bl2, -1, null);
+        this.submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, bl, bl2, -1, null, 0);
     }
 
     void submitModelPart(
@@ -108,7 +108,8 @@ public interface OrderedSubmitNodeCollector {
         boolean bl,
         boolean bl2,
         int k,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        int l
     );
 
     void submitBlock(PoseStack poseStack, BlockState blockState, int i, int j, int k);

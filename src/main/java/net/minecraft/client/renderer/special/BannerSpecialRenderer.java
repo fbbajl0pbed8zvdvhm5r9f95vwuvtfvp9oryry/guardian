@@ -39,10 +39,11 @@ public class BannerSpecialRenderer implements SpecialModelRenderer<BannerPattern
         SubmitNodeCollector submitNodeCollector,
         int i,
         int j,
-        boolean bl
+        boolean bl,
+        int k
     ) {
         this.bannerRenderer
-            .submitSpecial(poseStack, submitNodeCollector, i, j, this.baseColor, Objects.requireNonNullElse(bannerPatternLayers, BannerPatternLayers.EMPTY));
+            .submitSpecial(poseStack, submitNodeCollector, i, j, this.baseColor, Objects.requireNonNullElse(bannerPatternLayers, BannerPatternLayers.EMPTY), k);
     }
 
     @Override

@@ -1,6 +1,6 @@
 package net.minecraft.server.jsonrpc.methods;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,19 +18,19 @@ public class PlayerService {
         return minecraftApi.playerListService().getPlayers().stream().map(PlayerDto::from).toList();
     }
 
-    public static List<PlayerDto> kick(MinecraftApi minecraftApi, PlayerService.KickDto kickDto, ClientInfo clientInfo) {
-        List<PlayerDto> list = new ArrayList<>();
+    public static List<PlayerDto> kick(MinecraftApi minecraftApi, List<PlayerService.KickDto> list, ClientInfo clientInfo) {
+        List<PlayerDto> list2 = new ArrayList<>();
 
-        for (PlayerDto playerDto : kickDto.players()) {
-            ServerPlayer serverPlayer = getServerPlayer(minecraftApi, playerDto);
+        for (PlayerService.KickDto kickDto : list) {
+            ServerPlayer serverPlayer = getServerPlayer(minecraftApi, kickDto.player());
             if (serverPlayer != null) {
                 minecraftApi.playerListService().remove(serverPlayer, clientInfo);
                 serverPlayer.connection.disconnect(kickDto.message.flatMap(Message::asComponent).orElse(DEFAULT_KICK_MESSAGE));
-                list.add(playerDto);
+                list2.add(kickDto.player());
             }
         }
 
-        return list;
+        return list2;
     }
 
     @Nullable
@@ -42,10 +42,10 @@ public class PlayerService {
         }
     }
 
-    public record KickDto(List<PlayerDto> players, Optional<Message> message) {
-        public static final Codec<PlayerService.KickDto> CODEC = RecordCodecBuilder.create(
+    public record KickDto(PlayerDto player, Optional<Message> message) {
+        public static final MapCodec<PlayerService.KickDto> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    PlayerDto.CODEC.codec().listOf().fieldOf("players").forGetter(PlayerService.KickDto::players),
+                    PlayerDto.CODEC.codec().fieldOf("player").forGetter(PlayerService.KickDto::player),
                     Message.CODEC.optionalFieldOf("message").forGetter(PlayerService.KickDto::message)
                 )
                 .apply(instance, PlayerService.KickDto::new)

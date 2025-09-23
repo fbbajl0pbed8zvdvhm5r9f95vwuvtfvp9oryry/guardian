@@ -60,12 +60,12 @@ public abstract class DirectStateAccess {
 
         @Override
         void bufferData(int i, long l, int j) {
-            ARBDirectStateAccess.glNamedBufferData(i, l, j);
+            ARBDirectStateAccess.glNamedBufferData(i, l, GlConst.bufferUsageToGlEnum(j));
         }
 
         @Override
         void bufferData(int i, ByteBuffer byteBuffer, int j) {
-            ARBDirectStateAccess.glNamedBufferData(i, byteBuffer, j);
+            ARBDirectStateAccess.glNamedBufferData(i, byteBuffer, GlConst.bufferUsageToGlEnum(j));
         }
 
         @Override

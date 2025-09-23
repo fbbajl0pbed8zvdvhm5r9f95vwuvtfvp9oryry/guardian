@@ -17,7 +17,14 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public interface SpecialModelRenderer<T> {
     void submit(
-        @Nullable T object, ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl
+        @Nullable T object,
+        ItemDisplayContext itemDisplayContext,
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        int j,
+        boolean bl,
+        int k
     );
 
     void getExtents(Set<Vector3f> set);

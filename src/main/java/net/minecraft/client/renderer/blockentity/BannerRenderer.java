@@ -111,15 +111,28 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
             bannerRenderState.phase,
             bannerRenderState.baseColor,
             bannerRenderState.patterns,
-            bannerRenderState.breakProgress
+            bannerRenderState.breakProgress,
+            0
         );
     }
 
     public void submitSpecial(
-        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers
+        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers, int k
     ) {
         submitBanner(
-            this.materials, poseStack, submitNodeCollector, i, j, 0.0F, this.standingModel, this.standingFlagModel, 0.0F, dyeColor, bannerPatternLayers, null
+            this.materials,
+            poseStack,
+            submitNodeCollector,
+            i,
+            j,
+            0.0F,
+            this.standingModel,
+            this.standingFlagModel,
+            0.0F,
+            dyeColor,
+            bannerPatternLayers,
+            null,
+            k
         );
     }
 
@@ -135,7 +148,8 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         float g,
         DyeColor dyeColor,
         BannerPatternLayers bannerPatternLayers,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        int k
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.0F, 0.5F);
@@ -143,9 +157,11 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         Material material = ModelBakery.BANNER_BASE;
         submitNodeCollector.submitModel(
-            bannerModel, Unit.INSTANCE, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, materialSet.get(material), 0, crumblingOverlay
+            bannerModel, Unit.INSTANCE, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, materialSet.get(material), k, crumblingOverlay
         );
-        submitPatterns(materialSet, poseStack, submitNodeCollector, i, j, bannerFlagModel, g, material, true, dyeColor, bannerPatternLayers, crumblingOverlay);
+        submitPatterns(
+            materialSet, poseStack, submitNodeCollector, i, j, bannerFlagModel, g, material, true, dyeColor, bannerPatternLayers, false, crumblingOverlay, k
+        );
         poseStack.popPose();
     }
 
@@ -161,17 +177,23 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         boolean bl,
         DyeColor dyeColor,
         BannerPatternLayers bannerPatternLayers,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        boolean bl2,
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        int k
     ) {
         submitNodeCollector.submitModel(
-            model, object, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, materialSet.get(material), 0, crumblingOverlay
+            model, object, poseStack, material.renderType(RenderType::entitySolid), i, j, -1, materialSet.get(material), k, crumblingOverlay
         );
+        if (bl2) {
+            submitNodeCollector.submitModel(model, object, poseStack, RenderType.entityGlint(), i, j, -1, materialSet.get(material), 0, crumblingOverlay);
+        }
+
         submitPatternLayer(
             materialSet, poseStack, submitNodeCollector, i, j, model, object, bl ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, dyeColor, crumblingOverlay
         );
 
-        for (int k = 0; k < 16 && k < bannerPatternLayers.layers().size(); k++) {
-            BannerPatternLayers.Layer layer = bannerPatternLayers.layers().get(k);
+        for (int l = 0; l < 16 && l < bannerPatternLayers.layers().size(); l++) {
+            BannerPatternLayers.Layer layer = bannerPatternLayers.layers().get(l);
             Material material2 = bl ? Sheets.getBannerMaterial(layer.pattern()) : Sheets.getShieldMaterial(layer.pattern());
             submitPatternLayer(materialSet, poseStack, submitNodeCollector, i, j, model, object, material2, layer.color(), null);
         }

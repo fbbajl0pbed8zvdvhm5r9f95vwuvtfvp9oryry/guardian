@@ -35,9 +35,10 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
         SubmitNodeCollector submitNodeCollector,
         int i,
         int j,
-        boolean bl
+        boolean bl,
+        int k
     ) {
-        this.decoratedPotRenderer.submit(poseStack, submitNodeCollector, i, j, Objects.requireNonNullElse(potDecorations, PotDecorations.EMPTY));
+        this.decoratedPotRenderer.submit(poseStack, submitNodeCollector, i, j, Objects.requireNonNullElse(potDecorations, PotDecorations.EMPTY), k);
     }
 
     @Override

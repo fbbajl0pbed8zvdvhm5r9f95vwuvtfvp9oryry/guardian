@@ -32,8 +32,8 @@ public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl) {
-        this.shulkerBoxRenderer.submit(poseStack, submitNodeCollector, i, j, this.orientation, this.openness, null, this.material);
+    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
+        this.shulkerBoxRenderer.submit(poseStack, submitNodeCollector, i, j, this.orientation, this.openness, null, this.material, k);
     }
 
     @Override

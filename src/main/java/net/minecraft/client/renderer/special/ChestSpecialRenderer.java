@@ -41,9 +41,9 @@ public class ChestSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl) {
+    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
         submitNodeCollector.submitModel(
-            this.model, this.openness, poseStack, this.material.renderType(RenderType::entitySolid), i, j, -1, this.materials.get(this.material), 0, null
+            this.model, this.openness, poseStack, this.material.renderType(RenderType::entitySolid), i, j, -1, this.materials.get(this.material), k, null
         );
     }
 

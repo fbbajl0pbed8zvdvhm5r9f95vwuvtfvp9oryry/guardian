@@ -26,8 +26,8 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl) {
-        this.bedRenderer.submitSpecial(poseStack, submitNodeCollector, i, j, this.material);
+    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
+        this.bedRenderer.submitSpecial(poseStack, submitNodeCollector, i, j, this.material, k);
     }
 
     @Override

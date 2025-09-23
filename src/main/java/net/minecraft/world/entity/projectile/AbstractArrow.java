@@ -237,6 +237,7 @@ public abstract class AbstractArrow extends Projectile {
             float h = (float)(Mth.atan2(vec3.y, vec3.horizontalDistance()) * 180.0F / (float)Math.PI);
             this.setXRot(lerpRotation(this.getXRot(), h));
             this.setYRot(lerpRotation(this.getYRot(), f));
+            this.checkLeftOwner();
             if (bl) {
                 BlockHitResult blockHitResult = this.level()
                     .clipIncludingBorder(new ClipContext(vec33, vec33.add(vec3), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));

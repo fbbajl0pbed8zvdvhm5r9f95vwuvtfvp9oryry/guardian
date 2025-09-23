@@ -45,7 +45,8 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         SubmitNodeCollector submitNodeCollector,
         int i,
         int j,
-        boolean bl
+        boolean bl,
+        int k
     ) {
         BannerPatternLayers bannerPatternLayers = dataComponentMap != null
             ? dataComponentMap.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
@@ -55,7 +56,9 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         poseStack.pushPose();
         poseStack.scale(1.0F, -1.0F, -1.0F);
         Material material = bl2 ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
-        submitNodeCollector.submitModelPart(this.model.handle(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material));
+        submitNodeCollector.submitModelPart(
+            this.model.handle(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material), false, false, -1, null, k
+        );
         if (bl2) {
             BannerRenderer.submitPatterns(
                 this.materials,
@@ -69,11 +72,13 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
                 false,
                 Objects.requireNonNullElse(dyeColor, DyeColor.WHITE),
                 bannerPatternLayers,
-                null
+                bl,
+                null,
+                k
             );
         } else {
             submitNodeCollector.submitModelPart(
-                this.model.plate(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material), false, bl, -1, null
+                this.model.plate(), poseStack, this.model.renderType(material.atlasLocation()), i, j, this.materials.get(material), false, bl, -1, null, k
             );
         }
 

@@ -237,9 +237,9 @@ public class DebugScreenOverlay {
                     );
                     boolean bl2 = this.minecraft.screen == null || this.minecraft.gui.getChat().isChatFocused();
                     if (this.minecraft.level != null && bl2 && this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
-                        list.add("To edit: press F3 + F5. For help: press F3 + Q");
+                        list.add("To edit: press F3 + F6. For help: press F3 + Q");
                     } else {
-                        list.add("To edit: press F3 + F5");
+                        list.add("To edit: press F3 + F6");
                     }
                 }
 

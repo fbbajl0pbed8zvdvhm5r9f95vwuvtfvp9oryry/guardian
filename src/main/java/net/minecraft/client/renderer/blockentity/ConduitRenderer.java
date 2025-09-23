@@ -112,7 +112,9 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
                 SHELL_TEXTURE.renderType(RenderType::entitySolid),
                 condiutRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                this.materials.get(SHELL_TEXTURE)
+                this.materials.get(SHELL_TEXTURE),
+                -1,
+                condiutRenderState.breakProgress
             );
             poseStack.popPose();
         } else {
@@ -129,7 +131,9 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
                 ACTIVE_SHELL_TEXTURE.renderType(RenderType::entityCutoutNoCull),
                 condiutRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                this.materials.get(ACTIVE_SHELL_TEXTURE)
+                this.materials.get(ACTIVE_SHELL_TEXTURE),
+                -1,
+                condiutRenderState.breakProgress
             );
             poseStack.popPose();
             poseStack.pushPose();

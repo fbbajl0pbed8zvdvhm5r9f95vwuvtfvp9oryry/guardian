@@ -13,6 +13,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
@@ -23,7 +24,12 @@ import net.minecraft.client.resources.model.ModelBakery;
 public class ModelPartFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
-    public void render(SubmitNodeCollection submitNodeCollection, MultiBufferSource.BufferSource bufferSource, MultiBufferSource.BufferSource bufferSource2) {
+    public void render(
+        SubmitNodeCollection submitNodeCollection,
+        MultiBufferSource.BufferSource bufferSource,
+        OutlineBufferSource outlineBufferSource,
+        MultiBufferSource.BufferSource bufferSource2
+    ) {
         ModelPartFeatureRenderer.Storage storage = submitNodeCollection.getModelPartSubmits();
 
         for (Entry<RenderType, List<SubmitNodeStorage.ModelPartSubmit>> entry : storage.modelPartSubmits.entrySet()) {
@@ -48,14 +54,27 @@ public class ModelPartFeatureRenderer {
                 this.poseStack.last().set(modelPartSubmit.pose());
                 modelPartSubmit.modelPart()
                     .render(this.poseStack, vertexConsumer2, modelPartSubmit.lightCoords(), modelPartSubmit.overlayCoords(), modelPartSubmit.tintedColor());
+                if (modelPartSubmit.outlineColor() != 0 && (renderType.outline().isPresent() || renderType.isOutline())) {
+                    outlineBufferSource.setColor(modelPartSubmit.outlineColor());
+                    VertexConsumer vertexConsumer6 = outlineBufferSource.getBuffer(renderType);
+                    modelPartSubmit.modelPart()
+                        .render(
+                            this.poseStack,
+                            modelPartSubmit.sprite() == null ? vertexConsumer6 : modelPartSubmit.sprite().wrap(vertexConsumer6),
+                            modelPartSubmit.lightCoords(),
+                            modelPartSubmit.overlayCoords(),
+                            modelPartSubmit.tintedColor()
+                        );
+                }
+
                 if (modelPartSubmit.crumblingOverlay() != null) {
-                    VertexConsumer vertexConsumer6 = new SheetedDecalTextureGenerator(
+                    VertexConsumer vertexConsumer7 = new SheetedDecalTextureGenerator(
                         bufferSource2.getBuffer(ModelBakery.DESTROY_TYPES.get(modelPartSubmit.crumblingOverlay().progress())),
                         modelPartSubmit.crumblingOverlay().cameraPose(),
                         1.0F
                     );
                     modelPartSubmit.modelPart()
-                        .render(this.poseStack, vertexConsumer6, modelPartSubmit.lightCoords(), modelPartSubmit.overlayCoords(), modelPartSubmit.tintedColor());
+                        .render(this.poseStack, vertexConsumer7, modelPartSubmit.lightCoords(), modelPartSubmit.overlayCoords(), modelPartSubmit.tintedColor());
                 }
             }
         }

@@ -61,7 +61,7 @@ public record Schema(
         record().withField("message", MESSAGE_SCHEMA.asRef()).withField("overlay", BOOL_SCHEMA).withField("receivingPlayers", PLAYER_SCHEMA.asRef().asArray())
     );
     public static final SchemaComponent KICK_PLAYER_SCHEMA = registerSchema(
-        "kick_player", record().withField("message", MESSAGE_SCHEMA.asRef()).withField("players", PLAYER_SCHEMA.asRef().asArray())
+        "kick_player", record().withField("message", MESSAGE_SCHEMA.asRef()).withField("player", PLAYER_SCHEMA.asRef())
     );
     public static final SchemaComponent OPERATOR_SCHEMA = registerSchema(
         "operator", record().withField("player", PLAYER_SCHEMA.asRef()).withField("bypassesPlayerLimit", BOOL_SCHEMA).withField("permissionLevel", INT_SCHEMA)
