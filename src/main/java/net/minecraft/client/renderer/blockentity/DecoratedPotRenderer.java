@@ -169,24 +169,32 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
             }
         }
 
-        this.submit(poseStack, submitNodeCollector, decoratedPotRenderState.lightCoords, OverlayTexture.NO_OVERLAY, decoratedPotRenderState.decorations);
+        this.submit(poseStack, submitNodeCollector, decoratedPotRenderState.lightCoords, OverlayTexture.NO_OVERLAY, decoratedPotRenderState.decorations, 0);
         poseStack.popPose();
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, PotDecorations potDecorations) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, PotDecorations potDecorations, int k) {
         RenderType renderType = Sheets.DECORATED_POT_BASE.renderType(RenderType::entitySolid);
         TextureAtlasSprite textureAtlasSprite = this.materials.get(Sheets.DECORATED_POT_BASE);
-        submitNodeCollector.submitModelPart(this.neck, poseStack, renderType, i, j, textureAtlasSprite);
-        submitNodeCollector.submitModelPart(this.top, poseStack, renderType, i, j, textureAtlasSprite);
-        submitNodeCollector.submitModelPart(this.bottom, poseStack, renderType, i, j, textureAtlasSprite);
+        submitNodeCollector.submitModelPart(this.neck, poseStack, renderType, i, j, textureAtlasSprite, false, false, -1, null, k);
+        submitNodeCollector.submitModelPart(this.top, poseStack, renderType, i, j, textureAtlasSprite, false, false, -1, null, k);
+        submitNodeCollector.submitModelPart(this.bottom, poseStack, renderType, i, j, textureAtlasSprite, false, false, -1, null, k);
         Material material = getSideMaterial(potDecorations.front());
-        submitNodeCollector.submitModelPart(this.frontSide, poseStack, material.renderType(RenderType::entitySolid), i, j, this.materials.get(material));
+        submitNodeCollector.submitModelPart(
+            this.frontSide, poseStack, material.renderType(RenderType::entitySolid), i, j, this.materials.get(material), false, false, -1, null, k
+        );
         Material material2 = getSideMaterial(potDecorations.back());
-        submitNodeCollector.submitModelPart(this.backSide, poseStack, material2.renderType(RenderType::entitySolid), i, j, this.materials.get(material2));
+        submitNodeCollector.submitModelPart(
+            this.backSide, poseStack, material2.renderType(RenderType::entitySolid), i, j, this.materials.get(material2), false, false, -1, null, k
+        );
         Material material3 = getSideMaterial(potDecorations.left());
-        submitNodeCollector.submitModelPart(this.leftSide, poseStack, material3.renderType(RenderType::entitySolid), i, j, this.materials.get(material3));
+        submitNodeCollector.submitModelPart(
+            this.leftSide, poseStack, material3.renderType(RenderType::entitySolid), i, j, this.materials.get(material3), false, false, -1, null, k
+        );
         Material material4 = getSideMaterial(potDecorations.right());
-        submitNodeCollector.submitModelPart(this.rightSide, poseStack, material4.renderType(RenderType::entitySolid), i, j, this.materials.get(material4));
+        submitNodeCollector.submitModelPart(
+            this.rightSide, poseStack, material4.renderType(RenderType::entitySolid), i, j, this.materials.get(material4), false, false, -1, null, k
+        );
     }
 
     public void getExtents(Set<Vector3f> set) {

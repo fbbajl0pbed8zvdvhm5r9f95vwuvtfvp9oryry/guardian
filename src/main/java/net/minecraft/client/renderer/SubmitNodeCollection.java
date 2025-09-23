@@ -134,11 +134,15 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         boolean bl,
         boolean bl2,
         int k,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        int l
     ) {
         this.wasUsed = true;
         this.modelPartSubmits
-            .add(renderType, new SubmitNodeStorage.ModelPartSubmit(poseStack.last().copy(), modelPart, i, j, textureAtlasSprite, bl, bl2, k, crumblingOverlay));
+            .add(
+                renderType,
+                new SubmitNodeStorage.ModelPartSubmit(poseStack.last().copy(), modelPart, i, j, textureAtlasSprite, bl, bl2, k, crumblingOverlay, l)
+            );
     }
 
     @Override
@@ -149,7 +153,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
             .getModelManager()
             .specialBlockModelRenderer()
             .get()
-            .renderByBlock(blockState.getBlock(), ItemDisplayContext.NONE, poseStack, this.submitNodeStorage, i, j);
+            .renderByBlock(blockState.getBlock(), ItemDisplayContext.NONE, poseStack, this.submitNodeStorage, i, j, k);
     }
 
     @Override

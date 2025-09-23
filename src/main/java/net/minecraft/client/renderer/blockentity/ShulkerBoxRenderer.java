@@ -80,7 +80,8 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
             shulkerBoxRenderState.direction,
             shulkerBoxRenderState.progress,
             shulkerBoxRenderState.breakProgress,
-            material
+            material,
+            0
         );
     }
 
@@ -92,12 +93,13 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         Direction direction,
         float f,
         @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
-        Material material
+        Material material,
+        int k
     ) {
         poseStack.pushPose();
         this.prepareModel(poseStack, direction, f);
         submitNodeCollector.submitModel(
-            this.model, f, poseStack, material.renderType(this.model::renderType), i, j, -1, this.materials.get(material), 0, crumblingOverlay
+            this.model, f, poseStack, material.renderType(this.model::renderType), i, j, -1, this.materials.get(material), k, crumblingOverlay
         );
         poseStack.popPose();
     }

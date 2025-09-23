@@ -1287,7 +1287,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             bl3 = false;
             this.gpuUtilization = 0.0;
         } else {
-            bl3 = this.currentFrameProfile == null || this.currentFrameProfile.isDone();
+            bl3 = (this.currentFrameProfile == null || this.currentFrameProfile.isDone()) && !TimerQuery.getInstance().isRecording();
             if (bl3) {
                 TimerQuery.getInstance().beginProfile();
             }

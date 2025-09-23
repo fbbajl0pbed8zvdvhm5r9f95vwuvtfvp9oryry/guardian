@@ -231,7 +231,8 @@ public class ItemStackRenderState {
                         submitNodeCollector,
                         i,
                         j,
-                        this.foilType != ItemStackRenderState.FoilType.NONE
+                        this.foilType != ItemStackRenderState.FoilType.NONE,
+                        k
                     );
             } else if (this.renderType != null) {
                 submitNodeCollector.submitItem(

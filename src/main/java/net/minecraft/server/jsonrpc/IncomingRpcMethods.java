@@ -122,7 +122,7 @@ public class IncomingRpcMethods {
             .description("Get all connected players")
             .response(new ResultInfo("players", Schema.PLAYER_SCHEMA.asArray()))
             .register(registry, "players");
-        IncomingRpcMethod.method(PlayerService::kick, PlayerService.KickDto.CODEC, PlayerDto.CODEC.codec().listOf())
+        IncomingRpcMethod.method(PlayerService::kick, PlayerService.KickDto.CODEC.codec().listOf(), PlayerDto.CODEC.codec().listOf())
             .description("Kick players")
             .param(new ParamInfo("kick", Schema.KICK_PLAYER_SCHEMA.asArray()))
             .response(new ResultInfo("kicked", Schema.PLAYER_SCHEMA.asArray()))

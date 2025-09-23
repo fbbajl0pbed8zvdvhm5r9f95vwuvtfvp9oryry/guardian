@@ -45,7 +45,9 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
             true,
             guiBannerResultRenderState.baseColor(),
             guiBannerResultRenderState.resultBannerPatterns(),
-            null
+            false,
+            null,
+            0
         );
         featureRenderDispatcher.renderAllFeatures();
     }

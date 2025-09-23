@@ -89,7 +89,7 @@ public abstract class BufferStorage {
         @Override
         public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, int i, int j) {
             int k = directStateAccess.createBuffer();
-            directStateAccess.bufferData(k, j, GlConst.bufferUsageToGlEnum(i));
+            directStateAccess.bufferData(k, j, i);
             return new GlBuffer(supplier, directStateAccess, i, j, k, null);
         }
 
@@ -97,7 +97,7 @@ public abstract class BufferStorage {
         public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, int i, ByteBuffer byteBuffer) {
             int j = directStateAccess.createBuffer();
             int k = byteBuffer.remaining();
-            directStateAccess.bufferData(j, byteBuffer, GlConst.bufferUsageToGlEnum(i));
+            directStateAccess.bufferData(j, byteBuffer, i);
             return new GlBuffer(supplier, directStateAccess, i, k, j, null);
         }
 

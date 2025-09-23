@@ -308,88 +308,20 @@ public class DebugRenderer {
     public static void renderVoxelShape(
         PoseStack poseStack, VertexConsumer vertexConsumer, VoxelShape voxelShape, double d, double e, double f, float g, float h, float i, float j, boolean bl
     ) {
-        // $VF: Couldn't be decompiled
-        // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-        //
-        // Bytecode:
-        // 00: aload 2
-        // 01: invokevirtual net/minecraft/world/phys/shapes/VoxelShape.toAabbs ()Ljava/util/List;
-        // 04: astore 14
-        // 06: aload 14
-        // 08: invokeinterface java/util/List.isEmpty ()Z 1
-        // 0d: ifeq 11
-        // 10: return
-        // 11: iload 13
-        // 13: ifeq 20
-        // 16: aload 14
-        // 18: invokeinterface java/util/List.size ()I 1
-        // 1d: goto 2a
-        // 20: aload 14
-        // 22: invokeinterface java/util/List.size ()I 1
-        // 27: bipush 8
-        // 29: imul
-        // 2a: istore 15
-        // 2c: aload 0
-        // 2d: aload 1
-        // 2e: aload 14
-        // 30: bipush 0
-        // 31: invokeinterface java/util/List.get (I)Ljava/lang/Object; 2
-        // 36: checkcast net/minecraft/world/phys/AABB
-        // 39: invokestatic net/minecraft/world/phys/shapes/Shapes.create (Lnet/minecraft/world/phys/AABB;)Lnet/minecraft/world/phys/shapes/VoxelShape;
-        // 3c: dload 3
-        // 3d: dload 5
-        // 3f: dload 7
-        // 41: fload 12
-        // 43: fload 9
-        // 45: fload 10
-        // 47: fload 11
-        // 49: invokestatic net/minecraft/util/ARGB.colorFromFloat (FFFF)I
-        // 4c: invokestatic net/minecraft/client/renderer/ShapeRenderer.renderShape (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/phys/shapes/VoxelShape;DDDI)V
-        // 4f: bipush 1
-        // 50: istore 16
-        // 52: iload 16
-        // 54: aload 14
-        // 56: invokeinterface java/util/List.size ()I 1
-        // 5b: if_icmpge ae
-        // 5e: aload 14
-        // 60: iload 16
-        // 62: invokeinterface java/util/List.get (I)Ljava/lang/Object; 2
-        // 67: checkcast net/minecraft/world/phys/AABB
-        // 6a: astore 17
-        // 6c: iload 16
-        // 6e: i2f
-        // 6f: iload 15
-        // 71: i2f
-        // 72: fdiv
-        // 73: fstore 18
-        // 75: fload 9
-        // 77: fload 10
-        // 79: fload 11
-        // 7b: fload 18
-        // 7d: invokestatic net/minecraft/client/renderer/debug/DebugRenderer.shiftHue (FFFF)Lnet/minecraft/world/phys/Vec3;
-        // 80: astore 19
-        // 82: aload 0
-        // 83: aload 1
-        // 84: aload 17
-        // 86: invokestatic net/minecraft/world/phys/shapes/Shapes.create (Lnet/minecraft/world/phys/AABB;)Lnet/minecraft/world/phys/shapes/VoxelShape;
-        // 89: dload 3
-        // 8a: dload 5
-        // 8c: dload 7
-        // 8e: fload 12
-        // 90: aload 19
-        // 92: getfield net/minecraft/world/phys/Vec3.x D
-        // 95: d2f
-        // 96: aload 19
-        // 98: getfield net/minecraft/world/phys/Vec3.y D
-        // 9b: d2f
-        // 9c: aload 19
-        // 9e: getfield net/minecraft/world/phys/Vec3.z D
-        // a1: d2f
-        // a2: invokestatic net/minecraft/util/ARGB.colorFromFloat (FFFF)I
-        // a5: invokestatic net/minecraft/client/renderer/ShapeRenderer.renderShape (Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/phys/shapes/VoxelShape;DDDI)V
-        // a8: iinc 16 1
-        // ab: goto 52
-        // ae: return
+        List<AABB> list = voxelShape.toAabbs();
+        if (!list.isEmpty()) {
+            int k = bl ? list.size() : list.size() * 8;
+            ShapeRenderer.renderShape(poseStack, vertexConsumer, Shapes.create(list.get(0)), d, e, f, ARGB.colorFromFloat(j, g, h, i));
+
+            for (int l = 1; l < list.size(); l++) {
+                AABB aABB = list.get(l);
+                float m = (float)l / k;
+                Vec3 vec3 = shiftHue(g, h, i, m);
+                ShapeRenderer.renderShape(
+                    poseStack, vertexConsumer, Shapes.create(aABB), d, e, f, ARGB.colorFromFloat(j, (float)vec3.x, (float)vec3.y, (float)vec3.z)
+                );
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)

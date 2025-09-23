@@ -71,61 +71,20 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     @Override
     protected void init() {
-        // $VF: Couldn't be decompiled
-        // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-        //
-        // Bytecode:
-        // 00: aload 0
-        // 01: invokespecial net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.init ()V
-        // 04: aload 0
-        // 05: getfield net/minecraft/client/gui/screens/inventory/MerchantScreen.width I
-        // 08: aload 0
-        // 09: getfield net/minecraft/client/gui/screens/inventory/MerchantScreen.imageWidth I
-        // 0c: isub
-        // 0d: bipush 2
-        // 0e: idiv
-        // 0f: istore 1
-        // 10: aload 0
-        // 11: getfield net/minecraft/client/gui/screens/inventory/MerchantScreen.height I
-        // 14: aload 0
-        // 15: getfield net/minecraft/client/gui/screens/inventory/MerchantScreen.imageHeight I
-        // 18: isub
-        // 19: bipush 2
-        // 1a: idiv
-        // 1b: istore 2
-        // 1c: iload 2
-        // 1d: bipush 16
-        // 1f: iadd
-        // 20: bipush 2
-        // 21: iadd
-        // 22: istore 3
-        // 23: bipush 0
-        // 24: istore 4
-        // 26: iload 4
-        // 28: bipush 7
-        // 2a: if_icmpge 58
-        // 2d: aload 0
-        // 2e: getfield net/minecraft/client/gui/screens/inventory/MerchantScreen.tradeOfferButtons [Lnet/minecraft/client/gui/screens/inventory/MerchantScreen$TradeOfferButton;
-        // 31: iload 4
-        // 33: aload 0
-        // 34: new net/minecraft/client/gui/screens/inventory/MerchantScreen$TradeOfferButton
-        // 37: dup
-        // 38: aload 0
-        // 39: iload 1
-        // 3a: bipush 5
-        // 3b: iadd
-        // 3c: iload 3
-        // 3d: iload 4
-        // 3f: aload 0
-        // 40: invokedynamic onPress (Lnet/minecraft/client/gui/screens/inventory/MerchantScreen;)Lnet/minecraft/client/gui/components/Button$OnPress; bsm=java/lang/invoke/LambdaMetafactory.metafactory (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite; args=[ (Lnet/minecraft/client/gui/components/Button;)V, net/minecraft/client/gui/screens/inventory/MerchantScreen.lambda$init$0 (Lnet/minecraft/client/gui/components/Button;)V, (Lnet/minecraft/client/gui/components/Button;)V ]
-        // 45: invokespecial net/minecraft/client/gui/screens/inventory/MerchantScreen$TradeOfferButton.<init> (Lnet/minecraft/client/gui/screens/inventory/MerchantScreen;IIILnet/minecraft/client/gui/components/Button$OnPress;)V
-        // 48: invokevirtual net/minecraft/client/gui/screens/inventory/MerchantScreen.addRenderableWidget (Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;
-        // 4b: checkcast net/minecraft/client/gui/screens/inventory/MerchantScreen$TradeOfferButton
-        // 4e: aastore
-        // 4f: iinc 3 20
-        // 52: iinc 4 1
-        // 55: goto 26
-        // 58: return
+        super.init();
+        int i = (this.width - this.imageWidth) / 2;
+        int j = (this.height - this.imageHeight) / 2;
+        int k = j + 16 + 2;
+
+        for (int l = 0; l < 7; l++) {
+            this.tradeOfferButtons[l] = this.addRenderableWidget(new MerchantScreen.TradeOfferButton(i + 5, k, l, button -> {
+                if (button instanceof MerchantScreen.TradeOfferButton) {
+                    this.shopItem = ((MerchantScreen.TradeOfferButton)button).getIndex() + this.scrollOff;
+                    this.postButtonClick();
+                }
+            }));
+            k += 20;
+        }
     }
 
     @Override
