@@ -45,7 +45,9 @@ public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<Ba
             true,
             bannerResultGuiElementRenderState.baseColor(),
             bannerResultGuiElementRenderState.resultBannerPatterns(),
-            null
+            false,
+            null,
+            0
         );
         renderDispatcher.render();
     }

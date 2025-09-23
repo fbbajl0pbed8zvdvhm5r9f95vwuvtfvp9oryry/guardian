@@ -206,7 +206,7 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
     }
 
     private String getPositionString(Entity bee, BlockPos pos) {
-        double d = pos.getSquaredDistance(bee.getPos());
+        double d = pos.getSquaredDistance(bee.getEntityPos());
         double e = Math.round(d * 10.0) / 10.0;
         return pos.toShortString() + " (dist " + e + ")";
     }

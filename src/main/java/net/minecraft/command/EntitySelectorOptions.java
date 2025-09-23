@@ -485,7 +485,7 @@ public class EntitySelectorOptions {
 
                                 LootWorldContext lootWorldContext = new LootWorldContext.Builder(serverWorld)
                                     .add(LootContextParameters.THIS_ENTITY, entity)
-                                    .add(LootContextParameters.ORIGIN, entity.getPos())
+                                    .add(LootContextParameters.ORIGIN, entity.getEntityPos())
                                     .build(LootContextTypes.SELECTOR);
                                 LootContext lootContext = new LootContext.Builder(lootWorldContext).build(Optional.empty());
                                 lootContext.markActive(LootContext.predicate(optional.get()));

@@ -114,7 +114,7 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
 
         @Override
         public Vec3d getPos() {
-            return CommandBlockMinecartEntity.this.getPos();
+            return CommandBlockMinecartEntity.this.getEntityPos();
         }
 
         public CommandBlockMinecartEntity getMinecart() {
@@ -122,10 +122,10 @@ public class CommandBlockMinecartEntity extends AbstractMinecartEntity {
         }
 
         @Override
-        public ServerCommandSource getSource(CommandOutput commandOutput) {
+        public ServerCommandSource getSource(CommandOutput output) {
             return new ServerCommandSource(
-                commandOutput,
-                CommandBlockMinecartEntity.this.getPos(),
+                output,
+                CommandBlockMinecartEntity.this.getEntityPos(),
                 CommandBlockMinecartEntity.this.getRotationClient(),
                 this.getWorld(),
                 2,

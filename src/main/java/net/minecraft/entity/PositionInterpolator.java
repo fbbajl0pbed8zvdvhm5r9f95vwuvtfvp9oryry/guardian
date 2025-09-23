@@ -38,7 +38,7 @@ public class PositionInterpolator {
     }
 
     public Vec3d getLerpedPos() {
-        return this.data.step > 0 ? this.data.pos : this.entity.getPos();
+        return this.data.step > 0 ? this.data.pos : this.entity.getEntityPos();
     }
 
     public float getLerpedYaw() {
@@ -61,7 +61,7 @@ public class PositionInterpolator {
             this.data.pos = pow;
             this.data.yaw = yaw;
             this.data.pitch = pitch;
-            this.lastPos = this.entity.getPos();
+            this.lastPos = this.entity.getEntityPos();
             this.lastRotation = new Vec2f(this.entity.getPitch(), this.entity.getYaw());
             if (this.callback != null) {
                 this.callback.accept(this);
@@ -83,7 +83,7 @@ public class PositionInterpolator {
         } else {
             double d = 1.0 / this.data.step;
             if (this.lastPos != null) {
-                Vec3d vec3d = this.entity.getPos().subtract(this.lastPos);
+                Vec3d vec3d = this.entity.getEntityPos().subtract(this.lastPos);
                 if (this.entity.getEntityWorld().isSpaceEmpty(this.entity, this.entity.calculateDefaultBoundingBox(this.data.pos.add(vec3d)))) {
                     this.data.addPos(vec3d);
                 }

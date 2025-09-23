@@ -235,7 +235,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             for (Entity entity : this.getEntityWorld()
                 .getOtherEntities(
                     this,
-                    calculateBoundingBox(this.getScale(), direction, g, f, this.getPos()),
+                    calculateBoundingBox(this.getScale(), direction, g, f, this.getEntityPos()),
                     EntityPredicates.EXCEPT_SPECTATOR.and(entityx -> !entityx.isConnectedThroughVehicle(this))
                 )) {
                 if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
@@ -434,7 +434,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     private void spawnNewShulker() {
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.getEntityPos();
         Box box = this.getBoundingBox();
         if (!this.isClosed() && this.tryTeleport()) {
             int i = this.getEntityWorld().getEntitiesByType(EntityType.SHULKER, box.expand(8.0), Entity::isAlive).size();

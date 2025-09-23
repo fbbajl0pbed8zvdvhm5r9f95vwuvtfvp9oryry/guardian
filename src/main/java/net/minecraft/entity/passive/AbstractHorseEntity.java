@@ -1009,7 +1009,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
 
         Vec3d vec3d3 = getPassengerDismountOffset(this.getWidth(), passenger.getWidth(), this.getYaw() + (passenger.getMainArm() == Arm.LEFT ? 90.0F : -90.0F));
         Vec3d vec3d4 = this.locateSafeDismountingPos(vec3d3, passenger);
-        return vec3d4 != null ? vec3d4 : this.getPos();
+        return vec3d4 != null ? vec3d4 : this.getEntityPos();
     }
 
     protected void initAttributes(Random random) {

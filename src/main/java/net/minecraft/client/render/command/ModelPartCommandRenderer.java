@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.OutlineVertexConsumerProvider;
 import net.minecraft.client.render.OverlayVertexConsumer;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -21,7 +22,12 @@ import net.minecraft.client.util.math.MatrixStack;
 public class ModelPartCommandRenderer {
     private final MatrixStack matrices = new MatrixStack();
 
-    public void render(BatchingRenderCommandQueue queue, VertexConsumerProvider.Immediate vertexConsumers, VertexConsumerProvider.Immediate immediate) {
+    public void render(
+        BatchingRenderCommandQueue queue,
+        VertexConsumerProvider.Immediate vertexConsumers,
+        OutlineVertexConsumerProvider outlineVertexConsumerProvider,
+        VertexConsumerProvider.Immediate immediate
+    ) {
         ModelPartCommandRenderer.Commands commands = queue.getModelPartCommands();
 
         for (Entry<RenderLayer, List<OrderedRenderCommandQueueImpl.ModelPartCommand>> entry : commands.modelPartCommands.entrySet()) {
@@ -47,15 +53,28 @@ public class ModelPartCommandRenderer {
                 this.matrices.peek().copy(modelPartCommand.matricesEntry());
                 modelPartCommand.modelPart()
                     .render(this.matrices, vertexConsumer2, modelPartCommand.lightCoords(), modelPartCommand.overlayCoords(), modelPartCommand.tintedColor());
+                if (modelPartCommand.outlineColor() != 0 && (renderLayer.getAffectedOutline().isPresent() || renderLayer.isOutline())) {
+                    outlineVertexConsumerProvider.setColor(modelPartCommand.outlineColor());
+                    VertexConsumer vertexConsumer6 = outlineVertexConsumerProvider.getBuffer(renderLayer);
+                    modelPartCommand.modelPart()
+                        .render(
+                            this.matrices,
+                            modelPartCommand.sprite() == null ? vertexConsumer6 : modelPartCommand.sprite().getTextureSpecificVertexConsumer(vertexConsumer6),
+                            modelPartCommand.lightCoords(),
+                            modelPartCommand.overlayCoords(),
+                            modelPartCommand.tintedColor()
+                        );
+                }
+
                 if (modelPartCommand.crumblingOverlay() != null) {
-                    VertexConsumer vertexConsumer6 = new OverlayVertexConsumer(
+                    VertexConsumer vertexConsumer7 = new OverlayVertexConsumer(
                         immediate.getBuffer(ModelBaker.BLOCK_DESTRUCTION_RENDER_LAYERS.get(modelPartCommand.crumblingOverlay().progress())),
                         modelPartCommand.crumblingOverlay().cameraMatricesEntry(),
                         1.0F
                     );
                     modelPartCommand.modelPart()
                         .render(
-                            this.matrices, vertexConsumer6, modelPartCommand.lightCoords(), modelPartCommand.overlayCoords(), modelPartCommand.tintedColor()
+                            this.matrices, vertexConsumer7, modelPartCommand.lightCoords(), modelPartCommand.overlayCoords(), modelPartCommand.tintedColor()
                         );
                 }
             }

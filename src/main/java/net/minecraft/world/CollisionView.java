@@ -150,7 +150,7 @@ public interface CollisionView extends BlockView {
 
         while (blockCollisionSpliterator.hasNext()) {
             BlockPos blockPos2 = blockCollisionSpliterator.next();
-            double e = blockPos2.getSquaredDistance(entity.getPos());
+            double e = blockPos2.getSquaredDistance(entity.getEntityPos());
             if (e < d || e == d && (blockPos == null || blockPos.compareTo(blockPos2) < 0)) {
                 blockPos = blockPos2.toImmutable();
                 d = e;

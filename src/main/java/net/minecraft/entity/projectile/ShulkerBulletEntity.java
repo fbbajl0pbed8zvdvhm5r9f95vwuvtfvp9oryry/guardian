@@ -116,7 +116,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         double f = blockPos.getY() + d;
         double g = blockPos.getZ() + 0.5;
         Direction direction = null;
-        if (!blockPos.isWithinDistance(this.getPos(), 2.0)) {
+        if (!blockPos.isWithinDistance(this.getEntityPos(), 2.0)) {
             BlockPos blockPos3 = this.getBlockPos();
             List<Direction> list = Lists.newArrayList();
             if (axis != Direction.Axis.X) {
@@ -212,7 +212,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         }
 
         Vec3d vec3d2 = this.getVelocity();
-        this.setPosition(this.getPos().add(vec3d2));
+        this.setPosition(this.getEntityPos().add(vec3d2));
         this.tickBlockCollision();
         if (this.portalManager != null && this.portalManager.isInPortal()) {
             this.tickPortalTeleportation();
@@ -304,7 +304,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
 
     private void destroy() {
         this.discard();
-        this.getEntityWorld().emitGameEvent(GameEvent.ENTITY_DAMAGE, this.getPos(), GameEvent.Emitter.of(this));
+        this.getEntityWorld().emitGameEvent(GameEvent.ENTITY_DAMAGE, this.getEntityPos(), GameEvent.Emitter.of(this));
     }
 
     @Override

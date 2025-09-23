@@ -77,7 +77,7 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     protected void tryMoveToOpenSpace(double boundingBoxLength) {
-        Vec3d vec3d = this.getPos().add(0.0, this.getHeight() / 2.0, 0.0);
+        Vec3d vec3d = this.getEntityPos().add(0.0, this.getHeight() / 2.0, 0.0);
         VoxelShape voxelShape = VoxelShapes.cuboid(Box.of(vec3d, boundingBoxLength, boundingBoxLength, boundingBoxLength));
         this.getEntityWorld()
             .findClosestCollision(this, voxelShape, vec3d, this.getWidth(), this.getHeight(), this.getWidth())

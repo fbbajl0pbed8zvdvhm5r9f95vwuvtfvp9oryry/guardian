@@ -74,10 +74,10 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
      * If close enough, it will fly directly towards it, otherwise, it will fly upwards, in the direction of the BlockPos.
      */
     public void initTargetPos(Vec3d pos) {
-        Vec3d vec3d = pos.subtract(this.getPos());
+        Vec3d vec3d = pos.subtract(this.getEntityPos());
         double d = vec3d.horizontalLength();
         if (d > 12.0) {
-            this.targetPos = this.getPos().add(vec3d.x / d * 12.0, 8.0, vec3d.z / d * 12.0);
+            this.targetPos = this.getEntityPos().add(vec3d.x / d * 12.0, 8.0, vec3d.z / d * 12.0);
         } else {
             this.targetPos = pos;
         }
@@ -89,7 +89,7 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
     @Override
     public void tick() {
         super.tick();
-        Vec3d vec3d = this.getPos().add(this.getVelocity());
+        Vec3d vec3d = this.getEntityPos().add(this.getVelocity());
         if (!this.getEntityWorld().isClient() && this.targetPos != null) {
             this.setVelocity(updateVelocity(this.getVelocity(), vec3d, this.targetPos));
         }

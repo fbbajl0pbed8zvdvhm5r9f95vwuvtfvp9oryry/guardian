@@ -86,7 +86,7 @@ public class TargetUtil {
         double d = entity.getEyeY() - yOffset;
         ItemEntity itemEntity = new ItemEntity(entity.getEntityWorld(), entity.getX(), d, entity.getZ(), stack);
         itemEntity.setThrower(entity);
-        Vec3d vec3d = targetLocation.subtract(entity.getPos());
+        Vec3d vec3d = targetLocation.subtract(entity.getEntityPos());
         vec3d = vec3d.normalize().multiply(velocityFactor.x, velocityFactor.y, velocityFactor.z);
         itemEntity.setVelocity(vec3d);
         itemEntity.setToDefaultPickupDelay();
@@ -123,8 +123,8 @@ public class TargetUtil {
             return false;
         }
 
-        double d = source.squaredDistanceTo(optional.get().getPos());
-        double e = source.squaredDistanceTo(target.getPos());
+        double d = source.squaredDistanceTo(optional.get().getEntityPos());
+        double e = source.squaredDistanceTo(target.getEntityPos());
         return e > d + extraDistance * extraDistance;
     }
 
@@ -140,8 +140,8 @@ public class TargetUtil {
     }
 
     public static LivingEntity getCloserEntity(LivingEntity source, LivingEntity first, LivingEntity second) {
-        Vec3d vec3d = first.getPos();
-        Vec3d vec3d2 = second.getPos();
+        Vec3d vec3d = first.getEntityPos();
+        Vec3d vec3d2 = second.getEntityPos();
         return source.squaredDistanceTo(vec3d) < source.squaredDistanceTo(vec3d2) ? first : second;
     }
 

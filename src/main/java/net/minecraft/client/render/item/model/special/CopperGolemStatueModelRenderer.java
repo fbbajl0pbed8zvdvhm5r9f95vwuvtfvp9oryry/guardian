@@ -41,9 +41,9 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int i) {
         this.setAngles(matrices);
-        queue.submitModel(this.model, Direction.SOUTH, matrices, RenderLayer.getEntityCutoutNoCull(this.texture), light, overlay, -1, null, 0, null);
+        queue.submitModel(this.model, Direction.SOUTH, matrices, RenderLayer.getEntityCutoutNoCull(this.texture), light, overlay, -1, null, i, null);
     }
 
     @Override

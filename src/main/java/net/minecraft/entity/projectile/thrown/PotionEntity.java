@@ -123,8 +123,8 @@ public abstract class PotionEntity extends ThrownItemEntity {
 
     @Override
     public DoubleDoubleImmutablePair getKnockback(LivingEntity target, DamageSource source) {
-        double d = target.getPos().x - this.getPos().x;
-        double e = target.getPos().z - this.getPos().z;
+        double d = target.getEntityPos().x - this.getEntityPos().x;
+        double e = target.getEntityPos().z - this.getEntityPos().z;
         return DoubleDoubleImmutablePair.of(d, e);
     }
 }

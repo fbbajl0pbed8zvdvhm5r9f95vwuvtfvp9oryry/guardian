@@ -639,7 +639,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * {@code radius}}
      */
     public boolean isInRange(Entity entity, double radius) {
-        return this.getPos().isInRange(entity.getPos(), radius);
+        return this.getEntityPos().isInRange(entity.getEntityPos(), radius);
     }
 
     /**
@@ -998,17 +998,19 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
             if (d > 1.0E-7 || movement.lengthSquared() - d < 1.0E-7) {
                 if (this.fallDistance != 0.0 && d >= 1.0) {
                     double e = Math.min(vec3d.length(), 8.0);
-                    Vec3d vec3d2 = this.getPos().add(vec3d.normalize().multiply(e));
+                    Vec3d vec3d2 = this.getEntityPos().add(vec3d.normalize().multiply(e));
                     BlockHitResult blockHitResult = this.getEntityWorld()
                         .raycast(
-                            new RaycastContext(this.getPos(), vec3d2, RaycastContext.ShapeType.FALLDAMAGE_RESETTING, RaycastContext.FluidHandling.WATER, this)
+                            new RaycastContext(
+                                this.getEntityPos(), vec3d2, RaycastContext.ShapeType.FALLDAMAGE_RESETTING, RaycastContext.FluidHandling.WATER, this
+                            )
                         );
                     if (blockHitResult.getType() != HitResult.Type.MISS) {
                         this.onLanding();
                     }
                 }
 
-                Vec3d vec3d3 = this.getPos();
+                Vec3d vec3d3 = this.getEntityPos();
                 Vec3d vec3d4 = vec3d3.add(vec3d);
                 this.addQueuedCollisionChecks(new Entity.QueuedCollisionCheck(vec3d3, vec3d4, movement));
                 this.setPosition(vec3d4);
@@ -1104,9 +1106,9 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         this.currentlyCheckedCollisions.addAll(this.queuedCollisionChecks);
         this.queuedCollisionChecks.clear();
         if (this.currentlyCheckedCollisions.isEmpty()) {
-            this.currentlyCheckedCollisions.add(new Entity.QueuedCollisionCheck(this.getLastRenderPos(), this.getPos()));
-        } else if (this.currentlyCheckedCollisions.getLast().to.squaredDistanceTo(this.getPos()) > 9.9999994E-11F) {
-            this.currentlyCheckedCollisions.add(new Entity.QueuedCollisionCheck(this.currentlyCheckedCollisions.getLast().to, this.getPos()));
+            this.currentlyCheckedCollisions.add(new Entity.QueuedCollisionCheck(this.getLastRenderPos(), this.getEntityPos()));
+        } else if (this.currentlyCheckedCollisions.getLast().to.squaredDistanceTo(this.getEntityPos()) > 9.9999994E-11F) {
+            this.currentlyCheckedCollisions.add(new Entity.QueuedCollisionCheck(this.currentlyCheckedCollisions.getLast().to, this.getEntityPos()));
         }
 
         this.tickBlockCollisions(this.currentlyCheckedCollisions);
@@ -1185,7 +1187,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
             }
 
             if (emitEvent) {
-                this.getEntityWorld().emitGameEvent(GameEvent.STEP, this.getPos(), GameEvent.Emitter.of(this, state));
+                this.getEntityWorld().emitGameEvent(GameEvent.STEP, this.getEntityPos(), GameEvent.Emitter.of(this, state));
             }
 
             return true;
@@ -2234,7 +2236,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * {@return the squared distance between this entity and {@code entity}}
      */
     public double squaredDistanceTo(Entity entity) {
-        return this.squaredDistanceTo(entity.getPos());
+        return this.squaredDistanceTo(entity.getEntityPos());
     }
 
     /**
@@ -2487,7 +2489,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
             if (this.vehicle != null) {
                 view.put("Pos", Vec3d.CODEC, new Vec3d(this.vehicle.getX(), this.getY(), this.vehicle.getZ()));
             } else {
-                view.put("Pos", Vec3d.CODEC, this.getPos());
+                view.put("Pos", Vec3d.CODEC, this.getEntityPos());
             }
 
             view.put("Motion", Vec3d.CODEC, this.getVelocity());
@@ -2909,7 +2911,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     public Vec3d getPassengerRidingPos(Entity passenger) {
-        return this.getPos().add(this.getPassengerAttachmentPos(passenger, this.dimensions, 1.0F));
+        return this.getEntityPos().add(this.getPassengerAttachmentPos(passenger, this.dimensions, 1.0F));
     }
 
     protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
@@ -4241,7 +4243,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     private TeleportTarget getPassengerTeleportTarget(TeleportTarget teleportTarget, Entity passenger) {
         float f = teleportTarget.yaw() + (teleportTarget.relatives().contains(PositionFlag.Y_ROT) ? 0.0F : passenger.getYaw() - this.getYaw());
         float g = teleportTarget.pitch() + (teleportTarget.relatives().contains(PositionFlag.X_ROT) ? 0.0F : passenger.getPitch() - this.getPitch());
-        Vec3d vec3d = passenger.getPos().subtract(this.getPos());
+        Vec3d vec3d = passenger.getEntityPos().subtract(this.getEntityPos());
         Vec3d vec3d2 = teleportTarget.position()
             .add(
                 teleportTarget.relatives().contains(PositionFlag.X) ? 0.0 : vec3d.getX(),
@@ -4330,7 +4332,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * @see net.minecraft.world.dimension.NetherPortal#entityPosInPortal
      */
     public Vec3d positionInPortal(Direction.Axis portalAxis, BlockLocating.Rectangle portalRect) {
-        return NetherPortal.entityPosInPortal(portalRect, portalAxis, this.getPos(), this.getDimensions(this.getPose()));
+        return NetherPortal.entityPosInPortal(portalRect, portalAxis, this.getEntityPos(), this.getDimensions(this.getPose()));
     }
 
     /**
@@ -4664,7 +4666,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
 
     public boolean recalculateDimensions(EntityDimensions previous) {
         EntityDimensions entityDimensions = this.getDimensions(this.getPose());
-        Vec3d vec3d = this.getPos().add(0.0, previous.height() / 2.0, 0.0);
+        Vec3d vec3d = this.getEntityPos().add(0.0, previous.height() / 2.0, 0.0);
         double d = Math.max(0.0F, entityDimensions.width() - previous.width()) + 1.0E-6;
         double e = Math.max(0.0F, entityDimensions.height() - previous.height()) + 1.0E-6;
         VoxelShape voxelShape = VoxelShapes.cuboid(Box.of(vec3d, d, e, d));
@@ -5127,7 +5129,15 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      */
     public ServerCommandSource getCommandSource(ServerWorld world) {
         return new ServerCommandSource(
-            CommandOutput.DUMMY, this.getPos(), this.getRotationClient(), world, 0, this.getStringifiedName(), this.getDisplayName(), world.getServer(), this
+            CommandOutput.DUMMY,
+            this.getEntityPos(),
+            this.getRotationClient(),
+            world,
+            0,
+            this.getStringifiedName(),
+            this.getDisplayName(),
+            world.getServer(),
+            this
         );
     }
 
@@ -5298,7 +5308,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     @Override
-    public Vec3d getPos() {
+    public Vec3d getEntityPos() {
         return this.pos;
     }
 
@@ -5313,7 +5323,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
      * @see #getChunkPos
      */
     public Vec3d getSyncedPos() {
-        return this.getPos();
+        return this.getEntityPos();
     }
 
     @Override

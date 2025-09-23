@@ -262,9 +262,9 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             boolean bl2 = g != 0.0 || h != 0.0;
             if (bl && bl2) {
                 this.networkHandler
-                    .sendPacket(new PlayerMoveC2SPacket.Full(this.getPos(), this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
+                    .sendPacket(new PlayerMoveC2SPacket.Full(this.getEntityPos(), this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
             } else if (bl) {
-                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(this.getPos(), this.isOnGround(), this.horizontalCollision));
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndOnGround(this.getEntityPos(), this.isOnGround(), this.horizontalCollision));
             } else if (bl2) {
                 this.networkHandler
                     .sendPacket(new PlayerMoveC2SPacket.LookAndOnGround(this.getYaw(), this.getPitch(), this.isOnGround(), this.horizontalCollision));
@@ -941,7 +941,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     protected void autoJump(float dx, float dz) {
         if (this.shouldAutoJump()) {
-            Vec3d vec3d = this.getPos();
+            Vec3d vec3d = this.getEntityPos();
             Vec3d vec3d2 = vec3d.add(dx, 0.0, dz);
             Vec3d vec3d3 = new Vec3d(dx, 0.0, dz);
             float f = this.getMovementSpeed();

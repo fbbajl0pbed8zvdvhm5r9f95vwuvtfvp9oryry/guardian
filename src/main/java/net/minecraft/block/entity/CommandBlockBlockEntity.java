@@ -49,10 +49,10 @@ public class CommandBlockBlockEntity extends BlockEntity {
         }
 
         @Override
-        public ServerCommandSource getSource(CommandOutput commandOutput) {
+        public ServerCommandSource getSource(CommandOutput output) {
             Direction direction = CommandBlockBlockEntity.this.getCachedState().get(CommandBlock.FACING);
             return new ServerCommandSource(
-                commandOutput,
+                output,
                 Vec3d.ofCenter(CommandBlockBlockEntity.this.pos),
                 new Vec2f(0.0F, direction.getPositiveHorizontalDegrees()),
                 this.getWorld(),

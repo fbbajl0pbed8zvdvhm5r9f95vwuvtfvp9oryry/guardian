@@ -43,7 +43,7 @@ public class SeekWaterTask {
                                     break;
                                 }
 
-                                if (blockPos2 == null && !blockPos4.isWithinDistance(entity.getPos(), 1.5)) {
+                                if (blockPos2 == null && !blockPos4.isWithinDistance(entity.getEntityPos(), 1.5)) {
                                     blockPos2 = blockPos4.toImmutable();
                                 }
                             }

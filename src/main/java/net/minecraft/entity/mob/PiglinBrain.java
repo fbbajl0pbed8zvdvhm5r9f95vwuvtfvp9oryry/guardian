@@ -428,7 +428,7 @@ public class PiglinBrain {
     }
 
     private static void dropBarteredItem(PiglinEntity piglin, PlayerEntity player, List<ItemStack> items) {
-        drop(piglin, items, player.getPos());
+        drop(piglin, items, player.getEntityPos());
     }
 
     private static void drop(PiglinEntity piglin, List<ItemStack> items, Vec3d pos) {
@@ -788,7 +788,7 @@ public class PiglinBrain {
 
     private static Vec3d findGround(PiglinEntity piglin) {
         Vec3d vec3d = FuzzyTargeting.find(piglin, 4, 2);
-        return vec3d == null ? piglin.getPos() : vec3d;
+        return vec3d == null ? piglin.getEntityPos() : vec3d;
     }
 
     private static boolean hasAteRecently(PiglinEntity piglin) {

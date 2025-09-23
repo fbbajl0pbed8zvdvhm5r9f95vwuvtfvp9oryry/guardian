@@ -187,7 +187,7 @@ public abstract class CommandBlockExecutor {
 
     public abstract Vec3d getPos();
 
-    public abstract ServerCommandSource getSource(CommandOutput commandOutput);
+    public abstract ServerCommandSource getSource(CommandOutput output);
 
     public abstract boolean isEditable();
 }

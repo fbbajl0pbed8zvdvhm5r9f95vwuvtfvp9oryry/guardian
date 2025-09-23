@@ -231,7 +231,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
             }
 
             double d = 5.0;
-            Vec3d vec3d = this.getPos();
+            Vec3d vec3d = this.getEntityPos();
 
             for (LivingEntity livingEntity : this.getEntityWorld().getNonSpectatingEntities(LivingEntity.class, this.getBoundingBox().expand(5.0))) {
                 if (livingEntity != this.shooter && !(this.squaredDistanceTo(livingEntity) > 25.0)) {
@@ -314,8 +314,8 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
 
     @Override
     public DoubleDoubleImmutablePair getKnockback(LivingEntity target, DamageSource source) {
-        double d = target.getPos().x - this.getPos().x;
-        double e = target.getPos().z - this.getPos().z;
+        double d = target.getEntityPos().x - this.getEntityPos().x;
+        double e = target.getEntityPos().z - this.getEntityPos().z;
         return DoubleDoubleImmutablePair.of(d, e);
     }
 }

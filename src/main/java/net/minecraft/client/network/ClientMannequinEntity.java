@@ -39,7 +39,7 @@ public class ClientMannequinEntity extends MannequinEntity implements ClientPlay
     @Override
     public void tick() {
         super.tick();
-        this.state.tick(this.getPos(), this.getVelocity());
+        this.state.tick(this.getEntityPos(), this.getVelocity());
         if (this.skinLookup != null && this.skinLookup.isDone()) {
             try {
                 this.skinLookup.get().ifPresent(this::setSkin);

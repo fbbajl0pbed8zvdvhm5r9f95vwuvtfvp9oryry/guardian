@@ -22,7 +22,7 @@ public record VehicleMoveS2CPacket(Vec3d position, float yaw, float pitch) imple
     );
 
     public static VehicleMoveS2CPacket fromVehicle(Entity vehicle) {
-        return new VehicleMoveS2CPacket(vehicle.getPos(), vehicle.getYaw(), vehicle.getPitch());
+        return new VehicleMoveS2CPacket(vehicle.getEntityPos(), vehicle.getYaw(), vehicle.getPitch());
     }
 
     @Override

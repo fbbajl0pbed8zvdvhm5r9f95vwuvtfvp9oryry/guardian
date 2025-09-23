@@ -269,7 +269,7 @@ public class WanderingTraderEntity extends MerchantEntity implements ConsumableC
         }
 
         private boolean isTooFarFrom(BlockPos pos, double proximityDistance) {
-            return !pos.isWithinDistance(this.trader.getPos(), proximityDistance);
+            return !pos.isWithinDistance(this.trader.getEntityPos(), proximityDistance);
         }
     }
 }

@@ -63,12 +63,12 @@ public abstract class BufferManager {
 
         @Override
         void setBufferData(int buffer, long size, int usage) {
-            ARBDirectStateAccess.glNamedBufferData(buffer, size, usage);
+            ARBDirectStateAccess.glNamedBufferData(buffer, size, GlConst.bufferUsageToGlEnum(usage));
         }
 
         @Override
         void setBufferData(int buffer, ByteBuffer data, int usage) {
-            ARBDirectStateAccess.glNamedBufferData(buffer, data, usage);
+            ARBDirectStateAccess.glNamedBufferData(buffer, data, GlConst.bufferUsageToGlEnum(usage));
         }
 
         @Override

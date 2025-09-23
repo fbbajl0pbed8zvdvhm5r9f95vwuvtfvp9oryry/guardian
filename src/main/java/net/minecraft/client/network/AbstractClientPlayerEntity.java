@@ -52,7 +52,7 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity implements
 
     @Override
     public void tick() {
-        this.state.tick(this.getPos(), this.getVelocity());
+        this.state.tick(this.getEntityPos(), this.getVelocity());
         super.tick();
     }
 

@@ -41,7 +41,7 @@ public record AdvancementRewards(int experience, List<RegistryKey<LootTable>> lo
         MinecraftServer minecraftServer = serverWorld.getServer();
         LootWorldContext lootWorldContext = new LootWorldContext.Builder(serverWorld)
             .add(LootContextParameters.THIS_ENTITY, player)
-            .add(LootContextParameters.ORIGIN, player.getPos())
+            .add(LootContextParameters.ORIGIN, player.getEntityPos())
             .build(LootContextTypes.ADVANCEMENT_REWARD);
         boolean bl = false;
 

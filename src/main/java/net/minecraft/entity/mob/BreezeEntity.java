@@ -154,7 +154,7 @@ public class BreezeEntity extends HostileEntity {
         if (++this.longJumpingParticleAddCount <= 5) {
             BlockState blockState = !this.getBlockStateAtPos().isAir() ? this.getBlockStateAtPos() : this.getSteppingBlockState();
             Vec3d vec3d = this.getVelocity();
-            Vec3d vec3d2 = this.getPos().add(vec3d).add(0.0, 0.1F, 0.0);
+            Vec3d vec3d2 = this.getEntityPos().add(vec3d).add(0.0, 0.1F, 0.0);
 
             for (int i = 0; i < 3; i++) {
                 this.getEntityWorld()
@@ -166,7 +166,7 @@ public class BreezeEntity extends HostileEntity {
     public void addBlockParticles(int count) {
         if (!this.hasVehicle()) {
             Vec3d vec3d = this.getBoundingBox().getCenter();
-            Vec3d vec3d2 = new Vec3d(vec3d.x, this.getPos().y, vec3d.z);
+            Vec3d vec3d2 = new Vec3d(vec3d.x, this.getEntityPos().y, vec3d.z);
             BlockState blockState = !this.getBlockStateAtPos().isAir() ? this.getBlockStateAtPos() : this.getSteppingBlockState();
             if (blockState.getRenderType() != BlockRenderType.INVISIBLE) {
                 for (int i = 0; i < count; i++) {

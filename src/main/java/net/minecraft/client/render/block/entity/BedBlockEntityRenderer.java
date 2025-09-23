@@ -137,13 +137,14 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
             bedBlockEntityRenderState.lightmapCoordinates,
             OverlayTexture.DEFAULT_UV,
             false,
-            bedBlockEntityRenderState.crumblingOverlay
+            bedBlockEntityRenderState.crumblingOverlay,
+            0
         );
     }
 
-    public void renderAsItem(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, SpriteIdentifier textureId) {
-        this.renderPart(matrices, queue, this.bedHead, Direction.SOUTH, textureId, light, overlay, false, null);
-        this.renderPart(matrices, queue, this.bedFoot, Direction.SOUTH, textureId, light, overlay, true, null);
+    public void renderAsItem(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, SpriteIdentifier textureId, int i) {
+        this.renderPart(matrices, queue, this.bedHead, Direction.SOUTH, textureId, light, overlay, false, null, i);
+        this.renderPart(matrices, queue, this.bedFoot, Direction.SOUTH, textureId, light, overlay, true, null, i);
     }
 
     private void renderPart(
@@ -155,7 +156,8 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
         int light,
         int overlay,
         boolean isFoot,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        int i
     ) {
         matrices.push();
         setTransforms(matrices, isFoot, direction);
@@ -168,7 +170,7 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
             overlay,
             -1,
             this.materials.getSprite(spriteId),
-            0,
+            i,
             crumblingOverlay
         );
         matrices.pop();

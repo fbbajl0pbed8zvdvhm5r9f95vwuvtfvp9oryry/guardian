@@ -186,7 +186,7 @@ public class ExplosionImpl implements Explosion {
             if (!entity.isImmuneToExplosion(this)) {
                 double d = Math.sqrt(entity.squaredDistanceTo(this.pos)) / f;
                 if (!(d > 1.0)) {
-                    Vec3d vec3d = entity instanceof TntEntity ? entity.getPos() : entity.getEyePos();
+                    Vec3d vec3d = entity instanceof TntEntity ? entity.getEntityPos() : entity.getEyePos();
                     Vec3d vec3d2 = vec3d.subtract(this.pos).normalize();
                     boolean bl = this.behavior.shouldDamage(this, entity);
                     float g = this.behavior.getKnockbackModifier(entity);

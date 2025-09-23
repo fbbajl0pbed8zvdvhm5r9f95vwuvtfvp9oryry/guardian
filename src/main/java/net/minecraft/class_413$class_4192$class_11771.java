@@ -10,7 +10,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
-class class_413$class_4192$class_11771 extends class_413$class_4192$class_11770 {
+class class_413$class_4192$class_11771 extends CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry {
     private final TextRenderer field_62149;
 
     public class_413$class_4192$class_11771(TextRenderer textRenderer) {

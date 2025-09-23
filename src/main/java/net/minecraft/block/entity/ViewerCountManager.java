@@ -68,13 +68,13 @@ public abstract class ViewerCountManager {
     public List<ContainerUser> getViewingUsers(World world, BlockPos pos) {
         double d = this.maxBlockInteractionRange + 4.0;
         Box box = new Box(pos).expand(d);
-        return world.getOtherEntities((Entity)null, box, entity -> this.method_72654(entity, pos))
+        return world.getOtherEntities((Entity)null, box, entity -> this.hasViewingUsers(entity, pos))
             .stream()
             .map(entity -> (ContainerUser)entity)
             .collect(Collectors.toList());
     }
 
-    private boolean method_72654(Entity entity, BlockPos blockPos) {
+    private boolean hasViewingUsers(Entity entity, BlockPos blockPos) {
         return entity instanceof ContainerUser containerUser && !containerUser.asLivingEntity().isSpectator()
             ? containerUser.isViewingContainerAt(this, blockPos)
             : false;

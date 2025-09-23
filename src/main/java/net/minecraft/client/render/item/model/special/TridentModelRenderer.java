@@ -20,10 +20,12 @@ public class TridentModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int i) {
         matrices.push();
         matrices.scale(1.0F, -1.0F, -1.0F);
-        queue.submitModelPart(this.model.getRootPart(), matrices, this.model.getLayer(TridentEntityModel.TEXTURE), light, overlay, null, false, glint, -1, null);
+        queue.submitModelPart(
+            this.model.getRootPart(), matrices, this.model.getLayer(TridentEntityModel.TEXTURE), light, overlay, null, false, glint, -1, null, i
+        );
         matrices.pop();
     }
 

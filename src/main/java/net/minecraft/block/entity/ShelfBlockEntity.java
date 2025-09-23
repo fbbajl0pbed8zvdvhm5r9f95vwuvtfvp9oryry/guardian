@@ -121,7 +121,7 @@ public class ShelfBlockEntity extends BlockEntity implements HeldItemContext, Li
     }
 
     @Override
-    public Vec3d getPos() {
+    public Vec3d getEntityPos() {
         return this.getPos().toCenterPos();
     }
 

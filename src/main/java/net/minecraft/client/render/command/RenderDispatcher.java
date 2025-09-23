@@ -53,7 +53,8 @@ public class RenderDispatcher implements AutoCloseable {
             this.shadowPiecesCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);
             this.modelCommandRenderer
                 .render(batchingRenderCommandQueue, this.vertexConsumers, this.outlineVertexConsumers, this.crumblingOverlayVertexConsumers);
-            this.modelPartCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.crumblingOverlayVertexConsumers);
+            this.modelPartCommandRenderer
+                .render(batchingRenderCommandQueue, this.vertexConsumers, this.outlineVertexConsumers, this.crumblingOverlayVertexConsumers);
             this.fireCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.atlasManager);
             this.labelCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers, this.textRenderer);
             this.textCommandRenderer.render(batchingRenderCommandQueue, this.vertexConsumers);

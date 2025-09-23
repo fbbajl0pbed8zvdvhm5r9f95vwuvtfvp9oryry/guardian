@@ -953,7 +953,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
 
     private LootWorldContext createEquipmentLootParameters(ServerWorld world) {
         return new LootWorldContext.Builder(world)
-            .add(LootContextParameters.ORIGIN, this.getPos())
+            .add(LootContextParameters.ORIGIN, this.getEntityPos())
             .add(LootContextParameters.THIS_ENTITY, this)
             .build(LootContextTypes.EQUIPMENT);
     }
@@ -1170,7 +1170,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             if (this.getEntityWorld() instanceof ServerWorld) {
                 SpawnEggItem spawnEggItem = (SpawnEggItem)itemStack.getItem();
                 Optional<MobEntity> optional = spawnEggItem.spawnBaby(
-                    player, this, (EntityType<? extends MobEntity>)this.getType(), (ServerWorld)this.getEntityWorld(), this.getPos(), itemStack
+                    player, this, (EntityType<? extends MobEntity>)this.getType(), (ServerWorld)this.getEntityWorld(), this.getEntityPos(), itemStack
                 );
                 optional.ifPresent(entity -> this.onPlayerSpawnedChild(player, entity));
                 if (optional.isEmpty()) {

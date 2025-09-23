@@ -174,7 +174,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
     }
 
     private Vec3d atCenterY(PathAwareEntity entity) {
-        return this.atCenterY(entity, entity.getPos());
+        return this.atCenterY(entity, entity.getEntityPos());
     }
 
     protected void tickInteracting(MoveItemsTask.Storage storage, World world, PathAwareEntity entity) {
@@ -287,7 +287,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
             if (worldChunk != null) {
                 for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
                     if (blockEntity instanceof ChestBlockEntity chestBlockEntity) {
-                        double e = chestBlockEntity.getPos().getSquaredDistance(entity.getPos());
+                        double e = chestBlockEntity.getPos().getSquaredDistance(entity.getEntityPos());
                         if (e < d) {
                             MoveItemsTask.Storage storage2 = this.getStorageFor(entity, world, chestBlockEntity, set, set2, box);
                             if (storage2 != null) {
@@ -357,7 +357,7 @@ public class MoveItemsTask extends MultiTickTask<PathAwareEntity> {
 
     private Vec3d getTargetPos(@Nullable Path path, PathAwareEntity entity) {
         boolean bl = path == null || path.getEnd() == null;
-        Vec3d vec3d = bl ? entity.getPos() : path.getEnd().getBlockPos().toBottomCenterPos();
+        Vec3d vec3d = bl ? entity.getEntityPos() : path.getEnd().getBlockPos().toBottomCenterPos();
         return this.atCenterY(entity, vec3d);
     }
 

@@ -115,7 +115,9 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
                 BASE_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
                 conduitBlockEntityRenderState.lightmapCoordinates,
                 OverlayTexture.DEFAULT_UV,
-                this.materials.getSprite(BASE_TEXTURE)
+                this.materials.getSprite(BASE_TEXTURE),
+                -1,
+                conduitBlockEntityRenderState.crumblingOverlay
             );
             matrixStack.pop();
         } else {
@@ -132,7 +134,9 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
                 CAGE_TEXTURE.getRenderLayer(RenderLayer::getEntityCutoutNoCull),
                 conduitBlockEntityRenderState.lightmapCoordinates,
                 OverlayTexture.DEFAULT_UV,
-                this.materials.getSprite(CAGE_TEXTURE)
+                this.materials.getSprite(CAGE_TEXTURE),
+                -1,
+                conduitBlockEntityRenderState.crumblingOverlay
             );
             matrixStack.pop();
             matrixStack.push();

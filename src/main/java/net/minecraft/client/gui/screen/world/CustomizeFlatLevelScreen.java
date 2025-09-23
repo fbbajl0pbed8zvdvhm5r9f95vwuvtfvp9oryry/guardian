@@ -5,7 +5,6 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_413$class_4192$class_11770;
 import net.minecraft.class_413$class_4192$class_11771;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -133,7 +132,7 @@ public class CustomizeFlatLevelScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class SuperflatLayersListWidget extends AlwaysSelectedEntryListWidget<class_413$class_4192$class_11770> {
+    class SuperflatLayersListWidget extends AlwaysSelectedEntryListWidget<CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry> {
         static final Text LAYER_MATERIAL_TEXT = Text.translatable("createWorld.customize.flat.tile").formatted(Formatting.UNDERLINE);
         static final Text HEIGHT_TEXT = Text.translatable("createWorld.customize.flat.height").formatted(Formatting.UNDERLINE);
 
@@ -151,7 +150,7 @@ public class CustomizeFlatLevelScreen extends Screen {
             }
         }
 
-        public void setSelected(@Nullable class_413$class_4192$class_11770 entry) {
+        public void setSelected(@Nullable CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry entry) {
             super.setSelected(entry);
             CustomizeFlatLevelScreen.this.updateRemoveLayerButton();
         }
@@ -160,7 +159,7 @@ public class CustomizeFlatLevelScreen extends Screen {
             int i = this.children().indexOf(this.getSelectedOrNull());
             this.clearEntries();
             this.method_73410();
-            List<class_413$class_4192$class_11770> list = this.children();
+            List<CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry> list = this.children();
             if (i >= 0 && i < list.size()) {
                 this.setSelected(list.get(i));
             }
@@ -178,7 +177,11 @@ public class CustomizeFlatLevelScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        class SuperflatLayerEntry extends class_413$class_4192$class_11770 {
+        abstract static class Entry extends AlwaysSelectedEntryListWidget.Entry<CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry> {
+        }
+
+        @Environment(EnvType.CLIENT)
+        class SuperflatLayerEntry extends CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry {
             final FlatChunkGeneratorLayer layer;
             private final int index;
 

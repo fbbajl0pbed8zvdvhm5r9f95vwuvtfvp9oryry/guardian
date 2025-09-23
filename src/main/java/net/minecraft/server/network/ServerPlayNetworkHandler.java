@@ -1199,7 +1199,7 @@ public class ServerPlayNetworkHandler
         }
 
         this.player.setPosition(pos, flags);
-        this.requestedTeleportPos = this.player.getPos();
+        this.requestedTeleportPos = this.player.getEntityPos();
         this.sendPacket(PlayerPositionLookS2CPacket.of(this.requestedTeleportId, pos, flags));
     }
 
@@ -1651,7 +1651,7 @@ public class ServerPlayNetworkHandler
                 case STOP_SLEEPING:
                     if (this.player.isSleeping()) {
                         this.player.wakeUp(false, true);
-                        this.requestedTeleportPos = this.player.getPos();
+                        this.requestedTeleportPos = this.player.getEntityPos();
                     }
                     break;
                 case START_RIDING_JUMP:

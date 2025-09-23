@@ -39,7 +39,8 @@ public class BannerModelRenderer implements SpecialModelRenderer<BannerPatternsC
         OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         int j,
-        boolean bl
+        boolean bl,
+        int k
     ) {
         this.blockEntityRenderer
             .renderAsItem(
@@ -48,7 +49,8 @@ public class BannerModelRenderer implements SpecialModelRenderer<BannerPatternsC
                 i,
                 j,
                 this.baseColor,
-                Objects.requireNonNullElse(bannerPatternsComponent, BannerPatternsComponent.DEFAULT)
+                Objects.requireNonNullElse(bannerPatternsComponent, BannerPatternsComponent.DEFAULT),
+                k
             );
     }
 

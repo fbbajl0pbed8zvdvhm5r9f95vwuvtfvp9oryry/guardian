@@ -10,7 +10,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_447$class_11776;
 import net.minecraft.class_447$class_4200$class_11772;
 import net.minecraft.class_447$class_4200$class_11773;
 import net.minecraft.block.Block;
@@ -21,6 +20,7 @@ import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
+import net.minecraft.client.gui.tab.GridScreenTab;
 import net.minecraft.client.gui.tab.LoadingTab;
 import net.minecraft.client.gui.tab.TabManager;
 import net.minecraft.client.gui.tooltip.Tooltip;
@@ -28,6 +28,7 @@ import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.ElementListWidget;
+import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.gui.widget.ItemStackWidget;
 import net.minecraft.client.gui.widget.TabNavigationWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
@@ -110,9 +111,9 @@ public class StatsScreen extends Screen {
 
             this.tabNavigationWidget = TabNavigationWidget.builder(this.tabManager, this.width)
                 .tabs(
-                    new class_447$class_11776(this, GENERAL_BUTTON_TEXT, new StatsScreen.GeneralStatsListWidget(this.client)),
-                    new class_447$class_11776(this, ITEM_BUTTON_TEXT, new StatsScreen.ItemStatsListWidget(this.client)),
-                    new class_447$class_11776(this, MOBS_BUTTON_TEXT, new StatsScreen.EntityStatsListWidget(this.client))
+                    new StatsScreen.StatisticsScreenTab(GENERAL_BUTTON_TEXT, new StatsScreen.GeneralStatsListWidget(this.client)),
+                    new StatsScreen.StatisticsScreenTab(ITEM_BUTTON_TEXT, new StatsScreen.ItemStatsListWidget(this.client)),
+                    new StatsScreen.StatisticsScreenTab(MOBS_BUTTON_TEXT, new StatsScreen.EntityStatsListWidget(this.client))
                 )
                 .build();
             this.setFocused(this.tabNavigationWidget);
@@ -127,8 +128,8 @@ public class StatsScreen extends Screen {
 
     private void method_73414(int i) {
         if (this.tabNavigationWidget != null) {
-            boolean bl = this.tabNavigationWidget.getTabs().get(i) instanceof class_447$class_11776 gridScreenTab
-                && !gridScreenTab.field_62171.children().isEmpty();
+            boolean bl = this.tabNavigationWidget.getTabs().get(i) instanceof StatsScreen.StatisticsScreenTab statisticsScreenTab
+                && !statisticsScreenTab.entryList.children().isEmpty();
             this.tabNavigationWidget.setTabActive(i, bl);
             if (bl) {
                 this.tabNavigationWidget.setTabTooltip(i, null);
@@ -551,6 +552,23 @@ public class StatsScreen extends Screen {
                     ? ItemStatsListWidget.this.listOrder * Integer.compare(Item.getRawId(item), Item.getRawId(item2))
                     : ItemStatsListWidget.this.listOrder * Integer.compare(i, j);
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class StatisticsScreenTab extends GridScreenTab {
+        protected final EntryListWidget<?> entryList;
+
+        public StatisticsScreenTab(final Text text, final EntryListWidget<?> entryList) {
+            super(text);
+            this.grid.add(entryList, 1, 1);
+            this.entryList = entryList;
+        }
+
+        @Override
+        public void refreshGrid(ScreenRect tabArea) {
+            this.entryList.position(StatsScreen.this.width, StatsScreen.this.layout.getContentHeight(), StatsScreen.this.layout.getHeaderHeight());
+            super.refreshGrid(tabArea);
         }
     }
 }

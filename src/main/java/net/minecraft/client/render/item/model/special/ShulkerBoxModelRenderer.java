@@ -32,8 +32,8 @@ public class ShulkerBoxModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
-        this.blockEntityRenderer.render(matrices, queue, light, overlay, this.facing, this.openness, null, this.textureId);
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int i) {
+        this.blockEntityRenderer.render(matrices, queue, light, overlay, this.facing, this.openness, null, this.textureId, i);
     }
 
     @Override

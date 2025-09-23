@@ -64,7 +64,7 @@ public class GoatHornItem extends Item {
         SoundEvent soundEvent = instrument.soundEvent().value();
         float f = instrument.range() / 16.0F;
         world.playSoundFromEntity(player, player, soundEvent, SoundCategory.RECORDS, f, 1.0F);
-        world.emitGameEvent(GameEvent.INSTRUMENT_PLAY, player.getPos(), GameEvent.Emitter.of(player));
+        world.emitGameEvent(GameEvent.INSTRUMENT_PLAY, player.getEntityPos(), GameEvent.Emitter.of(player));
     }
 }
 

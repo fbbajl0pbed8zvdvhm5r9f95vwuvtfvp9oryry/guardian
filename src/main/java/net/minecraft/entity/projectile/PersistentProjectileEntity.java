@@ -168,7 +168,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         if (!blockState.isAir() && bl) {
             VoxelShape voxelShape = blockState.getCollisionShape(this.getEntityWorld(), blockPos);
             if (!voxelShape.isEmpty()) {
-                Vec3d vec3d2 = this.getPos();
+                Vec3d vec3d2 = this.getEntityPos();
 
                 for (Box box : voxelShape.getBoundingBoxes()) {
                     if (box.offset(blockPos).contains(vec3d2)) {
@@ -207,7 +207,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             }
         } else {
             this.inGroundTime = 0;
-            Vec3d vec3d3 = this.getPos();
+            Vec3d vec3d3 = this.getEntityPos();
             if (this.isTouchingWater()) {
                 this.applyDrag(this.getDragInWater());
                 this.spawnBubbleParticles(vec3d3);
@@ -238,6 +238,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             float h = (float)(MathHelper.atan2(vec3d.y, vec3d.horizontalLength()) * 180.0F / (float)Math.PI);
             this.setPitch(updateRotation(this.getPitch(), h));
             this.setYaw(updateRotation(this.getYaw(), f));
+            this.shouldLeaveOwner();
             if (bl) {
                 BlockHitResult blockHitResult = this.getEntityWorld()
                     .getCollisionsIncludingWorldBorder(
@@ -263,7 +264,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
     private void applyCollision(BlockHitResult blockHitResult) {
         while (this.isAlive()) {
-            Vec3d vec3d = this.getPos();
+            Vec3d vec3d = this.getEntityPos();
             EntityHitResult entityHitResult = this.getEntityCollision(vec3d, blockHitResult.getPos());
             Vec3d vec3d2 = Objects.requireNonNullElse(entityHitResult, blockHitResult).getPos();
             this.setPosition(vec3d2);
@@ -310,7 +311,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     private boolean shouldFall() {
-        return this.isInGround() && this.getEntityWorld().isSpaceEmpty(new Box(this.getPos(), this.getPos()).expand(0.06));
+        return this.isInGround() && this.getEntityWorld().isSpaceEmpty(new Box(this.getEntityPos(), this.getEntityPos()).expand(0.06));
     }
 
     private void fall() {
@@ -509,7 +510,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
         Vec3d vec3d = this.getVelocity();
         Vec3d vec3d2 = new Vec3d(Math.signum(vec3d.x), Math.signum(vec3d.y), Math.signum(vec3d.z));
         Vec3d vec3d3 = vec3d2.multiply(0.05F);
-        this.setPosition(this.getPos().subtract(vec3d3));
+        this.setPosition(this.getEntityPos().subtract(vec3d3));
         this.setVelocity(Vec3d.ZERO);
         this.playSound(this.getSound(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
         this.setInGround(true);

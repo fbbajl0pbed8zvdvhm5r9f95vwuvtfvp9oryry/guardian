@@ -105,9 +105,10 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
         boolean sheeted,
         boolean hasGlint,
         int tintedColor,
-        ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        int i
     ) {
-        this.getBatchingQueue(0).submitModelPart(part, matrices, renderLayer, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlay);
+        this.getBatchingQueue(0).submitModelPart(part, matrices, renderLayer, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlay, i);
     }
 
     @Override
@@ -245,7 +246,8 @@ public class OrderedRenderCommandQueueImpl implements OrderedRenderCommandQueue 
         boolean sheeted,
         boolean hasGlint,
         int tintedColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        int outlineColor
     ) {
     }
 

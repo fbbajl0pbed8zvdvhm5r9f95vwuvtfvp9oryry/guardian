@@ -166,7 +166,7 @@ public class ExecuteCommand {
                                             list.add(
                                                 context.getSource()
                                                     .withWorld((ServerWorld)entity.getEntityWorld())
-                                                    .withPosition(entity.getPos())
+                                                    .withPosition(entity.getEntityPos())
                                                     .withRotation(entity.getRotationClient())
                                             );
                                         }
@@ -198,7 +198,7 @@ public class ExecuteCommand {
                                     List<ServerCommandSource> list = Lists.newArrayList();
 
                                     for (Entity entity : EntityArgumentType.getOptionalEntities(context, "targets")) {
-                                        list.add(context.getSource().withPosition(entity.getPos()));
+                                        list.add(context.getSource().withPosition(entity.getEntityPos()));
                                     }
 
                                     return list;

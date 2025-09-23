@@ -353,7 +353,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     }
 
     public void dropExperienceForRecipesUsed(ServerPlayerEntity player) {
-        List<RecipeEntry<?>> list = this.getRecipesUsedAndDropExperience(player.getEntityWorld(), player.getPos());
+        List<RecipeEntry<?>> list = this.getRecipesUsedAndDropExperience(player.getEntityWorld(), player.getEntityPos());
         player.unlockRecipes((Collection<RecipeEntry<?>>)list);
 
         for (RecipeEntry<?> recipeEntry : list) {

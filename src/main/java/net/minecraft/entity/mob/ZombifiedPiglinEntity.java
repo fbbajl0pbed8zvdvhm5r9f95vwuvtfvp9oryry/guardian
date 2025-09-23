@@ -137,7 +137,7 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
 
     private void angerNearbyZombifiedPiglins() {
         double d = this.getAttributeValue(EntityAttributes.FOLLOW_RANGE);
-        Box box = Box.from(this.getPos()).expand(d, 10.0, d);
+        Box box = Box.from(this.getEntityPos()).expand(d, 10.0, d);
         this.getEntityWorld()
             .getEntitiesByClass(ZombifiedPiglinEntity.class, box, EntityPredicates.EXCEPT_SPECTATOR)
             .stream()

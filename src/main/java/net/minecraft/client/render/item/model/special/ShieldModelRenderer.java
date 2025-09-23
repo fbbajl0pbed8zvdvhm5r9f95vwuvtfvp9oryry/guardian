@@ -45,7 +45,8 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         int j,
-        boolean bl
+        boolean bl,
+        int k
     ) {
         BannerPatternsComponent bannerPatternsComponent = componentMap != null
             ? componentMap.getOrDefault(DataComponentTypes.BANNER_PATTERNS, BannerPatternsComponent.DEFAULT)
@@ -56,7 +57,17 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         matrixStack.scale(1.0F, -1.0F, -1.0F);
         SpriteIdentifier spriteIdentifier = bl2 ? ModelBaker.SHIELD_BASE : ModelBaker.SHIELD_BASE_NO_PATTERN;
         orderedRenderCommandQueue.submitModelPart(
-            this.model.getHandle(), matrixStack, this.model.getLayer(spriteIdentifier.getAtlasId()), i, j, this.spriteHolder.getSprite(spriteIdentifier)
+            this.model.getHandle(),
+            matrixStack,
+            this.model.getLayer(spriteIdentifier.getAtlasId()),
+            i,
+            j,
+            this.spriteHolder.getSprite(spriteIdentifier),
+            false,
+            false,
+            -1,
+            null,
+            k
         );
         if (bl2) {
             BannerBlockEntityRenderer.renderCanvas(
@@ -71,7 +82,9 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
                 false,
                 Objects.requireNonNullElse(dyeColor, DyeColor.WHITE),
                 bannerPatternsComponent,
-                null
+                bl,
+                null,
+                k
             );
         } else {
             orderedRenderCommandQueue.submitModelPart(
@@ -84,7 +97,8 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
                 false,
                 bl,
                 -1,
-                null
+                null,
+                k
             );
         }
 

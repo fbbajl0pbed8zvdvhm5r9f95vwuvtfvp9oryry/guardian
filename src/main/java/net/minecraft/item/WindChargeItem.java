@@ -28,7 +28,7 @@ public class WindChargeItem extends Item implements ProjectileItem {
         ItemStack itemStack = user.getStackInHand(hand);
         if (world instanceof ServerWorld serverWorld) {
             ProjectileEntity.spawnWithVelocity(
-                (world2, shooter, stack) -> new WindChargeEntity(user, world, user.getPos().getX(), user.getEyePos().getY(), user.getPos().getZ()),
+                (world2, shooter, stack) -> new WindChargeEntity(user, world, user.getEntityPos().getX(), user.getEyePos().getY(), user.getEntityPos().getZ()),
                 serverWorld,
                 itemStack,
                 user,

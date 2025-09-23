@@ -61,7 +61,7 @@ public class StrollTask {
             if (vec3d == null) {
                 vec3d2 = TargetUtil.find(entity, is[0], is[1]);
             } else {
-                vec3d2 = entity.getPos().add(entity.getPos().relativize(vec3d).normalize().multiply(is[0], is[1], is[0]));
+                vec3d2 = entity.getEntityPos().add(entity.getEntityPos().relativize(vec3d).normalize().multiply(is[0], is[1], is[0]));
             }
 
             if (vec3d2 == null || entity.getEntityWorld().getFluidState(BlockPos.ofFloored(vec3d2)).isEmpty()) {

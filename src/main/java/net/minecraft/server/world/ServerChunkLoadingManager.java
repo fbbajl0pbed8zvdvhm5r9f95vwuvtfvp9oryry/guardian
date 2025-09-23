@@ -1013,7 +1013,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
             return false;
         }
 
-        double d = getSquaredDistance(pos, player.getPos());
+        double d = getSquaredDistance(pos, player.getEntityPos());
         return d < 16384.0;
     }
 
@@ -1399,7 +1399,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
          */
         public void updateTrackedStatus(ServerPlayerEntity player) {
             if (player != this.entity) {
-                Vec3d vec3d = player.getPos().subtract(this.entity.getPos());
+                Vec3d vec3d = player.getEntityPos().subtract(this.entity.getEntityPos());
                 int i = ServerChunkLoadingManager.this.getViewDistance(player);
                 double d = Math.min(this.getMaxTrackDistance(), i * 16);
                 double e = vec3d.x * vec3d.x + vec3d.z * vec3d.z;

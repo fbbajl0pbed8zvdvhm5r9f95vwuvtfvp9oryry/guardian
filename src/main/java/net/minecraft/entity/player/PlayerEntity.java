@@ -379,7 +379,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     }
 
     protected boolean canChangeIntoPose(EntityPose pose) {
-        return this.getEntityWorld().isSpaceEmpty(this, this.getDimensions(pose).getBoxAt(this.getPos()).contract(1.0E-7));
+        return this.getEntityWorld().isSpaceEmpty(this, this.getDimensions(pose).getBoxAt(this.getEntityPos()).contract(1.0E-7));
     }
 
     @Override
@@ -900,7 +900,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
 
                     ActionResult actionResult2 = itemStack.useOnEntity(this, (LivingEntity)entity, hand);
                     if (actionResult2.isAccepted()) {
-                        this.getEntityWorld().emitGameEvent(GameEvent.ENTITY_INTERACT, entity.getPos(), GameEvent.Emitter.of(this));
+                        this.getEntityWorld().emitGameEvent(GameEvent.ENTITY_INTERACT, entity.getEntityPos(), GameEvent.Emitter.of(this));
                         if (itemStack.isEmpty() && !this.isInCreativeMode()) {
                             this.setStackInHand(hand, ItemStack.EMPTY);
                         }
@@ -2128,7 +2128,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         return MoreObjects.toStringHelper(this)
             .add("name", this.getStringifiedName())
             .add("id", this.getId())
-            .add("pos", this.getPos())
+            .add("pos", this.getEntityPos())
             .add("mode", this.getGameMode())
             .add("permission", this.getPermissionLevel())
             .toString();

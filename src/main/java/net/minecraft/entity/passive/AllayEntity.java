@@ -323,7 +323,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
             this.swingHand(Hand.MAIN_HAND);
 
             for (ItemStack itemStack4 : this.getInventory().clearToList()) {
-                TargetUtil.give(this, itemStack4, this.getPos());
+                TargetUtil.give(this, itemStack4, this.getEntityPos());
             }
 
             this.getBrain().forget(MemoryModuleType.LIKED_PLAYER);
@@ -405,7 +405,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
 
     private boolean shouldStopDancing() {
         return this.jukeboxPos == null
-            || !this.jukeboxPos.isWithinDistance(this.getPos(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())
+            || !this.jukeboxPos.isWithinDistance(this.getEntityPos(), GameEvent.JUKEBOX_PLAY.value().notificationRadius())
             || !this.getEntityWorld().getBlockState(this.jukeboxPos).isOf(Blocks.JUKEBOX);
     }
 
@@ -478,7 +478,7 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     private void duplicate() {
         AllayEntity allayEntity = EntityType.ALLAY.create(this.getEntityWorld(), SpawnReason.BREEDING);
         if (allayEntity != null) {
-            allayEntity.refreshPositionAfterTeleport(this.getPos());
+            allayEntity.refreshPositionAfterTeleport(this.getEntityPos());
             allayEntity.setPersistent();
             allayEntity.startDuplicationCooldown();
             this.startDuplicationCooldown();

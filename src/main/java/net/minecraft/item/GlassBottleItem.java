@@ -38,7 +38,7 @@ public class GlassBottleItem extends Item {
             AreaEffectCloudEntity areaEffectCloudEntity = list.get(0);
             areaEffectCloudEntity.setRadius(areaEffectCloudEntity.getRadius() - 0.5F);
             world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.ITEM_BOTTLE_FILL_DRAGONBREATH, SoundCategory.NEUTRAL, 1.0F, 1.0F);
-            world.emitGameEvent(user, GameEvent.FLUID_PICKUP, user.getPos());
+            world.emitGameEvent(user, GameEvent.FLUID_PICKUP, user.getEntityPos());
             if (user instanceof ServerPlayerEntity serverPlayerEntity) {
                 Criteria.PLAYER_INTERACTED_WITH_ENTITY.trigger(serverPlayerEntity, itemStack, areaEffectCloudEntity);
             }

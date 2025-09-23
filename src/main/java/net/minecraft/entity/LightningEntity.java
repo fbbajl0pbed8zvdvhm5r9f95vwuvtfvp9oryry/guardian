@@ -165,7 +165,7 @@ public class LightningEntity extends Entity {
     }
 
     private BlockPos getAffectedBlockPos() {
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.getEntityPos();
         return BlockPos.ofFloored(vec3d.x, vec3d.y - 1.0E-6, vec3d.z);
     }
 

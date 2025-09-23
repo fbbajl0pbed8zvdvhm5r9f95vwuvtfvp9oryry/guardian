@@ -248,7 +248,7 @@ public class GhastEntity extends MobEntity implements Monster {
         public static Vec3d locateTarget(MobEntity ghast, int blockCheckDistance) {
             World world = ghast.getEntityWorld();
             Random random = ghast.getRandom();
-            Vec3d vec3d = ghast.getPos();
+            Vec3d vec3d = ghast.getEntityPos();
             Vec3d vec3d2 = null;
 
             for (int i = 0; i < 64; i++) {
@@ -358,7 +358,7 @@ public class GhastEntity extends MobEntity implements Monster {
 
             boolean bl = this.ghast.isTouchingWater();
             boolean bl2 = this.ghast.isInLava();
-            Vec3d vec3d = this.ghast.getPos();
+            Vec3d vec3d = this.ghast.getEntityPos();
             Vec3d vec3d2 = vec3d.add(movement);
             return BlockView.collectCollisionsBetween(
                 vec3d, vec3d2, box2, (pos, version) -> box.contains(pos) ? true : this.canPassThrough(this.ghast.getEntityWorld(), vec3d, vec3d2, pos, bl, bl2)

@@ -83,15 +83,15 @@ public class SpawnEggItem extends Item {
                     blockPos2 = blockPos.offset(direction);
                 }
 
-                return this.method_73193(
+                return this.spawnMobEntity(
                     context.getPlayer(), itemStack, world, blockPos2, true, !Objects.equals(blockPos, blockPos2) && direction == Direction.UP
                 );
             }
         }
     }
 
-    private ActionResult method_73193(@Nullable LivingEntity livingEntity, ItemStack itemStack, World world, BlockPos blockPos, boolean bl, boolean bl2) {
-        EntityType<?> entityType = this.getEntityType(itemStack);
+    private ActionResult spawnMobEntity(@Nullable LivingEntity entity, ItemStack stack, World world, BlockPos pos, boolean bl, boolean bl2) {
+        EntityType<?> entityType = this.getEntityType(stack);
         if (entityType == null) {
             return ActionResult.FAIL;
         }
@@ -100,9 +100,9 @@ public class SpawnEggItem extends Item {
             return ActionResult.FAIL;
         }
 
-        if (entityType.spawnFromItemStack((ServerWorld)world, itemStack, livingEntity, blockPos, SpawnReason.SPAWN_ITEM_USE, bl, bl2) != null) {
-            itemStack.decrementUnlessCreative(1, livingEntity);
-            world.emitGameEvent(livingEntity, GameEvent.ENTITY_PLACE, blockPos);
+        if (entityType.spawnFromItemStack((ServerWorld)world, stack, entity, pos, SpawnReason.SPAWN_ITEM_USE, bl, bl2) != null) {
+            stack.decrementUnlessCreative(1, entity);
+            world.emitGameEvent(entity, GameEvent.ENTITY_PLACE, pos);
         }
 
         return ActionResult.SUCCESS;
@@ -123,7 +123,7 @@ public class SpawnEggItem extends Item {
             }
 
             if (world.canEntityModifyAt(user, blockPos) && user.canPlaceOn(blockPos, blockHitResult.getSide(), itemStack)) {
-                ActionResult actionResult = this.method_73193(user, itemStack, world, blockPos, false, false);
+                ActionResult actionResult = this.spawnMobEntity(user, itemStack, world, blockPos, false, false);
                 if (actionResult == ActionResult.SUCCESS) {
                     user.incrementStat(Stats.USED.getOrCreateStat(this));
                 }

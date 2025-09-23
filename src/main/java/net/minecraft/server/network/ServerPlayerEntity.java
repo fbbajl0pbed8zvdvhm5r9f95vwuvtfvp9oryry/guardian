@@ -848,7 +848,7 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     public void tickFallStartPos() {
         if (this.fallDistance > 0.0 && this.fallStartPos == null) {
-            this.fallStartPos = this.getPos();
+            this.fallStartPos = this.getEntityPos();
             if (this.currentExplosionImpactPos != null && this.currentExplosionImpactPos.y <= this.fallStartPos.y) {
                 Criteria.FALL_AFTER_EXPLOSION.trigger(this, this.currentExplosionImpactPos, this.explodedBy);
             }
@@ -858,7 +858,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     public void tickVehicleInLavaRiding() {
         if (this.getVehicle() != null && this.getVehicle().isInLava()) {
             if (this.vehicleInLavaRidingPos == null) {
-                this.vehicleInLavaRidingPos = this.getPos();
+                this.vehicleInLavaRidingPos = this.getEntityPos();
             } else {
                 Criteria.RIDE_ENTITY_IN_LAVA.trigger(this, this.vehicleInLavaRidingPos);
             }
@@ -1113,7 +1113,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         Profiler profiler = Profilers.get();
         profiler.push("moving");
         if (registryKey == World.OVERWORLD && serverWorld.getRegistryKey() == World.NETHER) {
-            this.enteredNetherPos = this.getPos();
+            this.enteredNetherPos = this.getEntityPos();
         }
 
         profiler.pop();
@@ -1287,7 +1287,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     @Override
     public void onExplodedBy(@Nullable Entity entity) {
         super.onExplodedBy(entity);
-        this.currentExplosionImpactPos = this.getPos();
+        this.currentExplosionImpactPos = this.getEntityPos();
         this.explodedBy = entity;
         this.setIgnoreFallDamageFromCurrentExplosion(entity != null && entity.getType() == EntityType.WIND_CHARGE);
     }
@@ -1618,7 +1618,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getId(), effect, true));
         if (effect.equals(StatusEffects.LEVITATION)) {
             this.levitationStartTick = this.age;
-            this.levitationStartPos = this.getPos();
+            this.levitationStartPos = this.getEntityPos();
         }
 
         Criteria.EFFECTS_CHANGED.trigger(this, source);
@@ -1740,7 +1740,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     public ServerCommandSource getCommandSource() {
         return new ServerCommandSource(
             this.getCommandOutput(),
-            this.getPos(),
+            this.getEntityPos(),
             this.getRotationClient(),
             this.getEntityWorld(),
             this.getPermissionLevel(),
@@ -2136,7 +2136,7 @@ public class ServerPlayerEntity extends PlayerEntity {
     public boolean startRiding(Entity entity, boolean force, boolean emitEvent) {
         if (super.startRiding(entity, force, emitEvent)) {
             entity.updatePassengerPosition(this);
-            this.networkHandler.requestTeleport(new EntityPosition(this.getPos(), Vec3d.ZERO, 0.0F, 0.0F), PositionFlag.ROT);
+            this.networkHandler.requestTeleport(new EntityPosition(this.getEntityPos(), Vec3d.ZERO, 0.0F, 0.0F), PositionFlag.ROT);
             if (entity instanceof LivingEntity livingEntity) {
                 this.server.getPlayerManager().sendStatusEffects(livingEntity, this.networkHandler);
             }

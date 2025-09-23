@@ -48,7 +48,7 @@ public abstract class MinecartController {
     }
 
     public Vec3d getPos() {
-        return this.minecart.getPos();
+        return this.minecart.getEntityPos();
     }
 
     public double getX() {

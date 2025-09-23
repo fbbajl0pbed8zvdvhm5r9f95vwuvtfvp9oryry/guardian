@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 public interface HeldItemContext {
     World getEntityWorld();
 
-    Vec3d getPos();
+    Vec3d getEntityPos();
 
     float getBodyYaw();
 
@@ -28,8 +28,8 @@ public interface HeldItemContext {
         }
 
         @Override
-        public Vec3d getPos() {
-            return this.owner.getPos().add(this.offset);
+        public Vec3d getEntityPos() {
+            return this.owner.getEntityPos().add(this.offset);
         }
 
         @Override

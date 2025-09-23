@@ -7,7 +7,7 @@ import net.minecraft.entity.mob.MobEntity;
 
 public final class LongJumpUtil {
     public static Optional<Vec3d> getJumpingVelocity(MobEntity entity, Vec3d jumpTarget, float maxVelocity, int angle, boolean requireClearPath) {
-        Vec3d vec3d = entity.getPos();
+        Vec3d vec3d = entity.getEntityPos();
         Vec3d vec3d2 = new Vec3d(jumpTarget.x - vec3d.x, 0.0, jumpTarget.z - vec3d.z).normalize().multiply(0.5);
         Vec3d vec3d3 = jumpTarget.subtract(vec3d2);
         Vec3d vec3d4 = vec3d3.subtract(vec3d);

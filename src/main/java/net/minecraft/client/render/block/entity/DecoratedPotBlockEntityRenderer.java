@@ -176,32 +176,73 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
             orderedRenderCommandQueue,
             decoratedPotBlockEntityRenderState.lightmapCoordinates,
             OverlayTexture.DEFAULT_UV,
-            decoratedPotBlockEntityRenderState.sherds
+            decoratedPotBlockEntityRenderState.sherds,
+            0
         );
         matrixStack.pop();
     }
 
-    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, Sherds sherds) {
+    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, Sherds sherds, int i) {
         RenderLayer renderLayer = TexturedRenderLayers.DECORATED_POT_BASE.getRenderLayer(RenderLayer::getEntitySolid);
         Sprite sprite = this.materials.getSprite(TexturedRenderLayers.DECORATED_POT_BASE);
-        queue.submitModelPart(this.neck, matrices, renderLayer, light, overlay, sprite);
-        queue.submitModelPart(this.top, matrices, renderLayer, light, overlay, sprite);
-        queue.submitModelPart(this.bottom, matrices, renderLayer, light, overlay, sprite);
+        queue.submitModelPart(this.neck, matrices, renderLayer, light, overlay, sprite, false, false, -1, null, i);
+        queue.submitModelPart(this.top, matrices, renderLayer, light, overlay, sprite, false, false, -1, null, i);
+        queue.submitModelPart(this.bottom, matrices, renderLayer, light, overlay, sprite, false, false, -1, null, i);
         SpriteIdentifier spriteIdentifier = getTextureIdFromSherd(sherds.front());
         queue.submitModelPart(
-            this.front, matrices, spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.materials.getSprite(spriteIdentifier)
+            this.front,
+            matrices,
+            spriteIdentifier.getRenderLayer(RenderLayer::getEntitySolid),
+            light,
+            overlay,
+            this.materials.getSprite(spriteIdentifier),
+            false,
+            false,
+            -1,
+            null,
+            i
         );
         SpriteIdentifier spriteIdentifier2 = getTextureIdFromSherd(sherds.back());
         queue.submitModelPart(
-            this.back, matrices, spriteIdentifier2.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.materials.getSprite(spriteIdentifier2)
+            this.back,
+            matrices,
+            spriteIdentifier2.getRenderLayer(RenderLayer::getEntitySolid),
+            light,
+            overlay,
+            this.materials.getSprite(spriteIdentifier2),
+            false,
+            false,
+            -1,
+            null,
+            i
         );
         SpriteIdentifier spriteIdentifier3 = getTextureIdFromSherd(sherds.left());
         queue.submitModelPart(
-            this.left, matrices, spriteIdentifier3.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.materials.getSprite(spriteIdentifier3)
+            this.left,
+            matrices,
+            spriteIdentifier3.getRenderLayer(RenderLayer::getEntitySolid),
+            light,
+            overlay,
+            this.materials.getSprite(spriteIdentifier3),
+            false,
+            false,
+            -1,
+            null,
+            i
         );
         SpriteIdentifier spriteIdentifier4 = getTextureIdFromSherd(sherds.right());
         queue.submitModelPart(
-            this.right, matrices, spriteIdentifier4.getRenderLayer(RenderLayer::getEntitySolid), light, overlay, this.materials.getSprite(spriteIdentifier4)
+            this.right,
+            matrices,
+            spriteIdentifier4.getRenderLayer(RenderLayer::getEntitySolid),
+            light,
+            overlay,
+            this.materials.getSprite(spriteIdentifier4),
+            false,
+            false,
+            -1,
+            null,
+            i
         );
     }
 

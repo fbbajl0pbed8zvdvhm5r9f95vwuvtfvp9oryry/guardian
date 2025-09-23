@@ -22,11 +22,12 @@ public interface SimpleSpecialModelRenderer extends SpecialModelRenderer<Void> {
         OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         int j,
-        boolean bl
+        boolean bl,
+        int k
     ) {
-        this.render(itemDisplayContext, matrixStack, orderedRenderCommandQueue, i, j, bl);
+        this.render(itemDisplayContext, matrixStack, orderedRenderCommandQueue, i, j, bl, k);
     }
 
-    void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint);
+    void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int i);
 }
 

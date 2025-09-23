@@ -552,7 +552,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0 && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
-                ExperienceOrbEntity.spawn(serverWorld, this.getPos(), MathHelper.floor(i * 0.08F));
+                ExperienceOrbEntity.spawn(serverWorld, this.getEntityPos(), MathHelper.floor(i * 0.08F));
             }
 
             if (this.ticksSinceDeath == 1 && !this.isSilent()) {
@@ -565,12 +565,12 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
         for (EnderDragonPart enderDragonPart : this.parts) {
             enderDragonPart.resetPosition();
-            enderDragonPart.setPosition(enderDragonPart.getPos().add(vec3d));
+            enderDragonPart.setPosition(enderDragonPart.getEntityPos().add(vec3d));
         }
 
         if (this.ticksSinceDeath == 200 && this.getEntityWorld() instanceof ServerWorld serverWorld2) {
             if (serverWorld2.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
-                ExperienceOrbEntity.spawn(serverWorld2, this.getPos(), MathHelper.floor(i * 0.2F));
+                ExperienceOrbEntity.spawn(serverWorld2, this.getEntityPos(), MathHelper.floor(i * 0.2F));
             }
 
             if (this.fight != null) {
@@ -808,7 +808,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         Vec3d vec3d;
         if (phaseType == PhaseType.LANDING || phaseType == PhaseType.TAKEOFF) {
             BlockPos blockPos = this.getEntityWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, EndPortalFeature.offsetOrigin(this.fightOrigin));
-            float f = Math.max((float)Math.sqrt(blockPos.getSquaredDistance(this.getPos())) / 4.0F, 1.0F);
+            float f = Math.max((float)Math.sqrt(blockPos.getSquaredDistance(this.getEntityPos())) / 4.0F, 1.0F);
             float g = 6.0F / f;
             float h = this.getPitch();
             float i = 1.5F;

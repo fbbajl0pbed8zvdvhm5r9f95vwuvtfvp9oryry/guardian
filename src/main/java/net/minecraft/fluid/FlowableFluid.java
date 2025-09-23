@@ -37,7 +37,7 @@ import net.minecraft.world.WorldView;
 public abstract class FlowableFluid extends Fluid {
     public static final BooleanProperty FALLING = Properties.FALLING;
     public static final IntProperty LEVEL = Properties.LEVEL_1_8;
-    private static final int field_31726 = 200;
+    private static final int CACHE_SIZE = 200;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<FlowableFluid.NeighborGroup>> field_15901 = ThreadLocal.withInitial(
         () -> {
             Object2ByteLinkedOpenHashMap<FlowableFluid.NeighborGroup> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<FlowableFluid.NeighborGroup>(

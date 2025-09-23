@@ -54,7 +54,7 @@ public record TeleportRandomlyConsumeEffect(float diameter) implements ConsumeEf
                 user.stopRiding();
             }
 
-            Vec3d vec3d = user.getPos();
+            Vec3d vec3d = user.getEntityPos();
             if (user.teleport(d, e, f, true)) {
                 world.emitGameEvent(GameEvent.TELEPORT, vec3d, GameEvent.Emitter.of(user));
                 SoundCategory soundCategory;

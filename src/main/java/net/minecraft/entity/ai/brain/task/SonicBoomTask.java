@@ -58,7 +58,7 @@ public class SonicBoomTask extends MultiTickTask<WardenEntity> {
     protected void keepRunning(ServerWorld serverWorld, WardenEntity wardenEntity, long l) {
         wardenEntity.getBrain()
             .getOptionalRegisteredMemory(MemoryModuleType.ATTACK_TARGET)
-            .ifPresent(target -> wardenEntity.getLookControl().lookAt(target.getPos()));
+            .ifPresent(target -> wardenEntity.getLookControl().lookAt(target.getEntityPos()));
         if (!wardenEntity.getBrain().hasMemoryModule(MemoryModuleType.SONIC_BOOM_SOUND_DELAY)
             && !wardenEntity.getBrain().hasMemoryModule(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN)) {
             wardenEntity.getBrain().remember(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, Unit.INSTANCE, RUN_TIME - SOUND_DELAY);
@@ -66,25 +66,27 @@ public class SonicBoomTask extends MultiTickTask<WardenEntity> {
                 .getOptionalRegisteredMemory(MemoryModuleType.ATTACK_TARGET)
                 .filter(wardenEntity::isValidTarget)
                 .filter(target -> wardenEntity.isInRange(target, 15.0, 20.0))
-                .ifPresent(target -> {
-                    Vec3d vec3d = wardenEntity.getPos()
-                        .add(wardenEntity.getAttachments().getPoint(EntityAttachmentType.WARDEN_CHEST, 0, wardenEntity.getYaw()));
-                    Vec3d vec3d2 = target.getEyePos().subtract(vec3d);
-                    Vec3d vec3d3 = vec3d2.normalize();
-                    int i = MathHelper.floor(vec3d2.length()) + 7;
+                .ifPresent(
+                    target -> {
+                        Vec3d vec3d = wardenEntity.getEntityPos()
+                            .add(wardenEntity.getAttachments().getPoint(EntityAttachmentType.WARDEN_CHEST, 0, wardenEntity.getYaw()));
+                        Vec3d vec3d2 = target.getEyePos().subtract(vec3d);
+                        Vec3d vec3d3 = vec3d2.normalize();
+                        int i = MathHelper.floor(vec3d2.length()) + 7;
 
-                    for (int j = 1; j < i; j++) {
-                        Vec3d vec3d4 = vec3d.add(vec3d3.multiply(j));
-                        serverWorld.spawnParticles(ParticleTypes.SONIC_BOOM, vec3d4.x, vec3d4.y, vec3d4.z, 1, 0.0, 0.0, 0.0, 0.0);
-                    }
+                        for (int j = 1; j < i; j++) {
+                            Vec3d vec3d4 = vec3d.add(vec3d3.multiply(j));
+                            serverWorld.spawnParticles(ParticleTypes.SONIC_BOOM, vec3d4.x, vec3d4.y, vec3d4.z, 1, 0.0, 0.0, 0.0, 0.0);
+                        }
 
-                    wardenEntity.playSound(SoundEvents.ENTITY_WARDEN_SONIC_BOOM, 3.0F, 1.0F);
-                    if (target.damage(serverWorld, serverWorld.getDamageSources().sonicBoom(wardenEntity), 10.0F)) {
-                        double d = 0.5 * (1.0 - target.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE));
-                        double e = 2.5 * (1.0 - target.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE));
-                        target.addVelocity(vec3d3.getX() * e, vec3d3.getY() * d, vec3d3.getZ() * e);
+                        wardenEntity.playSound(SoundEvents.ENTITY_WARDEN_SONIC_BOOM, 3.0F, 1.0F);
+                        if (target.damage(serverWorld, serverWorld.getDamageSources().sonicBoom(wardenEntity), 10.0F)) {
+                            double d = 0.5 * (1.0 - target.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE));
+                            double e = 2.5 * (1.0 - target.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE));
+                            target.addVelocity(vec3d3.getX() * e, vec3d3.getY() * d, vec3d3.getZ() * e);
+                        }
                     }
-                });
+                );
         }
     }
 

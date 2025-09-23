@@ -83,7 +83,8 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
             shulkerBoxBlockEntityRenderState.facing,
             shulkerBoxBlockEntityRenderState.animationProgress,
             shulkerBoxBlockEntityRenderState.crumblingOverlay,
-            spriteIdentifier
+            spriteIdentifier,
+            0
         );
     }
 
@@ -95,7 +96,8 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         Direction facing,
         float openness,
         @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
-        SpriteIdentifier spriteId
+        SpriteIdentifier spriteId,
+        int i
     ) {
         matrices.push();
         this.setTransforms(matrices, facing, openness);
@@ -108,7 +110,7 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
             overlay,
             -1,
             this.materials.getSprite(spriteId),
-            0,
+            i,
             crumblingOverlay
         );
         matrices.pop();

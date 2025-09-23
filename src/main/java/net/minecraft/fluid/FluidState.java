@@ -27,8 +27,8 @@ import net.minecraft.world.World;
 
 public final class FluidState extends State<Fluid, FluidState> {
     public static final Codec<FluidState> CODEC = createCodec(Registries.FLUID.getCodec(), Fluid::getDefaultState).stable();
-    public static final int field_31727 = 9;
-    public static final int field_31728 = 8;
+    public static final int MAX_AMOUNT = 9;
+    public static final int MAX_FLUID_LEVEL = 8;
 
     public FluidState(Fluid fluid, Reference2ObjectArrayMap<Property<?>, Comparable<?>> propertyMap, MapCodec<FluidState> codec) {
         super(fluid, propertyMap, codec);

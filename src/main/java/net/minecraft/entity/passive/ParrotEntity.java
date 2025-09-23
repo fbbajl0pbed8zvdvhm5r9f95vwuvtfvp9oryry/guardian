@@ -183,7 +183,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     @Override
     public void tickMovement() {
         if (this.songSource == null
-            || !this.songSource.isWithinDistance(this.getPos(), 3.46)
+            || !this.songSource.isWithinDistance(this.getEntityPos(), 3.46)
             || !this.getEntityWorld().getBlockState(this.songSource).isOf(Blocks.JUKEBOX)) {
             this.songPlaying = false;
             this.songSource = null;

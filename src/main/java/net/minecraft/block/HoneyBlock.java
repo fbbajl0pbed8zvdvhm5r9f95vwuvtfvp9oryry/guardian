@@ -71,11 +71,11 @@ public class HoneyBlock extends TranslucentBlock {
         super.onEntityCollision(state, world, pos, entity, handler);
     }
 
-    private static double method_65067(double d) {
+    private static double getOldVelocityY(double d) {
         return d / 0.98F + 0.08;
     }
 
-    private static double method_65068(double d) {
+    private static double getNewVelocityY(double d) {
         return (d - 0.08) * 0.98F;
     }
 
@@ -88,7 +88,7 @@ public class HoneyBlock extends TranslucentBlock {
             return false;
         }
 
-        if (method_65067(entity.getVelocity().y) >= -0.08) {
+        if (getOldVelocityY(entity.getVelocity().y) >= -0.08) {
             return false;
         }
 
@@ -106,11 +106,11 @@ public class HoneyBlock extends TranslucentBlock {
 
     private void updateSlidingVelocity(Entity entity) {
         Vec3d vec3d = entity.getVelocity();
-        if (method_65067(entity.getVelocity().y) < -0.13) {
-            double d = -0.05 / method_65067(entity.getVelocity().y);
-            entity.setVelocity(new Vec3d(vec3d.x * d, method_65068(-0.05), vec3d.z * d));
+        if (getOldVelocityY(entity.getVelocity().y) < -0.13) {
+            double d = -0.05 / getOldVelocityY(entity.getVelocity().y);
+            entity.setVelocity(new Vec3d(vec3d.x * d, getNewVelocityY(-0.05), vec3d.z * d));
         } else {
-            entity.setVelocity(new Vec3d(vec3d.x, method_65068(-0.05), vec3d.z));
+            entity.setVelocity(new Vec3d(vec3d.x, getNewVelocityY(-0.05), vec3d.z));
         }
 
         entity.onLanding();

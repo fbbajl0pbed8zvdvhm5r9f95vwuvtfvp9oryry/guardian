@@ -90,7 +90,7 @@ public record EntityPredicate(
     }
 
     public boolean test(ServerPlayerEntity player, @Nullable Entity entity) {
-        return this.test(player.getEntityWorld(), player.getPos(), entity);
+        return this.test(player.getEntityWorld(), player.getEntityPos(), entity);
     }
 
     public boolean test(ServerWorld world, @Nullable Vec3d pos, @Nullable Entity entity) {
@@ -186,7 +186,7 @@ public record EntityPredicate(
     public static LootContext createAdvancementEntityLootContext(ServerPlayerEntity player, Entity target) {
         LootWorldContext lootWorldContext = new LootWorldContext.Builder(player.getEntityWorld())
             .add(LootContextParameters.THIS_ENTITY, target)
-            .add(LootContextParameters.ORIGIN, player.getPos())
+            .add(LootContextParameters.ORIGIN, player.getEntityPos())
             .build(LootContextTypes.ADVANCEMENT_ENTITY);
         return new LootContext.Builder(lootWorldContext).build(Optional.empty());
     }

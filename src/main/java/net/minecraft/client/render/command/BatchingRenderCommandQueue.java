@@ -138,14 +138,15 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         boolean sheeted,
         boolean hasGlint,
         int tintedColor,
-        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay
+        @Nullable ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+        int i
     ) {
         this.hasCommands = true;
         this.modelPartCommands
             .add(
                 renderLayer,
                 new OrderedRenderCommandQueueImpl.ModelPartCommand(
-                    matrices.peek().copy(), part, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlay
+                    matrices.peek().copy(), part, light, overlay, sprite, sheeted, hasGlint, tintedColor, crumblingOverlay, i
                 )
             );
     }
@@ -158,7 +159,7 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
             .getBakedModelManager()
             .getBlockEntityModelsSupplier()
             .get()
-            .render(state.getBlock(), ItemDisplayContext.NONE, matrices, this.orderedQueueImpl, light, overlay);
+            .render(state.getBlock(), ItemDisplayContext.NONE, matrices, this.orderedQueueImpl, light, overlay, outlineColor);
     }
 
     @Override

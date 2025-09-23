@@ -16,7 +16,7 @@ public class HoverPhase extends AbstractPhase {
     @Override
     public void serverTick(ServerWorld world) {
         if (this.target == null) {
-            this.target = this.dragon.getPos();
+            this.target = this.dragon.getEntityPos();
         }
     }
 

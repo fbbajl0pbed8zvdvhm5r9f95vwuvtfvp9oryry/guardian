@@ -24,7 +24,9 @@ public class GameEventDebugRenderer implements DebugRenderer.Renderer {
 
     private void forEachEventData(DebugDataStore dataStore, GameEventDebugRenderer.EventConsumer consumer) {
         dataStore.forEachBlockData(DebugSubscriptionTypes.GAME_EVENT_LISTENERS, (pos, data) -> consumer.accept(pos.toCenterPos(), data.listenerRadius()));
-        dataStore.forEachEntityData(DebugSubscriptionTypes.GAME_EVENT_LISTENERS, (entity, data) -> consumer.accept(entity.getPos(), data.listenerRadius()));
+        dataStore.forEachEntityData(
+            DebugSubscriptionTypes.GAME_EVENT_LISTENERS, (entity, data) -> consumer.accept(entity.getEntityPos(), data.listenerRadius())
+        );
     }
 
     @Override

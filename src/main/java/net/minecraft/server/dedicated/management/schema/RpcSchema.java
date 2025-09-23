@@ -60,7 +60,7 @@ public record RpcSchema(
         ofObject().withProperty("message", MESSAGE.ref()).withProperty("overlay", BOOLEAN).withProperty("receivingPlayers", PLAYER.ref().asArray())
     );
     public static final RpcSchemaEntry KICK_PLAYER = registerEntry(
-        "kick_player", ofObject().withProperty("message", MESSAGE.ref()).withProperty("players", PLAYER.ref().asArray())
+        "kick_player", ofObject().withProperty("message", MESSAGE.ref()).withProperty("player", PLAYER.ref())
     );
     public static final RpcSchemaEntry OPERATOR = registerEntry(
         "operator", ofObject().withProperty("player", PLAYER.ref()).withProperty("bypassesPlayerLimit", BOOLEAN).withProperty("permissionLevel", INTEGER)

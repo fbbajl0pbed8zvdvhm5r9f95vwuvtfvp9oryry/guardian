@@ -383,7 +383,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         if (entity2 != null) {
             float f = Math.min(entity2.getWidth(), entity.getWidth()) / 2.0F;
             float g = 0.0625F;
-            Vec3d vec3d = entity2.getPassengerRidingPos(entity).subtract(entity.getPos());
+            Vec3d vec3d = entity2.getPassengerRidingPos(entity).subtract(entity.getEntityPos());
             EntityHitbox entityHitbox3 = new EntityHitbox(vec3d.x - f, vec3d.y, vec3d.z - f, vec3d.x + f, vec3d.y + 0.0625, vec3d.z + f, 1.0F, 1.0F, 0.0F);
             builder.add(entityHitbox3);
         }

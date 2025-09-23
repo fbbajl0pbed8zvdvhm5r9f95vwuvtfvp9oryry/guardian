@@ -35,10 +35,11 @@ public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerSkinC
         OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         int j,
-        boolean bl
+        boolean bl,
+        int k
     ) {
         RenderLayer renderLayer = entry != null ? entry.getRenderLayer() : PlayerSkinCache.DEFAULT_RENDER_LAYER;
-        SkullBlockEntityRenderer.render(null, 180.0F, 0.0F, matrixStack, orderedRenderCommandQueue, i, this.model, renderLayer, 0, null);
+        SkullBlockEntityRenderer.render(null, 180.0F, 0.0F, matrixStack, orderedRenderCommandQueue, i, this.model, renderLayer, k, null);
     }
 
     @Override

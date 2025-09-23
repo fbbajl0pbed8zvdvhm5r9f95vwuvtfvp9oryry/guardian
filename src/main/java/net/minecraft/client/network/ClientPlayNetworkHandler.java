@@ -633,7 +633,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             if (!entity.isLogicalSideForUpdatingMovement()) {
                 float f = packet.values().yaw();
                 float g = packet.values().pitch();
-                boolean bl = entity.getPos().squaredDistanceTo(vec3d) > 4096.0;
+                boolean bl = entity.getEntityPos().squaredDistanceTo(vec3d) > 4096.0;
                 if (this.world.hasEntity(entity) && !bl) {
                     entity.updateTrackedPositionAndAngles(vec3d, f, g);
                 } else {
@@ -2129,7 +2129,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             if (entity.isInterpolating()) {
                 vec3d2 = entity.getInterpolator().getLerpedPos();
             } else {
-                vec3d2 = entity.getPos();
+                vec3d2 = entity.getEntityPos();
             }
 
             if (vec3d.distanceTo(vec3d2) > 1.0E-5F) {

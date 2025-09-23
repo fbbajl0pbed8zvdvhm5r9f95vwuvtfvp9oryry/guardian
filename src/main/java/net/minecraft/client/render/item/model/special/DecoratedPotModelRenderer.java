@@ -35,9 +35,10 @@ public class DecoratedPotModelRenderer implements SpecialModelRenderer<Sherds> {
         OrderedRenderCommandQueue orderedRenderCommandQueue,
         int i,
         int j,
-        boolean bl
+        boolean bl,
+        int k
     ) {
-        this.blockEntityRenderer.render(matrixStack, orderedRenderCommandQueue, i, j, Objects.requireNonNullElse(sherds, Sherds.DEFAULT));
+        this.blockEntityRenderer.render(matrixStack, orderedRenderCommandQueue, i, j, Objects.requireNonNullElse(sherds, Sherds.DEFAULT), k);
     }
 
     @Override

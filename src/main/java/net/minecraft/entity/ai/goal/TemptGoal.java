@@ -143,7 +143,7 @@ public class TemptGoal extends Goal {
 
         @Override
         protected void startMovingTo(PlayerEntity player) {
-            Vec3d vec3d = player.getEyePos().subtract(this.mob.getPos()).multiply(this.mob.getRandom().nextDouble()).add(this.mob.getPos());
+            Vec3d vec3d = player.getEyePos().subtract(this.mob.getEntityPos()).multiply(this.mob.getRandom().nextDouble()).add(this.mob.getEntityPos());
             this.mob.getMoveControl().moveTo(vec3d.x, vec3d.y, vec3d.z, this.speed);
         }
     }

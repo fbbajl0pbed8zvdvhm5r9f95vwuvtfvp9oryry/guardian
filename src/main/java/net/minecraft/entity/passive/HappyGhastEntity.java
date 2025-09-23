@@ -540,7 +540,7 @@ public class HappyGhastEntity extends AnimalEntity {
         for (PlayerEntity playerEntity : this.getEntityWorld().getPlayers()) {
             if (!playerEntity.isSpectator()) {
                 Entity entity = playerEntity.getRootVehicle();
-                if (!(entity instanceof HappyGhastEntity) && box2.contains(entity.getPos())) {
+                if (!(entity instanceof HappyGhastEntity) && box2.contains(entity.getEntityPos())) {
                     return true;
                 }
             }
@@ -557,7 +557,7 @@ public class HappyGhastEntity extends AnimalEntity {
     @Override
     public boolean isCollidable(@Nullable Entity entity) {
         if (!this.isBaby() && this.isAlive()) {
-            if (this.getEntityWorld().isClient() && entity instanceof PlayerEntity && entity.getPos().y >= this.getBoundingBox().maxY) {
+            if (this.getEntityWorld().isClient() && entity instanceof PlayerEntity && entity.getEntityPos().y >= this.getBoundingBox().maxY) {
                 return true;
             } else {
                 return this.hasPassengers() && entity instanceof HappyGhastEntity ? true : this.method_72227();

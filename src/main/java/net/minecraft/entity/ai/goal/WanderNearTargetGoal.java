@@ -35,7 +35,7 @@ public class WanderNearTargetGoal extends Goal {
             return false;
         }
 
-        Vec3d vec3d = NoPenaltyTargeting.findTo(this.mob, 16, 7, this.target.getPos(), (float) (Math.PI / 2));
+        Vec3d vec3d = NoPenaltyTargeting.findTo(this.mob, 16, 7, this.target.getEntityPos(), (float) (Math.PI / 2));
         if (vec3d == null) {
             return false;
         }

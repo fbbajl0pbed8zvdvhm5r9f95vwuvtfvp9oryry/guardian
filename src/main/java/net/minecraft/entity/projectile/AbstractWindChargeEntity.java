@@ -83,7 +83,7 @@ public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity
                 EnchantmentHelper.onTargetDamaged(serverWorld, livingEntity3, damageSource);
             }
 
-            this.createExplosion(this.getPos());
+            this.createExplosion(this.getEntityPos());
         }
     }
 
@@ -142,7 +142,7 @@ public abstract class AbstractWindChargeEntity extends ExplosiveProjectileEntity
     @Override
     public void tick() {
         if (!this.getEntityWorld().isClient() && this.getBlockY() > this.getEntityWorld().getTopYInclusive() + 30) {
-            this.createExplosion(this.getPos());
+            this.createExplosion(this.getEntityPos());
             this.discard();
         } else {
             super.tick();

@@ -503,7 +503,7 @@ public class Raid {
         long l = this.random.nextLong();
 
         for (ServerPlayerEntity serverPlayerEntity : world.getPlayers()) {
-            Vec3d vec3d = serverPlayerEntity.getPos();
+            Vec3d vec3d = serverPlayerEntity.getEntityPos();
             Vec3d vec3d2 = Vec3d.ofCenter(pos);
             double d = Math.sqrt((vec3d2.x - vec3d.x) * (vec3d2.x - vec3d.x) + (vec3d2.z - vec3d.z) * (vec3d2.z - vec3d.z));
             double e = vec3d.x + 13.0 / d * (vec3d2.x - vec3d.x);

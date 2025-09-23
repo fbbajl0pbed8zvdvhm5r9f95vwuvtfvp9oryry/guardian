@@ -41,7 +41,7 @@ public class ChestModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int i) {
         queue.submitModel(
             this.model,
             this.openness,
@@ -51,7 +51,7 @@ public class ChestModelRenderer implements SimpleSpecialModelRenderer {
             overlay,
             -1,
             this.spriteHolder.getSprite(this.textureId),
-            0,
+            i,
             null
         );
     }

@@ -57,7 +57,7 @@ public class ChestMinecartEntity extends StorageMinecartEntity {
 
     @Override
     public void onClose(ContainerUser user) {
-        this.getEntityWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.getPos(), GameEvent.Emitter.of(user.asLivingEntity()));
+        this.getEntityWorld().emitGameEvent(GameEvent.CONTAINER_CLOSE, this.getEntityPos(), GameEvent.Emitter.of(user.asLivingEntity()));
     }
 
     @Override

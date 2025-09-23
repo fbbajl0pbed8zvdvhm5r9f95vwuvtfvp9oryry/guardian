@@ -338,7 +338,7 @@ public class DolphinEntity extends WaterAnimalEntity {
 
     protected boolean isNearTarget() {
         BlockPos blockPos = this.getNavigation().getTargetPos();
-        return blockPos != null ? blockPos.isWithinDistance(this.getPos(), 12.0) : false;
+        return blockPos != null ? blockPos.isWithinDistance(this.getEntityPos(), 12.0) : false;
     }
 
     @Override
@@ -384,7 +384,7 @@ public class DolphinEntity extends WaterAnimalEntity {
             BlockPos blockPos = this.dolphin.treasurePos;
             return blockPos == null
                 ? false
-                : !BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getPos(), 4.0)
+                : !BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getEntityPos(), 4.0)
                     && !this.noPathToStructure
                     && this.dolphin.getAir() >= 100;
         }
@@ -410,7 +410,7 @@ public class DolphinEntity extends WaterAnimalEntity {
         public void stop() {
             BlockPos blockPos = this.dolphin.treasurePos;
             if (blockPos == null
-                || BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getPos(), 4.0)
+                || BlockPos.ofFloored(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).isWithinDistance(this.dolphin.getEntityPos(), 4.0)
                 || this.noPathToStructure) {
                 this.dolphin.setHasFish(false);
             }

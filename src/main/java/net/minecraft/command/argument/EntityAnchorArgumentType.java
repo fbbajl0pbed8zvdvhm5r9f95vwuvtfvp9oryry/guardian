@@ -80,7 +80,7 @@ public class EntityAnchorArgumentType implements ArgumentType<EntityAnchorArgume
         }
 
         public Vec3d positionAt(Entity entity) {
-            return this.offset.apply(entity.getPos(), entity);
+            return this.offset.apply(entity.getEntityPos(), entity);
         }
 
         public Vec3d positionAt(ServerCommandSource source) {

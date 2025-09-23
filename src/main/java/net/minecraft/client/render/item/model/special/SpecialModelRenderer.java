@@ -17,7 +17,14 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public interface SpecialModelRenderer<T> {
     void render(
-        @Nullable T data, ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint
+        @Nullable T data,
+        ItemDisplayContext displayContext,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        int light,
+        int overlay,
+        boolean glint,
+        int i
     );
 
     void collectVertices(Set<Vector3f> vertices);

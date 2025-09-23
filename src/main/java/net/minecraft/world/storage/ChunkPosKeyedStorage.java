@@ -41,7 +41,7 @@ public class ChunkPosKeyedStorage implements AutoCloseable {
     public Dynamic<NbtElement> update(Dynamic<NbtElement> nbt, int oldVersion) {
         int i = NbtHelper.getDataVersion(nbt, oldVersion);
         Dynamic<NbtElement> dynamic = this.dataFixTypes.update(this.dataFixer, nbt, i);
-        return NbtHelper.method_73082(dynamic);
+        return NbtHelper.putDataVersion(dynamic);
     }
 
     public CompletableFuture<Void> completeAll(boolean sync) {

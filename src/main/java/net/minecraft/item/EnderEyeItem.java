@@ -92,7 +92,7 @@ public class EnderEyeItem extends Item {
             EyeOfEnderEntity eyeOfEnderEntity = new EyeOfEnderEntity(world, user.getX(), user.getBodyY(0.5), user.getZ());
             eyeOfEnderEntity.setItem(itemStack);
             eyeOfEnderEntity.initTargetPos(Vec3d.of(blockPos));
-            world.emitGameEvent(GameEvent.PROJECTILE_SHOOT, eyeOfEnderEntity.getPos(), GameEvent.Emitter.of(user));
+            world.emitGameEvent(GameEvent.PROJECTILE_SHOOT, eyeOfEnderEntity.getEntityPos(), GameEvent.Emitter.of(user));
             world.spawnEntity(eyeOfEnderEntity);
             if (user instanceof ServerPlayerEntity serverPlayerEntity) {
                 Criteria.USED_ENDER_EYE.trigger(serverPlayerEntity, blockPos);

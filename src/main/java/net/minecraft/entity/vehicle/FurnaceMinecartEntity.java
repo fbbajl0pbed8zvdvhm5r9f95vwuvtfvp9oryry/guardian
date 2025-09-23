@@ -108,18 +108,18 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (this.method_73192(player.getPos(), itemStack)) {
+        if (this.addFuel(player.getEntityPos(), itemStack)) {
             itemStack.decrementUnlessCreative(1, player);
         }
 
         return ActionResult.SUCCESS;
     }
 
-    public boolean method_73192(Vec3d vec3d, ItemStack itemStack) {
-        if (itemStack.isIn(ItemTags.FURNACE_MINECART_FUEL) && this.fuel + 3600 <= 32000) {
+    public boolean addFuel(Vec3d velocity, ItemStack stack) {
+        if (stack.isIn(ItemTags.FURNACE_MINECART_FUEL) && this.fuel + 3600 <= 32000) {
             this.fuel += 3600;
             if (this.fuel > 0) {
-                this.pushVec = this.getPos().subtract(vec3d).getHorizontal();
+                this.pushVec = this.getEntityPos().subtract(velocity).getHorizontal();
             }
 
             return true;

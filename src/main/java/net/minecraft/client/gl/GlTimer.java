@@ -16,6 +16,10 @@ public class GlTimer {
         return GlTimer.InstanceHolder.INSTANCE;
     }
 
+    public boolean method_74961() {
+        return this.queryId != 0;
+    }
+
     public void beginProfile() {
         RenderSystem.assertOnRenderThread();
         if (this.queryId != 0) {

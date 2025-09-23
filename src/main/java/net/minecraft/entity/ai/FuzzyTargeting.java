@@ -77,7 +77,7 @@ public class FuzzyTargeting {
      */
     @Nullable
     public static Vec3d findFrom(PathAwareEntity entity, int horizontalRange, int verticalRange, Vec3d start) {
-        Vec3d vec3d = entity.getPos().subtract(start);
+        Vec3d vec3d = entity.getEntityPos().subtract(start);
         boolean bl = NavigationConditions.isPositionTargetInRange(entity, horizontalRange);
         return findValid(entity, horizontalRange, verticalRange, vec3d, bl);
     }

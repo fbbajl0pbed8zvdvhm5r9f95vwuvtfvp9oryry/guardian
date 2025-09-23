@@ -340,7 +340,7 @@ public class GoatEntity extends AnimalEntity {
         }
 
         this.dataTracker.set(trackedData, false);
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.getEntityPos();
         ItemStack itemStack = this.getGoatHornStack();
         double d = MathHelper.nextBetween(this.random, -0.2F, 0.2F);
         double e = MathHelper.nextBetween(this.random, 0.3F, 0.7F);

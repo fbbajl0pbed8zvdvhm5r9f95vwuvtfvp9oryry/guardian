@@ -25,7 +25,7 @@ public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int i) {
         matrices.push();
         matrices.translate(0.5F, 0.5F, 0.5F);
         queue.submitModelPart(
@@ -34,7 +34,12 @@ public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
             ConduitBlockEntityRenderer.BASE_TEXTURE.getRenderLayer(RenderLayer::getEntitySolid),
             light,
             overlay,
-            this.spriteHolder.getSprite(ConduitBlockEntityRenderer.BASE_TEXTURE)
+            this.spriteHolder.getSprite(ConduitBlockEntityRenderer.BASE_TEXTURE),
+            false,
+            false,
+            -1,
+            null,
+            i
         );
         matrices.pop();
     }

@@ -1138,11 +1138,11 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
                     if (player.squaredDistanceTo(vec3d) < MathHelper.square(32)) {
                         vec3d2 = vec3d;
                     } else {
-                        Vec3d vec3d3 = vec3d.subtract(player.getPos()).normalize();
-                        vec3d2 = player.getPos().add(vec3d3.multiply(32.0));
+                        Vec3d vec3d3 = vec3d.subtract(player.getEntityPos()).normalize();
+                        vec3d2 = player.getEntityPos().add(vec3d3.multiply(32.0));
                     }
                 } else {
-                    vec3d2 = player.getPos();
+                    vec3d2 = player.getEntityPos();
                 }
 
                 player.networkHandler.sendPacket(new WorldEventS2CPacket(eventId, BlockPos.ofFloored(vec3d2), data, true));

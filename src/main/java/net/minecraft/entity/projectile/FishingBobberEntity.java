@@ -448,7 +448,7 @@ public class FishingBobberEntity extends ProjectileEntity {
                 i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
             } else if (this.hookCountdown > 0) {
                 LootWorldContext lootWorldContext = new LootWorldContext.Builder((ServerWorld)this.getEntityWorld())
-                    .add(LootContextParameters.ORIGIN, this.getPos())
+                    .add(LootContextParameters.ORIGIN, this.getEntityPos())
                     .add(LootContextParameters.TOOL, usedItem)
                     .add(LootContextParameters.THIS_ENTITY, this)
                     .luck(this.luckBonus + playerEntity.getLuck())

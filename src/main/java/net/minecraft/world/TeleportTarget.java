@@ -51,7 +51,7 @@ public record TeleportTarget(
     }
 
     private static void addPortalChunkTicket(Entity entity) {
-        entity.addPortalChunkTicketAt(BlockPos.ofFloored(entity.getPos()));
+        entity.addPortalChunkTicketAt(BlockPos.ofFloored(entity.getEntityPos()));
     }
 
     public static TeleportTarget noRespawnPointSet(ServerPlayerEntity player, TeleportTarget.PostDimensionTransition postDimensionTransition) {

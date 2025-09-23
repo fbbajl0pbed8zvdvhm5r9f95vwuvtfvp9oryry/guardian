@@ -45,7 +45,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
         private static NbtList readList(DataInput input, NbtSizeTracker tracker) throws IOException {
             tracker.add(36L);
             byte b = input.readByte();
-            int i = method_72224(input);
+            int i = readListLength(input);
             if (b == 0 && i > 0) {
                 throw new InvalidNbtException("Missing type on ListTag");
             }
@@ -75,7 +75,7 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
         private static NbtScanner.Result scanList(DataInput input, NbtScanner visitor, NbtSizeTracker tracker) throws IOException {
             tracker.add(36L);
             NbtType<?> nbtType = NbtTypes.byId(input.readByte());
-            int i = method_72224(input);
+            int i = readListLength(input);
             switch (visitor.visitListMeta(nbtType, i)) {
                 case HALT:
                     return NbtScanner.Result.HALT;
@@ -123,8 +123,8 @@ public final class NbtList extends AbstractList<NbtElement> implements AbstractN
             }
         }
 
-        private static int method_72224(DataInput dataInput) throws IOException {
-            int i = dataInput.readInt();
+        private static int readListLength(DataInput input) throws IOException {
+            int i = input.readInt();
             if (i < 0) {
                 throw new InvalidNbtException("ListTag length cannot be negative: " + i);
             } else {

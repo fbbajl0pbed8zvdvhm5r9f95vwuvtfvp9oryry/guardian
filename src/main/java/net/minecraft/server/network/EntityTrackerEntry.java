@@ -238,7 +238,7 @@ public class EntityTrackerEntry {
                             this.entity.getId(),
                             List.of(
                                 new ExperimentalMinecartController.Step(
-                                    this.entity.getPos(), this.entity.getVelocity(), this.entity.getYaw(), this.entity.getPitch(), 1.0F
+                                    this.entity.getEntityPos(), this.entity.getVelocity(), this.entity.getYaw(), this.entity.getPitch(), 1.0F
                                 )
                             )
                         )
@@ -251,7 +251,7 @@ public class EntityTrackerEntry {
 
         this.lastYaw = yaw;
         this.lastPitch = pitch;
-        this.trackedPos.setPos(this.entity.getPos());
+        this.trackedPos.setPos(this.entity.getEntityPos());
     }
 
     public void stopTracking(ServerPlayerEntity player) {

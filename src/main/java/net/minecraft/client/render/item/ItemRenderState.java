@@ -231,7 +231,8 @@ public class ItemRenderState {
                         orderedRenderCommandQueue,
                         light,
                         overlay,
-                        this.glint != ItemRenderState.Glint.NONE
+                        this.glint != ItemRenderState.Glint.NONE,
+                        i
                     );
             } else if (this.renderLayer != null) {
                 orderedRenderCommandQueue.submitItem(

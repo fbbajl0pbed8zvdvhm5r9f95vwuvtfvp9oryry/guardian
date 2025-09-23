@@ -1,7 +1,6 @@
 package net.minecraft.client.gl;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.opengl.GlConst;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import java.nio.ByteBuffer;
 import java.util.Set;
@@ -93,7 +92,7 @@ public abstract class GpuBufferManager {
         @Override
         public GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, int usage, int size) {
             int i = bufferManager.createBuffer();
-            bufferManager.setBufferData(i, size, GlConst.bufferUsageToGlEnum(usage));
+            bufferManager.setBufferData(i, size, usage);
             return new GlGpuBuffer(debugLabelSupplier, bufferManager, usage, size, i, null);
         }
 
@@ -101,7 +100,7 @@ public abstract class GpuBufferManager {
         public GlGpuBuffer createBuffer(BufferManager bufferManager, @Nullable Supplier<String> debugLabelSupplier, int usage, ByteBuffer data) {
             int i = bufferManager.createBuffer();
             int j = data.remaining();
-            bufferManager.setBufferData(i, data, GlConst.bufferUsageToGlEnum(usage));
+            bufferManager.setBufferData(i, data, usage);
             return new GlGpuBuffer(debugLabelSupplier, bufferManager, usage, j, i, null);
         }
 

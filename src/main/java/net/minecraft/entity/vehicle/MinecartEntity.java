@@ -68,10 +68,10 @@ public class MinecartEntity extends AbstractMinecartEntity {
     @Override
     public void tick() {
         double d = this.getYaw();
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.getEntityPos();
         super.tick();
         double e = (this.getYaw() - d) % 360.0;
-        if (this.getEntityWorld().isClient() && vec3d.distanceTo(this.getPos()) > 0.01) {
+        if (this.getEntityWorld().isClient() && vec3d.distanceTo(this.getEntityPos()) > 0.01) {
             this.field_52518 += (float)e;
             this.field_52518 %= 360.0F;
         }

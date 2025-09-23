@@ -1399,7 +1399,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 double d;
                 if (vec3d != null) {
                     Vec3d vec3d2 = this.getRotationVector(0.0F, this.getHeadYaw());
-                    Vec3d vec3d3 = vec3d.subtract(this.getPos());
+                    Vec3d vec3d3 = vec3d.subtract(this.getEntityPos());
                     vec3d3 = new Vec3d(vec3d3.x, 0.0, vec3d3.z).normalize();
                     d = Math.acos(vec3d3.dotProduct(vec3d2));
                 } else {
@@ -1422,7 +1422,8 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     private void playThornsSound(DamageSource damageSource) {
         if (damageSource.isOf(DamageTypes.THORNS)) {
             SoundCategory soundCategory = this instanceof PlayerEntity ? SoundCategory.PLAYERS : SoundCategory.HOSTILE;
-            this.getEntityWorld().playSound(null, this.getPos().x, this.getPos().y, this.getPos().z, SoundEvents.ENCHANT_THORNS_HIT, soundCategory);
+            this.getEntityWorld()
+                .playSound(null, this.getEntityPos().x, this.getEntityPos().y, this.getEntityPos().z, SoundEvents.ENCHANT_THORNS_HIT, soundCategory);
         }
     }
 
@@ -1619,7 +1620,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 this.shouldAlwaysDropExperience()
                     || this.playerHitTimer > 0 && this.shouldDropExperience() && world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)
             )) {
-            ExperienceOrbEntity.spawn(world, this.getPos(), this.getExperienceToDrop(world, attacker));
+            ExperienceOrbEntity.spawn(world, this.getEntityPos(), this.getExperienceToDrop(world, attacker));
         }
     }
 
@@ -1654,7 +1655,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         LootTable lootTable = world.getServer().getReloadableRegistries().getLootTable(lootTableKey);
         LootWorldContext.Builder builder = new LootWorldContext.Builder(world)
             .add(LootContextParameters.THIS_ENTITY, this)
-            .add(LootContextParameters.ORIGIN, this.getPos())
+            .add(LootContextParameters.ORIGIN, this.getEntityPos())
             .add(LootContextParameters.DAMAGE_SOURCE, damageSource)
             .addOptional(LootContextParameters.ATTACKING_ENTITY, damageSource.getAttacker())
             .addOptional(LootContextParameters.DIRECT_ATTACKING_ENTITY, damageSource.getSource());
@@ -1689,7 +1690,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         return this.forEachGeneratedItem(
             world,
             lootTableKey,
-            parameterSetBuilder -> parameterSetBuilder.add(LootContextParameters.ORIGIN, this.getPos())
+            parameterSetBuilder -> parameterSetBuilder.add(LootContextParameters.ORIGIN, this.getEntityPos())
                 .add(LootContextParameters.THIS_ENTITY, this)
                 .build(LootContextTypes.GIFT),
             lootConsumer
@@ -1700,7 +1701,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.forEachGeneratedItem(
             world,
             lootTableKey,
-            parameterSetBuilder -> parameterSetBuilder.add(LootContextParameters.ORIGIN, this.getPos())
+            parameterSetBuilder -> parameterSetBuilder.add(LootContextParameters.ORIGIN, this.getEntityPos())
                 .add(LootContextParameters.THIS_ENTITY, this)
                 .add(LootContextParameters.TOOL, tool)
                 .build(LootContextTypes.SHEARING),
@@ -2355,7 +2356,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     private void onDismounted(Entity vehicle) {
         Vec3d vec3d;
         if (this.isRemoved()) {
-            vec3d = this.getPos();
+            vec3d = this.getEntityPos();
         } else if (!vehicle.isRemoved() && !this.getEntityWorld().getBlockState(vehicle.getBlockPos()).isIn(BlockTags.PORTALS)) {
             vec3d = vehicle.updatePassengerForDismount(this);
         } else {
@@ -3657,7 +3658,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     protected boolean wouldNotSuffocateInPose(EntityPose pose) {
-        Box box = this.getDimensions(pose).getBoxAt(this.getPos());
+        Box box = this.getDimensions(pose).getBoxAt(this.getEntityPos());
         return this.getEntityWorld().isBlockSpaceEmpty(this, box);
     }
 
@@ -3729,7 +3730,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 this.setPitch(0.0F);
             }
         });
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.getEntityPos();
         this.setPose(EntityPose.STANDING);
         this.setPosition(vec3d.x, vec3d.y, vec3d.z);
         this.clearSleepingPosition();
@@ -3899,7 +3900,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
 
     @Override
     public Vec3d getPassengerRidingPos(Entity passenger) {
-        return this.getPos().add(this.getPassengerAttachmentPos(passenger, this.getDimensions(this.getPose()), this.getScale() * this.getScaleFactor()));
+        return this.getEntityPos().add(this.getPassengerAttachmentPos(passenger, this.getDimensions(this.getPose()), this.getScale() * this.getScaleFactor()));
     }
 
     protected void lerpHeadYaw(int headTrackingIncrements, double serverHeadYaw) {

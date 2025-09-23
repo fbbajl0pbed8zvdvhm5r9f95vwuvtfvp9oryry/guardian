@@ -72,7 +72,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
             if (hitResult.getType() != HitResult.Type.MISS) {
                 vec3d = hitResult.getPos();
             } else {
-                vec3d = this.getPos().add(this.getVelocity());
+                vec3d = this.getEntityPos().add(this.getVelocity());
             }
 
             ProjectileUtil.setRotationFromVelocity(this, 0.2F);
@@ -95,7 +95,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
 
     private void applyDrag() {
         Vec3d vec3d = this.getVelocity();
-        Vec3d vec3d2 = this.getPos();
+        Vec3d vec3d2 = this.getEntityPos();
         float g;
         if (this.isTouchingWater()) {
             for (int i = 0; i < 4; i++) {
@@ -116,7 +116,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
 
     private void addParticles() {
         ParticleEffect particleEffect = this.getParticleType();
-        Vec3d vec3d = this.getPos();
+        Vec3d vec3d = this.getEntityPos();
         if (particleEffect != null) {
             this.getEntityWorld().addParticleClient(particleEffect, vec3d.x, vec3d.y + 0.5, vec3d.z, 0.0, 0.0, 0.0);
         }

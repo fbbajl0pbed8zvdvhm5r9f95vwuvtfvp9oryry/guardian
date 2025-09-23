@@ -649,7 +649,7 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public Vec3d getClientCameraPosVec(float tickProgress) {
         if (this.isMarker()) {
-            Box box = this.getDimensions(false).getBoxAt(this.getPos());
+            Box box = this.getDimensions(false).getBoxAt(this.getEntityPos());
             BlockPos blockPos = this.getBlockPos();
             int i = Integer.MIN_VALUE;
 

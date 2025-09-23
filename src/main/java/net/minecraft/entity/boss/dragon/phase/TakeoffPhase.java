@@ -25,7 +25,7 @@ public class TakeoffPhase extends AbstractPhase {
     public void serverTick(ServerWorld world) {
         if (!this.shouldFindNewPath && this.path != null) {
             BlockPos blockPos = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, EndPortalFeature.offsetOrigin(this.dragon.getFightOrigin()));
-            if (!blockPos.isWithinDistance(this.dragon.getPos(), 10.0)) {
+            if (!blockPos.isWithinDistance(this.dragon.getEntityPos(), 10.0)) {
                 this.dragon.getPhaseManager().setPhase(PhaseType.HOLDING_PATTERN);
             }
         } else {

@@ -126,7 +126,9 @@ public class IncomingRpcMethods {
             .description("Get all connected players")
             .result(new RpcResponseResult("players", RpcSchema.PLAYER.array()))
             .buildAndRegisterVanilla(registry, "players");
-        IncomingRpcMethod.createParameterizedBuilder(PlayersRpcDispatcher::kick, PlayersRpcDispatcher.RpcEntry.CODEC, RpcPlayer.CODEC.codec().listOf())
+        IncomingRpcMethod.createParameterizedBuilder(
+                PlayersRpcDispatcher::kick, PlayersRpcDispatcher.RpcEntry.CODEC.codec().listOf(), RpcPlayer.CODEC.codec().listOf()
+            )
             .description("Kick players")
             .parameter(new RpcRequestParameter("kick", RpcSchema.KICK_PLAYER.array()))
             .result(new RpcResponseResult("kicked", RpcSchema.PLAYER.array()))

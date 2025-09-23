@@ -215,7 +215,7 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
         if (itemStack.isEmpty()) {
             ItemStack itemStack2 = this.getMainHandStack();
             if (!itemStack2.isEmpty()) {
-                TargetUtil.give(this, itemStack2, player.getPos());
+                TargetUtil.give(this, itemStack2, player.getEntityPos());
                 this.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
                 return ActionResult.SUCCESS;
             }

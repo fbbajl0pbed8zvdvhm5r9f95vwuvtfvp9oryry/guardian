@@ -79,12 +79,12 @@ public class CompassState extends NeedleAngleState {
         return to != null
             && from != null
             && to.dimension() == from.getEntityWorld().getRegistryKey()
-            && !(to.pos().getSquaredDistance(from.getPos()) < 1.0E-5F);
+            && !(to.pos().getSquaredDistance(from.getEntityPos()) < 1.0E-5F);
     }
 
     private static double getAngleTo(HeldItemContext from, BlockPos to) {
         Vec3d vec3d = Vec3d.ofCenter(to);
-        Vec3d vec3d2 = from.getPos();
+        Vec3d vec3d2 = from.getEntityPos();
         return Math.atan2(vec3d.getZ() - vec3d2.getZ(), vec3d.getX() - vec3d2.getX()) / (float) (Math.PI * 2);
     }
 

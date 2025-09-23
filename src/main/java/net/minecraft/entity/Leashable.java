@@ -242,9 +242,9 @@ public interface Leashable {
 
         for (int i = 0; i < heldEntityAttachmentPoints.size(); i++) {
             Vec3d vec3d4 = heldEntityAttachmentPoints.get(i).multiply(vec3d2).rotateY(-f);
-            Vec3d vec3d5 = heldEntity.getPos().add(vec3d4);
+            Vec3d vec3d5 = heldEntity.getEntityPos().add(vec3d4);
             Vec3d vec3d6 = leashHolderAttachmentPoints.get(i).multiply(vec3d3).rotateY(-g);
-            Vec3d vec3d7 = leashHolder.getPos().add(vec3d6);
+            Vec3d vec3d7 = leashHolder.getEntityPos().add(vec3d6);
             calculateLeashElasticity(vec3d7, vec3d5, d, vec3d, vec3d4).ifPresent(list::add);
         }
 

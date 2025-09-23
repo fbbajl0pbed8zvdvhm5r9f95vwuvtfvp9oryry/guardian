@@ -328,7 +328,7 @@ public class Keyboard {
                 }
 
                 return true;
-            case 294:
+            case 295:
                 if (this.client.currentScreen instanceof DebugOptionsScreen) {
                     this.client.currentScreen.close();
                 } else if (this.client.canCurrentScreenInterruptOtherScreen()) {
@@ -376,20 +376,20 @@ public class Keyboard {
                     if (hasQueryPermission) {
                         if (queryServer) {
                             this.client.player.networkHandler.getDataQueryHandler().queryEntityNbt(entity.getId(), nbt -> {
-                                this.copyEntity(identifier, entity.getPos(), nbt);
+                                this.copyEntity(identifier, entity.getEntityPos(), nbt);
                                 this.debugLog("debug.inspect.server.entity");
                             });
                         } else {
                             try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), LOGGER)) {
                                 NbtWriteView nbtWriteView = NbtWriteView.create(logging, entity.getRegistryManager());
                                 entity.writeData(nbtWriteView);
-                                this.copyEntity(identifier, entity.getPos(), nbtWriteView.getNbt());
+                                this.copyEntity(identifier, entity.getEntityPos(), nbtWriteView.getNbt());
                             }
 
                             this.debugLog("debug.inspect.client.entity");
                         }
                     } else {
-                        this.copyEntity(identifier, entity.getPos(), null);
+                        this.copyEntity(identifier, entity.getEntityPos(), null);
                         this.debugLog("debug.inspect.client.entity");
                     }
             }

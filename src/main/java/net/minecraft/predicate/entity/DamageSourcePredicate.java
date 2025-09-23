@@ -27,7 +27,7 @@ public record DamageSourcePredicate(
     );
 
     public boolean test(ServerPlayerEntity player, DamageSource damageSource) {
-        return this.test(player.getEntityWorld(), player.getPos(), damageSource);
+        return this.test(player.getEntityWorld(), player.getEntityPos(), damageSource);
     }
 
     public boolean test(ServerWorld world, Vec3d pos, DamageSource damageSource) {

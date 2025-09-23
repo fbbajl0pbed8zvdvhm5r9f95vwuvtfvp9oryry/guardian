@@ -26,8 +26,8 @@ public class BedModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
-        this.blockEntityRenderer.renderAsItem(matrices, queue, light, overlay, this.textureId);
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int i) {
+        this.blockEntityRenderer.renderAsItem(matrices, queue, light, overlay, this.textureId, i);
     }
 
     @Override

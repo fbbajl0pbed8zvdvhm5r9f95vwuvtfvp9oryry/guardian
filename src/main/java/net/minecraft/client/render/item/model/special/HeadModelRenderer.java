@@ -31,8 +31,8 @@ public class HeadModelRenderer implements SimpleSpecialModelRenderer {
     }
 
     @Override
-    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint) {
-        SkullBlockEntityRenderer.render(null, 180.0F, this.animation, matrices, queue, light, this.model, this.renderLayer, 0, null);
+    public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int i) {
+        SkullBlockEntityRenderer.render(null, 180.0F, this.animation, matrices, queue, light, this.model, this.renderLayer, i, null);
     }
 
     @Override
