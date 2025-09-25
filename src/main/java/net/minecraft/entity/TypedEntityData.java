@@ -39,26 +39,24 @@ public final class TypedEntityData<IdType> implements TooltipAppender {
     public static <T> Codec<TypedEntityData<T>> createCodec(final Codec<T> typeCodec) {
         return new Codec<TypedEntityData<T>>() {
             @Override
-            public <V> DataResult<Pair<TypedEntityData<T>, V>> decode(DynamicOps<V> dynamicOps, V object) {
-                DataResult<T> dataResult = dynamicOps.get(object, "id")
-                    .flatMap(objectx -> typeCodec.parse(dynamicOps, (V)objectx).mapError(string -> "Failed to parse 'id': " + string));
-                DataResult<Pair<NbtCompound, V>> dataResult2 = NbtComponent.COMPOUND_CODEC.decode(dynamicOps, dynamicOps.remove(object, "id"));
+            public <V> DataResult<Pair<TypedEntityData<T>, V>> decode(DynamicOps<V> ops, V value) {
+                DataResult<T> dataResult = ops.get(value, "id").flatMap(id -> typeCodec.parse(ops, (V)id).mapError(error -> "Failed to parse 'id': " + error));
+                DataResult<Pair<NbtCompound, V>> dataResult2 = NbtComponent.COMPOUND_CODEC.decode(ops, ops.remove(value, "id"));
                 return dataResult.apply2stable(
-                    (objectx, pair) -> new Pair<>((TypedEntityData<T>)(new TypedEntityData<>(objectx, (NbtCompound)pair.getFirst())), (V)pair.getSecond()),
-                    dataResult2
+                    (type, pair) -> new Pair<>(new TypedEntityData<>(type, (NbtCompound)pair.getFirst()), (V)pair.getSecond()), dataResult2
                 );
             }
 
             public <V> DataResult<V> encode(TypedEntityData<T> typedEntityData, DynamicOps<V> dynamicOps, V object) {
-                return typeCodec.encodeStart(method_73105((DynamicOps<T>)dynamicOps), typedEntityData.type).flatMap(nbtElement -> {
+                return typeCodec.encodeStart(toNbtOps((DynamicOps<T>)dynamicOps), typedEntityData.type).flatMap(id -> {
                     NbtCompound nbtCompound = typedEntityData.nbt.copy();
-                    nbtCompound.put("id", nbtElement);
+                    nbtCompound.put("id", id);
                     return NbtComponent.COMPOUND_CODEC.encode(nbtCompound, dynamicOps, object);
                 });
             }
 
-            private static <T> DynamicOps<NbtElement> method_73105(DynamicOps<T> dynamicOps) {
-                return dynamicOps instanceof RegistryOps<T> registryOps ? registryOps.withDelegate(NbtOps.INSTANCE) : NbtOps.INSTANCE;
+            private static <T> DynamicOps<NbtElement> toNbtOps(DynamicOps<T> ops) {
+                return ops instanceof RegistryOps<T> registryOps ? registryOps.withDelegate(NbtOps.INSTANCE) : NbtOps.INSTANCE;
             }
         };
     }

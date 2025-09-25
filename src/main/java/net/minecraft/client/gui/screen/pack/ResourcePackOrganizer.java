@@ -28,12 +28,12 @@ public class ResourcePackOrganizer {
     private final Consumer<ResourcePackManager> applier;
 
     public ResourcePackOrganizer(
-        Consumer<ResourcePackOrganizer.AbstractPack> consumer,
+        Consumer<ResourcePackOrganizer.AbstractPack> updateCallback,
         Function<ResourcePackProfile, Identifier> iconIdSupplier,
         ResourcePackManager resourcePackManager,
         Consumer<ResourcePackManager> applier
     ) {
-        this.updateCallback = consumer;
+        this.updateCallback = updateCallback;
         this.iconIdSupplier = iconIdSupplier;
         this.resourcePackManager = resourcePackManager;
         this.enabledPacks = Lists.newArrayList(resourcePackManager.getEnabledProfiles());

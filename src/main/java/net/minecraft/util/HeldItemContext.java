@@ -17,11 +17,11 @@ public interface HeldItemContext {
         return null;
     }
 
-    static HeldItemContext method_73190(HeldItemContext heldItemContext, Vec3d vec3d) {
-        return new HeldItemContext.class_11726(heldItemContext, vec3d);
+    static HeldItemContext offseted(HeldItemContext context, Vec3d offset) {
+        return new HeldItemContext.Offset(context, offset);
     }
 
-    record class_11726(HeldItemContext owner, Vec3d offset) implements HeldItemContext {
+    record Offset(HeldItemContext owner, Vec3d offset) implements HeldItemContext {
         @Override
         public World getEntityWorld() {
             return this.owner.getEntityWorld();

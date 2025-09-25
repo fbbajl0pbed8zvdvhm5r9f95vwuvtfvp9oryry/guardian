@@ -76,7 +76,7 @@ public abstract class AbstractCommandBlockScreen extends Screen {
                     }
                 )
         );
-        this.method_73426();
+        this.addAdditionalButtons();
         this.doneButton = this.addDrawableChild(
             ButtonWidget.builder(ScreenTexts.DONE, button -> this.commitAndClose())
                 .dimensions(this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20)
@@ -93,7 +93,7 @@ public abstract class AbstractCommandBlockScreen extends Screen {
         this.setPreviousOutputText(bl);
     }
 
-    protected void method_73426() {
+    protected void addAdditionalButtons() {
     }
 
     @Override

@@ -16,7 +16,7 @@ public class GlTimer {
         return GlTimer.InstanceHolder.INSTANCE;
     }
 
-    public boolean method_74961() {
+    public boolean isRunning() {
         return this.queryId != 0;
     }
 

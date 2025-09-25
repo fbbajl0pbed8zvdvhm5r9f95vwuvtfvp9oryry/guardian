@@ -25,22 +25,19 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
     private static final float field_53210 = 1.1875F;
     private final HeadFeatureRenderer.HeadTransformation headTransformation;
     private final Function<SkullBlock.SkullType, SkullBlockEntityModel> headModels;
-    private final PlayerSkinCache field_62256;
+    private final PlayerSkinCache skinCache;
 
-    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, LoadedEntityModels models, PlayerSkinCache playerSkinCache) {
-        this(context, models, playerSkinCache, HeadFeatureRenderer.HeadTransformation.DEFAULT);
+    public HeadFeatureRenderer(FeatureRendererContext<S, M> context, LoadedEntityModels models, PlayerSkinCache skinCache) {
+        this(context, models, skinCache, HeadFeatureRenderer.HeadTransformation.DEFAULT);
     }
 
     public HeadFeatureRenderer(
-        FeatureRendererContext<S, M> context,
-        LoadedEntityModels models,
-        PlayerSkinCache playerSkinCache,
-        HeadFeatureRenderer.HeadTransformation headTransformation
+        FeatureRendererContext<S, M> context, LoadedEntityModels models, PlayerSkinCache skinCache, HeadFeatureRenderer.HeadTransformation headTransformation
     ) {
         super(context);
         this.headTransformation = headTransformation;
         this.headModels = Util.memoize(type -> SkullBlockEntityRenderer.getModels(models, type));
-        this.field_62256 = playerSkinCache;
+        this.skinCache = skinCache;
     }
 
     public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
@@ -49,14 +46,14 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
             matrixStack.scale(this.headTransformation.horizontalScale(), 1.0F, this.headTransformation.horizontalScale());
             M entityModel = this.getContextModel();
             entityModel.getRootPart().applyTransform(matrixStack);
-            entityModel.method_74046(matrixStack);
+            entityModel.applyTransform(matrixStack);
             if (livingEntityRenderState.wearingSkullType != null) {
                 matrixStack.translate(0.0F, this.headTransformation.skullYOffset(), 0.0F);
                 matrixStack.scale(1.1875F, -1.1875F, -1.1875F);
                 matrixStack.translate(-0.5, 0.0, -0.5);
                 SkullBlock.SkullType skullType = livingEntityRenderState.wearingSkullType;
                 SkullBlockEntityModel skullBlockEntityModel = this.headModels.apply(skullType);
-                RenderLayer renderLayer = this.method_73542(livingEntityRenderState, skullType);
+                RenderLayer renderLayer = this.getRenderLayer(livingEntityRenderState, skullType);
                 SkullBlockEntityRenderer.render(
                     null,
                     180.0F,
@@ -79,11 +76,11 @@ public class HeadFeatureRenderer<S extends LivingEntityRenderState, M extends En
         }
     }
 
-    private RenderLayer method_73542(LivingEntityRenderState livingEntityRenderState, SkullBlock.SkullType skullType) {
+    private RenderLayer getRenderLayer(LivingEntityRenderState state, SkullBlock.SkullType skullType) {
         if (skullType == SkullBlock.Type.PLAYER) {
-            ProfileComponent profileComponent = livingEntityRenderState.wearingSkullProfile;
+            ProfileComponent profileComponent = state.wearingSkullProfile;
             if (profileComponent != null) {
-                return this.field_62256.get(profileComponent).getRenderLayer();
+                return this.skinCache.get(profileComponent).getRenderLayer();
             }
         }
 

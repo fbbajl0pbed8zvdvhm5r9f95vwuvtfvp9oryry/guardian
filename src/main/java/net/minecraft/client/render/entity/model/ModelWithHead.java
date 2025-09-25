@@ -17,8 +17,8 @@ public interface ModelWithHead {
      */
     ModelPart getHead();
 
-    default void method_74046(MatrixStack matrixStack) {
-        this.getHead().applyTransform(matrixStack);
+    default void applyTransform(MatrixStack matrices) {
+        this.getHead().applyTransform(matrices);
     }
 }
 

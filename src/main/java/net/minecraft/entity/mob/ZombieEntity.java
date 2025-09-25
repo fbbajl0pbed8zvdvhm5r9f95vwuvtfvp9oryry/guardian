@@ -58,7 +58,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -316,7 +315,7 @@ public class ZombieEntity extends HostileEntity {
         if (livingEntity != null
             && world.getDifficulty() == Difficulty.HARD
             && this.random.nextFloat() < this.getAttributeValue(EntityAttributes.SPAWN_REINFORCEMENTS)
-            && world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
+            && world.method_74962()) {
             int i = MathHelper.floor(this.getX());
             int j = MathHelper.floor(this.getY());
             int k = MathHelper.floor(this.getZ());

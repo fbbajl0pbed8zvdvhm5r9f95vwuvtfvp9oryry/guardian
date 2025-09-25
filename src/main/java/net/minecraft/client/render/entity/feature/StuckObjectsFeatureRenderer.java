@@ -18,37 +18,33 @@ import net.minecraft.util.math.random.Random;
 @Environment(EnvType.CLIENT)
 public abstract class StuckObjectsFeatureRenderer<M extends PlayerEntityModel, S> extends FeatureRenderer<PlayerEntityRenderState, M> {
     private final Model<S> model;
-    private final S field_61808;
+    private final S stuckObjectState;
     private final Identifier texture;
     private final StuckObjectsFeatureRenderer.RenderPosition renderPosition;
 
     public StuckObjectsFeatureRenderer(
         LivingEntityRenderer<?, PlayerEntityRenderState, M> entityRenderer,
         Model<S> model,
-        S object,
-        Identifier identifier,
+        S stuckObjectState,
+        Identifier texture,
         StuckObjectsFeatureRenderer.RenderPosition renderPosition
     ) {
         super(entityRenderer);
         this.model = model;
-        this.field_61808 = object;
-        this.texture = identifier;
+        this.stuckObjectState = stuckObjectState;
+        this.texture = texture;
         this.renderPosition = renderPosition;
     }
 
     protected abstract int getObjectCount(PlayerEntityRenderState playerRenderState);
 
-    private void renderObject(
-        MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int light, float f, float directionX, float directionY, int i
-    ) {
+    private void renderObject(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, float f, float directionX, float directionY, int color) {
         float g = MathHelper.sqrt(f * f + directionY * directionY);
         float h = (float)(Math.atan2(f, directionY) * 180.0F / (float)Math.PI);
-        float j = (float)(Math.atan2(directionX, g) * 180.0F / (float)Math.PI);
-        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(h - 90.0F));
-        matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(j));
-        orderedRenderCommandQueue.submitModel(
-            this.model, this.field_61808, matrixStack, this.model.getLayer(this.texture), light, OverlayTexture.DEFAULT_UV, i, null
-        );
+        float i = (float)(Math.atan2(directionX, g) * 180.0F / (float)Math.PI);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(h - 90.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(i));
+        queue.submitModel(this.model, this.stuckObjectState, matrices, this.model.getLayer(this.texture), light, OverlayTexture.DEFAULT_UV, color, null);
     }
 
     public void render(

@@ -219,7 +219,7 @@ public class PlayerListHud {
                 GameProfile gameProfile = playerListEntry2.getProfile();
                 if (bl) {
                     PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.id());
-                    boolean bl2 = playerEntity != null && PlayerEntityRenderer.method_74936(playerEntity);
+                    boolean bl2 = playerEntity != null && PlayerEntityRenderer.shouldFlipUpsideDown(playerEntity);
                     PlayerSkinDrawer.draw(
                         context, playerListEntry2.getSkinTextures().body().texturePath(), cb, db, 8, playerListEntry2.shouldShowHat(), bl2, -1
                     );

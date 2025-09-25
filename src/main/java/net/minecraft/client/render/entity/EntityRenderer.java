@@ -107,14 +107,14 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return state.positionOffset != null ? state.positionOffset : Vec3d.ZERO;
     }
 
-    public void render(S renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
+    public void render(S renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
         if (renderState.leashDatas != null) {
             for (EntityRenderState.LeashData leashData : renderState.leashDatas) {
                 queue.submitLeash(matrices, leashData);
             }
         }
 
-        this.renderLabelIfPresent(renderState, matrices, queue, cameraRenderState);
+        this.renderLabelIfPresent(renderState, matrices, queue, cameraState);
     }
 
     /**

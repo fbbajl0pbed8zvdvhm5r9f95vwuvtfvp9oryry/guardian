@@ -51,7 +51,7 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
         Map<UUID, SocialInteractionsPlayerListEntry> map = new HashMap<>();
         this.setPlayers(uuids, map);
         if (includeOffline) {
-            this.method_73221(map);
+            this.collectOfflinePlayers(map);
         }
 
         this.markOfflineMembers(map, includeOffline);
@@ -64,53 +64,48 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
         for (UUID uUID : playerUuids) {
             PlayerListEntry playerListEntry = clientPlayNetworkHandler.getPlayerListEntry(uUID);
             if (playerListEntry != null) {
-                SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntry = this.method_73222(uUID, playerListEntry);
+                SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntry = this.createListEntry(uUID, playerListEntry);
                 entriesByUuids.put(uUID, socialInteractionsPlayerListEntry);
             }
         }
     }
 
-    private void method_73221(Map<UUID, SocialInteractionsPlayerListEntry> map) {
-        Map<UUID, PlayerListEntry> map2 = this.client.player.networkHandler.getSeenPlayers();
+    private void collectOfflinePlayers(Map<UUID, SocialInteractionsPlayerListEntry> entriesByUuids) {
+        Map<UUID, PlayerListEntry> map = this.client.player.networkHandler.getSeenPlayers();
 
-        for (Map.Entry<UUID, PlayerListEntry> entry : map2.entrySet()) {
-            map.computeIfAbsent(entry.getKey(), uUID -> {
-                SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntry = this.method_73222(uUID, entry.getValue());
+        for (Map.Entry<UUID, PlayerListEntry> entry : map.entrySet()) {
+            entriesByUuids.computeIfAbsent(entry.getKey(), uuid -> {
+                SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntry = this.createListEntry(uuid, entry.getValue());
                 socialInteractionsPlayerListEntry.setOffline(true);
                 return socialInteractionsPlayerListEntry;
             });
         }
     }
 
-    private SocialInteractionsPlayerListEntry method_73222(UUID uUID, PlayerListEntry playerListEntry) {
+    private SocialInteractionsPlayerListEntry createListEntry(UUID uuid, PlayerListEntry playerListEntry) {
         return new SocialInteractionsPlayerListEntry(
-            this.client, this.parent, uUID, playerListEntry.getProfile().name(), playerListEntry::getSkinTextures, playerListEntry.hasPublicKey()
+            this.client, this.parent, uuid, playerListEntry.getProfile().name(), playerListEntry::getSkinTextures, playerListEntry.hasPublicKey()
         );
     }
 
     private void markOfflineMembers(Map<UUID, SocialInteractionsPlayerListEntry> entries, boolean includeOffline) {
         Map<UUID, GameProfile> map = collectReportableProfiles(this.client.getAbuseReportContext().getChatLog());
         map.forEach(
-            (uUID, gameProfile) -> {
+            (uuid, profile) -> {
                 SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntry;
                 if (includeOffline) {
                     socialInteractionsPlayerListEntry = entries.computeIfAbsent(
-                        uUID,
-                        uuid -> {
+                        uuid,
+                        uuidx -> {
                             SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntryx = new SocialInteractionsPlayerListEntry(
-                                this.client,
-                                this.parent,
-                                gameProfile.id(),
-                                gameProfile.name(),
-                                this.client.getSkinProvider().supplySkinTextures(gameProfile, true),
-                                true
+                                this.client, this.parent, profile.id(), profile.name(), this.client.getSkinProvider().supplySkinTextures(profile, true), true
                             );
                             socialInteractionsPlayerListEntryx.setOffline(true);
                             return socialInteractionsPlayerListEntryx;
                         }
                     );
                 } else {
-                    socialInteractionsPlayerListEntry = entries.get(uUID);
+                    socialInteractionsPlayerListEntry = entries.get(uuid);
                     if (socialInteractionsPlayerListEntry == null) {
                         return;
                     }

@@ -116,9 +116,9 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
     }
 
     @Override
-    public void onClick(Click click, boolean bl) {
-        if (bl) {
-            this.editBox.method_72748();
+    public void onClick(Click click, boolean doubled) {
+        if (doubled) {
+            this.editBox.selectWord();
         } else {
             this.editBox.setSelecting(click.hasShift());
             this.moveCursor(click.x(), click.y());
@@ -126,7 +126,7 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
     }
 
     @Override
-    protected void onDrag(Click click, double d, double e) {
+    protected void onDrag(Click click, double offsetX, double offsetY) {
         this.editBox.setSelecting(true);
         this.moveCursor(click.x(), click.y());
         this.editBox.setSelecting(click.hasShift());

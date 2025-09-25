@@ -143,8 +143,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         return this.parent;
     }
 
-    public Screen method_72205(RealmsServiceException realmsServiceException) {
-        return new RealmsGenericErrorScreen(realmsServiceException, this.parent);
+    public Screen createErrorScreen(RealmsServiceException error) {
+        return new RealmsGenericErrorScreen(error, this.parent);
     }
 
     @Override
@@ -203,19 +203,19 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void fetchRegionDataList() {
-        RealmsUtil.method_72217(RealmsClient::getRegionDataList, RealmsUtil.method_72221(this::method_72205, "Couldn't get realms region data"))
-            .thenAcceptAsync(realmsRegionDataList -> {
-                this.regionDataList = realmsRegionDataList;
+        RealmsUtil.runAsync(RealmsClient::getRegionDataList, RealmsUtil.openingScreenAndLogging(this::createErrorScreen, "Couldn't get realms region data"))
+            .thenAcceptAsync(regionDataList -> {
+                this.regionDataList = regionDataList;
                 this.refresh();
             }, this.client);
     }
 
     public void fetchServerData(long worldId) {
-        RealmsUtil.<RealmsServer>method_72217(
-                realmsClient -> realmsClient.getOwnWorld(worldId), RealmsUtil.method_72221(this::method_72205, "Couldn't get own world")
+        RealmsUtil.<RealmsServer>runAsync(
+                client -> client.getOwnWorld(worldId), RealmsUtil.openingScreenAndLogging(this::createErrorScreen, "Couldn't get own world")
             )
-            .thenAcceptAsync(realmsServer -> {
-                this.server = realmsServer;
+            .thenAcceptAsync(server -> {
+                this.server = server;
                 this.refresh();
             }, this.client);
     }
@@ -317,13 +317,13 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void openTheWorld(boolean join) {
-        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.method_71975(this.server);
+        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.withServer(this.server);
         this.client
             .setScreen(new RealmsLongRunningMcoTaskScreen(this.getNewScreen(), new OpenServerTask(this.server, realmsConfigureWorldScreen, join, this.client)));
     }
 
     public void closeTheWorld() {
-        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.method_71975(this.server);
+        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.withServer(this.server);
         this.client.setScreen(new RealmsLongRunningMcoTaskScreen(this.getNewScreen(), new CloseServerTask(this.server, realmsConfigureWorldScreen)));
     }
 
@@ -363,8 +363,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         return realmsConfigureWorldScreen;
     }
 
-    public RealmsConfigureWorldScreen method_71975(RealmsServer realmsServer) {
-        RealmsConfigureWorldScreen realmsConfigureWorldScreen = new RealmsConfigureWorldScreen(this.parent, this.serverId, realmsServer, this.regionDataList);
+    public RealmsConfigureWorldScreen withServer(RealmsServer server) {
+        RealmsConfigureWorldScreen realmsConfigureWorldScreen = new RealmsConfigureWorldScreen(this.parent, this.serverId, server, this.regionDataList);
         realmsConfigureWorldScreen.stateChanged = this.stateChanged;
         return realmsConfigureWorldScreen;
     }

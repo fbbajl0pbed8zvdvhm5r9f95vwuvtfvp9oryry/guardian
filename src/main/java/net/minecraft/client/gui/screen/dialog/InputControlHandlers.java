@@ -196,7 +196,7 @@ public class InputControlHandlers {
             output.accept(widget3, new DialogAction.ValueGetter() {
                 @Override
                 public String get() {
-                    return NbtString.method_72226(supplier.get());
+                    return NbtString.escapeUnquoted(supplier.get());
                 }
 
                 @Override

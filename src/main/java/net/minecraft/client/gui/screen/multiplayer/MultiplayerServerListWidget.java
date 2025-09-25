@@ -87,7 +87,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         this.replaceEntries(list);
         if (entry != null) {
             for (MultiplayerServerListWidget.Entry entry2 : list) {
-                if (entry2.method_73436(entry)) {
+                if (entry2.isOfSameType(entry)) {
                     this.setSelected(entry2);
                     break;
                 }
@@ -145,7 +145,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         public void close() {
         }
 
-        abstract boolean method_73436(MultiplayerServerListWidget.Entry entry);
+        abstract boolean isOfSameType(MultiplayerServerListWidget.Entry entry);
 
         public abstract void connect();
     }
@@ -214,7 +214,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        boolean method_73436(MultiplayerServerListWidget.Entry entry) {
+        boolean isOfSameType(MultiplayerServerListWidget.Entry entry) {
             return entry instanceof MultiplayerServerListWidget.LanServerEntry lanServerEntry && lanServerEntry.server == this.server;
         }
     }
@@ -222,15 +222,15 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
     @Environment(EnvType.CLIENT)
     public static class ScanningEntry extends MultiplayerServerListWidget.Entry {
         private final MinecraftClient client = MinecraftClient.getInstance();
-        private final LoadingWidget field_62477 = new LoadingWidget(this.client.textRenderer, MultiplayerServerListWidget.LAN_SCANNING_TEXT);
+        private final LoadingWidget loadingWidget = new LoadingWidget(this.client.textRenderer, MultiplayerServerListWidget.LAN_SCANNING_TEXT);
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
-            this.field_62477
+            this.loadingWidget
                 .setPosition(
                     this.getContentMiddleX() - this.client.textRenderer.getWidth(MultiplayerServerListWidget.LAN_SCANNING_TEXT) / 2, this.getContentY()
                 );
-            this.field_62477.render(context, mouseX, mouseY, deltaTicks);
+            this.loadingWidget.render(context, mouseX, mouseY, deltaTicks);
         }
 
         @Override
@@ -239,7 +239,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        boolean method_73436(MultiplayerServerListWidget.Entry entry) {
+        boolean isOfSameType(MultiplayerServerListWidget.Entry entry) {
             return entry instanceof MultiplayerServerListWidget.ScanningEntry;
         }
 
@@ -590,7 +590,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         @Override
-        boolean method_73436(MultiplayerServerListWidget.Entry entry) {
+        boolean isOfSameType(MultiplayerServerListWidget.Entry entry) {
             return entry instanceof MultiplayerServerListWidget.ServerEntry serverEntry && serverEntry.server == this.server;
         }
     }

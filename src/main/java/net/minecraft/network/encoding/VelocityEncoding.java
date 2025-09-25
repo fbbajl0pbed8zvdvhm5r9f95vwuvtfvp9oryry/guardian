@@ -35,23 +35,23 @@ public class VelocityEncoding {
             n |= (VarInts.read(buf) & 4294967295L) << 2;
         }
 
-        return new Vec3d(method_73552(m >> 3) * n, method_73552(m >> 18) * n, method_73552(m >> 33) * n);
+        return new Vec3d(fromLong(m >> 3) * n, fromLong(m >> 18) * n, fromLong(m >> 33) * n);
     }
 
     public static void writeVelocity(ByteBuf buf, Vec3d velocity) {
-        double d = method_73551(velocity.x);
-        double e = method_73551(velocity.y);
-        double f = method_73551(velocity.z);
+        double d = clampValue(velocity.x);
+        double e = clampValue(velocity.y);
+        double f = clampValue(velocity.z);
         double g = MathHelper.absMax(d, MathHelper.absMax(e, f));
         if (g < 3.051944088384301E-5) {
             buf.writeByte(0);
         } else {
-            long l = MathHelper.method_73296(g);
+            long l = MathHelper.ceilLong(g);
             boolean bl = (l & 3L) != l;
             long m = bl ? l & 3L | 4L : l;
-            long n = method_73553(d / l) << 3;
-            long o = method_73553(e / l) << 18;
-            long p = method_73553(f / l) << 33;
+            long n = toLong(d / l) << 3;
+            long o = toLong(e / l) << 18;
+            long p = toLong(f / l) << 33;
             long q = m | n | o | p;
             buf.writeByte((byte)q);
             buf.writeByte((byte)(q >> 8));
@@ -62,16 +62,16 @@ public class VelocityEncoding {
         }
     }
 
-    private static double method_73551(double d) {
-        return Double.isNaN(d) ? 0.0 : Math.clamp(d, -1.7179869183E10, 1.7179869183E10);
+    private static double clampValue(double value) {
+        return Double.isNaN(value) ? 0.0 : Math.clamp(value, -1.7179869183E10, 1.7179869183E10);
     }
 
-    private static long method_73553(double d) {
-        return Math.round((d * 0.5 + 0.5) * 32766.0);
+    private static long toLong(double value) {
+        return Math.round((value * 0.5 + 0.5) * 32766.0);
     }
 
-    private static double method_73552(long l) {
-        return Math.min(l & 32767L, 32766.0) * 2.0 / 32766.0 - 1.0;
+    private static double fromLong(long value) {
+        return Math.min(value & 32767L, 32766.0) * 2.0 / 32766.0 - 1.0;
     }
 }
 

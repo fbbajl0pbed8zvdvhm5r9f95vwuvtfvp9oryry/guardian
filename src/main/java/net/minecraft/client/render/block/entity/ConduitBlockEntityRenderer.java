@@ -166,6 +166,7 @@ public class ConduitBlockEntityRenderer implements BlockEntityRenderer<ConduitBl
             matrixStack.translate(0.5F, 0.3F + g * 0.2F, 0.5F);
             matrixStack.scale(0.5F, 0.5F, 0.5F);
             matrixStack.multiply(cameraRenderState.orientation);
+            matrixStack.multiply(new Quaternionf().rotationZ((float) Math.PI).rotateY((float) Math.PI));
             float h = 1.3333334F;
             matrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
             SpriteIdentifier spriteIdentifier2 = conduitBlockEntityRenderState.eyeOpen ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;

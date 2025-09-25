@@ -35,8 +35,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 import org.apache.commons.lang3.mutable.Mutable;
@@ -112,16 +110,14 @@ public class CreakingHeartBlockEntity extends BlockEntity {
 
                 if (blockEntity.creakingPuppet == null) {
                     if (blockState.get(CreakingHeartBlock.ACTIVE) == CreakingHeartState.AWAKE) {
-                        if (world.getDifficulty() != Difficulty.PEACEFUL) {
-                            if (serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
-                                PlayerEntity playerEntity = world.getClosestPlayer(pos.getX(), pos.getY(), pos.getZ(), 32.0, false);
-                                if (playerEntity != null) {
-                                    CreakingEntity creakingEntity2 = spawnCreakingPuppet(serverWorld, blockEntity);
-                                    if (creakingEntity2 != null) {
-                                        blockEntity.setCreakingPuppet(creakingEntity2);
-                                        creakingEntity2.playSound(SoundEvents.ENTITY_CREAKING_SPAWN);
-                                        world.playSound(null, blockEntity.getPos(), SoundEvents.BLOCK_CREAKING_HEART_SPAWN, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                                    }
+                        if (serverWorld.method_74962()) {
+                            PlayerEntity playerEntity = world.getClosestPlayer(pos.getX(), pos.getY(), pos.getZ(), 32.0, false);
+                            if (playerEntity != null) {
+                                CreakingEntity creakingEntity2 = spawnCreakingPuppet(serverWorld, blockEntity);
+                                if (creakingEntity2 != null) {
+                                    blockEntity.setCreakingPuppet(creakingEntity2);
+                                    creakingEntity2.playSound(SoundEvents.ENTITY_CREAKING_SPAWN);
+                                    world.playSound(null, blockEntity.getPos(), SoundEvents.BLOCK_CREAKING_HEART_SPAWN, SoundCategory.BLOCKS, 1.0F, 1.0F);
                                 }
                             }
                         }

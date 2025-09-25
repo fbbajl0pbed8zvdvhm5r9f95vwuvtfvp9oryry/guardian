@@ -165,7 +165,7 @@ public class GuiRenderer implements AutoCloseable {
         this.clearOversizedItems();
         if (SharedConstants.SHUFFLE_UI_RENDERING_ORDER) {
             RenderPipeline.updateSortKeySeed();
-            TextureSetup.method_71298();
+            TextureSetup.shuffleRenderingOrder();
         }
     }
 
@@ -299,16 +299,16 @@ public class GuiRenderer implements AutoCloseable {
             state.prepare().draw(new TextRenderer.GlyphDrawer() {
                 @Override
                 public void drawGlyph(TextDrawable glyph) {
-                    this.method_73409(glyph);
+                    this.draw(glyph);
                 }
 
                 @Override
                 public void drawRectangle(TextDrawable bakedGlyph) {
-                    this.method_73409(bakedGlyph);
+                    this.draw(bakedGlyph);
                 }
 
-                private void method_73409(TextDrawable textDrawable) {
-                    GuiRenderer.this.state.addPreparedTextElement(new GlyphGuiElementRenderState(matrix3x2f, textDrawable, screenRect));
+                private void draw(TextDrawable drawable) {
+                    GuiRenderer.this.state.addPreparedTextElement(new GlyphGuiElementRenderState(matrix3x2f, drawable, screenRect));
                 }
             });
         });

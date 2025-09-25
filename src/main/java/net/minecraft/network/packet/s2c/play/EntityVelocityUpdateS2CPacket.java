@@ -55,7 +55,7 @@ public class EntityVelocityUpdateS2CPacket implements Packet<ClientPlayPacketLis
         return this.entityId;
     }
 
-    public Vec3d method_73085() {
+    public Vec3d getVelocity() {
         return this.velocity;
     }
 }

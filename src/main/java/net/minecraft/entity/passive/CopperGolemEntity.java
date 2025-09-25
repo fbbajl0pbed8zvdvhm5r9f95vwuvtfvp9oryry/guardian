@@ -291,9 +291,9 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
         return world.getBlockState(this.getBlockPos()).isOf(Blocks.AIR) && world.random.nextFloat() <= 0.0058F;
     }
 
-    private void turnIntoStatue(ServerWorld serverWorld) {
+    private void turnIntoStatue(ServerWorld world) {
         BlockPos blockPos = this.getBlockPos();
-        serverWorld.setBlockState(
+        world.setBlockState(
             blockPos,
             Blocks.OXIDIZED_COPPER_GOLEM_STATUE
                 .getDefaultState()
@@ -304,13 +304,13 @@ public class CopperGolemEntity extends GolemEntity implements ContainerUser, She
                 .with(CopperGolemStatueBlock.FACING, Direction.fromHorizontalDegrees(this.getYaw())),
             Block.NOTIFY_ALL
         );
-        if (serverWorld.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
+        if (world.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
             copperGolemStatueBlockEntity.copyDataFrom(this);
-            this.dropAllForeignEquipment(serverWorld);
+            this.dropAllForeignEquipment(world);
             this.discard();
             this.playSoundIfNotSilent(SoundEvents.ENTITY_COPPER_GOLEM_BECOME_STATUE);
             if (this.isLeashed()) {
-                if (serverWorld.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                if (world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                     this.detachLeash();
                 } else {
                     this.detachLeashWithoutDrop();

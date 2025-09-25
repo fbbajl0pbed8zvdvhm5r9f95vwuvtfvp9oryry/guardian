@@ -69,12 +69,12 @@ public abstract class ScrollableWidget extends ClickableWidget {
     }
 
     public boolean checkScrollbarDragged(Click click) {
-        this.scrollbarDragged = this.overflows() && this.isValidClickButton(click.buttonInfo()) && this.method_74038(click.x(), click.y());
+        this.scrollbarDragged = this.overflows() && this.isValidClickButton(click.buttonInfo()) && this.isInScrollbar(click.x(), click.y());
         return this.scrollbarDragged;
     }
 
-    protected boolean method_74038(double d, double e) {
-        return d >= this.getScrollbarX() && d <= this.getScrollbarX() + 6 && e >= this.getY() && e < this.getBottom();
+    protected boolean isInScrollbar(double mouseX, double mouseY) {
+        return mouseX >= this.getScrollbarX() && mouseX <= this.getScrollbarX() + 6 && mouseY >= this.getY() && mouseY < this.getBottom();
     }
 
     public void refreshScroll() {
@@ -104,14 +104,14 @@ public abstract class ScrollableWidget extends ClickableWidget {
         return Math.max(this.getY(), (int)this.scrollY * (this.height - this.getScrollbarThumbHeight()) / this.getMaxScrollY() + this.getY());
     }
 
-    protected void drawScrollbar(DrawContext context, int i, int j) {
+    protected void drawScrollbar(DrawContext context, int mouseX, int mouseY) {
         if (this.overflows()) {
-            int k = this.getScrollbarX();
-            int l = this.getScrollbarThumbHeight();
-            int m = this.getScrollbarThumbY();
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_TEXTURE, k, this.getY(), 6, this.getHeight());
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, k, m, 6, l);
-            if (this.method_74038(i, j)) {
+            int i = this.getScrollbarX();
+            int j = this.getScrollbarThumbHeight();
+            int k = this.getScrollbarThumbY();
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_TEXTURE, i, this.getY(), 6, this.getHeight());
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, i, k, 6, j);
+            if (this.isInScrollbar(mouseX, mouseY)) {
                 context.setCursor(this.scrollbarDragged ? StandardCursors.RESIZE_NS : StandardCursors.POINTING_HAND);
             }
         }

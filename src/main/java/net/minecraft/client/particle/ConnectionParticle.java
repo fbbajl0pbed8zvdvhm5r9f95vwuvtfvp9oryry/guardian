@@ -59,7 +59,7 @@ public class ConnectionParticle extends BillboardParticle {
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return this.dynamicAlpha.isOpaque() ? BillboardParticle.RenderType.field_62640 : BillboardParticle.RenderType.field_62641;
+        return this.dynamicAlpha.isOpaque() ? BillboardParticle.RenderType.PARTICLE_ATLAS_OPAQUE : BillboardParticle.RenderType.PARTICLE_ATLAS_TRANSLUCENT;
     }
 
     @Override

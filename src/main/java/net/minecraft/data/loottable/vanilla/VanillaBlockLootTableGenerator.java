@@ -1067,12 +1067,12 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
                     )
                 )
         );
-        this.addDrop(Blocks.SKELETON_SKULL, this::method_73065);
-        this.addDrop(Blocks.WITHER_SKELETON_SKULL, this::method_73065);
-        this.addDrop(Blocks.ZOMBIE_HEAD, this::method_73065);
-        this.addDrop(Blocks.CREEPER_HEAD, this::method_73065);
-        this.addDrop(Blocks.PIGLIN_HEAD, this::method_73065);
-        this.addDrop(Blocks.DRAGON_HEAD, this::method_73065);
+        this.addDrop(Blocks.SKELETON_SKULL, this::skullDrops);
+        this.addDrop(Blocks.WITHER_SKELETON_SKULL, this::skullDrops);
+        this.addDrop(Blocks.ZOMBIE_HEAD, this::skullDrops);
+        this.addDrop(Blocks.CREEPER_HEAD, this::skullDrops);
+        this.addDrop(Blocks.PIGLIN_HEAD, this::skullDrops);
+        this.addDrop(Blocks.DRAGON_HEAD, this::skullDrops);
         this.addDrop(Blocks.BEE_NEST, block -> this.beeNestDrops(block));
         this.addDrop(Blocks.BEEHIVE, block -> this.beehiveDrops(block));
         this.addDrop(Blocks.OAK_LEAVES, block -> this.oakLeavesDrops(block, Blocks.OAK_SAPLING, SAPLING_DROP_CHANCE));
@@ -1597,15 +1597,15 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
         );
     }
 
-    private LootTable.Builder method_73065(Block block) {
+    private LootTable.Builder skullDrops(Block skull) {
         return LootTable.builder()
             .pool(
                 this.addSurvivesExplosionCondition(
-                    block,
+                    skull,
                     LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(1.0F))
                         .with(
-                            ItemEntry.builder(block)
+                            ItemEntry.builder(skull)
                                 .apply(CopyComponentsLootFunction.blockEntity(LootContextParameters.BLOCK_ENTITY).include(DataComponentTypes.CUSTOM_NAME))
                         )
                 )

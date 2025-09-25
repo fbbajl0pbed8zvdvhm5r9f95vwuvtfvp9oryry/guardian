@@ -24,7 +24,7 @@ public class WindChargeEntityRenderer extends EntityRenderer<AbstractWindChargeE
     }
 
     @Override
-    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
         queue.submitModel(
             this.model,
             renderState,
@@ -35,7 +35,7 @@ public class WindChargeEntityRenderer extends EntityRenderer<AbstractWindChargeE
             renderState.outlineColor,
             null
         );
-        super.render(renderState, matrices, queue, cameraRenderState);
+        super.render(renderState, matrices, queue, cameraState);
     }
 
     protected float getXOffset(float tickProgress) {

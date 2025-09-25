@@ -45,7 +45,7 @@ public class BlockDustParticle extends BillboardParticle {
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return BillboardParticle.RenderType.field_62639;
+        return BillboardParticle.RenderType.BLOCK_ATLAS_TRANSLUCENT;
     }
 
     @Override

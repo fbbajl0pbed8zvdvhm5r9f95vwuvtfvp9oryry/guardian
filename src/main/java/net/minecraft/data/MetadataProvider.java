@@ -47,7 +47,7 @@ public class MetadataProvider implements DataProvider {
         return new MetadataProvider(output)
             .add(
                 PackResourceMetadata.SERVER_DATA_SERIALIZER,
-                new PackResourceMetadata(description, MinecraftVersion.CURRENT.packVersion(ResourceType.SERVER_DATA).majorRange())
+                new PackResourceMetadata(description, MinecraftVersion.DEVELOPMENT.packVersion(ResourceType.SERVER_DATA).majorRange())
             );
     }
 

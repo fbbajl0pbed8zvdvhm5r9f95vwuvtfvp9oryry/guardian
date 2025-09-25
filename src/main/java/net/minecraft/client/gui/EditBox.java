@@ -278,7 +278,7 @@ public class EditBox {
         this.moveCursor(CursorMovement.ABSOLUTE, substring.beginIndex + k);
     }
 
-    public void method_72748() {
+    public void selectWord() {
         EditBox.Substring substring = this.getPreviousWordAtCursor();
         this.moveCursor(CursorMovement.ABSOLUTE, substring.beginIndex);
         this.setSelecting(true);
@@ -288,37 +288,37 @@ public class EditBox {
     /**
      * Handles the special keys, such as copy, cut, linebreak, and cursor movements.
      */
-    public boolean handleSpecialKey(KeyInput keyInput) {
-        this.selecting = keyInput.hasShift();
-        if (keyInput.isSelectAll()) {
+    public boolean handleSpecialKey(KeyInput key) {
+        this.selecting = key.hasShift();
+        if (key.isSelectAll()) {
             this.cursor = this.text.length();
             this.selectionEnd = 0;
             return true;
         }
 
-        if (keyInput.isCopy()) {
+        if (key.isCopy()) {
             MinecraftClient.getInstance().keyboard.setClipboard(this.getSelectedText());
             return true;
         }
 
-        if (keyInput.isPaste()) {
+        if (key.isPaste()) {
             this.replaceSelection(MinecraftClient.getInstance().keyboard.getClipboard());
             return true;
         }
 
-        if (keyInput.isCut()) {
+        if (key.isCut()) {
             MinecraftClient.getInstance().keyboard.setClipboard(this.getSelectedText());
             this.replaceSelection("");
             return true;
         }
 
-        switch (keyInput.key()) {
+        switch (key.key()) {
             case 257:
             case 335:
                 this.replaceSelection("\n");
                 return true;
             case 259:
-                if (keyInput.hasCtrl()) {
+                if (key.hasCtrl()) {
                     EditBox.Substring substring3 = this.getPreviousWordAtCursor();
                     this.delete(substring3.beginIndex - this.cursor);
                 } else {
@@ -327,7 +327,7 @@ public class EditBox {
 
                 return true;
             case 261:
-                if (keyInput.hasCtrl()) {
+                if (key.hasCtrl()) {
                     EditBox.Substring substring4 = this.getNextWordAtCursor();
                     this.delete(substring4.beginIndex - this.cursor);
                 } else {
@@ -336,7 +336,7 @@ public class EditBox {
 
                 return true;
             case 262:
-                if (keyInput.hasCtrl()) {
+                if (key.hasCtrl()) {
                     EditBox.Substring substring2 = this.getNextWordAtCursor();
                     this.moveCursor(CursorMovement.ABSOLUTE, substring2.beginIndex);
                 } else {
@@ -345,7 +345,7 @@ public class EditBox {
 
                 return true;
             case 263:
-                if (keyInput.hasCtrl()) {
+                if (key.hasCtrl()) {
                     EditBox.Substring substring = this.getPreviousWordAtCursor();
                     this.moveCursor(CursorMovement.ABSOLUTE, substring.beginIndex);
                 } else {
@@ -354,13 +354,13 @@ public class EditBox {
 
                 return true;
             case 264:
-                if (!keyInput.hasCtrl()) {
+                if (!key.hasCtrl()) {
                     this.moveCursorLine(1);
                 }
 
                 return true;
             case 265:
-                if (!keyInput.hasCtrl()) {
+                if (!key.hasCtrl()) {
                     this.moveCursorLine(-1);
                 }
 
@@ -372,7 +372,7 @@ public class EditBox {
                 this.moveCursor(CursorMovement.END, 0);
                 return true;
             case 268:
-                if (keyInput.hasCtrl()) {
+                if (key.hasCtrl()) {
                     this.moveCursor(CursorMovement.ABSOLUTE, 0);
                 } else {
                     this.moveCursor(CursorMovement.ABSOLUTE, this.getCurrentLine().beginIndex);
@@ -380,7 +380,7 @@ public class EditBox {
 
                 return true;
             case 269:
-                if (keyInput.hasCtrl()) {
+                if (key.hasCtrl()) {
                     this.moveCursor(CursorMovement.END, 0);
                 } else {
                     this.moveCursor(CursorMovement.ABSOLUTE, this.getCurrentLine().endIndex);

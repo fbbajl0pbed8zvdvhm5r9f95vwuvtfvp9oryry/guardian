@@ -60,9 +60,9 @@ public class PlayerSkinWidget extends ClickableWidget {
     }
 
     @Override
-    protected void onDrag(Click click, double d, double e) {
-        this.xRotation = MathHelper.clamp(this.xRotation - (float)e * 2.5F, -50.0F, 50.0F);
-        this.yRotation += (float)d * 2.5F;
+    protected void onDrag(Click click, double offsetX, double offsetY) {
+        this.xRotation = MathHelper.clamp(this.xRotation - (float)offsetY * 2.5F, -50.0F, 50.0F);
+        this.yRotation += (float)offsetX * 2.5F;
     }
 
     @Override

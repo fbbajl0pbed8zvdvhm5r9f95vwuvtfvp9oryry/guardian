@@ -10,8 +10,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_447$class_4200$class_11772;
-import net.minecraft.class_447$class_4200$class_11773;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
@@ -31,6 +29,7 @@ import net.minecraft.client.gui.widget.ElementListWidget;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.gui.widget.ItemStackWidget;
 import net.minecraft.client.gui.widget.TabNavigationWidget;
+import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.resource.language.I18n;
@@ -65,9 +64,9 @@ public class StatsScreen extends Screen {
     protected final Screen parent;
     private static final int field_49520 = 280;
     final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
-    private final TabManager tabManager = new TabManager(element -> {
-        ClickableWidget var10000 = this.addDrawableChild(element);
-    }, element -> this.remove(element));
+    private final TabManager tabManager = new TabManager(child -> {
+        ClickableWidget var10000 = this.addDrawableChild(child);
+    }, child -> this.remove(child));
     @Nullable
     private TabNavigationWidget tabNavigationWidget;
     final StatHandler statHandler;
@@ -111,30 +110,29 @@ public class StatsScreen extends Screen {
 
             this.tabNavigationWidget = TabNavigationWidget.builder(this.tabManager, this.width)
                 .tabs(
-                    new StatsScreen.StatisticsScreenTab(GENERAL_BUTTON_TEXT, new StatsScreen.GeneralStatsListWidget(this.client)),
-                    new StatsScreen.StatisticsScreenTab(ITEM_BUTTON_TEXT, new StatsScreen.ItemStatsListWidget(this.client)),
-                    new StatsScreen.StatisticsScreenTab(MOBS_BUTTON_TEXT, new StatsScreen.EntityStatsListWidget(this.client))
+                    new StatsScreen.StatsTab(GENERAL_BUTTON_TEXT, new StatsScreen.GeneralStatsListWidget(this.client)),
+                    new StatsScreen.StatsTab(ITEM_BUTTON_TEXT, new StatsScreen.ItemStatsListWidget(this.client)),
+                    new StatsScreen.StatsTab(MOBS_BUTTON_TEXT, new StatsScreen.EntityStatsListWidget(this.client))
                 )
                 .build();
             this.setFocused(this.tabNavigationWidget);
             this.addDrawableChild(this.tabNavigationWidget);
-            this.method_73414(1);
-            this.method_73414(2);
+            this.refreshTab(1);
+            this.refreshTab(2);
             this.tabNavigationWidget.selectTab(0, false);
             this.refreshWidgetPositions();
             this.downloadingStats = false;
         }
     }
 
-    private void method_73414(int i) {
+    private void refreshTab(int tab) {
         if (this.tabNavigationWidget != null) {
-            boolean bl = this.tabNavigationWidget.getTabs().get(i) instanceof StatsScreen.StatisticsScreenTab statisticsScreenTab
-                && !statisticsScreenTab.entryList.children().isEmpty();
-            this.tabNavigationWidget.setTabActive(i, bl);
+            boolean bl = this.tabNavigationWidget.getTabs().get(tab) instanceof StatsScreen.StatsTab statsTab && !statsTab.widget.children().isEmpty();
+            this.tabNavigationWidget.setTabActive(tab, bl);
             if (bl) {
-                this.tabNavigationWidget.setTabTooltip(i, null);
+                this.tabNavigationWidget.setTabTooltip(tab, null);
             } else {
-                this.tabNavigationWidget.setTabTooltip(i, Tooltip.of(Text.translatable("gui.stats.none_found")));
+                this.tabNavigationWidget.setTabTooltip(tab, Tooltip.of(Text.translatable("gui.stats.none_found")));
             }
         }
     }
@@ -146,7 +144,7 @@ public class StatsScreen extends Screen {
             this.tabNavigationWidget.init();
             int i = this.tabNavigationWidget.getNavigationFocus().getBottom();
             ScreenRect screenRect = new ScreenRect(0, i, this.width, this.height - this.layout.getFooterHeight() - i);
-            this.tabNavigationWidget.getTabs().forEach(tab -> tab.forEachChild(clickableWidget -> clickableWidget.setHeight(screenRect.height())));
+            this.tabNavigationWidget.getTabs().forEach(tab -> tab.forEachChild(child -> child.setHeight(screenRect.height())));
             this.tabManager.setTabArea(screenRect);
             this.layout.setHeaderHeight(i);
             this.layout.refreshPositions();
@@ -323,7 +321,7 @@ public class StatsScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class ItemStatsListWidget extends ElementListWidget<class_447$class_4200$class_11772> {
+    class ItemStatsListWidget extends ElementListWidget<StatsScreen.ItemStatsListWidget.Entry> {
         private static final int field_49524 = 18;
         private static final int field_49525 = 22;
         private static final int field_49526 = 1;
@@ -332,7 +330,7 @@ public class StatsScreen extends Screen {
         private static final int field_49529 = 1;
         protected final List<StatType<Block>> blockStatTypes;
         protected final List<StatType<Item>> itemStatTypes;
-        protected final Comparator<StatsScreen.ItemStatsListWidget.Entry> comparator = new StatsScreen.ItemStatsListWidget.ItemComparator();
+        protected final Comparator<StatsScreen.ItemStatsListWidget.StatEntry> comparator = new StatsScreen.ItemStatsListWidget.ItemComparator();
         @Nullable
         protected StatType<?> selectedStatType;
         protected int listOrder;
@@ -374,10 +372,10 @@ public class StatsScreen extends Screen {
 
             set.remove(Items.AIR);
             if (!set.isEmpty()) {
-                this.addEntry(new class_447$class_4200$class_11773(this));
+                this.addEntry(new StatsScreen.ItemStatsListWidget.Header());
 
                 for (Item item2 : set) {
-                    this.addEntry(new StatsScreen.ItemStatsListWidget.Entry(item2));
+                    this.addEntry(new StatsScreen.ItemStatsListWidget.StatEntry(item2));
                 }
             }
         }
@@ -422,24 +420,24 @@ public class StatsScreen extends Screen {
                 this.listOrder = 0;
             }
 
-            this.method_73423(this.comparator);
+            this.sortStats(this.comparator);
         }
 
-        protected void method_73423(Comparator<StatsScreen.ItemStatsListWidget.Entry> comparator) {
-            List<StatsScreen.ItemStatsListWidget.Entry> list = this.method_73424();
+        protected void sortStats(Comparator<StatsScreen.ItemStatsListWidget.StatEntry> comparator) {
+            List<StatsScreen.ItemStatsListWidget.StatEntry> list = this.getStatEntries();
             list.sort(comparator);
             this.clearEntriesExcept(this.children().getFirst());
 
-            for (StatsScreen.ItemStatsListWidget.Entry entry : list) {
-                this.addEntry(entry);
+            for (StatsScreen.ItemStatsListWidget.StatEntry statEntry : list) {
+                this.addEntry(statEntry);
             }
         }
 
-        private List<StatsScreen.ItemStatsListWidget.Entry> method_73424() {
-            List<StatsScreen.ItemStatsListWidget.Entry> list = new ArrayList<>();
-            this.children().forEach(entry -> {
-                if (entry instanceof StatsScreen.ItemStatsListWidget.Entry entry2) {
-                    list.add(entry2);
+        private List<StatsScreen.ItemStatsListWidget.StatEntry> getStatEntries() {
+            List<StatsScreen.ItemStatsListWidget.StatEntry> list = new ArrayList<>();
+            this.children().forEach(child -> {
+                if (child instanceof StatsScreen.ItemStatsListWidget.StatEntry statEntry) {
+                    list.add(statEntry);
                 }
             });
             return list;
@@ -450,13 +448,135 @@ public class StatsScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        class Entry extends class_447$class_4200$class_11772 {
-            private final Item item;
-            private final StatsScreen.ItemStatsListWidget.Entry.ItemStackInSlotWidget field_62169;
+        abstract static class Entry extends ElementListWidget.Entry<StatsScreen.ItemStatsListWidget.Entry> {
+        }
 
-            Entry(final Item item) {
+        @Environment(EnvType.CLIENT)
+        class Header extends StatsScreen.ItemStatsListWidget.Entry {
+            private static final Identifier BLOCK_MINED_TEXTURE = Identifier.ofVanilla("statistics/block_mined");
+            private static final Identifier ITEM_BROKEN_TEXTURE = Identifier.ofVanilla("statistics/item_broken");
+            private static final Identifier ITEM_CRAFTED_TEXTURE = Identifier.ofVanilla("statistics/item_crafted");
+            private static final Identifier ITEM_USED_TEXTURE = Identifier.ofVanilla("statistics/item_used");
+            private static final Identifier ITEM_PICKED_UP_TEXTURE = Identifier.ofVanilla("statistics/item_picked_up");
+            private static final Identifier ITEM_DROPPED_TEXTURE = Identifier.ofVanilla("statistics/item_dropped");
+            private final StatsScreen.ItemStatsListWidget.Header.HeaderButton blockMinedButton;
+            private final StatsScreen.ItemStatsListWidget.Header.HeaderButton itemBrokenButton;
+            private final StatsScreen.ItemStatsListWidget.Header.HeaderButton itemCraftedButton;
+            private final StatsScreen.ItemStatsListWidget.Header.HeaderButton itemUsedButton;
+            private final StatsScreen.ItemStatsListWidget.Header.HeaderButton itemPickedUpButton;
+            private final StatsScreen.ItemStatsListWidget.Header.HeaderButton itemDroppedButton;
+            private final List<ClickableWidget> buttons = new ArrayList<>();
+
+            Header() {
+                this.blockMinedButton = new StatsScreen.ItemStatsListWidget.Header.HeaderButton(0, BLOCK_MINED_TEXTURE);
+                this.itemBrokenButton = new StatsScreen.ItemStatsListWidget.Header.HeaderButton(1, ITEM_BROKEN_TEXTURE);
+                this.itemCraftedButton = new StatsScreen.ItemStatsListWidget.Header.HeaderButton(2, ITEM_CRAFTED_TEXTURE);
+                this.itemUsedButton = new StatsScreen.ItemStatsListWidget.Header.HeaderButton(3, ITEM_USED_TEXTURE);
+                this.itemPickedUpButton = new StatsScreen.ItemStatsListWidget.Header.HeaderButton(4, ITEM_PICKED_UP_TEXTURE);
+                this.itemDroppedButton = new StatsScreen.ItemStatsListWidget.Header.HeaderButton(5, ITEM_DROPPED_TEXTURE);
+                this.buttons
+                    .addAll(
+                        List.of(
+                            this.blockMinedButton,
+                            this.itemBrokenButton,
+                            this.itemCraftedButton,
+                            this.itemUsedButton,
+                            this.itemPickedUpButton,
+                            this.itemDroppedButton
+                        )
+                    );
+            }
+
+            @Override
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+                this.blockMinedButton.setPosition(this.getContentX() + ItemStatsListWidget.this.getIconX(0) - 18, this.getContentY() + 1);
+                this.blockMinedButton.render(context, mouseX, mouseY, deltaTicks);
+                this.itemBrokenButton.setPosition(this.getContentX() + ItemStatsListWidget.this.getIconX(1) - 18, this.getContentY() + 1);
+                this.itemBrokenButton.render(context, mouseX, mouseY, deltaTicks);
+                this.itemCraftedButton.setPosition(this.getContentX() + ItemStatsListWidget.this.getIconX(2) - 18, this.getContentY() + 1);
+                this.itemCraftedButton.render(context, mouseX, mouseY, deltaTicks);
+                this.itemUsedButton.setPosition(this.getContentX() + ItemStatsListWidget.this.getIconX(3) - 18, this.getContentY() + 1);
+                this.itemUsedButton.render(context, mouseX, mouseY, deltaTicks);
+                this.itemPickedUpButton.setPosition(this.getContentX() + ItemStatsListWidget.this.getIconX(4) - 18, this.getContentY() + 1);
+                this.itemPickedUpButton.render(context, mouseX, mouseY, deltaTicks);
+                this.itemDroppedButton.setPosition(this.getContentX() + ItemStatsListWidget.this.getIconX(5) - 18, this.getContentY() + 1);
+                this.itemDroppedButton.render(context, mouseX, mouseY, deltaTicks);
+                if (ItemStatsListWidget.this.selectedStatType != null) {
+                    int i = ItemStatsListWidget.this.getIconX(ItemStatsListWidget.this.getHeaderIndex(ItemStatsListWidget.this.selectedStatType)) - 36;
+                    Identifier identifier = ItemStatsListWidget.this.listOrder == 1 ? StatsScreen.SORT_UP_TEXTURE : StatsScreen.SORT_DOWN_TEXTURE;
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getContentX() + i, this.getContentY() + 1, 18, 18);
+                }
+            }
+
+            @Override
+            public List<? extends Element> children() {
+                return this.buttons;
+            }
+
+            @Override
+            public List<? extends Selectable> selectableChildren() {
+                return this.buttons;
+            }
+
+            @Environment(EnvType.CLIENT)
+            class HeaderButton extends TexturedButtonWidget {
+                private final Identifier texture;
+
+                HeaderButton(final int index, final Identifier texture) {
+                    super(
+                        18,
+                        18,
+                        new ButtonTextures(StatsScreen.HEADER_TEXTURE, StatsScreen.SLOT_TEXTURE),
+                        button -> ItemStatsListWidget.this.selectStatType(ItemStatsListWidget.this.getStatType(index)),
+                        ItemStatsListWidget.this.getStatType(index).getName()
+                    );
+                    this.texture = texture;
+                    this.setTooltip(Tooltip.of(this.getMessage()));
+                }
+
+                @Override
+                public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+                    Identifier identifier = this.textures.get(this.isInteractable(), this.isSelected());
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, this.getX(), this.getY(), this.width, this.height);
+                }
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        class ItemComparator implements Comparator<StatsScreen.ItemStatsListWidget.StatEntry> {
+            public int compare(StatsScreen.ItemStatsListWidget.StatEntry statEntry, StatsScreen.ItemStatsListWidget.StatEntry statEntry2) {
+                Item item = statEntry.getItem();
+                Item item2 = statEntry2.getItem();
+                int i;
+                int j;
+                if (ItemStatsListWidget.this.selectedStatType == null) {
+                    i = 0;
+                    j = 0;
+                } else if (ItemStatsListWidget.this.blockStatTypes.contains(ItemStatsListWidget.this.selectedStatType)) {
+                    StatType<Block> statType = (StatType<Block>)ItemStatsListWidget.this.selectedStatType;
+                    i = item instanceof BlockItem ? StatsScreen.this.statHandler.getStat(statType, ((BlockItem)item).getBlock()) : -1;
+                    j = item2 instanceof BlockItem ? StatsScreen.this.statHandler.getStat(statType, ((BlockItem)item2).getBlock()) : -1;
+                } else {
+                    StatType<Item> statType2 = (StatType<Item>)ItemStatsListWidget.this.selectedStatType;
+                    i = StatsScreen.this.statHandler.getStat(statType2, item);
+                    j = StatsScreen.this.statHandler.getStat(statType2, item2);
+                }
+
+                return i == j
+                    ? ItemStatsListWidget.this.listOrder * Integer.compare(Item.getRawId(item), Item.getRawId(item2))
+                    : ItemStatsListWidget.this.listOrder * Integer.compare(i, j);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        class StatEntry extends StatsScreen.ItemStatsListWidget.Entry {
+            private final Item item;
+            private final StatsScreen.ItemStatsListWidget.StatEntry.ItemStackInSlotWidget button;
+
+            StatEntry(final Item item) {
                 this.item = item;
-                this.field_62169 = new StatsScreen.ItemStatsListWidget.Entry.ItemStackInSlotWidget(item.getDefaultStack());
+                this.button = new StatsScreen.ItemStatsListWidget.StatEntry.ItemStackInSlotWidget(item.getDefaultStack());
             }
 
             protected Item getItem() {
@@ -465,8 +585,8 @@ public class StatsScreen extends Screen {
 
             @Override
             public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
-                this.field_62169.setPosition(this.getContentX(), this.getContentY());
-                this.field_62169.render(context, mouseX, mouseY, deltaTicks);
+                this.button.setPosition(this.getContentX(), this.getContentY());
+                this.button.render(context, mouseX, mouseY, deltaTicks);
                 StatsScreen.ItemStatsListWidget itemStatsListWidget = ItemStatsListWidget.this;
                 int i = itemStatsListWidget.children().indexOf(this);
 
@@ -501,73 +621,49 @@ public class StatsScreen extends Screen {
 
             @Override
             public List<? extends Selectable> selectableChildren() {
-                return List.of(this.field_62169);
+                return List.of(this.button);
             }
 
             @Override
             public List<? extends Element> children() {
-                return List.of(this.field_62169);
+                return List.of(this.button);
             }
 
             @Environment(EnvType.CLIENT)
             class ItemStackInSlotWidget extends ItemStackWidget {
-                ItemStackInSlotWidget(final ItemStack itemStack) {
-                    super(ItemStatsListWidget.this.client, 1, 1, 18, 18, itemStack.getName(), itemStack, false, true);
+                ItemStackInSlotWidget(final ItemStack stack) {
+                    super(ItemStatsListWidget.this.client, 1, 1, 18, 18, stack.getName(), stack, false, true);
                 }
 
                 @Override
                 protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, StatsScreen.SLOT_TEXTURE, Entry.this.getContentX(), Entry.this.getContentY(), 18, 18);
+                    context.drawGuiTexture(
+                        RenderPipelines.GUI_TEXTURED, StatsScreen.SLOT_TEXTURE, StatEntry.this.getContentX(), StatEntry.this.getContentY(), 18, 18
+                    );
                     super.renderWidget(context, mouseX, mouseY, deltaTicks);
                 }
 
                 @Override
-                protected void method_73392(DrawContext drawContext, int i, int j) {
-                    super.method_73392(drawContext, Entry.this.getContentX() + 18, Entry.this.getContentY() + 18);
+                protected void renderTooltip(DrawContext context, int mouseX, int mouseY) {
+                    super.renderTooltip(context, StatEntry.this.getContentX() + 18, StatEntry.this.getContentY() + 18);
                 }
-            }
-        }
-
-        @Environment(EnvType.CLIENT)
-        class ItemComparator implements Comparator<StatsScreen.ItemStatsListWidget.Entry> {
-            public int compare(StatsScreen.ItemStatsListWidget.Entry entry, StatsScreen.ItemStatsListWidget.Entry entry2) {
-                Item item = entry.getItem();
-                Item item2 = entry2.getItem();
-                int i;
-                int j;
-                if (ItemStatsListWidget.this.selectedStatType == null) {
-                    i = 0;
-                    j = 0;
-                } else if (ItemStatsListWidget.this.blockStatTypes.contains(ItemStatsListWidget.this.selectedStatType)) {
-                    StatType<Block> statType = (StatType<Block>)ItemStatsListWidget.this.selectedStatType;
-                    i = item instanceof BlockItem ? StatsScreen.this.statHandler.getStat(statType, ((BlockItem)item).getBlock()) : -1;
-                    j = item2 instanceof BlockItem ? StatsScreen.this.statHandler.getStat(statType, ((BlockItem)item2).getBlock()) : -1;
-                } else {
-                    StatType<Item> statType2 = (StatType<Item>)ItemStatsListWidget.this.selectedStatType;
-                    i = StatsScreen.this.statHandler.getStat(statType2, item);
-                    j = StatsScreen.this.statHandler.getStat(statType2, item2);
-                }
-
-                return i == j
-                    ? ItemStatsListWidget.this.listOrder * Integer.compare(Item.getRawId(item), Item.getRawId(item2))
-                    : ItemStatsListWidget.this.listOrder * Integer.compare(i, j);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class StatisticsScreenTab extends GridScreenTab {
-        protected final EntryListWidget<?> entryList;
+    class StatsTab extends GridScreenTab {
+        protected final EntryListWidget<?> widget;
 
-        public StatisticsScreenTab(final Text text, final EntryListWidget<?> entryList) {
-            super(text);
-            this.grid.add(entryList, 1, 1);
-            this.entryList = entryList;
+        public StatsTab(final Text title, final EntryListWidget<?> widget) {
+            super(title);
+            this.grid.add(widget, 1, 1);
+            this.widget = widget;
         }
 
         @Override
         public void refreshGrid(ScreenRect tabArea) {
-            this.entryList.position(StatsScreen.this.width, StatsScreen.this.layout.getContentHeight(), StatsScreen.this.layout.getHeaderHeight());
+            this.widget.position(StatsScreen.this.width, StatsScreen.this.layout.getContentHeight(), StatsScreen.this.layout.getHeaderHeight());
             super.refreshGrid(tabArea);
         }
     }

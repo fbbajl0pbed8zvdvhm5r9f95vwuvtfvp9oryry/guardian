@@ -1,8 +1,10 @@
 package net.minecraft.world;
 
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.minecraft.class_1918$class_11874;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.screen.ScreenTexts;
@@ -112,9 +114,9 @@ public abstract class CommandBlockExecutor {
             try {
                 this.lastOutput = null;
 
-                try (class_1918$class_11874 commandOutput = this.method_74026()) {
-                    CommandOutput commandOutput2 = Objects.requireNonNullElse(commandOutput, CommandOutput.DUMMY);
-                    ServerCommandSource serverCommandSource = this.getSource(commandOutput2).withReturnValueConsumer((successful, returnValue) -> {
+                try (CommandBlockExecutor.CommandBlockOutput commandBlockOutput = this.createOutput()) {
+                    CommandOutput commandOutput = Objects.requireNonNullElse(commandBlockOutput, CommandOutput.DUMMY);
+                    ServerCommandSource serverCommandSource = this.getSource(commandOutput).withReturnValueConsumer((successful, returnValue) -> {
                         if (successful) {
                             this.successCount++;
                         }
@@ -140,8 +142,8 @@ public abstract class CommandBlockExecutor {
     }
 
     @Nullable
-    private class_1918$class_11874 method_74026() {
-        return this.trackOutput ? new class_1918$class_11874(this) : null;
+    private CommandBlockExecutor.CommandBlockOutput createOutput() {
+        return this.trackOutput ? new CommandBlockExecutor.CommandBlockOutput() : null;
     }
 
     public Text getName() {
@@ -190,5 +192,38 @@ public abstract class CommandBlockExecutor {
     public abstract ServerCommandSource getSource(CommandOutput output);
 
     public abstract boolean isEditable();
+
+    protected class CommandBlockOutput implements CommandOutput, AutoCloseable {
+        private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
+        private boolean closed;
+
+        @Override
+        public boolean shouldReceiveFeedback() {
+            return !this.closed && CommandBlockExecutor.this.getWorld().getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK);
+        }
+
+        @Override
+        public boolean shouldTrackOutput() {
+            return !this.closed;
+        }
+
+        @Override
+        public boolean shouldBroadcastConsoleToOps() {
+            return !this.closed && CommandBlockExecutor.this.getWorld().getGameRules().getBoolean(GameRules.COMMAND_BLOCK_OUTPUT);
+        }
+
+        @Override
+        public void sendMessage(Text message) {
+            if (!this.closed) {
+                CommandBlockExecutor.this.lastOutput = Text.literal("[" + TIME_FORMATTER.format(ZonedDateTime.now()) + "] ").append(message);
+                CommandBlockExecutor.this.markDirty();
+            }
+        }
+
+        @Override
+        public void close() throws Exception {
+            this.closed = true;
+        }
+    }
 }
 

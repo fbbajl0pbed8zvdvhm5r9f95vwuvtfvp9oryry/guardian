@@ -62,7 +62,7 @@ public class PackScreen extends Screen {
     private static final Text AVAILABLE_TITLE = Text.translatable("pack.available.title");
     private static final Text SELECTED_TITLE = Text.translatable("pack.selected.title");
     private static final Text OPEN_FOLDER = Text.translatable("pack.openFolder");
-    private static final Text field_62929 = Text.translatable("gui.packSelection.search").fillStyle(TextFieldWidget.SEARCH_STYLE);
+    private static final Text SEARCH_BOX_PLACEHOLDER = Text.translatable("gui.packSelection.search").fillStyle(TextFieldWidget.SEARCH_STYLE);
     private static final int field_32395 = 200;
     private static final int field_62930 = 4;
     private static final int field_62931 = 15;
@@ -80,7 +80,7 @@ public class PackScreen extends Screen {
     @Nullable
     private PackListWidget selectedPackList;
     @Nullable
-    private TextFieldWidget field_62928;
+    private TextFieldWidget searchBox;
     private final Path file;
     @Nullable
     private ButtonWidget doneButton;
@@ -116,9 +116,9 @@ public class PackScreen extends Screen {
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(new TextWidget(this.getTitle(), this.textRenderer));
         directionalLayoutWidget.add(new TextWidget(DROP_INFO, this.textRenderer));
-        this.field_62928 = directionalLayoutWidget.add(new TextFieldWidget(this.textRenderer, 0, 0, 200, 15, Text.empty()));
-        this.field_62928.setPlaceholder(field_62929);
-        this.field_62928.setChangedListener(this::method_74709);
+        this.searchBox = directionalLayoutWidget.add(new TextFieldWidget(this.textRenderer, 0, 0, 200, 15, Text.empty()));
+        this.searchBox.setPlaceholder(SEARCH_BOX_PLACEHOLDER);
+        this.searchBox.setChangedListener(this::setSearch);
         this.availablePackList = this.addDrawableChild(new PackListWidget(this.client, this, 200, this.height - 66, AVAILABLE_TITLE));
         this.selectedPackList = this.addDrawableChild(new PackListWidget(this.client, this, 200, this.height - 66, SELECTED_TITLE));
         DirectionalLayoutWidget directionalLayoutWidget2 = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
@@ -126,29 +126,29 @@ public class PackScreen extends Screen {
             ButtonWidget.builder(OPEN_FOLDER, button -> Util.getOperatingSystem().open(this.file)).tooltip(Tooltip.of(FOLDER_INFO)).build()
         );
         this.doneButton = directionalLayoutWidget2.add(ButtonWidget.builder(ScreenTexts.DONE, button -> this.close()).build());
-        this.layout.forEachChild(element -> {
-            ClickableWidget var10000 = this.addDrawableChild(element);
+        this.layout.forEachChild(child -> {
+            ClickableWidget var10000 = this.addDrawableChild(child);
         });
         this.refreshWidgetPositions();
-        this.setInitialFocus(this.field_62928);
+        this.setInitialFocus(this.searchBox);
         this.refresh();
     }
 
-    private void method_74709(String string) {
-        this.method_74711(string, this.organizer.getEnabledPacks(), this.selectedPackList);
-        this.method_74711(string, this.organizer.getDisabledPacks(), this.availablePackList);
+    private void setSearch(String search) {
+        this.filter(search, this.organizer.getEnabledPacks(), this.selectedPackList);
+        this.filter(search, this.organizer.getDisabledPacks(), this.availablePackList);
     }
 
-    private void method_74711(String string, Stream<ResourcePackOrganizer.Pack> stream, @Nullable PackListWidget packListWidget) {
-        if (packListWidget != null) {
-            String string2 = string.toLowerCase(Locale.ROOT);
-            Stream<ResourcePackOrganizer.Pack> stream2 = stream.filter(
-                pack -> string.isBlank()
-                    || pack.getName().toLowerCase(Locale.ROOT).contains(string2)
-                    || pack.getDisplayName().getString().toLowerCase(Locale.ROOT).contains(string2)
-                    || pack.getDescription().getString().toLowerCase(Locale.ROOT).contains(string2)
+    private void filter(String search, Stream<ResourcePackOrganizer.Pack> packs, @Nullable PackListWidget listWidget) {
+        if (listWidget != null) {
+            String string = search.toLowerCase(Locale.ROOT);
+            Stream<ResourcePackOrganizer.Pack> stream = packs.filter(
+                pack -> search.isBlank()
+                    || pack.getName().toLowerCase(Locale.ROOT).contains(string)
+                    || pack.getDisplayName().getString().toLowerCase(Locale.ROOT).contains(string)
+                    || pack.getDescription().getString().toLowerCase(Locale.ROOT).contains(string)
             );
-            packListWidget.method_73445(stream2, null);
+            listWidget.set(stream, null);
         }
     }
 
@@ -182,17 +182,17 @@ public class PackScreen extends Screen {
         }
     }
 
-    private void updatePackLists(@Nullable ResourcePackOrganizer.AbstractPack abstractPack) {
+    private void updatePackLists(@Nullable ResourcePackOrganizer.AbstractPack focused) {
         if (this.selectedPackList != null) {
-            this.selectedPackList.method_73445(this.organizer.getEnabledPacks(), abstractPack);
+            this.selectedPackList.set(this.organizer.getEnabledPacks(), focused);
         }
 
         if (this.availablePackList != null) {
-            this.availablePackList.method_73445(this.organizer.getDisabledPacks(), abstractPack);
+            this.availablePackList.set(this.organizer.getDisabledPacks(), focused);
         }
 
-        if (this.field_62928 != null) {
-            this.method_74709(this.field_62928.getText());
+        if (this.searchBox != null) {
+            this.setSearch(this.searchBox.getText());
         }
 
         if (this.doneButton != null) {

@@ -42,7 +42,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     @Nullable
     protected LazyEntityReference<Entity> owner;
     private boolean leftOwner = false;
-    private boolean field_63116;
+    private boolean checkedForLeftOwner;
     private boolean shot = false;
     @Nullable
     private Entity lastDeflectedEntity;
@@ -110,19 +110,19 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
             this.shot = true;
         }
 
-        this.shouldLeaveOwner();
+        this.tickLeftOwner();
         super.tick();
-        this.field_63116 = false;
+        this.checkedForLeftOwner = false;
     }
 
-    protected void shouldLeaveOwner() {
-        if (!this.leftOwner && !this.field_63116) {
-            this.leftOwner = this.method_74960();
-            this.field_63116 = true;
+    protected void tickLeftOwner() {
+        if (!this.leftOwner && !this.checkedForLeftOwner) {
+            this.leftOwner = this.hasLeftOwner();
+            this.checkedForLeftOwner = true;
         }
     }
 
-    private boolean method_74960() {
+    private boolean hasLeftOwner() {
         Entity entity = this.getOwner();
         if (entity != null) {
             Box box = this.getBoundingBox().stretch(this.getVelocity()).expand(1.0);

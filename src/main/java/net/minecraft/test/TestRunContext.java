@@ -33,7 +33,7 @@ public class TestRunContext {
     private final TestRunContext.TestStructureSpawner reuseSpawner;
     private final TestRunContext.TestStructureSpawner initialSpawner;
     final boolean stopAfterFailure;
-    private final boolean field_61881;
+    private final boolean clearBetweenBatches;
 
     protected TestRunContext(
         TestRunContext.Batcher batcher,
@@ -43,7 +43,7 @@ public class TestRunContext {
         TestRunContext.TestStructureSpawner reuseSpawner,
         TestRunContext.TestStructureSpawner initialSpawner,
         boolean stopAfterFailure,
-        boolean bl
+        boolean clearBetweenBatches
     ) {
         this.world = world;
         this.manager = manager;
@@ -52,7 +52,7 @@ public class TestRunContext {
         this.initialSpawner = initialSpawner;
         this.batches = ImmutableList.copyOf(batches);
         this.stopAfterFailure = stopAfterFailure;
-        this.field_61881 = bl;
+        this.clearBetweenBatches = clearBetweenBatches;
         this.states = this.batches.stream().flatMap(batch -> batch.states().stream()).collect(Util.toArrayList());
         manager.setRunContext(this);
         this.states.forEach(state -> state.addListener(new StructureTestListener()));
@@ -89,10 +89,10 @@ public class TestRunContext {
             this.clearEnvironment();
             this.onFinish();
         } else {
-            if (batchIndex > 0 && this.field_61881) {
+            if (batchIndex > 0 && this.clearBetweenBatches) {
                 GameTestBatch gameTestBatch = this.batches.get(batchIndex - 1);
-                gameTestBatch.states().forEach(gameTestState -> {
-                    TestInstanceBlockEntity testInstanceBlockEntity = gameTestState.getTestInstanceBlockEntity();
+                gameTestBatch.states().forEach(state -> {
+                    TestInstanceBlockEntity testInstanceBlockEntity = state.getTestInstanceBlockEntity();
                     TestInstanceUtil.clearArea(testInstanceBlockEntity.getBlockBox(), this.world);
                     this.world.breakBlock(testInstanceBlockEntity.getPos(), false);
                 });
@@ -113,8 +113,8 @@ public class TestRunContext {
             collection.forEach(testSet::add);
             testSet.addListener(
                 new TestListener() {
-                    private void onFinished(GameTestState gameTestState) {
-                        gameTestState.getTestInstanceBlockEntity().clearBarriers();
+                    private void onFinished(GameTestState state) {
+                        state.getTestInstanceBlockEntity().clearBarriers();
                         if (testSet.isDone()) {
                             TestRunContext.this.batchListeners.forEach(listener -> listener.onFinished(gameTestBatch2));
                             LongSet longSet = new LongArraySet(TestRunContext.this.world.getForcedChunks());
@@ -202,10 +202,10 @@ public class TestRunContext {
         private TestRunContext.TestStructureSpawner initialSpawner = TestRunContext.TestStructureSpawner.NOOP;
         private final Collection<GameTestBatch> batches;
         private boolean stopAfterFailure = false;
-        private boolean field_61882 = false;
+        private boolean clearBetweenBatches = false;
 
-        private Builder(Collection<GameTestBatch> collection, ServerWorld world) {
-            this.batches = collection;
+        private Builder(Collection<GameTestBatch> batches, ServerWorld world) {
+            this.batches = batches;
             this.world = world;
         }
 
@@ -222,8 +222,8 @@ public class TestRunContext {
             return this;
         }
 
-        public TestRunContext.Builder method_73076() {
-            this.field_61882 = true;
+        public TestRunContext.Builder clearBetweenBatches() {
+            this.clearBetweenBatches = true;
             return this;
         }
 
@@ -244,7 +244,7 @@ public class TestRunContext {
 
         public TestRunContext build() {
             return new TestRunContext(
-                this.batcher, this.batches, this.world, this.manager, this.reuseSpawner, this.initialSpawner, this.stopAfterFailure, this.field_61882
+                this.batcher, this.batches, this.world, this.manager, this.reuseSpawner, this.initialSpawner, this.stopAfterFailure, this.clearBetweenBatches
             );
         }
     }

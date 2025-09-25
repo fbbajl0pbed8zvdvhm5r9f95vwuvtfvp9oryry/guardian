@@ -238,7 +238,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             float h = (float)(MathHelper.atan2(vec3d.y, vec3d.horizontalLength()) * 180.0F / (float)Math.PI);
             this.setPitch(updateRotation(this.getPitch(), h));
             this.setYaw(updateRotation(this.getYaw(), f));
-            this.shouldLeaveOwner();
+            this.tickLeftOwner();
             if (bl) {
                 BlockHitResult blockHitResult = this.getEntityWorld()
                     .getCollisionsIncludingWorldBorder(

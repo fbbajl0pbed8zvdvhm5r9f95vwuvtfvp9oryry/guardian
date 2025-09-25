@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import javax.annotation.Nullable;
-import net.minecraft.class_12082;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -28,37 +27,37 @@ public interface OutgoingRpcMethod<Params, Result> {
     }
 
     static OutgoingRpcMethod.Builder<OutgoingRpcMethod.Simple> createSimpleBuilder() {
-        return new OutgoingRpcMethod.Builder<>((rpcMethodInfo, attributes) -> {
-            if (rpcMethodInfo.params().isPresent()) {
-                throw new class_12082("Method defined as not having parameters but is describing them");
-            } else if (rpcMethodInfo.result().isPresent()) {
-                throw new class_12082("Method defined as not having result but is describing it");
+        return new OutgoingRpcMethod.Builder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isPresent()) {
+                throw new MethodDefintionException("Method defined as not having parameters but is describing them");
+            } else if (methodInfo.result().isPresent()) {
+                throw new MethodDefintionException("Method defined as not having result but is describing it");
             } else {
-                return new OutgoingRpcMethod.Simple(rpcMethodInfo, attributes);
+                return new OutgoingRpcMethod.Simple(methodInfo, attributes);
             }
         });
     }
 
     static <Params> OutgoingRpcMethod.Builder<OutgoingRpcMethod.Notification<Params>> createNotificationBuilder(Codec<Params> paramsCodec) {
-        return new OutgoingRpcMethod.Builder<>((rpcMethodInfo, attributes) -> {
-            if (rpcMethodInfo.params().isEmpty()) {
-                throw new class_12082("Method defined as having parameters without describing them");
-            } else if (rpcMethodInfo.result().isPresent()) {
-                throw new class_12082("Method defined as not having result but is describing it");
+        return new OutgoingRpcMethod.Builder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isEmpty()) {
+                throw new MethodDefintionException("Method defined as having parameters without describing them");
+            } else if (methodInfo.result().isPresent()) {
+                throw new MethodDefintionException("Method defined as not having result but is describing it");
             } else {
-                return new OutgoingRpcMethod.Notification<>(rpcMethodInfo, attributes, paramsCodec);
+                return new OutgoingRpcMethod.Notification<>(methodInfo, attributes, paramsCodec);
             }
         });
     }
 
     static <Result> OutgoingRpcMethod.Builder<OutgoingRpcMethod.Parameterless<Result>> createParameterlessBuilder(Codec<Result> resultCodec) {
-        return new OutgoingRpcMethod.Builder<>((rpcMethodInfo, attributes) -> {
-            if (rpcMethodInfo.params().isPresent()) {
-                throw new class_12082("Method defined as not having parameters but is describing them");
-            } else if (rpcMethodInfo.result().isEmpty()) {
-                throw new class_12082("Method lacks result");
+        return new OutgoingRpcMethod.Builder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isPresent()) {
+                throw new MethodDefintionException("Method defined as not having parameters but is describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new MethodDefintionException("Method lacks result");
             } else {
-                return new OutgoingRpcMethod.Parameterless<>(rpcMethodInfo, attributes, resultCodec);
+                return new OutgoingRpcMethod.Parameterless<>(methodInfo, attributes, resultCodec);
             }
         });
     }
@@ -66,13 +65,13 @@ public interface OutgoingRpcMethod<Params, Result> {
     static <Params, Result> OutgoingRpcMethod.Builder<OutgoingRpcMethod.Parameterized<Params, Result>> createParameterizedBuilder(
         Codec<Params> paramsCodec, Codec<Result> resultCodec
     ) {
-        return new OutgoingRpcMethod.Builder<>((rpcMethodInfo, attributes) -> {
-            if (rpcMethodInfo.params().isEmpty()) {
-                throw new class_12082("Method defined as having parameters without describing them");
-            } else if (rpcMethodInfo.result().isEmpty()) {
-                throw new class_12082("Method lacks result");
+        return new OutgoingRpcMethod.Builder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isEmpty()) {
+                throw new MethodDefintionException("Method defined as having parameters without describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new MethodDefintionException("Method lacks result");
             } else {
-                return new OutgoingRpcMethod.Parameterized<>(rpcMethodInfo, attributes, paramsCodec, resultCodec);
+                return new OutgoingRpcMethod.Parameterized<>(methodInfo, attributes, paramsCodec, resultCodec);
             }
         });
     }

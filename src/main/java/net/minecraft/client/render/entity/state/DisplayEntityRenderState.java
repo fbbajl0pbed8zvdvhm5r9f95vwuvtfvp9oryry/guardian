@@ -12,8 +12,8 @@ public abstract class DisplayEntityRenderState extends EntityRenderState {
     public float lerpProgress;
     public float yaw;
     public float pitch;
-    public float field_63073;
-    public float field_63074;
+    public float cameraYaw;
+    public float cameraPitch;
 
     public abstract boolean canRender();
 }

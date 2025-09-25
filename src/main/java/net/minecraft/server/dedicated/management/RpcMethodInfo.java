@@ -9,14 +9,14 @@ import javax.annotation.Nullable;
 import net.minecraft.util.Identifier;
 
 public record RpcMethodInfo(String description, Optional<RpcRequestParameter> params, Optional<RpcResponseResult> result) {
-    public static final Codec<Optional<RpcRequestParameter>> field_63112 = RpcRequestParameter.CODEC
+    public static final Codec<Optional<RpcRequestParameter>> PARAMETER_LIST_CODEC = RpcRequestParameter.CODEC
         .codec()
         .listOf()
-        .xmap(list -> list.stream().findAny(), optional -> optional.map(List::of).orElse(List.of()));
+        .xmap(params -> params.stream().findAny(), param -> param.map(List::of).orElse(List.of()));
     public static final MapCodec<RpcMethodInfo> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.STRING.fieldOf("description").forGetter(RpcMethodInfo::description),
-                field_63112.fieldOf("params").forGetter(RpcMethodInfo::params),
+                PARAMETER_LIST_CODEC.fieldOf("params").forGetter(RpcMethodInfo::params),
                 RpcResponseResult.CODEC.codec().optionalFieldOf("result").forGetter(RpcMethodInfo::result)
             )
             .apply(instance, RpcMethodInfo::new)

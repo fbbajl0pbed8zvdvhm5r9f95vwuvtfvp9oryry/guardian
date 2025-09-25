@@ -290,7 +290,7 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
         } else {
             this.walkingWithItemAnimation
                 .applyWalking(copperGolemEntityRenderState.limbSwingAnimationProgress, copperGolemEntityRenderState.limbSwingAmplitude, 2.0F, 2.5F);
-            this.method_73467();
+            this.clampArmRotations();
         }
 
         this.spinHeadAnimation.apply(copperGolemEntityRenderState.spinHeadAnimationState, copperGolemEntityRenderState.age);
@@ -320,21 +320,21 @@ public class CopperGolemEntityModel extends EntityModel<CopperGolemEntityRenderS
     }
 
     @Override
-    public void method_74046(MatrixStack matrixStack) {
-        this.body.applyTransform(matrixStack);
-        this.head.applyTransform(matrixStack);
-        matrixStack.translate(0.0F, 0.125F, 0.0F);
-        matrixStack.scale(1.0625F, 1.0625F, 1.0625F);
+    public void applyTransform(MatrixStack matrices) {
+        this.body.applyTransform(matrices);
+        this.head.applyTransform(matrices);
+        matrices.translate(0.0F, 0.125F, 0.0F);
+        matrices.scale(1.0625F, 1.0625F, 1.0625F);
     }
 
-    public void transformMatricesForBlock(MatrixStack matrixStack) {
-        this.root.applyTransform(matrixStack);
-        this.body.applyTransform(matrixStack);
-        this.head.applyTransform(matrixStack);
-        matrixStack.translate(0.0, -2.25, 0.0);
+    public void transformMatricesForBlock(MatrixStack matrices) {
+        this.root.applyTransform(matrices);
+        this.body.applyTransform(matrices);
+        this.head.applyTransform(matrices);
+        matrices.translate(0.0, -2.25, 0.0);
     }
 
-    private void method_73467() {
+    private void clampArmRotations() {
         this.rightArm.pitch = Math.min(this.rightArm.pitch, -0.87266463F);
         this.leftArm.pitch = Math.min(this.leftArm.pitch, -0.87266463F);
         this.rightArm.yaw = Math.min(this.rightArm.yaw, -0.1134464F);

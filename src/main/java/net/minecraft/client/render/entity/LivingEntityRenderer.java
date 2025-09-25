@@ -268,13 +268,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         return MinecraftClient.isHudEnabled() && livingEntity != minecraftClient.getCameraEntity() && bl && !livingEntity.hasPassengers();
     }
 
-    public boolean shouldFlipUpsideDown(T livingEntity) {
-        Text text = livingEntity.getCustomName();
-        return text != null && method_74932(text.getString());
+    public boolean shouldFlipUpsideDown(T entity) {
+        Text text = entity.getCustomName();
+        return text != null && shouldFlipUpsideDown(text.getString());
     }
 
-    protected static boolean method_74932(String string) {
-        return "Dinnerbone".equals(string) || "Grumm".equals(string);
+    protected static boolean shouldFlipUpsideDown(String name) {
+        return "Dinnerbone".equals(name) || "Grumm".equals(name);
     }
 
     protected float getShadowRadius(S livingEntityRenderState) {

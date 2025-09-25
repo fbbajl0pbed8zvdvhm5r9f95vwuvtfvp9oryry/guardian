@@ -431,7 +431,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             this.level = summary;
             this.icon = WorldIcon.forWorld(this.client.getTextureManager(), summary.getName());
             this.iconPath = summary.getIconPath();
-            int i = parent.getRowWidth() - this.method_73466() - 2;
+            int i = parent.getRowWidth() - this.getTextX() - 2;
             Text text = Text.literal(summary.getDisplayName());
             this.displayNameWidget = new TextWidget(text, this.client.textRenderer);
             this.displayNameWidget.setMaxWidth(i);
@@ -507,7 +507,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
-            int i = this.method_73466();
+            int i = this.getTextX();
             this.displayNameWidget.setPosition(i, this.getContentY() + 1);
             this.displayNameWidget.render(context, mouseX, mouseY, deltaTicks);
             this.nameWidget.setPosition(i, this.getContentY() + 9 + 3);
@@ -574,7 +574,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             }
         }
 
-        private int method_73466() {
+        private int getTextX() {
             return this.getContentX() + 32 + 3;
         }
 

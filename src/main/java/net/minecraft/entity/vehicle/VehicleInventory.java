@@ -31,7 +31,7 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 
 public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
-    Vec3d getPos();
+    Vec3d getEntityPos();
 
     Box getBoundingBox();
 
@@ -103,7 +103,7 @@ public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
 
             this.setLootTable(null);
             LootWorldContext.Builder builder = new LootWorldContext.Builder((ServerWorld)this.getEntityWorld())
-                .add(LootContextParameters.ORIGIN, this.getPos());
+                .add(LootContextParameters.ORIGIN, this.getEntityPos());
             if (player != null) {
                 builder.luck(player.getLuck()).add(LootContextParameters.THIS_ENTITY, player);
             }

@@ -1876,6 +1876,10 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         });
     }
 
+    public boolean method_74962() {
+        return this.server.shouldSpawnMonsters();
+    }
+
     @Override
     public void close() throws IOException {
         super.close();

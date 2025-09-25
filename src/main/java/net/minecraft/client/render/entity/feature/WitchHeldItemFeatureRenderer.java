@@ -16,7 +16,7 @@ public class WitchHeldItemFeatureRenderer extends VillagerHeldItemFeatureRendere
     protected void applyTransforms(WitchEntityRenderState witchEntityRenderState, MatrixStack matrixStack) {
         if (witchEntityRenderState.holdingPotion) {
             this.getContextModel().getRootPart().applyTransform(matrixStack);
-            this.getContextModel().method_74046(matrixStack);
+            this.getContextModel().applyTransform(matrixStack);
             this.getContextModel().getNose().applyTransform(matrixStack);
             matrixStack.translate(0.0625F, 0.25F, 0.0F);
             matrixStack.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));

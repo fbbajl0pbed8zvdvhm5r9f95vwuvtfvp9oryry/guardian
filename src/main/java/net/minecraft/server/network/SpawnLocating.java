@@ -29,24 +29,24 @@ import net.minecraft.world.chunk.WorldChunk;
 
 public class SpawnLocating {
     private static final EntityDimensions PLAYER_DIMENSIONS = EntityType.PLAYER.getDimensions();
-    private static final int field_61085 = 1024;
+    private static final int MAX_SPAWN_AREA = 1024;
     private final ServerWorld world;
     private final BlockPos spawnPos;
     private final int spawnRadius;
-    private final int field_61089;
-    private final int field_61090;
-    private final int field_61091;
-    private int field_61092;
-    private final CompletableFuture<Vec3d> field_61093 = new CompletableFuture<>();
+    private final int spawnArea;
+    private final int shiftAmount;
+    private final int offset;
+    private int attempt;
+    private final CompletableFuture<Vec3d> future = new CompletableFuture<>();
 
     private SpawnLocating(ServerWorld world, BlockPos spawnPos, int spawnRadius) {
         this.world = world;
         this.spawnPos = spawnPos;
         this.spawnRadius = spawnRadius;
         long l = spawnRadius * 2L + 1L;
-        this.field_61089 = (int)Math.min(1024L, l * l);
-        this.field_61090 = method_72256(this.field_61089);
-        this.field_61091 = Random.create().nextInt(this.field_61089);
+        this.spawnArea = (int)Math.min(1024L, l * l);
+        this.shiftAmount = calculateShiftAmount(this.spawnArea);
+        this.offset = Random.create().nextInt(this.spawnArea);
     }
 
     public static CompletableFuture<Vec3d> locateSpawnPos(ServerWorld world, BlockPos spawnPos) {
@@ -62,40 +62,40 @@ public class SpawnLocating {
             }
 
             SpawnLocating spawnLocating = new SpawnLocating(world, spawnPos, i);
-            spawnLocating.method_72255();
-            return spawnLocating.field_61093;
+            spawnLocating.scheduleNextSearch();
+            return spawnLocating.future;
         } else {
-            return CompletableFuture.completedFuture(method_72260(world, spawnPos));
+            return CompletableFuture.completedFuture(findPosInColumn(world, spawnPos));
         }
     }
 
-    private void method_72255() {
-        int i = this.field_61092++;
-        if (i < this.field_61089) {
-            int j = (this.field_61091 + this.field_61090 * i) % this.field_61089;
+    private void scheduleNextSearch() {
+        int i = this.attempt++;
+        if (i < this.spawnArea) {
+            int j = (this.offset + this.shiftAmount * i) % this.spawnArea;
             int k = j % (this.spawnRadius * 2 + 1);
             int l = j / (this.spawnRadius * 2 + 1);
             int m = this.spawnPos.getX() + k - this.spawnRadius;
             int n = this.spawnPos.getZ() + l - this.spawnRadius;
-            this.method_72258(m, n, i, () -> {
+            this.scheduleSearch(m, n, i, () -> {
                 BlockPos blockPos = findOverworldSpawn(this.world, m, n);
-                return blockPos != null && method_72265(this.world, blockPos) ? Optional.of(Vec3d.ofBottomCenter(blockPos)) : Optional.empty();
+                return blockPos != null && isSpaceEmpty(this.world, blockPos) ? Optional.of(Vec3d.ofBottomCenter(blockPos)) : Optional.empty();
             });
         } else {
-            this.method_72258(this.spawnPos.getX(), this.spawnPos.getZ(), i, () -> Optional.of(method_72260(this.world, this.spawnPos)));
+            this.scheduleSearch(this.spawnPos.getX(), this.spawnPos.getZ(), i, () -> Optional.of(findPosInColumn(this.world, this.spawnPos)));
         }
     }
 
-    private static Vec3d method_72260(CollisionView collisionView, BlockPos blockPos) {
-        BlockPos.Mutable mutable = blockPos.mutableCopy();
+    private static Vec3d findPosInColumn(CollisionView world, BlockPos pos) {
+        BlockPos.Mutable mutable = pos.mutableCopy();
 
-        while (!method_72265(collisionView, mutable) && mutable.getY() < collisionView.getTopYInclusive()) {
+        while (!isSpaceEmpty(world, mutable) && mutable.getY() < world.getTopYInclusive()) {
             mutable.move(Direction.UP);
         }
 
         mutable.move(Direction.DOWN);
 
-        while (method_72265(collisionView, mutable) && mutable.getY() > collisionView.getBottomY()) {
+        while (isSpaceEmpty(world, mutable) && mutable.getY() > world.getBottomY()) {
             mutable.move(Direction.DOWN);
         }
 
@@ -103,26 +103,26 @@ public class SpawnLocating {
         return Vec3d.ofBottomCenter(mutable);
     }
 
-    private static boolean method_72265(CollisionView collisionView, BlockPos blockPos) {
-        return collisionView.isSpaceEmpty(null, PLAYER_DIMENSIONS.getBoxAt(blockPos.toBottomCenterPos()), true);
+    private static boolean isSpaceEmpty(CollisionView world, BlockPos pos) {
+        return world.isSpaceEmpty(null, PLAYER_DIMENSIONS.getBoxAt(pos.toBottomCenterPos()), true);
     }
 
-    private static int method_72256(int i) {
-        return i <= 16 ? i - 1 : 17;
+    private static int calculateShiftAmount(int spawnArea) {
+        return spawnArea <= 16 ? spawnArea - 1 : 17;
     }
 
-    private void method_72258(int i, int j, int k, Supplier<Optional<Vec3d>> supplier) {
-        if (!this.field_61093.isDone()) {
-            int l = ChunkSectionPos.getSectionCoord(i);
-            int m = ChunkSectionPos.getSectionCoord(j);
-            this.world.getChunkManager().addChunkLoadingTicket(ChunkTicketType.SPAWN_SEARCH, new ChunkPos(l, m), 0).whenCompleteAsync((object, throwable) -> {
+    private void scheduleSearch(int x, int z, int index, Supplier<Optional<Vec3d>> spawnFinder) {
+        if (!this.future.isDone()) {
+            int i = ChunkSectionPos.getSectionCoord(x);
+            int j = ChunkSectionPos.getSectionCoord(z);
+            this.world.getChunkManager().addChunkLoadingTicket(ChunkTicketType.SPAWN_SEARCH, new ChunkPos(i, j), 0).whenCompleteAsync((object, throwable) -> {
                 if (throwable == null) {
                     try {
-                        Optional<Vec3d> optional = supplier.get();
+                        Optional<Vec3d> optional = spawnFinder.get();
                         if (optional.isPresent()) {
-                            this.field_61093.complete(optional.get());
+                            this.future.complete(optional.get());
                         } else {
-                            this.method_72255();
+                            this.scheduleNextSearch();
                         }
                     } catch (Exception exception) {
                         throwable = exception;
@@ -134,9 +134,9 @@ public class SpawnLocating {
                     CrashReportSection crashReportSection = crashReport.addElement("Spawn Lookup");
                     crashReportSection.add("Origin", this.spawnPos::toString);
                     crashReportSection.add("Radius", () -> Integer.toString(this.spawnRadius));
-                    crashReportSection.add("Candidate", () -> "[" + i + "," + j + "]");
-                    crashReportSection.add("Progress", () -> k + " out of " + this.field_61089);
-                    this.field_61093.completeExceptionally(new CrashException(crashReport));
+                    crashReportSection.add("Candidate", () -> "[" + x + "," + z + "]");
+                    crashReportSection.add("Progress", () -> index + " out of " + this.spawnArea);
+                    this.future.completeExceptionally(new CrashException(crashReport));
                 }
             }, this.world.getServer());
         }

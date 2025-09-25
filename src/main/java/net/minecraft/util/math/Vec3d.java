@@ -42,9 +42,9 @@ public class Vec3d implements Position {
      * The zero vector (0, 0, 0).
      */
     public static final Vec3d ZERO = new Vec3d(0.0, 0.0, 0.0);
-    public static final Vec3d field_61914 = new Vec3d(1.0, 0.0, 0.0);
-    public static final Vec3d field_61915 = new Vec3d(0.0, 1.0, 0.0);
-    public static final Vec3d field_61916 = new Vec3d(0.0, 0.0, 1.0);
+    public static final Vec3d X = new Vec3d(1.0, 0.0, 0.0);
+    public static final Vec3d Y = new Vec3d(0.0, 1.0, 0.0);
+    public static final Vec3d Z = new Vec3d(0.0, 0.0, 1.0);
     /**
      * The X coordinate of this vector.
      */

@@ -9,7 +9,6 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4448$class_11539;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
@@ -24,7 +23,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsUtil {
-    private static final Logger field_61054 = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Text NOW_TEXT = Text.translatable("mco.util.time.now");
     private static final int SECONDS_PER_MINUTE = 60;
     private static final int SECONDS_PER_HOUR = 3600;
@@ -59,19 +58,19 @@ public class RealmsUtil {
         PlayerSkinDrawer.draw(context, entry.getTextures(), x, y, size);
     }
 
-    public static <T> CompletableFuture<T> method_72217(class_4448$class_11539<T> lvt0, @Nullable Consumer<RealmsServiceException> consumer) {
+    public static <T> CompletableFuture<T> runAsync(RealmsUtil.RealmsSupplier<T> supplier, @Nullable Consumer<RealmsServiceException> errorCallback) {
         return CompletableFuture.supplyAsync(() -> {
             RealmsClient realmsClient = RealmsClient.create();
 
             try {
-                return lvt0.apply(realmsClient);
+                return supplier.apply(realmsClient);
             } catch (Throwable throwable) {
                 if (throwable instanceof RealmsServiceException realmsServiceException) {
-                    if (consumer != null) {
-                        consumer.accept(realmsServiceException);
+                    if (errorCallback != null) {
+                        errorCallback.accept(realmsServiceException);
                     }
                 } else {
-                    field_61054.error("Unhandled exception", throwable);
+                    LOGGER.error("Unhandled exception", throwable);
                 }
 
                 throw new RuntimeException(throwable);
@@ -79,28 +78,34 @@ public class RealmsUtil {
         }, Util.getDownloadWorkerExecutor());
     }
 
-    public static CompletableFuture<Void> method_72216(RealmsUtil.class_11538 lvt0, @Nullable Consumer<RealmsServiceException> consumer) {
-        return method_72217(lvt0, consumer);
+    public static CompletableFuture<Void> runAsync(RealmsUtil.RealmsRunnable runnable, @Nullable Consumer<RealmsServiceException> errorCallback) {
+        return runAsync((RealmsUtil.RealmsSupplier<Void>)runnable, errorCallback);
     }
 
-    public static Consumer<RealmsServiceException> method_72220(Function<RealmsServiceException, Screen> function) {
+    public static Consumer<RealmsServiceException> openingScreen(Function<RealmsServiceException, Screen> screenCreator) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        return realmsServiceException -> minecraftClient.execute(() -> minecraftClient.setScreen(function.apply(realmsServiceException)));
+        return error -> minecraftClient.execute(() -> minecraftClient.setScreen(screenCreator.apply(error)));
     }
 
-    public static Consumer<RealmsServiceException> method_72221(Function<RealmsServiceException, Screen> function, String string) {
-        return method_72220(function).andThen(realmsServiceException -> field_61054.error(string, realmsServiceException));
+    public static Consumer<RealmsServiceException> openingScreenAndLogging(Function<RealmsServiceException, Screen> screenCreator, String errorPrefix) {
+        return openingScreen(screenCreator).andThen(error -> LOGGER.error(errorPrefix, error));
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    public interface class_11538 extends class_4448$class_11539<Void> {
-        void accept(RealmsClient realmsClient) throws RealmsServiceException;
+    public interface RealmsRunnable extends RealmsUtil.RealmsSupplier<Void> {
+        void accept(RealmsClient client) throws RealmsServiceException;
 
         default Void apply(RealmsClient realmsClient) throws RealmsServiceException {
             this.accept(realmsClient);
             return null;
         }
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface RealmsSupplier<T> {
+        T apply(RealmsClient client) throws RealmsServiceException;
     }
 }
 

@@ -44,12 +44,12 @@ public interface ResourceMetadata {
 
     <T> Optional<T> decode(ResourceMetadataSerializer<T> serializer);
 
-    default <T> Optional<ResourceMetadataSerializer.Value<T>> method_72365(ResourceMetadataSerializer<T> additionalMetadata) {
+    default <T> Optional<ResourceMetadataSerializer.Value<T>> decodeAsValue(ResourceMetadataSerializer<T> additionalMetadata) {
         return this.decode(additionalMetadata).map(additionalMetadata::value);
     }
 
-    default List<ResourceMetadataSerializer.Value<?>> method_72364(Collection<ResourceMetadataSerializer<?>> collection) {
-        return collection.stream().map(this::method_72365).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
+    default List<ResourceMetadataSerializer.Value<?>> decode(Collection<ResourceMetadataSerializer<?>> serializers) {
+        return serializers.stream().map(this::decodeAsValue).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
     }
 }
 

@@ -37,17 +37,15 @@ public class HexColorArgumentType implements ArgumentType<Integer> {
 
         return switch (string.length()) {
             case 3 -> ColorHelper.getArgb(
-                method_73327(Integer.parseInt(string, 0, 1, 16)),
-                method_73327(Integer.parseInt(string, 1, 2, 16)),
-                method_73327(Integer.parseInt(string, 2, 3, 16))
+                expand(Integer.parseInt(string, 0, 1, 16)), expand(Integer.parseInt(string, 1, 2, 16)), expand(Integer.parseInt(string, 2, 3, 16))
             );
             case 6 -> ColorHelper.getArgb(Integer.parseInt(string, 0, 2, 16), Integer.parseInt(string, 2, 4, 16), Integer.parseInt(string, 4, 6, 16));
             default -> throw INVALID_HEX_COLOR_EXCEPTION.createWithContext(stringReader, string);
         };
     }
 
-    private static int method_73327(int i) {
-        return i * 17;
+    private static int expand(int digit) {
+        return digit * 17;
     }
 
     @Override

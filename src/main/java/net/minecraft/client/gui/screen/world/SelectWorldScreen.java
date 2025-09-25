@@ -33,7 +33,7 @@ public class SelectWorldScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final GeneratorOptions DEBUG_GENERATOR_OPTIONS = new GeneratorOptions("test1".hashCode(), true, false);
     protected final Screen parent;
-    private final ThreePartsLayoutWidget field_62187 = new ThreePartsLayoutWidget(this, 8 + 9 + 8 + 20 + 4, 60);
+    private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, 8 + 9 + 8 + 20 + 4, 60);
     @Nullable
     private ButtonWidget deleteButton;
     @Nullable
@@ -47,91 +47,84 @@ public class SelectWorldScreen extends Screen {
     @Nullable
     private WorldListWidget levelList;
 
-    public SelectWorldScreen(Screen screen) {
+    public SelectWorldScreen(Screen parent) {
         super(Text.translatable("selectWorld.title"));
-        this.parent = screen;
+        this.parent = parent;
     }
 
     @Override
     protected void init() {
-        DirectionalLayoutWidget directionalLayoutWidget = this.field_62187.addHeader(DirectionalLayoutWidget.vertical().spacing(4));
+        DirectionalLayoutWidget directionalLayoutWidget = this.layout.addHeader(DirectionalLayoutWidget.vertical().spacing(4));
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(new TextWidget(this.title, this.textRenderer));
         DirectionalLayoutWidget directionalLayoutWidget2 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(4));
         if (SharedConstants.WORLD_RECREATE) {
-            directionalLayoutWidget2.add(this.method_73450());
+            directionalLayoutWidget2.add(this.createDebugRecreateButton());
         }
 
         this.searchBox = directionalLayoutWidget2.add(
             new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 22, 200, 20, this.searchBox, Text.translatable("selectWorld.search"))
         );
-        this.searchBox.setChangedListener(string -> {
+        this.searchBox.setChangedListener(search -> {
             if (this.levelList != null) {
-                this.levelList.setSearch(string);
+                this.levelList.setSearch(search);
             }
         });
         Consumer<WorldListWidget.WorldEntry> consumer = WorldListWidget.WorldEntry::play;
-        this.levelList = this.field_62187
+        this.levelList = this.layout
             .addBody(
                 new WorldListWidget.Builder(this.client, this)
                     .width(this.width)
-                    .height(this.field_62187.getContentHeight())
+                    .height(this.layout.getContentHeight())
                     .search(this.searchBox.getText())
                     .predecessor(this.levelList)
                     .selectionCallback(this::worldSelected)
                     .confirmationCallback(consumer)
                     .toWidget()
             );
-        this.method_74221(consumer, this.levelList);
-        this.field_62187.forEachChild(element -> {
-            ClickableWidget var10000 = this.addDrawableChild(element);
+        this.addButtons(consumer, this.levelList);
+        this.layout.forEachChild(child -> {
+            ClickableWidget var10000 = this.addDrawableChild(child);
         });
         this.refreshWidgetPositions();
         this.worldSelected(null);
     }
 
-    private void method_74221(Consumer<WorldListWidget.WorldEntry> consumer, WorldListWidget worldListWidget) {
-        GridWidget gridWidget = this.field_62187.addFooter(new GridWidget().setColumnSpacing(8).setRowSpacing(4));
+    private void addButtons(Consumer<WorldListWidget.WorldEntry> playAction, WorldListWidget levelList) {
+        GridWidget gridWidget = this.layout.addFooter(new GridWidget().setColumnSpacing(8).setRowSpacing(4));
         gridWidget.getMainPositioner().alignHorizontalCenter();
         GridWidget.Adder adder = gridWidget.createAdder(4);
         this.selectButton = adder.add(
-            ButtonWidget.builder(LevelSummary.SELECT_WORLD_TEXT, buttonWidget -> worldListWidget.getSelectedAsOptional().ifPresent(consumer)).build(), 2
+            ButtonWidget.builder(LevelSummary.SELECT_WORLD_TEXT, button -> levelList.getSelectedAsOptional().ifPresent(playAction)).build(), 2
         );
-        adder.add(
-            ButtonWidget.builder(Text.translatable("selectWorld.create"), buttonWidget -> CreateWorldScreen.show(this.client, worldListWidget::refresh))
-                .build(),
-            2
-        );
+        adder.add(ButtonWidget.builder(Text.translatable("selectWorld.create"), button -> CreateWorldScreen.show(this.client, levelList::refresh)).build(), 2);
         this.editButton = adder.add(
-            ButtonWidget.builder(
-                    Text.translatable("selectWorld.edit"), buttonWidget -> worldListWidget.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::edit)
-                )
+            ButtonWidget.builder(Text.translatable("selectWorld.edit"), button -> levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::edit))
                 .width(71)
                 .build()
         );
         this.deleteButton = adder.add(
             ButtonWidget.builder(
                     Text.translatable("selectWorld.delete"),
-                    buttonWidget -> worldListWidget.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::deleteIfConfirmed)
+                    button -> levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::deleteIfConfirmed)
                 )
                 .width(71)
                 .build()
         );
         this.recreateButton = adder.add(
             ButtonWidget.builder(
-                    Text.translatable("selectWorld.recreate"),
-                    buttonWidget -> worldListWidget.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::recreate)
+                    Text.translatable("selectWorld.recreate"), button -> levelList.getSelectedAsOptional().ifPresent(WorldListWidget.WorldEntry::recreate)
                 )
                 .width(71)
                 .build()
         );
-        adder.add(ButtonWidget.builder(ScreenTexts.BACK, buttonWidget -> this.client.setScreen(this.parent)).width(71).build());
+        adder.add(ButtonWidget.builder(ScreenTexts.BACK, button -> this.client.setScreen(this.parent)).width(71).build());
     }
 
-    private ButtonWidget method_73450() {
+    private ButtonWidget createDebugRecreateButton() {
         return ButtonWidget.builder(
                 Text.literal("DEBUG recreate"),
-                buttonWidget -> {
+                button -> {
                     try {
                         String string = "DEBUG world";
                         if (this.levelList != null && !this.levelList.children().isEmpty()) {
@@ -166,10 +159,10 @@ public class SelectWorldScreen extends Screen {
     @Override
     protected void refreshWidgetPositions() {
         if (this.levelList != null) {
-            this.levelList.position(this.width, this.field_62187);
+            this.levelList.position(this.width, this.layout);
         }
 
-        this.field_62187.refreshPositions();
+        this.layout.refreshPositions();
     }
 
     @Override

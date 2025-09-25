@@ -23,7 +23,7 @@ public class LeashKnotEntityRenderer extends EntityRenderer<LeashKnotEntity, Ent
     }
 
     @Override
-    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
         matrices.push();
         matrices.scale(-1.0F, -1.0F, 1.0F);
         queue.submitModel(
@@ -37,7 +37,7 @@ public class LeashKnotEntityRenderer extends EntityRenderer<LeashKnotEntity, Ent
             null
         );
         matrices.pop();
-        super.render(renderState, matrices, queue, cameraRenderState);
+        super.render(renderState, matrices, queue, cameraState);
     }
 
     @Override

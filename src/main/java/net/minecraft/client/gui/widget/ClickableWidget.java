@@ -121,13 +121,13 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
         drawScrollableText(context, textRenderer, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
     }
 
-    public void onClick(Click click, boolean bl) {
+    public void onClick(Click click, boolean doubled) {
     }
 
     public void onRelease(Click click) {
     }
 
-    protected void onDrag(Click click, double d, double e) {
+    protected void onDrag(Click click, double offsetX, double offsetY) {
     }
 
     @Override

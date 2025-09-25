@@ -57,7 +57,7 @@ public abstract class PressableWidget extends ClickableWidget {
     }
 
     @Override
-    public void onClick(Click click, boolean bl) {
+    public void onClick(Click click, boolean doubled) {
         this.onPress(click);
     }
 

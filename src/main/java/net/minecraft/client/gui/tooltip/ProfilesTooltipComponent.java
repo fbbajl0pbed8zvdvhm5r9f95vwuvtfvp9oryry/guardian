@@ -25,7 +25,7 @@ public class ProfilesTooltipComponent implements TooltipComponent {
         return this.profiles.size() * 12 + 2;
     }
 
-    private static String method_73431(PlayerSkinCache.Entry entry) {
+    private static String getName(PlayerSkinCache.Entry entry) {
         return entry.getProfile().name();
     }
 
@@ -34,7 +34,7 @@ public class ProfilesTooltipComponent implements TooltipComponent {
         int i = 0;
 
         for (PlayerSkinCache.Entry entry : this.profiles) {
-            int j = textRenderer.getWidth(method_73431(entry));
+            int j = textRenderer.getWidth(getName(entry));
             if (j > i) {
                 i = j;
             }
@@ -49,7 +49,7 @@ public class ProfilesTooltipComponent implements TooltipComponent {
             PlayerSkinCache.Entry entry = this.profiles.get(i);
             int j = y + 2 + i * 12;
             PlayerSkinDrawer.draw(context, entry.getTextures(), x + 2, j, 10);
-            context.drawTextWithShadow(textRenderer, method_73431(entry), x + 10 + 4, j + 2, Colors.WHITE);
+            context.drawTextWithShadow(textRenderer, getName(entry), x + 10 + 4, j + 2, Colors.WHITE);
         }
     }
 

@@ -28,10 +28,10 @@ public class DragonFireballEntityRenderer extends EntityRenderer<DragonFireballE
     }
 
     @Override
-    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraRenderState) {
+    public void render(EntityRenderState renderState, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
         matrices.push();
         matrices.scale(2.0F, 2.0F, 2.0F);
-        matrices.multiply(cameraRenderState.orientation);
+        matrices.multiply(cameraState.orientation);
         queue.submitCustom(matrices, LAYER, (entry, vertexConsumer) -> {
             produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 0, 0, 1);
             produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 0, 1, 1);
@@ -39,7 +39,7 @@ public class DragonFireballEntityRenderer extends EntityRenderer<DragonFireballE
             produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 1, 0, 0);
         });
         matrices.pop();
-        super.render(renderState, matrices, queue, cameraRenderState);
+        super.render(renderState, matrices, queue, cameraState);
     }
 
     private static void produceVertex(VertexConsumer vertexConsumer, MatrixStack.Entry matrix, int light, float x, int z, int textureU, int textureV) {

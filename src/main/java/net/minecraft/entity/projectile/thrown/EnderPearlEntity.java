@@ -72,9 +72,9 @@ public class EnderPearlEntity extends ThrownItemEntity {
     }
 
     @Nullable
-    private static Entity method_73304(ServerWorld serverWorld, UUID uUID) {
-        Entity entity = serverWorld.getEntityAnyDimension(uUID);
-        return entity != null ? entity : serverWorld.getServer().getPlayerManager().getPlayer(uUID);
+    private static Entity getPlayer(ServerWorld world, UUID uuid) {
+        Entity entity = world.getEntityAnyDimension(uuid);
+        return entity != null ? entity : world.getServer().getPlayerManager().getPlayer(uuid);
     }
 
     @Override
@@ -106,7 +106,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
                 Vec3d vec3d = this.getLastRenderPos();
                 if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
                     if (serverPlayerEntity.networkHandler.isConnectionOpen()) {
-                        if (this.random.nextFloat() < 0.05F && serverWorld.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
+                        if (this.random.nextFloat() < 0.05F && serverWorld.method_74962()) {
                             EndermiteEntity endermiteEntity = EntityType.ENDERMITE.create(serverWorld, SpawnReason.TRIGGERED);
                             if (endermiteEntity != null) {
                                 endermiteEntity.refreshPositionAndAngles(entity.getX(), entity.getY(), entity.getZ(), entity.getYaw(), entity.getPitch());
@@ -162,7 +162,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             int i = ChunkSectionPos.getSectionCoordFloored(this.getEntityPos().getX());
             int j = ChunkSectionPos.getSectionCoordFloored(this.getEntityPos().getZ());
-            Entity entity = this.owner != null ? method_73304(serverWorld, this.owner.getUuid()) : null;
+            Entity entity = this.owner != null ? getPlayer(serverWorld, this.owner.getUuid()) : null;
             if (entity instanceof ServerPlayerEntity serverPlayerEntity
                 && !entity.isAlive()
                 && !serverPlayerEntity.notInAnyWorld

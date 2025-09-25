@@ -29,7 +29,7 @@ public interface SpriteOpener {
             try {
                 ResourceMetadata resourceMetadata = resource.getMetadata();
                 optional = resourceMetadata.decode(AnimationResourceMetadata.SERIALIZER);
-                list = resourceMetadata.method_72364(additionalMetadata);
+                list = resourceMetadata.decode(additionalMetadata);
             } catch (Exception exception) {
                 LOGGER.error("Unable to parse metadata from {}", id, exception);
                 return null;

@@ -24,9 +24,9 @@ public abstract class MobEntityRenderer<T extends MobEntity, S extends LivingEnt
         return super.getShadowRadius(livingEntityRenderState) * livingEntityRenderState.ageScale;
     }
 
-    protected static boolean method_74933(Entity entity, String string) {
+    protected static boolean nameEquals(Entity entity, String name) {
         Text text = entity.getCustomName();
-        return text != null && string.equals(text.getString());
+        return text != null && name.equals(text.getString());
     }
 }
 

@@ -67,10 +67,17 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
 
     @Override
     public void submitLabel(
-        MatrixStack matrices, @Nullable Vec3d nameLabelPos, int i, Text text, boolean bl, int j, double d, CameraRenderState cameraRenderState
+        MatrixStack matrices,
+        @Nullable Vec3d nameLabelPos,
+        int y,
+        Text label,
+        boolean notSneaking,
+        int light,
+        double squaredDistanceToCamera,
+        CameraRenderState cameraState
     ) {
         this.hasCommands = true;
-        this.labelCommands.add(matrices, nameLabelPos, i, text, bl, j, d, cameraRenderState);
+        this.labelCommands.add(matrices, nameLabelPos, y, label, notSneaking, light, squaredDistanceToCamera, cameraState);
     }
 
     @Override

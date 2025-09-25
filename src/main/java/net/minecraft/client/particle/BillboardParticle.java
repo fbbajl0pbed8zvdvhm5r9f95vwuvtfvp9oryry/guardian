@@ -173,13 +173,13 @@ public abstract class BillboardParticle extends Particle {
 
     @Environment(EnvType.CLIENT)
     public record RenderType(boolean translucent, Identifier textureAtlasLocation, RenderPipeline pipeline) {
-        public static final BillboardParticle.RenderType field_62639 = new BillboardParticle.RenderType(
+        public static final BillboardParticle.RenderType BLOCK_ATLAS_TRANSLUCENT = new BillboardParticle.RenderType(
             true, SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, RenderPipelines.TRANSLUCENT_PARTICLE
         );
-        public static final BillboardParticle.RenderType field_62640 = new BillboardParticle.RenderType(
+        public static final BillboardParticle.RenderType PARTICLE_ATLAS_OPAQUE = new BillboardParticle.RenderType(
             false, SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE, RenderPipelines.OPAQUE_PARTICLE
         );
-        public static final BillboardParticle.RenderType field_62641 = new BillboardParticle.RenderType(
+        public static final BillboardParticle.RenderType PARTICLE_ATLAS_TRANSLUCENT = new BillboardParticle.RenderType(
             true, SpriteAtlasTexture.PARTICLE_ATLAS_TEXTURE, RenderPipelines.TRANSLUCENT_PARTICLE
         );
     }

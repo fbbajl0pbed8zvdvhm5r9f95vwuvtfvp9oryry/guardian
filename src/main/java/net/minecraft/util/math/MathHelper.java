@@ -134,9 +134,9 @@ public class MathHelper {
         return value > i ? i + 1 : i;
     }
 
-    public static long method_73296(double d) {
-        long l = (long)d;
-        return d > l ? l + 1L : l;
+    public static long ceilLong(double value) {
+        long l = (long)value;
+        return value > l ? l + 1L : l;
     }
 
     public static int clamp(int value, int min, int max) {

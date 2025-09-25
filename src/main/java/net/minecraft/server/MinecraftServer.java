@@ -981,7 +981,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             return true;
         }
 
-        if (this.tickManager.isSprinting() || this.method_72378() || this.shouldKeepTicking()) {
+        if (this.tickManager.isSprinting() || this.isExecutionInProgress() || this.shouldKeepTicking()) {
             for (ServerWorld serverWorld : this.getWorlds()) {
                 if (serverWorld.getChunkManager().executeQueuedTasks()) {
                     return true;
@@ -1414,8 +1414,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         player.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
     }
 
-    protected boolean shouldSpawnMonsters() {
-        return this.saveProperties.getDifficulty() != Difficulty.PEACEFUL && this.getGameRules().getBoolean(GameRules.SPAWN_MONSTERS);
+    public boolean shouldSpawnMonsters() {
+        return this.saveProperties.getDifficulty() != Difficulty.PEACEFUL
+            && this.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)
+            && this.getGameRules().getBoolean(GameRules.SPAWN_MONSTERS);
     }
 
     public boolean isDemo() {

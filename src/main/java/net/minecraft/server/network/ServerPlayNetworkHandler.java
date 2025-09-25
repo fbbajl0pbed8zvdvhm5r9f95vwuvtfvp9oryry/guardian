@@ -283,7 +283,7 @@ public class ServerPlayNetworkHandler
             this.sequence = -1;
         }
 
-        if (this.server.isPaused() || !this.method_73086()) {
+        if (this.server.isPaused() || !this.tickMovement()) {
             this.baseTick();
             this.messageCooldown.tick();
             this.creativeItemDropCooldown.tick();
@@ -296,7 +296,12 @@ public class ServerPlayNetworkHandler
         }
     }
 
-    private boolean method_73086() {
+    /**
+     * Ticks player position updating.
+     * 
+     * @return {@code true} if the player is kicked for illegal movement
+     */
+    private boolean tickMovement() {
         this.syncWithPlayerPosition();
         this.player.lastX = this.player.getX();
         this.player.lastY = this.player.getY();

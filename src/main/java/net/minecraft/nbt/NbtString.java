@@ -162,29 +162,35 @@ public record NbtString(String value) implements NbtPrimitive {
         builder.append(c);
     }
 
-    public static String method_72226(String string) {
+    /**
+     * {@return the string with quotes and backslashes escaped, without quoting}
+     * 
+     * @implNote The resulting string is not quoted. Unlike {@link #escape}, this
+     * escapes both singlequotes and double quotes.
+     */
+    public static String escapeUnquoted(String value) {
         StringBuilder stringBuilder = new StringBuilder();
-        method_72225(string, stringBuilder);
+        appendEscapedWithoutQuoting(value, stringBuilder);
         return stringBuilder.toString();
     }
 
-    public static void method_72225(String string, StringBuilder stringBuilder) {
-        for (int i = 0; i < string.length(); i++) {
-            char c = string.charAt(i);
+    public static void appendEscapedWithoutQuoting(String value, StringBuilder builder) {
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
             switch (c) {
                 case '"':
                 case '\'':
                 case '\\':
-                    stringBuilder.append('\\');
-                    stringBuilder.append(c);
+                    builder.append('\\');
+                    builder.append(c);
                     break;
                 default:
-                    String string2 = SnbtParsing.escapeSpecialChar(c);
-                    if (string2 != null) {
-                        stringBuilder.append('\\');
-                        stringBuilder.append(string2);
+                    String string = SnbtParsing.escapeSpecialChar(c);
+                    if (string != null) {
+                        builder.append('\\');
+                        builder.append(string);
                     } else {
-                        stringBuilder.append(c);
+                        builder.append(c);
                     }
             }
         }

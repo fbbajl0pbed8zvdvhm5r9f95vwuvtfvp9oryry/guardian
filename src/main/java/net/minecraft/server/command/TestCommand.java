@@ -195,7 +195,7 @@ public class TestCommand {
             .initialSpawner(testStructurePlacer)
             .reuseSpawner(testStructurePlacer)
             .stopAfterFailure()
-            .method_73076()
+            .clearBetweenBatches()
             .build();
         return start(serverCommandSource, testRunContext);
     }

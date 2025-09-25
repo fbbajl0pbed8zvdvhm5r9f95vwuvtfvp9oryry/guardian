@@ -1382,7 +1382,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             bl2 = false;
             this.gpuUtilizationPercentage = 0.0;
         } else {
-            bl2 = (this.currentGlTimerQuery == null || this.currentGlTimerQuery.isResultAvailable()) && !GlTimer.getInstance().method_74961();
+            bl2 = (this.currentGlTimerQuery == null || this.currentGlTimerQuery.isResultAvailable()) && !GlTimer.getInstance().isRunning();
             if (bl2) {
                 GlTimer.getInstance().beginProfile();
             }

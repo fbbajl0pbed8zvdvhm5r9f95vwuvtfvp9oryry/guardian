@@ -23,10 +23,12 @@ public class LoadedBlockEntityModels {
         return new LoadedBlockEntityModels(SpecialModelTypes.buildBlockToModelTypeMap(context));
     }
 
-    public void render(Block block, ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int i) {
+    public void render(
+        Block block, ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, int outlineColor
+    ) {
         SpecialModelRenderer<?> specialModelRenderer = this.renderers.get(block);
         if (specialModelRenderer != null) {
-            specialModelRenderer.render(null, displayContext, matrices, queue, light, overlay, false, i);
+            specialModelRenderer.render(null, displayContext, matrices, queue, light, overlay, false, outlineColor);
         }
     }
 }

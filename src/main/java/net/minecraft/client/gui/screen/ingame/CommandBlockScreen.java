@@ -41,7 +41,7 @@ public class CommandBlockScreen extends AbstractCommandBlockScreen {
     }
 
     @Override
-    protected void method_73426() {
+    protected void addAdditionalButtons() {
         this.modeButton = this.addDrawableChild(
             CyclingButtonWidget.<CommandBlockBlockEntity.Type>builder(type -> {
                     return switch (type) {
@@ -53,25 +53,20 @@ public class CommandBlockScreen extends AbstractCommandBlockScreen {
                 .values(CommandBlockBlockEntity.Type.values())
                 .omitKeyText()
                 .initially(this.mode)
-                .build(this.width / 2 - 50 - 100 - 4, 165, 100, 20, Text.translatable("advMode.mode"), (cyclingButtonWidget, type) -> this.mode = type)
+                .build(this.width / 2 - 50 - 100 - 4, 165, 100, 20, Text.translatable("advMode.mode"), (button, mode) -> this.mode = mode)
         );
         this.conditionalModeButton = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(Text.translatable("advMode.mode.conditional"), Text.translatable("advMode.mode.unconditional"))
                 .omitKeyText()
                 .initially(this.conditional)
-                .build(this.width / 2 - 50, 165, 100, 20, Text.translatable("advMode.type"), (cyclingButtonWidget, boolean_) -> this.conditional = boolean_)
+                .build(this.width / 2 - 50, 165, 100, 20, Text.translatable("advMode.type"), (button, conditional) -> this.conditional = conditional)
         );
         this.redstoneTriggerButton = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(Text.translatable("advMode.mode.autoexec.bat"), Text.translatable("advMode.mode.redstoneTriggered"))
                 .omitKeyText()
                 .initially(this.autoActivate)
                 .build(
-                    this.width / 2 + 50 + 4,
-                    165,
-                    100,
-                    20,
-                    Text.translatable("advMode.triggering"),
-                    (cyclingButtonWidget, boolean_) -> this.autoActivate = boolean_
+                    this.width / 2 + 50 + 4, 165, 100, 20, Text.translatable("advMode.triggering"), (button, autoActivate) -> this.autoActivate = autoActivate
                 )
         );
     }

@@ -90,7 +90,7 @@ public abstract class SliderWidget extends ClickableWidget {
     }
 
     @Override
-    public void onClick(Click click, boolean bl) {
+    public void onClick(Click click, boolean doubled) {
         this.field_62464 = this.active;
         this.setValueFromMouse(click);
     }
@@ -154,9 +154,9 @@ public abstract class SliderWidget extends ClickableWidget {
     }
 
     @Override
-    protected void onDrag(Click click, double d, double e) {
+    protected void onDrag(Click click, double offsetX, double offsetY) {
         this.setValueFromMouse(click);
-        super.onDrag(click, d, e);
+        super.onDrag(click, offsetX, offsetY);
     }
 
     @Override

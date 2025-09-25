@@ -178,8 +178,8 @@ public class TextFieldWidget extends ClickableWidget {
         this.updateTextPosition();
     }
 
-    private void erase(int offset, boolean bl) {
-        if (bl) {
+    private void erase(int offset, boolean words) {
+        if (words) {
             this.eraseWords(offset);
         } else {
             this.eraseCharacters(offset);
@@ -382,14 +382,14 @@ public class TextFieldWidget extends ClickableWidget {
         }
     }
 
-    private int method_74215(Click click) {
+    private int calculateCursorPos(Click click) {
         int i = Math.min(MathHelper.floor(click.x()) - this.textX, this.getInnerWidth());
         String string = this.text.substring(this.firstCharacterIndex);
         return this.firstCharacterIndex + this.textRenderer.trimToWidth(string, i).length();
     }
 
-    private void method_74216(Click click) {
-        int i = this.method_74215(click);
+    private void selectWord(Click click) {
+        int i = this.calculateCursorPos(click);
         int j = this.getWordSkipPosition(-1, i);
         int k = this.getWordSkipPosition(1, i);
         this.setCursor(j, false);
@@ -397,17 +397,17 @@ public class TextFieldWidget extends ClickableWidget {
     }
 
     @Override
-    public void onClick(Click click, boolean bl) {
-        if (bl) {
-            this.method_74216(click);
+    public void onClick(Click click, boolean doubled) {
+        if (doubled) {
+            this.selectWord(click);
         } else {
-            this.setCursor(this.method_74215(click), click.hasShift());
+            this.setCursor(this.calculateCursorPos(click), click.hasShift());
         }
     }
 
     @Override
-    protected void onDrag(Click click, double d, double e) {
-        this.setCursor(this.method_74215(click), true);
+    protected void onDrag(Click click, double offsetX, double offsetY) {
+        this.setCursor(this.calculateCursorPos(click), true);
     }
 
     @Override

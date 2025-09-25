@@ -610,7 +610,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         Entity entity = this.world.getEntityById(packet.getEntityId());
         if (entity != null) {
-            entity.setVelocityClient(packet.method_73085());
+            entity.setVelocityClient(packet.getVelocity());
         }
     }
 

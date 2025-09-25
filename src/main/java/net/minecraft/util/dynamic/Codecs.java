@@ -646,7 +646,7 @@ public class Codecs {
             return this;
         }
 
-        public Set<V> method_74010() {
+        public Set<V> values() {
             return Collections.unmodifiableSet(this.values.values());
         }
     }

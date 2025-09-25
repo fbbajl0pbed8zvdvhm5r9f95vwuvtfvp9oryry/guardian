@@ -306,14 +306,14 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
 
     public boolean shouldFlipUpsideDown(AvatarlikeEntity playerLikeEntity) {
         if (playerLikeEntity.isModelPartVisible(PlayerModelPart.CAPE)) {
-            return playerLikeEntity instanceof PlayerEntity playerEntity ? method_74936(playerEntity) : super.shouldFlipUpsideDown(playerLikeEntity);
+            return playerLikeEntity instanceof PlayerEntity playerEntity ? shouldFlipUpsideDown(playerEntity) : super.shouldFlipUpsideDown(playerLikeEntity);
         } else {
             return false;
         }
     }
 
-    public static boolean method_74936(PlayerEntity playerEntity) {
-        return method_74932(playerEntity.getGameProfile().name());
+    public static boolean shouldFlipUpsideDown(PlayerEntity player) {
+        return shouldFlipUpsideDown(player.getGameProfile().name());
     }
 }
 

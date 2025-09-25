@@ -109,7 +109,7 @@ public abstract class ThreadExecutor<R extends Runnable> implements SampleableEx
         }
     }
 
-    protected boolean method_72378() {
+    protected boolean isExecutionInProgress() {
         return this.executionsInProgress > 0;
     }
 
@@ -119,7 +119,7 @@ public abstract class ThreadExecutor<R extends Runnable> implements SampleableEx
             return false;
         }
 
-        if (!this.method_72378() && !this.canExecute(runnable)) {
+        if (!this.isExecutionInProgress() && !this.canExecute(runnable)) {
             return false;
         }
 
@@ -151,7 +151,9 @@ public abstract class ThreadExecutor<R extends Runnable> implements SampleableEx
             task.run();
         } catch (Exception exception) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Error executing task on {}", this.getName(), exception);
-            throw exception;
+            if (isMemoryError(exception)) {
+                throw exception;
+            }
         }
     }
 

@@ -7,7 +7,6 @@ import com.mojang.serialization.JsonOps;
 import java.util.Locale;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.minecraft.class_12082;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.dedicated.management.dispatch.ManagementHandlerDispatcher;
 import net.minecraft.server.dedicated.management.network.ManagementConnectionId;
@@ -23,13 +22,13 @@ public interface IncomingRpcMethod {
     static <Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterless<Result>> createParameterlessBuilder(
         IncomingRpcMethod.ParameterlessHandler<Result> handler, Codec<Result> resultCodec
     ) {
-        return new IncomingRpcMethod.Builder<>((rpcMethodInfo, attributes) -> {
-            if (rpcMethodInfo.params().isPresent()) {
-                throw new class_12082("Method defined as not having parameters but is describing them");
-            } else if (rpcMethodInfo.result().isEmpty()) {
-                throw new class_12082("Method lacks result");
+        return new IncomingRpcMethod.Builder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isPresent()) {
+                throw new MethodDefintionException("Method defined as not having parameters but is describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new MethodDefintionException("Method lacks result");
             } else {
-                return new IncomingRpcMethod.Parameterless<>(rpcMethodInfo, attributes, resultCodec, handler);
+                return new IncomingRpcMethod.Parameterless<>(methodInfo, attributes, resultCodec, handler);
             }
         });
     }
@@ -37,13 +36,13 @@ public interface IncomingRpcMethod {
     static <Params, Result> IncomingRpcMethod.Builder<IncomingRpcMethod.Parameterized<Params, Result>> createParameterizedBuilder(
         IncomingRpcMethod.ParameterizedHandler<Params, Result> handler, Codec<Params> paramsCodec, Codec<Result> resultCodec
     ) {
-        return new IncomingRpcMethod.Builder<>((rpcMethodInfo, attributes) -> {
-            if (rpcMethodInfo.params().isEmpty()) {
-                throw new class_12082("Method defined as having parameters without describing them");
-            } else if (rpcMethodInfo.result().isEmpty()) {
-                throw new class_12082("Method lacks result");
+        return new IncomingRpcMethod.Builder<>((methodInfo, attributes) -> {
+            if (methodInfo.params().isEmpty()) {
+                throw new MethodDefintionException("Method defined as having parameters without describing them");
+            } else if (methodInfo.result().isEmpty()) {
+                throw new MethodDefintionException("Method lacks result");
             } else {
-                return new IncomingRpcMethod.Parameterized<>(rpcMethodInfo, attributes, paramsCodec, resultCodec, handler);
+                return new IncomingRpcMethod.Parameterized<>(methodInfo, attributes, paramsCodec, resultCodec, handler);
             }
         });
     }
@@ -53,9 +52,9 @@ public interface IncomingRpcMethod {
     ) {
         return new IncomingRpcMethod.Builder<>((methodInfo, attributes) -> {
             if (methodInfo.params().isPresent()) {
-                throw new class_12082("Method defined as not having parameters but is describing them");
+                throw new MethodDefintionException("Method defined as not having parameters but is describing them");
             } else if (methodInfo.result().isEmpty()) {
-                throw new class_12082("Method lacks result");
+                throw new MethodDefintionException("Method lacks result");
             } else {
                 return new IncomingRpcMethod.Parameterless<>(methodInfo, attributes, resultCodec, (dispatcher, remote) -> handler.apply(dispatcher));
             }

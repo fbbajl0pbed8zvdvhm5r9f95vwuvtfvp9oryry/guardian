@@ -113,7 +113,7 @@ public class StructurePoolBasedGenerator {
             : pos.getY() + chunkGenerator.getHeightOnGround(i, j, projectStartToHeightmap.get(), heightLimitView, context.noiseConfig());
         int l = blockBox.getMinY() + poolStructurePiece.getGroundLevelDelta();
         poolStructurePiece.translate(0, k - l, 0);
-        if (method_65173(heightLimitView, dimensionPadding, poolStructurePiece.getBoundingBox())) {
+        if (exceedsHeightLimit(heightLimitView, dimensionPadding, poolStructurePiece.getBoundingBox())) {
             LOGGER.debug(
                 "Center piece {} with bounding box {} does not fit dimension padding {}",
                 structurePoolElement,
@@ -164,14 +164,14 @@ public class StructurePoolBasedGenerator {
         }
     }
 
-    private static boolean method_65173(HeightLimitView heightLimitView, DimensionPadding dimensionPadding, BlockBox blockBox) {
-        if (dimensionPadding == DimensionPadding.NONE) {
+    private static boolean exceedsHeightLimit(HeightLimitView world, DimensionPadding padding, BlockBox box) {
+        if (padding == DimensionPadding.NONE) {
             return false;
         }
 
-        int i = heightLimitView.getBottomY() + dimensionPadding.bottom();
-        int j = heightLimitView.getTopYInclusive() - dimensionPadding.top();
-        return blockBox.getMinY() < i || blockBox.getMaxY() > j;
+        int i = world.getBottomY() + padding.bottom();
+        int j = world.getTopYInclusive() - padding.top();
+        return box.getMinY() < i || box.getMaxY() > j;
     }
 
     private static Optional<BlockPos> findStartingJigsawPos(

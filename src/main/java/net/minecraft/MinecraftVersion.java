@@ -15,15 +15,15 @@ import org.slf4j.Logger;
 
 public class MinecraftVersion {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final GameVersion CURRENT = method_73080(UUID.randomUUID().toString().replaceAll("-", ""), "Development Version");
+    public static final GameVersion DEVELOPMENT = create(UUID.randomUUID().toString().replaceAll("-", ""), "Development Version");
 
-    public static GameVersion method_73080(String string, String string2) {
-        return method_73081(string, string2, false);
+    public static GameVersion create(String id, String name) {
+        return create(id, name, false);
     }
 
-    public static GameVersion method_73081(String string, String string2, boolean bl) {
+    public static GameVersion create(String id, String name, boolean stable) {
         return new GameVersion.Impl(
-            string, string2, new SaveVersion(4552, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(69, 0), PackVersion.of(88, 0), new Date(), bl
+            id, name, new SaveVersion(4553, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(69, 0), PackVersion.of(88, 0), new Date(), stable
         );
     }
 
@@ -45,7 +45,7 @@ public class MinecraftVersion {
         try (InputStream inputStream = MinecraftVersion.class.getResourceAsStream("/version.json")) {
             if (inputStream == null) {
                 LOGGER.warn("Missing version information!");
-                return CURRENT;
+                return DEVELOPMENT;
             }
 
             try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream)) {

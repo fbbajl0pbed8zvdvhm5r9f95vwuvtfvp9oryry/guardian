@@ -109,8 +109,8 @@ public record RpcSchema(
         return new RpcSchema(Optional.empty(), Optional.of("string"), Optional.empty(), Optional.empty(), Optional.of(values));
     }
 
-    public static RpcSchema ofArray(RpcSchema rpcSchema) {
-        return new RpcSchema(Optional.empty(), Optional.of("array"), Optional.of(rpcSchema), Optional.empty(), Optional.empty());
+    public static RpcSchema ofArray(RpcSchema itemSchema) {
+        return new RpcSchema(Optional.empty(), Optional.of("array"), Optional.of(itemSchema), Optional.empty(), Optional.empty());
     }
 
     public static RpcSchema ofObject() {
@@ -121,10 +121,10 @@ public record RpcSchema(
         return new RpcSchema(Optional.empty(), Optional.of("object"), Optional.empty(), Optional.of(itemSchemaMap), Optional.empty());
     }
 
-    public RpcSchema withProperty(String reference, RpcSchema rpcSchema) {
+    public RpcSchema withProperty(String reference, RpcSchema schema) {
         HashMap<String, RpcSchema> hashMap = new HashMap<>();
         this.properties.ifPresent(hashMap::putAll);
-        hashMap.put(reference, rpcSchema);
+        hashMap.put(reference, schema);
         return ofObjectWithProperties(hashMap);
     }
 

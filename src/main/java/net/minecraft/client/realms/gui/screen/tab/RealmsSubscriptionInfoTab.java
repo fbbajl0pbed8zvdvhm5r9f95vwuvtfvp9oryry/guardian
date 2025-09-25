@@ -104,8 +104,8 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
     }
 
     private void onDeletionConfirmed() {
-        RealmsUtil.method_72216(
-                realmsClient -> realmsClient.deleteWorld(this.serverData.id), RealmsUtil.method_72221(this.screen::method_72205, "Couldn't delete world")
+        RealmsUtil.runAsync(
+                client -> client.deleteWorld(this.serverData.id), RealmsUtil.openingScreenAndLogging(this.screen::createErrorScreen, "Couldn't delete world")
             )
             .thenRunAsync(() -> this.client.setScreen(this.screen.getParent()), this.client);
         this.client.setScreen(this.screen);
@@ -121,7 +121,7 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
             this.type = subscription.type;
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't get subscription", realmsServiceException);
-            this.client.setScreen(this.screen.method_72205(realmsServiceException));
+            this.client.setScreen(this.screen.createErrorScreen(realmsServiceException));
         }
     }
 

@@ -51,7 +51,7 @@ public class RabbitEntityRenderer extends AgeableMobEntityRenderer<RabbitEntity,
     public void updateRenderState(RabbitEntity rabbitEntity, RabbitEntityRenderState rabbitEntityRenderState, float f) {
         super.updateRenderState(rabbitEntity, rabbitEntityRenderState, f);
         rabbitEntityRenderState.jumpProgress = rabbitEntity.getJumpProgress(f);
-        rabbitEntityRenderState.isToast = method_74933(rabbitEntity, "Toast");
+        rabbitEntityRenderState.isToast = nameEquals(rabbitEntity, "Toast");
         rabbitEntityRenderState.type = rabbitEntity.getVariant();
     }
 }

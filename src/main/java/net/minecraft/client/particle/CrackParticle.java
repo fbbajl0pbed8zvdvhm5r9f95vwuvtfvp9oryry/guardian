@@ -32,7 +32,7 @@ public class CrackParticle extends BillboardParticle {
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return BillboardParticle.RenderType.field_62639;
+        return BillboardParticle.RenderType.BLOCK_ATLAS_TRANSLUCENT;
     }
 
     protected CrackParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {
@@ -68,7 +68,7 @@ public class CrackParticle extends BillboardParticle {
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            return new CrackParticle(clientWorld, d, e, f, this.method_74256(new ItemStack(Items.COBWEB), clientWorld, random));
+            return new CrackParticle(clientWorld, d, e, f, this.getSprite(new ItemStack(Items.COBWEB), clientWorld, random));
         }
     }
 
@@ -76,10 +76,8 @@ public class CrackParticle extends BillboardParticle {
     public abstract static class Factory<T extends ParticleEffect> implements ParticleFactory<T> {
         private final ItemRenderState itemRenderState = new ItemRenderState();
 
-        protected Sprite method_74256(ItemStack itemStack, ClientWorld clientWorld, Random random) {
-            MinecraftClient.getInstance()
-                .getItemModelManager()
-                .clearAndUpdate(this.itemRenderState, itemStack, ItemDisplayContext.GROUND, clientWorld, null, 0);
+        protected Sprite getSprite(ItemStack stack, ClientWorld world, Random random) {
+            MinecraftClient.getInstance().getItemModelManager().clearAndUpdate(this.itemRenderState, stack, ItemDisplayContext.GROUND, world, null, 0);
             Sprite sprite = this.itemRenderState.getParticleSprite(random);
             return sprite != null ? sprite : MinecraftClient.getInstance().getAtlasManager().getAtlasTexture(Atlases.BLOCKS).getMissingSprite();
         }
@@ -90,7 +88,7 @@ public class CrackParticle extends BillboardParticle {
         public Particle createParticle(
             ItemStackParticleEffect itemStackParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            return new CrackParticle(clientWorld, d, e, f, g, h, i, this.method_74256(itemStackParticleEffect.getItemStack(), clientWorld, random));
+            return new CrackParticle(clientWorld, d, e, f, g, h, i, this.getSprite(itemStackParticleEffect.getItemStack(), clientWorld, random));
         }
     }
 
@@ -99,7 +97,7 @@ public class CrackParticle extends BillboardParticle {
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            return new CrackParticle(clientWorld, d, e, f, this.method_74256(new ItemStack(Items.SLIME_BALL), clientWorld, random));
+            return new CrackParticle(clientWorld, d, e, f, this.getSprite(new ItemStack(Items.SLIME_BALL), clientWorld, random));
         }
     }
 
@@ -108,7 +106,7 @@ public class CrackParticle extends BillboardParticle {
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            return new CrackParticle(clientWorld, d, e, f, this.method_74256(new ItemStack(Items.SNOWBALL), clientWorld, random));
+            return new CrackParticle(clientWorld, d, e, f, this.getSprite(new ItemStack(Items.SNOWBALL), clientWorld, random));
         }
     }
 }

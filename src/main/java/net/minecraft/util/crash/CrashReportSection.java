@@ -18,8 +18,8 @@ public class CrashReportSection {
         this.title = title;
     }
 
-    public static String method_73068(double d, double e, double f) {
-        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f", d, e, f);
+    public static String createPositionString(double x, double y, double z) {
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f", x, y, z);
     }
 
     public static String createPositionString(HeightLimitView world, double x, double y, double z) {

@@ -10,7 +10,7 @@ import net.minecraft.client.MinecraftClient;
 @Environment(EnvType.CLIENT)
 public record TextureSetup(@Nullable GpuTextureView texure0, @Nullable GpuTextureView texure1, @Nullable GpuTextureView texure2) {
     private static final TextureSetup EMPTY = new TextureSetup(null, null, null);
-    private static int field_60313;
+    private static int shuffleSeed;
 
     public static TextureSetup withoutGlTexture(GpuTextureView texture) {
         return new TextureSetup(texture, null, null);
@@ -29,11 +29,11 @@ public record TextureSetup(@Nullable GpuTextureView texure0, @Nullable GpuTextur
     }
 
     public int getSortKey() {
-        return SharedConstants.SHUFFLE_UI_RENDERING_ORDER ? this.hashCode() * (field_60313 + 1) : this.hashCode();
+        return SharedConstants.SHUFFLE_UI_RENDERING_ORDER ? this.hashCode() * (shuffleSeed + 1) : this.hashCode();
     }
 
-    public static void method_71298() {
-        field_60313 = Math.round(100000.0F * (float)Math.random());
+    public static void shuffleRenderingOrder() {
+        shuffleSeed = Math.round(100000.0F * (float)Math.random());
     }
 }
 

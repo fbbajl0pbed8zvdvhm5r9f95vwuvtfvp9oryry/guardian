@@ -91,23 +91,21 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         return switch (renderState.billboardConstraints()) {
             case FIXED -> rotation.rotationYXZ((float) (-Math.PI / 180.0) * state.yaw, (float) (Math.PI / 180.0) * state.pitch, 0.0F);
             case HORIZONTAL -> rotation.rotationYXZ(
-                (float) (-Math.PI / 180.0) * state.yaw, (float) (Math.PI / 180.0) * getNegatedPitch(state.field_63074), 0.0F
+                (float) (-Math.PI / 180.0) * state.yaw, (float) (Math.PI / 180.0) * getNegatedPitch(state.cameraPitch), 0.0F
             );
-            case VERTICAL -> rotation.rotationYXZ(
-                (float) (-Math.PI / 180.0) * getBackwardsYaw(state.field_63073), (float) (Math.PI / 180.0) * state.pitch, 0.0F
-            );
+            case VERTICAL -> rotation.rotationYXZ((float) (-Math.PI / 180.0) * getBackwardsYaw(state.cameraYaw), (float) (Math.PI / 180.0) * state.pitch, 0.0F);
             case CENTER -> rotation.rotationYXZ(
-                (float) (-Math.PI / 180.0) * getBackwardsYaw(state.field_63073), (float) (Math.PI / 180.0) * getNegatedPitch(state.field_63074), 0.0F
+                (float) (-Math.PI / 180.0) * getBackwardsYaw(state.cameraYaw), (float) (Math.PI / 180.0) * getNegatedPitch(state.cameraPitch), 0.0F
             );
         };
     }
 
-    private static float getBackwardsYaw(float f) {
-        return f - 180.0F;
+    private static float getBackwardsYaw(float yaw) {
+        return yaw - 180.0F;
     }
 
-    private static float getNegatedPitch(float f) {
-        return -f;
+    private static float getNegatedPitch(float pitch) {
+        return -pitch;
     }
 
     private static <T extends DisplayEntity> float lerpYaw(T entity, float deltaTicks) {
@@ -127,8 +125,8 @@ public abstract class DisplayEntityRenderer<T extends DisplayEntity, S, ST exten
         displayEntityRenderState.yaw = lerpYaw(displayEntity, f);
         displayEntityRenderState.pitch = lerpPitch(displayEntity, f);
         Camera camera = this.renderDispatcher.camera;
-        displayEntityRenderState.field_63074 = camera.getPitch();
-        displayEntityRenderState.field_63073 = camera.getYaw();
+        displayEntityRenderState.cameraPitch = camera.getPitch();
+        displayEntityRenderState.cameraYaw = camera.getYaw();
     }
 
     @Environment(EnvType.CLIENT)

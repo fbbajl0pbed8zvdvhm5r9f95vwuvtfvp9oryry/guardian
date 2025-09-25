@@ -4,9 +4,9 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_521$class_11779;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -17,12 +17,13 @@ import net.minecraft.resource.ResourcePackCompatibility;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
-public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget.class_11778> {
+public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget.Entry> {
     static final Identifier SELECT_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("transferable_list/select_highlighted");
     static final Identifier SELECT_TEXTURE = Identifier.ofVanilla("transferable_list/select");
     static final Identifier UNSELECT_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("transferable_list/unselect_highlighted");
@@ -59,15 +60,15 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         return this.getSelectedOrNull() != null ? this.getSelectedOrNull().keyPressed(input) : super.keyPressed(input);
     }
 
-    public void method_73445(Stream<ResourcePackOrganizer.Pack> stream, @Nullable ResourcePackOrganizer.AbstractPack abstractPack) {
+    public void set(Stream<ResourcePackOrganizer.Pack> packs, @Nullable ResourcePackOrganizer.AbstractPack focused) {
         this.clearEntries();
         Text text = Text.empty().append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
-        this.addEntry(new class_521$class_11779(this, this.client.textRenderer, text), (int)(9.0F * 1.5F));
+        this.addEntry(new PackListWidget.HeaderEntry(this.client.textRenderer, text), (int)(9.0F * 1.5F));
         this.setSelected(null);
-        stream.forEach(pack -> {
+        packs.forEach(pack -> {
             PackListWidget.ResourcePackEntry resourcePackEntry = new PackListWidget.ResourcePackEntry(this.client, this, pack);
             this.addEntry(resourcePackEntry);
-            if (abstractPack != null && abstractPack.getName().equals(pack.getName())) {
+            if (focused != null && focused.getName().equals(pack.getName())) {
                 this.screen.setFocused(this);
                 this.setFocused(resourcePackEntry);
             }
@@ -75,7 +76,43 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     }
 
     @Environment(EnvType.CLIENT)
-    public class ResourcePackEntry extends PackListWidget.class_11778 {
+    public abstract class Entry extends AlwaysSelectedEntryListWidget.Entry<PackListWidget.Entry> {
+        @Override
+        public int getWidth() {
+            return super.getWidth() - (PackListWidget.this.overflows() ? 6 : 0);
+        }
+
+        public abstract String getName();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public class HeaderEntry extends PackListWidget.Entry {
+        private final TextRenderer textRenderer;
+        private final Text text;
+
+        public HeaderEntry(final TextRenderer textRenderer, final Text text) {
+            this.textRenderer = textRenderer;
+            this.text = text;
+        }
+
+        @Override
+        public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+            context.drawCenteredTextWithShadow(this.textRenderer, this.text, this.getX() + this.getWidth() / 2, this.getContentMiddleY() - 9 / 2, Colors.WHITE);
+        }
+
+        @Override
+        public Text getNarration() {
+            return this.text;
+        }
+
+        @Override
+        public String getName() {
+            return "";
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public class ResourcePackEntry extends PackListWidget.Entry {
         private static final int field_32403 = 157;
         private static final int field_32404 = 157;
         private static final String ELLIPSIS = "...";
@@ -87,14 +124,14 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         private final OrderedText incompatibleText;
         private final MultilineText compatibilityNotificationText;
 
-        public ResourcePackEntry(final MinecraftClient minecraftClient, final PackListWidget packListWidget2, final ResourcePackOrganizer.Pack pack) {
-            this.client = minecraftClient;
+        public ResourcePackEntry(final MinecraftClient client, final PackListWidget widget, final ResourcePackOrganizer.Pack pack) {
+            this.client = client;
             this.pack = pack;
-            this.widget = packListWidget2;
-            this.displayName = trimTextToWidth(minecraftClient, pack.getDisplayName());
-            this.description = createMultilineText(minecraftClient, pack.getDecoratedDescription());
-            this.incompatibleText = trimTextToWidth(minecraftClient, PackListWidget.INCOMPATIBLE);
-            this.compatibilityNotificationText = createMultilineText(minecraftClient, pack.getCompatibility().getNotification());
+            this.widget = widget;
+            this.displayName = trimTextToWidth(client, pack.getDisplayName());
+            this.description = createMultilineText(client, pack.getDecoratedDescription());
+            this.incompatibleText = trimTextToWidth(client, PackListWidget.INCOMPATIBLE);
+            this.compatibilityNotificationText = createMultilineText(client, pack.getCompatibility().getNotification());
         }
 
         private static OrderedText trimTextToWidth(MinecraftClient client, Text text) {
@@ -290,16 +327,6 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
 
             return super.mouseClicked(click, doubled);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public abstract class class_11778 extends AlwaysSelectedEntryListWidget.Entry<PackListWidget.class_11778> {
-        @Override
-        public int getWidth() {
-            return super.getWidth() - (PackListWidget.this.overflows() ? 6 : 0);
-        }
-
-        public abstract String getName();
     }
 }
 

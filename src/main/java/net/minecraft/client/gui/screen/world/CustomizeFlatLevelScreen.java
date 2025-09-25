@@ -5,9 +5,9 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_413$class_4192$class_11771;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -81,7 +81,7 @@ public class CustomizeFlatLevelScreen extends Screen {
                             && this.layers.getSelectedOrNull() instanceof CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry superflatLayerEntry
                             )
                          {
-                            this.layers.method_73411(superflatLayerEntry);
+                            this.layers.removeLayer(superflatLayerEntry);
                         }
                     }
                 )
@@ -138,11 +138,11 @@ public class CustomizeFlatLevelScreen extends Screen {
 
         public SuperflatLayersListWidget() {
             super(CustomizeFlatLevelScreen.this.client, CustomizeFlatLevelScreen.this.width, CustomizeFlatLevelScreen.this.height - 103, 43, 24);
-            this.method_73410();
+            this.refreshLayers();
         }
 
-        private void method_73410() {
-            this.addEntry(new class_413$class_4192$class_11771(CustomizeFlatLevelScreen.this.textRenderer), (int)(9.0 * 1.5));
+        private void refreshLayers() {
+            this.addEntry(new CustomizeFlatLevelScreen.SuperflatLayersListWidget.HeaderEntry(CustomizeFlatLevelScreen.this.textRenderer), (int)(9.0 * 1.5));
             List<FlatChunkGeneratorLayer> list = CustomizeFlatLevelScreen.this.config.getLayers().reversed();
 
             for (int i = 0; i < list.size(); i++) {
@@ -158,18 +158,18 @@ public class CustomizeFlatLevelScreen extends Screen {
         public void updateLayers() {
             int i = this.children().indexOf(this.getSelectedOrNull());
             this.clearEntries();
-            this.method_73410();
+            this.refreshLayers();
             List<CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry> list = this.children();
             if (i >= 0 && i < list.size()) {
                 this.setSelected(list.get(i));
             }
         }
 
-        void method_73411(CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry superflatLayerEntry) {
+        void removeLayer(CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry layer) {
             List<FlatChunkGeneratorLayer> list = CustomizeFlatLevelScreen.this.config.getLayers();
-            int i = this.children().indexOf(superflatLayerEntry);
-            this.removeEntry(superflatLayerEntry);
-            list.remove(superflatLayerEntry.layer);
+            int i = this.children().indexOf(layer);
+            this.removeEntry(layer);
+            list.remove(layer.layer);
             this.setSelected(list.isEmpty() ? null : this.children().get(Math.min(i, list.size())));
             CustomizeFlatLevelScreen.this.config.updateLayerBlocks();
             this.updateLayers();
@@ -178,6 +178,40 @@ public class CustomizeFlatLevelScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         abstract static class Entry extends AlwaysSelectedEntryListWidget.Entry<CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry> {
+        }
+
+        @Environment(EnvType.CLIENT)
+        static class HeaderEntry extends CustomizeFlatLevelScreen.SuperflatLayersListWidget.Entry {
+            private final TextRenderer textRenderer;
+
+            public HeaderEntry(TextRenderer textRenderer) {
+                this.textRenderer = textRenderer;
+            }
+
+            @Override
+            public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+                context.drawTextWithShadow(
+                    this.textRenderer,
+                    CustomizeFlatLevelScreen.SuperflatLayersListWidget.LAYER_MATERIAL_TEXT,
+                    this.getContentX(),
+                    this.getContentY(),
+                    Colors.WHITE
+                );
+                context.drawTextWithShadow(
+                    this.textRenderer,
+                    CustomizeFlatLevelScreen.SuperflatLayersListWidget.HEIGHT_TEXT,
+                    this.getContentRightEnd() - this.textRenderer.getWidth(CustomizeFlatLevelScreen.SuperflatLayersListWidget.HEIGHT_TEXT),
+                    this.getContentY(),
+                    Colors.WHITE
+                );
+            }
+
+            @Override
+            public Text getNarration() {
+                return ScreenTexts.joinSentences(
+                    CustomizeFlatLevelScreen.SuperflatLayersListWidget.LAYER_MATERIAL_TEXT, CustomizeFlatLevelScreen.SuperflatLayersListWidget.HEIGHT_TEXT
+                );
+            }
         }
 
         @Environment(EnvType.CLIENT)
