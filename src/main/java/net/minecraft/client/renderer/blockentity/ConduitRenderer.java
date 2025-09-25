@@ -159,6 +159,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             poseStack.translate(0.5F, 0.3F + g * 0.2F, 0.5F);
             poseStack.scale(0.5F, 0.5F, 0.5F);
             poseStack.mulPose(cameraRenderState.orientation);
+            poseStack.mulPose(new Quaternionf().rotationZ((float) Math.PI).rotateY((float) Math.PI));
             float h = 1.3333334F;
             poseStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
             Material material2 = condiutRenderState.isHunting ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;

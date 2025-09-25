@@ -1339,8 +1339,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         serverPlayer.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
     }
 
-    protected boolean isSpawningMonsters() {
-        return this.worldData.getDifficulty() != Difficulty.PEACEFUL && this.getGameRules().getBoolean(GameRules.RULE_SPAWN_MONSTERS);
+    public boolean isSpawningMonsters() {
+        return this.worldData.getDifficulty() != Difficulty.PEACEFUL
+            && this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+            && this.getGameRules().getBoolean(GameRules.RULE_SPAWN_MONSTERS);
     }
 
     public boolean isDemo() {
