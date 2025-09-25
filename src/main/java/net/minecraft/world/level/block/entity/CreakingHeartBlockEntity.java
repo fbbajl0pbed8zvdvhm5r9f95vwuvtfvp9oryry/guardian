@@ -18,14 +18,12 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SpawnUtil;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CreakingHeartBlock;
@@ -111,18 +109,16 @@ public class CreakingHeartBlockEntity extends BlockEntity {
 
                 if (creakingHeartBlockEntity.creakingInfo == null) {
                     if (blockState2.getValue(CreakingHeartBlock.STATE) == CreakingHeartState.AWAKE) {
-                        if (level.getDifficulty() != Difficulty.PEACEFUL) {
-                            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
-                                Player player = level.getNearestPlayer(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 32.0, false);
-                                if (player != null) {
-                                    Creaking creaking2 = spawnProtector(serverLevel, creakingHeartBlockEntity);
-                                    if (creaking2 != null) {
-                                        creakingHeartBlockEntity.setCreakingInfo(creaking2);
-                                        creaking2.makeSound(SoundEvents.CREAKING_SPAWN);
-                                        level.playSound(
-                                            null, creakingHeartBlockEntity.getBlockPos(), SoundEvents.CREAKING_HEART_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F
-                                        );
-                                    }
+                        if (serverLevel.isSpawningMonsters()) {
+                            Player player = level.getNearestPlayer(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 32.0, false);
+                            if (player != null) {
+                                Creaking creaking2 = spawnProtector(serverLevel, creakingHeartBlockEntity);
+                                if (creaking2 != null) {
+                                    creakingHeartBlockEntity.setCreakingInfo(creaking2);
+                                    creaking2.makeSound(SoundEvents.CREAKING_SPAWN);
+                                    level.playSound(
+                                        null, creakingHeartBlockEntity.getBlockPos(), SoundEvents.CREAKING_HEART_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F
+                                    );
                                 }
                             }
                         }

@@ -66,7 +66,7 @@ public class NetherPortalBlock extends Block implements Portal {
     @Override
     protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (serverLevel.dimensionType().natural()
-            && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+            && serverLevel.isSpawningMonsters()
             && randomSource.nextInt(2000) < serverLevel.getDifficulty().getId()
             && serverLevel.anyPlayerCloseEnoughForSpawning(blockPos)) {
             while (serverLevel.getBlockState(blockPos).is(this)) {

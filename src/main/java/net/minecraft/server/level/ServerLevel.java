@@ -1678,6 +1678,10 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         });
     }
 
+    public boolean isSpawningMonsters() {
+        return this.server.isSpawningMonsters();
+    }
+
     @Override
     public void close() throws IOException {
         super.close();
